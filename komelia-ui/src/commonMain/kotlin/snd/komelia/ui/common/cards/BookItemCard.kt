@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
 import androidx.compose.foundation.Canvas
@@ -53,6 +54,9 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable_offline
+import androidx.compose.runtime.collectAsState
+import snd.komelia.ui.LocalOfflineMode
 import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
@@ -94,7 +98,8 @@ fun BookImageCard(
                 book = book,
                 libraryIsDeleted = libraryIsDeleted,
                 bookMenuActions = bookMenuActions,
-                onBookReadClick = onBookReadClick,
+                // a book without a file can't be read offline
+                onBookReadClick = if (isUnavailableOffline(book)) null else onBookReadClick,
                 onSelect = onSelect,
                 isSelected = isSelected,
             ) {
@@ -147,8 +152,13 @@ private fun BookImageOverlay(
     showSeriesTitle: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val unavailableOffline = isUnavailableOffline(book)
     Box(contentAlignment = Alignment.TopStart) {
         content()
+        if (unavailableOffline) {
+            // listed so the series is complete offline, but there's no file to read: grey out the cover
+            Box(Modifier.matchParentSize().background(Color.DarkGray.copy(alpha = 0.7f)))
+        }
         if (showTitle)
             CardGradientOverlay()
         Column {
@@ -193,6 +203,11 @@ private fun BookImageOverlay(
                         text = stringResource(Res.string.book_unavailable),
                         textColor = MaterialTheme.colorScheme.error
                     )
+                } else if (unavailableOffline) {
+                    CardOutlinedText(
+                        text = stringResource(Res.string.book_unavailable_offline),
+                        style = MaterialTheme.typography.labelMedium.copy(color = Color(210, 210, 210)),
+                    )
                 }
             }
 
@@ -210,6 +225,13 @@ private fun BookImageOverlay(
         BookDownloadCardOverlay(book)
 
     }
+}
+
+/** In offline mode, books listed without a downloaded file (other books of a partly downloaded series). */
+@Composable
+fun isUnavailableOffline(book: KomeliaBook): Boolean {
+    val isOffline = LocalOfflineMode.current.collectAsState().value
+    return isOffline && !book.downloaded
 }
 
 @Composable

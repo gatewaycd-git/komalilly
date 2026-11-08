@@ -257,6 +257,7 @@
     <string name="book_ISBN">ISBN</string>
     <string name="book_file">File</string>
     <string name="book_unavailable">Unavailable</string>
+    <string name="book_unavailable_offline">Not available offline</string>
     <string name="book_remote_unavailable">Remote Unavailable</string>
     <string name="book_local_download_outdated">Local download outdated</string>
     <string name="book_number_and_page_count">Book %1$s · %2$s pages</string>

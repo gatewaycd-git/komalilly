@@ -46,6 +46,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable_offline
+import snd.komelia.ui.common.cards.isUnavailableOffline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_downloaded
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download_confirm
@@ -246,7 +248,12 @@ private fun FlowRowScope.BookMainInfo(
             val offlineAvailable = LocalOfflineAvailable.current
 
             if (!book.deleted && !library.unavailable) {
-                if (readIsSupported(book)) {
+                if (isUnavailableOffline(book)) {
+                    Text(
+                        stringResource(Res.string.book_unavailable_offline),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else if (readIsSupported(book)) {
                     BookReadButton(
                         onRead = { onBookReadPress(true) },
                         onIncognitoRead = { onBookReadPress(false) },

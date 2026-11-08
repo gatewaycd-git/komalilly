@@ -238,6 +238,7 @@
     <string name="book_ISBN">ISBN</string>
     <string name="book_file">文件</string>
     <string name="book_unavailable">不可用</string>
+    <string name="book_unavailable_offline">离线不可用</string>
     <string name="book_remote_unavailable">远程不可用</string>
     <string name="book_local_download_outdated">本地下载已过期</string>
     <string name="book_number_and_page_count">书籍 %1$s · %2$s 页</string>

@@ -25,6 +25,10 @@ Changes compared to upstream:
   overwrite each other's files; re-downloading a book stored under the old layout moves it to the new folder.
 - **Outdated download check** (optional, off by default): when opening a downloaded book that is older than the
   server's version, offers to download the update or open the downloaded copy.
+- **Unavailable books shown offline**: when a book is downloaded, the other books of its series are stored too (cover,
+  metadata and read progress, no file). In offline mode they appear with a grey overlay over the cover and a
+  "Not available offline" caption and can't be opened; next/previous book skips them. Deleting a download keeps the
+  book listed as unavailable while the series has other downloads.
 - Build fixes for Android and web targets.
 
 ### Upstream downloads:

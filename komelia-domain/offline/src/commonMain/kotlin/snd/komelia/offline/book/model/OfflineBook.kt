@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.book.model
 
 import io.github.vinceglb.filekit.PlatformFile
@@ -42,7 +43,7 @@ data class OfflineBook(
 
     companion object {
         /** Placeholder [fileDownloadPath] of metadata-only books. Never read or delete it. */
-        fun metadataOnlyPath() = PlatformFile("")
+        fun metadataOnlyPath(): PlatformFile = metadataOnlyPlaceholderFile()
     }
 
 
