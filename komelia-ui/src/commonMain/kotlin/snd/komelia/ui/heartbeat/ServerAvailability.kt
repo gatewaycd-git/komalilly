@@ -51,9 +51,13 @@ class ServerAvailability(
     private val bookRepository: OfflineBookRepository?,
     scope: CoroutineScope,
 ) {
-    /** Online, and the latest heartbeat ping failed. Offline mode has its own handling. */
+    /**
+     * Online, and the server has been down past the unreachable timeout: the same rule as the red bar and the
+     * switch to downloaded data, so one slow or failed ping never blocks taps or greys out books.
+     * Offline mode has its own handling.
+     */
     val unreachable: StateFlow<Boolean> = (heartbeat?.state ?: MutableStateFlow(HeartbeatState()))
-        .combine(isOffline) { state, offline -> !offline && state.serverReachable == false }
+        .combine(isOffline) { state, offline -> !offline && state.serverDown }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     var blocked by mutableStateOf<UnavailableItem?>(null)
