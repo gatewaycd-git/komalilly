@@ -26,6 +26,9 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) moved to a menu next to the page size selector.
+- **Back button on series and book pages** (phones/tablets): a back arrow next to the title returns to the
+  Browse, Home or Search page you came from, at the same scroll position. Search no longer re-runs the
+  search or pops up the keyboard when you come back to its results.
 - **Server down = downloads**: when the server stops answering while online, the app switches to your
   downloaded books on its own, using the same rules as offline mode (not-downloaded books greyed out, nothing
   leads to an error page). The red bar reads "Server unreachable · showing downloads", and everything switches

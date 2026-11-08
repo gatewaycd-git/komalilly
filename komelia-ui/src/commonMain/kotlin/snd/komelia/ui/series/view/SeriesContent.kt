@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -283,6 +284,7 @@ fun SeriesToolBar(
         modifier = Modifier.padding(start = 10.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
+        ScreenBackButton()
         val mangaBaka = mangaBaka?.titleState
         if (mangaBaka != null) {
             Row(

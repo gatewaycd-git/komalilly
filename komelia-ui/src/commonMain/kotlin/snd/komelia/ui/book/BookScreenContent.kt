@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
@@ -171,6 +172,7 @@ fun BookToolBar(
         modifier = Modifier.padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        ScreenBackButton()
         Text(
             book.metadata.title,
             maxLines = 2,

@@ -97,7 +97,8 @@ class SearchScreen(
             modifier = Modifier.focusRequester(focusRequester)
         )
         LaunchedEffect(Unit) {
-            focusRequester.requestFocus()
+            // only on a fresh search; coming back to existing results shouldn't pop up the keyboard
+            if (vm.query.isEmpty()) focusRequester.requestFocus()
         }
     }
 }

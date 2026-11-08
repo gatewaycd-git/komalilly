@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
 import androidx.compose.runtime.getValue
@@ -55,7 +56,8 @@ class SearchViewModel(
         private set
 
     suspend fun initialize(initialQuery: String?) {
-        if (state.value != LoadState.Uninitialized && initialQuery == query) return
+        // already set up: returning to the screen (initialQuery null) keeps the results and scroll position
+        if (state.value != LoadState.Uninitialized && (initialQuery == null || initialQuery == query)) return
         mutableState.value = LoadState.Loading
         initialQuery?.let { query = it }
         loadSearchResults()
