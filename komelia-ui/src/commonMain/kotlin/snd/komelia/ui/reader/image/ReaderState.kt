@@ -11,7 +11,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
@@ -59,10 +64,21 @@ class ReaderState(
 ) {
     private val previewLoadScope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
     val state = MutableStateFlow<LoadState<Unit>>(LoadState.Uninitialized)
-    val loadingLocalCopy = MutableStateFlow(false)
+    /** Whether the current book's content is read from a downloaded copy rather than streamed. */
+    val isLocalCopy = MutableStateFlow(false)
     val expandImageSettings = MutableStateFlow(false)
 
     val booksState = MutableStateFlow<BookState?>(null)
+
+    init {
+        // next/previous book navigation replaces booksState without going through initialize()
+        booksState
+            .map { it?.currentBook?.id }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .onEach { isLocalCopy.value = bookApi.isContentLocal(it) }
+            .launchIn(stateScope)
+    }
     val series = MutableStateFlow<KomeliaSeries?>(null)
 
     val readerType = MutableStateFlow(ReaderType.PAGED)
@@ -101,7 +117,7 @@ class ReaderState(
             state.value = LoadState.Loading
             val currentBooksState = booksState.value
             if (currentBooksState == null) state.value = LoadState.Loading
-            loadingLocalCopy.value = bookApi.isContentLocal(bookId)
+            isLocalCopy.value = bookApi.isContentLocal(bookId)
             val newBook = bookApi.getOne(bookId)
 
             val bookPages = loadBookPages(newBook.id)

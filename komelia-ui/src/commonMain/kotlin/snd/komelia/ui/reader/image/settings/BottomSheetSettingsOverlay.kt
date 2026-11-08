@@ -94,6 +94,7 @@ import snd.komelia.ui.common.components.AppSliderDefaults
 import snd.komelia.ui.common.components.SwitchWithLabel
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.reader.BookSourceIcon
 import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
@@ -104,6 +105,7 @@ import kotlin.math.roundToInt
 @Composable
 fun BottomSheetSettingsOverlay(
     book: KomeliaBook?,
+    isLocalCopy: Boolean,
     readerType: ReaderType,
     onReaderTypeChange: (ReaderType) -> Unit,
     isColorCorrectionsActive: Boolean,
@@ -178,6 +180,10 @@ fun BottomSheetSettingsOverlay(
                     modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
                 )
             }
+            BookSourceIcon(
+                isLocal = isLocalCopy,
+                modifier = Modifier.padding(end = 12.dp),
+            )
         }
         FilledIconButton(
             onClick = { showSettingsDialog = true },

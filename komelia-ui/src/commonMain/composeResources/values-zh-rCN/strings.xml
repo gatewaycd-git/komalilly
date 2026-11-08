@@ -570,7 +570,8 @@
     <string name="settings_offline_mode_storage_location_reset">重置为内部</string>
     <string name="settings_offline_mode_prefer_local_content">在线时优先使用已下载的文件</string>
     <string name="settings_offline_mode_prefer_local_content_description">从本地存储读取已下载的书籍，而不是从服务器加载</string>
-    <string name="reader_loading_local_copy">正在打开已下载的副本</string>
+    <string name="reader_source_local">正在阅读已下载的副本</string>
+    <string name="reader_source_remote">正在从服务器加载</string>
     <string name="settings_offline_mode_download_complete">下载完成</string>
     <string name="settings_offline_mode_download_canceled">取消</string>
     <string name="settings_offline_mode_logs_nothing_to_show">没有可显示的内容</string>

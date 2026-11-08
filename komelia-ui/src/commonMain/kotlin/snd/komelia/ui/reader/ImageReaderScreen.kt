@@ -136,7 +136,7 @@ class ImageReaderScreen(
                 )
 
                 LoadState.Loading, LoadState.Uninitialized ->
-                    LoadIndicator(vm.readerState.loadingLocalCopy.collectAsState().value)
+                    LoadIndicator(vm.readerState.isLocalCopy.collectAsState().value)
                 is Success -> ReaderScreenContent(vm)
             }
         }
@@ -182,7 +182,7 @@ class ImageReaderScreen(
                     trackColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = .3f),
                     modifier = Modifier.scale(scaleX = 1f, scaleY = 3f).fillMaxWidth()
                 )
-                if (isLocalCopy) LocalCopyIcon(Modifier.align(Alignment.Center))
+                if (isLocalCopy) BookSourceIcon(isLocal = true, modifier = Modifier.align(Alignment.Center))
             }
 
     }

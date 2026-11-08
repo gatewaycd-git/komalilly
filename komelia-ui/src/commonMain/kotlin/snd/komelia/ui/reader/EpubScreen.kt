@@ -84,8 +84,9 @@ class EpubScreen(
                     val isLocalCopy = vm.loadingLocalCopy.collectAsState().value
                     Box(Modifier.fillMaxSize()) {
                         LoadingMaxSizeIndicator()
-                        if (isLocalCopy) LocalCopyIcon(
-                            Modifier.align(Alignment.Center).padding(top = 96.dp)
+                        if (isLocalCopy) BookSourceIcon(
+                            isLocal = true,
+                            modifier = Modifier.align(Alignment.Center).padding(top = 96.dp)
                         )
                     }
                 }

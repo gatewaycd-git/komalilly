@@ -95,6 +95,7 @@ import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 import snd.komelia.ui.settings.imagereader.onnxruntime.TileSizeSelector
 import snd.komelia.ui.settings.imagereader.onnxruntime.UpscaleModeSelector
 import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeInstalled
+import snd.komelia.ui.reader.BookSourceIcon
 import snd.komelia.ui.strings.AppStrings
 import snd.komelia.ui.strings.stringLabels
 import kotlin.math.roundToInt
@@ -102,6 +103,7 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsSideMenuOverlay(
     book: KomeliaBook?,
+    isLocalCopy: Boolean,
     readerType: ReaderType,
     onReaderTypeChange: (ReaderType) -> Unit,
     isColorCorrectionsActive: Boolean,
@@ -170,7 +172,7 @@ fun SettingsSideMenuOverlay(
                 IconButton(onClick = { onShowHelpMenu() }) { Icon(Icons.AutoMirrored.Default.Help, null) }
             }
             if (book != null) {
-                BookTitles(book)
+                BookTitles(book, isLocalCopy)
             }
 
             HorizontalDivider(modifier = Modifier.padding(top = 10.dp))
@@ -482,7 +484,7 @@ private fun PanelsReaderSettingsContent(
 }
 
 @Composable
-private fun BookTitles(book: KomeliaBook) {
+private fun BookTitles(book: KomeliaBook, isLocalCopy: Boolean) {
     Column {
         if (!book.oneshot) {
             Row(verticalAlignment = Alignment.Top) {
@@ -508,7 +510,12 @@ private fun BookTitles(book: KomeliaBook) {
 
             Text(
                 text = book.metadata.title,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.weight(1f)
+            )
+            BookSourceIcon(
+                isLocal = isLocalCopy,
+                backgroundColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.padding(start = 8.dp),
             )
         }
     }

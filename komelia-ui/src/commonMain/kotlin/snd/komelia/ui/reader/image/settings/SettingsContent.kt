@@ -80,10 +80,12 @@ fun BoxScope.SettingsOverlay(
     val flashDuration = commonReaderState.flashDuration.collectAsState().value
     val flashEveryNPages = commonReaderState.flashEveryNPages.collectAsState().value
     val flashWith = commonReaderState.flashWith.collectAsState().value
+    val isLocalCopy = commonReaderState.isLocalCopy.collectAsState().value
 
     if ((windowWidth == COMPACT || windowWidth == MEDIUM) && platform != DESKTOP) {
         BottomSheetSettingsOverlay(
             book = book,
+            isLocalCopy = isLocalCopy,
             readerType = readerType,
             onReaderTypeChange = commonReaderState::onReaderTypeChange,
             isColorCorrectionsActive = isColorCorrectionsActive,
@@ -119,6 +121,7 @@ fun BoxScope.SettingsOverlay(
     } else {
         SettingsSideMenuOverlay(
             book = book,
+            isLocalCopy = isLocalCopy,
             readerType = readerType,
             onReaderTypeChange = commonReaderState::onReaderTypeChange,
             isColorCorrectionsActive = isColorCorrectionsActive,
