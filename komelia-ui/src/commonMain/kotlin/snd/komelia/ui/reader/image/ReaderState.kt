@@ -59,6 +59,7 @@ class ReaderState(
 ) {
     private val previewLoadScope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
     val state = MutableStateFlow<LoadState<Unit>>(LoadState.Uninitialized)
+    val loadingLocalCopy = MutableStateFlow(false)
     val expandImageSettings = MutableStateFlow(false)
 
     val booksState = MutableStateFlow<BookState?>(null)
@@ -100,6 +101,7 @@ class ReaderState(
             state.value = LoadState.Loading
             val currentBooksState = booksState.value
             if (currentBooksState == null) state.value = LoadState.Loading
+            loadingLocalCopy.value = bookApi.isContentLocal(bookId)
             val newBook = bookApi.getOne(bookId)
 
             val bookPages = loadBookPages(newBook.id)

@@ -3,6 +3,7 @@ package snd.komelia.ui.reader.epub
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import snd.komelia.AppNotifications
@@ -37,12 +38,14 @@ class EpubReaderViewModel(
     private val platformType: PlatformType,
     private val bookSiblingsContext: BookSiblingsContext,
 ) : StateScreenModel<LoadState<EpubReaderState>>(LoadState.Uninitialized) {
+    val loadingLocalCopy = MutableStateFlow(false)
 
     suspend fun initialize(navigator: Navigator) {
         when (val state = state.value) {
             LoadState.Loading, is LoadState.Error -> {}
             is LoadState.Success<EpubReaderState> -> state.value.initialize(navigator)
             LoadState.Uninitialized -> {
+                loadingLocalCopy.value = bookApi.isContentLocal(bookId)
 
                 when (epubSettingsRepository.getReaderType().first()) {
                     KOMGA_EPUB -> {

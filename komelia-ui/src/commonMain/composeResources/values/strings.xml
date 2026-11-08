@@ -619,6 +619,7 @@
     <string name="settings_offline_mode_storage_location_reset">Reset to internal</string>
     <string name="settings_offline_mode_prefer_local_content">Prefer downloaded files when online</string>
     <string name="settings_offline_mode_prefer_local_content_description">Read downloaded books from local storage instead of streaming from the server</string>
+    <string name="reader_loading_local_copy">Opening downloaded copy</string>
     <string name="settings_offline_mode_download_complete">Download complete</string>
     <string name="settings_offline_mode_download_canceled">Cancelled</string>
     <string name="settings_offline_mode_logs_nothing_to_show">Nothing to show</string>

@@ -71,4 +71,10 @@ interface KomgaBookApi {
     suspend fun getWebPubManifest(bookId: KomgaBookId): WPPublication
 
     suspend fun getBookEpubResource(bookId: KomgaBookId, resourceName: String): ByteArray
+
+    /**
+     * Whether book content (pages, epub resources) will be read from a locally downloaded copy
+     * rather than streamed from the server. Must not throw.
+     */
+    suspend fun isContentLocal(bookId: KomgaBookId): Boolean = false
 }

@@ -135,7 +135,8 @@ class ImageReaderScreen(
                     onReload = { coroutineScope.launch { vm.initialize(bookId) } }
                 )
 
-                LoadState.Loading, LoadState.Uninitialized -> LoadIndicator()
+                LoadState.Loading, LoadState.Uninitialized ->
+                    LoadIndicator(vm.readerState.loadingLocalCopy.collectAsState().value)
                 is Success -> ReaderScreenContent(vm)
             }
         }
@@ -164,7 +165,7 @@ class ImageReaderScreen(
     }
 
     @Composable
-    private fun LoadIndicator() {
+    private fun LoadIndicator(isLocalCopy: Boolean) {
         var showLoadIndicator by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             delay(100)
@@ -181,6 +182,7 @@ class ImageReaderScreen(
                     trackColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = .3f),
                     modifier = Modifier.scale(scaleX = 1f, scaleY = 3f).fillMaxWidth()
                 )
+                if (isLocalCopy) LocalCopyLabel(Modifier.align(Alignment.Center))
             }
 
     }

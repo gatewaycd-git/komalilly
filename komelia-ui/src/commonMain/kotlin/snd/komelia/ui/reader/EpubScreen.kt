@@ -1,7 +1,13 @@
 package snd.komelia.ui.reader
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import cafe.adriel.voyager.core.model.rememberScreenModel
@@ -74,7 +80,15 @@ class EpubScreen(
                 }
             }
             when (state) {
-                LoadState.Loading, LoadState.Uninitialized -> LoadingMaxSizeIndicator()
+                LoadState.Loading, LoadState.Uninitialized -> {
+                    val isLocalCopy = vm.loadingLocalCopy.collectAsState().value
+                    Box(Modifier.fillMaxSize()) {
+                        LoadingMaxSizeIndicator()
+                        if (isLocalCopy) LocalCopyLabel(
+                            Modifier.align(Alignment.Center).padding(top = 96.dp)
+                        )
+                    }
+                }
                 is LoadState.Error -> ErrorContent(
                     message = state.exception.message ?: state.exception.stackTraceToString(),
                     onExit = {

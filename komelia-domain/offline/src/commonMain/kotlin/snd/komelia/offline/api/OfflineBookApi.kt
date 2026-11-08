@@ -319,6 +319,17 @@ class OfflineBookApi(
         }
     }
 
+    override suspend fun isContentLocal(bookId: KomgaBookId): Boolean {
+        return try {
+            // local PDF page extraction is not implemented
+            mediaRepository.get(bookId).mediaProfile != MediaProfile.PDF
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     private fun OfflineThumbnailBook.toKomgaBookThumbnail() = KomgaBookThumbnail(
         id = this.id,
         bookId = this.bookId,
