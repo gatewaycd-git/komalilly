@@ -10,6 +10,7 @@ object OfflineSettingsTable : Table("SETTINGS") {
     val downloadDirectory = text("download_directory")
     val readProgressSyncDate = long("read_progress_sync_date").nullable()
     val dataSyncDate = long("data_sync_date").nullable()
+    val preferLocalContent = bool("prefer_local_content")
 
     override val primaryKey = PrimaryKey(version)
 }

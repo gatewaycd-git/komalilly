@@ -104,6 +104,8 @@ class OfflineSettingsScreen : Screen {
                 1 -> {
                     val downloadsState = vm.downloadsSate
                     OfflineDownloadsContent(
+                        preferLocalContent = downloadsState.preferLocalContent.collectAsState().value,
+                        onPreferLocalContentChange = downloadsState::onPreferLocalContentChange,
                         storageLocation = downloadsState.storageLocation.collectAsState().value,
                         onStorageLocationChange = downloadsState::onStorageLocationChange,
                         onStorageLocationReset = downloadsState::onStorageLocationReset,

@@ -15,4 +15,5 @@ data class OfflineSettings(
     val serverId: OfflineMediaServerId? = null,
     val readProgressSyncDate: Instant? = null,
     val dataSyncDate: Instant? = null,
+    val preferLocalContent: Boolean = false,
 )

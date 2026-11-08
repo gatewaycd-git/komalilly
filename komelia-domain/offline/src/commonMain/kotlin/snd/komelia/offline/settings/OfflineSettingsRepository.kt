@@ -20,4 +20,7 @@ interface OfflineSettingsRepository {
 
     fun getDownloadDirectory(): Flow<PlatformFile>
     suspend fun putDownloadDirectory(path: PlatformFile)
+
+    fun getPreferLocalContent(): Flow<Boolean>
+    suspend fun putPreferLocalContent(prefer: Boolean)
 }

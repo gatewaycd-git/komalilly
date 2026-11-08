@@ -35,6 +35,9 @@ class OfflineDownloadsState(
     val storageLocation = settingsRepository.getDownloadDirectory()
         .stateIn(coroutineScope, SharingStarted.Eagerly,null)
 
+    val preferLocalContent = settingsRepository.getPreferLocalContent()
+        .stateIn(coroutineScope, SharingStarted.Eagerly, false)
+
     init {
         downloadEvents.onEach { event ->
             when (event) {
@@ -54,6 +57,10 @@ class OfflineDownloadsState(
         } else {
             updateDownloads(event)
         }
+    }
+
+    fun onPreferLocalContentChange(prefer: Boolean) {
+        coroutineScope.launch { settingsRepository.putPreferLocalContent(prefer) }
     }
 
     fun onStorageLocationChange(directory: PlatformFile) {

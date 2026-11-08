@@ -33,6 +33,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
                 it[OfflineSettingsTable.downloadDirectory] = settings.downloadDirectory.toString()
                 it[OfflineSettingsTable.readProgressSyncDate] = settings.readProgressSyncDate?.epochSeconds
                 it[OfflineSettingsTable.dataSyncDate] = settings.dataSyncDate?.epochSeconds
+                it[OfflineSettingsTable.preferLocalContent] = settings.preferLocalContent
             }
         }
     }
@@ -45,6 +46,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             downloadDirectory = PlatformFile(this[OfflineSettingsTable.downloadDirectory]),
             readProgressSyncDate = this[OfflineSettingsTable.readProgressSyncDate]?.let { Instant.fromEpochSeconds(it) },
             dataSyncDate = this[OfflineSettingsTable.dataSyncDate]?.let { Instant.fromEpochSeconds(it) },
+            preferLocalContent = this[OfflineSettingsTable.preferLocalContent],
         )
     }
 }

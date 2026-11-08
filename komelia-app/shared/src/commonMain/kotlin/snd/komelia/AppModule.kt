@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.io.files.Path
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
+import snd.komelia.api.LocalFirstBookApi
 import snd.komelia.api.RemoteActuatorApi
 import snd.komelia.api.RemoteAnnouncementsApi
 import snd.komelia.api.RemoteApi
@@ -133,6 +134,9 @@ abstract class AppModule {
 
         val isOffline = offlineRepositories?.offlineSettingsRepository?.getOfflineMode()?.stateIn(initScope)
             ?: MutableStateFlow(false)
+        val preferLocalContent = offlineRepositories?.offlineSettingsRepository?.getPreferLocalContent()
+            ?.stateIn(initScope)
+            ?: MutableStateFlow(false)
         val currentUserFlow = MutableStateFlow<KomgaUser?>(null)
         val currentServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
 
@@ -155,7 +159,9 @@ abstract class AppModule {
                 komgaClientFactory = komgaClientFactory,
                 offlineRepositories = offlineRepositories,
                 offlineEvents = offlineModule?.komgaEvents,
-                komfMangaBaka = komfMangaBaka
+                komfMangaBaka = komfMangaBaka,
+                localBookApi = offlineModule?.komgaApi?.bookApi,
+                preferLocalContent = preferLocalContent,
             )
         }.stateIn(initScope)
 
@@ -165,7 +171,9 @@ abstract class AppModule {
                 komgaClientFactory = komgaClientFactoryNoCache,
                 offlineRepositories = offlineRepositories,
                 offlineEvents = offlineModule?.komgaEvents,
-                komfMangaBaka = komfMangaBaka
+                komfMangaBaka = komfMangaBaka,
+                localBookApi = offlineModule?.komgaApi?.bookApi,
+                preferLocalContent = preferLocalContent,
             )
         }.stateIn(initScope)
 
@@ -266,13 +274,24 @@ abstract class AppModule {
         offlineRepositories: OfflineRepositories?,
         offlineEvents: SharedFlow<KomgaEvent>?,
         komfMangaBaka: Flow<KomfMangaBakaClient?>,
+        localBookApi: KomgaBookApi?,
+        preferLocalContent: StateFlow<Boolean>,
     ) = RemoteApi(
         actuatorApi = RemoteActuatorApi(komgaClientFactory.actuatorClient()),
         announcementsApi = RemoteAnnouncementsApi(komgaClientFactory.announcementClient()),
         bookApi = RemoteBookApi(
             bookClient = komgaClientFactory.bookClient(),
             offlineBookRepository = offlineRepositories?.bookRepository
-        ),
+        ).let { remote ->
+            val offlineBookRepository = offlineRepositories?.bookRepository
+            if (localBookApi != null && offlineBookRepository != null) LocalFirstBookApi(
+                remote = remote,
+                local = localBookApi,
+                offlineBookRepository = offlineBookRepository,
+                preferLocal = preferLocalContent,
+            )
+            else remote
+        },
         collectionsApi = RemoteCollectionsApi(komgaClientFactory.collectionClient(), komfMangaBaka),
         fileSystemApi = RemoteFileSystemApi(komgaClientFactory.fileSystemClient()),
         libraryApi = RemoteLibraryApi(komgaClientFactory.libraryClient()),

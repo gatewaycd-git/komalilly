@@ -51,4 +51,12 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putDownloadDirectory(path: PlatformFile) {
         wrapper.transform { it.copy(downloadDirectory = path) }
     }
+
+    override fun getPreferLocalContent(): Flow<Boolean> {
+        return wrapper.mapState { it.preferLocalContent }
+    }
+
+    override suspend fun putPreferLocalContent(prefer: Boolean) {
+        wrapper.transform { it.copy(preferLocalContent = prefer) }
+    }
 }
