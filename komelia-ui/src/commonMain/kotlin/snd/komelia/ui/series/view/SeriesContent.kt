@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
 import androidx.compose.animation.AnimatedVisibility
@@ -120,6 +121,7 @@ fun SeriesContent(
     library: KomgaLibrary?,
     onLibraryClick: (KomgaLibrary) -> Unit,
     seriesMenuActions: SeriesMenuActions,
+    downloadedBooksCount: Int?,
     onFilterClick: (SeriesScreenFilter) -> Unit,
     currentTab: SeriesTab,
     onTabChange: (SeriesTab) -> Unit,
@@ -193,6 +195,8 @@ fun SeriesContent(
                                 library = library,
                                 onLibraryClick = onLibraryClick,
                                 onFilterClick = onFilterClick,
+                                seriesMenuActions = seriesMenuActions,
+                                downloadedBooksCount = downloadedBooksCount,
                             )
                         }
                     }
@@ -477,6 +481,8 @@ fun Series(
     library: KomgaLibrary,
     onLibraryClick: (KomgaLibrary) -> Unit,
     onFilterClick: (SeriesScreenFilter) -> Unit,
+    seriesMenuActions: SeriesMenuActions,
+    downloadedBooksCount: Int?,
 ) {
     val width = LocalWindowWidth.current
     val animation: FiniteAnimationSpec<IntSize> = remember(series) {
@@ -513,6 +519,13 @@ fun Series(
                         alternateTitles = series.metadata.alternateTitles,
                         onFilterClick = onFilterClick,
                         modifier = Modifier,
+                    )
+                    SeriesDownloadControls(
+                        series = series,
+                        actions = seriesMenuActions,
+                        downloadedBooksCount = downloadedBooksCount,
+                        unavailable = series.deleted || library.unavailable,
+                        modifier = Modifier.padding(top = 10.dp),
                     )
                     HorizontalDivider(Modifier.padding(vertical = 10.dp))
                     SeriesSummary(

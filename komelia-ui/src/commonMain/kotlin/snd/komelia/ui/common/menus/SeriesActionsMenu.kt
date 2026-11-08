@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
 import androidx.compose.foundation.background
@@ -20,6 +21,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_add_to_collection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_analyze
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_confirm_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_confirm_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_refresh_metadata
@@ -167,7 +170,7 @@ fun SeriesActionsMenu(
         val offlineAvailable = LocalOfflineAvailable.current
         if (!isOffline && showDownloadOption && offlineAvailable) {
             DropdownMenuItem(
-                text = { Text("Download") },
+                text = { Text(stringResource(Res.string.series_download)) },
                 onClick = { showDownloadDialog = true },
             )
         }
@@ -179,7 +182,7 @@ fun SeriesActionsMenu(
                 if (deleteIsHovered.value) Modifier.background(MaterialTheme.colorScheme.errorContainer)
                 else Modifier
             DropdownMenuItem(
-                text = { Text("Delete downloaded") },
+                text = { Text(stringResource(Res.string.series_delete_downloaded)) },
                 onClick = { showDeleteDownloadedDialog = true },
                 modifier = Modifier
                     .hoverable(deleteInteractionSource)

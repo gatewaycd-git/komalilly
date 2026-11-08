@@ -199,6 +199,7 @@ class ViewModelFactory(
         libraries = dependencies.komgaSharedState.libraries,
         seriesApi = komgaApi.seriesApi,
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
+        offlineBookRepository = dependencies.offlineDependencies?.repositories?.bookRepository,
         komfMangaBakaClient = dependencies.komfClientFactory.mangaBaka(),
         komfSettingsRepository = dependencies.appRepositories.komfSettingsRepository,
         bookApi = komgaApi.bookApi,

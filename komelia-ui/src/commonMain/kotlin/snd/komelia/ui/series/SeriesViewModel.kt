@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import snd.komelia.komga.api.KomgaReferentialApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.offline.tasks.OfflineTaskEmitter
+import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.KomfSettingsRepository
 import snd.komelia.ui.LoadState
@@ -53,6 +55,7 @@ class SeriesViewModel(
     private val events: SharedFlow<KomgaEvent>,
     private val seriesApi: KomgaSeriesApi,
     private val taskEmitter: OfflineTaskEmitter?,
+    private val offlineBookRepository: OfflineBookRepository?,
     private val komfMangaBakaClient: KomfMangaBakaClient,
     private val komfSettingsRepository: KomfSettingsRepository,
     bookApi: KomgaBookApi,
@@ -66,6 +69,14 @@ class SeriesViewModel(
     private val reloadJobsFlow = MutableSharedFlow<Unit>(1, 0, BufferOverflow.DROP_OLDEST)
 
     val series = MutableStateFlow(series?.withSortedTags())
+
+    /** Books of this series downloaded to this device; null when offline features aren't available. */
+    val downloadedBooksCount = MutableStateFlow<Int?>(null)
+
+    suspend fun refreshDownloadedCount() {
+        val repository = offlineBookRepository ?: return
+        downloadedBooksCount.value = repository.findAll(seriesId).count { it.fileDownloaded }
+    }
     private val mangaBakaTags = MutableStateFlow<List<KomfMangaBakaTag>?>(null)
     val mangaBakaState = this.series.map { series ->
         series?.mangaBakaMetadata?.let {

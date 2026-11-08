@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
 import androidx.compose.runtime.Composable
@@ -14,6 +15,10 @@ import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LocalReloadEvents
+import snd.komelia.ui.LocalBookDownloadEvents
+import snd.komelia.ui.LocalKomgaEvents
+import snd.komelia.offline.sync.model.DownloadEvent
+import kotlinx.coroutines.launch
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
@@ -73,6 +78,15 @@ class SeriesScreen(
             onDispose { vm.stopKomgaEventHandler() }
         }
 
+        // keep the downloaded count current as downloads finish or books are added/removed
+        val downloadEvents = LocalBookDownloadEvents.current
+        val komgaEvents = LocalKomgaEvents.current
+        LaunchedEffect(seriesId) {
+            vm.refreshDownloadedCount()
+            launch { downloadEvents?.collect { if (it is DownloadEvent.BookDownloadCompleted) vm.refreshDownloadedCount() } }
+            komgaEvents.collect { vm.refreshDownloadedCount() }
+        }
+
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
             when (val state = vm.state.collectAsState().value) {
                 is Error -> ErrorContent(
@@ -87,6 +101,7 @@ class SeriesScreen(
                         library = vm.library.collectAsState().value,
                         onLibraryClick = { navigator.push(LibraryScreen(it.id)) },
                         seriesMenuActions = vm.seriesMenuActions(),
+                        downloadedBooksCount = vm.downloadedBooksCount.collectAsState().value,
                         onFilterClick = { filter ->
                             val series = requireNotNull(vm.series.value)
                             navigator.push(LibraryScreen(series.libraryId, filter))

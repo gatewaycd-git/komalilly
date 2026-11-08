@@ -1,0 +1,111 @@
+package snd.komelia.ui.series.view
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_confirm_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_confirm_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_confirm
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_downloaded_count
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.komga.api.model.KomeliaSeries
+import snd.komelia.ui.LocalOfflineAvailable
+import snd.komelia.ui.LocalOfflineMode
+import snd.komelia.ui.common.menus.SeriesMenuActions
+import snd.komelia.ui.dialogs.ConfirmationDialog
+import snd.komelia.ui.dialogs.permissions.DownloadNotificationRequestDialog
+
+/**
+ * Series page counterpart of the book page's download buttons: how many books are downloaded, plus
+ * "Download series" (while any book isn't downloaded) and "Delete downloaded series" (once any is).
+ * Uses the same actions and confirmations as the series actions menu.
+ */
+@Composable
+fun SeriesDownloadControls(
+    series: KomeliaSeries,
+    actions: SeriesMenuActions,
+    downloadedBooksCount: Int?,
+    unavailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (!LocalOfflineAvailable.current || downloadedBooksCount == null) return
+    val isOffline = LocalOfflineMode.current.collectAsState().value
+    val canDownload = !isOffline && !unavailable && downloadedBooksCount < series.booksCount
+    val canDelete = downloadedBooksCount > 0
+    if (!canDownload && !canDelete) return
+
+    var showDownloadDialog by remember { mutableStateOf(false) }
+    if (showDownloadDialog) {
+        var permissionRequested by remember { mutableStateOf(false) }
+        DownloadNotificationRequestDialog { permissionRequested = true }
+        if (permissionRequested) {
+            ConfirmationDialog(
+                stringResource(Res.string.series_download_confirm, series.metadata.title),
+                onDialogConfirm = { actions.download(series) },
+                onDialogDismiss = { showDownloadDialog = false }
+            )
+        }
+    }
+
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    if (showDeleteDialog) {
+        ConfirmationDialog(
+            title = stringResource(Res.string.series_delete_confirm_title),
+            body = stringResource(Res.string.series_delete_confirm_body, series.metadata.title),
+            onDialogConfirm = { actions.deleteDownloaded(series) },
+            onDialogDismiss = { showDeleteDialog = false },
+            buttonConfirmColor = MaterialTheme.colorScheme.errorContainer
+        )
+    }
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (canDelete) {
+            Text(
+                stringResource(Res.string.series_downloaded_count, downloadedBooksCount, series.booksCount),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (canDownload) {
+                ElevatedButton(onClick = { showDownloadDialog = true }) {
+                    Icon(Icons.Default.Download, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(Res.string.series_download))
+                }
+            }
+            if (canDelete) {
+                ElevatedButton(
+                    onClick = { showDeleteDialog = true },
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
+                ) {
+                    Text(stringResource(Res.string.series_delete_downloaded))
+                }
+            }
+        }
+    }
+}

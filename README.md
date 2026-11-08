@@ -29,6 +29,9 @@ Changes compared to upstream:
   metadata and read progress, no file). In offline mode they appear with a grey overlay over the cover and a
   "Not available offline" caption and can't be opened; next/previous book skips them. Deleting a download keeps the
   book listed as unavailable while the series has other downloads.
+- **Series download buttons**: the series page shows how many books are downloaded ("2 of 12 downloaded") with
+  **Download series** and **Delete downloaded series** buttons next to the cover, matching the book page; the series
+  actions menu uses the same names.
 - Build fixes for Android and web targets.
 
 ### Upstream downloads:

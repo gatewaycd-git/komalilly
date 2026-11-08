@@ -157,9 +157,10 @@
     <string name="series_mark_read">标记为已读</string>
     <string name="series_mark_unread">标记为未读</string>
     <string name="series_add_to_collection">添加到收藏</string>
-    <string name="series_download">下载</string>
+    <string name="series_download">下载系列</string>
+    <string name="series_downloaded_count">已下载 %1$d / %2$d</string>
     <string name="series_download_confirm">下载系列 %1$s？</string>
-    <string name="series_delete_downloaded">删除已下载内容</string>
+    <string name="series_delete_downloaded">删除已下载的系列</string>
     <string name="series_auto_identify">自动刮削</string>
     <string name="series_identify">刮削 (Komf)</string>
     <string name="series_reset_metadata">重置元数据 (Komf)</string>
