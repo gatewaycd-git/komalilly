@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_auto_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_auto_offline_description
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_unreachable_timeout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_download_canceled
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_download_complete
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_prefer_local_content
@@ -38,6 +41,8 @@ import io.github.vinceglb.filekit.PlatformFile
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.formatDecimal
 import snd.komelia.offline.sync.model.DownloadEvent
+import snd.komelia.ui.common.components.DropdownChoiceMenu
+import snd.komelia.ui.common.components.LabeledEntry
 import snd.komelia.ui.common.components.SwitchWithLabel
 import snd.komelia.ui.dialogs.permissions.StoragePermissionRequestDialog
 import snd.komga.client.book.KomgaBookId
@@ -47,6 +52,10 @@ import kotlin.coroutines.cancellation.CancellationException
 fun OfflineDownloadsContent(
     preferLocalContent: Boolean,
     onPreferLocalContentChange: (Boolean) -> Unit,
+    autoOfflineOnStartup: Boolean,
+    onAutoOfflineOnStartupChange: (Boolean) -> Unit,
+    serverUnreachableTimeout: Int,
+    onServerUnreachableTimeoutChange: (Int) -> Unit,
     storageLocation: PlatformFile?,
 
     onStorageLocationChange: (PlatformFile) -> Unit,
@@ -65,6 +74,37 @@ fun OfflineDownloadsContent(
                     style = MaterialTheme.typography.bodySmall,
                 )
             },
+        )
+        HorizontalDivider()
+
+        SwitchWithLabel(
+            checked = autoOfflineOnStartup,
+            onCheckedChange = onAutoOfflineOnStartupChange,
+            label = { Text(stringResource(Res.string.settings_offline_mode_auto_offline)) },
+            supportingText = {
+                Text(
+                    stringResource(Res.string.settings_offline_mode_auto_offline_description),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            },
+        )
+
+        val timeoutOptions = remember {
+            listOf(
+                LabeledEntry(15, "15 s"),
+                LabeledEntry(30, "30 s"),
+                LabeledEntry(60, "1 min"),
+                LabeledEntry(120, "2 min"),
+                LabeledEntry(300, "5 min"),
+            )
+        }
+        DropdownChoiceMenu(
+            selectedOption = timeoutOptions.firstOrNull { it.value == serverUnreachableTimeout }
+                ?: LabeledEntry(serverUnreachableTimeout, "$serverUnreachableTimeout s"),
+            options = timeoutOptions,
+            onOptionChange = { onServerUnreachableTimeoutChange(it.value) },
+            label = { Text(stringResource(Res.string.settings_offline_mode_unreachable_timeout)) },
+            inputFieldModifier = Modifier.fillMaxWidth(),
         )
         HorizontalDivider()
 

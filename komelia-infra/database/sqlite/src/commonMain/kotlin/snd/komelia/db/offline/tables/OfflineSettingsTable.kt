@@ -11,6 +11,8 @@ object OfflineSettingsTable : Table("SETTINGS") {
     val readProgressSyncDate = long("read_progress_sync_date").nullable()
     val dataSyncDate = long("data_sync_date").nullable()
     val preferLocalContent = bool("prefer_local_content")
+    val serverUnreachableTimeout = integer("server_unreachable_timeout")
+    val autoOfflineOnStartup = bool("auto_offline_on_startup")
 
     override val primaryKey = PrimaryKey(version)
 }

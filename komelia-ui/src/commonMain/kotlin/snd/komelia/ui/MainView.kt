@@ -44,6 +44,7 @@ import snd.komelia.ui.Theme.ThemeType
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.dialogs.update.UpdateDialog
 import snd.komelia.ui.dialogs.update.UpdateProgressDialog
+import snd.komelia.ui.heartbeat.ServerHeartbeatDialogs
 import snd.komelia.ui.komf.KomfMainScreen
 import snd.komelia.ui.login.LoginScreen
 import snd.komelia.ui.platform.BackPressHandler
@@ -179,6 +180,10 @@ private fun MainContent(
         }
 
         if (canProceed) CurrentScreen()
+
+        val viewModelFactory = LocalViewModelFactory.current
+        val heartbeatState = remember { viewModelFactory.getServerHeartbeatState() }
+        if (heartbeatState != null) ServerHeartbeatDialogs(heartbeatState, navigator)
     }
 
 }

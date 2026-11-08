@@ -22,6 +22,7 @@ import snd.komelia.updates.AppUpdater
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.OnnxRuntimeInstaller
 import snd.komf.client.KomfClientFactory
+import snd.komelia.heartbeat.ServerHeartbeat
 
 data class DependencyContainer(
     val appRepositories: AppRepositories,
@@ -51,5 +52,6 @@ data class DependencyContainer(
     val panelDetector: KomeliaPanelDetector?,
 
     val offlineDependencies: OfflineDependencies?,
+    val serverHeartbeat: ServerHeartbeat? = null,
 )
 

@@ -16,4 +16,6 @@ data class OfflineSettings(
     val readProgressSyncDate: Instant? = null,
     val dataSyncDate: Instant? = null,
     val preferLocalContent: Boolean = false,
+    val serverUnreachableTimeoutSeconds: Int = 30,
+    val autoOfflineOnStartup: Boolean = true,
 )

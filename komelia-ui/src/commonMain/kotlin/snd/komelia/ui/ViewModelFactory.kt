@@ -1,5 +1,7 @@
 package snd.komelia.ui
 
+import snd.komelia.ui.heartbeat.ServerHeartbeatState
+
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.Navigator
@@ -278,6 +280,21 @@ class ViewModelFactory(
             offlineServerRepository = dependencies.offlineDependencies?.repositories?.mediaServerRepository,
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             offlineLibraryApi = dependencies.offlineDependencies?.komgaApi?.libraryApi,
+            serverHeartbeat = dependencies.serverHeartbeat,
+        )
+    }
+
+    fun getServerHeartbeatState(): ServerHeartbeatState? {
+        val heartbeat = dependencies.serverHeartbeat ?: return null
+        val offlineRepositories = dependencies.offlineDependencies?.repositories ?: return null
+        return ServerHeartbeatState(
+            heartbeat = heartbeat,
+            settingsRepository = appRepositories.settingsRepository,
+            offlineSettingsRepository = offlineRepositories.offlineSettingsRepository,
+            offlineUserRepository = offlineRepositories.userRepository,
+            offlineServerRepository = offlineRepositories.mediaServerRepository,
+            authState = dependencies.komgaSharedState,
+            notifications = dependencies.appNotifications,
         )
     }
 

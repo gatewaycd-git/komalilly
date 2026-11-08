@@ -23,4 +23,12 @@ interface OfflineSettingsRepository {
 
     fun getPreferLocalContent(): Flow<Boolean>
     suspend fun putPreferLocalContent(prefer: Boolean)
+
+    /** Seconds without a server response before offering to switch to offline mode. */
+    fun getServerUnreachableTimeout(): Flow<Int>
+    suspend fun putServerUnreachableTimeout(seconds: Int)
+
+    /** Whether to go offline automatically when the server can't be reached at startup. */
+    fun getAutoOfflineOnStartup(): Flow<Boolean>
+    suspend fun putAutoOfflineOnStartup(enabled: Boolean)
 }

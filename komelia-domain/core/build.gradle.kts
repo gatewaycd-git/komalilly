@@ -91,5 +91,9 @@ kotlin {
             implementation(projects.komeliaInfra.imageDecoder.vips)
             implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
+
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }

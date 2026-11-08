@@ -25,6 +25,7 @@ import kotlinx.io.files.Path
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
 import snd.komelia.api.LocalFirstBookApi
+import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.api.RemoteActuatorApi
 import snd.komelia.api.RemoteAnnouncementsApi
 import snd.komelia.api.RemoteApi
@@ -184,6 +185,18 @@ abstract class AppModule {
             serverUrl = currentServerUrl
         )
 
+        // pings the actual server (not the offline api) so it also detects when the server comes back
+        val serverHeartbeat = offlineRepositories?.offlineSettingsRepository?.let { offlineSettings ->
+            val remoteUserClient = komgaClientFactoryNoCache.userClient()
+            ServerHeartbeat(
+                ping = { remoteUserClient.getMe() },
+                isLoggedIn = komgaSharedState.authenticatedUser.map { it != null },
+                isOffline = isOffline,
+                unreachableTimeoutSeconds = offlineSettings.getServerUnreachableTimeout(),
+                scope = initScope,
+            ).also { it.start() }
+        }
+
 
         val colorCorrectionStep = ColorCorrectionStep(appRepositories.bookColorCorrectionRepository)
         val imagePipeline = createImagePipeline(
@@ -261,6 +274,7 @@ abstract class AppModule {
             upscaler = upscaler,
             panelDetector = panelDetector,
             offlineDependencies = offlineModule,
+            serverHeartbeat = serverHeartbeat,
         )
         afterInit(dependencies)
         return dependencies

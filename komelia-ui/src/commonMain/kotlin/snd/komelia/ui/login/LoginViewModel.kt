@@ -4,6 +4,7 @@ import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_startup_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
@@ -20,8 +21,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
+import snd.komelia.heartbeat.ServerHeartbeat
+import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaUserApi
@@ -55,6 +59,7 @@ class LoginViewModel(
     private val offlineServerRepository: OfflineMediaServerRepository?,
     private val offlineSettingsRepository: OfflineSettingsRepository?,
     private val offlineLibraryApi: OfflineLibraryApi?,
+    private val serverHeartbeat: ServerHeartbeat?,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     var url = MutableStateFlow("")
@@ -161,6 +166,7 @@ class LoginViewModel(
             tryLogin()
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
+            if (isServerUnreachable(e) && tryAutoOffline()) return
             mutableState.value = LoadState.Error(e)
             autoLoginError.value = when (e) {
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url)
@@ -171,6 +177,32 @@ class LoginViewModel(
 
                 else -> getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
             }
+        }
+    }
+
+    /**
+     * Server unreachable at startup: log in as this server's offline user, if one exists and the
+     * "go offline automatically" setting is on. Returns whether offline mode was entered.
+     */
+    private suspend fun tryAutoOffline(): Boolean {
+        val settings = offlineSettingsRepository ?: return false
+        val libraryApi = offlineLibraryApi ?: return false
+        val user = offlineUser.value ?: return false
+        if (!settings.getAutoOfflineOnStartup().first()) return false
+
+        return try {
+            settings.putOfflineMode(true)
+            settings.putUserId(user.id)
+            serverHeartbeat?.markAutoOffline()
+            komgaAuthState.setStateValues(user.toKomgaUser(), libraryApi.getLibraries())
+            notifications.add(AppNotification.Normal(getString(Res.string.heartbeat_startup_offline)))
+            mutableState.value = LoadState.Success(Unit)
+            true
+        } catch (e: Throwable) {
+            currentCoroutineContext().ensureActive()
+            logger.warn(e) { "Failed to switch to offline mode" }
+            settings.putOfflineMode(false)
+            false
         }
     }
 

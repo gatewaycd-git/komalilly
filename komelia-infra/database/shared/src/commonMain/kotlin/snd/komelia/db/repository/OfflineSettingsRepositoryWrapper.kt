@@ -59,4 +59,20 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putPreferLocalContent(prefer: Boolean) {
         wrapper.transform { it.copy(preferLocalContent = prefer) }
     }
+
+    override fun getServerUnreachableTimeout(): Flow<Int> {
+        return wrapper.mapState { it.serverUnreachableTimeoutSeconds }
+    }
+
+    override suspend fun putServerUnreachableTimeout(seconds: Int) {
+        wrapper.transform { it.copy(serverUnreachableTimeoutSeconds = seconds) }
+    }
+
+    override fun getAutoOfflineOnStartup(): Flow<Boolean> {
+        return wrapper.mapState { it.autoOfflineOnStartup }
+    }
+
+    override suspend fun putAutoOfflineOnStartup(enabled: Boolean) {
+        wrapper.transform { it.copy(autoOfflineOnStartup = enabled) }
+    }
 }

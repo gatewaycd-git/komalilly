@@ -38,6 +38,12 @@ class OfflineDownloadsState(
     val preferLocalContent = settingsRepository.getPreferLocalContent()
         .stateIn(coroutineScope, SharingStarted.Eagerly, false)
 
+    val autoOfflineOnStartup = settingsRepository.getAutoOfflineOnStartup()
+        .stateIn(coroutineScope, SharingStarted.Eagerly, true)
+
+    val serverUnreachableTimeout = settingsRepository.getServerUnreachableTimeout()
+        .stateIn(coroutineScope, SharingStarted.Eagerly, 30)
+
     init {
         downloadEvents.onEach { event ->
             when (event) {
@@ -61,6 +67,14 @@ class OfflineDownloadsState(
 
     fun onPreferLocalContentChange(prefer: Boolean) {
         coroutineScope.launch { settingsRepository.putPreferLocalContent(prefer) }
+    }
+
+    fun onAutoOfflineOnStartupChange(enabled: Boolean) {
+        coroutineScope.launch { settingsRepository.putAutoOfflineOnStartup(enabled) }
+    }
+
+    fun onServerUnreachableTimeoutChange(seconds: Int) {
+        coroutineScope.launch { settingsRepository.putServerUnreachableTimeout(seconds) }
     }
 
     fun onStorageLocationChange(directory: PlatformFile) {

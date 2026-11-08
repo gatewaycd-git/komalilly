@@ -857,4 +857,19 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
 
     override suspend fun putDownloadDirectory(path: PlatformFile) {
     }
+
+    override fun getPreferLocalContent(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun putPreferLocalContent(prefer: Boolean) {
+    }
+
+    override fun getServerUnreachableTimeout(): Flow<Int> = flowOf(30)
+
+    override suspend fun putServerUnreachableTimeout(seconds: Int) {
+    }
+
+    override fun getAutoOfflineOnStartup(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun putAutoOfflineOnStartup(enabled: Boolean) {
+    }
 }

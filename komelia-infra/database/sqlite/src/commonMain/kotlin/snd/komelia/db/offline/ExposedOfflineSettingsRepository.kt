@@ -34,6 +34,8 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
                 it[OfflineSettingsTable.readProgressSyncDate] = settings.readProgressSyncDate?.epochSeconds
                 it[OfflineSettingsTable.dataSyncDate] = settings.dataSyncDate?.epochSeconds
                 it[OfflineSettingsTable.preferLocalContent] = settings.preferLocalContent
+                it[OfflineSettingsTable.serverUnreachableTimeout] = settings.serverUnreachableTimeoutSeconds
+                it[OfflineSettingsTable.autoOfflineOnStartup] = settings.autoOfflineOnStartup
             }
         }
     }
@@ -47,6 +49,8 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             readProgressSyncDate = this[OfflineSettingsTable.readProgressSyncDate]?.let { Instant.fromEpochSeconds(it) },
             dataSyncDate = this[OfflineSettingsTable.dataSyncDate]?.let { Instant.fromEpochSeconds(it) },
             preferLocalContent = this[OfflineSettingsTable.preferLocalContent],
+            serverUnreachableTimeoutSeconds = this[OfflineSettingsTable.serverUnreachableTimeout],
+            autoOfflineOnStartup = this[OfflineSettingsTable.autoOfflineOnStartup],
         )
     }
 }
