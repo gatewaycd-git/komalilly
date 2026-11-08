@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.io.Sink
+import kotlinx.io.IOException
 import kotlinx.io.files.Path
 import snd.komelia.offline.book.actions.BookKomgaImportAction
 import snd.komelia.offline.library.actions.LibraryKomgaImportAction
@@ -54,7 +54,7 @@ class BookDownloadService(
 
     fun downloadBook(bookId: KomgaBookId): Flow<DownloadEvent> {
         return flow {
-            var file: PlatformFile? = null
+            var downloaded: DownloadedFile? = null
             val book = bookClient.getOne(bookId)
             try {
                 val user = userClient.getMe()
@@ -62,7 +62,7 @@ class BookDownloadService(
                 val library = libraryClient.getLibrary(book.libraryId)
                 val series = seriesClient.getOneSeries(book.seriesId)
 
-                val bookFile = doDownload(library, series, book).also { file = it }
+                val bookFile = doDownload(library, series, book).also { downloaded = it }.file
 
                 val offlineServer = saveServerAction.execute(serverUrl)
                 libraryImportAction.execute(library, offlineServer.id)
@@ -74,8 +74,11 @@ class BookDownloadService(
                     userId = offlineUser.id,
                     localFileModifiedDate = book.fileLastModified
                 )
+                // only report completion once the book is usable offline
+                emit(DownloadEvent.BookDownloadCompleted(book))
             } catch (e: Exception) {
-                file?.let { deleteFile(it) }
+                // a replaced copy is already the new, complete file; keep it rather than leave the book without one
+                downloaded?.let { if (!it.replacedExisting) deleteFile(it.file) }
                 currentCoroutineContext().ensureActive()
                 logger.catching(e)
                 emit(
@@ -93,9 +96,9 @@ class BookDownloadService(
         library: KomgaLibrary,
         series: KomgaSeries,
         book: KomgaBook,
-    ): PlatformFile {
+    ): DownloadedFile {
         val url = URLBuilder(onlineServerUrl.value).build()
-        val (file, output) = prepareOutput(
+        val target = prepareOutput(
             downloadRoot = libraryDownloadPath.first(),
             serverName = buildString {
                 append(url.host)
@@ -107,6 +110,7 @@ class BookDownloadService(
             bookFileName = Path(book.url).name,
         )
 
+        val output = target.sink
         try {
             bookClient.getBookFile(book.id) { response ->
                 val length = response.headers["Content-Length"]?.toLong() ?: 0L
@@ -117,19 +121,24 @@ class BookDownloadService(
                     output.writePacket(channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong()))
                     emit(BookDownloadProgress(book, length, channel.totalBytesRead))
                 }
+
+                // a connection that ends early without an error must not produce a truncated "complete" file
+                val expected = if (length > 0) length else book.sizeBytes
+                val received = channel.totalBytesRead
+                if (expected > 0 && received != expected) {
+                    throw IOException("Incomplete download: received $received of $expected bytes")
+                }
             }
-        } catch (e: Exception) {
-            deleteFile(file)
-            throw e
-        } finally {
             output.close()
+            return DownloadedFile(target.commit(), target.replacesExisting)
+        } catch (e: Exception) {
+            runCatching { output.close() }
+            runCatching { target.discard() }
+            throw e
         }
-
-        val event = DownloadEvent.BookDownloadCompleted(book)
-        emit(event)
-
-        return file
     }
+
+    private class DownloadedFile(val file: PlatformFile, val replacedExisting: Boolean)
 }
 
 internal expect suspend fun prepareOutput(
@@ -138,6 +147,6 @@ internal expect suspend fun prepareOutput(
     libraryName: String,
     seriesName: String,
     bookFileName: String,
-): Pair<PlatformFile, Sink>
+): DownloadTarget
 
 internal expect suspend fun deleteFile(file: PlatformFile)

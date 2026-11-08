@@ -1,7 +1,6 @@
 package snd.komelia.offline.sync
 
 import io.github.vinceglb.filekit.PlatformFile
-import kotlinx.io.Sink
 
 internal actual suspend fun prepareOutput(
     downloadRoot: PlatformFile,
@@ -9,7 +8,7 @@ internal actual suspend fun prepareOutput(
     libraryName: String,
     seriesName: String,
     bookFileName: String,
-): Pair<PlatformFile, Sink> {
+): DownloadTarget {
     TODO("Not yet implemented")
 }
 

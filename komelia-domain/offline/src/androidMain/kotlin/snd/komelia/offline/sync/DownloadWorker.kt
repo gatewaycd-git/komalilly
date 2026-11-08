@@ -12,6 +12,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.plugins.ServerResponseException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -29,6 +32,7 @@ import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.logError
 import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.logInfo
 import snd.komelia.offline.sync.repository.LogJournalRepository
 import snd.komga.client.book.KomgaBookId
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.roundToInt
@@ -37,6 +41,7 @@ internal const val bookIdDataKey = "bookId"
 private val notificationIdCounter = AtomicInteger(1)
 const val downloadChannelId = "downloads_channel"
 private val jobLimit = Semaphore(4)
+private const val MAX_DOWNLOAD_ATTEMPTS = 3
 
 private val logger = KotlinLogging.logger { }
 
@@ -78,6 +83,7 @@ class DownloadWorker(
 
     private suspend fun downloadBook(bookId: KomgaBookId): Result {
         val isSuccess = AtomicBoolean(false)
+        var lastError: Throwable? = null
 
         try {
             downloadService.downloadBook(bookId)
@@ -96,7 +102,8 @@ class DownloadWorker(
                         }
 
                         is BookDownloadError -> {
-                            setErrorNotification(it)
+                            lastError = it.error
+                            setErrorNotification(it, willRetry = shouldRetry(it.error))
                             logsJournalRepository.logError(it.error) { "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}" }
                             isSuccess.set(false)
                         }
@@ -104,6 +111,7 @@ class DownloadWorker(
                 }
         } catch (e: Throwable) {
             logger.catching(e)
+            lastError = e
             sharedEvents.emit(BookDownloadError(bookId = bookId, error = e))
             currentCoroutineContext().ensureActive()
         } finally {
@@ -112,16 +120,32 @@ class DownloadWorker(
             }
         }
 
-        return if (isSuccess.get()) Result.success() else Result.failure()
+        return when {
+            isSuccess.get() -> Result.success()
+            lastError?.let { shouldRetry(it) } == true -> Result.retry()
+            else -> Result.failure()
+        }
     }
 
-    private fun setErrorNotification(event: BookDownloadError) {
+    /** Network problems are worth retrying a few times; anything else would fail the same way again. */
+    private fun shouldRetry(error: Throwable): Boolean {
+        if (runAttemptCount >= MAX_DOWNLOAD_ATTEMPTS - 1) return false
+        return when (error) {
+            is CancellationException -> false
+            is ServerResponseException, is HttpRequestTimeoutException -> true
+            is ResponseException -> false
+            is IOException -> true
+            else -> false
+        }
+    }
+
+    private fun setErrorNotification(event: BookDownloadError, willRetry: Boolean) {
         val notification = createBaseNotification()
         notification.setContentTitle(event.book?.metadata?.title ?: event.bookId.value)
         val errorMessage =
             if (event.error is CancellationException) "Cancelled"
             else event.error.message ?: event.error::class.simpleName
-        notification.setContentText(errorMessage)
+        notification.setContentText(if (willRetry) "Retrying: $errorMessage" else errorMessage)
         applicationContext.notify(notificationId, notification.build())
     }
 

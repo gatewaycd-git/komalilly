@@ -3,10 +3,16 @@ package snd.komelia.offline.sync
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.delete
 import kotlinx.io.Sink
+import kotlinx.io.asSink
 import kotlinx.io.buffered
-import kotlinx.io.files.SystemFileSystem
 import snd.jni.DesktopPlatform
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.exists
+import kotlin.io.path.outputStream
 
 internal actual suspend fun prepareOutput(
     downloadRoot: PlatformFile,
@@ -14,7 +20,7 @@ internal actual suspend fun prepareOutput(
     libraryName: String,
     seriesName: String,
     bookFileName: String,
-): Pair<PlatformFile, Sink> {
+): DownloadTarget {
 
     val filePath = when (DesktopPlatform.Current) {
         DesktopPlatform.Windows -> downloadRoot.file.toPath()
@@ -31,9 +37,27 @@ internal actual suspend fun prepareOutput(
     }
 
     filePath.parent.createDirectories()
+    val partPath = filePath.resolveSibling(filePath.fileName.toString() + PARTIAL_DOWNLOAD_SUFFIX)
+    val replacesExisting = filePath.exists()
+    val sink = partPath.outputStream().asSink().buffered()
 
-    val kotlinxIoPath = kotlinx.io.files.Path(filePath.toString())
-    return PlatformFile(filePath.toFile()) to SystemFileSystem.sink(kotlinxIoPath).buffered()
+    return object : DownloadTarget {
+        override val sink: Sink = sink
+        override val replacesExisting = replacesExisting
+
+        override suspend fun commit(): PlatformFile {
+            try {
+                Files.move(partPath, filePath, StandardCopyOption.ATOMIC_MOVE)
+            } catch (e: AtomicMoveNotSupportedException) {
+                Files.move(partPath, filePath, StandardCopyOption.REPLACE_EXISTING)
+            }
+            return PlatformFile(filePath.toFile())
+        }
+
+        override suspend fun discard() {
+            partPath.deleteIfExists()
+        }
+    }
 }
 
 
