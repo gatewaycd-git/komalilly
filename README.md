@@ -32,6 +32,7 @@ Changes compared to upstream:
 - **Series download buttons**: the series page shows how many books are downloaded ("2 of 12 downloaded") with
   **Download series** and **Delete downloaded series** buttons next to the cover, matching the book page; the series
   actions menu uses the same names.
+- **Show/hide password** toggle (eye icon) on the Komga login screen.
 - Build fixes for Android and web targets.
 
 ### Upstream downloads:

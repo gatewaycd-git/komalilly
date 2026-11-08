@@ -1023,6 +1023,8 @@
     <string name="login_url">Server URL</string>
     <string name="login_username">Username</string>
     <string name="login_password">Password</string>
+    <string name="login_password_show">Show password</string>
+    <string name="login_password_hide">Hide password</string>
     <string name="login_apikey">API Key</string>
     <string name="login_offline_mode">Offline mode</string>
     <string name="login_login">Login</string>

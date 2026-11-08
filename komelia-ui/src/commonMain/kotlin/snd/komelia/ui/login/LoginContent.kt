@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_android_lan_access_dialog
@@ -37,6 +44,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_go_offlin
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_login
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_offline_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_hide
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_show
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_retry
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_url
@@ -136,11 +145,22 @@ fun ColumnScope.LoginForm(
             .focusProperties { next = third }
     )
 
+    var passwordVisible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = password,
         onValueChange = onPasswordChange,
-        visualTransformation = PasswordVisualTransformation(),
+        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         label = { Text(stringResource(Res.string.login_password)) },
+        trailingIcon = {
+            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                Icon(
+                    imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = stringResource(
+                        if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show
+                    )
+                )
+            }
+        },
         modifier = Modifier
             .withTextFieldNavigation(
                 onEnterPress = {
