@@ -1,4 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
+
+import snd.komelia.ui.heartbeat.guardSeriesClick
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,7 +66,7 @@ fun SeriesImageCard(
     }
     ItemCard(
         modifier = modifier,
-        onClick = onSeriesClick,
+        onClick = guardSeriesClick(series.id, onSeriesClick),
         onLongClick = onSeriesSelect,
         image = {
             SeriesCardHoverOverlay(
@@ -92,7 +95,7 @@ fun SeriesSimpleImageCard(
 ) {
     ItemCard(
         modifier = modifier,
-        onClick = onSeriesClick,
+        onClick = guardSeriesClick(series.id, onSeriesClick),
         image = {
             SeriesImageOverlay(
                 series = series,
@@ -236,10 +239,11 @@ fun SeriesDetailedListCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val guardedClick = guardSeriesClick(series.id, onClick)
     Card(
         modifier
             .cursorForHand()
-            .clickable { onClick() }) {
+            .clickable { guardedClick?.invoke() }) {
         Row(
             Modifier
                 .fillMaxWidth()

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformType
@@ -50,7 +52,7 @@ class SearchScreen(
 
                 when (val state = vm.state.collectAsState().value) {
                     is LoadState.Error -> ErrorContent(
-                        state.exception.message ?: "Error",
+                        errorMessage(state.exception, "Error"),
                         onReload = vm::reload
                     )
 

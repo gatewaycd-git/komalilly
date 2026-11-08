@@ -31,6 +31,7 @@ import snd.komelia.ui.MainScreen
 import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
@@ -64,9 +65,12 @@ class EpubScreen(
         val outdatedCopyCheck = remember { viewModelFactory.getOutdatedCopyCheck() }
         val outdatedCopyPrompt = rememberOutdatedCopyPrompt()
         val notifications = LocalNotifications.current
+        val unavailableGuard = rememberUnavailableBookGuard()
         LaunchedEffect(bookId) {
             // ask before loading anything; not again when returning to an already loaded reader
             if (vm.state.value == LoadState.Uninitialized) {
+                // not downloaded and the server is down: explain instead of failing with a connection error
+                if (unavailableGuard.blocks(bookId)) return@LaunchedEffect
                 val outdated = outdatedCopyCheck?.findOutdatedCopy(bookId)
                 if (outdated != null && outdatedCopyPrompt.ask() == OutdatedCopyChoice.DOWNLOAD_UPDATE) {
                     outdatedCopyCheck.downloadUpdate(outdated)
@@ -112,7 +116,7 @@ class EpubScreen(
                     }
                 }
                 is LoadState.Error -> ErrorContent(
-                    message = state.exception.message ?: state.exception.stackTraceToString(),
+                    message = errorMessage(state.exception, state.exception.stackTraceToString()),
                     onExit = {
                         val screen = book?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
                             ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)
@@ -128,6 +132,17 @@ class EpubScreen(
             }
         }
         OutdatedCopyDialog(outdatedCopyPrompt)
+        val loadError = (state as? LoadState.Error)?.exception
+        LaunchedEffect(loadError) { loadError?.let { unavailableGuard.onLoadError(it) } }
+        UnavailableBookDialog(unavailableGuard, onBack = {
+            if (navigator.canPop) navigator.pop()
+            else navigator.replaceAll(
+                MainScreen(
+                    book?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
+                        ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)
+                )
+            )
+        })
     }
 
 }

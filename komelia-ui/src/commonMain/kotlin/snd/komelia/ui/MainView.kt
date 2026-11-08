@@ -45,6 +45,8 @@ import snd.komelia.ui.Theme.ThemeType
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.dialogs.update.UpdateDialog
 import snd.komelia.ui.dialogs.update.UpdateProgressDialog
+import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.heartbeat.ServerAvailabilityDialog
 import snd.komelia.ui.heartbeat.ServerHeartbeatDialogs
 import snd.komelia.ui.komf.KomfMainScreen
 import snd.komelia.ui.login.LoginScreen
@@ -116,7 +118,8 @@ fun MainView(
                 LocalBookDownloadEvents provides dependencies.offlineDependencies?.bookDownloadEvents,
                 LocalOfflineMode provides dependencies.isOffline,
                 LocalKomgaState provides dependencies.komgaSharedState,
-                LocalOfflineAvailable provides (dependencies.offlineDependencies != null)
+                LocalOfflineAvailable provides (dependencies.offlineDependencies != null),
+                LocalServerAvailability provides viewModelFactory.getServerAvailability(),
             ) {
                 MainContent(platformType, dependencies.komgaSharedState)
 
@@ -185,6 +188,7 @@ private fun MainContent(
         val viewModelFactory = LocalViewModelFactory.current
         val heartbeatState = remember { viewModelFactory.getServerHeartbeatState() }
         if (heartbeatState != null) ServerHeartbeatDialogs(heartbeatState, navigator)
+        ServerAvailabilityDialog(viewModelFactory.getServerAvailability(), heartbeatState, navigator)
     }
 
 }

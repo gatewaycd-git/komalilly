@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +46,7 @@ import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.collection.CollectionScreen
 import snd.komelia.ui.common.components.AppFilterChipDefaults
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.common.menus.LibraryActionsMenu
 import snd.komelia.ui.common.menus.LibraryMenuActions
@@ -90,7 +92,7 @@ class LibraryScreen(
 
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
             when (val state = vm.state.collectAsState().value) {
-                is Error -> ErrorContent(message = state.exception.message ?: "Unknown Error", onReload = vm::reload)
+                is Error -> ErrorContent(message = errorMessage(state.exception, "Unknown Error"), onReload = vm::reload)
                 Uninitialized, Loading, is Success -> {
                     Column {
                         if (vm.showToolbar.collectAsState().value) {
@@ -129,7 +131,7 @@ class LibraryScreen(
 
         when (val state = seriesTabState.state.collectAsState().value) {
             is Error -> ErrorContent(
-                message = state.exception.message ?: "Unknown Error",
+                message = errorMessage(state.exception, "Unknown Error"),
                 onReload = seriesTabState::reload
             )
 
@@ -173,7 +175,7 @@ class LibraryScreen(
         when (val state = collectionsTabState.state.collectAsState().value) {
             Uninitialized -> LoadingMaxSizeIndicator()
             is Error -> ErrorContent(
-                message = state.exception.message ?: "Unknown Error",
+                message = errorMessage(state.exception, "Unknown Error"),
                 onReload = collectionsTabState::reload
             )
 

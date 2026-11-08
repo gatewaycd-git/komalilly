@@ -41,6 +41,7 @@ import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.MainScreen
+import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.color.view.ColorCorrectionScreen
 import snd.komelia.ui.common.components.ErrorContent
@@ -104,10 +105,13 @@ class ImageReaderScreen(
         val outdatedCopyCheck = remember { viewModelFactory.getOutdatedCopyCheck() }
         val outdatedCopyPrompt = rememberOutdatedCopyPrompt()
         val notifications = LocalNotifications.current
+        val unavailableGuard = rememberUnavailableBookGuard()
         LaunchedEffect(Unit) {
             val bookId = KomgaBookId(currentBookId)
             // ask before loading anything; not again when returning to an already loaded reader
             if (vm.readerState.state.value == LoadState.Uninitialized) {
+                // not downloaded and the server is down: explain instead of failing with a connection error
+                if (unavailableGuard.blocks(bookId)) return@LaunchedEffect
                 val outdated = outdatedCopyCheck?.findOutdatedCopy(bookId)
                 if (outdated != null && outdatedCopyPrompt.ask() == OutdatedCopyChoice.DOWNLOAD_UPDATE) {
                     outdatedCopyCheck.downloadUpdate(outdated)
@@ -150,7 +154,7 @@ class ImageReaderScreen(
             when (val result = vmState.value) {
                 is LoadState.Error -> ErrorContent(
                     exception = result.exception,
-                    onExit = { onExit(navigator, currentBook) },
+                    onExit = { exitToBook(navigator, currentBook) },
                     onReload = { coroutineScope.launch { vm.initialize(bookId) } }
                 )
 
@@ -160,6 +164,18 @@ class ImageReaderScreen(
             }
         }
         OutdatedCopyDialog(outdatedCopyPrompt)
+        val loadError = (vmState.value as? LoadState.Error)?.exception
+        LaunchedEffect(loadError) { loadError?.let { unavailableGuard.onLoadError(it) } }
+        UnavailableBookDialog(unavailableGuard, onBack = { exitToBook(navigator, currentBook) })
+    }
+
+    /** Like [onExit], but never a no-op: without a screen to return to, opens the book page. */
+    private fun exitToBook(navigator: Navigator, book: KomeliaBook?) {
+        when {
+            navigator.canPop -> navigator.pop()
+            book != null -> navigator.replace(MainScreen(bookScreen(book)))
+            else -> navigator.replace(MainScreen(BookScreen(bookId, bookSiblingsContext)))
+        }
     }
 
     @Composable

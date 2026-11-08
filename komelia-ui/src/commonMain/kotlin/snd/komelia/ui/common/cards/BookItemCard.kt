@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.heartbeat.guardBookClick
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -91,7 +94,7 @@ fun BookImageCard(
     }
     ItemCard(
         modifier = modifier,
-        onClick = onBookClick,
+        onClick = guardBookClick(book, onBookClick),
         onLongClick = onSelect,
         image = {
             BookHoverOverlay(
@@ -127,7 +130,7 @@ fun BookSimpleImageCard(
 ) {
     ItemCard(
         modifier = modifier,
-        onClick = onBookClick,
+        onClick = guardBookClick(book, onBookClick),
         image = {
             BookImageOverlay(
                 book = book,
@@ -227,11 +230,15 @@ private fun BookImageOverlay(
     }
 }
 
-/** In offline mode, books listed without a downloaded file (other books of a partly downloaded series). */
+/**
+ * Books without a downloaded file that can't be opened right now: in offline mode (other books of a partly
+ * downloaded series), or online while the server isn't answering.
+ */
 @Composable
 fun isUnavailableOffline(book: KomeliaBook): Boolean {
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    return isOffline && !book.downloaded
+    val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+    return (isOffline || serverUnreachable) && !book.downloaded
 }
 
 @Composable
@@ -376,7 +383,7 @@ fun BookDetailedListCard(
     Card(
         modifier
             .cursorForHand()
-            .combinedClickable(onClick = onClick ?: {}, onLongClick = onSelect)
+            .combinedClickable(onClick = guardBookClick(book, onClick) ?: {}, onLongClick = onSelect)
             .hoverable(interactionSource)
             .fillMaxWidth()
     ) {

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_server_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_unknown
 import org.jetbrains.compose.resources.stringResource
+import snd.komelia.heartbeat.isServerUnreachable
 
 @Composable
 fun ErrorContent(
@@ -27,11 +30,23 @@ fun ErrorContent(
     onExit: (() -> Unit)? = null,
 ) {
     val unknownError = stringResource(Res.string.error_unknown)
+    val serverUnreachable = stringResource(Res.string.error_server_unreachable)
     val messageString = remember(exception) {
+        if (isServerUnreachable(exception)) return@remember serverUnreachable
         exception.message?.let { message -> "${exception::class.simpleName} $message" }
             ?: exception::class.simpleName ?: unknownError
     }
     ErrorContent(messageString, onReload, onExit)
+}
+
+/**
+ * The text to show for a failed load: plain words when the server can't be reached, otherwise the error's
+ * own message (or [fallback]).
+ */
+@Composable
+fun errorMessage(exception: Throwable, fallback: String): String {
+    if (isServerUnreachable(exception)) return stringResource(Res.string.error_server_unreachable)
+    return exception.message ?: fallback
 }
 
 @Composable

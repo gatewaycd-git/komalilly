@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import snd.komelia.ui.heartbeat.ServerAvailability
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
 import snd.komelia.ui.reader.OutdatedCopyCheck
 
@@ -299,6 +303,17 @@ class ViewModelFactory(
         )
     }
 
+    private val sharedServerAvailability by lazy {
+        ServerAvailability(
+            heartbeat = dependencies.serverHeartbeat,
+            isOffline = dependencies.isOffline,
+            bookRepository = dependencies.offlineDependencies?.repositories?.bookRepository,
+            scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+        )
+    }
+
+    fun getServerAvailability(): ServerAvailability = sharedServerAvailability
+
     fun getServerHeartbeatState(): ServerHeartbeatState? {
         val heartbeat = dependencies.serverHeartbeat ?: return null
         val offlineRepositories = dependencies.offlineDependencies?.repositories ?: return null
@@ -310,6 +325,7 @@ class ViewModelFactory(
             offlineServerRepository = offlineRepositories.mediaServerRepository,
             authState = dependencies.komgaSharedState,
             notifications = dependencies.appNotifications,
+            bookApi = komgaApi.bookApi,
         )
     }
 

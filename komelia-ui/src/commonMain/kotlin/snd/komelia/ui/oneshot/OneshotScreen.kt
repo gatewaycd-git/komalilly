@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.collection.CollectionScreen
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.library.LibraryScreen
 import snd.komelia.ui.platform.BackPressHandler
@@ -78,7 +80,7 @@ class OneshotScreen(
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
             when {
                 state is LoadState.Error -> ErrorContent(
-                    message = state.exception.message ?: "Unknown Error",
+                    message = errorMessage(state.exception, "Unknown Error"),
                     onReload = vm::reload
                 )
 

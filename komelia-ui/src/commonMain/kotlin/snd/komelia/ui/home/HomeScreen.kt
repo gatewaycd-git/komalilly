@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.home.edit.FilterEditScreen
 import snd.komelia.ui.platform.ScreenPullToRefreshBox
 import snd.komelia.ui.reader.readerScreen
@@ -54,7 +56,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
             when (val state = vm.state.collectAsState().value) {
                 is LoadState.Error -> ErrorContent(
-                    message = state.exception.message ?: "Unknown Error",
+                    message = errorMessage(state.exception, "Unknown Error"),
                     onReload = vm::reload
                 )
 

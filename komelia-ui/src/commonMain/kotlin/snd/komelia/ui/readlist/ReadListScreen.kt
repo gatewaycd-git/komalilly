@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.readlist
 
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.ScreenPullToRefreshBox
@@ -48,7 +50,7 @@ class ReadListScreen(val readListId: KomgaReadListId) : ReloadableScreen {
             when (val state = vm.state.collectAsState().value) {
                 Uninitialized -> LoadingMaxSizeIndicator()
                 is Error -> ErrorContent(
-                    message = state.exception.message ?: "Unknown Error",
+                    message = errorMessage(state.exception, "Unknown Error"),
                     onReload = vm::reload
                 )
 

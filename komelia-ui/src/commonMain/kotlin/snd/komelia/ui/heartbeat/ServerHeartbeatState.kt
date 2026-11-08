@@ -7,12 +7,14 @@ import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.heartbeat.HeartbeatState
 import snd.komelia.heartbeat.ServerHeartbeat
+import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.ui.login.LoginScreen
+import snd.komga.client.book.KomgaBookId
 
 /** Actions behind the server heartbeat dialog: switching to offline mode. */
 class ServerHeartbeatState(
@@ -23,6 +25,7 @@ class ServerHeartbeatState(
     private val offlineServerRepository: OfflineMediaServerRepository,
     private val authState: KomgaAuthenticationState,
     private val notifications: AppNotifications,
+    private val bookApi: KomgaBookApi,
 ) {
     val state: StateFlow<HeartbeatState> = heartbeat.state
 
@@ -31,6 +34,17 @@ class ServerHeartbeatState(
         val url = settingsRepository.getServerUrl().first()
         val server = offlineServerRepository.findByUrl(url) ?: return null
         return offlineUserRepository.findAll().firstOrNull { it.serverId == server.id }
+    }
+
+    /**
+     * Whether [bookId] can't be opened right now: online, its content isn't on the device, and the server
+     * doesn't answer. Uses the latest heartbeat result when it says the server is up, otherwise pings once.
+     */
+    suspend fun isBookUnavailable(bookId: KomgaBookId): Boolean {
+        if (offlineSettingsRepository.getOfflineMode().first()) return false
+        if (bookApi.isContentLocal(bookId)) return false
+        if (heartbeat.state.value.serverReachable == true) return false
+        return !heartbeat.checkNow()
     }
 
     suspend fun goOffline(navigator: Navigator) {
