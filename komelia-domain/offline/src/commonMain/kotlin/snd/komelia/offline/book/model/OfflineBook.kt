@@ -37,5 +37,13 @@ data class OfflineBook(
         return copy(remoteUnavailable = true)
     }
 
+    /** This book as a metadata-only entry: listed offline as unavailable, without a file. */
+    fun toMetadataOnly(): OfflineBook = copy(fileDownloaded = false, fileDownloadPath = metadataOnlyPath())
+
+    companion object {
+        /** Placeholder [fileDownloadPath] of metadata-only books. Never read or delete it. */
+        fun metadataOnlyPath() = PlatformFile("")
+    }
+
 
 }

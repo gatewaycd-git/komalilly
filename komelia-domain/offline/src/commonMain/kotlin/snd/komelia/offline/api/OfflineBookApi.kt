@@ -113,12 +113,21 @@ class OfflineBookApi(
         return Page.empty()
     }
 
+    // siblings that are listed but not downloaded can't be opened offline, so step over them
     override suspend fun getBookSiblingPrevious(bookId: KomgaBookId): KomeliaBook? {
-        return komeliaBookRepository.findPreviousInSeriesOrNull(bookId, userId)
+        var sibling = komeliaBookRepository.findPreviousInSeriesOrNull(bookId, userId)
+        while (sibling != null && !sibling.downloaded) {
+            sibling = komeliaBookRepository.findPreviousInSeriesOrNull(sibling.id, userId)
+        }
+        return sibling
     }
 
     override suspend fun getBookSiblingNext(bookId: KomgaBookId): KomeliaBook? {
-        return komeliaBookRepository.findNextInSeriesOrNull(bookId, userId)
+        var sibling = komeliaBookRepository.findNextInSeriesOrNull(bookId, userId)
+        while (sibling != null && !sibling.downloaded) {
+            sibling = komeliaBookRepository.findNextInSeriesOrNull(sibling.id, userId)
+        }
+        return sibling
     }
 
     override suspend fun updateMetadata(

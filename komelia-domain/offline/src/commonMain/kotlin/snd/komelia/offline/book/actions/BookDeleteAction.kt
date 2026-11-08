@@ -31,6 +31,21 @@ class BookDeleteAction(
 ) : OfflineAction {
 
     suspend fun execute(bookId: KomgaBookId) {
+        val existing = bookRepository.get(bookId)
+        if (existing.fileDownloaded) {
+            val seriesBooks = bookRepository.findAll(existing.seriesId)
+            val otherDownloaded = seriesBooks.any { it.id != bookId && it.fileDownloaded }
+            if (otherDownloaded) {
+                // the series is still partly downloaded: keep listing this book offline, as unavailable
+                bookRepository.save(existing.toMetadataOnly())
+                komgaEvents.emit(BookChanged(existing.id, existing.seriesId, existing.libraryId))
+                taskEmitter.deleteBookFiles(existing.fileDownloadPath)
+                return
+            }
+            // last downloaded book of the series: its metadata-only siblings go with it
+            seriesBooks.filter { it.id != bookId && !it.fileDownloaded }.forEach { execute(it.id) }
+        }
+
         val book = transactionTemplate.execute {
             val book = bookRepository.get(bookId)
             readProgressRepository.deleteAllBy(bookId)

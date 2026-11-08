@@ -89,6 +89,13 @@ class BookDownloadService(
                         logger.warn(e) { "Failed to delete previous copy $previousFile of book $bookId" }
                     }
                 }
+                // list the series' other books offline as unavailable; not worth failing the download over
+                try {
+                    bookImportAction.importSeriesSiblings(book.seriesId, offlineUser.id)
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    logger.warn(e) { "Failed to import other books of series ${book.seriesId}" }
+                }
                 // only report completion once the book is usable offline
                 emit(DownloadEvent.BookDownloadCompleted(book))
             } catch (e: Exception) {

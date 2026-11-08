@@ -30,6 +30,9 @@ import snd.komga.client.book.KomgaBookPage
 import snd.komga.client.book.MediaProfile
 import snd.komga.client.book.ReadProgress
 import snd.komga.client.book.WPLink
+import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.search.anyOfBooks
+import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.user.KomgaUserId
 import kotlin.time.Instant
@@ -86,15 +89,51 @@ class BookKomgaImportAction(
         komgaEvents.emit(event)
     }
 
+    /**
+     * Imports the books of a series that aren't downloaded as metadata-only entries (with cover and read progress),
+     * so offline mode can list them as unavailable. Downloaded books are left untouched.
+     */
+    suspend fun importSeriesSiblings(seriesId: KomgaSeriesId, userId: KomgaUserId?) {
+        val remoteBooks = bookClient.getBookList(
+            conditionBuilder = anyOfBooks { seriesId { isEqualTo(seriesId) } },
+            pageRequest = KomgaPageRequest(unpaged = true)
+        ).content
+        for (remoteBook in remoteBooks) {
+            if (bookRepository.find(remoteBook.id)?.fileDownloaded == true) continue
+            importMetadataOnly(remoteBook, userId)
+        }
+    }
+
+    /** Imports or refreshes [book] as a metadata-only entry, unless it is downloaded. */
+    suspend fun importMetadataOnly(book: KomgaBook, userId: KomgaUserId?) {
+        val event = transactionTemplate.execute {
+            val existing = bookRepository.find(book.id)
+            if (existing?.fileDownloaded == true) return@execute null
+            val offlineBook = doImport(
+                book = book,
+                offlinePath = OfflineBook.metadataOnlyPath(),
+                userId = userId,
+                fileModifiedDate = book.fileLastModified,
+                metadataOnly = true,
+            )
+            if (existing != null) KomgaEvent.BookChanged(offlineBook.id, offlineBook.seriesId, offlineBook.libraryId)
+            else KomgaEvent.BookAdded(offlineBook.id, offlineBook.seriesId, offlineBook.libraryId)
+        }
+        event?.let { komgaEvents.emit(it) }
+    }
+
     private suspend fun doImport(
         book: KomgaBook,
         offlinePath: PlatformFile,
         userId: KomgaUserId?,
         fileModifiedDate: Instant,
+        metadataOnly: Boolean = false,
     ): OfflineBook {
         val offlineBook = book.toOfflineBook(offlinePath, fileModifiedDate)
+            .let { if (metadataOnly) it.toMetadataOnly() else it }
         val offlineBookMetadata = book.metadata.toOfflineBookMetadata(book.id)
-        val offlineMedia = getOfflineMedia(book)
+        // metadata-only books can't be read, so skip the per-page and epub reading data
+        val offlineMedia = if (metadataOnly) getOfflineMediaSummary(book) else getOfflineMedia(book)
         val offlineBookThumbnail = bookClient.getThumbnails(book.id)
             .firstOrNull { it.selected }
             ?.let { thumb ->
@@ -111,6 +150,19 @@ class BookKomgaImportAction(
         taskEmitter.aggregateSeriesMetadata(book.seriesId)
         return offlineBook
     }
+
+    private fun getOfflineMediaSummary(book: KomgaBook) = OfflineMedia(
+        bookId = book.id,
+        status = book.media.status,
+        mediaType = book.media.mediaType,
+        mediaProfile = book.media.mediaProfile,
+        comment = book.media.comment,
+        epubDivinaCompatible = book.media.epubDivinaCompatible,
+        epubIsKepub = book.media.epubIsKepub,
+        pageCount = book.media.pagesCount,
+        pages = emptyList(),
+        extension = null
+    )
 
     private suspend fun getOfflineMedia(book: KomgaBook): OfflineMedia {
         val offlineBookPages = bookClient.getBookPages(book.id).map { it.toOfflineBookPage(book.id) }

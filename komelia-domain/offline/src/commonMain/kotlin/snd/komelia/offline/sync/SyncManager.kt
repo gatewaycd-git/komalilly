@@ -130,18 +130,32 @@ class SyncManager(
         for (localBook in books) {
             try {
                 val remoteBook = bookClient.getOne(localBook.id)
-                bookImportAction.execute(
-                    book = remoteBook,
-                    offlinePath = localBook.fileDownloadPath,
-                    userId = userId,
-                    localFileModifiedDate = localBook.localFileLastModified
-                )
+                if (localBook.fileDownloaded) {
+                    bookImportAction.execute(
+                        book = remoteBook,
+                        offlinePath = localBook.fileDownloadPath,
+                        userId = userId,
+                        localFileModifiedDate = localBook.localFileLastModified
+                    )
+                } else {
+                    bookImportAction.importMetadataOnly(remoteBook, userId)
+                }
             } catch (e: ClientRequestException) {
                 logger.catching(e)
                 logJournalRepository.logError(e) { "Book import error '${localBook.name}'" }
                 if (e.response.status == HttpStatusCode.NotFound) {
                     bookMarkDeletedAction.execute(localBook.id)
                 }
+            }
+        }
+
+        // pick up books added to the series on the server since the last sync
+        if (books.any { it.fileDownloaded }) {
+            try {
+                bookImportAction.importSeriesSiblings(series.id, userId)
+            } catch (e: ClientRequestException) {
+                logger.catching(e)
+                logJournalRepository.logError(e) { "Series books import error '${series.name}'" }
             }
         }
     }
