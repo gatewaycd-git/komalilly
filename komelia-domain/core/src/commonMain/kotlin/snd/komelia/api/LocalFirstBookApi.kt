@@ -1,7 +1,11 @@
 package snd.komelia.api
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.getAndUpdate
+import snd.komelia.AppNotification
+import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komga.client.book.KomgaBookId
@@ -17,14 +21,17 @@ private val logger = KotlinLogging.logger { }
  * while delegating everything else (metadata, read progress) to the remote api.
  *
  * Local content is used when [preferLocal] is enabled or when the remote file is known to be unavailable.
- * Any failure to read local content falls back to the remote api.
+ * Any failure to read local content falls back to the remote api; the book then streams from the server
+ * for the rest of the session and the user is notified once.
  */
 class LocalFirstBookApi(
     private val remote: KomgaBookApi,
     private val local: KomgaBookApi,
     private val offlineBookRepository: OfflineBookRepository,
     private val preferLocal: StateFlow<Boolean>,
+    private val notifications: AppNotifications? = null,
 ) : KomgaBookApi by remote {
+    private val localReadFailures = MutableStateFlow<Set<KomgaBookId>>(emptySet())
 
     override suspend fun getBookPages(bookId: KomgaBookId): List<KomgaBookPage> =
         localOrRemote(bookId, { local.getBookPages(bookId) }, { remote.getBookPages(bookId) })
@@ -54,6 +61,7 @@ class LocalFirstBookApi(
     }
 
     private suspend fun useLocal(bookId: KomgaBookId): Boolean {
+        if (bookId in localReadFailures.value) return false
         val offlineBook = try {
             offlineBookRepository.find(bookId)
         } catch (e: CancellationException) {
@@ -79,7 +87,15 @@ class LocalFirstBookApi(
         } catch (e: Throwable) {
             // catch Throwable: extractors may throw errors, not only exceptions, for unsupported content
             logger.warn(e) { "Failed to read local content for book $bookId, falling back to remote" }
+            onLocalReadFailure(bookId)
             remoteCall()
+        }
+    }
+
+    private fun onLocalReadFailure(bookId: KomgaBookId) {
+        val previous = localReadFailures.getAndUpdate { it + bookId }
+        if (bookId !in previous) {
+            notifications?.add(AppNotification.Normal("Couldn't read downloaded copy, streaming from server"))
         }
     }
 }

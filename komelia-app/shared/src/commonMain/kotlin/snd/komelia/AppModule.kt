@@ -289,6 +289,7 @@ abstract class AppModule {
                 local = localBookApi,
                 offlineBookRepository = offlineBookRepository,
                 preferLocal = preferLocalContent,
+                notifications = appNotifications,
             )
             else remote
         },

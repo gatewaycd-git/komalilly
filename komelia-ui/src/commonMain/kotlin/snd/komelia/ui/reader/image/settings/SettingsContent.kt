@@ -81,6 +81,8 @@ fun BoxScope.SettingsOverlay(
     val flashEveryNPages = commonReaderState.flashEveryNPages.collectAsState().value
     val flashWith = commonReaderState.flashWith.collectAsState().value
     val isLocalCopy = commonReaderState.isLocalCopy.collectAsState().value
+    // runs each time the overlay is shown (this composable returns early while hidden)
+    LaunchedEffect(Unit) { commonReaderState.refreshIsLocalCopy() }
 
     if ((windowWidth == COMPACT || windowWidth == MEDIUM) && platform != DESKTOP) {
         BottomSheetSettingsOverlay(

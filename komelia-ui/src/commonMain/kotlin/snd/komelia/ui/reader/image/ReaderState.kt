@@ -79,6 +79,12 @@ class ReaderState(
             .onEach { isLocalCopy.value = bookApi.isContentLocal(it) }
             .launchIn(stateScope)
     }
+
+    /** Re-checks the content source, e.g. after a failed local read switched the book to streaming. */
+    fun refreshIsLocalCopy() {
+        val bookId = booksState.value?.currentBook?.id ?: return
+        stateScope.launch { isLocalCopy.value = bookApi.isContentLocal(bookId) }
+    }
     val series = MutableStateFlow<KomeliaSeries?>(null)
 
     val readerType = MutableStateFlow(ReaderType.PAGED)
