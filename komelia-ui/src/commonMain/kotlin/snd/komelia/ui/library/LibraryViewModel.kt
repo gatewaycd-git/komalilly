@@ -121,10 +121,10 @@ class LibraryViewModel(
     fun initialize(seriesFilter: SeriesScreenFilter? = null) {
         if (state.value !is Uninitialized) return
 
-        if (seriesFilter != null) toBrowseTab()
-        // Browse opens on Books when the user prefers it; a series filter always shows series
+        // Browse reopens on the last chosen Series | Books tab; a series filter (e.g. a genre link) shows series
+        if (seriesFilter != null) currentTab = SERIES
         else screenModelScope.launch {
-            if (settingsRepository.getBrowseDefaultBooks().first()) toBooksTab()
+            if (settingsRepository.getBrowseShowsBooks().first()) currentTab = BOOKS
         }
 
         screenModelScope.launch { loadItemCounts() }
@@ -168,10 +168,12 @@ class LibraryViewModel(
 
     fun toBrowseTab() {
         currentTab = SERIES
+        screenModelScope.launch { settingsRepository.putBrowseShowsBooks(false) }
     }
 
     fun toBooksTab() {
         currentTab = BOOKS
+        screenModelScope.launch { settingsRepository.putBrowseShowsBooks(true) }
     }
 
     fun toCollectionsTab() {

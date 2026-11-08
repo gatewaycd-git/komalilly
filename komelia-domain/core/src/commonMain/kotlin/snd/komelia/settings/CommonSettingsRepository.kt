@@ -26,9 +26,9 @@ interface CommonSettingsRepository {
     fun getBookListLayout(): Flow<BooksLayout>
     suspend fun putBookListLayout(layout: BooksLayout)
 
-    /** Browse opens on the Books tab instead of Series. */
-    fun getBrowseDefaultBooks(): Flow<Boolean>
-    suspend fun putBrowseDefaultBooks(books: Boolean)
+    /** Browse was last left on the Books tab (instead of Series); it reopens there. */
+    fun getBrowseShowsBooks(): Flow<Boolean>
+    suspend fun putBrowseShowsBooks(books: Boolean)
 
     fun getCheckForUpdatesOnStartup(): Flow<Boolean>
     suspend fun putCheckForUpdatesOnStartup(check: Boolean)

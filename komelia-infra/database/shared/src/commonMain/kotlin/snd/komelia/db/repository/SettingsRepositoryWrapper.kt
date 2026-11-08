@@ -64,12 +64,12 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(bookListLayout = layout) }
     }
 
-    override fun getBrowseDefaultBooks(): Flow<Boolean> {
-        return wrapper.state.map { it.browseDefaultBooks }.distinctUntilChanged()
+    override fun getBrowseShowsBooks(): Flow<Boolean> {
+        return wrapper.state.map { it.browseShowsBooks }.distinctUntilChanged()
     }
 
-    override suspend fun putBrowseDefaultBooks(books: Boolean) {
-        wrapper.transform { it.copy(browseDefaultBooks = books) }
+    override suspend fun putBrowseShowsBooks(books: Boolean) {
+        wrapper.transform { it.copy(browseShowsBooks = books) }
     }
 
     override fun getCheckForUpdatesOnStartup(): Flow<Boolean> {

@@ -13,7 +13,8 @@ object AppSettingsTable : Table("AppSettings") {
     val bookPageLoadSize = integer("book_page_load_size")
     val bookListLayout = text("book_list_layout")
     val appTheme = text("app_theme")
-    val browseDefaultBooks = bool("browse_default_books")
+    // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)
+    val browseShowsBooks = bool("browse_default_books")
 
     val checkForUpdatesOnStartup = bool("check_for_updates_on_startup")
 

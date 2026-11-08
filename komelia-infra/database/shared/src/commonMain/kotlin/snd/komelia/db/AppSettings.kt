@@ -17,8 +17,8 @@ data class AppSettings(
     val bookPageLoadSize: Int = 20,
     val bookListLayout: BooksLayout = BooksLayout.GRID,
     val appTheme: AppTheme = AppTheme.DARK,
-    /** Browse opens on Books instead of Series. */
-    val browseDefaultBooks: Boolean = false,
+    /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
+    val browseShowsBooks: Boolean = false,
 
     val checkForUpdatesOnStartup: Boolean = true,
     val updateLastCheckedTimestamp: Instant? = null,
