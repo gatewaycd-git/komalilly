@@ -182,7 +182,7 @@ class ImageReaderScreen(
                     trackColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = .3f),
                     modifier = Modifier.scale(scaleX = 1f, scaleY = 3f).fillMaxWidth()
                 )
-                if (isLocalCopy) LocalCopyLabel(Modifier.align(Alignment.Center))
+                if (isLocalCopy) LocalCopyIcon(Modifier.align(Alignment.Center))
             }
 
     }
