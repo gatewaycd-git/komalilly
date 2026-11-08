@@ -20,6 +20,7 @@ import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.heartbeat.ServerHeartbeat
+import snd.komelia.ui.heartbeat.ServerHeartbeatState
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.tasks.OfflineTaskEmitter
@@ -51,6 +52,7 @@ class MainScreenViewModel(
     private val offlineSettingsRepository: OfflineSettingsRepository?,
     private val taskEmitter: OfflineTaskEmitter?,
     private val serverHeartbeat: ServerHeartbeat?,
+    private val heartbeatActions: ServerHeartbeatState?,
     val searchBarState: SearchBarState,
     val notificationsState: NotificationsState,
     val libraries: StateFlow<List<KomgaLibrary>>,
@@ -64,6 +66,16 @@ class MainScreenViewModel(
     val serverReachable: StateFlow<Boolean?> = serverHeartbeat?.state?.map { it.serverReachable }
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, null)
         ?: MutableStateFlow(null)
+
+    /** Online, and the server has been unreachable past the timeout (even if the dialog was dismissed). */
+    val serverDown: StateFlow<Boolean> = serverHeartbeat?.state?.map { it.serverDown }
+        ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
+        ?: MutableStateFlow(false)
+
+    /** Whether "Go offline" can be offered while [serverDown]: books from this server were downloaded. */
+    val canGoOffline: StateFlow<Boolean> = serverDown
+        .map { down -> down && heartbeatActions?.findOfflineUser() != null }
+        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
 
     /** A manual "Go online" check is running. */
     val isCheckingServer = MutableStateFlow(false)
@@ -117,6 +129,12 @@ class MainScreenViewModel(
                 isCheckingServer.value = false
             }
         }
+    }
+
+    fun goOffline() {
+        val actions = heartbeatActions ?: return
+        val rootNavigator = navigator.parent ?: return
+        screenModelScope.launch { actions.goOffline(rootNavigator) }
     }
 
     //Assuming that delete events come from bottom (book->series->library)

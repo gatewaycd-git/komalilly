@@ -49,6 +49,18 @@ class HeartbeatTrackerTest {
     }
 
     @Test
+    fun serverDownStaysAfterDismissingUntilServerAnswers() {
+        val tracker = HeartbeatTracker(0)
+        assertFalse(tracker.online(false, 10_000).serverDown)
+        assertTrue(tracker.online(false, 30_000).serverDown)
+        tracker.dismissUnreachable()
+        val dismissed = tracker.online(false, 60_000)
+        assertFalse(dismissed.serverUnreachable)
+        assertTrue(dismissed.serverDown)
+        assertFalse(tracker.online(true, 70_000).serverDown)
+    }
+
+    @Test
     fun offlineOnlyReportsReachability() {
         val tracker = HeartbeatTracker(0)
         assertEquals(HeartbeatState(serverReachable = true), tracker.offline(true, 1_000))

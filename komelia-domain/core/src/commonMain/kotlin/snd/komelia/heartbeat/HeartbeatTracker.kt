@@ -2,8 +2,13 @@ package snd.komelia.heartbeat
 
 /** Server reachability as seen by [ServerHeartbeat]. */
 data class HeartbeatState(
-    /** Online, and the server hasn't responded for longer than the configured timeout. */
+    /** Online, the server hasn't responded for longer than the configured timeout, and the offer wasn't dismissed. */
     val serverUnreachable: Boolean = false,
+    /**
+     * Online and the server hasn't responded for longer than the configured timeout, even if the offer was
+     * dismissed. Drives the persistent "Can't reach the server" bar; clears as soon as the server answers.
+     */
+    val serverDown: Boolean = false,
     /**
      * Result of the latest ping, online or offline; null until the first ping after a mode change.
      * Display only: going back online is always the user's decision.
@@ -41,8 +46,12 @@ class HeartbeatTracker(nowMs: Long) {
             unreachableDismissed = false
             return HeartbeatState(serverReachable = true)
         }
-        val unreachable = nowMs - lastSuccessMs >= timeoutMs && !unreachableDismissed
-        return HeartbeatState(serverUnreachable = unreachable, serverReachable = false)
+        val down = nowMs - lastSuccessMs >= timeoutMs
+        return HeartbeatState(
+            serverUnreachable = down && !unreachableDismissed,
+            serverDown = down,
+            serverReachable = false,
+        )
     }
 
     fun dismissUnreachable() {

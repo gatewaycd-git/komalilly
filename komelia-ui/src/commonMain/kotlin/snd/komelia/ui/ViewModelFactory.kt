@@ -187,6 +187,7 @@ class ViewModelFactory(
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             serverHeartbeat = dependencies.serverHeartbeat,
+            heartbeatActions = getServerHeartbeatState(),
         )
     }
 

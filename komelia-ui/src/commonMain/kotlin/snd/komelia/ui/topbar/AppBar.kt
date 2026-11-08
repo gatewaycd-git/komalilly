@@ -69,6 +69,9 @@ fun AppBar(
     isCheckingServer: Boolean,
     serverReachable: Boolean?,
     onGoOnline: () -> Unit,
+    serverDown: Boolean,
+    canGoOffline: Boolean,
+    onGoOffline: () -> Unit,
 ) {
     PlatformTitleBar {
         val coroutineScope = rememberCoroutineScope()
@@ -125,6 +128,13 @@ fun AppBar(
             }
         }
 
+        if (!isOffline && serverDown) {
+            ServerDownButton(
+                canGoOffline = canGoOffline,
+                onGoOffline = onGoOffline,
+                modifier = Modifier.align(Alignment.End).padding(end = 10.dp),
+            )
+        }
         if (isOffline) {
             GoOnlineButton(
                 isChecking = isCheckingServer,

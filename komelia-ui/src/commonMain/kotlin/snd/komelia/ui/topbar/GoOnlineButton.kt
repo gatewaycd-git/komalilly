@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudQueue
+import androidx.compose.material.icons.filled.SyncProblem
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Icon
@@ -24,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_unreachable_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_reachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.topbar_offline
@@ -84,6 +89,79 @@ fun OfflineBanner(
                 Spacer(Modifier.width(8.dp))
             }
             Text(stringResource(Res.string.offline_go_online))
+        }
+    }
+}
+
+/**
+ * Desktop top bar counterpart of [ServerDownBanner]: shown while online and the server is down. Clickable
+ * ("Go offline") only when offline mode is available.
+ */
+@Composable
+fun ServerDownButton(
+    canGoOffline: Boolean,
+    onGoOffline: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ElevatedButton(
+        onClick = onGoOffline,
+        enabled = canGoOffline,
+        modifier = modifier,
+        colors = ButtonDefaults.elevatedButtonColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.errorContainer,
+            disabledContentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Icon(Icons.Default.SyncProblem, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            stringResource(
+                if (canGoOffline) Res.string.heartbeat_go_offline else Res.string.heartbeat_unreachable_title
+            )
+        )
+    }
+}
+
+/**
+ * Persistent bar above the mobile bottom navigation while online and the server is down, so dismissing the
+ * "Can't reach the server" dialog doesn't leave the user without a way to go offline. Disappears as soon as
+ * the server answers again.
+ */
+@Composable
+fun ServerDownBanner(
+    canGoOffline: Boolean,
+    onGoOffline: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .heightIn(min = 48.dp)
+            .padding(start = 16.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            Icons.Default.SyncProblem,
+            null,
+            Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onErrorContainer
+        )
+        Text(
+            text = stringResource(Res.string.heartbeat_unreachable_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.weight(1f),
+        )
+        if (canGoOffline) {
+            TextButton(
+                onClick = onGoOffline,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
+            ) {
+                Text(stringResource(Res.string.heartbeat_go_offline))
+            }
         }
     }
 }

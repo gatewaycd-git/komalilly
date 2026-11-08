@@ -74,6 +74,7 @@ import snd.komelia.ui.topbar.AppBar
 import snd.komelia.ui.topbar.LibrariesNavBarContent
 import snd.komelia.ui.topbar.NavBarContent
 import snd.komelia.ui.topbar.OfflineBanner
+import snd.komelia.ui.topbar.ServerDownBanner
 
 class MainScreen(
     private val defaultScreen: Screen = HomeScreen()
@@ -144,6 +145,9 @@ class MainScreen(
                 isCheckingServer = vm.isCheckingServer.collectAsState().value,
                 serverReachable = vm.serverReachable.collectAsState().value,
                 onGoOnline = vm::goOnline,
+                serverDown = vm.serverDown.collectAsState().value,
+                canGoOffline = vm.canGoOffline.collectAsState().value,
+                onGoOffline = vm::goOffline,
             )
 
             when (width) {
@@ -177,6 +181,11 @@ class MainScreen(
                             isChecking = vm.isCheckingServer.collectAsState().value,
                             serverReachable = vm.serverReachable.collectAsState().value,
                             onGoOnline = vm::goOnline,
+                        )
+                    } else if (vm.serverDown.collectAsState().value) {
+                        ServerDownBanner(
+                            canGoOffline = vm.canGoOffline.collectAsState().value,
+                            onGoOffline = vm::goOffline,
                         )
                     }
                     BottomNavigationBar(
