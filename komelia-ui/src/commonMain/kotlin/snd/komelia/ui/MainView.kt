@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import kotlinx.coroutines.flow.withIndex
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -101,6 +102,9 @@ fun MainView(
 
             if (viewModelFactory == null) return@Surface
 
+            val dataSourceGeneration = remember(dependencies) {
+                dependencies.komgaApi.withIndex().map { it.index }
+            }.collectAsState(0).value
             CompositionLocalProvider(
                 LocalViewModelFactory provides viewModelFactory,
                 LocalNotifications provides dependencies.appNotifications,
@@ -120,6 +124,10 @@ fun MainView(
                 LocalKomgaState provides dependencies.komgaSharedState,
                 LocalOfflineAvailable provides (dependencies.offlineDependencies != null),
                 LocalServerAvailability provides viewModelFactory.getServerAvailability(),
+                // fixed-key screens rebuild their view model when the data source switches. A counter, not the
+                // api's identity: the offline api is one long-lived instance, so switching back to it would
+                // otherwise hand screens their old (stale) view model again
+                LocalDataSourceKey provides dataSourceGeneration,
             ) {
                 MainContent(platformType, dependencies.komgaSharedState)
 

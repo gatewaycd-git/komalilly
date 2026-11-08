@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.readlist
 
+import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -33,13 +34,13 @@ class ReadListScreen(val readListId: KomgaReadListId) : ReloadableScreen {
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel(readListId.value) { viewModelFactory.getReadListViewModel(readListId) }
+        val vm = rememberScreenModel("${readListId.value}:${LocalDataSourceKey.current}") { viewModelFactory.getReadListViewModel(readListId) }
         val reloadEvents = LocalReloadEvents.current
-        LaunchedEffect(readListId) {
+        LaunchedEffect(vm) {
             vm.initialize()
             reloadEvents.collect { vm.reload() }
         }
-        DisposableEffect(Unit) {
+        DisposableEffect(vm) {
             vm.startKomgaEventHandler()
             onDispose { vm.stopKomgaEventHandler() }
         }

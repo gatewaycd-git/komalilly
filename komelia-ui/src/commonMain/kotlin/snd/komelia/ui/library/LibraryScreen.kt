@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.foundation.layout.Arrangement
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_label
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
@@ -97,14 +98,14 @@ class LibraryScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel(libraryId?.value) { viewModelFactory.getLibraryViewModel(libraryId) }
+        val vm = rememberScreenModel("${libraryId?.value}:${LocalDataSourceKey.current}") { viewModelFactory.getLibraryViewModel(libraryId) }
         val reloadEvents = LocalReloadEvents.current
 
-        LaunchedEffect(libraryId) {
+        LaunchedEffect(vm) {
             vm.initialize(seriesFilter)
             reloadEvents.collect { vm.reload() }
         }
-        DisposableEffect(Unit) {
+        DisposableEffect(vm) {
             vm.startKomgaEventHandler()
             onDispose { vm.stopKomgaEventHandler() }
         }
@@ -158,8 +159,8 @@ class LibraryScreen(
         toolbarActions: @Composable () -> Unit,
     ) {
         val navigator = LocalNavigator.currentOrThrow
-        LaunchedEffect(libraryId) { seriesTabState.initialize(seriesFilter) }
-        DisposableEffect(Unit) {
+        LaunchedEffect(seriesTabState) { seriesTabState.initialize(seriesFilter) }
+        DisposableEffect(seriesTabState) {
             seriesTabState.startKomgaEventHandler()
             onDispose { seriesTabState.stopKomgaEventHandler() }
         }
@@ -207,8 +208,8 @@ class LibraryScreen(
     ) {
         val navigator = LocalNavigator.currentOrThrow
         val coroutineScope = rememberCoroutineScope()
-        LaunchedEffect(libraryId) { booksState.initialize() }
-        DisposableEffect(Unit) {
+        LaunchedEffect(booksState) { booksState.initialize() }
+        DisposableEffect(booksState) {
             booksState.startKomgaEventHandler()
             onDispose { booksState.stopKomgaEventHandler() }
         }
@@ -246,8 +247,8 @@ class LibraryScreen(
     @Composable
     private fun CollectionsTab(collectionsTabState: LibraryCollectionsTabState) {
         val navigator = LocalNavigator.currentOrThrow
-        LaunchedEffect(libraryId) { collectionsTabState.initialize() }
-        DisposableEffect(Unit) {
+        LaunchedEffect(collectionsTabState) { collectionsTabState.initialize() }
+        DisposableEffect(collectionsTabState) {
             collectionsTabState.startKomgaEventHandler()
             onDispose { collectionsTabState.stopKomgaEventHandler() }
         }
@@ -285,8 +286,8 @@ class LibraryScreen(
     @Composable
     private fun ReadListsTab(readListTabState: LibraryReadListsTabState) {
         val navigator = LocalNavigator.currentOrThrow
-        LaunchedEffect(libraryId) { readListTabState.initialize() }
-        DisposableEffect(Unit) {
+        LaunchedEffect(readListTabState) { readListTabState.initialize() }
+        DisposableEffect(readListTabState) {
             readListTabState.startKomgaEventHandler()
             onDispose { readListTabState.stopKomgaEventHandler() }
         }

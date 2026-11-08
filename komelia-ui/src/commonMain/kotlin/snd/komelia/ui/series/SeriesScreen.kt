@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
+import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -60,11 +61,11 @@ class SeriesScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel(seriesId.value) {
+        val vm = rememberScreenModel("${seriesId.value}:${LocalDataSourceKey.current}") {
             viewModelFactory.getSeriesViewModel(seriesId, series, startingTab)
         }
         val reloadEvents = LocalReloadEvents.current
-        LaunchedEffect(seriesId) {
+        LaunchedEffect(vm) {
             vm.initialize()
             val series = vm.series.value
             if (series != null && series.oneshot) {
@@ -74,7 +75,7 @@ class SeriesScreen(
             reloadEvents.collect { vm.reload() }
         }
 
-        DisposableEffect(Unit) {
+        DisposableEffect(vm) {
             vm.startKomgaEventHandler()
             onDispose { vm.stopKomgaEventHandler() }
         }
@@ -82,7 +83,7 @@ class SeriesScreen(
         // keep the downloaded count current as downloads finish or books are added/removed
         val downloadEvents = LocalBookDownloadEvents.current
         val komgaEvents = LocalKomgaEvents.current
-        LaunchedEffect(seriesId) {
+        LaunchedEffect(vm) {
             vm.refreshDownloadedCount()
             launch { downloadEvents?.collect { if (it is DownloadEvent.BookDownloadCompleted) vm.refreshDownloadedCount() } }
             komgaEvents.collect { vm.refreshDownloadedCount() }

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
+import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -60,15 +61,15 @@ class OneshotScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel(seriesId.value) {
+        val vm = rememberScreenModel("${seriesId.value}:${LocalDataSourceKey.current}") {
             viewModelFactory.getOneshotViewModel(seriesId, series, book)
         }
         val reloadEvents = LocalReloadEvents.current
-        LaunchedEffect(seriesId) {
+        LaunchedEffect(vm) {
             vm.initialize()
             reloadEvents.collect { vm.reload() }
         }
-        DisposableEffect(Unit) {
+        DisposableEffect(vm) {
             vm.startKomgaEventHandler()
             onDispose { vm.stopKomgaEventHandler() }
         }

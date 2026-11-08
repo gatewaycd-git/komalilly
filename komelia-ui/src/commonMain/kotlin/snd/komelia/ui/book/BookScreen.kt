@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -53,16 +54,16 @@ class BookScreen(
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel(bookId.value) { viewModelFactory.getBookViewModel(bookId, book) }
+        val vm = rememberScreenModel("${bookId.value}:${LocalDataSourceKey.current}") { viewModelFactory.getBookViewModel(bookId, book) }
         val navigator = LocalNavigator.currentOrThrow
         val reloadEvents = LocalReloadEvents.current
 
-        LaunchedEffect(Unit) {
+        LaunchedEffect(vm) {
             vm.initialize()
             vm.book.value?.let { if (it.oneshot) navigator.replace(OneshotScreen(it, bookSiblingsContext)) }
             reloadEvents.collect { vm.reload() }
         }
-        DisposableEffect(Unit) {
+        DisposableEffect(vm) {
             vm.startKomgaEventsHandler()
             onDispose { vm.stopKomgaEventHandler() }
         }
