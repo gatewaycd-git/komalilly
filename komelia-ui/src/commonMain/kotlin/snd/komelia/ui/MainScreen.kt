@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalLibrary
 import androidx.compose.material.icons.filled.Search
@@ -31,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,6 +52,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.CurrentScreen
 import cafe.adriel.voyager.navigator.Navigator
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_browse
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_home
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_search
@@ -60,6 +63,7 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.home.HomeScreen
 import snd.komelia.ui.library.LibraryScreen
+import snd.komelia.ui.library.LocalOpenLibrariesMenu
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
@@ -91,9 +95,13 @@ class MainScreen(
         ) { navigator ->
 
             val vm = rememberScreenModel { viewModelFactory.getNavigationViewModel() }
-            when (platform) {
-                MOBILE -> MobileLayout(navigator, vm)
-                DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
+            val menuScope = rememberCoroutineScope()
+            // Browse's hamburger opens the libraries drawer to pick the library
+            CompositionLocalProvider(LocalOpenLibrariesMenu provides { menuScope.launch { vm.toggleNavBar() } }) {
+                when (platform) {
+                    MOBILE -> MobileLayout(navigator, vm)
+                    DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
+                }
             }
             LaunchedEffect(Unit) {
                 vm.initialize(navigator)
@@ -192,7 +200,6 @@ class MainScreen(
                     }
                     BottomNavigationBar(
                         navigator = navigator,
-                        toggleLibrariesDrawer = { coroutineScope.launch { vm.toggleNavBar() } },
                         modifier = Modifier
                     )
                 }
@@ -236,7 +243,6 @@ class MainScreen(
     @Composable
     private fun BottomNavigationBar(
         navigator: Navigator,
-        toggleLibrariesDrawer: () -> Unit,
         modifier: Modifier
     ) {
         Surface(
@@ -248,11 +254,12 @@ class MainScreen(
                     modifier = modifier,
                     horizontalArrangement = Arrangement.Center
                 ) {
+                    // Browse: series and issues across libraries; the library is picked from its hamburger
                     CompactNavButton(
-                        text = stringResource(Res.string.navbar_libraries),
-                        icon = Icons.Default.LocalLibrary,
-                        onClick = { toggleLibrariesDrawer() },
-                        isSelected = false,
+                        text = stringResource(Res.string.navbar_browse),
+                        icon = Icons.Default.CollectionsBookmark,
+                        onClick = { if (navigator.lastItem !is LibraryScreen) navigator.replaceAll(LibraryScreen()) },
+                        isSelected = navigator.lastItem is LibraryScreen,
                         modifier = Modifier.weight(1f)
                     )
 

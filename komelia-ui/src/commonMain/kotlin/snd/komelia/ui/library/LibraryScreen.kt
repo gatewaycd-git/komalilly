@@ -99,7 +99,6 @@ class LibraryScreen(
                             LibraryToolBar(
                                 library = vm.library.collectAsState().value,
                                 currentTab = vm.currentTab,
-                                libraryActions = vm.libraryActions(),
                                 collectionsCount = vm.collectionsCount,
                                 readListsCount = vm.readListsCount,
                                 onBrowseClick = vm::toBrowseTab,
@@ -109,7 +108,12 @@ class LibraryScreen(
                         }
 
                         when (vm.currentTab) {
-                            SERIES -> BrowseTab(vm.seriesTabState)
+                            SERIES -> BrowseTab(
+                                seriesTabState = vm.seriesTabState,
+                                toolbarActions = {
+                                    LibraryActionsMenuButton(vm.library.collectAsState().value, vm.libraryActions())
+                                }
+                            )
                             COLLECTIONS -> CollectionsTab(vm.collectionsTabState)
                             READ_LISTS -> ReadListsTab(vm.readListsTabState)
                         }
@@ -121,7 +125,10 @@ class LibraryScreen(
     }
 
     @Composable
-    private fun BrowseTab(seriesTabState: LibrarySeriesTabState) {
+    private fun BrowseTab(
+        seriesTabState: LibrarySeriesTabState,
+        toolbarActions: @Composable () -> Unit,
+    ) {
         val navigator = LocalNavigator.currentOrThrow
         LaunchedEffect(libraryId) { seriesTabState.initialize(seriesFilter) }
         DisposableEffect(Unit) {
@@ -158,6 +165,7 @@ class LibraryScreen(
                     onPageChange = seriesTabState::onPageChange,
 
                     minSize = seriesTabState.cardWidth.collectAsState().value,
+                    toolbarActions = toolbarActions,
                 )
             }
         }
@@ -241,7 +249,6 @@ class LibraryScreen(
 fun LibraryToolBar(
     library: KomgaLibrary?,
     currentTab: LibraryTab,
-    libraryActions: LibraryMenuActions,
     collectionsCount: Int,
     readListsCount: Int,
     onBrowseClick: () -> Unit,
@@ -250,34 +257,14 @@ fun LibraryToolBar(
 ) {
 
     val chipColors = AppFilterChipDefaults.filterChipColors()
-    var showOptionsMenu by remember { mutableStateOf(false) }
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
-    val isOffline = LocalOfflineMode.current.collectAsState().value
 
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         item {
-            if (library != null && (isAdmin || isOffline)) {
-                Box {
-                    IconButton(
-                        onClick = { showOptionsMenu = true }
-                    ) {
-                        Icon(
-                            Icons.Rounded.MoreVert,
-                            contentDescription = null,
-                        )
-                    }
-
-                    LibraryActionsMenu(
-                        library = library,
-                        actions = libraryActions,
-                        expanded = showOptionsMenu,
-                        onDismissRequest = { showOptionsMenu = false }
-                    )
-                }
-            }
+            // picks the library; its actions moved next to the page size selector
+            LibrariesMenuButton()
             Text(library?.let { library.name } ?: stringResource(Res.string.library_all_libraries))
 
             Spacer(Modifier.width(5.dp))

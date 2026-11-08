@@ -1058,6 +1058,7 @@
     <string name="topbar_downloads_recent">Recent downloads</string>
     <string name="topbar_downloads_clear">Clear all</string>
     <string name="navbar_libraries">Libraries</string>
+    <string name="navbar_browse">Browse</string>
     <string name="navbar_libraries_unavailable">Unavailable</string>
     <string name="navbar_home">Home</string>
     <string name="navbar_settings">Settings</string>

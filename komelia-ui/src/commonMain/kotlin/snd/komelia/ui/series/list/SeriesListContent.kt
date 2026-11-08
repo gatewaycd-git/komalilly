@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.list
 
 import androidx.compose.animation.AnimatedVisibility
@@ -69,6 +70,8 @@ fun SeriesListContent(
     onPageSizeChange: (Int) -> Unit,
 
     minSize: Dp,
+    /** Extra toolbar buttons after the page size selector, e.g. the library's actions menu. */
+    toolbarActions: (@Composable () -> Unit)? = null,
 ) {
     Column {
         if (editMode) {
@@ -99,7 +102,8 @@ fun SeriesListContent(
                         pageSize = pageSize,
                         onPageSizeChange = onPageSizeChange,
                         isLoading = isLoading,
-                        filterState = filterState
+                        filterState = filterState,
+                        toolbarActions = toolbarActions,
                     )
                 }
 
@@ -153,6 +157,7 @@ private fun ToolBar(
     onPageSizeChange: (Int) -> Unit,
     isLoading: Boolean,
     filterState: SeriesFilterState?,
+    toolbarActions: (@Composable () -> Unit)?,
 ) {
     Box {
         if (isLoading) {
@@ -207,7 +212,10 @@ private fun ToolBar(
                     }
 
                     PageSizeSelectionDropdown(pageSize, onPageSizeChange)
+                } else if (toolbarActions != null) {
+                    Spacer(Modifier.weight(1f))
                 }
+                toolbarActions?.invoke()
             }
         }
     }
