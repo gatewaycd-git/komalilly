@@ -1,5 +1,10 @@
 package snd.komelia.api
 
+import io.github.oshai.kotlinlogging.KotlinLogging
+import io.ktor.client.plugins.ServerResponseException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
@@ -21,10 +26,16 @@ import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.search.BookConditionBuilder
 
+private val logger = KotlinLogging.logger { }
+private const val MAX_CONCURRENT_PAGE_REQUESTS = 2
+private const val PAGE_RETRY_DELAY_MS = 750L
+
 class RemoteBookApi(
     private val bookClient: KomgaBookClient,
     private val offlineBookRepository: OfflineBookRepository?,
 ) : KomgaBookApi {
+    private val pageRequestLimit = Semaphore(MAX_CONCURRENT_PAGE_REQUESTS)
+
     override suspend fun getOne(bookId: KomgaBookId): KomeliaBook {
         val book = bookClient.getOne(bookId)
         return getKomeliaBook(book)
@@ -158,7 +169,17 @@ class RemoteBookApi(
     }
 
     override suspend fun getPage(bookId: KomgaBookId, page: Int): ByteArray {
-        return bookClient.getPage(bookId, page)
+        // readers preload neighbouring pages in parallel; rendering pages (e.g. PDF) is memory heavy on the server
+        // and many simultaneous requests can exhaust its heap. Limit concurrency and retry once on server errors.
+        return pageRequestLimit.withPermit {
+            try {
+                bookClient.getPage(bookId, page)
+            } catch (e: ServerResponseException) {
+                logger.warn { "Server error loading page $page of book $bookId (${e.response.status}), retrying" }
+                delay(PAGE_RETRY_DELAY_MS)
+                bookClient.getPage(bookId, page)
+            }
+        }
     }
 
     override suspend fun getPageThumbnail(
