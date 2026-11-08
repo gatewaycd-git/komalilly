@@ -49,6 +49,11 @@ internal actual suspend fun deleteFile(file: PlatformFile) {
     file.delete(false)
 }
 
+internal actual fun PlatformFile.locationKey(): String = when (val androidFile = this.androidFile) {
+    is AndroidFile.FileWrapper -> androidFile.file.absolutePath
+    is AndroidFile.UriWrapper -> androidFile.uri.toString()
+}
+
 private fun prepareFileTarget(
     rootDirectory: File,
     serverName: String,

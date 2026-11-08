@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.io.IOException
 import kotlinx.io.files.Path
 import snd.komelia.offline.book.actions.BookKomgaImportAction
+import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.actions.LibraryKomgaImportAction
 import snd.komelia.offline.series.actions.SeriesKomgaImportAction
 import snd.komelia.offline.server.actions.MediaServerSaveAction
@@ -49,6 +50,7 @@ class BookDownloadService(
     private val libraryImportAction: LibraryKomgaImportAction,
     private val seriesImportAction: SeriesKomgaImportAction,
     private val bookImportAction: BookKomgaImportAction,
+    private val offlineBookRepository: OfflineBookRepository,
 
     private val onlineServerUrl: StateFlow<String>,
 ) {
@@ -62,6 +64,8 @@ class BookDownloadService(
                 val serverUrl = onlineServerUrl.value
                 val library = libraryClient.getLibrary(book.libraryId)
                 val series = seriesClient.getOneSeries(book.seriesId)
+                // an earlier copy may live elsewhere, e.g. in a folder named before ids were added
+                val previousFile = offlineBookRepository.find(bookId)?.fileDownloadPath
 
                 val bookFile = doDownload(library, series, book).also { downloaded = it }.file
 
@@ -75,6 +79,16 @@ class BookDownloadService(
                     userId = offlineUser.id,
                     localFileModifiedDate = book.fileLastModified
                 )
+                // the database now points at the new file; remove an old copy at a different location.
+                // Never when the location is the same: the new file replaced it in place
+                if (previousFile != null && previousFile.locationKey() != bookFile.locationKey()) {
+                    try {
+                        deleteFile(previousFile)
+                    } catch (e: Exception) {
+                        currentCoroutineContext().ensureActive()
+                        logger.warn(e) { "Failed to delete previous copy $previousFile of book $bookId" }
+                    }
+                }
                 // only report completion once the book is usable offline
                 emit(DownloadEvent.BookDownloadCompleted(book))
             } catch (e: Exception) {
@@ -106,8 +120,8 @@ class BookDownloadService(
                 if (url.specifiedPort != 0) append("_${url.specifiedPort}")
                 url.segments.forEach { append("_$it") }
             },
-            libraryName = library.name,
-            seriesName = series.name,
+            libraryName = uniqueDirectoryName(library.name, library.id.value),
+            seriesName = uniqueDirectoryName(series.name, series.id.value),
             bookFileName = Path(book.url).name,
         )
 
@@ -142,6 +156,13 @@ class BookDownloadService(
     private class DownloadedFile(val file: PlatformFile, val replacedExisting: Boolean)
 }
 
+/**
+ * Folder name for a library or series. Komga allows different libraries and series to share a name, and
+ * books in same-named series often share file names too (e.g. "Volume 01.cbz"); the id keeps their downloads
+ * in separate folders so one can never overwrite another.
+ */
+internal fun uniqueDirectoryName(name: String, id: String) = "$name [$id]"
+
 internal expect suspend fun prepareOutput(
     downloadRoot: PlatformFile,
     serverName: String,
@@ -151,3 +172,6 @@ internal expect suspend fun prepareOutput(
 ): DownloadTarget
 
 internal expect suspend fun deleteFile(file: PlatformFile)
+
+/** Identifies where a file lives (absolute path or document uri), for deciding whether two files are the same. */
+internal expect fun PlatformFile.locationKey(): String

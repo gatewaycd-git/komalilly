@@ -171,6 +171,7 @@ abstract class OfflineModule(
             libraryImportAction = actions.get(),
             seriesImportAction = actions.get(),
             bookImportAction = actions.get(),
+            offlineBookRepository = repositories.bookRepository,
             onlineServerUrl = onlineServerUrl
         )
 

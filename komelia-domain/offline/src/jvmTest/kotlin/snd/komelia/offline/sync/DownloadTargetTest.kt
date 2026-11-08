@@ -71,6 +71,38 @@ class DownloadTargetTest {
     }
 
     @Test
+    fun sameNamedSeriesGetSeparateFolders() = runBlocking {
+        val first = prepareOutput(
+            PlatformFile(root), "server", "library",
+            uniqueDirectoryName("Vol", "SERIES1"), "Volume 01.cbz"
+        )
+        first.sink.writeString("series one")
+        first.sink.close()
+        val firstFile = first.commit()
+
+        val second = prepareOutput(
+            PlatformFile(root), "server", "library",
+            uniqueDirectoryName("Vol", "SERIES2"), "Volume 01.cbz"
+        )
+        assertFalse(second.replacesExisting, "a different series must not see the other's file as its own")
+        second.sink.writeString("series two")
+        second.sink.close()
+        val secondFile = second.commit()
+
+        assertEquals("series one", firstFile.file.readText())
+        assertEquals("series two", secondFile.file.readText())
+        assertTrue(firstFile.locationKey() != secondFile.locationKey())
+    }
+
+    @Test
+    fun locationKeyMatchesForTheSameFile() {
+        bookFile.parentFile.mkdirs()
+        bookFile.writeText("x")
+        val viaRelativeSegments = File(bookFile.parentFile, "../series/book.cbz")
+        assertEquals(PlatformFile(bookFile).locationKey(), PlatformFile(viaRelativeSegments).locationKey())
+    }
+
+    @Test
     fun leftoverPartFileFromInterruptedDownloadIsOverwritten() = runBlocking {
         partFile.parentFile.mkdirs()
         partFile.writeText("stale partial data from a killed process")

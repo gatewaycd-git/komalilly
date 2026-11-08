@@ -15,3 +15,5 @@ internal actual suspend fun prepareOutput(
 
 internal actual suspend fun deleteFile(file: PlatformFile) {
 }
+
+internal actual fun PlatformFile.locationKey(): String = toString()

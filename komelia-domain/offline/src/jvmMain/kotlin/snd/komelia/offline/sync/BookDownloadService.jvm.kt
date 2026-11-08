@@ -71,3 +71,5 @@ private fun String.removeIllegalWindowsPathChars(): String {
 internal actual suspend fun deleteFile(file: PlatformFile) {
     file.delete(false)
 }
+
+internal actual fun PlatformFile.locationKey(): String = this.file.absoluteFile.normalize().path
