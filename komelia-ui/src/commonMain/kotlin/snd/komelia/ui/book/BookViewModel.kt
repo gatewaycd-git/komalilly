@@ -56,6 +56,9 @@ class BookViewModel(
         private set
     val book = MutableStateFlow(book)
 
+    /** Whether opening the book reads a downloaded copy; null until known. */
+    val isLocalCopy = MutableStateFlow<Boolean?>(null)
+
     private val reloadEventsEnabled = MutableStateFlow(true)
     private val reloadJobsFlow = MutableSharedFlow<Unit>(1, 0, DROP_OLDEST)
 
@@ -103,6 +106,10 @@ class BookViewModel(
         }
             .onSuccess { mutableState.value = Success(Unit) }
             .onFailure { mutableState.value = Error(it) }
+    }
+
+    suspend fun refreshIsLocalCopy() {
+        isLocalCopy.value = bookApi.isContentLocal(book.value?.id ?: bookId)
     }
 
     private fun loadLibrary() {

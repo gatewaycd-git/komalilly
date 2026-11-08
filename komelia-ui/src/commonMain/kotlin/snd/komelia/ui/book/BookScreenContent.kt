@@ -80,6 +80,7 @@ import snd.komga.client.readlist.KomgaReadList
 fun BookScreenContent(
     library: KomgaLibrary?,
     book: KomeliaBook?,
+    isLocalCopy: Boolean?,
     bookMenuActions: BookMenuActions,
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
     onBookDownload: () -> Unit,
@@ -125,6 +126,7 @@ fun BookScreenContent(
                     )
                     BookMainInfo(
                         book = book,
+                        isLocalCopy = isLocalCopy,
                         library = library,
                         onBookReadPress = onBookReadPress,
                         onSeriesParentSeriesPress = onParentSeriesPress,
@@ -215,6 +217,7 @@ private fun ToolbarBookActions(
 @Composable
 private fun FlowRowScope.BookMainInfo(
     book: KomeliaBook,
+    isLocalCopy: Boolean?,
     library: KomgaLibrary,
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
     onSeriesParentSeriesPress: () -> Unit,
@@ -246,6 +249,7 @@ private fun FlowRowScope.BookMainInfo(
                     BookReadButton(
                         onRead = { onBookReadPress(true) },
                         onIncognitoRead = { onBookReadPress(false) },
+                        isLocalCopy = if (offlineAvailable) isLocalCopy else null,
                     )
                 }
                 if (offlineAvailable && (!book.downloaded || book.isLocalFileOutdated)) {

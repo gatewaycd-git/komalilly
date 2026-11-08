@@ -67,6 +67,9 @@ class BookScreen(
         }
 
         val book = vm.book.collectAsState().value
+        // re-check on (re)entering the screen and on book reloads, e.g. after a download or settings change
+        LaunchedEffect(book) { vm.refreshIsLocalCopy() }
+        val isLocalCopy = vm.isLocalCopy.collectAsState().value
 
         ScreenPullToRefreshBox(
             screenState = vm.state,
@@ -75,6 +78,7 @@ class BookScreen(
             BookScreenContent(
                 library = vm.library,
                 book = book,
+                isLocalCopy = isLocalCopy,
                 bookMenuActions = vm.bookMenuActions,
                 onBookReadPress = { markReadProgress ->
                     navigator.parent?.push(

@@ -40,7 +40,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_read_butto
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_read_button_incognito
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
+import androidx.compose.ui.graphics.Color
 import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.reader.BookSourceIcon
 import snd.komga.client.book.MediaProfile.EPUB
 import snd.webview.webviewIsAvailable
 
@@ -52,7 +54,9 @@ fun BookReadButton(
     modifier: Modifier = Modifier,
     onRead: () -> Unit,
     onIncognitoRead: () -> Unit,
-    onDropdownOpenChange: (Boolean) -> Unit = {}
+    onDropdownOpenChange: (Boolean) -> Unit = {},
+    /** Shows the book source icon (downloaded copy vs streaming) when not null. */
+    isLocalCopy: Boolean? = null,
 ) {
     val containerColor = MaterialTheme.colorScheme.tertiaryContainer
     val contentColor = MaterialTheme.colorScheme.onTertiary
@@ -70,6 +74,8 @@ fun BookReadButton(
             ReadButton(
                 modifier = Modifier.padding(horizontal = 5.dp).fillMaxHeight(),
                 onRead = onRead,
+                isLocalCopy = isLocalCopy,
+                backgroundColor = containerColor,
             )
             VerticalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
             IncognitoDropDown(
@@ -85,6 +91,8 @@ fun BookReadButton(
 private fun ReadButton(
     modifier: Modifier,
     onRead: () -> Unit,
+    isLocalCopy: Boolean?,
+    backgroundColor: Color,
 ) {
     Row(
         modifier = Modifier.clickable { onRead() }.then(modifier),
@@ -97,6 +105,15 @@ private fun ReadButton(
         )
         Spacer(Modifier.width(10.dp))
         Text(stringResource(Res.string.book_read_button))
+        if (isLocalCopy != null) {
+            Spacer(Modifier.width(8.dp))
+            BookSourceIcon(
+                isLocal = isLocalCopy,
+                size = 20.dp,
+                backgroundColor = backgroundColor,
+            )
+            Spacer(Modifier.width(3.dp))
+        }
     }
 }
 
