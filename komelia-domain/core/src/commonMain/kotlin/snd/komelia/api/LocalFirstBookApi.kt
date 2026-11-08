@@ -70,7 +70,7 @@ class LocalFirstBookApi(
             logger.warn(e) { "Failed to look up offline book $bookId" }
             null
         } ?: return false
-        if (offlineBook.deleted) return false
+        if (offlineBook.deleted || !offlineBook.fileDownloaded) return false
         return preferLocal.value || offlineBook.remoteUnavailable
     }
 

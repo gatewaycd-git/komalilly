@@ -24,6 +24,7 @@ class BookContentExtractors(
         media: OfflineMedia,
         page: Int
     ): ByteArray {
+        check(book.fileDownloaded) { "Book ${book.id} is not downloaded" }
 
         if (media.status != KomgaMediaStatus.READY) {
             logger.warn { "Book media is not ready, cannot get pages" }
@@ -67,6 +68,7 @@ class BookContentExtractors(
     }
 
     fun getFileContent(book: OfflineBook, media: OfflineMedia, filename: String): ByteArray {
+        check(book.fileDownloaded) { "Book ${book.id} is not downloaded" }
         return when (media.mediaProfile) {
             MediaProfile.DIVINA -> getDivinaExtractorOrThrow(media)
                 .getEntryBytes(book.fileDownloadPath, filename)

@@ -220,8 +220,8 @@ class RemoteBookApi(
         val offlineBook = offlineBookRepository?.find(book.id)
         return KomeliaBook(
             book = book,
-            downloaded = offlineBook != null,
-            localFileLastModified = offlineBook?.localFileLastModified,
+            downloaded = offlineBook?.fileDownloaded == true,
+            localFileLastModified = offlineBook?.takeIf { it.fileDownloaded }?.localFileLastModified,
             remoteFileUnavailable = offlineBook?.remoteUnavailable ?: false
         )
     }
@@ -233,8 +233,8 @@ class RemoteBookApi(
             val offlineBook = offlineBooks[it.id]
             KomeliaBook(
                 book = it,
-                downloaded = offlineBook != null,
-                localFileLastModified = offlineBook?.localFileLastModified,
+                downloaded = offlineBook?.fileDownloaded == true,
+                localFileLastModified = offlineBook?.takeIf { it.fileDownloaded }?.localFileLastModified,
                 remoteFileUnavailable = offlineBook?.remoteUnavailable ?: false
             )
         }

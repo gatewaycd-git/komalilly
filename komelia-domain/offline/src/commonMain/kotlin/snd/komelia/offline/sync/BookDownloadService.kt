@@ -65,7 +65,7 @@ class BookDownloadService(
                 val library = libraryClient.getLibrary(book.libraryId)
                 val series = seriesClient.getOneSeries(book.seriesId)
                 // an earlier copy may live elsewhere, e.g. in a folder named before ids were added
-                val previousFile = offlineBookRepository.find(bookId)?.fileDownloadPath
+                val previousFile = offlineBookRepository.find(bookId)?.takeIf { it.fileDownloaded }?.fileDownloadPath
 
                 val bookFile = doDownload(library, series, book).also { downloaded = it }.file
 

@@ -56,7 +56,7 @@ class BookKomgaImportAction(
         val event = try {
             transactionTemplate.execute {
                 val existing = bookRepository.find(book.id)
-                if (existing != null && existing.fileDownloadPath != offlinePath) {
+                if (existing != null && existing.fileDownloaded && existing.fileDownloadPath != offlinePath) {
                     taskEmitter.deleteBookFiles(existing.fileDownloadPath)
                 }
 
