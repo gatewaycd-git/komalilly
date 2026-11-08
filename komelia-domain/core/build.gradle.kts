@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 

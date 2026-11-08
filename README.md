@@ -1,6 +1,31 @@
 # Komelia - Komga media client
 
-### Downloads:
+## About this fork
+
+This is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R, distributed under the same
+[Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the upstream project. Files changed from
+upstream carry a "Modified in this fork" notice at the top; files added by the fork are new work under the same
+license.
+
+Changes compared to upstream:
+
+- **Prefer downloaded files when online** (Settings > Offline Mode > Downloads): downloaded books are read from local
+  storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time
+  notice).
+- **Book source indicator**: a house icon in the reader controls and on the book page's Read button shows whether a
+  book opens from its downloaded copy (plain) or streams from the server (struck through).
+- **Local PDF rendering** for downloaded books: Android's built-in PdfRenderer and Apache PDFBox on desktop.
+- **Server heartbeat**: offers offline mode when the server stops responding for a configurable time, goes offline
+  automatically at startup when the server is unreachable, and offers to go back online when it returns.
+- **Gentler streaming**: at most two page requests in flight, with one retry on server errors, to avoid overloading
+  memory-constrained Komga servers.
+- **More robust downloads**: downloads go to a temporary file and only replace an existing copy once complete and
+  size-checked; Android downloads wait for a network connection and retry network failures.
+- Build fixes for Android and web targets.
+
+### Upstream downloads:
+
+The links below are for the official upstream builds, which don't include the changes above.
 
 - Latest prebuilt release is available at https://github.com/Snd-R/Komelia/releases
 - Google Play Store https://play.google.com/store/apps/details?id=io.github.snd_r.komelia

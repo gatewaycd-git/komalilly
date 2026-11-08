@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.migrations
 
 import io.github.snd_r.komelia.db.sqlite.sqlite.generated.resources.Res
