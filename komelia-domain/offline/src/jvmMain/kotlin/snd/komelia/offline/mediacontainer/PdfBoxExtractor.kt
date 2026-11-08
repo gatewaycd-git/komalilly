@@ -1,0 +1,86 @@
+package snd.komelia.offline.mediacontainer
+
+import io.github.vinceglb.filekit.PlatformFile
+import org.apache.pdfbox.Loader
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.rendering.ImageType
+import org.apache.pdfbox.rendering.PDFRenderer
+import java.io.ByteArrayOutputStream
+import java.io.File
+import javax.imageio.IIOImage
+import javax.imageio.ImageIO
+import javax.imageio.ImageWriteParam
+
+/**
+ * Renders PDF pages with Apache PDFBox (the same library Komga uses server side).
+ *
+ * PDDocument is not thread safe, so all access is serialized. The most recently used document is kept open
+ * to avoid reloading the file for every page.
+ */
+class PdfBoxExtractor : PdfExtractor {
+    private val lock = Any()
+    private var openPath: String? = null
+    private var openDocument: PDDocument? = null
+    private var openRenderer: PDFRenderer? = null
+
+    override fun renderPage(file: PlatformFile, pageIndex: Int): ByteArray = synchronized(lock) {
+        val (document, renderer) = documentFor(file.file)
+        require(pageIndex in 0 until document.numberOfPages) {
+            "Page index $pageIndex is out of bounds. Document has ${document.numberOfPages} pages"
+        }
+
+        // rotation swaps the displayed width and height
+        val page = document.getPage(pageIndex)
+        val box = page.cropBox
+        val rotated = page.rotation % 180 != 0
+        val pageWidth = if (rotated) box.height else box.width
+        val pageHeight = if (rotated) box.width else box.height
+        val (width, _) = pdfRenderSize(pageWidth, pageHeight)
+        val scale = width / pageWidth
+
+        // ImageType.RGB renders on a white background
+        val image = renderer.renderImage(pageIndex, scale, ImageType.RGB)
+        encodeJpeg(image)
+    }
+
+    private fun documentFor(file: File): Pair<PDDocument, PDFRenderer> {
+        val path = file.absolutePath
+        val document = openDocument
+        val renderer = openRenderer
+        if (document != null && renderer != null && openPath == path) return document to renderer
+
+        closeCurrent()
+        val newDocument = Loader.loadPDF(file)
+        val newRenderer = PDFRenderer(newDocument)
+        openPath = path
+        openDocument = newDocument
+        openRenderer = newRenderer
+        return newDocument to newRenderer
+    }
+
+    private fun closeCurrent() {
+        runCatching { openDocument?.close() }
+        openDocument = null
+        openRenderer = null
+        openPath = null
+    }
+
+    private fun encodeJpeg(image: java.awt.image.BufferedImage): ByteArray {
+        val writer = ImageIO.getImageWritersByFormatName("jpeg").next()
+        try {
+            val params = writer.defaultWriteParam.apply {
+                compressionMode = ImageWriteParam.MODE_EXPLICIT
+                compressionQuality = PDF_PAGE_JPEG_QUALITY / 100f
+            }
+            return ByteArrayOutputStream().use { out ->
+                ImageIO.createImageOutputStream(out).use { imageOut ->
+                    writer.output = imageOut
+                    writer.write(null, IIOImage(image, null, null), params)
+                }
+                out.toByteArray()
+            }
+        } finally {
+            writer.dispose()
+        }
+    }
+}

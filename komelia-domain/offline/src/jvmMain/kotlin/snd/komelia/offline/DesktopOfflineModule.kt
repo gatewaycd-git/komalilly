@@ -4,6 +4,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.offline.mediacontainer.DivinaExtractor
 import snd.komelia.offline.mediacontainer.EpubExtractor
+import snd.komelia.offline.mediacontainer.PdfBoxExtractor
+import snd.komelia.offline.mediacontainer.PdfExtractor
 import snd.komelia.offline.mediacontainer.divina.DivinaZipExtractor
 import snd.komelia.offline.mediacontainer.divina.EpubZipExtractor
 import snd.komelia.offline.mediacontainer.divina.ZipExtractor
@@ -36,6 +38,10 @@ class DesktopOfflineModule(
 
     override fun createEpubExtractor(): EpubExtractor {
         return EpubZipExtractor(zipExtractor)
+    }
+
+    override fun createPdfExtractor(): PdfExtractor {
+        return PdfBoxExtractor()
     }
 
     override fun createPlatformDownloadManager(

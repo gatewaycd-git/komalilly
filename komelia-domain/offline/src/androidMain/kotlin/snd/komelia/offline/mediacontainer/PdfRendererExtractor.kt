@@ -8,15 +8,6 @@ import android.os.ParcelFileDescriptor
 import io.github.vinceglb.filekit.AndroidFile
 import io.github.vinceglb.filekit.PlatformFile
 import java.io.ByteArrayOutputStream
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.math.sqrt
-
-private const val TARGET_LONG_SIDE = 2400f
-private const val MIN_SHORT_SIDE = 1200f
-private const val MAX_PIXELS = 8_000_000f
-private const val JPEG_QUALITY = 90
 
 /**
  * Renders PDF pages with the platform [PdfRenderer].
@@ -37,14 +28,14 @@ class PdfRendererExtractor(private val context: Context) : PdfExtractor {
         }
 
         renderer.openPage(pageIndex).use { page ->
-            val (width, height) = targetSize(page.width, page.height)
+            val (width, height) = pdfRenderSize(page.width.toFloat(), page.height.toFloat())
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             try {
                 // pdf pages are transparent; without a background they decode as black
                 bitmap.eraseColor(Color.WHITE)
                 page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 ByteArrayOutputStream().use { out ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, PDF_PAGE_JPEG_QUALITY, out)
                     out.toByteArray()
                 }
             } finally {
@@ -88,16 +79,5 @@ class PdfRendererExtractor(private val context: Context) : PdfExtractor {
         openRenderer = null
         openFd = null
         openKey = null
-    }
-
-    /** Page size is in points (1/72 inch). */
-    private fun targetSize(pageWidth: Int, pageHeight: Int): Pair<Int, Int> {
-        val w = max(pageWidth, 1).toFloat()
-        val h = max(pageHeight, 1).toFloat()
-        var scale = TARGET_LONG_SIDE / max(w, h)
-        // keep very tall or wide pages legible
-        scale = max(scale, MIN_SHORT_SIDE / min(w, h))
-        if (w * h * scale * scale > MAX_PIXELS) scale = sqrt(MAX_PIXELS / (w * h))
-        return max((w * scale).roundToInt(), 1) to max((h * scale).roundToInt(), 1)
     }
 }

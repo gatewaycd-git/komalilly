@@ -17,6 +17,7 @@ androidx-workManager = "2.11.2"
 cache4k = "0.14.0"
 coil = "3.6.3"
 commons-compress = "1.28.0"
+pdfbox = "3.0.3"
 compose-multiplatform = "1.12.1"
 compose-material3 = "1.12.0-alpha03"
 compose-materialIconsExtended = "1.7.3"
@@ -72,6 +73,7 @@ coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
 directories = { module = "dev.dirs:directories", version.ref = "directories" }
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
 exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }

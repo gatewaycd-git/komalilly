@@ -61,7 +61,12 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.commons.compress)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.pdfbox)
             implementation(projects.komeliaInfra.jni)
+        }
+
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }
