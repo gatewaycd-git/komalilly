@@ -12,6 +12,7 @@ class OfflineMigrations : MigrationResourcesProvider() {
         "V2__prefer_local_content.sql",
         "V3__server_heartbeat.sql",
         "V4__check_outdated_downloads.sql",
+        "V5__metadata_only_books.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

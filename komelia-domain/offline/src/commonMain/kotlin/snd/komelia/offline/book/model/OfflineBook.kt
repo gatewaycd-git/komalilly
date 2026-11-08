@@ -26,6 +26,11 @@ data class OfflineBook(
     val localFileLastModified: Instant,
     val remoteUnavailable: Boolean,
     val fileDownloadPath: PlatformFile,
+    /**
+     * False for metadata-only entries: books of a partly downloaded series kept so offline mode can list them
+     * as unavailable. Their [fileDownloadPath] is a placeholder and must not be read or deleted.
+     */
+    val fileDownloaded: Boolean = true,
 ) {
 
     fun markRemoteUnavailable(): OfflineBook {

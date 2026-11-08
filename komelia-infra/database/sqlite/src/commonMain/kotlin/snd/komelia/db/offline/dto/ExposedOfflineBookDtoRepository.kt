@@ -524,8 +524,10 @@ class ExposedOfflineBookDtoRepository(
             deleted = this[bookTable.deleted],
             fileHash = this[bookTable.fileHash],
             oneshot = this[bookTable.oneshot],
-            downloaded = true,
-            localFileLastModified = Instant.fromEpochSeconds(this[bookTable.localFileModifiedDate]),
+            downloaded = this[bookTable.fileDownloaded],
+            localFileLastModified = if (this[bookTable.fileDownloaded])
+                Instant.fromEpochSeconds(this[bookTable.localFileModifiedDate])
+            else null,
             remoteFileUnavailable = this[bookTable.remoteUnavailable]
         )
     }

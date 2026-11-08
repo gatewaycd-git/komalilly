@@ -56,6 +56,7 @@ class ExposedOfflineBookRepository(database: Database) : OfflineBookRepository, 
                 it[bookTable.localFileModifiedDate] = book.localFileLastModified.epochSeconds
                 it[bookTable.remoteUnavailable] = book.remoteUnavailable
                 it[bookTable.fileDownloadPath] = book.fileDownloadPath.toString()
+                it[bookTable.fileDownloaded] = book.fileDownloaded
             }
         }
     }
@@ -245,6 +246,7 @@ class ExposedOfflineBookRepository(database: Database) : OfflineBookRepository, 
             localFileLastModified = Instant.fromEpochSeconds(this[bookTable.localFileModifiedDate]),
             remoteUnavailable = this[bookTable.remoteUnavailable],
             fileDownloadPath = PlatformFile(this[bookTable.fileDownloadPath]),
+            fileDownloaded = this[bookTable.fileDownloaded],
         )
     }
 }
