@@ -1,0 +1,12 @@
+package snd.komelia.offline.mediacontainer
+
+import io.github.vinceglb.filekit.PlatformFile
+
+/** Renders pages of a locally stored PDF to encoded images. */
+interface PdfExtractor {
+    /**
+     * @param pageIndex zero-based page index
+     * @return encoded image bytes (any format the reader's image decoder accepts)
+     */
+    fun renderPage(file: PlatformFile, pageIndex: Int): ByteArray
+}

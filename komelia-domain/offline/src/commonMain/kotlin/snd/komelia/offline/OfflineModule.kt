@@ -56,6 +56,7 @@ import snd.komelia.offline.library.actions.LibraryScanAction
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.media.repository.OfflineMediaRepository
 import snd.komelia.offline.mediacontainer.BookContentExtractors
+import snd.komelia.offline.mediacontainer.PdfExtractor
 import snd.komelia.offline.mediacontainer.DivinaExtractor
 import snd.komelia.offline.mediacontainer.EpubExtractor
 import snd.komelia.offline.readprogress.OfflineReadProgressRepository
@@ -182,7 +183,7 @@ abstract class OfflineModule(
             logJournalRepository = repositories.logJournalRepository,
             events = bookDownloadEvents
         )
-        val fileService = BookContentExtractors(createDivinaExtractors(), createEpubExtractor())
+        val fileService = BookContentExtractors(createDivinaExtractors(), createEpubExtractor(), createPdfExtractor())
 
         val offlineServerFlow = offlineUserId
             .map { repositories.mediaServerRepository.findByUserId(it) }
@@ -480,6 +481,7 @@ abstract class OfflineModule(
 
     protected abstract fun createDivinaExtractors(): List<DivinaExtractor>
     protected abstract fun createEpubExtractor(): EpubExtractor?
+    protected open fun createPdfExtractor(): PdfExtractor? = null
     protected abstract fun createPlatformDownloadManager(
         downloadService: BookDownloadService,
         logJournalRepository: LogJournalRepository,

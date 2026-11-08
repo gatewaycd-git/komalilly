@@ -10,7 +10,8 @@ private val logger = KotlinLogging.logger { }
 
 class BookContentExtractors(
     divinaExtractors: List<DivinaExtractor>,
-    private val epubExtractor: EpubExtractor?
+    private val epubExtractor: EpubExtractor?,
+    private val pdfExtractor: PdfExtractor? = null,
 ) {
 
     val divinaExtractors = divinaExtractors
@@ -45,10 +46,22 @@ class BookContentExtractors(
             }
 
             MediaProfile.PDF -> {
-                TODO()
+                if (pdfExtractor == null) throw IllegalStateException("PDF content is not supported")
+                pdfExtractor.renderPage(book.fileDownloadPath, page - 1)
             }
 
             null -> throw IllegalStateException("Media is not ready")
+        }
+    }
+
+    /** Whether book content for [media] can be read from the local file on this platform. */
+    fun supportsContent(media: OfflineMedia): Boolean {
+        if (media.status != KomgaMediaStatus.READY) return false
+        return when (media.mediaProfile) {
+            MediaProfile.DIVINA -> media.mediaType != null && divinaExtractors.containsKey(media.mediaType)
+            MediaProfile.EPUB -> epubExtractor != null
+            MediaProfile.PDF -> pdfExtractor != null
+            null -> false
         }
     }
 

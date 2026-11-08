@@ -6,7 +6,6 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookPage
-import snd.komga.client.book.MediaProfile
 import snd.komga.client.book.R2Positions
 import snd.komga.client.book.WPPublication
 import kotlin.coroutines.cancellation.CancellationException
@@ -50,16 +49,8 @@ class LocalFirstBookApi(
         )
 
     override suspend fun isContentLocal(bookId: KomgaBookId): Boolean {
-        if (!useLocal(bookId)) return false
-        // local PDF page extraction is not implemented; those reads always fall back to remote
-        return try {
-            local.getOne(bookId).media.mediaProfile != MediaProfile.PDF
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            logger.warn(e) { "Failed to read local media for book $bookId" }
-            false
-        }
+        // local api reports whether this platform can read the book's format from the downloaded file
+        return useLocal(bookId) && local.isContentLocal(bookId)
     }
 
     private suspend fun useLocal(bookId: KomgaBookId): Boolean {
@@ -86,7 +77,7 @@ class LocalFirstBookApi(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            // catch Throwable: unsupported formats (e.g. PDF) throw NotImplementedError
+            // catch Throwable: extractors may throw errors, not only exceptions, for unsupported content
             logger.warn(e) { "Failed to read local content for book $bookId, falling back to remote" }
             remoteCall()
         }

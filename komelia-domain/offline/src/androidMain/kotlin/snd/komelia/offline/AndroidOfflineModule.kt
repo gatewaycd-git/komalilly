@@ -7,6 +7,8 @@ import snd.komelia.offline.mediacontainer.DivinaExtractor
 import snd.komelia.offline.mediacontainer.DivinaZipExtractor
 import snd.komelia.offline.mediacontainer.EpubExtractor
 import snd.komelia.offline.mediacontainer.EpubZipExtractor
+import snd.komelia.offline.mediacontainer.PdfExtractor
+import snd.komelia.offline.mediacontainer.PdfRendererExtractor
 import snd.komelia.offline.mediacontainer.ZipExtractor
 import snd.komelia.offline.sync.AndroidDownloadManager
 import snd.komelia.offline.sync.BookDownloadService
@@ -38,6 +40,10 @@ class AndroidOfflineModule(
 
     override fun createEpubExtractor(): EpubExtractor {
         return EpubZipExtractor(zipExtractor)
+    }
+
+    override fun createPdfExtractor(): PdfExtractor {
+        return PdfRendererExtractor(context)
     }
 
 

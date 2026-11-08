@@ -321,8 +321,7 @@ class OfflineBookApi(
 
     override suspend fun isContentLocal(bookId: KomgaBookId): Boolean {
         return try {
-            // local PDF page extraction is not implemented
-            mediaRepository.get(bookId).mediaProfile != MediaProfile.PDF
+            fileContentExtractors.supportsContent(mediaRepository.get(bookId))
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
