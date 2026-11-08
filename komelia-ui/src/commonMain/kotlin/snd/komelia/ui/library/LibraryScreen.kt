@@ -2,6 +2,12 @@
 package snd.komelia.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_label
+import snd.komelia.ui.platform.WindowSizeClass.COMPACT
+import snd.komelia.ui.LocalWindowWidth
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -323,20 +329,48 @@ fun LibraryToolBar(
     onReadListsClick: () -> Unit,
 ) {
 
-    val chipColors = AppFilterChipDefaults.filterChipColors()
+    // hamburger picks the library; the label is capped so a long library name ends in "..." and the
+    // Series | Books chips stay in view
+    val maxLabelWidth = if (LocalWindowWidth.current == COMPACT) 170.dp else 320.dp
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        LibrariesMenuButton()
+        Text(
+            text = library?.let { stringResource(Res.string.library_label, it.name) }
+                ?: stringResource(Res.string.library_all_libraries),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = maxLabelWidth).padding(end = 10.dp),
+        )
+        LibraryTabChips(
+            currentTab = currentTab,
+            collectionsCount = collectionsCount,
+            readListsCount = readListsCount,
+            onBrowseClick = onBrowseClick,
+            onBooksClick = onBooksClick,
+            onCollectionsClick = onCollectionsClick,
+            onReadListsClick = onReadListsClick,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
 
+@Composable
+private fun LibraryTabChips(
+    currentTab: LibraryTab,
+    collectionsCount: Int,
+    readListsCount: Int,
+    onBrowseClick: () -> Unit,
+    onBooksClick: () -> Unit,
+    onCollectionsClick: () -> Unit,
+    onReadListsClick: () -> Unit,
+    modifier: Modifier,
+) {
+    val chipColors = AppFilterChipDefaults.filterChipColors()
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier,
     ) {
-        item {
-            // picks the library; its actions moved next to the page size selector
-            LibrariesMenuButton()
-            Text(library?.let { library.name } ?: stringResource(Res.string.library_all_libraries))
-
-            Spacer(Modifier.width(5.dp))
-        }
-
 
         // fixed Series | Books switch, then collections and read lists when the library has any
         item {

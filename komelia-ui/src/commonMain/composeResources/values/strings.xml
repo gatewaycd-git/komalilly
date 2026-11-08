@@ -68,6 +68,7 @@
     <string name="library_reset_metadata">Reset metadata (Komf)</string>
 
     <string name="library_all_libraries">All libraries</string>
+    <string name="library_label">Library - %1$s</string>
     <string name="library_tab_series">Series</string>
     <string name="library_tab_collections">Collections</string>
     <plurals name="library_tab_collections_count">

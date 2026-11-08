@@ -23,7 +23,7 @@ Changes compared to upstream:
 - **Browse**: the bottom bar's Libraries button is now Browse, which opens series across all libraries, with a fixed
   Series | Books switch at the top (Books lists the books of the library, or of all libraries). Browse reopens on
   whichever of Series or Books you chose last. The
-  library is picked from a hamburger at the top of Browse, and the library's actions (scan, refresh metadata,
+  library is picked from a hamburger at the top of Browse (labelled "Library - <name>", or "All libraries"), and the library's actions (scan, refresh metadata,
   ...) moved to a menu next to the page size selector.
 - **Server down = downloads**: when the server stops answering while online, the app switches to your
   downloaded books on its own, using the same rules as offline mode (not-downloaded books greyed out, nothing
