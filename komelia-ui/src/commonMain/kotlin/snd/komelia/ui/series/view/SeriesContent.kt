@@ -183,13 +183,23 @@ fun SeriesContent(
                 if (series != null && library != null) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         if (mangaBaka != null) {
-                            MangaBakaSeriesContent(
-                                series = series,
-                                actions = seriesMenuActions,
-                                library = library,
-                                mangaBakaState = mangaBaka,
-                                onLibraryClick = onLibraryClick
-                            )
+                            Column {
+                                MangaBakaSeriesContent(
+                                    series = series,
+                                    actions = seriesMenuActions,
+                                    library = library,
+                                    mangaBakaState = mangaBaka,
+                                    onLibraryClick = onLibraryClick
+                                )
+                                // same "x of y downloaded" + download/delete buttons as the regular series header
+                                SeriesDownloadControls(
+                                    series = series,
+                                    actions = seriesMenuActions,
+                                    downloadedBooksCount = downloadedBooksCount,
+                                    unavailable = series.deleted || library.unavailable,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                )
+                            }
                         } else {
                             Series(
                                 series = series,

@@ -26,7 +26,7 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) moved to a menu next to the page size selector.
-- **Back button on series and book pages** (phones/tablets): a back arrow next to the title returns to the
+- **Back button on series, book, collection and read list pages** (phones/tablets): a back arrow next to the title returns to the
   Browse, Home or Search page you came from, at the same scroll position. Search no longer re-runs the
   search or pops up the keyboard when you come back to its results.
 - **Server down = downloads**: when the server stops answering while online, the app switches to your
@@ -51,14 +51,16 @@ Changes compared to upstream:
   folders include the Komga id (e.g. `Series Name [0S0FQR6A2ZWK9]`) so different series with the same name never
   overwrite each other's files; re-downloading a book stored under the old layout moves it to the new folder.
 - **Outdated download check** (optional, off by default): when opening a downloaded book that is older than the
-  server's version, offers to download the update or open the downloaded copy.
+  server's version, offers to download the update or open the downloaded copy, also when the reader moves on to
+  the next book.
 - **Unavailable books shown offline**: when a book is downloaded, the other books of its series are stored too (cover,
   metadata and read progress, no file). In offline mode they appear with a grey overlay over the cover and a
-  "Not available offline" caption and can't be opened; next/previous book skips them. Deleting a download keeps the
+  "Not available offline" caption and can't be opened (in the cover grid and the list view); next/previous book
+  skips them. Deleting a download keeps the
   book listed as unavailable while the series has other downloads.
 - **Series download buttons**: the series page shows how many books are downloaded ("2 of 12 downloaded") with
   **Download series** and **Delete downloaded series** buttons next to the cover, matching the book page; the series
-  actions menu uses the same names.
+  actions menu uses the same names. Also shown under the MangaBaka-style series header.
 - **Show/hide password** toggle (eye icon) on the Komga login screen.
 - Build fixes for Android and web targets.
 

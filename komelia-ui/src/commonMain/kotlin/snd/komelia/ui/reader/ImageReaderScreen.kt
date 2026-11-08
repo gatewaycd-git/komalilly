@@ -106,6 +106,18 @@ class ImageReaderScreen(
         val outdatedCopyPrompt = rememberOutdatedCopyPrompt()
         val notifications = LocalNotifications.current
         val unavailableGuard = rememberUnavailableBookGuard()
+        // moving on to the next book inside the reader gets the same newer-version check as opening one
+        LaunchedEffect(vm) {
+            vm.readerState.beforeNextBook = { next ->
+                val outdated = outdatedCopyCheck?.findOutdatedCopy(next.id)
+                if (outdated != null && outdatedCopyPrompt.ask() == OutdatedCopyChoice.DOWNLOAD_UPDATE) {
+                    outdatedCopyCheck.downloadUpdate(outdated)
+                    notifications.add(AppNotification.Normal(getString(Res.string.reader_outdated_copy_downloading)))
+                    onExit(navigator, outdated)
+                    false
+                } else true
+            }
+        }
         LaunchedEffect(Unit) {
             val bookId = KomgaBookId(currentBookId)
             // ask before loading anything; not again when returning to an already loaded reader

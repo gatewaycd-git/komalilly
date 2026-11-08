@@ -411,10 +411,13 @@ fun BookDetailedListCard(
                     )
                 }
             }
+            // like the cover grid: a book without a file can't be read right now (offline or server down)
+            val unavailable = isUnavailableOffline(book)
             BookDetailedListDetails(
                 book = book,
                 bookMenuActions = bookMenuActions,
-                onBookReadClick = onBookReadClick,
+                onBookReadClick = if (unavailable) null else onBookReadClick,
+                unavailable = unavailable,
             )
         }
     }
@@ -426,6 +429,7 @@ private fun BookDetailedListDetails(
     book: KomeliaBook,
     bookMenuActions: BookMenuActions?,
     onBookReadClick: ((Boolean) -> Unit)? = null,
+    unavailable: Boolean = false,
 ) {
     val width = LocalWindowWidth.current
     Column(Modifier.padding(start = 10.dp)) {
@@ -437,6 +441,13 @@ private fun BookDetailedListDetails(
                     COMPACT, MEDIUM -> 2
                     else -> 4
                 }
+            )
+        }
+        if (unavailable) {
+            Text(
+                stringResource(Res.string.book_unavailable_offline),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 

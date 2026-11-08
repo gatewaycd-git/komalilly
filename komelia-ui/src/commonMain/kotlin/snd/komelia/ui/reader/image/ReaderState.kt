@@ -208,9 +208,16 @@ class ReaderState(
 
     }
 
+    /**
+     * Called before moving on to the next book inside the reader; return false to stay (e.g. the user chose to
+     * download a newer version of the next book instead). Set by the reader screen.
+     */
+    var beforeNextBook: (suspend (KomeliaBook) -> Boolean)? = null
+
     suspend fun loadNextBook() {
         val booksState = requireNotNull(booksState.value)
         if (booksState.nextBook != null) {
+            if (beforeNextBook?.invoke(booksState.nextBook) == false) return
             val nextBook = getNextBook(booksState.nextBook.id)
             val nextBookPages = if (nextBook != null) loadBookPages(nextBook.id) else emptyList()
 

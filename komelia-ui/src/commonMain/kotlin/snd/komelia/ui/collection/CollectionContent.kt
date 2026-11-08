@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
+import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -139,6 +141,7 @@ private fun CollectionToolbar(
         modifier = Modifier.padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        ScreenBackButton()
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
