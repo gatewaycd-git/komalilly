@@ -9,6 +9,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_start
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
 import io.ktor.client.call.*
 import io.ktor.client.plugins.*
@@ -176,7 +177,8 @@ class LoginViewModel(
                     else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
                 }
 
-                else -> getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                else -> if (isServerUnreachable(e)) getString(Res.string.login_server_unreachable, url.value)
+                else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
             }
         }
     }
@@ -220,7 +222,8 @@ class LoginViewModel(
                     else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
                 }
 
-                else -> getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                else -> if (isServerUnreachable(e)) getString(Res.string.login_server_unreachable, url.value)
+                else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
             }
         }
     }

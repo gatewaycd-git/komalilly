@@ -39,7 +39,8 @@ Changes compared to upstream:
   "Keep waiting" in the dialog never leaves you without a way to switch.
 - **No dead ends while the server is down**: opening a book that isn't downloaded while the server can't be
   reached shows "Can't open this book" (OK goes back, Go offline switches to your downloads) instead of a raw
-  connection error, and pages that need the server say "Can't reach the server" in plain words. Book and
+  connection error, and pages that need the server say "Can't reach the server" in plain words (the login screen too,
+  when it can't connect at startup). Book and
   series cards go further: while the server is unreachable, books that aren't downloaded are greyed out like in
   offline mode, and tapping one (or a series with nothing downloaded) shows "Not available right now" and stays
   on the current page instead of opening a page that can't load.
