@@ -29,13 +29,15 @@ private val logger = KotlinLogging.logger { }
 private val DEFAULT_INTERVAL = 10.seconds
 private val MIN_INTERVAL = 3.seconds
 private val PING_TIMEOUT = 8.seconds
+private val OFFLINE_INTERVAL = 30.seconds
 
 /**
  * Periodically pings the Komga server while a user is logged in.
  *
  * Online, it raises [HeartbeatState.serverUnreachable] when the server hasn't answered for the configured
- * timeout, so the UI can offer offline mode. Offline, it only pings when offline mode was entered
- * automatically ([markAutoOffline]) and raises [HeartbeatState.serverBack] when the server answers again.
+ * timeout, so the UI can offer offline mode. Offline, it keeps pinging at a slow pace only to report
+ * [HeartbeatState.serverReachable] for display; it never switches or offers to switch back online by itself.
+ * Use [checkNow] when the user asks to go online.
  *
  * Any HTTP response below 500 (including 401) counts as reachable: the server is up even if the session
  * is not valid. Network errors, timeouts and 5xx responses count as unreachable.
@@ -69,8 +71,7 @@ class ServerHeartbeat(
                     if (previousOffline == true && !offline && auto) autoOffline.value = false
                     previousOffline = offline
                     if (!loggedIn) return@collectLatest
-                    if (offline && !auto) return@collectLatest // user chose offline mode, don't nag
-                    runLoop(offline, auto)
+                    runLoop(offline)
                 }
         }
     }
@@ -85,12 +86,14 @@ class ServerHeartbeat(
         _state.value = _state.value.copy(serverUnreachable = false)
     }
 
-    fun dismissServerBack() {
-        tracker.dismissServerBack()
-        _state.value = _state.value.copy(serverBack = false)
+    /** Pings the server once, right now, and updates [HeartbeatState.serverReachable]. */
+    suspend fun checkNow(): Boolean {
+        val reachable = probe()
+        _state.value = _state.value.copy(serverReachable = reachable)
+        return reachable
     }
 
-    private suspend fun runLoop(offline: Boolean, auto: Boolean) {
+    private suspend fun runLoop(offline: Boolean) {
         while (true) {
             val timeout = unreachableTimeoutSeconds.first().coerceAtLeast(1).seconds
             val reachable = probe()
@@ -98,10 +101,9 @@ class ServerHeartbeat(
                 reachable = reachable,
                 nowMs = nowMs(),
                 isOffline = offline,
-                autoOffline = auto,
                 timeoutMs = timeout.inWholeMilliseconds,
             )
-            delay(intervalFor(timeout))
+            delay(if (offline) OFFLINE_INTERVAL else intervalFor(timeout))
         }
     }
 

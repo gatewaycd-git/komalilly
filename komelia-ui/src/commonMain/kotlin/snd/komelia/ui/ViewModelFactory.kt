@@ -186,6 +186,7 @@ class ViewModelFactory(
             libraries = dependencies.komgaSharedState.libraries,
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
+            serverHeartbeat = dependencies.serverHeartbeat,
         )
     }
 

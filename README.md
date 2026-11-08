@@ -15,8 +15,11 @@ Changes compared to upstream:
 - **Book source indicator**: a house icon in the reader controls and on the book page's Read button shows whether a
   book opens from its downloaded copy (plain) or streams from the server (struck through).
 - **Local PDF rendering** for downloaded books: Android's built-in PdfRenderer and Apache PDFBox on desktop.
-- **Server heartbeat**: offers offline mode when the server stops responding for a configurable time, goes offline
-  automatically at startup when the server is unreachable, and offers to go back online when it returns.
+- **Server heartbeat**: offers offline mode when the server stops responding for a configurable time and goes offline
+  automatically at startup when the server is unreachable. It never asks to go back online by itself.
+- **Go online button**: while offline, a one-tap "Go online" button (top bar on desktop, a slim bar above the bottom
+  navigation on phones and tablets) checks the server first and stays offline with a notice if it still isn't
+  answering. It also shows when the server is reachable again.
 - **Gentler streaming**: at most two page requests in flight, with one retry on server errors, to avoid overloading
   memory-constrained Komga servers.
 - **More robust downloads**: downloads go to a temporary file and only replace an existing copy once complete and

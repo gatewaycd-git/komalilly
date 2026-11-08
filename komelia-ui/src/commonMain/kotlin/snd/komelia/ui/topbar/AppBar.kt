@@ -1,8 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,8 +36,6 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.topbar_go_online
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.topbar_offline
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -48,7 +45,6 @@ import snd.komelia.ui.LocalKeyEvents
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.ReloadableScreen
-import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.WindowSizeClass.FULL
 import snd.komelia.ui.search.SearchBar
@@ -70,7 +66,9 @@ fun AppBar(
     onRefreshClick: () -> Unit,
     notificationsState: NotificationsState,
     isOffline: Boolean,
-    onOfflineModeChange: () -> Unit
+    isCheckingServer: Boolean,
+    serverReachable: Boolean?,
+    onGoOnline: () -> Unit,
 ) {
     PlatformTitleBar {
         val coroutineScope = rememberCoroutineScope()
@@ -128,21 +126,12 @@ fun AppBar(
         }
 
         if (isOffline) {
-            var showConfirmationDialog by remember { mutableStateOf(false) }
-            ElevatedButton(
-                onClick = { showConfirmationDialog = true },
+            GoOnlineButton(
+                isChecking = isCheckingServer,
+                serverReachable = serverReachable,
+                onClick = onGoOnline,
                 modifier = Modifier.align(Alignment.End).padding(end = 10.dp),
-                border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
-            ) {
-                Text(stringResource(Res.string.topbar_offline))
-            }
-            if (showConfirmationDialog) {
-                ConfirmationDialog(
-                    body = stringResource(Res.string.topbar_go_online),
-                    onDialogConfirm = onOfflineModeChange,
-                    onDialogDismiss = { showConfirmationDialog = false }
-                )
-            }
+            )
         }
     }
 }

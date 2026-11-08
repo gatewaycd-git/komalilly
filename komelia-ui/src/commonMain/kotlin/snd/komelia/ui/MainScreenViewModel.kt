@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
 import androidx.compose.material3.DrawerState
@@ -5,14 +6,20 @@ import androidx.compose.material3.DrawerValue
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_still_unreachable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
+import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.tasks.OfflineTaskEmitter
@@ -43,6 +50,7 @@ class MainScreenViewModel(
     private val screenReloadFlow: MutableSharedFlow<Unit>,
     private val offlineSettingsRepository: OfflineSettingsRepository?,
     private val taskEmitter: OfflineTaskEmitter?,
+    private val serverHeartbeat: ServerHeartbeat?,
     val searchBarState: SearchBarState,
     val notificationsState: NotificationsState,
     val libraries: StateFlow<List<KomgaLibrary>>,
@@ -51,6 +59,14 @@ class MainScreenViewModel(
     val isOffline = offlineSettingsRepository?.getOfflineMode()
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
         ?: MutableStateFlow(false)
+
+    /** Latest heartbeat result, for display only; null when unknown. */
+    val serverReachable: StateFlow<Boolean?> = serverHeartbeat?.state?.map { it.serverReachable }
+        ?.stateIn(screenModelScope, SharingStarted.Eagerly, null)
+        ?: MutableStateFlow(null)
+
+    /** A manual "Go online" check is running. */
+    val isCheckingServer = MutableStateFlow(false)
     private val navigatorFlow = MutableStateFlow<Navigator?>(null)
     private val navigator
         get() = navigatorFlow.value ?: error("main screen navigator is not initialized")
@@ -80,12 +96,26 @@ class MainScreenViewModel(
         screenReloadFlow.tryEmit(Unit)
     }
 
+    /**
+     * Manual "Go online": pings the server once first and stays offline (with a notice) if it doesn't answer,
+     * so a failed attempt never bounces the user to the login screen. Ignored while a check is running.
+     */
     fun goOnline() {
+        if (isCheckingServer.value) return
+        isCheckingServer.value = true
         screenModelScope.launch {
-            requireNotNull(offlineSettingsRepository).putOfflineMode(false)
+            try {
+                if (serverHeartbeat != null && !serverHeartbeat.checkNow()) {
+                    appNotifications.add(AppNotification.Normal(getString(Res.string.offline_server_still_unreachable)))
+                    return@launch
+                }
+                requireNotNull(offlineSettingsRepository).putOfflineMode(false)
 
-            val rootNavigator = navigator.parent ?: return@launch
-            rootNavigator.replaceAll(LoginScreen())
+                val rootNavigator = navigator.parent ?: return@launch
+                rootNavigator.replaceAll(LoginScreen())
+            } finally {
+                isCheckingServer.value = false
+            }
         }
     }
 

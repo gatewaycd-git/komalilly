@@ -14,7 +14,7 @@ import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.ui.login.LoginScreen
 
-/** Actions behind the server heartbeat dialogs: switching between online and offline mode. */
+/** Actions behind the server heartbeat dialog: switching to offline mode. */
 class ServerHeartbeatState(
     private val heartbeat: ServerHeartbeat,
     private val settingsRepository: CommonSettingsRepository,
@@ -46,15 +46,5 @@ class ServerHeartbeatState(
         }
     }
 
-    suspend fun goOnline(navigator: Navigator) {
-        notifications.runCatchingToNotifications {
-            heartbeat.dismissServerBack()
-            offlineSettingsRepository.putOfflineMode(false)
-            navigator.replaceAll(LoginScreen())
-        }
-    }
-
     fun keepWaiting() = heartbeat.dismissUnreachable()
-
-    fun stayOffline() = heartbeat.dismissServerBack()
 }

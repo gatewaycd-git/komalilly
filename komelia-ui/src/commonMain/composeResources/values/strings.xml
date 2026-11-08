@@ -632,10 +632,6 @@
     <string name="heartbeat_go_offline">Go offline</string>
     <string name="heartbeat_keep_waiting">Keep waiting</string>
     <string name="heartbeat_ok">OK</string>
-    <string name="heartbeat_server_back_title">Server is back</string>
-    <string name="heartbeat_server_back_message">The server is reachable again. Go back online?</string>
-    <string name="heartbeat_go_online">Go online</string>
-    <string name="heartbeat_stay_offline">Stay offline</string>
     <string name="settings_offline_mode_check_outdated">Check downloaded books for newer versions</string>
     <string name="settings_offline_mode_check_outdated_description">When a downloaded book is opened and the server has a newer version, offer to download the update or open the downloaded copy</string>
     <string name="reader_outdated_copy_title">Newer version on server</string>
@@ -1047,6 +1043,9 @@
 
     <string name="topbar_offline">Offline</string>
     <string name="topbar_go_online">Go Online?</string>
+    <string name="offline_go_online">Go online</string>
+    <string name="offline_server_reachable">server reachable</string>
+    <string name="offline_server_still_unreachable">Server still unreachable, staying offline</string>
     <string name="topbar_downloads_recent">Recent downloads</string>
     <string name="topbar_downloads_clear">Clear all</string>
     <string name="navbar_libraries">Libraries</string>

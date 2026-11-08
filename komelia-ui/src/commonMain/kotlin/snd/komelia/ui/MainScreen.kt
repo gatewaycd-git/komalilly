@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
 import androidx.compose.foundation.clickable
@@ -72,6 +73,7 @@ import snd.komelia.ui.settings.SettingsScreen
 import snd.komelia.ui.topbar.AppBar
 import snd.komelia.ui.topbar.LibrariesNavBarContent
 import snd.komelia.ui.topbar.NavBarContent
+import snd.komelia.ui.topbar.OfflineBanner
 
 class MainScreen(
     private val defaultScreen: Screen = HomeScreen()
@@ -139,7 +141,9 @@ class MainScreen(
                 onRefreshClick = vm::onScreenReload,
                 notificationsState = vm.notificationsState,
                 isOffline = vm.isOffline.collectAsState().value,
-                onOfflineModeChange = vm::goOnline
+                isCheckingServer = vm.isCheckingServer.collectAsState().value,
+                serverReachable = vm.serverReachable.collectAsState().value,
+                onGoOnline = vm::goOnline,
             )
 
             when (width) {
@@ -166,11 +170,21 @@ class MainScreen(
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             bottomBar = {
-                BottomNavigationBar(
-                    navigator = navigator,
-                    toggleLibrariesDrawer = { coroutineScope.launch { vm.toggleNavBar() } },
-                    modifier = Modifier
-                )
+                Column {
+                    // the top bar isn't shown on mobile, so the manual "Go online" action lives here
+                    if (vm.isOffline.collectAsState().value) {
+                        OfflineBanner(
+                            isChecking = vm.isCheckingServer.collectAsState().value,
+                            serverReachable = vm.serverReachable.collectAsState().value,
+                            onGoOnline = vm::goOnline,
+                        )
+                    }
+                    BottomNavigationBar(
+                        navigator = navigator,
+                        toggleLibrariesDrawer = { coroutineScope.launch { vm.toggleNavBar() } },
+                        modifier = Modifier
+                    )
+                }
             },
         ) { paddingValues ->
             val layoutDirection = LocalLayoutDirection.current

@@ -10,10 +10,10 @@ class HeartbeatTrackerTest {
     private val timeout = 30_000L
 
     private fun HeartbeatTracker.online(reachable: Boolean, now: Long) =
-        onPingResult(reachable, now, isOffline = false, autoOffline = false, timeoutMs = timeout)
+        onPingResult(reachable, now, isOffline = false, timeoutMs = timeout)
 
-    private fun HeartbeatTracker.offline(reachable: Boolean, now: Long, auto: Boolean = true) =
-        onPingResult(reachable, now, isOffline = true, autoOffline = auto, timeoutMs = timeout)
+    private fun HeartbeatTracker.offline(reachable: Boolean, now: Long) =
+        onPingResult(reachable, now, isOffline = true, timeoutMs = timeout)
 
     @Test
     fun onlineFailuresBelowTimeoutAreNotReported() {
@@ -49,22 +49,17 @@ class HeartbeatTrackerTest {
     }
 
     @Test
-    fun serverBackIsOfferedOnlyAfterAutomaticOffline() {
+    fun offlineOnlyReportsReachability() {
         val tracker = HeartbeatTracker(0)
-        assertTrue(tracker.offline(true, 1_000, auto = true).serverBack)
-        assertFalse(tracker.offline(true, 1_000, auto = false).serverBack)
-        assertFalse(tracker.offline(false, 1_000, auto = true).serverBack)
+        assertEquals(HeartbeatState(serverReachable = true), tracker.offline(true, 1_000))
+        assertEquals(HeartbeatState(serverReachable = false), tracker.offline(false, 100_000))
     }
 
     @Test
-    fun dismissingServerBackSuppressesUntilServerGoesAwayAgain() {
+    fun onlineReportsReachability() {
         val tracker = HeartbeatTracker(0)
-        assertTrue(tracker.offline(true, 1_000).serverBack)
-        tracker.dismissServerBack()
-        assertFalse(tracker.offline(true, 2_000).serverBack)
-
-        tracker.offline(false, 3_000)
-        assertTrue(tracker.offline(true, 4_000).serverBack)
+        assertEquals(true, tracker.online(true, 1_000).serverReachable)
+        assertEquals(false, tracker.online(false, 2_000).serverReachable)
     }
 
     @Test
