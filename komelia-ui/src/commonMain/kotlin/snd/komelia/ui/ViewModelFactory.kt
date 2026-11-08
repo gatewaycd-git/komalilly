@@ -136,6 +136,7 @@ class ViewModelFactory(
             collectionApi = komgaApi.collectionsApi,
             readListsApi = komgaApi.readListApi,
             seriesApi = komgaApi.seriesApi,
+            bookApi = komgaApi.bookApi,
             referentialApi = komgaApi.referentialApi,
 
             appNotifications = dependencies.appNotifications,

@@ -1,4 +1,9 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
+
+import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.ui.library.LibraryTab.BOOKS
+import snd.komelia.ui.series.SeriesBooksState
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +57,7 @@ class LibraryViewModel(
     private val readListsApi: KomgaReadListApi,
     private val taskEmitter: OfflineTaskEmitter?,
     seriesApi: KomgaSeriesApi,
+    bookApi: KomgaBookApi,
     referentialApi: KomgaReferentialApi,
 
     private val appNotifications: AppNotifications,
@@ -81,6 +87,19 @@ class LibraryViewModel(
         library = library,
         cardWidth = cardWidth,
         taskEmitter = taskEmitter,
+    )
+    /** Books tab: the books of the library (or all libraries), reusing the series page's book list. */
+    val booksTabState = SeriesBooksState(
+        series = MutableStateFlow(null),
+        settingsRepository = settingsRepository,
+        notifications = appNotifications,
+        bookApi = bookApi,
+        events = komgaEvents,
+        taskEmitter = taskEmitter,
+        screenModelScope = screenModelScope,
+        cardWidth = cardWidth,
+        referentialApi = referentialApi,
+        library = library,
     )
     val collectionsTabState = LibraryCollectionsTabState(
         collectionApi = collectionApi,
@@ -120,6 +139,7 @@ class LibraryViewModel(
             loadItemCounts()
             when (currentTab) {
                 SERIES -> seriesTabState.reload()
+                BOOKS -> booksTabState.reload()
                 COLLECTIONS -> collectionsTabState.reload()
                 READ_LISTS -> readListsTabState.reload()
             }
@@ -144,6 +164,10 @@ class LibraryViewModel(
 
     fun toBrowseTab() {
         currentTab = SERIES
+    }
+
+    fun toBooksTab() {
+        currentTab = BOOKS
     }
 
     fun toCollectionsTab() {
@@ -179,6 +203,7 @@ class LibraryViewModel(
 
 enum class LibraryTab {
     SERIES,
+    BOOKS,
     COLLECTIONS,
     READ_LISTS
 }

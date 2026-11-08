@@ -1,4 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
+
+import snd.komga.client.library.KomgaLibrary
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +79,8 @@ class BooksFilterState(
     private val series: StateFlow<KomeliaSeries?>,
     private val referentialApi: KomgaReferentialApi,
     private val appNotifications: AppNotifications,
+    /** Non-null: filters the books of this library (null value = all libraries) instead of a series. */
+    private val library: StateFlow<KomgaLibrary?>? = null,
 ) {
 
     private val mutableFilterState = MutableStateFlow(BookFilter())
@@ -91,6 +96,14 @@ class BooksFilterState(
     suspend fun initialize() {
 
         appNotifications.runCatchingToNotifications {
+            if (library != null) {
+                val libraryIds = listOfNotNull(library.value?.id)
+                tagOptions = referentialApi.getBookTags(libraryIds = libraryIds)
+                authorsOptions = referentialApi
+                    .getAuthors(libraryIds = libraryIds, pageRequest = KomgaPageRequest(unpaged = true)).content
+                    .distinctBy { it.name }
+                return@runCatchingToNotifications
+            }
             val series = series.filterNotNull().first()
             tagOptions = referentialApi.getBookTags(seriesId = series.id)
             authorsOptions = referentialApi

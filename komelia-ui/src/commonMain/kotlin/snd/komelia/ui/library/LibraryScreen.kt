@@ -31,6 +31,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_all_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_tab_collections
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_tab_books
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_tab_readlists
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_tab_series
 import org.jetbrains.compose.resources.stringResource
@@ -50,6 +51,7 @@ import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.common.menus.LibraryActionsMenu
 import snd.komelia.ui.common.menus.LibraryMenuActions
+import snd.komelia.ui.library.LibraryTab.BOOKS
 import snd.komelia.ui.library.LibraryTab.COLLECTIONS
 import snd.komelia.ui.library.LibraryTab.READ_LISTS
 import snd.komelia.ui.library.LibraryTab.SERIES
@@ -60,6 +62,17 @@ import snd.komelia.ui.platform.ScreenPullToRefreshBox
 import snd.komelia.ui.readlist.ReadListScreen
 import snd.komelia.ui.series.list.SeriesListContent
 import snd.komelia.ui.series.seriesScreen
+import snd.komelia.ui.series.SeriesBooksState
+import snd.komelia.ui.series.view.SeriesBooksContent
+import snd.komelia.ui.book.bookScreen
+import snd.komelia.ui.reader.readerScreen
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.Dp
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import snd.komga.client.common.KomgaAuthor
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
@@ -102,6 +115,7 @@ class LibraryScreen(
                                 collectionsCount = vm.collectionsCount,
                                 readListsCount = vm.readListsCount,
                                 onBrowseClick = vm::toBrowseTab,
+                                onBooksClick = vm::toBooksTab,
                                 onCollectionsClick = vm::toCollectionsTab,
                                 onReadListsClick = vm::toReadListsTab
                             )
@@ -114,6 +128,14 @@ class LibraryScreen(
                                     LibraryActionsMenuButton(vm.library.collectAsState().value, vm.libraryActions())
                                 }
                             )
+                            BOOKS -> BooksTab(
+                                booksState = vm.booksTabState,
+                                cardWidth = vm.cardWidth.collectAsState().value,
+                                toolbarActions = {
+                                    LibraryActionsMenuButton(vm.library.collectAsState().value, vm.libraryActions())
+                                }
+                            )
+
                             COLLECTIONS -> CollectionsTab(vm.collectionsTabState)
                             READ_LISTS -> ReadListsTab(vm.readListsTabState)
                         }
@@ -168,6 +190,50 @@ class LibraryScreen(
                     toolbarActions = toolbarActions,
                 )
             }
+        }
+    }
+
+    @Composable
+    private fun BooksTab(
+        booksState: SeriesBooksState,
+        cardWidth: Dp,
+        toolbarActions: @Composable () -> Unit,
+    ) {
+        val navigator = LocalNavigator.currentOrThrow
+        val coroutineScope = rememberCoroutineScope()
+        LaunchedEffect(libraryId) { booksState.initialize() }
+        DisposableEffect(Unit) {
+            booksState.startKomgaEventHandler()
+            onDispose { booksState.stopKomgaEventHandler() }
+        }
+        val loadState = booksState.state.collectAsState().value
+        if (loadState is Error) {
+            ErrorContent(message = errorMessage(loadState.exception, "Unknown Error"), onReload = {
+                coroutineScope.launch { booksState.reload() }
+            })
+            return
+        }
+        val scrollState = rememberLazyGridState()
+        LazyVerticalGrid(
+            state = scrollState,
+            columns = GridCells.Adaptive(cardWidth),
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+            modifier = Modifier.padding(horizontal = 10.dp),
+        ) {
+            SeriesBooksContent(
+                series = null,
+                booksLoadState = loadState,
+                onBookClick = { navigator.push(bookScreen(it)) },
+                onBookReadClick = { book, markProgress -> navigator.parent?.push(readerScreen(book, markProgress)) },
+                onBooksLayoutChange = booksState::onBookLayoutChange,
+                onBooksPageSizeChange = booksState::onBookPageSizeChange,
+                onPageChange = booksState::onPageChange,
+                onBookSelect = booksState::onBookSelect,
+                booksFilterState = booksState.filterState,
+                bookContextMenuActions = booksState.bookMenuActions(),
+                scrollState = scrollState,
+                toolbarActions = toolbarActions,
+            )
         }
     }
 
@@ -252,6 +318,7 @@ fun LibraryToolBar(
     collectionsCount: Int,
     readListsCount: Int,
     onBrowseClick: () -> Unit,
+    onBooksClick: () -> Unit,
     onCollectionsClick: () -> Unit,
     onReadListsClick: () -> Unit,
 ) {
@@ -271,16 +338,25 @@ fun LibraryToolBar(
         }
 
 
-        if (collectionsCount > 0 || readListsCount > 0)
-            item {
-                FilterChip(
-                    onClick = onBrowseClick,
-                    selected = currentTab == SERIES,
-                    label = { Text(stringResource(Res.string.library_tab_series)) },
-                    colors = chipColors,
-                    border = null,
-                )
-            }
+        // fixed Series | Books switch, then collections and read lists when the library has any
+        item {
+            FilterChip(
+                onClick = onBrowseClick,
+                selected = currentTab == SERIES,
+                label = { Text(stringResource(Res.string.library_tab_series)) },
+                colors = chipColors,
+                border = null,
+            )
+        }
+        item {
+            FilterChip(
+                onClick = onBooksClick,
+                selected = currentTab == BOOKS,
+                label = { Text(stringResource(Res.string.library_tab_books)) },
+                colors = chipColors,
+                border = null,
+            )
+        }
 
         if (collectionsCount > 0)
             item {

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
 import androidx.compose.animation.Animatable
@@ -106,6 +107,8 @@ fun LazyGridScope.SeriesBooksContent(
     booksFilterState: BooksFilterState,
     bookContextMenuActions: BookMenuActions,
     scrollState: LazyGridState,
+    /** Extra toolbar buttons after the page size selector, e.g. the library's actions menu. */
+    toolbarActions: (@Composable () -> Unit)? = null,
 ) {
     if (booksLoadState is LoadState.Success<BooksData>) {
         val booksState = booksLoadState.value
@@ -120,7 +123,8 @@ fun LazyGridScope.SeriesBooksContent(
                 booksFilterState = booksFilterState,
                 totalBookPages = booksState.totalPages,
                 currentBookPage = booksState.currentPage,
-                onPageChange = onPageChange
+                onPageChange = onPageChange,
+                toolbarActions = toolbarActions,
             )
         }
         BooksContent(
@@ -232,6 +236,7 @@ private fun BooksToolBar(
     totalBookPages: Int,
     currentBookPage: Int,
     onPageChange: (Int) -> Unit,
+    toolbarActions: (@Composable () -> Unit)?,
 ) {
     val width = LocalWindowWidth.current
     var showFilters by remember { mutableStateOf(false) }
@@ -286,6 +291,7 @@ private fun BooksToolBar(
                     }
 
                     PageSizeSelectionDropdown(booksPageSize, onBooksPageSizeChange)
+                    toolbarActions?.invoke()
                 }
 
                 Box(

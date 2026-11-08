@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
 import androidx.compose.ui.unit.Dp
@@ -34,6 +35,7 @@ import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.search.allOfBooks
+import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
 
@@ -47,6 +49,8 @@ class SeriesBooksState(
     private val screenModelScope: CoroutineScope,
     val cardWidth: StateFlow<Dp>,
     referentialApi: KomgaReferentialApi,
+    /** Non-null: lists the books of this library (null value = all libraries) instead of [series]'s. */
+    private val library: StateFlow<KomgaLibrary?>? = null,
 ) {
     data class BooksData(
         val books: List<KomeliaBook> = emptyList(),
@@ -66,6 +70,7 @@ class SeriesBooksState(
         series = this.series,
         referentialApi = referentialApi,
         appNotifications = notifications,
+        library = library,
     )
 
     private val reloadEventsEnabled = MutableStateFlow(true)
@@ -112,11 +117,18 @@ class SeriesBooksState(
                 }
             }
 
-            val series = series.filterNotNull().first()
             val filter = this.filterState.state.value
-            val condition = allOfBooks {
-                seriesId { isEqualTo(series.id) }
-                filter.addConditionTo(this)
+            val condition = if (library != null) {
+                allOfBooks {
+                    library.value?.let { library { isEqualTo(it.id) } }
+                    filter.addConditionTo(this)
+                }
+            } else {
+                val series = series.filterNotNull().first()
+                allOfBooks {
+                    seriesId { isEqualTo(series.id) }
+                    filter.addConditionTo(this)
+                }
             }
 
             val pageResponse = bookApi.getBookList(
@@ -244,7 +256,7 @@ class SeriesBooksState(
     }
 
     private suspend fun onBookChanged(eventSeriesId: KomgaSeriesId) {
-        if (eventSeriesId == series.value?.id) {
+        if (library != null || eventSeriesId == series.value?.id) {
             reloadMutex.withLock { reloadJobsFlow.tryEmit(Unit) }
         }
     }
