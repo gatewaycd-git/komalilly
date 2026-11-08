@@ -200,6 +200,7 @@ class MainScreen(
                     }
                     BottomNavigationBar(
                         navigator = navigator,
+                        vm = vm,
                         modifier = Modifier
                     )
                 }
@@ -243,6 +244,7 @@ class MainScreen(
     @Composable
     private fun BottomNavigationBar(
         navigator: Navigator,
+        vm: MainScreenViewModel,
         modifier: Modifier
     ) {
         Surface(
@@ -258,7 +260,7 @@ class MainScreen(
                     CompactNavButton(
                         text = stringResource(Res.string.navbar_browse),
                         icon = Icons.Default.CollectionsBookmark,
-                        onClick = { if (navigator.lastItem !is LibraryScreen) navigator.replaceAll(LibraryScreen()) },
+                        onClick = { if (navigator.lastItem !is LibraryScreen) navigator.replaceAll(vm.browseScreen()) },
                         isSelected = navigator.lastItem is LibraryScreen,
                         modifier = Modifier.weight(1f)
                     )
@@ -338,11 +340,12 @@ class MainScreen(
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
             onLibrariesClick = {
-                navigator.replaceAll(LibraryScreen())
+                navigator.replaceAll(vm.browseScreen())
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
 
             onLibraryClick = {
+                vm.browseLibraryId = it
                 navigator.replaceAll(LibraryScreen(it))
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
@@ -364,11 +367,12 @@ class MainScreen(
             libraries = vm.libraries.collectAsState().value,
             libraryActions = vm.getLibraryActions(),
             onLibrariesClick = {
-                navigator.replaceAll(LibraryScreen())
+                navigator.replaceAll(vm.browseScreen())
                 coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
 
             onLibraryClick = {
+                vm.browseLibraryId = it
                 navigator.replaceAll(LibraryScreen(it))
                 coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },

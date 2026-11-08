@@ -20,10 +20,11 @@ Changes compared to upstream:
 - **Go online button**: while offline, a one-tap "Go online" button (top bar on desktop, a slim bar above the bottom
   navigation on phones and tablets) checks the server first and stays offline with a notice if it still isn't
   answering. It also shows when the server is reachable again.
-- **Browse**: the bottom bar's Libraries button is now Browse, which opens series across all libraries, with a fixed
+- **Browse**: the bottom bar's Libraries button is now Browse, which opens the server's first library (or
+  the one last picked this session), with a fixed
   Series | Books switch at the top (Books lists the books of the library, or of all libraries). Browse reopens on
   whichever of Series or Books you chose last. The
-  library is picked from a hamburger at the top of Browse (labelled "Library - <name>", or "All libraries"), and the library's actions (scan, refresh metadata,
+  library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) moved to a menu next to the page size selector.
 - **Server down = downloads**: when the server stops answering while online, the app switches to your
   downloaded books on its own, using the same rules as offline mode (not-downloaded books greyed out, nothing

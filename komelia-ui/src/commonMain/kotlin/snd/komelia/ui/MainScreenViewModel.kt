@@ -39,6 +39,7 @@ import snd.komelia.ui.series.SeriesScreen
 import snd.komelia.ui.topbar.NotificationsState
 import snd.komelia.ui.topbar.SearchBarState
 import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.sse.KomgaEvent.BookDeleted
 import snd.komga.client.sse.KomgaEvent.CollectionDeleted
@@ -83,6 +84,20 @@ class MainScreenViewModel(
     val canGoOffline: StateFlow<Boolean> = serverDown
         .map { down -> down && heartbeatActions?.findOfflineUser() != null }
         .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+
+    /** The library last picked in the libraries drawer this session; Browse returns to it. */
+    var browseLibraryId: KomgaLibraryId? = null
+
+    /**
+     * Browse's screen: the library last picked if it still exists, otherwise the server's first library.
+     * All libraries only when the server has none available.
+     */
+    fun browseScreen(): LibraryScreen {
+        val libraries = libraries.value
+        val libraryId = browseLibraryId?.takeIf { id -> libraries.any { it.id == id } }
+            ?: libraries.firstOrNull()?.id
+        return LibraryScreen(libraryId)
+    }
 
     /** A manual "Go online" check is running. */
     val isCheckingServer = MutableStateFlow(false)
