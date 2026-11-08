@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
 import androidx.compose.runtime.getValue
@@ -20,18 +21,25 @@ class AppSettingsViewModel(
 ) : StateScreenModel<LoadState<Unit>>(LoadState.Uninitialized) {
     var cardWidth by mutableStateOf(defaultCardWidth.dp)
     var currentTheme by mutableStateOf(AppTheme.DARK)
+    var browseDefaultBooks by mutableStateOf(false)
 
     suspend fun initialize() {
         if (state.value !is LoadState.Uninitialized) return
         mutableState.value = LoadState.Loading
         cardWidth = settingsRepository.getCardWidth().map { it.dp }.first()
         currentTheme = settingsRepository.getAppTheme().first()
+        browseDefaultBooks = settingsRepository.getBrowseDefaultBooks().first()
         mutableState.value = LoadState.Success(Unit)
     }
 
     fun onCardWidthChange(cardWidth: Dp) {
         this.cardWidth = cardWidth
         screenModelScope.launch { settingsRepository.putCardWidth(cardWidth.value.toInt()) }
+    }
+
+    fun onBrowseDefaultBooksChange(books: Boolean) {
+        browseDefaultBooks = books
+        screenModelScope.launch { settingsRepository.putBrowseDefaultBooks(books) }
     }
 
     fun onAppThemeChange(theme: AppTheme) {

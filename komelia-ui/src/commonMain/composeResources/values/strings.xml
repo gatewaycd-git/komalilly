@@ -1060,6 +1060,8 @@
     <string name="navbar_libraries">Libraries</string>
     <string name="navbar_browse">Browse</string>
     <string name="library_tab_books">Books</string>
+    <string name="settings_browse_default_books">Browse opens on Books</string>
+    <string name="settings_browse_default_books_description">Show books instead of series when opening Browse</string>
     <string name="navbar_libraries_unavailable">Unavailable</string>
     <string name="navbar_home">Home</string>
     <string name="navbar_settings">Settings</string>

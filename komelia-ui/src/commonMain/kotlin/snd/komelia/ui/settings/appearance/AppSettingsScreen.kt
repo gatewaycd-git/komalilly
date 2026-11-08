@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
 import androidx.compose.material3.Text
@@ -31,7 +32,9 @@ class AppSettingsScreen : Screen {
                     cardWidth = vm.cardWidth,
                     onCardWidthChange = vm::onCardWidthChange,
                     currentTheme = vm.currentTheme,
-                    onThemeChange = vm::onAppThemeChange
+                    onThemeChange = vm::onAppThemeChange,
+                    browseDefaultBooks = vm.browseDefaultBooks,
+                    onBrowseDefaultBooksChange = vm::onBrowseDefaultBooksChange,
                 )
             }
         }

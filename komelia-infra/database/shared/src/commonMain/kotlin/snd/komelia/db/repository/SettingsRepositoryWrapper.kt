@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.repository
 
 import kotlinx.coroutines.flow.Flow
@@ -61,6 +62,14 @@ class SettingsRepositoryWrapper(
 
     override suspend fun putBookListLayout(layout: BooksLayout) {
         wrapper.transform { it.copy(bookListLayout = layout) }
+    }
+
+    override fun getBrowseDefaultBooks(): Flow<Boolean> {
+        return wrapper.state.map { it.browseDefaultBooks }.distinctUntilChanged()
+    }
+
+    override suspend fun putBrowseDefaultBooks(books: Boolean) {
+        wrapper.transform { it.copy(browseDefaultBooks = books) }
     }
 
     override fun getCheckForUpdatesOnStartup(): Flow<Boolean> {

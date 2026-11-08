@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,10 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_app_image_card_size
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_app_theme
+import snd.komelia.ui.common.components.SwitchWithLabel
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_browse_default_books
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_browse_default_books_description
+import androidx.compose.material3.MaterialTheme
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.ui.common.components.AppSliderDefaults
@@ -36,6 +41,8 @@ fun AppearanceSettingsContent(
     onCardWidthChange: (Dp) -> Unit,
     currentTheme: AppTheme,
     onThemeChange: (AppTheme) -> Unit,
+    browseDefaultBooks: Boolean,
+    onBrowseDefaultBooksChange: (Boolean) -> Unit,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -47,6 +54,18 @@ fun AppearanceSettingsContent(
             options = stringLabels(AppTheme.entries) { AppStrings.forAppTheme(it) },
             onOptionChange = { onThemeChange(it.value) },
             inputFieldModifier = Modifier.widthIn(min = 250.dp)
+        )
+
+        SwitchWithLabel(
+            checked = browseDefaultBooks,
+            onCheckedChange = onBrowseDefaultBooksChange,
+            label = { Text(stringResource(Res.string.settings_browse_default_books)) },
+            supportingText = {
+                Text(
+                    stringResource(Res.string.settings_browse_default_books_description),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            },
         )
 
         HorizontalDivider()

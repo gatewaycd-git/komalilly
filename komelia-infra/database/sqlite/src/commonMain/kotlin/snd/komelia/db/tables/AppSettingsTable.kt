@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.tables
 
 import org.jetbrains.exposed.v1.core.Table
@@ -12,6 +13,7 @@ object AppSettingsTable : Table("AppSettings") {
     val bookPageLoadSize = integer("book_page_load_size")
     val bookListLayout = text("book_list_layout")
     val appTheme = text("app_theme")
+    val browseDefaultBooks = bool("browse_default_books")
 
     val checkForUpdatesOnStartup = bool("check_for_updates_on_startup")
 

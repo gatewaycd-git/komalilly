@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings
 
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,10 @@ interface CommonSettingsRepository {
 
     fun getBookListLayout(): Flow<BooksLayout>
     suspend fun putBookListLayout(layout: BooksLayout)
+
+    /** Browse opens on the Books tab instead of Series. */
+    fun getBrowseDefaultBooks(): Flow<Boolean>
+    suspend fun putBrowseDefaultBooks(books: Boolean)
 
     fun getCheckForUpdatesOnStartup(): Flow<Boolean>
     suspend fun putCheckForUpdatesOnStartup(check: Boolean)

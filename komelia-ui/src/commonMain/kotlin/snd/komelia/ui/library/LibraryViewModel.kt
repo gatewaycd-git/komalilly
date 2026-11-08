@@ -63,7 +63,7 @@ class LibraryViewModel(
     private val appNotifications: AppNotifications,
     private val komgaEvents: SharedFlow<KomgaEvent>,
     libraryFlow: Flow<KomgaLibrary?>,
-    settingsRepository: CommonSettingsRepository,
+    private val settingsRepository: CommonSettingsRepository,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     val library = libraryFlow.stateIn(screenModelScope, SharingStarted.Eagerly, null)
     val cardWidth = settingsRepository.getCardWidth().map { Dp(it.toFloat()) }
@@ -122,6 +122,10 @@ class LibraryViewModel(
         if (state.value !is Uninitialized) return
 
         if (seriesFilter != null) toBrowseTab()
+        // Browse opens on Books when the user prefers it; a series filter always shows series
+        else screenModelScope.launch {
+            if (settingsRepository.getBrowseDefaultBooks().first()) toBooksTab()
+        }
 
         screenModelScope.launch { loadItemCounts() }
         startKomgaEventListener()

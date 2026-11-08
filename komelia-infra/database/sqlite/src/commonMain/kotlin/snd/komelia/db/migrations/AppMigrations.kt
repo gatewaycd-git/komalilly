@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.migrations
 
 import io.github.snd_r.komelia.db.sqlite.sqlite.generated.resources.Res
@@ -20,6 +21,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V11__home_filters.sql",
         "V12__offline_mode.sql",
         "V13__komf_mangabaka.sql",
+        "V14__browse_default_books.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {
