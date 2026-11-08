@@ -54,5 +54,7 @@ data class DependencyContainer(
 
     val offlineDependencies: OfflineDependencies?,
     val serverHeartbeat: ServerHeartbeat? = null,
+    /** Online, but the server is down and the app reads from the downloaded data until it's back. */
+    val serverDownFallback: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
 )
 

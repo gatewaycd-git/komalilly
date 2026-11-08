@@ -36,6 +36,9 @@ fun ServerHeartbeatDialogs(state: ServerHeartbeatState, navigator: Navigator) {
         var canGoOffline by remember { mutableStateOf<Boolean?>(null) }
         LaunchedEffect(Unit) { canGoOffline = state.findOfflineUser() != null }
         val offlineAvailable = canGoOffline ?: return
+        // with downloads from this server the app already shows them by itself (and the red bar says so);
+        // only explain when there's nothing to fall back to
+        if (offlineAvailable) return
 
         AlertDialog(
             onDismissRequest = state::keepWaiting,

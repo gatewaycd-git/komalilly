@@ -4,6 +4,8 @@ package snd.komelia.ui
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import snd.komelia.api.SwitchingKomgaApi
+import snd.komelia.komga.api.KomgaApi
 import snd.komelia.ui.heartbeat.ServerAvailability
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
 import snd.komelia.ui.reader.OutdatedCopyCheck
@@ -103,8 +105,8 @@ class ViewModelFactory(
     private val platformType: PlatformType,
 ) {
     private val appRepositories = dependencies.appRepositories
-    private val komgaApi
-        get() = dependencies.komgaApi.value
+    // follows switches between the server and the downloaded data, so cached screens only need to reload
+    private val komgaApi: KomgaApi by lazy { SwitchingKomgaApi(dependencies.komgaApi) }
 
     private val releases = MutableStateFlow<List<AppRelease>>(emptyList())
     private val imageReaderCurrentBook = MutableStateFlow<KomgaBookId?>(null)
@@ -192,6 +194,8 @@ class ViewModelFactory(
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             serverHeartbeat = dependencies.serverHeartbeat,
             heartbeatActions = getServerHeartbeatState(),
+            showingDownloads = dependencies.serverDownFallback,
+            dataSource = dependencies.komgaApi,
         )
     }
 

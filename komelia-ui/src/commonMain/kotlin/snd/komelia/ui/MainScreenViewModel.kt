@@ -8,11 +8,14 @@ import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_still_unreachable
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -53,6 +56,10 @@ class MainScreenViewModel(
     private val taskEmitter: OfflineTaskEmitter?,
     private val serverHeartbeat: ServerHeartbeat?,
     private val heartbeatActions: ServerHeartbeatState?,
+    /** The server is down and pages show the downloaded data (see AppModule). */
+    val showingDownloads: StateFlow<Boolean>,
+    /** The api pages currently read through; changes when switching between the server and downloads. */
+    private val dataSource: Flow<Any>,
     val searchBarState: SearchBarState,
     val notificationsState: NotificationsState,
     val libraries: StateFlow<List<KomgaLibrary>>,
@@ -89,6 +96,11 @@ class MainScreenViewModel(
 
     init {
         screenModelScope.launch { startEventListener() }
+        // the server went down (or came back) and pages switched data source: refresh the visible page.
+        // Keyed on the api itself, not the flag, so the reload never races ahead of the switch.
+        screenModelScope.launch {
+            dataSource.distinctUntilChanged().drop(1).collect { onScreenReload() }
+        }
     }
 
     val komgaTaskQueueStatus = MutableStateFlow<TaskQueueStatus?>(null)

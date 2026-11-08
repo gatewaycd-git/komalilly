@@ -22,6 +22,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.io.files.Path
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
@@ -142,20 +146,27 @@ abstract class AppModule {
         val currentUserFlow = MutableStateFlow<KomgaUser?>(null)
         val currentServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
 
+        // Online, but the server has been down past the timeout and this server's books were downloaded:
+        // read from the downloaded data, exactly like offline mode, until the server answers again.
+        // Driven by the heartbeat below.
+        val serverDownFallback = MutableStateFlow(false)
+        val useOfflineData = isOffline.combine(serverDownFallback) { offline, fallback -> offline || fallback }
+            .stateIn(initScope, SharingStarted.Eagerly, isOffline.value)
+
         val androidContext = createCoilContext()
         val offlineModule: OfflineDependencies? = offlineRepositories?.let {
             createOfflineModule(
                 repositories = offlineRepositories,
                 komgaClientFactory = komgaClientFactory,
                 onlineUser = currentUserFlow
-                    .combine(isOffline) { user, isOffline -> if (isOffline) null else user }
+                    .combine(useOfflineData) { user, offlineData -> if (offlineData) null else user }
                     .stateIn(initScope),
                 onlineServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope),
                 isOffline = isOffline,
             )?.initDependencies()
         }
 
-        val komgaApi = isOffline.map { offline ->
+        val komgaApi = useOfflineData.map { offline ->
             if (offline && offlineModule != null) offlineModule.komgaApi
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactory,
@@ -167,7 +178,7 @@ abstract class AppModule {
             )
         }.stateIn(initScope)
 
-        val komgaNoRemoteCacheApi = isOffline.map { offline ->
+        val komgaNoRemoteCacheApi = useOfflineData.map { offline ->
             if (offline && offlineModule != null) offlineModule.komgaApi
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactoryNoCache,
@@ -196,6 +207,23 @@ abstract class AppModule {
                 unreachableTimeoutSeconds = offlineSettings.getServerUnreachableTimeout(),
                 scope = initScope,
             ).also { it.start() }
+        }
+        if (serverHeartbeat != null && offlineRepositories != null) {
+            serverHeartbeat.state.map { it.serverDown }.distinctUntilChanged()
+                .onEach { down ->
+                    if (!down) {
+                        serverDownFallback.value = false
+                        return@onEach
+                    }
+                    // the offline api shows the selected offline user's data: select this account's
+                    val server = offlineRepositories.mediaServerRepository.findByUrl(currentServerUrl.value)
+                    val user = server?.let { s ->
+                        offlineRepositories.userRepository.findAll().firstOrNull { it.serverId == s.id }
+                    } ?: return@onEach // nothing downloaded from this server: nothing to fall back to
+                    offlineRepositories.offlineSettingsRepository.putUserId(user.id)
+                    serverDownFallback.value = true
+                }
+                .launchIn(initScope)
         }
 
 
@@ -276,6 +304,7 @@ abstract class AppModule {
             panelDetector = panelDetector,
             offlineDependencies = offlineModule,
             serverHeartbeat = serverHeartbeat,
+            serverDownFallback = serverDownFallback,
         )
         afterInit(dependencies)
         return dependencies

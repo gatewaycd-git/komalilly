@@ -1044,6 +1044,7 @@
     <string name="topbar_offline">Offline</string>
     <string name="topbar_go_online">Go Online?</string>
     <string name="offline_go_online">Go online</string>
+    <string name="heartbeat_showing_downloads">Server unreachable · showing downloads</string>
     <string name="unavailable_title">Not available right now</string>
     <string name="unavailable_book_message">This book isn't downloaded and the server can't be reached.</string>
     <string name="unavailable_series_message">Nothing in this series is downloaded and the server can't be reached.</string>

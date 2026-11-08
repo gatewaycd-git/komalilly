@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_showing_downloads
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_unreachable_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_reachable
@@ -100,6 +101,7 @@ fun OfflineBanner(
 @Composable
 fun ServerDownButton(
     canGoOffline: Boolean,
+    showingDownloads: Boolean,
     onGoOffline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -118,7 +120,11 @@ fun ServerDownButton(
         Spacer(Modifier.width(8.dp))
         Text(
             stringResource(
-                if (canGoOffline) Res.string.heartbeat_go_offline else Res.string.heartbeat_unreachable_title
+                when {
+                    showingDownloads -> Res.string.heartbeat_showing_downloads
+                    canGoOffline -> Res.string.heartbeat_go_offline
+                    else -> Res.string.heartbeat_unreachable_title
+                }
             )
         )
     }
@@ -132,6 +138,7 @@ fun ServerDownButton(
 @Composable
 fun ServerDownBanner(
     canGoOffline: Boolean,
+    showingDownloads: Boolean,
     onGoOffline: () -> Unit,
 ) {
     Row(
@@ -150,7 +157,10 @@ fun ServerDownBanner(
             tint = MaterialTheme.colorScheme.onErrorContainer
         )
         Text(
-            text = stringResource(Res.string.heartbeat_unreachable_title),
+            text = stringResource(
+                if (showingDownloads) Res.string.heartbeat_showing_downloads
+                else Res.string.heartbeat_unreachable_title
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onErrorContainer,
             modifier = Modifier.weight(1f),

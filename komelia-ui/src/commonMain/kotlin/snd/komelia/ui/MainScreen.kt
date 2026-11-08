@@ -147,6 +147,7 @@ class MainScreen(
                 onGoOnline = vm::goOnline,
                 serverDown = vm.serverDown.collectAsState().value,
                 canGoOffline = vm.canGoOffline.collectAsState().value,
+                showingDownloads = vm.showingDownloads.collectAsState().value,
                 onGoOffline = vm::goOffline,
             )
 
@@ -185,6 +186,7 @@ class MainScreen(
                     } else if (vm.serverDown.collectAsState().value) {
                         ServerDownBanner(
                             canGoOffline = vm.canGoOffline.collectAsState().value,
+                            showingDownloads = vm.showingDownloads.collectAsState().value,
                             onGoOffline = vm::goOffline,
                         )
                     }

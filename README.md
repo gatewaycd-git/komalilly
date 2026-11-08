@@ -20,6 +20,11 @@ Changes compared to upstream:
 - **Go online button**: while offline, a one-tap "Go online" button (top bar on desktop, a slim bar above the bottom
   navigation on phones and tablets) checks the server first and stays offline with a notice if it still isn't
   answering. It also shows when the server is reachable again.
+- **Server down = downloads**: when the server stops answering while online, the app switches to your
+  downloaded books on its own, using the same rules as offline mode (not-downloaded books greyed out, nothing
+  leads to an error page). The red bar reads "Server unreachable · showing downloads", and everything switches
+  back as soon as the server answers; read progress made meanwhile syncs then. The "go offline?" dialog now
+  only appears for a server you have nothing downloaded from.
 - **Server down bar**: while online and the server isn't answering, a red "Can't reach the server" bar (top bar
   button on desktop) stays visible with a "Go offline" action until the server answers again, so choosing
   "Keep waiting" in the dialog never leaves you without a way to switch.
