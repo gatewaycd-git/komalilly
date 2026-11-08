@@ -873,4 +873,9 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
 
     override suspend fun putAutoOfflineOnStartup(enabled: Boolean) {
     }
+
+    override fun getCheckOutdatedDownloads(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun putCheckOutdatedDownloads(enabled: Boolean) {
+    }
 }

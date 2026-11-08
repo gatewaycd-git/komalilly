@@ -14,6 +14,7 @@ object OfflineSettingsTable : Table("SETTINGS") {
     val preferLocalContent = bool("prefer_local_content")
     val serverUnreachableTimeout = integer("server_unreachable_timeout")
     val autoOfflineOnStartup = bool("auto_offline_on_startup")
+    val checkOutdatedDownloads = bool("check_outdated_downloads")
 
     override val primaryKey = PrimaryKey(version)
 }

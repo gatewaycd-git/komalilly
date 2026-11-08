@@ -76,4 +76,12 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putAutoOfflineOnStartup(enabled: Boolean) {
         wrapper.transform { it.copy(autoOfflineOnStartup = enabled) }
     }
+
+    override fun getCheckOutdatedDownloads(): Flow<Boolean> {
+        return wrapper.mapState { it.checkOutdatedDownloads }
+    }
+
+    override suspend fun putCheckOutdatedDownloads(enabled: Boolean) {
+        wrapper.transform { it.copy(checkOutdatedDownloads = enabled) }
+    }
 }

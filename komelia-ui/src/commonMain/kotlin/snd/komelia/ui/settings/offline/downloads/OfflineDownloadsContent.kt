@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_auto_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_check_outdated
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_check_outdated_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_auto_offline_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_unreachable_timeout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_download_canceled
@@ -53,6 +55,8 @@ import kotlin.coroutines.cancellation.CancellationException
 fun OfflineDownloadsContent(
     preferLocalContent: Boolean,
     onPreferLocalContentChange: (Boolean) -> Unit,
+    checkOutdatedDownloads: Boolean,
+    onCheckOutdatedDownloadsChange: (Boolean) -> Unit,
     autoOfflineOnStartup: Boolean,
     onAutoOfflineOnStartupChange: (Boolean) -> Unit,
     serverUnreachableTimeout: Int,
@@ -72,6 +76,17 @@ fun OfflineDownloadsContent(
             supportingText = {
                 Text(
                     stringResource(Res.string.settings_offline_mode_prefer_local_content_description),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            },
+        )
+        SwitchWithLabel(
+            checked = checkOutdatedDownloads,
+            onCheckedChange = onCheckOutdatedDownloadsChange,
+            label = { Text(stringResource(Res.string.settings_offline_mode_check_outdated)) },
+            supportingText = {
+                Text(
+                    stringResource(Res.string.settings_offline_mode_check_outdated_description),
                     style = MaterialTheme.typography.bodySmall,
                 )
             },

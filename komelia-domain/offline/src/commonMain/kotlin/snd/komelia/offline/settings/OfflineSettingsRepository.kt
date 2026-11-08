@@ -32,4 +32,8 @@ interface OfflineSettingsRepository {
     /** Whether to go offline automatically when the server can't be reached at startup. */
     fun getAutoOfflineOnStartup(): Flow<Boolean>
     suspend fun putAutoOfflineOnStartup(enabled: Boolean)
+
+    /** Whether to offer downloading an update when opening a downloaded book that is older than the server's. */
+    fun getCheckOutdatedDownloads(): Flow<Boolean>
+    suspend fun putCheckOutdatedDownloads(enabled: Boolean)
 }

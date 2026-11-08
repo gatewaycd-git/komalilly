@@ -634,6 +634,13 @@
     <string name="heartbeat_server_back_message">The server is reachable again. Go back online?</string>
     <string name="heartbeat_go_online">Go online</string>
     <string name="heartbeat_stay_offline">Stay offline</string>
+    <string name="settings_offline_mode_check_outdated">Check downloaded books for newer versions</string>
+    <string name="settings_offline_mode_check_outdated_description">When a downloaded book is opened and the server has a newer version, offer to download the update or open the downloaded copy</string>
+    <string name="reader_outdated_copy_title">Newer version on server</string>
+    <string name="reader_outdated_copy_message">The server has a newer version of this book than your downloaded copy.</string>
+    <string name="reader_outdated_copy_download">Download update</string>
+    <string name="reader_outdated_copy_open_local">Open downloaded copy</string>
+    <string name="reader_outdated_copy_downloading">Downloading the updated book</string>
     <string name="reader_source_local">Reading downloaded copy</string>
     <string name="reader_source_remote">Streaming from server</string>
     <string name="settings_offline_mode_download_complete">Download complete</string>

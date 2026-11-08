@@ -585,6 +585,13 @@
     <string name="heartbeat_server_back_message">服务器已可以访问。是否恢复在线模式？</string>
     <string name="heartbeat_go_online">恢复在线</string>
     <string name="heartbeat_stay_offline">保持离线</string>
+    <string name="settings_offline_mode_check_outdated">检查已下载书籍是否有新版本</string>
+    <string name="settings_offline_mode_check_outdated_description">打开已下载的书籍时，如果服务器上有更新的版本，提示下载更新或打开已下载的副本</string>
+    <string name="reader_outdated_copy_title">服务器上有新版本</string>
+    <string name="reader_outdated_copy_message">服务器上的这本书比你已下载的副本更新。</string>
+    <string name="reader_outdated_copy_download">下载更新</string>
+    <string name="reader_outdated_copy_open_local">打开已下载的副本</string>
+    <string name="reader_outdated_copy_downloading">正在下载更新后的书籍</string>
     <string name="reader_source_local">正在阅读已下载的副本</string>
     <string name="reader_source_remote">正在从服务器加载</string>
     <string name="settings_offline_mode_download_complete">下载完成</string>

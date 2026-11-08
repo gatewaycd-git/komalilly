@@ -19,4 +19,5 @@ data class OfflineSettings(
     val preferLocalContent: Boolean = false,
     val serverUnreachableTimeoutSeconds: Int = 30,
     val autoOfflineOnStartup: Boolean = true,
+    val checkOutdatedDownloads: Boolean = false,
 )

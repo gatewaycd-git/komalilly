@@ -33,6 +33,11 @@ import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Success
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_outdated_copy_downloading
+import org.jetbrains.compose.resources.getString
+import snd.komelia.AppNotification
+import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.MainScreen
@@ -96,8 +101,21 @@ class ImageReaderScreen(
         //FIXME: do outside of composition? No proper multiplatform way to do it in viewmodel
         // restore current book when app process is killed in background on Android
         var currentBookId by rememberSaveable { mutableStateOf(bookId.value) }
+        val outdatedCopyCheck = remember { viewModelFactory.getOutdatedCopyCheck() }
+        val outdatedCopyPrompt = rememberOutdatedCopyPrompt()
+        val notifications = LocalNotifications.current
         LaunchedEffect(Unit) {
             val bookId = KomgaBookId(currentBookId)
+            // ask before loading anything; not again when returning to an already loaded reader
+            if (vm.readerState.state.value == LoadState.Uninitialized) {
+                val outdated = outdatedCopyCheck?.findOutdatedCopy(bookId)
+                if (outdated != null && outdatedCopyPrompt.ask() == OutdatedCopyChoice.DOWNLOAD_UPDATE) {
+                    outdatedCopyCheck.downloadUpdate(outdated)
+                    notifications.add(AppNotification.Normal(getString(Res.string.reader_outdated_copy_downloading)))
+                    onExit(navigator, outdated)
+                    return@LaunchedEffect
+                }
+            }
             vm.initialize(bookId)
             val book = vm.readerState.booksState.value?.currentBook
             if (book != null && book.media.mediaProfile != DIVINA && book.media.mediaProfile != PDF) {
@@ -141,6 +159,7 @@ class ImageReaderScreen(
                 is Success -> ReaderScreenContent(vm)
             }
         }
+        OutdatedCopyDialog(outdatedCopyPrompt)
     }
 
     @Composable

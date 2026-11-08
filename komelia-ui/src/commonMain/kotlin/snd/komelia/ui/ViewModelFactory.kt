@@ -2,6 +2,7 @@
 package snd.komelia.ui
 
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
+import snd.komelia.ui.reader.OutdatedCopyCheck
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -282,6 +283,16 @@ class ViewModelFactory(
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             offlineLibraryApi = dependencies.offlineDependencies?.komgaApi?.libraryApi,
             serverHeartbeat = dependencies.serverHeartbeat,
+        )
+    }
+
+    fun getOutdatedCopyCheck(): OutdatedCopyCheck? {
+        val offlineDependencies = dependencies.offlineDependencies ?: return null
+        return OutdatedCopyCheck(
+            bookApi = komgaApi.bookApi,
+            isOffline = dependencies.isOffline,
+            enabled = offlineDependencies.repositories.offlineSettingsRepository.getCheckOutdatedDownloads(),
+            taskEmitter = offlineDependencies.taskEmitter,
         )
     }
 

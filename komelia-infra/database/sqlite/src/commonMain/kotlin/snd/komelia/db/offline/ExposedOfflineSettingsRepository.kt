@@ -37,6 +37,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
                 it[OfflineSettingsTable.preferLocalContent] = settings.preferLocalContent
                 it[OfflineSettingsTable.serverUnreachableTimeout] = settings.serverUnreachableTimeoutSeconds
                 it[OfflineSettingsTable.autoOfflineOnStartup] = settings.autoOfflineOnStartup
+                it[OfflineSettingsTable.checkOutdatedDownloads] = settings.checkOutdatedDownloads
             }
         }
     }
@@ -52,6 +53,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             preferLocalContent = this[OfflineSettingsTable.preferLocalContent],
             serverUnreachableTimeoutSeconds = this[OfflineSettingsTable.serverUnreachableTimeout],
             autoOfflineOnStartup = this[OfflineSettingsTable.autoOfflineOnStartup],
+            checkOutdatedDownloads = this[OfflineSettingsTable.checkOutdatedDownloads],
         )
     }
 }

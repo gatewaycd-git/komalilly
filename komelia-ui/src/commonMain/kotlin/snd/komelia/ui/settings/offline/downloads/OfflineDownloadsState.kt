@@ -45,6 +45,9 @@ class OfflineDownloadsState(
     val serverUnreachableTimeout = settingsRepository.getServerUnreachableTimeout()
         .stateIn(coroutineScope, SharingStarted.Eagerly, 30)
 
+    val checkOutdatedDownloads = settingsRepository.getCheckOutdatedDownloads()
+        .stateIn(coroutineScope, SharingStarted.Eagerly, false)
+
     init {
         downloadEvents.onEach { event ->
             when (event) {
@@ -76,6 +79,10 @@ class OfflineDownloadsState(
 
     fun onServerUnreachableTimeoutChange(seconds: Int) {
         coroutineScope.launch { settingsRepository.putServerUnreachableTimeout(seconds) }
+    }
+
+    fun onCheckOutdatedDownloadsChange(enabled: Boolean) {
+        coroutineScope.launch { settingsRepository.putCheckOutdatedDownloads(enabled) }
     }
 
     fun onStorageLocationChange(directory: PlatformFile) {

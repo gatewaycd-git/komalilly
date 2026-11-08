@@ -23,6 +23,8 @@ Changes compared to upstream:
   size-checked; Android downloads wait for a network connection and retry network failures. Library and series
   folders include the Komga id (e.g. `Series Name [0S0FQR6A2ZWK9]`) so different series with the same name never
   overwrite each other's files; re-downloading a book stored under the old layout moves it to the new folder.
+- **Outdated download check** (optional, off by default): when opening a downloaded book that is older than the
+  server's version, offers to download the update or open the downloaded copy.
 - Build fixes for Android and web targets.
 
 ### Upstream downloads:

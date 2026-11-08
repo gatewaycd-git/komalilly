@@ -11,6 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_outdated_copy_downloading
+import org.jetbrains.compose.resources.getString
+import snd.komelia.AppNotification
+import snd.komelia.ui.LocalNotifications
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.core.screen.ScreenKey
@@ -55,7 +61,21 @@ class EpubScreen(
                 markReadProgress = markReadProgress
             )
         }
+        val outdatedCopyCheck = remember { viewModelFactory.getOutdatedCopyCheck() }
+        val outdatedCopyPrompt = rememberOutdatedCopyPrompt()
+        val notifications = LocalNotifications.current
         LaunchedEffect(bookId) {
+            // ask before loading anything; not again when returning to an already loaded reader
+            if (vm.state.value == LoadState.Uninitialized) {
+                val outdated = outdatedCopyCheck?.findOutdatedCopy(bookId)
+                if (outdated != null && outdatedCopyPrompt.ask() == OutdatedCopyChoice.DOWNLOAD_UPDATE) {
+                    outdatedCopyCheck.downloadUpdate(outdated)
+                    notifications.add(AppNotification.Normal(getString(Res.string.reader_outdated_copy_downloading)))
+                    if (navigator.canPop) navigator.pop()
+                    else navigator.replaceAll(MainScreen(bookScreen(book = outdated, bookSiblingsContext = bookSiblingsContext)))
+                    return@LaunchedEffect
+                }
+            }
             vm.initialize(navigator)
             val state = vm.state.value
             if (state is LoadState.Success) {
@@ -107,6 +127,7 @@ class EpubScreen(
                 )
             }
         }
+        OutdatedCopyDialog(outdatedCopyPrompt)
     }
 
 }
