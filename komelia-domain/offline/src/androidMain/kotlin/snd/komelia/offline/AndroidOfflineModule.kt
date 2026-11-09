@@ -57,6 +57,7 @@ class AndroidOfflineModule(
         return AndroidDownloadManager(
             context = context,
             wifiOnly = { repositories.offlineSettingsRepository.getWifiOnlyDownloads().first() },
+            events = events,
         )
     }
 }

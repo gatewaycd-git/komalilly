@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync.model
 
 import snd.komga.client.book.KomgaBook
@@ -5,6 +6,11 @@ import snd.komga.client.book.KomgaBookId
 
 sealed interface DownloadEvent {
     val bookId: KomgaBookId
+
+    /** Requested but not started yet, e.g. waiting for Wi-Fi or for another download to finish. */
+    data class BookDownloadQueued(
+        override val bookId: KomgaBookId,
+    ) : DownloadEvent
 
     data class BookDownloadProgress(
         val book: KomgaBook,

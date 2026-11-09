@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.sync.model.DownloadEvent
+import kotlinx.coroutines.flow.MutableSharedFlow
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -21,9 +23,12 @@ class AndroidDownloadManager(
     private val context: Context,
     /** Whether downloads should wait for Wi-Fi (an unmetered network) instead of any connection. */
     private val wifiOnly: suspend () -> Boolean,
+    private val events: MutableSharedFlow<DownloadEvent>,
 ) : PlatformDownloadManager {
 
     override suspend fun launchBookDownload(bookId: KomgaBookId) {
+        // shown as waiting until the worker reports progress (it may wait for Wi-Fi)
+        events.emit(DownloadEvent.BookDownloadQueued(bookId))
 
         val request = OneTimeWorkRequestBuilder<DownloadWorker>()
             .setInputData(

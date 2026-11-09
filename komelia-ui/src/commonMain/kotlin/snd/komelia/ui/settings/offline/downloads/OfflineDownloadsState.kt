@@ -53,6 +53,7 @@ class OfflineDownloadsState(
             when (event) {
                 is BookDownloadProgress, is BookDownloadCompleted -> updateDownloads(event)
                 is BookDownloadError -> handleErrorEvent(event)
+                is DownloadEvent.BookDownloadQueued -> {} // shown on the Downloads screen
             }
         }.launchIn(coroutineScope)
     }

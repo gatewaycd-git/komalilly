@@ -185,6 +185,7 @@ fun OfflineDownloadsContent(
                     is DownloadEvent.BookDownloadProgress -> DownloadProgress(event, onDownloadCancel)
                     is DownloadEvent.BookDownloadCompleted -> DownloadCompleted(event)
                     is DownloadEvent.BookDownloadError -> DownloadError(event)
+                    is DownloadEvent.BookDownloadQueued -> {}
                 }
             }
         }

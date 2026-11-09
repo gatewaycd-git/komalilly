@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.settings.offline.storage.StorageViewModel
+import snd.komelia.ui.settings.offline.downloads.DownloadsTracker
 import snd.komelia.offline.book.actions.BookKomgaImportAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -328,6 +330,32 @@ class ViewModelFactory(
     }
 
     fun getServerAvailability(): ServerAvailability = sharedServerAvailability
+
+    // app-wide, so downloads requested anywhere show up on the Downloads screen
+    private val sharedDownloadsTracker by lazy {
+        dependencies.offlineDependencies?.let { offline ->
+            DownloadsTracker(
+                events = offline.bookDownloadEvents,
+                taskEmitter = offline.taskEmitter,
+                bookApi = komgaApi.bookApi,
+                scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+            )
+        }
+    }
+
+    fun getDownloadsTracker(): DownloadsTracker? = sharedDownloadsTracker
+
+    fun getStorageViewModel(): StorageViewModel {
+        val offline = checkNotNull(dependencies.offlineDependencies)
+        return StorageViewModel(
+            libraryRepository = offline.repositories.libraryRepository,
+            seriesRepository = offline.repositories.seriesRepository,
+            bookRepository = offline.repositories.bookRepository,
+            bookApi = komgaApi.bookApi,
+            taskEmitter = offline.taskEmitter,
+            notifications = dependencies.appNotifications,
+        )
+    }
 
     fun getServerHeartbeatState(): ServerHeartbeatState? {
         val heartbeat = dependencies.serverHeartbeat ?: return null

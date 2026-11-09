@@ -49,6 +49,10 @@ Changes compared to upstream:
 - **More robust downloads**: downloads go to a temporary file and only replace an existing copy once complete and
   size-checked; Android downloads wait for a network connection and retry network failures
   (one notification per book, cleared once the retry succeeds).
+- **Downloads screen** (Settings > Downloads): everything downloading, waiting (e.g. for Wi-Fi), failed or done
+  this session, with cancel, retry for failed or cancelled downloads, and clear.
+- **Storage overview** (Settings > Storage): space used by downloads in total and per series, with **Free up space**
+  to delete the downloaded books you've already read (they stay on the server), per series or all at once.
 - **Wi-Fi-only downloads** (Android, on by default): downloads wait for Wi-Fi instead of using mobile data; turn it
   off under Settings > Offline Mode > Downloads. Library and series
   folders include the Komga id (e.g. `Series Name [0S0FQR6A2ZWK9]`) so different series with the same name never

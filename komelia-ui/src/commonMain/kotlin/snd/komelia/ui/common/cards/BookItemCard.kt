@@ -261,6 +261,7 @@ private fun BookDownloadCardOverlay(book: KomeliaBook) {
     }
 
     when (val event = downloadEvent) {
+        is DownloadEvent.BookDownloadQueued -> {}
         is DownloadEvent.BookDownloadCompleted -> {}
         is DownloadEvent.BookDownloadError -> {}
         is DownloadEvent.BookDownloadProgress -> {

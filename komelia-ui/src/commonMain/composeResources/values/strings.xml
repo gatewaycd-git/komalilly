@@ -1053,6 +1053,25 @@
     <string name="heartbeat_showing_downloads">Server unreachable · showing downloads</string>
     <string name="settings_offline_mode_wifi_only">Download over Wi-Fi only</string>
     <string name="settings_offline_mode_wifi_only_description">Downloads wait for Wi-Fi instead of using mobile data</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_empty">No downloads yet this session.</string>
+    <string name="downloads_section_active">Downloading and waiting</string>
+    <string name="downloads_section_finished">Finished</string>
+    <string name="downloads_clear_finished">Clear</string>
+    <string name="downloads_waiting">Waiting (for Wi-Fi or another download)</string>
+    <string name="downloads_failed">Failed: %1$s</string>
+    <string name="downloads_cancelled">Cancelled</string>
+    <string name="downloads_done">Downloaded</string>
+    <string name="storage_title">Storage</string>
+    <string name="storage_empty">Nothing is downloaded.</string>
+    <string name="storage_total">Downloads use %1$s</string>
+    <string name="storage_series_line">%1$s · %2$d downloaded · %3$s</string>
+    <string name="storage_free_up">Free %1$s</string>
+    <string name="storage_free_up_all">Free up space</string>
+    <plurals name="storage_free_up_confirm">
+        <item quantity="one">Delete the downloaded book you've already read (%2$s)? It stays on the server.</item>
+        <item quantity="other">Delete the %1$d downloaded books you've already read (%2$s)? They stay on the server.</item>
+    </plurals>
     <string name="reader_finished">Finished:</string>
     <string name="reader_next_up">Next up</string>
     <string name="reader_next_up_continue">Continue</string>

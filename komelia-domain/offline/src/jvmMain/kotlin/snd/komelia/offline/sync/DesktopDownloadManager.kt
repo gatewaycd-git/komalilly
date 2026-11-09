@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
 import kotlinx.coroutines.Job
@@ -31,6 +32,8 @@ class DesktopDownloadManager(
     private val mutex = Mutex()
 
     override suspend fun launchBookDownload(bookId: KomgaBookId) {
+        // shown as waiting until the download reports progress
+        sharedEvents.emit(DownloadEvent.BookDownloadQueued(bookId))
         try {
             mutex.withLock {
                 val existing = bookJobs[bookId]
@@ -43,6 +46,7 @@ class DesktopDownloadManager(
                     sharedEvents.emit(it)
                     when (it) {
                         is DownloadEvent.BookDownloadProgress -> {}
+                        is DownloadEvent.BookDownloadQueued -> {}
                         is DownloadEvent.BookDownloadCompleted -> logsJournalRepository.logInfo { "Book downloaded ${it.book.metadata.title}" }
                         is DownloadEvent.BookDownloadError -> logsJournalRepository.logError(it.error) { "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}" }
                     }

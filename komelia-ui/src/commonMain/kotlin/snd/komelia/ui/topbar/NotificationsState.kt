@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,7 @@ class NotificationsState(
                 is DownloadEvent.BookDownloadProgress -> handleBookProgress(event)
                 is DownloadEvent.BookDownloadCompleted -> handleBookCompleted(event)
                 is DownloadEvent.BookDownloadError -> {}
+                is DownloadEvent.BookDownloadQueued -> {}
             }
         }?.launchIn(coroutineScope)
     }

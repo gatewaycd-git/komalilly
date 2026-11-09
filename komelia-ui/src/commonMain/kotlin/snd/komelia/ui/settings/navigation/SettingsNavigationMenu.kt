@@ -1,5 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.storage_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_title
+import snd.komelia.ui.settings.offline.storage.StorageScreen
+import snd.komelia.ui.settings.offline.downloads.DownloadsScreen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -140,6 +145,18 @@ fun SettingsNavigationMenu(
                 label = stringResource(Res.string.settings_navigation_offline_mode),
                 onClick = { onNavigation(OfflineSettingsScreen()) },
                 isSelected = currentScreen is OfflineSettingsScreen,
+                color = contentColor,
+            )
+            NavigationButton(
+                label = stringResource(Res.string.downloads_title),
+                onClick = { onNavigation(DownloadsScreen()) },
+                isSelected = currentScreen is DownloadsScreen,
+                color = contentColor,
+            )
+            NavigationButton(
+                label = stringResource(Res.string.storage_title),
+                onClick = { onNavigation(StorageScreen()) },
+                isSelected = currentScreen is StorageScreen,
                 color = contentColor,
             )
         }

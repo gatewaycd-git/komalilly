@@ -96,6 +96,7 @@ class DownloadWorker(
                 .conflate()
                 .collect {
                     when (it) {
+                        is DownloadEvent.BookDownloadQueued -> {}
                         is BookDownloadProgress -> {
                             updateProgress(it)
                             delay(1000)

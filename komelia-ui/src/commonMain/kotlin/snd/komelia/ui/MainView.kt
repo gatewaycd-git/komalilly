@@ -197,6 +197,8 @@ private fun MainContent(
         val heartbeatState = remember { viewModelFactory.getServerHeartbeatState() }
         if (heartbeatState != null) ServerHeartbeatDialogs(heartbeatState, navigator)
         ServerAvailabilityDialog(viewModelFactory.getServerAvailability(), heartbeatState, navigator)
+        // start recording downloads for the Downloads screen right away
+        remember { viewModelFactory.getDownloadsTracker() }
     }
 
 }
