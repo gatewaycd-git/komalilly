@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.tables
 
 import org.jetbrains.exposed.v1.core.Table
@@ -19,6 +20,7 @@ object ImageReaderSettingsTable : Table("ImageReaderSettings") {
 
     val loadThumbnailPreviews = bool("load_thumbnail_previews")
     val volumeKeysNavigation = bool("volume_keys_navigation")
+    val preloadDownloaded = bool("preload_downloaded")
 
     val flashOnPageChange = bool("flash_on_page_change")
     val flashDuration = long("flash_duration")

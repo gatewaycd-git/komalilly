@@ -47,6 +47,8 @@ Changes compared to upstream:
   series cards go further: while the server is unreachable, books that aren't downloaded are greyed out like in
   offline mode, and tapping one (or a series with nothing downloaded) shows "Not available right now" and stays
   on the current page instead of opening a page that can't load.
+- **Smarter preloading** (on by default; Settings > Image Reader): downloaded books preload 4 pages ahead for
+  instant page turns, while streamed books keep the minimal 1 page ahead to go easy on the server.
 - **Gentler streaming**: at most two page requests in flight, with one retry on server errors, to avoid overloading
   memory-constrained Komga servers.
 - **More robust downloads**: downloads go to a temporary file and only replace an existing copy once complete and

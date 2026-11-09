@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.paged
 
 import androidx.compose.foundation.gestures.Orientation
@@ -52,6 +53,8 @@ import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+private val logger = io.github.oshai.kotlinlogging.KotlinLogging.logger { }
+
 class PagedReaderState(
     private val cleanupScope: CoroutineScope,
     private val settingsRepository: ImageReaderSettingsRepository,
@@ -64,8 +67,9 @@ class PagedReaderState(
     private val stateScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val pageLoadScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    // room for 1 spread behind and up to 4 ahead with double pages (see ReaderState.preloadAhead)
     private val imageCache = Cache.Builder<PageId, Deferred<Page>>()
-        .maximumCacheSize(10)
+        .maximumCacheSize(14)
         .eventListener {
             val value = when (it) {
                 is Evicted -> it.value
@@ -306,6 +310,7 @@ class PagedReaderState(
 
     private suspend fun loadSpread(loadSpreadIndex: Int) {
         val loadRange = getSpreadLoadRange(loadSpreadIndex)
+        logger.info { "loading spreads $loadRange around $loadSpreadIndex (local=${readerState.isLocalCopy.value})" }
         val currentSpreadMetadata = pageSpreads.value[loadSpreadIndex]
         val currentSpreadJob = launchSpreadLoadJob(currentSpreadMetadata)
 
@@ -477,7 +482,7 @@ class PagedReaderState(
 
     private fun getSpreadLoadRange(spreadIndex: Int): IntRange {
         val spreads = pageSpreads.value
-        return (spreadIndex - 1).coerceAtLeast(0)..(spreadIndex + 1).coerceAtMost(spreads.size - 1)
+        return (spreadIndex - 1).coerceAtLeast(0)..(spreadIndex + readerState.preloadAhead()).coerceAtMost(spreads.size - 1)
     }
 
     fun onLayoutChange(layout: PageDisplayLayout) {

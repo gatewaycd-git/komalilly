@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader
 
 import androidx.compose.runtime.Composable
@@ -25,6 +26,8 @@ class ImageReaderSettingsScreen : Screen {
                 onLoadThumbnailPreviewsChange = vm::onLoadThumbnailsPreviewChange,
                 volumeKeysNavigation = vm.volumeKeysNavigation.collectAsState().value,
                 onVolumeKeysNavigationChange = vm::onVolumeKeysNavigationChange,
+                preloadDownloaded = vm.preloadDownloaded.collectAsState().value,
+                onPreloadDownloadedChange = vm::onPreloadDownloadedChange,
 
                 onCacheClear = vm::onClearImageCache,
                 onnxRuntimeSettingsState = vm.onnxRuntimeSettingsState,

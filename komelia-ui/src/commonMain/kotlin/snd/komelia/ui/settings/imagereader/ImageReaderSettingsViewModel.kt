@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader
 
 import cafe.adriel.voyager.core.model.ScreenModel
@@ -51,6 +52,7 @@ class ImageReaderSettingsViewModel(
     val linearLightDownsampling = MutableStateFlow(false)
     val loadThumbnailsPreview = MutableStateFlow(false)
     val volumeKeysNavigation = MutableStateFlow(false)
+    val preloadDownloaded = MutableStateFlow(true)
     val availableUpsamplingModes = availableUpsamplingModes()
     val availableDownsamplingKernels = availableReduceKernels()
 
@@ -62,6 +64,7 @@ class ImageReaderSettingsViewModel(
         linearLightDownsampling.value = settingsRepository.getLinearLightDownsampling().first()
         loadThumbnailsPreview.value = settingsRepository.getLoadThumbnailPreviews().first()
         volumeKeysNavigation.value = settingsRepository.getVolumeKeysNavigation().first()
+        preloadDownloaded.value = settingsRepository.getPreloadDownloaded().first()
         onnxRuntimeSettingsState.initialize()
     }
 
@@ -88,6 +91,11 @@ class ImageReaderSettingsViewModel(
     fun onVolumeKeysNavigationChange(enable: Boolean) {
         volumeKeysNavigation.value = enable
         screenModelScope.launch { settingsRepository.putVolumeKeysNavigation(enable) }
+    }
+
+    fun onPreloadDownloadedChange(enable: Boolean) {
+        preloadDownloaded.value = enable
+        screenModelScope.launch { settingsRepository.putPreloadDownloaded(enable) }
     }
 
     fun onClearImageCache() {

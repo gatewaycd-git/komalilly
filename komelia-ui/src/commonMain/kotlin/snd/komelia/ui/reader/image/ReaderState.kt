@@ -105,6 +105,13 @@ class ReaderState(
     val flashWith = MutableStateFlow(ReaderFlashColor.BLACK)
 
     val volumeKeysNavigation = MutableStateFlow(false)
+    val preloadDownloaded = MutableStateFlow(true)
+
+    /**
+     * How many pages (or spreads) ahead to preload: more for a book read from the device, where it costs no
+     * server requests; the minimal 1 when streaming, to keep the load on the server low.
+     */
+    fun preloadAhead(): Int = if (preloadDownloaded.value && isLocalCopy.value) 4 else 1
     val pixelDensity = MutableStateFlow<Density?>(null)
 
     suspend fun initialize(bookId: KomgaBookId) {
@@ -119,6 +126,7 @@ class ReaderState(
         flashEveryNPages.value = readerSettingsRepository.getFlashEveryNPages().first()
         flashWith.value = readerSettingsRepository.getFlashWith().first()
         volumeKeysNavigation.value = readerSettingsRepository.getVolumeKeysNavigation().first()
+        preloadDownloaded.value = readerSettingsRepository.getPreloadDownloaded().first()
 
         appNotifications.runCatchingToNotifications {
             state.value = LoadState.Loading

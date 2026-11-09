@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.panels
 
 import androidx.compose.foundation.gestures.Orientation
@@ -68,7 +69,7 @@ class PanelsReaderState(
     private val stateScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val pageLoadScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val imageCache = Cache.Builder<PageId, Deferred<PanelsPage>>()
-        .maximumCacheSize(10)
+        .maximumCacheSize(14)
         .eventListener {
             val value = when (it) {
                 is Evicted -> it.value
@@ -393,7 +394,7 @@ class PanelsReaderState(
 
     private fun preloadImagesBetween(pageIndex: Int) {
         val previousPage = (pageIndex - 1).coerceAtLeast(0)
-        val nextPage = (pageIndex + 1).coerceAtMost(pageMetadata.value.size - 1)
+        val nextPage = (pageIndex + readerState.preloadAhead()).coerceAtMost(pageMetadata.value.size - 1)
         val loadRange = (previousPage..nextPage).filter { it != pageIndex }
 
         for (index in loadRange) {

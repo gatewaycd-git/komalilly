@@ -1076,6 +1076,8 @@
         <item quantity="one">Delete the downloaded book you've already read (%2$s)? It stays on the server.</item>
         <item quantity="other">Delete the %1$d downloaded books you've already read (%2$s)? They stay on the server.</item>
     </plurals>
+    <string name="settings_image_preload_downloaded">Preload more pages for downloaded books</string>
+    <string name="settings_image_preload_downloaded_description">Downloaded books load 4 pages ahead for instant page turns. Streamed books keep loading 1 ahead to go easy on the server.</string>
     <string name="reader_finished">Finished:</string>
     <string name="reader_next_up">Next up</string>
     <string name="reader_next_up_continue">Continue</string>

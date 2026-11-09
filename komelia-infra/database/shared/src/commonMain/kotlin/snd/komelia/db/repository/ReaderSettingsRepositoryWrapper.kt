@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.repository
 
 import io.github.vinceglb.filekit.PlatformFile
@@ -161,6 +162,14 @@ class ReaderSettingsRepositoryWrapper(
 
     override suspend fun putVolumeKeysNavigation(enable: Boolean) {
         wrapper.transform { it.copy(volumeKeysNavigation = enable) }
+    }
+
+    override fun getPreloadDownloaded(): Flow<Boolean> {
+        return wrapper.mapState { it.preloadDownloaded }
+    }
+
+    override suspend fun putPreloadDownloaded(enable: Boolean) {
+        wrapper.transform { it.copy(preloadDownloaded = enable) }
     }
 
     override fun getUpscalerMode(): Flow<UpscaleMode> {

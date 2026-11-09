@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings
 
 import io.github.vinceglb.filekit.PlatformFile
@@ -66,6 +67,10 @@ interface ImageReaderSettingsRepository {
 
     fun getVolumeKeysNavigation(): Flow<Boolean>
     suspend fun putVolumeKeysNavigation(enable: Boolean)
+
+    /** Preload more pages ahead when the book is read from the device. On by default. */
+    fun getPreloadDownloaded(): Flow<Boolean>
+    suspend fun putPreloadDownloaded(enable: Boolean)
 
     fun getUpscalerMode(): Flow<UpscaleMode>
     suspend fun putUpscalerMode(mode: UpscaleMode)

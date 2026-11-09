@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_preload_downloaded_description
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_preload_downloaded
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -28,6 +31,8 @@ fun ImageReaderSettingsContent(
 
     volumeKeysNavigation: Boolean,
     onVolumeKeysNavigationChange: (Boolean) -> Unit,
+    preloadDownloaded: Boolean,
+    onPreloadDownloadedChange: (Boolean) -> Unit,
 
     onCacheClear: () -> Unit,
     onnxRuntimeSettingsState: OnnxRuntimeSettingsState,
@@ -50,6 +55,13 @@ fun ImageReaderSettingsContent(
                 label = { Text(stringResource(Res.string.settings_image_volume_key_navigation)) },
             )
         }
+
+        SwitchWithLabel(
+            checked = preloadDownloaded,
+            onCheckedChange = onPreloadDownloadedChange,
+            label = { Text(stringResource(Res.string.settings_image_preload_downloaded)) },
+            supportingText = { Text(stringResource(Res.string.settings_image_preload_downloaded_description)) },
+        )
 
         FilledTonalButton(
             onClick = onCacheClear,
