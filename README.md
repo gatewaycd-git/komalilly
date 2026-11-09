@@ -47,7 +47,8 @@ Changes compared to upstream:
 - **Gentler streaming**: at most two page requests in flight, with one retry on server errors, to avoid overloading
   memory-constrained Komga servers.
 - **More robust downloads**: downloads go to a temporary file and only replace an existing copy once complete and
-  size-checked; Android downloads wait for a network connection and retry network failures. Library and series
+  size-checked; Android downloads wait for a network connection and retry network failures
+  (one notification per book, cleared once the retry succeeds). Library and series
   folders include the Komga id (e.g. `Series Name [0S0FQR6A2ZWK9]`) so different series with the same name never
   overwrite each other's files; re-downloading a book stored under the old layout moves it to the new folder.
 - **Outdated download check** (optional, off by default): when opening a downloaded book that is older than the

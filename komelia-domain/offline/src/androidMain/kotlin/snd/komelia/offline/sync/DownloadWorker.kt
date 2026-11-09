@@ -53,7 +53,11 @@ class DownloadWorker(
     private val logsJournalRepository: LogJournalRepository,
     private val sharedEvents: MutableSharedFlow<DownloadEvent>,
 ) : CoroutineWorker(context, workerParams) {
-    private val notificationId = notificationIdCounter.incrementAndGet()
+    // one notification per book, shared by all retry attempts: a retry replaces the "Retrying: ..." notice of the
+    // previous attempt, and success clears it (a per-attempt id left stale "Retrying" notices behind)
+    private val notificationId = workerParams.inputData.getString(bookIdDataKey)
+        ?.let { (it.hashCode() and 0x3fffffff) + 1000 }
+        ?: notificationIdCounter.incrementAndGet()
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
         val notification = createBaseNotification().build()
