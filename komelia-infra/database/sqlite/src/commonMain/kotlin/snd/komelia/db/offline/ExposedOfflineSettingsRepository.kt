@@ -39,6 +39,8 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
                 it[OfflineSettingsTable.autoOfflineOnStartup] = settings.autoOfflineOnStartup
                 it[OfflineSettingsTable.checkOutdatedDownloads] = settings.checkOutdatedDownloads
                 it[OfflineSettingsTable.wifiOnlyDownloads] = settings.wifiOnlyDownloads
+                it[OfflineSettingsTable.keepNextSeries] =
+                    settings.keepNextSeries.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }
             }
         }
     }
@@ -56,6 +58,12 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             autoOfflineOnStartup = this[OfflineSettingsTable.autoOfflineOnStartup],
             checkOutdatedDownloads = this[OfflineSettingsTable.checkOutdatedDownloads],
             wifiOnlyDownloads = this[OfflineSettingsTable.wifiOnlyDownloads],
+            keepNextSeries = this[OfflineSettingsTable.keepNextSeries].split(",")
+                .mapNotNull { entry ->
+                    val parts = entry.split(":")
+                    if (parts.size != 2 || parts[0].isBlank()) null
+                    else parts[0] to (parts[1].toIntOrNull() ?: 2)
+                }.toMap(),
         )
     }
 }

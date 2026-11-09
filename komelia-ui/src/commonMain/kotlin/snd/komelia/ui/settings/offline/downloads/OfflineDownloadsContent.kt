@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import androidx.compose.runtime.collectAsState
+import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.LocalPlatform
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_wifi_only_description

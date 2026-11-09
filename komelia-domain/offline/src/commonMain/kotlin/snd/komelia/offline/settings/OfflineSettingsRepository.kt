@@ -40,4 +40,8 @@ interface OfflineSettingsRepository {
     /** Android: only download over Wi-Fi (unmetered networks). On by default. */
     fun getWifiOnlyDownloads(): Flow<Boolean>
     suspend fun putWifiOnlyDownloads(enabled: Boolean)
+
+    /** Series id -> how many unfinished books to keep downloaded ahead ("keep next books downloaded"). */
+    fun getKeepNextSeries(): Flow<Map<String, Int>>
+    suspend fun putKeepNextSeries(series: Map<String, Int>)
 }

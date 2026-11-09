@@ -92,4 +92,12 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putWifiOnlyDownloads(enabled: Boolean) {
         wrapper.transform { it.copy(wifiOnlyDownloads = enabled) }
     }
+
+    override fun getKeepNextSeries(): Flow<Map<String, Int>> {
+        return wrapper.mapState { it.keepNextSeries }
+    }
+
+    override suspend fun putKeepNextSeries(series: Map<String, Int>) {
+        wrapper.transform { it.copy(keepNextSeries = series) }
+    }
 }

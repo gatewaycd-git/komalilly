@@ -199,6 +199,7 @@ private fun MainContent(
         ServerAvailabilityDialog(viewModelFactory.getServerAvailability(), heartbeatState, navigator)
         // start recording downloads for the Downloads screen right away
         remember { viewModelFactory.getDownloadsTracker() }
+        remember { viewModelFactory.getKeepNextDownloader() }
     }
 
 }

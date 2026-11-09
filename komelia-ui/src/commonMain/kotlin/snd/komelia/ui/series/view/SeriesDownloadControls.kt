@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_next_count
+import snd.komelia.ui.settings.offline.downloads.DEFAULT_KEEP_NEXT
+import androidx.compose.material3.FilterChip
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_next_description
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_next
+import snd.komelia.ui.common.components.SwitchWithLabel
+import snd.komelia.ui.LocalViewModelFactory
 import androidx.compose.foundation.layout.FlowRow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_unread_confirm
 import org.jetbrains.compose.resources.pluralStringResource
@@ -62,7 +69,9 @@ fun SeriesDownloadControls(
     val unreadCount = series.booksUnreadCount + series.booksInProgressCount
     val canDownloadUnread = canDownload && actions.downloadUnread != null &&
             unreadCount > 0 && unreadCount < series.booksCount
-    if (!canDownload && !canDelete) return
+    val keepNext = LocalViewModelFactory.current.getKeepNextDownloader()
+    val showKeepNext = keepNext != null && !isOffline && !unavailable
+    if (!canDownload && !canDelete && !showKeepNext) return
 
     var showDownloadUnreadDialog by remember { mutableStateOf(false) }
     if (showDownloadUnreadDialog) {
@@ -102,6 +111,40 @@ fun SeriesDownloadControls(
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (showKeepNext && keepNext != null) {
+            val keptCount = keepNext.keepSeries.collectAsState().value[series.id.value]
+            val count = keptCount ?: DEFAULT_KEEP_NEXT
+            SwitchWithLabel(
+                checked = keptCount != null,
+                onCheckedChange = { keepNext.setKeep(series.id, it, count) },
+                label = { Text(pluralStringResource(Res.plurals.series_keep_next, count, count)) },
+                supportingText = {
+                    Text(
+                        stringResource(Res.string.series_keep_next_description),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+            )
+            // how many for this series, adjustable once it's on
+            if (keptCount != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(Res.string.series_keep_next_count),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    (1..5).forEach { n ->
+                        FilterChip(
+                            selected = n == keptCount,
+                            onClick = { keepNext.setKeep(series.id, true, n) },
+                            label = { Text("$n") },
+                        )
+                    }
+                }
+            }
+        }
         if (canDelete) {
             Text(
                 stringResource(Res.string.series_downloaded_count, downloadedBooksCount, series.booksCount),

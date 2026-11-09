@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.settings.offline.downloads.KeepNextDownloader
 import snd.komelia.ui.settings.offline.storage.StorageViewModel
 import snd.komelia.ui.settings.offline.downloads.DownloadsTracker
 import snd.komelia.offline.book.actions.BookKomgaImportAction
@@ -344,6 +345,26 @@ class ViewModelFactory(
     }
 
     fun getDownloadsTracker(): DownloadsTracker? = sharedDownloadsTracker
+
+    private val sharedKeepNextDownloader by lazy {
+        dependencies.offlineDependencies?.let { offline ->
+            KeepNextDownloader(
+                settings = offline.repositories.offlineSettingsRepository,
+                bookApi = komgaApi.bookApi,
+                taskEmitter = offline.taskEmitter,
+                downloadEvents = offline.bookDownloadEvents,
+                komgaEvents = dependencies.komgaEvents.events,
+                dataSource = dependencies.komgaApi,
+                isOnline = {
+                    !dependencies.isOffline.value && !dependencies.serverDownFallback.value &&
+                            dependencies.komgaSharedState.authenticatedUser.value != null
+                },
+                scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+            )
+        }
+    }
+
+    fun getKeepNextDownloader(): KeepNextDownloader? = sharedKeepNextDownloader
 
     fun getStorageViewModel(): StorageViewModel {
         val offline = checkNotNull(dependencies.offlineDependencies)
