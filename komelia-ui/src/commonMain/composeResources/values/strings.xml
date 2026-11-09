@@ -1068,6 +1068,7 @@
     <string name="storage_series_line">%1$s · %2$d downloaded · %3$s</string>
     <string name="storage_free_up">Free %1$s</string>
     <string name="storage_free_up_all">Free up space</string>
+    <string name="storage_explanation">Freeing up space removes downloaded books you've already finished from this device. Books you haven't read or are still reading are never removed. Freed books stay on your server: you can still read them online or download them again, and your reading progress there is kept. While offline, they show as not available.</string>
     <plurals name="storage_free_up_confirm">
         <item quantity="one">Delete the downloaded book you've already read (%2$s)? It stays on the server.</item>
         <item quantity="other">Delete the %1$d downloaded books you've already read (%2$s)? They stay on the server.</item>
