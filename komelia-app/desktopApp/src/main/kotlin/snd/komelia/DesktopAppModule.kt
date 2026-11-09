@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import coil3.PlatformContext
@@ -86,7 +87,7 @@ import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.KeyringSecretsRepository
 import snd.komelia.ui.error.NonRestartableException
 import snd.komelia.ui.home.edit.getDefaultFilters
-import snd.komelia.updates.DesktopAppUpdater
+import snd.komelia.updates.AppUpdater
 import snd.komelia.updates.DesktopOnnxModelDownloader
 import snd.komelia.updates.DesktopOnnxRuntimeInstaller
 import snd.komelia.updates.OnnxModelDownloader
@@ -256,7 +257,8 @@ class DesktopAppModule(
 
     }
 
-    override fun createAppUpdater(updateClient: UpdateClient) = DesktopAppUpdater(updateClient)
+    // the fork doesn't self-update: the updater checks the official releases and would offer upstream Komelia
+    override fun createAppUpdater(updateClient: UpdateClient): AppUpdater? = null
 
     override suspend fun createImageDecoder() = VipsImageDecoder()
 

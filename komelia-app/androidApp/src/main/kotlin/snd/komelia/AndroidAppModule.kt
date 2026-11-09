@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import android.app.Activity
@@ -80,7 +81,6 @@ import snd.komelia.onnxruntime.OnnxRuntimeSharedLibraries
 import snd.komelia.settings.AndroidSecretsRepository
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.home.edit.getDefaultFilters
-import snd.komelia.updates.AndroidAppUpdater
 import snd.komelia.updates.AndroidOnnxModelDownloader
 import snd.komelia.updates.AppUpdater
 import snd.komelia.updates.OnnxModelDownloader
@@ -249,7 +249,8 @@ class AndroidAppModule(
     }
 
     override fun createAppUpdater(updateClient: UpdateClient): AppUpdater? {
-        return if (BuildConfig.ENABLE_SELF_UPDATES) AndroidAppUpdater(updateClient, context) else null
+        // the fork doesn't self-update: the updater checks the official releases and would offer upstream Komelia
+        return null
     }
 
     override suspend fun createImageDecoder() = VipsImageDecoder()

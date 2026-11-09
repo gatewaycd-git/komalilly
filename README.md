@@ -62,6 +62,8 @@ Changes compared to upstream:
   to delete the downloaded books you've already read (they stay on the server), per series or all at once.
 - **Installs next to the official app**: the Android app id is `io.github.snd_r.komelia.fork` and it's labelled
   "Komelia Fork" (placeholder name), so it can be installed alongside the official Komelia.
+- **No self-updates**: the update check (Settings > Updates and the startup check) is turned off, since it looks at
+  the official Komelia releases and would offer to install upstream instead of the fork.
 - **Experimental settings** (Settings > Experimental): features being tried out, off by default.
 - **Keep next books downloaded** (experimental, off by default; enable under Settings > Experimental): a per-series switch on the series page keeps the next unfinished books (2 by
   default, 1-5 chosen per series on its page) downloaded automatically as you read, refreshed when you
