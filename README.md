@@ -64,6 +64,9 @@ Changes compared to upstream:
   **Download series** and **Delete downloaded series** buttons next to the cover, matching the book page; the series
   actions menu uses the same names. Also shown under the MangaBaka-style series header.
 - **Show/hide password** toggle (eye icon) on the Komga login screen.
+- **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on
+  a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
+  link, instead of going straight to the login form.
 - Build fixes for Android and web targets.
 
 ### Upstream downloads:

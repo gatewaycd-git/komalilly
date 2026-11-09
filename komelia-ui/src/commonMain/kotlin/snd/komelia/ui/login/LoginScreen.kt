@@ -1,5 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -73,13 +78,23 @@ class LoginScreen : Screen {
     ) {
         val state = viewModel.state.collectAsState()
         val platform = LocalPlatform.current
+        // no saved login (first launch, or logged out of the last account): welcome page before the login form
+        var showWelcome by rememberSaveable { mutableStateOf(true) }
 
         when (state.value) {
             Uninitialized, Loading -> LoginLoadingContent(viewModel::cancel)
 
             is Error -> {
-                when (platform) {
-                    MOBILE, DESKTOP -> LoginContent(
+                val autoLoginError = viewModel.autoLoginError.collectAsState().value
+                when {
+                    platform != WEB_KOMF && showWelcome && autoLoginError == null &&
+                            viewModel.userLoginError.collectAsState().value == null -> WelcomeContent(
+                        offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
+                        onConnect = { showWelcome = false },
+                        onUseOffline = { rootNavigator.replaceAll(OfflineLoginScreen()) },
+                    )
+
+                    platform == MOBILE || platform == DESKTOP -> LoginContent(
                         url = viewModel.url.collectAsState().value,
                         onUrlChange = { viewModel.url.value = it },
                         user = viewModel.user.collectAsState().value,
@@ -96,7 +111,7 @@ class LoginScreen : Screen {
                         goOfflineAsCurrentUser = viewModel::offlineLogin
                     )
 
-                    WEB_KOMF -> KomfLoginContent(
+                    else -> KomfLoginContent(
                         url = viewModel.url.collectAsState().value,
                         onUrlChange = { viewModel.url.value = it },
                         apiKey = viewModel.apiKey.collectAsState().value,

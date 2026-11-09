@@ -1046,6 +1046,11 @@
     <string name="topbar_go_online">Go Online?</string>
     <string name="offline_go_online">Go online</string>
     <string name="heartbeat_showing_downloads">Server unreachable · showing downloads</string>
+    <string name="welcome_title">Welcome to Komelia</string>
+    <string name="welcome_intro">Read the comics and books on your Komga server, and download them to read anywhere, even without a connection.</string>
+    <string name="welcome_connect">Connect to a server</string>
+    <string name="welcome_use_offline">Use offline</string>
+    <string name="welcome_whats_komga">What's Komga?</string>
     <string name="login_server_unreachable">Can't reach the server at %1$s. Check that it's running, or go offline to read your downloaded books.</string>
     <string name="unavailable_title">Not available right now</string>
     <string name="unavailable_book_message">This book isn't downloaded and the server can't be reached.</string>
