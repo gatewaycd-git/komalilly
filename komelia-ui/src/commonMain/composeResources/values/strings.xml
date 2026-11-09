@@ -1053,6 +1053,10 @@
     <string name="heartbeat_showing_downloads">Server unreachable · showing downloads</string>
     <string name="settings_offline_mode_wifi_only">Download over Wi-Fi only</string>
     <string name="settings_offline_mode_wifi_only_description">Downloads wait for Wi-Fi instead of using mobile data</string>
+    <string name="reader_finished">Finished:</string>
+    <string name="reader_next_up">Next up</string>
+    <string name="reader_next_up_continue">Continue</string>
+    <string name="reader_no_next_book">There's no next book</string>
     <string name="welcome_title">Welcome to Komelia</string>
     <string name="welcome_intro">Read the comics and books on your Komga server, and download them to read anywhere, even without a connection.</string>
     <string name="welcome_connect">Connect to a server</string>

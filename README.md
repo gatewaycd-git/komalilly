@@ -69,6 +69,8 @@ Changes compared to upstream:
   actions menu uses the same names. Also shown under the MangaBaka-style series header. A **Download unread**
   button next to Download series fetches only the books you haven't finished (unread or in progress).
 - **Show/hide password** toggle (eye icon) on the Komga login screen.
+- **Next up card**: the end-of-book page in the paged and panel readers shows the next book's cover, whether it's
+  on the device (house icon) or streamed, and a one-tap **Continue** button.
 - **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
   link, instead of going straight to the login form.

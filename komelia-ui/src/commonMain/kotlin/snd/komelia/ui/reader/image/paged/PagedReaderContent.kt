@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.paged
 
+import snd.komelia.ui.reader.image.common.NextUpCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -93,7 +95,7 @@ fun BoxScope.PagedReaderContent(
         ScalableContainer(scaleState = screenScaleState) {
             val transitionPage = pagedReaderState.transitionPage.collectAsState().value
             if (transitionPage != null) {
-                TransitionPage(transitionPage)
+                TransitionPage(transitionPage, onContinue = pagedReaderState::nextPage)
             } else {
                 when (layout) {
                     SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
@@ -106,36 +108,18 @@ fun BoxScope.PagedReaderContent(
 
 
 @Composable
-private fun TransitionPage(page: TransitionPage) {
+private fun TransitionPage(page: TransitionPage, onContinue: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         when (page) {
-            is BookEnd -> {
-                Column {
-                    Text("Finished:", style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        page.currentBook.metadata.title,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-                Spacer(Modifier.size(50.dp))
-
-                if (page.nextBook != null) {
-                    Column {
-                        Text("Next:", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            page.nextBook.metadata.title,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                } else {
-                    Text("There's no next book")
-                }
-
-            }
+            is BookEnd -> NextUpCard(
+                finished = page.currentBook,
+                next = page.nextBook,
+                onContinue = onContinue,
+            )
 
             is BookStart -> {
                 if (page.previousBook != null) {
