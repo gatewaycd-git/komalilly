@@ -84,4 +84,12 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putCheckOutdatedDownloads(enabled: Boolean) {
         wrapper.transform { it.copy(checkOutdatedDownloads = enabled) }
     }
+
+    override fun getWifiOnlyDownloads(): Flow<Boolean> {
+        return wrapper.mapState { it.wifiOnlyDownloads }
+    }
+
+    override suspend fun putWifiOnlyDownloads(enabled: Boolean) {
+        wrapper.transform { it.copy(wifiOnlyDownloads = enabled) }
+    }
 }

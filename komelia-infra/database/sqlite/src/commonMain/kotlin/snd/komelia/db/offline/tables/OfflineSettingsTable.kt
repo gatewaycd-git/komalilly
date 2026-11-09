@@ -15,6 +15,7 @@ object OfflineSettingsTable : Table("SETTINGS") {
     val serverUnreachableTimeout = integer("server_unreachable_timeout")
     val autoOfflineOnStartup = bool("auto_offline_on_startup")
     val checkOutdatedDownloads = bool("check_outdated_downloads")
+    val wifiOnlyDownloads = bool("wifi_only_downloads")
 
     override val primaryKey = PrimaryKey(version)
 }

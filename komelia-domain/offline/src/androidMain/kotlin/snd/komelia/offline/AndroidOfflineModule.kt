@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +56,7 @@ class AndroidOfflineModule(
     ): PlatformDownloadManager {
         return AndroidDownloadManager(
             context = context,
+            wifiOnly = { repositories.offlineSettingsRepository.getWifiOnlyDownloads().first() },
         )
     }
 }

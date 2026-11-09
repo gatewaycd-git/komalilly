@@ -36,4 +36,8 @@ interface OfflineSettingsRepository {
     /** Whether to offer downloading an update when opening a downloaded book that is older than the server's. */
     fun getCheckOutdatedDownloads(): Flow<Boolean>
     suspend fun putCheckOutdatedDownloads(enabled: Boolean)
+
+    /** Android: only download over Wi-Fi (unmetered networks). On by default. */
+    fun getWifiOnlyDownloads(): Flow<Boolean>
+    suspend fun putWifiOnlyDownloads(enabled: Boolean)
 }

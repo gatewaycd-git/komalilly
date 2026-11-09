@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.ui.platform.PlatformType
+import snd.komelia.ui.LocalPlatform
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_wifi_only_description
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_wifi_only
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,6 +61,8 @@ fun OfflineDownloadsContent(
     onPreferLocalContentChange: (Boolean) -> Unit,
     checkOutdatedDownloads: Boolean,
     onCheckOutdatedDownloadsChange: (Boolean) -> Unit,
+    wifiOnlyDownloads: Boolean,
+    onWifiOnlyDownloadsChange: (Boolean) -> Unit,
     autoOfflineOnStartup: Boolean,
     onAutoOfflineOnStartupChange: (Boolean) -> Unit,
     serverUnreachableTimeout: Int,
@@ -91,6 +97,20 @@ fun OfflineDownloadsContent(
                 )
             },
         )
+        // only Android downloads run on a schedule that can wait for Wi-Fi
+        if (LocalPlatform.current == PlatformType.MOBILE) {
+            SwitchWithLabel(
+                checked = wifiOnlyDownloads,
+                onCheckedChange = onWifiOnlyDownloadsChange,
+                label = { Text(stringResource(Res.string.settings_offline_mode_wifi_only)) },
+                supportingText = {
+                    Text(
+                        stringResource(Res.string.settings_offline_mode_wifi_only_description),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+            )
+        }
         HorizontalDivider()
 
         SwitchWithLabel(

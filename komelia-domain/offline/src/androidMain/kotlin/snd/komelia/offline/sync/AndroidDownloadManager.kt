@@ -19,6 +19,8 @@ import java.util.concurrent.TimeUnit
  */
 class AndroidDownloadManager(
     private val context: Context,
+    /** Whether downloads should wait for Wi-Fi (an unmetered network) instead of any connection. */
+    private val wifiOnly: suspend () -> Boolean,
 ) : PlatformDownloadManager {
 
     override suspend fun launchBookDownload(bookId: KomgaBookId) {
@@ -29,8 +31,13 @@ class AndroidDownloadManager(
                     .putString(bookIdDataKey, bookId.value)
                     .build()
             )
-            // wait for a connection instead of failing immediately; retried downloads back off exponentially
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            // wait for a connection (Wi-Fi only by default) instead of failing immediately; retried downloads back
+            // off exponentially
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(if (wifiOnly()) NetworkType.UNMETERED else NetworkType.CONNECTED)
+                    .build()
+            )
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
 

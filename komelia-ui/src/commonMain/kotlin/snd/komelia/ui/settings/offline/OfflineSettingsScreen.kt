@@ -109,6 +109,8 @@ class OfflineSettingsScreen : Screen {
                         onPreferLocalContentChange = downloadsState::onPreferLocalContentChange,
                         checkOutdatedDownloads = downloadsState.checkOutdatedDownloads.collectAsState().value,
                         onCheckOutdatedDownloadsChange = downloadsState::onCheckOutdatedDownloadsChange,
+                        wifiOnlyDownloads = downloadsState.wifiOnlyDownloads.collectAsState(true).value,
+                        onWifiOnlyDownloadsChange = downloadsState::onWifiOnlyDownloadsChange,
                         autoOfflineOnStartup = downloadsState.autoOfflineOnStartup.collectAsState().value,
                         onAutoOfflineOnStartupChange = downloadsState::onAutoOfflineOnStartupChange,
                         serverUnreachableTimeout = downloadsState.serverUnreachableTimeout.collectAsState().value,

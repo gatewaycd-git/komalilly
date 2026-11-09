@@ -81,6 +81,12 @@ class OfflineDownloadsState(
         coroutineScope.launch { settingsRepository.putServerUnreachableTimeout(seconds) }
     }
 
+    val wifiOnlyDownloads = settingsRepository.getWifiOnlyDownloads()
+
+    fun onWifiOnlyDownloadsChange(enabled: Boolean) {
+        coroutineScope.launch { settingsRepository.putWifiOnlyDownloads(enabled) }
+    }
+
     fun onCheckOutdatedDownloadsChange(enabled: Boolean) {
         coroutineScope.launch { settingsRepository.putCheckOutdatedDownloads(enabled) }
     }

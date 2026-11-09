@@ -878,4 +878,9 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
 
     override suspend fun putCheckOutdatedDownloads(enabled: Boolean) {
     }
+
+    override fun getWifiOnlyDownloads(): Flow<Boolean> = flowOf(true)
+
+    override suspend fun putWifiOnlyDownloads(enabled: Boolean) {
+    }
 }

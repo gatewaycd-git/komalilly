@@ -20,4 +20,6 @@ data class OfflineSettings(
     val serverUnreachableTimeoutSeconds: Int = 30,
     val autoOfflineOnStartup: Boolean = true,
     val checkOutdatedDownloads: Boolean = false,
+    /** Android: downloads wait for Wi-Fi (an unmetered network). */
+    val wifiOnlyDownloads: Boolean = true,
 )
