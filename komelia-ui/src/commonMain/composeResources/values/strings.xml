@@ -171,6 +171,11 @@
     <string name="series_add_to_collection">Add to collection</string>
     <string name="series_download">Download series</string>
     <string name="series_downloaded_count">%1$d of %2$d downloaded</string>
+    <string name="series_download_unread">Download unread</string>
+    <plurals name="series_download_unread_confirm">
+        <item quantity="one">Download the unread book of "%2$s"?</item>
+        <item quantity="other">Download the %1$d unread books of "%2$s"?</item>
+    </plurals>
     <string name="series_download_confirm">Download series "%1$s"?</string>
     <string name="series_delete_downloaded">Delete downloaded series</string>
     <string name="series_auto_identify">Auto-identify</string>

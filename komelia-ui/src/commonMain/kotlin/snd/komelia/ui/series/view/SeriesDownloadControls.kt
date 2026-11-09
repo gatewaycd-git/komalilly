@@ -1,5 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import androidx.compose.foundation.layout.FlowRow
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_unread_confirm
+import org.jetbrains.compose.resources.pluralStringResource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_unread
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,7 +58,24 @@ fun SeriesDownloadControls(
     val isOffline = LocalOfflineMode.current.collectAsState().value
     val canDownload = !isOffline && !unavailable && downloadedBooksCount < series.booksCount
     val canDelete = downloadedBooksCount > 0
+    // unread = not finished (unread or in progress); only offered when it differs from the whole series
+    val unreadCount = series.booksUnreadCount + series.booksInProgressCount
+    val canDownloadUnread = canDownload && actions.downloadUnread != null &&
+            unreadCount > 0 && unreadCount < series.booksCount
     if (!canDownload && !canDelete) return
+
+    var showDownloadUnreadDialog by remember { mutableStateOf(false) }
+    if (showDownloadUnreadDialog) {
+        var permissionRequested by remember { mutableStateOf(false) }
+        DownloadNotificationRequestDialog { permissionRequested = true }
+        if (permissionRequested) {
+            ConfirmationDialog(
+                pluralStringResource(Res.plurals.series_download_unread_confirm, unreadCount, unreadCount, series.metadata.title),
+                onDialogConfirm = { actions.downloadUnread?.invoke(series) },
+                onDialogDismiss = { showDownloadUnreadDialog = false }
+            )
+        }
+    }
 
     var showDownloadDialog by remember { mutableStateOf(false) }
     if (showDownloadDialog) {
@@ -87,15 +109,21 @@ fun SeriesDownloadControls(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(
+        // wraps onto a second line on narrow screens (up to three buttons)
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (canDownload) {
                 ElevatedButton(onClick = { showDownloadDialog = true }) {
                     Icon(Icons.Default.Download, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(Res.string.series_download))
+                }
+            }
+            if (canDownloadUnread) {
+                ElevatedButton(onClick = { showDownloadUnreadDialog = true }) {
+                    Text(stringResource(Res.string.series_download_unread))
                 }
             }
             if (canDelete) {

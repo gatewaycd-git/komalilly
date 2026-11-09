@@ -58,7 +58,7 @@ class SeriesViewModel(
     private val offlineBookRepository: OfflineBookRepository?,
     private val komfMangaBakaClient: KomfMangaBakaClient,
     private val komfSettingsRepository: KomfSettingsRepository,
-    bookApi: KomgaBookApi,
+    private val bookApi: KomgaBookApi,
     collectionApi: KomgaCollectionsApi,
     referentialApi: KomgaReferentialApi,
     settingsRepository: CommonSettingsRepository,
@@ -169,7 +169,7 @@ class SeriesViewModel(
         }
     }
 
-    fun seriesMenuActions() = SeriesMenuActions(seriesApi, notifications, taskEmitter, screenModelScope)
+    fun seriesMenuActions() = SeriesMenuActions(seriesApi, notifications, taskEmitter, screenModelScope, bookApi)
 
     fun onTabChange(tab: SeriesTab) {
         this.currentTab = tab

@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.book.KomgaReadStatus
+import snd.komga.client.search.allOfBooks
+import snd.komelia.komga.api.KomgaBookApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -202,12 +206,15 @@ data class SeriesMenuActions(
     val delete: (KomeliaSeries) -> Unit,
     val download: (KomeliaSeries) -> Unit,
     val deleteDownloaded: (KomeliaSeries) -> Unit,
+    /** Downloads the series' books that aren't read yet (unread or in progress); null when not available. */
+    val downloadUnread: ((KomeliaSeries) -> Unit)? = null,
 ) {
     constructor(
         seriesApi: KomgaSeriesApi,
         notifications: AppNotifications,
         taskEmitter: OfflineTaskEmitter?,
         scope: CoroutineScope,
+        bookApi: KomgaBookApi? = null,
     ) : this(
         analyze = {
             notifications.runCatchingToNotifications(scope) {
@@ -232,6 +239,21 @@ data class SeriesMenuActions(
             notifications.runCatchingToNotifications(scope) { seriesApi.delete(it.id) }
         },
         download = { scope.launch { checkNotNull(taskEmitter).downloadSeries(it.id) } },
-        deleteDownloaded = { scope.launch { checkNotNull(taskEmitter).deleteSeries(it.id) } }
+        deleteDownloaded = { scope.launch { checkNotNull(taskEmitter).deleteSeries(it.id) } },
+        downloadUnread = if (bookApi == null || taskEmitter == null) null else { series ->
+            notifications.runCatchingToNotifications(scope) {
+                val books = bookApi.getBookList(
+                    conditionBuilder = allOfBooks {
+                        seriesId { isEqualTo(series.id) }
+                        anyOf {
+                            readStatus { isEqualTo(KomgaReadStatus.UNREAD) }
+                            readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) }
+                        }
+                    },
+                    pageRequest = KomgaPageRequest(unpaged = true),
+                ).content
+                books.filter { !it.downloaded }.forEach { taskEmitter.downloadBook(it.id) }
+            }
+        },
     )
 }

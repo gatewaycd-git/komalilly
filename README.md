@@ -66,7 +66,8 @@ Changes compared to upstream:
   whenever its page is opened online.
 - **Series download buttons**: the series page shows how many books are downloaded ("2 of 12 downloaded") with
   **Download series** and **Delete downloaded series** buttons next to the cover, matching the book page; the series
-  actions menu uses the same names. Also shown under the MangaBaka-style series header.
+  actions menu uses the same names. Also shown under the MangaBaka-style series header. A **Download unread**
+  button next to Download series fetches only the books you haven't finished (unread or in progress).
 - **Show/hide password** toggle (eye icon) on the Komga login screen.
 - **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
