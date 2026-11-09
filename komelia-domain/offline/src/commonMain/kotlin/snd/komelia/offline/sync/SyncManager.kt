@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.*
 import io.ktor.http.*
@@ -71,8 +73,30 @@ class SyncManager(
     ) {
 
         syncReadProgressAction.execute(onlineUser)
+        catchUpSeriesSiblings(onlineUser)
         syncDataToLocal(onlineUser)
 
+    }
+
+    /**
+     * Lists the other books of partly downloaded series that are missing locally, e.g. series downloaded before
+     * siblings were stored. Runs on every sync but only asks the server about series whose local book count is
+     * short of the series' total, so complete series cost nothing.
+     */
+    private suspend fun catchUpSeriesSiblings(onlineUser: KomgaUser) {
+        val server = mediaServerRepository.findByUserId(onlineUser.id) ?: return
+        for (library in libraryRepository.findAllByMediaServer(server.id)) {
+            for (series in seriesRepository.findAllByLibraryId(library.id)) {
+                val books = bookRepository.findAllNotDeleted(series.id)
+                if (books.none { it.fileDownloaded } || books.size >= series.bookCount) continue
+                try {
+                    bookImportAction.importSeriesSiblings(series.id, onlineUser.id)
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    logger.catching(e)
+                }
+            }
+        }
     }
 
     private suspend fun syncDataToLocal(onlineUser: KomgaUser) {

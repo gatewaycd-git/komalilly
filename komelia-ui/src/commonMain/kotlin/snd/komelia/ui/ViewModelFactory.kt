@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.offline.book.actions.BookKomgaImportAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -220,6 +221,15 @@ class ViewModelFactory(
         settingsRepository = appRepositories.settingsRepository,
         referentialApi = komgaApi.referentialApi,
         defaultTab = defaultTab ?: SeriesTab.BOOKS,
+        refreshOfflineSiblings = dependencies.offlineDependencies?.let { offline ->
+            val importAction = offline.actions.get<BookKomgaImportAction>()
+            suspend {
+                // only against the real server: not in offline mode or while showing downloads
+                val online = !dependencies.isOffline.value && !dependencies.serverDownFallback.value
+                val user = dependencies.komgaSharedState.authenticatedUser.value
+                if (online && user != null) importAction.importSeriesSiblings(seriesId, user.id)
+            }
+        },
     )
 
     fun getBookViewModel(bookId: KomgaBookId, book: KomeliaBook?): BookViewModel {

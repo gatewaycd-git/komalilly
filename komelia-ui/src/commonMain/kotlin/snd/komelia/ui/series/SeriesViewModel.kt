@@ -63,6 +63,8 @@ class SeriesViewModel(
     referentialApi: KomgaReferentialApi,
     settingsRepository: CommonSettingsRepository,
     defaultTab: SeriesTab,
+    /** Online only: lists this series' other books for offline use when some of them are downloaded. */
+    private val refreshOfflineSiblings: (suspend () -> Unit)? = null,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     private val reloadEventsEnabled = MutableStateFlow(true)
@@ -116,6 +118,15 @@ class SeriesViewModel(
 
     suspend fun initialize() {
         if (state.value !is Uninitialized) return
+
+        // keep the offline copy of a partly downloaded series complete (new or never-listed books)
+        screenModelScope.launch {
+            refreshDownloadedCount()
+            if ((downloadedBooksCount.value ?: 0) > 0) {
+                runCatching { refreshOfflineSiblings?.invoke() }
+                refreshDownloadedCount()
+            }
+        }
 
         val providedSeries = series.value
         if (providedSeries == null) loadSeries()
