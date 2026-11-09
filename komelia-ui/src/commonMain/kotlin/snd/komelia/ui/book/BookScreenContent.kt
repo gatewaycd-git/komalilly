@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_large_file_hint
 import snd.komelia.ui.common.cards.unavailableCaption
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.animateContentSize
@@ -276,6 +277,17 @@ private fun FlowRowScope.BookMainInfo(
                 }
             }
         }
+        // large books stream slowly and load the server: suggest downloading first (online, not downloaded)
+        val isOffline = LocalOfflineMode.current.collectAsState().value
+        if (LocalOfflineAvailable.current && !isOffline && !book.downloaded && !book.deleted &&
+            book.sizeBytes >= LARGE_BOOK_BYTES
+        ) {
+            Text(
+                stringResource(Res.string.book_large_file_hint, book.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         HorizontalDivider()
         ExpandableText(
             text = book.metadata.summary,
@@ -284,6 +296,9 @@ private fun FlowRowScope.BookMainInfo(
     }
 }
 
+
+/** Streamed books at least this big get a "download it first" hint on their book page. */
+private const val LARGE_BOOK_BYTES = 500L * 1024 * 1024
 
 @Composable
 fun DownloadButton(

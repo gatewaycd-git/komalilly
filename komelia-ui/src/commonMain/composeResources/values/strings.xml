@@ -1078,6 +1078,7 @@
     </plurals>
     <string name="settings_image_preload_downloaded">Preload more pages for downloaded books</string>
     <string name="settings_image_preload_downloaded_description">Downloaded books load 4 pages ahead for instant page turns. Streamed books keep loading 1 ahead to go easy on the server.</string>
+    <string name="book_large_file_hint">This book is large (%1$s), so streaming it can be slow and heavy on the server. Download it first for smoother reading.</string>
     <string name="reader_finished">Finished:</string>
     <string name="reader_next_up">Next up</string>
     <string name="reader_next_up_continue">Continue</string>

@@ -49,6 +49,8 @@ Changes compared to upstream:
   on the current page instead of opening a page that can't load.
 - **Smarter preloading** (on by default; Settings > Image Reader): downloaded books preload 4 pages ahead for
   instant page turns, while streamed books keep the minimal 1 page ahead to go easy on the server.
+- **Large-file hint**: the book page of a streamed book of 500 MiB or more suggests downloading it first for
+  smoother reading.
 - **Gentler streaming**: at most two page requests in flight, with one retry on server errors, to avoid overloading
   memory-constrained Komga servers.
 - **More robust downloads**: downloads go to a temporary file and only replace an existing copy once complete and
