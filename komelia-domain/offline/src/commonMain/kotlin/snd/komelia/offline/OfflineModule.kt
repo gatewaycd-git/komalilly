@@ -268,6 +268,7 @@ abstract class OfflineModule(
             bookImportAction = actions.get(),
             bookMarkDeletedAction = actions.get(),
             syncReadProgressAction = actions.get(),
+            seriesDeleteAction = actions.get(),
         )
         taskProcessor.initialize()
 
@@ -299,6 +300,17 @@ abstract class OfflineModule(
             transactionTemplate = repositories.transactionTemplate,
             komgaEvents = komgaEvents,
             taskEmitter = taskEmitter
+        )
+        val seriesDeleteAction = SeriesDeleteAction(
+            seriesRepository = repositories.seriesRepository,
+            seriesMetadataRepository = repositories.seriesMetadataRepository,
+            seriesThumbnailSeriesRepository = repositories.thumbnailSeriesRepository,
+            bookMetadataAggregationRepository = repositories.bookMetadataAggregationRepository,
+            bookRepository = repositories.bookRepository,
+            bookDeleteManyAction = bookDeleteManyAction,
+            transactionTemplate = repositories.transactionTemplate,
+            komgaEvents = komgaEvents,
+            isOffline = isOffline,
         )
         val seriesDeleteManyAction = SeriesDeleteManyAction(
             seriesRepository = repositories.seriesRepository,
@@ -352,7 +364,8 @@ abstract class OfflineModule(
                     mediaRepository = repositories.mediaRepository,
                     komgaEvents = komgaEvents,
                     taskEmitter = taskEmitter,
-                    isOffline = isOffline
+                    isOffline = isOffline,
+                    seriesDeleteAction = seriesDeleteAction,
                 ),
                 BookDeleteFilesAction(downloadsDirectory),
                 BookMarkRemoteDeletedAction(
@@ -433,17 +446,7 @@ abstract class OfflineModule(
                     transactionTemplate = repositories.transactionTemplate
                 ),
                 SeriesAnalyzeAction(),
-                SeriesDeleteAction(
-                    seriesRepository = repositories.seriesRepository,
-                    seriesMetadataRepository = repositories.seriesMetadataRepository,
-                    seriesThumbnailSeriesRepository = repositories.thumbnailSeriesRepository,
-                    bookMetadataAggregationRepository = repositories.bookMetadataAggregationRepository,
-                    bookRepository = repositories.bookRepository,
-                    bookDeleteManyAction = bookDeleteManyAction,
-                    transactionTemplate = repositories.transactionTemplate,
-                    komgaEvents = komgaEvents,
-                    isOffline = isOffline,
-                ),
+                seriesDeleteAction,
                 SeriesDeleteThumbnailAction(),
                 SeriesKomgaImportAction(
                     seriesRepository = repositories.seriesRepository,

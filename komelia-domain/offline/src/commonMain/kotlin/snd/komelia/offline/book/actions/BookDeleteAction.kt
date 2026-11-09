@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.book.actions
 
+import snd.komelia.offline.series.actions.SeriesDeleteAction
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,9 @@ class BookDeleteAction(
     private val transactionTemplate: TransactionTemplate,
     private val komgaEvents: MutableSharedFlow<KomgaEvent>,
     private val taskEmitter: OfflineTaskEmitter,
-    private val isOffline: StateFlow<Boolean>
+    private val isOffline: StateFlow<Boolean>,
+    /** Removes a series left without books, so it isn't listed offline as an empty series. */
+    private val seriesDeleteAction: SeriesDeleteAction,
 ) : OfflineAction {
 
     suspend fun execute(bookId: KomgaBookId) {
@@ -66,5 +69,10 @@ class BookDeleteAction(
             komgaEvents.emit(BookChanged(book.id, book.seriesId, book.libraryId))
         }
         if (book.fileDownloaded) taskEmitter.deleteBookFiles(book.fileDownloadPath)
+
+        // that was the series' last book (download and listed siblings are gone): drop the empty series too
+        if (bookRepository.findAll(book.seriesId).isEmpty()) {
+            seriesDeleteAction.execute(book.seriesId)
+        }
     }
 }

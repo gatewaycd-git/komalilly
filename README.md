@@ -58,7 +58,8 @@ Changes compared to upstream:
   metadata and read progress, no file). In offline mode they appear with a grey overlay over the cover and a
   "Not available offline" caption and can't be opened (in the cover grid and the list view); next/previous book
   skips them. Deleting a download keeps the
-  book listed as unavailable while the series has other downloads. Series downloaded before this existed are
+  book listed as unavailable while the series has other downloads; deleting a series' last download removes the
+  series from offline mode entirely (no empty series left behind). Series downloaded before this existed are
   filled in automatically the next time the app syncs online, and a partly downloaded series refreshes its list
   whenever its page is opened online.
 - **Series download buttons**: the series page shows how many books are downloaded ("2 of 12 downloaded") with

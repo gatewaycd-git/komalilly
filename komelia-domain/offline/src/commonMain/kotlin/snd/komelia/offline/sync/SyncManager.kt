@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.series.actions.SeriesDeleteAction
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -60,6 +61,7 @@ class SyncManager(
     private val bookImportAction: BookKomgaImportAction,
     private val bookMarkDeletedAction: BookMarkRemoteDeletedAction,
     private val syncReadProgressAction: SyncReadProgressAction,
+    private val seriesDeleteAction: SeriesDeleteAction,
 ) {
     private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
@@ -87,6 +89,17 @@ class SyncManager(
         val server = mediaServerRepository.findByUserId(onlineUser.id) ?: return
         for (library in libraryRepository.findAllByMediaServer(server.id)) {
             for (series in seriesRepository.findAllByLibraryId(library.id)) {
+                // a series left without any books (e.g. from deleting its last download before that removed the
+                // series too) would be listed offline as an empty series
+                if (bookRepository.findAll(series.id).isEmpty()) {
+                    try {
+                        seriesDeleteAction.execute(series.id)
+                    } catch (e: Exception) {
+                        currentCoroutineContext().ensureActive()
+                        logger.catching(e)
+                    }
+                    continue
+                }
                 val books = bookRepository.findAllNotDeleted(series.id)
                 if (books.none { it.fileDownloaded } || books.size >= series.bookCount) continue
                 try {
