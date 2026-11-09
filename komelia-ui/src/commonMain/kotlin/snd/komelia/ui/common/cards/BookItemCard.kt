@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_title
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.heartbeat.guardBookClick
 
@@ -208,7 +209,7 @@ private fun BookImageOverlay(
                     )
                 } else if (unavailableOffline) {
                     CardOutlinedText(
-                        text = stringResource(Res.string.book_unavailable_offline),
+                        text = unavailableCaption(),
                         style = MaterialTheme.typography.labelMedium.copy(color = Color(210, 210, 210)),
                     )
                 }
@@ -239,6 +240,16 @@ fun isUnavailableOffline(book: KomeliaBook): Boolean {
     val isOffline = LocalOfflineMode.current.collectAsState().value
     val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
     return (isOffline || serverUnreachable) && !book.downloaded
+}
+
+/** Caption for books that can't be opened: "Not available offline" in offline mode, "Not available right now"
+ * while online but the server is down. */
+@Composable
+fun unavailableCaption(): String {
+    val isOffline = LocalOfflineMode.current.collectAsState().value
+    return stringResource(
+        if (isOffline) Res.string.book_unavailable_offline else Res.string.unavailable_title
+    )
 }
 
 @Composable
@@ -445,7 +456,7 @@ private fun BookDetailedListDetails(
         }
         if (unavailable) {
             Text(
-                stringResource(Res.string.book_unavailable_offline),
+                unavailableCaption(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

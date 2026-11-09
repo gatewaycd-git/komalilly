@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.common.cards.unavailableCaption
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -252,7 +253,7 @@ private fun FlowRowScope.BookMainInfo(
             if (!book.deleted && !library.unavailable) {
                 if (isUnavailableOffline(book)) {
                     Text(
-                        stringResource(Res.string.book_unavailable_offline),
+                        unavailableCaption(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else if (readIsSupported(book)) {
