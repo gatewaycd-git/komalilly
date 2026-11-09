@@ -16,7 +16,8 @@ data class OfflineSettings(
     val serverId: OfflineMediaServerId? = null,
     val readProgressSyncDate: Instant? = null,
     val dataSyncDate: Instant? = null,
-    val preferLocalContent: Boolean = false,
+    /** Read downloaded books from the device even when online. On by default. */
+    val preferLocalContent: Boolean = true,
     val serverUnreachableTimeoutSeconds: Int = 30,
     val autoOfflineOnStartup: Boolean = true,
     val checkOutdatedDownloads: Boolean = false,

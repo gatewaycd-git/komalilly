@@ -9,7 +9,7 @@ license.
 
 Changes compared to upstream:
 
-- **Prefer downloaded files when online** (Settings > Offline Mode > Downloads): downloaded books are read from local
+- **Prefer downloaded files when online** (on by default; Settings > Offline Mode > Downloads): downloaded books are read from local
   storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time
   notice).
 - **Book source indicator**: a house icon in the reader controls and on the book page's Read button shows whether a
