@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting_short
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting_with_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -173,6 +177,60 @@ fun ServerDownBanner(
                 Text(stringResource(Res.string.heartbeat_go_offline))
             }
         }
+    }
+}
+
+/**
+ * Mobile: quiet amber bar while a server check failed but the timeout hasn't passed, so slow or failing pages
+ * don't look like a hang. Says what happens next; replaced by [ServerDownBanner] if the server stays down.
+ */
+@Composable
+fun ReconnectingBanner(hasDownloads: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        CircularProgressIndicator(
+            strokeWidth = 2.dp,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            stringResource(
+                if (hasDownloads) Res.string.heartbeat_reconnecting_with_downloads
+                else Res.string.heartbeat_reconnecting
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+    }
+}
+
+/** Desktop top bar counterpart of [ReconnectingBanner]. */
+@Composable
+fun ReconnectingChip(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(50))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CircularProgressIndicator(
+            strokeWidth = 2.dp,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            stringResource(Res.string.heartbeat_reconnecting_short),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
     }
 }
 

@@ -34,6 +34,9 @@ Changes compared to upstream:
   leads to an error page). The red bar reads "Server unreachable · showing downloads", and everything switches
   back as soon as the server answers; read progress made meanwhile syncs then. The "go offline?" dialog now
   only appears for a server you have nothing downloaded from.
+- **Reconnecting hint**: as soon as a server check fails, a quiet amber "Server not responding · retrying" bar
+  (a "Reconnecting…" chip on desktop) explains the wait and what happens next, instead of pages just spinning
+  until the timeout; it disappears if the server answers, or turns into the red server-down bar.
 - **Server down bar**: while online and the server isn't answering, a red "Can't reach the server" bar (top bar
   button on desktop) stays visible with a "Go offline" action until the server answers again, so choosing
   "Keep waiting" in the dialog never leaves you without a way to switch.

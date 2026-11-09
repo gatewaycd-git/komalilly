@@ -80,10 +80,21 @@ class MainScreenViewModel(
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
         ?: MutableStateFlow(false)
 
-    /** Whether "Go offline" can be offered while [serverDown]: books from this server were downloaded. */
-    val canGoOffline: StateFlow<Boolean> = serverDown
-        .map { down -> down && heartbeatActions?.findOfflineUser() != null }
-        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+    /** Online, a server check failed and the app is retrying (before the timeout turns it into [serverDown]). */
+    val reconnecting: StateFlow<Boolean> = serverHeartbeat?.state?.map { it.reconnecting }
+        ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
+        ?: MutableStateFlow(false)
+
+    /**
+     * Whether books from this server were downloaded, checked while the server isn't answering: "Go offline"
+     * can be offered, and the reconnecting hint can say the app will switch to the downloads.
+     */
+    val canGoOffline: StateFlow<Boolean> = serverHeartbeat?.state
+        ?.map { it.serverDown || it.reconnecting }
+        ?.distinctUntilChanged()
+        ?.map { troubled -> troubled && heartbeatActions?.findOfflineUser() != null }
+        ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
+        ?: MutableStateFlow(false)
 
     /** The library last picked in the libraries drawer this session; Browse returns to it. */
     var browseLibraryId: KomgaLibraryId? = null

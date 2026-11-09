@@ -61,6 +61,19 @@ class HeartbeatTrackerTest {
     }
 
     @Test
+    fun reconnectingBeforeTheTimeoutThenDown() {
+        val tracker = HeartbeatTracker(0)
+        assertFalse(tracker.online(true, 1_000).reconnecting)
+        val failing = tracker.online(false, 10_000)
+        assertTrue(failing.reconnecting)
+        assertFalse(failing.serverDown)
+        val down = tracker.online(false, 31_000)
+        assertFalse(down.reconnecting)
+        assertTrue(down.serverDown)
+        assertFalse(tracker.online(true, 40_000).reconnecting)
+    }
+
+    @Test
     fun offlineOnlyReportsReachability() {
         val tracker = HeartbeatTracker(0)
         assertEquals(HeartbeatState(serverReachable = true), tracker.offline(true, 1_000))

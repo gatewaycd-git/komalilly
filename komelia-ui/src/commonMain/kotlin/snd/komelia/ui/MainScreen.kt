@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.topbar.ReconnectingBanner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -154,6 +155,7 @@ class MainScreen(
                 serverReachable = vm.serverReachable.collectAsState().value,
                 onGoOnline = vm::goOnline,
                 serverDown = vm.serverDown.collectAsState().value,
+                reconnecting = vm.reconnecting.collectAsState().value,
                 canGoOffline = vm.canGoOffline.collectAsState().value,
                 showingDownloads = vm.showingDownloads.collectAsState().value,
                 onGoOffline = vm::goOffline,
@@ -191,6 +193,8 @@ class MainScreen(
                             serverReachable = vm.serverReachable.collectAsState().value,
                             onGoOnline = vm::goOnline,
                         )
+                    } else if (vm.reconnecting.collectAsState().value) {
+                        ReconnectingBanner(hasDownloads = vm.canGoOffline.collectAsState().value)
                     } else if (vm.serverDown.collectAsState().value) {
                         ServerDownBanner(
                             canGoOffline = vm.canGoOffline.collectAsState().value,

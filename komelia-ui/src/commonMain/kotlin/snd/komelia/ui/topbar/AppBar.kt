@@ -70,6 +70,7 @@ fun AppBar(
     serverReachable: Boolean?,
     onGoOnline: () -> Unit,
     serverDown: Boolean,
+    reconnecting: Boolean,
     canGoOffline: Boolean,
     showingDownloads: Boolean,
     onGoOffline: () -> Unit,
@@ -129,6 +130,9 @@ fun AppBar(
             }
         }
 
+        if (!isOffline && reconnecting) {
+            ReconnectingChip(modifier = Modifier.align(Alignment.End).padding(end = 10.dp))
+        }
         if (!isOffline && serverDown) {
             ServerDownButton(
                 canGoOffline = canGoOffline,

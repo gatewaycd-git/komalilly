@@ -10,6 +10,11 @@ data class HeartbeatState(
      */
     val serverDown: Boolean = false,
     /**
+     * Online, the latest ping failed, but the timeout hasn't passed yet: the app is retrying. Shown as a
+     * "reconnecting" hint so the wait doesn't look like a hang; becomes [serverDown] if it lasts.
+     */
+    val reconnecting: Boolean = false,
+    /**
      * Result of the latest ping, online or offline; null until the first ping after a mode change.
      * Display only: going back online is always the user's decision.
      */
@@ -50,6 +55,7 @@ class HeartbeatTracker(nowMs: Long) {
         return HeartbeatState(
             serverUnreachable = down && !unreachableDismissed,
             serverDown = down,
+            reconnecting = !down,
             serverReachable = false,
         )
     }
