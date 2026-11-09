@@ -886,6 +886,11 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
     override suspend fun putKeepNextSeries(series: Map<String, Int>) {
     }
 
+    override fun getKeepNextEnabled(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun putKeepNextEnabled(enabled: Boolean) {
+    }
+
     override suspend fun putWifiOnlyDownloads(enabled: Boolean) {
     }
 }

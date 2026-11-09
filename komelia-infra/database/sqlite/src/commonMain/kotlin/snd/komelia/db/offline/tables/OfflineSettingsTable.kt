@@ -18,6 +18,7 @@ object OfflineSettingsTable : Table("SETTINGS") {
     val wifiOnlyDownloads = bool("wifi_only_downloads")
     /** Comma-separated "seriesId:count" entries. */
     val keepNextSeries = text("keep_next_series")
+    val keepNextEnabled = bool("keep_next_enabled")
 
     override val primaryKey = PrimaryKey(version)
 }

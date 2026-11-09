@@ -1085,6 +1085,10 @@
     </plurals>
     <string name="series_keep_next_description">Downloads the next unfinished books of this series automatically as you read. Nothing is deleted automatically.</string>
     <string name="series_keep_next_count">How many:</string>
+    <string name="experimental_title">Experimental</string>
+    <string name="experimental_intro">Features that are still being tried out. They're off by default and may change or be removed.</string>
+    <string name="experimental_keep_next">Keep next books downloaded</string>
+    <string name="experimental_keep_next_description">Adds a switch to series pages that automatically keeps the next unfinished books of that series downloaded as you read.</string>
     <string name="reader_finished">Finished:</string>
     <string name="reader_next_up">Next up</string>
     <string name="reader_next_up_continue">Continue</string>

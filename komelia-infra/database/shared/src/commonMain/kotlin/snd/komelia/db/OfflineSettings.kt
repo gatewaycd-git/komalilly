@@ -24,4 +24,6 @@ data class OfflineSettings(
     val wifiOnlyDownloads: Boolean = true,
     /** Series id -> how many unfinished books to keep downloaded ahead ("keep next books downloaded"). */
     val keepNextSeries: Map<String, Int> = emptyMap(),
+    /** Experimental: "keep next books downloaded" is switched on in Settings > Experimental. */
+    val keepNextEnabled: Boolean = false,
 )

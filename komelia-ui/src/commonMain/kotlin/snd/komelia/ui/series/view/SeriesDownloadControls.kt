@@ -70,7 +70,9 @@ fun SeriesDownloadControls(
     val canDownloadUnread = canDownload && actions.downloadUnread != null &&
             unreadCount > 0 && unreadCount < series.booksCount
     val keepNext = LocalViewModelFactory.current.getKeepNextDownloader()
-    val showKeepNext = keepNext != null && !isOffline && !unavailable
+    // experimental: only once switched on in Settings > Experimental
+    val keepNextEnabled = keepNext?.enabled?.collectAsState()?.value == true
+    val showKeepNext = keepNext != null && keepNextEnabled && !isOffline && !unavailable
     if (!canDownload && !canDelete && !showKeepNext) return
 
     var showDownloadUnreadDialog by remember { mutableStateOf(false) }

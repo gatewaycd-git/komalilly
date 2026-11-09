@@ -60,7 +60,8 @@ Changes compared to upstream:
   this session, with cancel, retry for failed or cancelled downloads, and clear.
 - **Storage overview** (Settings > Storage): space used by downloads in total and per series, with **Free up space**
   to delete the downloaded books you've already read (they stay on the server), per series or all at once.
-- **Keep next books downloaded**: a per-series switch on the series page keeps the next unfinished books (2 by
+- **Experimental settings** (Settings > Experimental): features being tried out, off by default.
+- **Keep next books downloaded** (experimental, off by default; enable under Settings > Experimental): a per-series switch on the series page keeps the next unfinished books (2 by
   default, 1-5 chosen per series on its page) downloaded automatically as you read, refreshed when you
   turn it on, when the app connects and when reading progress changes. Nothing is deleted automatically.
 - **Wi-Fi-only downloads** (Android, on by default): downloads wait for Wi-Fi instead of using mobile data; turn it

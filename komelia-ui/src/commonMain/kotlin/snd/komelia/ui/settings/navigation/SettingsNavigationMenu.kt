@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_title
+import snd.komelia.ui.settings.experimental.ExperimentalSettingsScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.storage_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_title
 import snd.komelia.ui.settings.offline.storage.StorageScreen
@@ -157,6 +159,12 @@ fun SettingsNavigationMenu(
                 label = stringResource(Res.string.storage_title),
                 onClick = { onNavigation(StorageScreen()) },
                 isSelected = currentScreen is StorageScreen,
+                color = contentColor,
+            )
+            NavigationButton(
+                label = stringResource(Res.string.experimental_title),
+                onClick = { onNavigation(ExperimentalSettingsScreen()) },
+                isSelected = currentScreen is ExperimentalSettingsScreen,
                 color = contentColor,
             )
         }

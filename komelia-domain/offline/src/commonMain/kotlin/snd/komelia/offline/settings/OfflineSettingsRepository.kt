@@ -44,4 +44,8 @@ interface OfflineSettingsRepository {
     /** Series id -> how many unfinished books to keep downloaded ahead ("keep next books downloaded"). */
     fun getKeepNextSeries(): Flow<Map<String, Int>>
     suspend fun putKeepNextSeries(series: Map<String, Int>)
+
+    /** Experimental feature switch for "keep next books downloaded"; off by default. */
+    fun getKeepNextEnabled(): Flow<Boolean>
+    suspend fun putKeepNextEnabled(enabled: Boolean)
 }

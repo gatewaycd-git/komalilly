@@ -100,4 +100,12 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putKeepNextSeries(series: Map<String, Int>) {
         wrapper.transform { it.copy(keepNextSeries = series) }
     }
+
+    override fun getKeepNextEnabled(): Flow<Boolean> {
+        return wrapper.mapState { it.keepNextEnabled }
+    }
+
+    override suspend fun putKeepNextEnabled(enabled: Boolean) {
+        wrapper.transform { it.copy(keepNextEnabled = enabled) }
+    }
 }

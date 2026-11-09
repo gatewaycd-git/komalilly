@@ -54,6 +54,17 @@ class KeepNextDownloader(
     private val isOnline: () -> Boolean,
     private val scope: CoroutineScope,
 ) {
+    /** Experimental switch (Settings > Experimental); while off nothing is downloaded and the UI is hidden. */
+    val enabled: StateFlow<Boolean> = settings.getKeepNextEnabled()
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
+    fun setEnabled(enabled: Boolean) {
+        scope.launch {
+            settings.putKeepNextEnabled(enabled)
+            if (enabled) refreshAll()
+        }
+    }
+
     /** Series id -> how many unfinished books to keep downloaded ahead. */
     val keepSeries: StateFlow<Map<String, Int>> = settings.getKeepNextSeries()
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
@@ -95,7 +106,7 @@ class KeepNextDownloader(
     }
 
     private suspend fun refresh(seriesId: KomgaSeriesId, count: Int) {
-        if (!isOnline()) return
+        if (!isOnline() || !settings.getKeepNextEnabled().first()) return
         try {
             val books = bookApi.getBookList(
                 conditionBuilder = allOfBooks { seriesId { isEqualTo(seriesId) } },
