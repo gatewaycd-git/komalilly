@@ -61,7 +61,9 @@ fun BookReadButton(
     /** Button text; "Read" when null (the series page says e.g. "Continue #3"). */
     label: String? = null,
 ) {
-    val containerColor = MaterialTheme.colorScheme.tertiaryContainer
+    // the main action: a solid reading-colour button with its own text colour (container and content must match;
+    // the old tertiaryContainer + onTertiary pair only worked with upstream's fixed colours)
+    val containerColor = MaterialTheme.colorScheme.tertiary
     val contentColor = MaterialTheme.colorScheme.onTertiary
     Surface(
         shape = CircleShape,

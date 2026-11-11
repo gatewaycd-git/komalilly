@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.mangabaka
 
 import androidx.compose.foundation.BorderStroke
@@ -267,7 +268,7 @@ private fun TagOtherFilters(
                 },
                 colors = FilterChipDefaults.filterChipColors(
                     containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = .1f),
-                    selectedContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = .7f),
+                    selectedContainerColor = MaterialTheme.colorScheme.secondary,
                     selectedLabelColor = MaterialTheme.colorScheme.onSecondary
                 ),
                 border = null,
@@ -500,9 +501,9 @@ private fun tagChipColors(tag: BakaTag): Pair<SelectableChipColors, BorderStroke
             )
 
             DEFINING -> FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = .6f),
-                labelColor = MaterialTheme.colorScheme.onSecondary,
-                iconColor = MaterialTheme.colorScheme.onSecondary,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ) to FilterChipDefaults.filterChipBorder(
                 enabled = true,
                 selected = false,
@@ -511,7 +512,7 @@ private fun tagChipColors(tag: BakaTag): Pair<SelectableChipColors, BorderStroke
 
             RECURRENT -> FilterChipDefaults.filterChipColors(
                 containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = .2f),
-                iconColor = MaterialTheme.colorScheme.onSecondary,
+                iconColor = MaterialTheme.colorScheme.secondary,
             ) to FilterChipDefaults.filterChipBorder(
                 enabled = true,
                 selected = false,
