@@ -30,6 +30,7 @@ jobs:
 
       - name: Native libraries
         run: |
+          mkdir -p komelia-infra/jni/src/androidMain
           curl -fsSL -H "Authorization: token ${{ gitea.token }}" \
             "${{ gitea.server_url }}/api/packages/${{ gitea.repository_owner }}/generic/komelia-jnilibs/${JNILIBS_VERSION}/jniLibs.tar.gz" \
             | tar xz -C komelia-infra/jni/src/androidMain
