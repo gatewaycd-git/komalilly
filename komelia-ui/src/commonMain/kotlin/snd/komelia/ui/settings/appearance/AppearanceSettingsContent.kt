@@ -107,6 +107,8 @@ fun AppearanceSettingsContent(
     cardWidth: Dp,
     onCardWidthChange: (Dp) -> Unit,
     preview: ThemePreviewContent?,
+    showDeleted: Boolean,
+    onShowDeletedChange: (Boolean) -> Unit,
 ) {
     var page by rememberSaveable { mutableStateOf(AppearancePage.MAIN) }
     if (page != AppearancePage.MAIN) BackPressHandler { page = AppearancePage.MAIN }
@@ -118,6 +120,7 @@ fun AppearanceSettingsContent(
         when (page) {
             AppearancePage.MAIN -> MainPage(
                 theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
+                showDeleted, onShowDeletedChange,
                 onOpen = { page = it },
             )
 
@@ -139,6 +142,8 @@ private fun ColumnScope.MainPage(
     cardWidth: Dp,
     onCardWidthChange: (Dp) -> Unit,
     preview: ThemePreviewContent?,
+    showDeleted: Boolean,
+    onShowDeletedChange: (Boolean) -> Unit,
     onOpen: (AppearancePage) -> Unit,
 ) {
     var sheet by remember { mutableStateOf<AppearanceSheet?>(null) }
@@ -193,6 +198,13 @@ private fun ColumnScope.MainPage(
             title = stringResource(Res.string.appearance_card_width),
             value = "${cardWidth.value.roundToInt()}",
             onClick = { sheet = AppearanceSheet.CARD_WIDTH },
+        )
+        RowDivider()
+        SwitchRow(
+            title = stringResource(Res.string.appearance_show_deleted),
+            description = stringResource(Res.string.appearance_show_deleted_desc),
+            checked = showDeleted,
+            onCheckedChange = onShowDeletedChange,
         )
     }
 
@@ -448,7 +460,7 @@ private fun ReaderPreview(book: KomeliaBook, readerFollowsTheme: Boolean) {
             .height(170.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(LocalTheme.current.colors.readerBackground)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
     ) {
         AsyncImage(
             model = request,
@@ -528,7 +540,7 @@ private fun PaletteCard(
             .clip(RoundedCornerShape(10.dp))
             .border(
                 if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-                else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 RoundedCornerShape(10.dp)
             )
             .clickable(onClick = onClick)
@@ -674,14 +686,14 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) { Column(content = content) }
 }
 
 @Composable
 private fun RowDivider() = HorizontalDivider(
-    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+    color = MaterialTheme.colorScheme.outlineVariant,
     modifier = Modifier.padding(horizontal = 14.dp),
 )
 

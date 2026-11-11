@@ -45,12 +45,15 @@ class AppSettingsViewModel(
         private set
     var preview by mutableStateOf<ThemePreviewContent?>(null)
         private set
+    var showDeleted by mutableStateOf(false)
+        private set
 
     suspend fun initialize() {
         if (state.value !is LoadState.Uninitialized) return
         mutableState.value = LoadState.Loading
         cardWidth = settingsRepository.getCardWidth().map { it.dp }.first()
         theme = settingsRepository.getThemeSettings().first()
+        showDeleted = settingsRepository.getShowDeleted().first()
         mutableState.value = LoadState.Success(Unit)
         screenModelScope.launch { preview = loadPreview() }
     }
@@ -66,6 +69,11 @@ class AppSettingsViewModel(
     }
 
     fun onThemeReset() = onThemeChange(ThemeSettings())
+
+    fun onShowDeletedChange(show: Boolean) {
+        showDeleted = show
+        screenModelScope.launch { settingsRepository.putShowDeleted(show) }
+    }
 
     private suspend fun loadPreview(): ThemePreviewContent {
         // the book you're reading: the most recently read unfinished one, else the most recently read one,

@@ -114,6 +114,14 @@ class SettingsRepositoryWrapper(
     }
 
 
+    override fun getShowDeleted(): Flow<Boolean> {
+        return wrapper.state.map { it.showDeleted }.distinctUntilChanged()
+    }
+
+    override suspend fun putShowDeleted(show: Boolean) {
+        wrapper.transform { it.copy(showDeleted = show) }
+    }
+
     override fun getThemeSettings(): Flow<ThemeSettings> {
         return wrapper.state.map { it.theme }.distinctUntilChanged()
     }

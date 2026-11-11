@@ -80,25 +80,29 @@ object ThemeBuilder {
         val surf2 = Oklch(levels.surf2, c * 1.1, toneHue).toColor()
         val line = Oklch(levels.line, c, toneHue).toColor()
         val bright = Oklch(levels.bright, c, toneHue).toColor()
+        // Material draws switch tracks, outlined buttons and text fields with outline: it must read clearly;
+        // outlineVariant is the faint one for dividers
+        val outline = Oklch(if (dark) 0.62 else 0.58, min(toneChroma * 1.5, 0.03), toneHue).toColor()
         val text = Oklch(if (dark) 0.94 else 0.21, min(toneChroma, 0.012), toneHue).toColor()
         val muted = Oklch(if (dark) 0.74 else 0.47, min(toneChroma * 1.2, 0.02), toneHue).toColor()
 
         val accent = if (palette.mono) text else fit(acc, bg, dark)
-        val soft = if (palette.mono) surf2 else Oklch(if (dark) 0.33 else 0.91, min(acc.c * 0.45, 0.08), acc.h).toColor()
-        val onSoft = if (palette.mono) text else Oklch(if (dark) 0.9 else 0.3, min(acc.c, 0.12), acc.h).toColor()
+        // tonal containers (tonal buttons, selected chips, nav pill): clearly tinted, so they don't look disabled
+        val soft = if (palette.mono) surf2 else softOf(acc, dark)
+        val onSoft = if (palette.mono) text else onSoftOf(acc, dark)
 
         val acc2 = Oklch.from(palette.secondAccent)
         val accent2 = if (secondAccent) fit(acc2, bg, dark) else accent
-        val soft2 = if (secondAccent) Oklch(if (dark) 0.33 else 0.91, min(acc2.c * 0.45, 0.08), acc2.h).toColor() else soft
-        val onSoft2 = if (secondAccent) Oklch(if (dark) 0.9 else 0.3, min(acc2.c, 0.12), acc2.h).toColor() else onSoft
+        val soft2 = if (secondAccent) softOf(acc2, dark) else soft
+        val onSoft2 = if (secondAccent) onSoftOf(acc2, dark) else onSoft
 
         // warnings are amber; with an orange accent they lean yellow so the two don't blur together
         val warnHue = if (!palette.mono && acc.h > 40 && acc.h < 85) 95.0 else 80.0
         val warning = Oklch(if (dark) 0.8 else 0.55, 0.15, warnHue).toColor()
         val success = Oklch(if (dark) 0.75 else 0.5, 0.14, 150.0).toColor()
 
-        val onAccent = readableOn(accent)
-        val onAccent2 = readableOn(accent2)
+        val onAccent = onAccentOf(accent)
+        val onAccent2 = onAccentOf(accent2)
         val scheme = if (dark) darkColorScheme(
             primary = accent, onPrimary = onAccent, primaryContainer = soft, onPrimaryContainer = onSoft,
             inversePrimary = accent,
@@ -111,7 +115,7 @@ object ThemeBuilder {
             inverseSurface = text, inverseOnSurface = bg,
             error = Color(red = 240, green = 70, blue = 60), onError = Color.White,
             errorContainer = Color(red = 140, green = 29, blue = 24), onErrorContainer = Color.White,
-            outline = line, outlineVariant = line,
+            outline = outline, outlineVariant = line,
             scrim = Color.Black,
             surfaceBright = bright, surfaceDim = surf,
             surfaceContainerLowest = bg, surfaceContainerLow = surf, surfaceContainer = surf,
@@ -128,7 +132,7 @@ object ThemeBuilder {
             inverseSurface = text, inverseOnSurface = bg,
             error = Color(red = 220, green = 60, blue = 50), onError = Color.White,
             errorContainer = Color(red = 195, green = 65, blue = 60), onErrorContainer = Color.White,
-            outline = line, outlineVariant = line,
+            outline = outline, outlineVariant = line,
             scrim = Color.Black,
             surfaceBright = bright, surfaceDim = surf2,
             surfaceContainerLowest = surf, surfaceContainerLow = surf, surfaceContainer = surf,
@@ -145,25 +149,51 @@ object ThemeBuilder {
         return Theme(scheme, if (dark) ThemeType.DARK else ThemeType.LIGHT, colors)
     }
 
+    private fun softOf(color: Oklch, dark: Boolean) =
+        Oklch(if (dark) 0.38 else 0.87, min(color.c * 0.6, 0.10), color.h).toColor()
+
+    private fun onSoftOf(color: Oklch, dark: Boolean) =
+        Oklch(if (dark) 0.95 else 0.24, min(color.c, 0.10), color.h).toColor()
+
+    /** White on accents wherever it reads (3:1, like Material's own buttons), black only on pale accents. */
+    private fun onAccentOf(accent: Color): Color =
+        if (contrast(accent, Color.White) >= 3.0) Color.White else Color(0xFF111111)
+
     private data class Levels(val bg: Double, val surf: Double, val surf2: Double, val line: Double, val bright: Double)
 
     /** Hue and chroma of the background greys. */
     private fun tone(tone: Tone, accentHue: Double, dark: Boolean): Pair<Double, Double> = when (tone) {
-        Tone.WARM -> 65.0 to if (dark) 0.010 else 0.014
-        Tone.COOL -> 250.0 to if (dark) 0.014 else 0.012
-        Tone.TINTED -> accentHue to if (dark) 0.020 else 0.018
+        Tone.WARM -> 65.0 to if (dark) 0.010 else 0.009
+        Tone.COOL -> 250.0 to if (dark) 0.014 else 0.010
+        Tone.TINTED -> accentHue to if (dark) 0.020 else 0.011
         Tone.PAPER -> 80.0 to if (dark) 0.018 else 0.030
         Tone.NEUTRAL -> accentHue to 0.002
     }
 
-    /** The accent at a lightness that reads at 4.5:1 on [background]. */
+    /**
+     * The accent at a lightness that stands out from [background]. Dark modes lighten it until text in it reads at
+     * 4.5:1. Light mode keeps it vivid instead: a fill colour at 3:1 (WCAG for controls and bold text), with a little
+     * extra chroma, and yellows/oranges leaning toward orange as they darken so they don't turn brown.
+     */
     private fun fit(color: Oklch, background: Color, dark: Boolean): Color {
-        var l = if (dark) max(color.l, 0.72) else min(color.l, 0.62)
-        var result = Oklch(l, color.c, color.h).toColor()
+        if (dark) {
+            var l = max(color.l, 0.72)
+            var result = Oklch(l, color.c, color.h).toColor()
+            var steps = 0
+            while (contrast(result, background) < 4.5 && steps++ < 40) {
+                l += 0.015
+                result = Oklch(l, color.c, color.h).toColor()
+            }
+            return result
+        }
+        val hue = if (color.h > 45 && color.h < 115) color.h - (color.h - 45) * 0.35 else color.h
+        val chroma = max(color.c, min(0.19, color.c * 1.2))
+        var l = min(color.l, 0.70)
+        var result = Oklch(l, chroma, hue).toColor()
         var steps = 0
-        while (contrast(result, background) < 4.5 && steps++ < 40) {
-            l += if (dark) 0.015 else -0.015
-            result = Oklch(l, color.c, color.h).toColor()
+        while (contrast(result, background) < 3.0 && steps++ < 50) {
+            l -= 0.01
+            result = Oklch(l, chroma, hue).toColor()
         }
         return result
     }

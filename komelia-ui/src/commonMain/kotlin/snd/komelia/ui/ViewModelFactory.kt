@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import kotlinx.coroutines.launch
 import snd.komelia.ui.settings.offline.downloads.KeepNextDownloader
 import snd.komelia.ui.settings.offline.storage.StorageViewModel
 import snd.komelia.ui.settings.offline.downloads.DownloadsTracker
@@ -110,7 +111,20 @@ class ViewModelFactory(
 ) {
     private val appRepositories = dependencies.appRepositories
     // follows switches between the server and the downloaded data, so cached screens only need to reload
-    private val komgaApi: KomgaApi by lazy { SwitchingKomgaApi(dependencies.komgaApi) }
+    // "Unavailable" (deleted) books and series are left out of every list unless Settings > Appearance says otherwise;
+    // screens reload when that changes
+    private val showDeleted = MutableStateFlow(false)
+    private val settingsScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val komgaApi: KomgaApi by lazy {
+        settingsScope.launch {
+            appRepositories.settingsRepository.getShowDeleted().collect { show ->
+                val changed = showDeleted.value != show
+                showDeleted.value = show
+                if (changed) screenReloadEvents.tryEmit(Unit)
+            }
+        }
+        SwitchingKomgaApi(dependencies.komgaApi) { !showDeleted.value }
+    }
 
     private val releases = MutableStateFlow<List<AppRelease>>(emptyList())
     private val imageReaderCurrentBook = MutableStateFlow<KomgaBookId?>(null)

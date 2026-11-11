@@ -24,6 +24,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V14__browse_default_books.sql",
         "V15__preload_downloaded.sql",
         "V16__theme_settings.sql",
+        "V17__show_deleted.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

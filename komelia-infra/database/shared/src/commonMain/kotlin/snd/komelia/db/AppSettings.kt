@@ -19,6 +19,8 @@ data class AppSettings(
     val bookListLayout: BooksLayout = BooksLayout.GRID,
     val appTheme: AppTheme = AppTheme.DARK,
     val theme: ThemeSettings = ThemeSettings(),
+    /** Unavailable (deleted) books and series are hidden unless this is on. */
+    val showDeleted: Boolean = false,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,
 

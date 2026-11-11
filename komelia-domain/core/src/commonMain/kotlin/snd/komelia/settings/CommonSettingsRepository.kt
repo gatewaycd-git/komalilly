@@ -47,6 +47,10 @@ interface CommonSettingsRepository {
     suspend fun putAppTheme(theme: AppTheme)
 
     /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
+    /** List books and series Komga marks deleted ("Unavailable": files gone, kept until the trash is emptied). */
+    fun getShowDeleted(): Flow<Boolean>
+    suspend fun putShowDeleted(show: Boolean)
+
     fun getThemeSettings(): Flow<ThemeSettings>
     suspend fun putThemeSettings(settings: ThemeSettings)
 }

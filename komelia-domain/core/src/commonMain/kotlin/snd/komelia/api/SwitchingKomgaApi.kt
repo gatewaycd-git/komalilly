@@ -2,6 +2,10 @@
 // Generated from the komga-api interfaces; regenerate when they change.
 package snd.komelia.api
 
+import kotlin.jvm.JvmName
+import snd.komga.client.search.allOfSeries
+import snd.komga.client.search.allOfBooks
+import snd.komga.client.search.KomgaSearchCondition
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.komga.api.KomgaActuatorApi
 import snd.komelia.komga.api.KomgaAnnouncementsApi
@@ -71,16 +75,20 @@ import snd.komga.client.user.KomgaUserUpdateRequest
  * downloaded data while offline or while the server is down). Screens keep their api references for their
  * whole life, so this lets a cached screen follow a data source switch: it only needs to reload.
  */
-class SwitchingKomgaApi(private val current: StateFlow<KomgaApi>) : KomgaApi {
+class SwitchingKomgaApi(
+    private val current: StateFlow<KomgaApi>,
+    /** Leave out books and series Komga marks deleted (files gone, kept until the trash is emptied). */
+    private val hideDeleted: () -> Boolean = { false },
+) : KomgaApi {
     override val actuatorApi: KomgaActuatorApi = SwitchingKomgaActuatorApi { current.value.actuatorApi }
     override val announcementsApi: KomgaAnnouncementsApi = SwitchingKomgaAnnouncementsApi { current.value.announcementsApi }
-    override val bookApi: KomgaBookApi = SwitchingKomgaBookApi { current.value.bookApi }
-    override val collectionsApi: KomgaCollectionsApi = SwitchingKomgaCollectionsApi { current.value.collectionsApi }
+    override val bookApi: KomgaBookApi = SwitchingKomgaBookApi(hideDeleted) { current.value.bookApi }
+    override val collectionsApi: KomgaCollectionsApi = SwitchingKomgaCollectionsApi(hideDeleted) { current.value.collectionsApi }
     override val fileSystemApi: KomgaFileSystemApi = SwitchingKomgaFileSystemApi { current.value.fileSystemApi }
     override val libraryApi: KomgaLibraryApi = SwitchingKomgaLibraryApi { current.value.libraryApi }
-    override val readListApi: KomgaReadListApi = SwitchingKomgaReadListApi { current.value.readListApi }
+    override val readListApi: KomgaReadListApi = SwitchingKomgaReadListApi(hideDeleted) { current.value.readListApi }
     override val referentialApi: KomgaReferentialApi = SwitchingKomgaReferentialApi { current.value.referentialApi }
-    override val seriesApi: KomgaSeriesApi = SwitchingKomgaSeriesApi { current.value.seriesApi }
+    override val seriesApi: KomgaSeriesApi = SwitchingKomgaSeriesApi(hideDeleted) { current.value.seriesApi }
     override val settingsApi: KomgaSettingsApi = SwitchingKomgaSettingsApi { current.value.settingsApi }
     override val tasksApi: KomgaTaskApi = SwitchingKomgaTaskApi { current.value.tasksApi }
     override val userApi: KomgaUserApi = SwitchingKomgaUserApi { current.value.userApi }
@@ -101,21 +109,43 @@ private class SwitchingKomgaAnnouncementsApi(private val current: () -> KomgaAnn
         current().markAnnouncementsRead(announcements)
 }
 
-private class SwitchingKomgaBookApi(private val current: () -> KomgaBookApi) : KomgaBookApi {
+private val notDeletedBook = allOfBooks { isNotDeleted() }.toBookCondition()
+private val notDeletedSeries = allOfSeries { isNotDeleted() }.toSeriesCondition()
+
+private fun withoutDeleted(condition: KomgaSearchCondition.BookCondition?): KomgaSearchCondition.BookCondition =
+    if (condition == null) notDeletedBook else KomgaSearchCondition.AllOfBook(listOf(condition, notDeletedBook))
+
+private fun withoutDeleted(condition: KomgaSearchCondition.SeriesCondition?): KomgaSearchCondition.SeriesCondition =
+    if (condition == null) notDeletedSeries else KomgaSearchCondition.AllOfSeries(listOf(condition, notDeletedSeries))
+
+@JvmName("withoutDeletedBooks")
+private fun Page<KomeliaBook>.withoutDeleted(hide: Boolean) =
+    if (hide) copy(content = content.filterNot { it.deleted }) else this
+
+@JvmName("withoutDeletedSeries")
+private fun Page<KomeliaSeries>.withoutDeleted(hide: Boolean) =
+    if (hide) copy(content = content.filterNot { it.deleted }) else this
+
+private class SwitchingKomgaBookApi(
+    private val hideDeleted: () -> Boolean,
+    private val current: () -> KomgaBookApi,
+) : KomgaBookApi {
     override suspend fun getOne(bookId: KomgaBookId): KomeliaBook =
         current().getOne(bookId)
 
     override suspend fun getBookList(conditionBuilder: BookConditionBuilder, fullTextSearch: String?, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        current().getBookList(conditionBuilder, fullTextSearch, pageRequest)
+        if (hideDeleted()) current().getBookList(KomgaBookSearch(withoutDeleted(conditionBuilder.toBookCondition()), fullTextSearch), pageRequest)
+        else current().getBookList(conditionBuilder, fullTextSearch, pageRequest)
 
     override suspend fun getBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        current().getBookList(search, pageRequest)
+        if (hideDeleted()) current().getBookList(KomgaBookSearch(withoutDeleted(search.condition), search.fullTextSearch), pageRequest)
+        else current().getBookList(search, pageRequest)
 
     override suspend fun getLatestBooks(pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        current().getLatestBooks(pageRequest)
+        current().getLatestBooks(pageRequest).withoutDeleted(hideDeleted())
 
     override suspend fun getBooksOnDeck(libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        current().getBooksOnDeck(libraryIds, pageRequest)
+        current().getBooksOnDeck(libraryIds, pageRequest).withoutDeleted(hideDeleted())
 
     override suspend fun getDuplicateBooks(pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
         current().getDuplicateBooks(pageRequest)
@@ -199,7 +229,10 @@ private class SwitchingKomgaBookApi(private val current: () -> KomgaBookApi) : K
         current().getDownloadedBookList(search, pageRequest)
 }
 
-private class SwitchingKomgaCollectionsApi(private val current: () -> KomgaCollectionsApi) : KomgaCollectionsApi {
+private class SwitchingKomgaCollectionsApi(
+    private val hideDeleted: () -> Boolean,
+    private val current: () -> KomgaCollectionsApi,
+) : KomgaCollectionsApi {
     override suspend fun getAll(search: String?, libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?): Page<KomgaCollection> =
         current().getAll(search, libraryIds, pageRequest)
 
@@ -216,7 +249,11 @@ private class SwitchingKomgaCollectionsApi(private val current: () -> KomgaColle
         current().deleteOne(id)
 
     override suspend fun getSeriesForCollection(id: KomgaCollectionId, query: KomgaCollectionQuery?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
-        current().getSeriesForCollection(id, query, pageRequest)
+        current().getSeriesForCollection(
+            id,
+            if (hideDeleted()) (query ?: KomgaCollectionQuery()).copy(deleted = false) else query,
+            pageRequest
+        )
 
     override suspend fun getDefaultThumbnail(collectionId: KomgaCollectionId): ByteArray? =
         current().getDefaultThumbnail(collectionId)
@@ -271,7 +308,10 @@ private class SwitchingKomgaLibraryApi(private val current: () -> KomgaLibraryAp
         current().emptyTrash(libraryId)
 }
 
-private class SwitchingKomgaReadListApi(private val current: () -> KomgaReadListApi) : KomgaReadListApi {
+private class SwitchingKomgaReadListApi(
+    private val hideDeleted: () -> Boolean,
+    private val current: () -> KomgaReadListApi,
+) : KomgaReadListApi {
     override suspend fun getAll(search: String?, libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?): Page<KomgaReadList> =
         current().getAll(search, libraryIds, pageRequest)
 
@@ -288,7 +328,11 @@ private class SwitchingKomgaReadListApi(private val current: () -> KomgaReadList
         current().deleteOne(id)
 
     override suspend fun getBooksForReadList(id: KomgaReadListId, query: KomgaReadListQuery?, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        current().getBooksForReadList(id, query, pageRequest)
+        current().getBooksForReadList(
+            id,
+            if (hideDeleted()) (query ?: KomgaReadListQuery()).copy(deleted = false) else query,
+            pageRequest
+        )
 
     override suspend fun getDefaultThumbnail(readListId: KomgaReadListId): ByteArray? =
         current().getDefaultThumbnail(readListId)
@@ -353,21 +397,26 @@ private class SwitchingKomgaReferentialApi(private val current: () -> KomgaRefer
         current().getSeriesReleaseDates(libraryIds, collectionId)
 }
 
-private class SwitchingKomgaSeriesApi(private val current: () -> KomgaSeriesApi) : KomgaSeriesApi {
+private class SwitchingKomgaSeriesApi(
+    private val hideDeleted: () -> Boolean,
+    private val current: () -> KomgaSeriesApi,
+) : KomgaSeriesApi {
     override suspend fun getOneSeries(seriesId: KomgaSeriesId): KomeliaSeries =
         current().getOneSeries(seriesId)
 
     override suspend fun getSeriesList(conditionBuilder: SeriesConditionBuilder, fulltextSearch: String?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
-        current().getSeriesList(conditionBuilder, fulltextSearch, pageRequest)
+        if (hideDeleted()) current().getSeriesList(KomgaSeriesSearch(withoutDeleted(conditionBuilder.toSeriesCondition()), fulltextSearch), pageRequest)
+        else current().getSeriesList(conditionBuilder, fulltextSearch, pageRequest)
 
     override suspend fun getSeriesList(search: KomgaSeriesSearch, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
-        current().getSeriesList(search, pageRequest)
+        if (hideDeleted()) current().getSeriesList(KomgaSeriesSearch(withoutDeleted(search.condition), search.fullTextSearch), pageRequest)
+        else current().getSeriesList(search, pageRequest)
 
     override suspend fun getNewSeries(libraryIds: List<KomgaLibraryId>?, oneshot: Boolean?, deleted: Boolean?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
-        current().getNewSeries(libraryIds, oneshot, deleted, pageRequest)
+        current().getNewSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest)
 
     override suspend fun getUpdatedSeries(libraryIds: List<KomgaLibraryId>?, oneshot: Boolean?, deleted: Boolean?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
-        current().getUpdatedSeries(libraryIds, oneshot, deleted, pageRequest)
+        current().getUpdatedSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest)
 
     override suspend fun analyze(seriesId: KomgaSeriesId) =
         current().analyze(seriesId)

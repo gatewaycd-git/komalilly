@@ -17,6 +17,9 @@ Changes compared to upstream:
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as real cards at your card width,
   and the page you're on in the reader.
+- **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the
+  server's trash is emptied) are left out of every list by default; Settings > Appearance > "Show unavailable books"
+  brings them back.
 - **Prefer downloaded files when online** (on by default; Settings > Offline Mode > Downloads): downloaded books are read from local
   storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time
   notice).

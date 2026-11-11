@@ -20,6 +20,7 @@ object AppSettingsTable : Table("AppSettings") {
     val themeCustomSecondAccent = long("theme_custom_second_accent")
     val themeSecondAccent = bool("theme_second_accent")
     val themeReaderFollows = bool("theme_reader_follows")
+    val showDeleted = bool("show_deleted")
     // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)
     val browseShowsBooks = bool("browse_default_books")
 
