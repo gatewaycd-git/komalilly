@@ -26,7 +26,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git submodule update --init --depth 1 \
-            third_party/secret-service third_party/compose-sonner third_party/ChipTextField third_party/indexeddb
+            third_party/secret-service third_party/compose-sonner third_party/ChipTextField
 
       - name: Native libraries
         run: |
