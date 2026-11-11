@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader
 
+import snd.komelia.ui.heartbeat.LocalServerAvailability
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -145,6 +147,14 @@ class ImageReaderScreen(
             }
             vm.readerState.booksState.filterNotNull()
                 .collect { currentBookId = it.currentBook.id.value }
+        }
+
+        // lets the server-down dialog hold off while this is a downloaded book
+        val serverAvailability = LocalServerAvailability.current
+        DisposableEffect(currentBookId, serverAvailability) {
+            val id = KomgaBookId(currentBookId)
+            serverAvailability?.readingBookId?.value = id
+            onDispose { serverAvailability?.readingBookId?.compareAndSet(id, null) }
         }
 
         val vmState = vm.readerState.state.collectAsState(Dispatchers.Main.immediate)

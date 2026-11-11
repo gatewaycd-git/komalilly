@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader
 
+import snd.komelia.ui.heartbeat.LocalServerAvailability
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +63,12 @@ class EpubScreen(
                 book = book,
                 markReadProgress = markReadProgress
             )
+        }
+        // lets the server-down dialog hold off while this is a downloaded book
+        val serverAvailability = LocalServerAvailability.current
+        DisposableEffect(bookId, serverAvailability) {
+            serverAvailability?.readingBookId?.value = bookId
+            onDispose { serverAvailability?.readingBookId?.compareAndSet(bookId, null) }
         }
         val outdatedCopyCheck = remember { viewModelFactory.getOutdatedCopyCheck() }
         val outdatedCopyPrompt = rememberOutdatedCopyPrompt()

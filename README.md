@@ -44,7 +44,9 @@ Changes compared to upstream:
   "Can't reach the server" with Go offline / Keep waiting. Keep waiting leaves a red "Waiting for the server…"
   bar whose "Go offline…" brings that dialog back. Pages that need the server show a calm "Waiting for the
   server…" placeholder instead of an error (no raw "Failed to connect" pop-ups) and reload by themselves when it
-  answers; settings, navigation and downloaded books keep working.
+  answers; settings, navigation and downloaded books keep working. The dialog never interrupts the settings or
+  a downloaded book you're reading: a short notice says the server is unreachable and the dialog waits until you
+  leave (it does show while reading a streamed book, which needs the server).
 - **No dead ends while the server is down**: opening a book that isn't downloaded while the server can't be
   reached shows "Can't open this book" (OK goes back, Go offline switches to your downloads) instead of a raw
   connection error, and pages that need the server say "Can't reach the server" in plain words (the login screen too,

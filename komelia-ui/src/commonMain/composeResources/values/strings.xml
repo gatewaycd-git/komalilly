@@ -637,6 +637,8 @@
     <string name="heartbeat_unreachable_message_no_offline">The server hasn't responded for a while. No books from this server are downloaded, so offline mode isn't available.</string>
     <string name="heartbeat_go_offline">Go offline</string>
     <string name="heartbeat_waiting">Waiting for the server…</string>
+    <string name="heartbeat_reading_notice_auto">Server unreachable. You can keep reading; the app now shows your downloaded books.</string>
+    <string name="heartbeat_reading_notice_ask">Server unreachable. You can keep reading; you'll be asked about going offline when you close the book.</string>
     <string name="heartbeat_waiting_go_offline">Waiting for the server · Go offline…</string>
     <string name="heartbeat_go_offline_options">Go offline…</string>
     <string name="waiting_page_title">Waiting for the server…</string>

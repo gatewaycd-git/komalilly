@@ -50,6 +50,9 @@ class ServerHeartbeatState(
         return !heartbeat.checkNow()
     }
 
+    /** Whether [bookId]'s content is on the device (reading it doesn't need the server). */
+    suspend fun isLocal(bookId: KomgaBookId): Boolean = bookApi.isContentLocal(bookId)
+
     suspend fun goOffline(navigator: Navigator) {
         notifications.runCatchingToNotifications {
             val user = findOfflineUser() ?: return@runCatchingToNotifications
@@ -64,6 +67,11 @@ class ServerHeartbeatState(
     }
 
     fun keepWaiting() = heartbeat.dismissUnreachable()
+
+    /** A small notice while reading a downloaded book, so leaving the book doesn't come as a surprise. */
+    fun notifyWhileReading(message: String) {
+        notifications.add(snd.komelia.AppNotification.Normal(message))
+    }
 
     /** Brings the "Can't reach the server" dialog back (Go offline / Keep waiting). */
     fun showOfflineOffer() = heartbeat.reofferUnreachable()

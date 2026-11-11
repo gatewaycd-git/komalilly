@@ -34,6 +34,7 @@ import snd.komelia.heartbeat.HeartbeatState
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komga.client.book.KomgaBookId
 import snd.komga.client.series.KomgaSeriesId
 
 private val logger = KotlinLogging.logger { }
@@ -67,6 +68,12 @@ class ServerAvailability(
     val waiting: StateFlow<Boolean> = (heartbeat?.state ?: MutableStateFlow(HeartbeatState()))
         .combine(isOffline) { state, offline -> !offline && (state.serverDown || state.reconnecting) }
         .stateIn(scope, SharingStarted.Eagerly, false)
+
+    /**
+     * The book open in a reader, if any. While it's a downloaded book the "Can't reach the server" dialog
+     * waits until the reader is closed: reading doesn't need the server.
+     */
+    val readingBookId = MutableStateFlow<KomgaBookId?>(null)
 
     var blocked by mutableStateOf<UnavailableItem?>(null)
         private set
