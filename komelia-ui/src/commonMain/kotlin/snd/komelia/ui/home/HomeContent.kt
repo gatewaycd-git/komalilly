@@ -1,5 +1,9 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_customize
+import snd.komelia.ui.common.components.SortFilterButton
+import snd.komelia.ui.common.components.AppFilterChipDefaults
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -102,11 +106,8 @@ private fun Toolbar(
     onFilterChange: (Int) -> Unit,
     onEditStart: () -> Unit
 ) {
-    val chipColors = FilterChipDefaults.filterChipColors(
-        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        selectedContainerColor = MaterialTheme.colorScheme.primary,
-        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-    )
+    // fork: the same chips and the same labelled button on the right as Browse
+    val chipColors = AppFilterChipDefaults.filterChipColors()
     val nonEmptyFilters = remember(filters) {
         filters.filter {
             when (it) {
@@ -115,7 +116,8 @@ private fun Toolbar(
             }
         }
     }
-    Box {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 16.dp)) {
+    Box(Modifier.weight(1f)) {
         val lazyRowState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
 
@@ -127,18 +129,6 @@ private fun Toolbar(
         ) {
             item {
                 Spacer(Modifier.width(20.dp))
-            }
-
-            item {
-                FilterChip(
-                    onClick = onEditStart,
-                    selected = false,
-                    label = {
-                        Icon(Icons.Default.Tune, null)
-                    },
-                    colors = chipColors,
-                    border = null,
-                )
             }
 
             if (filters.size > 1) {
@@ -170,7 +160,7 @@ private fun Toolbar(
                 }
             }
             item {
-                Spacer(Modifier.width(40.dp))
+                Spacer(Modifier.width(8.dp))
             }
         }
 
@@ -195,6 +185,12 @@ private fun Toolbar(
                 }
             }
         }
+    }
+        SortFilterButton(
+            changed = false,
+            onClick = onEditStart,
+            label = stringResource(Res.string.home_customize),
+        )
     }
 }
 

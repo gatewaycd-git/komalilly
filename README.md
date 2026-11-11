@@ -177,6 +177,8 @@ Changes compared to upstream:
 - **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
   link, instead of going straight to the login form.
+- **Home toolbar like Browse**: the Home filter chips share Browse's look, and editing them is a labelled
+  **Customize** button on the right (like Browse's Sort & filter) instead of a bare icon at the start of the row.
 - Build fixes for Android and web targets.
 - **Own name and app ID**: the fork is called Komalilly and installs as `app.komalilly` (it was "Komelia Fork",
   `io.github.snd_r.komelia.fork`), so it sits beside upstream Komelia instead of replacing it. The desktop installer

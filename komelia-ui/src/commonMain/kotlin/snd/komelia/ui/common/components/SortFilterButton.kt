@@ -20,13 +20,16 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_and_filter
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.cards.cardAccent
 
-/** One "Sort & filter" button for list toolbars (sort, filters, page size, layout); a dot when filters are on. */
+/**
+ * One "Sort & filter" button for list toolbars (sort, filters, page size, layout); a dot when filters are on.
+ * [label] replaces the text where the same control does something else (Home: Customize).
+ */
 @Composable
-fun SortFilterButton(changed: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SortFilterButton(changed: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, label: String? = null) {
     FilledTonalButton(onClick = onClick, modifier = modifier) {
         Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(Res.string.sort_and_filter))
+        Text(label ?: stringResource(Res.string.sort_and_filter))
         if (changed) {
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(8.dp).background(cardAccent(), CircleShape))

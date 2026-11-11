@@ -11,6 +11,7 @@
     <string name="home_filter_default_recently_updated_series">Recently updated series</string>
     <string name="home_filter_default_recently_read_books">Recently read books</string>
     <string name="home_filter_edit">Edit</string>
+    <string name="home_customize">Customize</string>
     <string name="home_filter_edit_done">Done</string>
     <string name="home_filter_delete">Delete</string>
     <string name="home_filter_delete_confirm">Delete %1$s?</string>
