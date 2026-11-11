@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
+import snd.komelia.settings.CommonSettingsRepository
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import androidx.compose.ui.unit.dp
+import snd.komelia.ui.common.cards.defaultCardWidth
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,7 +39,12 @@ class SearchViewModel(
     private val bookApi: KomgaBookApi,
     private val appNotifications: AppNotifications,
     private val libraries: StateFlow<List<KomgaLibrary>>,
+    settingsRepository: CommonSettingsRepository,
 ) : StateScreenModel<LoadState<Unit>>(LoadState.Uninitialized) {
+
+    /** Results show as a cover grid with the same card size as Browse. */
+    val cardWidth = settingsRepository.getCardWidth().map { it.dp }
+        .stateIn(screenModelScope, SharingStarted.Eagerly, defaultCardWidth.dp)
 
     var seriesResults by mutableStateOf<List<KomeliaSeries>>(emptyList())
         private set

@@ -1,5 +1,14 @@
 package snd.komelia.ui.search
 
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.Dp
+import snd.komelia.ui.common.cards.SeriesImageCard
+import snd.komelia.ui.common.cards.BookImageCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,9 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -29,10 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalWindowWidth
-import snd.komelia.ui.common.cards.BookDetailedListCard
-import snd.komelia.ui.common.cards.SeriesDetailedListCard
 import snd.komelia.ui.common.components.Pagination
-import snd.komelia.ui.platform.VerticalScrollbar
 import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.search.SearchViewModel.SearchResultsTab
 
@@ -53,6 +56,7 @@ fun SearchContent(
     seriesTotalPages: Int,
     onSeriesPageChange: (Int) -> Unit,
     onSeriesClick: (KomeliaSeries) -> Unit,
+    cardWidth: Dp,
 ) {
     if (query.isNotBlank() && bookResults.isEmpty() && seriesResults.isEmpty()) {
         EmptySearchResults()
@@ -67,7 +71,7 @@ fun SearchContent(
             WindowSizeClass.EXPANDED -> Modifier.fillMaxWidth(.8f)
             WindowSizeClass.FULL -> Modifier.width(1200.dp)
         }
-        val scrollState = rememberLazyListState()
+        val scrollState = rememberLazyGridState()
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
@@ -80,22 +84,24 @@ fun SearchContent(
                 modifier = widthModifier
             )
 
-            LazyColumn(
+            // the same cover grid as Browse (with badges), instead of tall rows that fit ~5 results per screen
+            LazyVerticalGrid(
                 state = scrollState,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
+                columns = GridCells.Adaptive(cardWidth),
+                horizontalArrangement = Arrangement.spacedBy(15.dp),
+                verticalArrangement = Arrangement.spacedBy(15.dp),
+                modifier = widthModifier.padding(horizontal = 10.dp),
             ) {
                 when (searchType) {
                     SearchResultsTab.SERIES -> {
                         items(seriesResults) { series ->
-                            SeriesDetailedListCard(
+                            SeriesImageCard(
                                 series = series,
-                                onClick = { onSeriesClick(series) },
-                                modifier = widthModifier
+                                onSeriesClick = { onSeriesClick(series) },
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
-                        item {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             Pagination(
                                 totalPages = seriesTotalPages,
                                 currentPage = seriesCurrentPage,
@@ -106,26 +112,25 @@ fun SearchContent(
 
                     SearchResultsTab.BOOKS -> {
                         items(bookResults) { book ->
-                            BookDetailedListCard(
+                            BookImageCard(
                                 book = book,
-                                onClick = { onBookClick(book) },
-                                modifier = widthModifier
+                                onBookClick = { onBookClick(book) },
+                                showSeriesTitle = true,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
-                        item {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             Pagination(
                                 totalPages = bookTotalPages,
                                 currentPage = bookCurrentPage,
                                 onPageChange = onBookPageChange
                             )
                         }
-
                     }
                 }
             }
         }
 
-        VerticalScrollbar(scrollState, Modifier.align(Alignment.TopEnd))
     }
 }
 

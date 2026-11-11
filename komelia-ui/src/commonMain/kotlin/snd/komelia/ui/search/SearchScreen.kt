@@ -75,6 +75,7 @@ class SearchScreen(
                             bookTotalPages = vm.bookTotalPages,
                             onBookPageChange = vm::onBookPageChange,
                             onBookClick = { navigator.push(bookScreen(it)) },
+                            cardWidth = vm.cardWidth.collectAsState().value,
                         )
 
                     }
