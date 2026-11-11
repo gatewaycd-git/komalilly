@@ -182,7 +182,9 @@ Changes compared to upstream:
 - Build fixes for Android and web targets.
 - **Own name and app ID**: the fork is called Komalilly and installs as `app.komalilly` (it was "Komelia Fork",
   `io.github.snd_r.komelia.fork`), so it sits beside upstream Komelia instead of replacing it. The desktop installer
-  has its own identity too. Data doesn't carry over from the old fork install: sign in and download again.
+  has its own identity too. Data doesn't carry over from the old fork install: sign in and download again. Its icon is a
+  closed lily bud on its stem with one leaf, cut out of a white disc; the welcome screen shows the same mark in the
+  accent colour.
 - **Automatic debug builds**: a Gitea Actions workflow (`.gitea/workflows/android-debug.yml`) builds a debug APK on
   every push to the working branch, in a CI image with the JDK, Node and Android SDK (`.gitea/ci/Dockerfile`). The
   prebuilt native libraries come from a package on the same Gitea server, since they aren't in git.
