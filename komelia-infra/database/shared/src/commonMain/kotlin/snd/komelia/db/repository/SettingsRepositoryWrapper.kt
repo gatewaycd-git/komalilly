@@ -114,6 +114,14 @@ class SettingsRepositoryWrapper(
     }
 
 
+    override fun getShowFileDetails(): Flow<Boolean> {
+        return wrapper.state.map { it.showFileDetails }.distinctUntilChanged()
+    }
+
+    override suspend fun putShowFileDetails(show: Boolean) {
+        wrapper.transform { it.copy(showFileDetails = show) }
+    }
+
     override fun getShowDeleted(): Flow<Boolean> {
         return wrapper.state.map { it.showDeleted }.distinctUntilChanged()
     }

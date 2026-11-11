@@ -48,6 +48,10 @@ interface CommonSettingsRepository {
 
     /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
     /** List books and series Komga marks deleted ("Unavailable": files gone, kept until the trash is emptied). */
+    /** Size, format and file path on book pages. */
+    fun getShowFileDetails(): Flow<Boolean>
+    suspend fun putShowFileDetails(show: Boolean)
+
     fun getShowDeleted(): Flow<Boolean>
     suspend fun putShowDeleted(show: Boolean)
 

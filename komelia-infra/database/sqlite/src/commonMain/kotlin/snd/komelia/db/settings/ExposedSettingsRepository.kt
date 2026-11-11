@@ -47,6 +47,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeSecondAccent] = settings.theme.secondAccent
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
+                it[showFileDetails] = settings.showFileDetails
                 it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
 
@@ -81,6 +82,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             ),
             browseShowsBooks = get(AppSettingsTable.browseShowsBooks),
             showDeleted = get(AppSettingsTable.showDeleted),
+            showFileDetails = get(AppSettingsTable.showFileDetails),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let {
                 runCatching { Instant.parse(it) }.getOrNull()

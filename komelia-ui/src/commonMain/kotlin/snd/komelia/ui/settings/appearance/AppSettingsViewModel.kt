@@ -47,6 +47,8 @@ class AppSettingsViewModel(
         private set
     var showDeleted by mutableStateOf(false)
         private set
+    var showFileDetails by mutableStateOf(false)
+        private set
 
     suspend fun initialize() {
         if (state.value !is LoadState.Uninitialized) return
@@ -54,6 +56,7 @@ class AppSettingsViewModel(
         cardWidth = settingsRepository.getCardWidth().map { it.dp }.first()
         theme = settingsRepository.getThemeSettings().first()
         showDeleted = settingsRepository.getShowDeleted().first()
+        showFileDetails = settingsRepository.getShowFileDetails().first()
         mutableState.value = LoadState.Success(Unit)
         screenModelScope.launch { preview = loadPreview() }
     }
@@ -69,6 +72,11 @@ class AppSettingsViewModel(
     }
 
     fun onThemeReset() = onThemeChange(ThemeSettings())
+
+    fun onShowFileDetailsChange(show: Boolean) {
+        showFileDetails = show
+        screenModelScope.launch { settingsRepository.putShowFileDetails(show) }
+    }
 
     fun onShowDeletedChange(show: Boolean) {
         showDeleted = show

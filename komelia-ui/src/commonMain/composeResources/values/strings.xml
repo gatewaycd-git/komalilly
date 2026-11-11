@@ -591,7 +591,7 @@
     <string name="appearance_reader_follows">Reader follows the theme</string>
     <string name="appearance_reader_follows_on">Pages sit on the theme background</string>
     <string name="appearance_reader_follows_off">Pages keep a black background</string>
-    <string name="appearance_cards">Cards</string>
+    <string name="appearance_cards">Display</string>
     <string name="appearance_card_width">Card width</string>
     <string name="appearance_status_colours">Status colours</string>
     <string name="appearance_status_colours_desc">These stay the same with every palette.</string>
@@ -615,6 +615,8 @@
     <string name="appearance_text_on_accent_white">White</string>
     <string name="appearance_text_on_accent_black">Black</string>
     <string name="appearance_text_on_accent_hard">Hard to read on this accent. Automatic always picks the one that reads.</string>
+    <string name="appearance_show_file_details">Show file details</string>
+    <string name="appearance_show_file_details_desc">Size, format and file path on book pages</string>
     <string name="appearance_show_deleted">Show unavailable books</string>
     <string name="appearance_show_deleted_desc">Books and series whose files are gone from the server. Komga keeps them, marked Unavailable, until its trash is emptied.</string>
     <string name="settings_app_image_card_size">Image card size in grid view (minimum display size)</string>

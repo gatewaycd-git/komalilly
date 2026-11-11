@@ -111,6 +111,8 @@ fun AppearanceSettingsContent(
     preview: ThemePreviewContent?,
     showDeleted: Boolean,
     onShowDeletedChange: (Boolean) -> Unit,
+    showFileDetails: Boolean,
+    onShowFileDetailsChange: (Boolean) -> Unit,
 ) {
     var page by rememberSaveable { mutableStateOf(AppearancePage.MAIN) }
     if (page != AppearancePage.MAIN) BackPressHandler { page = AppearancePage.MAIN }
@@ -122,7 +124,7 @@ fun AppearanceSettingsContent(
         when (page) {
             AppearancePage.MAIN -> MainPage(
                 theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
-                showDeleted, onShowDeletedChange,
+                showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
                 onOpen = { page = it },
             )
 
@@ -146,6 +148,8 @@ private fun ColumnScope.MainPage(
     preview: ThemePreviewContent?,
     showDeleted: Boolean,
     onShowDeletedChange: (Boolean) -> Unit,
+    showFileDetails: Boolean,
+    onShowFileDetailsChange: (Boolean) -> Unit,
     onOpen: (AppearancePage) -> Unit,
 ) {
     var sheet by remember { mutableStateOf<AppearanceSheet?>(null) }
@@ -207,6 +211,13 @@ private fun ColumnScope.MainPage(
             description = stringResource(Res.string.appearance_show_deleted_desc),
             checked = showDeleted,
             onCheckedChange = onShowDeletedChange,
+        )
+        RowDivider()
+        SwitchRow(
+            title = stringResource(Res.string.appearance_show_file_details),
+            description = stringResource(Res.string.appearance_show_file_details_desc),
+            checked = showFileDetails,
+            onCheckedChange = onShowFileDetailsChange,
         )
     }
 

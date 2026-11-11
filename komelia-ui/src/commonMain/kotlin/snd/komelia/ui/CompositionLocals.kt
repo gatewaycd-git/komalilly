@@ -27,6 +27,9 @@ val LocalWindowWidth = compositionLocalOf<WindowSizeClass> { error("Window size 
 val LocalWindowHeight = compositionLocalOf<WindowSizeClass> { error("Window size is not set") }
 val LocalPlatform = compositionLocalOf<PlatformType> { error("Platform type is not set") }
 val LocalTheme = compositionLocalOf { Theme.DEFAULT }
+
+/** Settings > Appearance > Show file details: size, format and file path on book pages. */
+val LocalShowFileDetails = compositionLocalOf { false }
 val LocalWindowState = compositionLocalOf<AppWindowState> { error("Window state was not initialized") }
 val LocalLibraries = compositionLocalOf<StateFlow<List<KomgaLibrary>>> { error("Libraries were not initialized") }
 val LocalReloadEvents = staticCompositionLocalOf<SharedFlow<Unit>> { error("Reload event flow was not initialized") }

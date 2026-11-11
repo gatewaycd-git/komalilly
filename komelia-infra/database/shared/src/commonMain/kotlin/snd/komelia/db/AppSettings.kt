@@ -21,6 +21,8 @@ data class AppSettings(
     val theme: ThemeSettings = ThemeSettings(),
     /** Unavailable (deleted) books and series are hidden unless this is on. */
     val showDeleted: Boolean = false,
+    /** Size, format and file path on book pages; hidden unless this is on. */
+    val showFileDetails: Boolean = false,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,
 

@@ -79,6 +79,10 @@ fun MainView(
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getThemeSettings()?.collect { themeSettings = it }
     }
+    var showFileDetails by remember { mutableStateOf(false) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getShowFileDetails()?.collect { showFileDetails = it }
+    }
     val systemDark = isSystemInDarkTheme()
     val theme = remember(themeSettings, systemDark) {
         themeSettings?.let { ThemeBuilder.build(it, systemDark) } ?: Theme.DEFAULT
@@ -121,6 +125,7 @@ fun MainView(
                 LocalKeyEvents provides keyEvents,
                 LocalPlatform provides platformType,
                 LocalTheme provides theme,
+                LocalShowFileDetails provides showFileDetails,
                 LocalWindowState provides dependencies.windowState,
                 LocalWindowWidth provides windowWidth,
                 LocalWindowHeight provides windowHeight,

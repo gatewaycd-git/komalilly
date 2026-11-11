@@ -167,7 +167,7 @@ object ThemeBuilder {
         Tone.WARM -> 65.0 to if (dark) 0.010 else 0.009
         Tone.COOL -> 250.0 to if (dark) 0.014 else 0.010
         Tone.TINTED -> accentHue to if (dark) 0.020 else 0.011
-        Tone.PAPER -> 80.0 to if (dark) 0.018 else 0.030
+        Tone.PAPER -> 80.0 to if (dark) 0.018 else 0.022
         Tone.NEUTRAL -> accentHue to 0.002
     }
 

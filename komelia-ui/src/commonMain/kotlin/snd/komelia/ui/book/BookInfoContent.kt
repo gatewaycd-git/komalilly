@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.LocalShowFileDetails
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -140,7 +142,9 @@ fun BookInfoColumn(
         }
 
         Spacer(Modifier.size(0.dp))
-        Row {
+        // size, format and path only when Settings > Appearance > Show file details is on (ISBN is metadata, always shown)
+        val showFileDetails = LocalShowFileDetails.current
+        if (showFileDetails) Row {
             Text(
                 stringResource(Res.string.book_size),
                 style = MaterialTheme.typography.labelLarge,
@@ -149,7 +153,7 @@ fun BookInfoColumn(
             SelectionContainer { Text(sizeInMiB, style = MaterialTheme.typography.labelLarge) }
         }
 
-        Row {
+        if (showFileDetails) Row {
             Text(
                 stringResource(Res.string.book_format),
                 style = MaterialTheme.typography.labelLarge,
@@ -171,7 +175,7 @@ fun BookInfoColumn(
             }
         }
 
-        Row {
+        if (showFileDetails) Row {
             Text(
                 stringResource(Res.string.book_file),
                 style = MaterialTheme.typography.labelLarge,

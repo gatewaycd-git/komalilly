@@ -19,6 +19,8 @@ Changes compared to upstream:
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as real cards at your card width,
   and the page you're on in the reader.
+- **File details hidden**: a book page's size, format and file path only show with Settings > Appearance > "Show file
+  details" (off by default); ISBN and the rest of the metadata stay.
 - **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the
   server's trash is emptied) are left out of every list by default; Settings > Appearance > "Show unavailable books"
   brings them back.

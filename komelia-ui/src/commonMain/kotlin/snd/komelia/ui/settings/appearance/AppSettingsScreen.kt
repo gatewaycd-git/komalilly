@@ -37,6 +37,8 @@ class AppSettingsScreen : Screen {
                     preview = vm.preview,
                     showDeleted = vm.showDeleted,
                     onShowDeletedChange = vm::onShowDeletedChange,
+                    showFileDetails = vm.showFileDetails,
+                    onShowFileDetailsChange = vm::onShowFileDetailsChange,
                 )
             }
         }
