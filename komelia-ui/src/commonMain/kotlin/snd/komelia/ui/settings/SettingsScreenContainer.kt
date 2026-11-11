@@ -80,7 +80,7 @@ private fun PaneContainer(title: String, content: @Composable ColumnScope.() -> 
         }
         Column(
             modifier = Modifier.weight(1f, false).imePadding().verticalScroll(paneScroll)
-                .padding(horizontal = 16.dp, vertical = 6.dp).widthIn(max = 760.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp).widthIn(max = 1400.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             CompositionLocalProvider(LocalSettingsScroll provides paneScroll) { content() }

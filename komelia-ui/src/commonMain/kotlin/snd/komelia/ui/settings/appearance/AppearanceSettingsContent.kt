@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.drop
 import androidx.compose.runtime.rememberUpdatedState
@@ -142,16 +143,33 @@ fun AppearanceSettingsContent(
     }
     if (page != AppearancePage.MAIN) BackPressHandler { go(AppearancePage.MAIN) }
 
+    BoxWithConstraints {
+    // wide panes (landscape tablets, desktop): the live preview on the left, the settings on the right
+    val twoColumns = page == AppearancePage.MAIN && maxWidth >= 860.dp
     Column(
-        modifier = Modifier.widthIn(max = 720.dp),
+        modifier = Modifier.widthIn(max = if (twoColumns) 1400.dp else 720.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         when (page) {
-            AppearancePage.MAIN -> MainPage(
-                theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
-                showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
-                onOpen = { go(it) },
-            )
+            AppearancePage.MAIN -> if (twoColumns) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionLabel(stringResource(Res.string.appearance_preview))
+                    ThemePreview(preview, cardWidth, theme.readerFollowsTheme)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MainPage(
+                        theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
+                        showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
+                        onOpen = { go(it) }, showPreview = false,
+                    )
+                }
+            } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                MainPage(
+                    theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
+                    showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
+                    onOpen = { go(it) },
+                )
+            }
 
             AppearancePage.PALETTE -> PalettePage(theme, onThemeChange, onBack = { go(AppearancePage.MAIN) },
                 onCustom = { go(AppearancePage.CUSTOM) })
@@ -160,11 +178,12 @@ fun AppearanceSettingsContent(
                 onBack = { go(AppearancePage.MAIN) })
         }
     }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ColumnScope.MainPage(
+private fun MainPage(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
     onThemeReset: () -> Unit,
@@ -176,12 +195,15 @@ private fun ColumnScope.MainPage(
     showFileDetails: Boolean,
     onShowFileDetailsChange: (Boolean) -> Unit,
     onOpen: (AppearancePage) -> Unit,
+    showPreview: Boolean = true,
 ) {
     var sheet by remember { mutableStateOf<AppearanceSheet?>(null) }
     val palette = Palettes.of(theme)
 
-    SectionLabel(stringResource(Res.string.appearance_preview))
-    ThemePreview(preview, cardWidth, theme.readerFollowsTheme)
+    if (showPreview) {
+        SectionLabel(stringResource(Res.string.appearance_preview))
+        ThemePreview(preview, cardWidth, theme.readerFollowsTheme)
+    }
 
     SectionLabel(stringResource(Res.string.appearance_theme))
     Group {
