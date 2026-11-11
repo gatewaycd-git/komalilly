@@ -236,8 +236,8 @@ class ImageReaderScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 LinearProgressIndicator(
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                    trackColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = .3f),
+                    color = MaterialTheme.colorScheme.tertiary,
+                    trackColor = MaterialTheme.colorScheme.tertiary.copy(alpha = .3f),
                     modifier = Modifier.scale(scaleX = 1f, scaleY = 3f).fillMaxWidth()
                 )
                 if (isLocalCopy) BookSourceIcon(isLocal = true, modifier = Modifier.align(Alignment.Center))

@@ -170,7 +170,7 @@ private fun ToolBar(
     Box {
         if (isLoading) {
             LinearProgressIndicator(
-                color = MaterialTheme.colorScheme.tertiaryContainer,
+                color = MaterialTheme.colorScheme.tertiary,
                 trackColor = Color.Transparent,
                 modifier = Modifier.fillMaxWidth().animateContentSize(),
             )

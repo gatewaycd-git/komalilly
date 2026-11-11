@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.collectionadd
 
+import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -167,7 +169,7 @@ private fun CollectionEntry(
             if (alreadyContainsSeries) Text(
                 stringResource(Res.string.collection_duplicate_series),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.tertiary
+                color = LocalTheme.current.colors.warning
             )
         }
 

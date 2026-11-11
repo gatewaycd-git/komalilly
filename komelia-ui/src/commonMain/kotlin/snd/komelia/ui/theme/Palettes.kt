@@ -2,6 +2,7 @@
 package snd.komelia.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.ThemeSettings
 
@@ -19,6 +20,8 @@ data class Palette(
     val tone: Tone,
     val secondAccent: Color,
     val mono: Boolean = false,
+    /** Fixed text colour on accents (custom palettes); null picks whichever reads. */
+    val onAccent: Color? = null,
 )
 
 object Palettes {
@@ -54,6 +57,11 @@ object Palettes {
             ThemeBackground.TINTED -> Tone.TINTED
         },
         secondAccent = settings.customSecondAccent.toArgbColor(),
+        onAccent = when (settings.customTextOnAccent) {
+            OnAccentText.AUTO -> null
+            OnAccentText.WHITE -> Color.White
+            OnAccentText.BLACK -> Color(0xFF111111)
+        },
     )
 
     /** The palette [settings] point at; an unknown id falls back to the default. */

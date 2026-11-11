@@ -610,6 +610,11 @@
     <string name="appearance_custom_hint_preset">Using %1$s. Picking a colour here switches to your Custom palette.</string>
     <string name="appearance_custom_hint_custom">Your Custom palette is in use.</string>
     <string name="appearance_reading_label">Reading</string>
+    <string name="appearance_text_on_accent">Text on accent</string>
+    <string name="appearance_text_on_accent_auto">Automatic</string>
+    <string name="appearance_text_on_accent_white">White</string>
+    <string name="appearance_text_on_accent_black">Black</string>
+    <string name="appearance_text_on_accent_hard">Hard to read on this accent. Automatic always picks the one that reads.</string>
     <string name="appearance_show_deleted">Show unavailable books</string>
     <string name="appearance_show_deleted_desc">Books and series whose files are gone from the server. Komga keeps them, marked Unavailable, until its trash is emptied.</string>
     <string name="settings_app_image_card_size">Image card size in grid view (minimum display size)</string>

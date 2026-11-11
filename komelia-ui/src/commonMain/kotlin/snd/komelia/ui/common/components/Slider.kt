@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
 import androidx.compose.material3.MaterialTheme
@@ -8,9 +9,9 @@ import androidx.compose.ui.graphics.Color
 object AppSliderDefaults {
     @Composable
     fun colors(
-        thumbColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
+        thumbColor: Color = MaterialTheme.colorScheme.tertiary,
         activeTrackColor: Color = MaterialTheme.colorScheme.tertiary,
-        activeTickColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
+        activeTickColor: Color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.6f),
         inactiveTrackColor: Color = MaterialTheme.colorScheme.surfaceBright,
         inactiveTickColor: Color = MaterialTheme.colorScheme.surfaceVariant,
         disabledThumbColor: Color = Color.Unspecified,

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
 import androidx.compose.foundation.LocalIndication
@@ -298,7 +299,7 @@ private fun HttpPrefixButton(
         Icon(
             if (https) Icons.Default.Lock else Icons.Default.LockOpen,
             contentDescription = null,
-            tint = if (https) MaterialTheme.colorScheme.tertiaryContainer else LocalContentColor.current
+            tint = if (https) MaterialTheme.colorScheme.tertiary else LocalContentColor.current
         )
         Text(httpText)
     }

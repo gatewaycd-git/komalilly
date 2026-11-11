@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.users
 
 import androidx.compose.animation.animateContentSize
@@ -171,7 +172,7 @@ private fun UserInfo(
             Icon(
                 Icons.Default.SupervisorAccount,
                 null,
-                tint = MaterialTheme.colorScheme.tertiaryContainer
+                tint = MaterialTheme.colorScheme.tertiary
             )
         else
             Icon(Icons.Default.Person, null)

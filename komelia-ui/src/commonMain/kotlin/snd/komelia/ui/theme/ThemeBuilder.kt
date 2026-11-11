@@ -86,13 +86,14 @@ object ThemeBuilder {
         val text = Oklch(if (dark) 0.94 else 0.21, min(toneChroma, 0.012), toneHue).toColor()
         val muted = Oklch(if (dark) 0.74 else 0.47, min(toneChroma * 1.2, 0.02), toneHue).toColor()
 
-        val accent = if (palette.mono) text else fit(acc, bg, dark)
+        // fitted against the card grey (surf2), the harder of the two backgrounds accents are drawn on
+        val accent = if (palette.mono) text else fit(acc, surf2, dark)
         // tonal containers (tonal buttons, selected chips, nav pill): clearly tinted, so they don't look disabled
         val soft = if (palette.mono) surf2 else softOf(acc, dark)
         val onSoft = if (palette.mono) text else onSoftOf(acc, dark)
 
         val acc2 = Oklch.from(palette.secondAccent)
-        val accent2 = if (secondAccent) fit(acc2, bg, dark) else accent
+        val accent2 = if (secondAccent) fit(acc2, surf2, dark) else accent
         val soft2 = if (secondAccent) softOf(acc2, dark) else soft
         val onSoft2 = if (secondAccent) onSoftOf(acc2, dark) else onSoft
 
@@ -101,8 +102,8 @@ object ThemeBuilder {
         val warning = Oklch(if (dark) 0.8 else 0.55, 0.15, warnHue).toColor()
         val success = Oklch(if (dark) 0.75 else 0.5, 0.14, 150.0).toColor()
 
-        val onAccent = onAccentOf(accent)
-        val onAccent2 = onAccentOf(accent2)
+        val onAccent = palette.onAccent ?: onAccentOf(accent)
+        val onAccent2 = palette.onAccent ?: onAccentOf(accent2)
         val scheme = if (dark) darkColorScheme(
             primary = accent, onPrimary = onAccent, primaryContainer = soft, onPrimaryContainer = onSoft,
             inversePrimary = accent,

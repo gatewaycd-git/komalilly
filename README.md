@@ -11,9 +11,11 @@ Changes compared to upstream:
 
 - **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Amber by
   default, Classic, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Slate, Mono) plus Custom colours
-  (any accent and a Neutral / Warm / Cool / Tinted background). One accent colours buttons, selection, badges and
+  (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or
+  Black, with a warning when the pick is hard to read). One accent colours buttons, selection, badges and
   progress; "Second accent" gives reading badges and progress their own colour. Every colour is derived from the
-  accent in OKLCH and contrast-checked, and status colours (warning, error, success) stay the same in every palette.
+  accent in OKLCH and contrast-checked, and status colours (warning, error, success) stay the same in every palette. A test
+  (`ThemeContrastTest`) checks every text/background pair of every palette in Light, Dark and Black.
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as real cards at your card width,
   and the page you're on in the reader.

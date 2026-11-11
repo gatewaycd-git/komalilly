@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.users
 
 import androidx.compose.foundation.background
@@ -254,7 +255,7 @@ fun RootUserCard(goOffline: () -> Unit) {
                 Icon(
                     Icons.Default.SupervisorAccount,
                     null,
-                    tint = MaterialTheme.colorScheme.tertiaryContainer
+                    tint = MaterialTheme.colorScheme.tertiary
                 )
                 Text(stringResource(Res.string.settings_offline_mode_users_root))
             }

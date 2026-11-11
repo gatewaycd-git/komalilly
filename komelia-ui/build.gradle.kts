@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -124,6 +125,11 @@ kotlin {
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
             implementation(projects.komeliaInfra.onnxruntime.jvm)
+        }
+
+        // fork: theme contrast checks (ThemeContrastTest)
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
         }
 
         wasmJsMain.dependencies {

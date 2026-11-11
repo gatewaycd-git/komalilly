@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.mangabaka
 
 import androidx.compose.foundation.Image
@@ -101,8 +102,8 @@ private fun GeneralMeta(mangaBakaState: MangaBakaMetadataState) {
                 ) to null
 
                 MangaBakaStatus.COMPLETED -> FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.secondary.copy(.5f),
-                    labelColor = MaterialTheme.colorScheme.onSecondary
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    labelColor = MaterialTheme.colorScheme.onSecondaryContainer
                 ) to null
 
                 MangaBakaStatus.HIATUS -> FilterChipDefaults.filterChipColors(

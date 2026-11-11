@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import snd.komelia.ui.LocalTheme
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting_short
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting_with_downloads
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting
@@ -193,7 +194,7 @@ fun ReconnectingBanner(switchesToDownloads: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .background(LocalTheme.current.colors.warning)
             .heightIn(min = 40.dp)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -201,7 +202,7 @@ fun ReconnectingBanner(switchesToDownloads: Boolean) {
     ) {
         CircularProgressIndicator(
             strokeWidth = 2.dp,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            color = LocalTheme.current.colors.onWarning,
             modifier = Modifier.size(16.dp),
         )
         Text(
@@ -210,7 +211,7 @@ fun ReconnectingBanner(switchesToDownloads: Boolean) {
                 else Res.string.heartbeat_reconnecting
             ),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            color = LocalTheme.current.colors.onWarning,
         )
     }
 }
@@ -220,20 +221,20 @@ fun ReconnectingBanner(switchesToDownloads: Boolean) {
 fun ReconnectingChip(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(50))
+            .background(LocalTheme.current.colors.warning, RoundedCornerShape(50))
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CircularProgressIndicator(
             strokeWidth = 2.dp,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            color = LocalTheme.current.colors.onWarning,
             modifier = Modifier.size(14.dp),
         )
         Text(
             stringResource(Res.string.heartbeat_reconnecting_short),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            color = LocalTheme.current.colors.onWarning,
         )
     }
 }

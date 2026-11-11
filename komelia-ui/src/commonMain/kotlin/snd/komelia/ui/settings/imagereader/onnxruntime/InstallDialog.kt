@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader.onnxruntime
 
+import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -131,13 +133,13 @@ private fun OrtDownloadDialogContent(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
-            Modifier.border(Dp.Hairline, MaterialTheme.colorScheme.tertiary)
+            Modifier.border(Dp.Hairline, LocalTheme.current.colors.warning)
                 .padding(10.dp)
                 .fillMaxWidth()
         ) {
             Text(
                 "ONNX Runtime support is experimental.\nMight cause crashes or other app instabilities",
-                color = MaterialTheme.colorScheme.tertiaryContainer
+                color = LocalTheme.current.colors.warning
             )
         }
         val uriHandler = LocalUriHandler.current

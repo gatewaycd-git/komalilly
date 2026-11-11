@@ -73,6 +73,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.image.coil.BookPageThumbnailRequest
 import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
@@ -86,6 +87,7 @@ import snd.komelia.ui.theme.Palette
 import snd.komelia.ui.theme.Palettes
 import snd.komelia.ui.theme.Palettes.asCustomFrom
 import snd.komelia.ui.theme.ThemeBuilder
+import snd.komelia.ui.theme.contrast
 import snd.komelia.ui.theme.toArgbColor
 import snd.komelia.ui.theme.toArgbLong
 import kotlin.math.roundToInt
@@ -344,6 +346,29 @@ private fun ColumnScope.CustomPage(
                         modifier = Modifier.cursorForHand(),
                     )
                 }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(Res.string.appearance_text_on_accent), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OnAccentText.entries.forEach { option ->
+                    FilterChip(
+                        selected = isCustom && theme.customTextOnAccent == option,
+                        onClick = { change { it.copy(customTextOnAccent = option) } },
+                        label = { Text(stringResource(onAccentLabel(option))) },
+                        modifier = Modifier.cursorForHand(),
+                    )
+                }
+            }
+            // a fixed choice can be hard to read on some accents: say so (Automatic always reads)
+            if (isCustom && theme.customTextOnAccent != OnAccentText.AUTO &&
+                contrast(MaterialTheme.colorScheme.onPrimary, MaterialTheme.colorScheme.primary) < 3.0
+            ) {
+                Text(
+                    stringResource(Res.string.appearance_text_on_accent_hard),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalTheme.current.colors.warning,
+                )
             }
 
             if (theme.secondAccent) {
@@ -767,6 +792,12 @@ private fun modeLabel(mode: ThemeMode): StringResource = when (mode) {
     ThemeMode.DARK -> Res.string.appearance_mode_dark
     ThemeMode.BLACK -> Res.string.appearance_mode_black
     ThemeMode.SYSTEM -> Res.string.appearance_mode_system
+}
+
+private fun onAccentLabel(option: OnAccentText): StringResource = when (option) {
+    OnAccentText.AUTO -> Res.string.appearance_text_on_accent_auto
+    OnAccentText.WHITE -> Res.string.appearance_text_on_accent_white
+    OnAccentText.BLACK -> Res.string.appearance_text_on_accent_black
 }
 
 private fun backgroundLabel(background: ThemeBackground): StringResource = when (background) {

@@ -295,7 +295,7 @@ private fun TagOtherFilters(
                 },
                 colors = FilterChipDefaults.filterChipColors(
                     containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = .3f),
-                    selectedContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = .7f),
+                    selectedContainerColor = MaterialTheme.colorScheme.tertiary,
                     selectedLabelColor = MaterialTheme.colorScheme.onTertiary
                 ),
                 border = FilterChipDefaults.filterChipBorder(

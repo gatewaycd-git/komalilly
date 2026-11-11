@@ -6,6 +6,9 @@ import kotlinx.serialization.Serializable
 /** Light, dark, true black, or whatever the device uses. */
 enum class ThemeMode { LIGHT, DARK, BLACK, SYSTEM }
 
+/** Text and icons on accent-coloured buttons and badges in a custom palette. */
+enum class OnAccentText { AUTO, WHITE, BLACK }
+
 /** How the greys of a palette lean: plain, warm (amber), cool (blue), or toward the accent. */
 enum class ThemeBackground { NEUTRAL, WARM, COOL, TINTED }
 
@@ -21,6 +24,8 @@ data class ThemeSettings(
     val customAccent: Long = 0xFF3FA7D6,
     val customBackground: ThemeBackground = ThemeBackground.NEUTRAL,
     val customSecondAccent: Long = 0xFFE39B2E,
+    /** Custom palettes only: text on accents; Automatic picks whichever reads. */
+    val customTextOnAccent: OnAccentText = OnAccentText.AUTO,
     /** Reading badges and progress get their own colour instead of the accent. */
     val secondAccent: Boolean = false,
     /** The reader's page background follows the theme too, not only its controls. */

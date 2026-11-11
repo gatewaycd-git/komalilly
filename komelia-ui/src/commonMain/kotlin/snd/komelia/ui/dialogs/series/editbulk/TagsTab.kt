@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.editbulk
 
+import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,7 +67,7 @@ private fun TagsContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        val warningColor = MaterialTheme.colorScheme.tertiary
+        val warningColor = LocalTheme.current.colors.warning
         Row(Modifier.border(Dp.Hairline, warningColor).padding(20.dp)) {
             Icon(Icons.Default.PriorityHigh, null, tint = warningColor)
             Text(

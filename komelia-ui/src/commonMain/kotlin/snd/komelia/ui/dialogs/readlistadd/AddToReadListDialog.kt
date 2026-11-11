@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.readlistadd
 
+import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -166,7 +168,7 @@ private fun ReadListEntry(
             if (alreadyContainsSeries) Text(
                 stringResource(Res.string.readlist_book_duplicate),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.tertiary
+                color = LocalTheme.current.colors.warning
             )
         }
 

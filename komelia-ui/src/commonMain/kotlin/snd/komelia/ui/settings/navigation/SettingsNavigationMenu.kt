@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
+import snd.komelia.ui.LocalTheme
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_title
 import snd.komelia.ui.settings.experimental.ExperimentalSettingsScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.storage_title
@@ -341,7 +342,7 @@ fun NavigationButton(
                     drawCircle(color = color)
                 }
             } else if (warn) {
-                val color = MaterialTheme.colorScheme.tertiary
+                val color = LocalTheme.current.colors.warning
                 Canvas(modifier = Modifier.size(30.dp)) {
                     drawCircle(color = color)
                 }

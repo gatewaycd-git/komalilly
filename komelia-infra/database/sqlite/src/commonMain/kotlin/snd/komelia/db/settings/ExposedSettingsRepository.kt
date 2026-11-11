@@ -9,6 +9,7 @@ import snd.komelia.db.AppSettings
 import snd.komelia.db.ExposedRepository
 import snd.komelia.db.tables.AppSettingsTable
 import snd.komelia.settings.model.AppTheme
+import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
@@ -46,6 +47,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeSecondAccent] = settings.theme.secondAccent
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
+                it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
 
                 it[checkForUpdatesOnStartup] = settings.checkForUpdatesOnStartup
@@ -74,6 +76,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 customSecondAccent = get(AppSettingsTable.themeCustomSecondAccent),
                 secondAccent = get(AppSettingsTable.themeSecondAccent),
                 readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
+                customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
+                    .getOrDefault(OnAccentText.AUTO),
             ),
             browseShowsBooks = get(AppSettingsTable.browseShowsBooks),
             showDeleted = get(AppSettingsTable.showDeleted),

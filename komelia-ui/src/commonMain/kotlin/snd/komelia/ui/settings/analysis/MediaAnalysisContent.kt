@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
+import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +100,7 @@ private fun BookAnalysisCard(
                     Text("${book.media.mediaType} ${book.size}")
                     val text =
                         "${book.media.status.name}: ${AppStrings.getMessageStringForCode(book.media.comment)}"
-                    Text(text, color = MaterialTheme.colorScheme.tertiary)
+                    Text(text, color = LocalTheme.current.colors.warning)
                 }
             }
         }
