@@ -16,3 +16,7 @@ build/
 /output
 /.kotlin
 /cmake/build*
+
+# Claude Code (local settings, worktrees, memory): never part of the repo
+.claude/
+CLAUDE.local.md
