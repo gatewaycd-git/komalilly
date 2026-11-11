@@ -121,6 +121,8 @@ fun LazyGridScope.SeriesBooksContent(
     toolbarActions: (@Composable () -> Unit)? = null,
     /** Series page: the book to read next gets an "Up next" highlight and finished books are dimmed. */
     upNextBookId: KomgaBookId? = null,
+    /** Browse > Books: no page numbers or page size; the screen loads more while scrolling. */
+    endlessScroll: Boolean = false,
 ) {
     if (booksLoadState is LoadState.Success<BooksData>) {
         val booksState = booksLoadState.value
@@ -138,6 +140,7 @@ fun LazyGridScope.SeriesBooksContent(
                 currentBookPage = booksState.currentPage,
                 onPageChange = onPageChange,
                 toolbarActions = toolbarActions,
+                endlessScroll = endlessScroll,
             )
         }
         BooksContent(
@@ -153,7 +156,7 @@ fun LazyGridScope.SeriesBooksContent(
             dimRead = series != null,
         )
 
-        if (!booksState.selectionMode) {
+        if (!booksState.selectionMode && !endlessScroll) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 val coroutineScope = rememberCoroutineScope()
                 Pagination(
@@ -257,6 +260,7 @@ private fun BooksToolBar(
     currentBookPage: Int,
     onPageChange: (Int) -> Unit,
     toolbarActions: (@Composable () -> Unit)?,
+    endlessScroll: Boolean = false,
 ) {
     val width = LocalWindowWidth.current
     var showFilters by remember { mutableStateOf(false) }
@@ -323,14 +327,14 @@ private fun BooksToolBar(
             BookFilterDialog(
                 filterState = booksFilterState,
                 onDismiss = { showFilters = false },
-                pageSize = booksPageSize,
+                pageSize = if (endlessScroll) null else booksPageSize,
                 onPageSizeChange = onBooksPageSizeChange,
                 layout = booksLayout,
                 onLayoutChange = onBooksLayoutChange,
             )
         }
 
-        AnimatedVisibility(!selectionMode) {
+        AnimatedVisibility(!selectionMode && !endlessScroll) {
             Pagination(
                 totalPages = totalBookPages,
                 currentPage = currentBookPage,

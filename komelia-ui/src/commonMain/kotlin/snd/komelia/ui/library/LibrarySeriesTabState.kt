@@ -92,7 +92,7 @@ class LibrarySeriesTabState(
 
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }
-            loadSeriesPage(currentSeriesPage)
+            refreshLoaded()
             delay(1000)
         }.launchIn(screenModelScope)
 
@@ -113,6 +113,45 @@ class LibrarySeriesTabState(
         screenModelScope.launch { settingsRepository.putSeriesPageLoadSize(pageSize) }
         notifications.runCatchingToNotifications(screenModelScope) {
             loadSeriesPage(1)
+        }
+    }
+
+    private var loadingMore = false
+
+    /** Browse scrolls endlessly: appends the next page when the grid nears its end. */
+    fun loadMore() {
+        if (loadingMore || currentSeriesPage >= totalSeriesPages || state.value !is LoadState.Success) return
+        loadingMore = true
+        screenModelScope.launch {
+            notifications.runCatchingToNotifications {
+                val next = getAllSeries(currentSeriesPage + 1, filterState.state.value)
+                val known = series.mapTo(HashSet()) { it.id }
+                series = series + next.content.filter { it.id !in known }
+                currentSeriesPage = next.number + 1
+                totalSeriesPages = next.totalPages
+                totalSeriesCount = next.totalElements
+            }
+            loadingMore = false
+        }
+    }
+
+    /** Server changes: reload everything loaded so far in one request, keeping the scroll position. */
+    private suspend fun refreshLoaded() {
+        val loaded = series.size
+        if (loaded <= pageLoadSize.value) return loadSeriesPage(1)
+        notifications.runCatchingToNotifications {
+            val filter = filterState.state.value
+            val condition = allOfSeries {
+                library.value?.let { library { isEqualTo(it.id) } }
+                filter.addConditionTo(this)
+            }
+            val all = seriesApi.getSeriesList(
+                conditionBuilder = condition,
+                fulltextSearch = filter.searchTerm.ifBlank { null },
+                pageRequest = KomgaPageRequest(size = loaded, pageIndex = 0, sort = filter.sortOrder.komgaSort)
+            )
+            series = all.content
+            totalSeriesCount = all.totalElements
         }
     }
 

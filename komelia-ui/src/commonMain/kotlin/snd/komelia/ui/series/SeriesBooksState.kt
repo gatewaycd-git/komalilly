@@ -102,12 +102,29 @@ class SeriesBooksState(
 
     suspend fun reload() {
         when (val currentState = state.value) {
-            is LoadState.Success<BooksData> -> loadBookData(currentState.value.currentPage)
+            // Browse > Books scrolls endlessly: reload everything loaded so far in one go
+            is LoadState.Success<BooksData> ->
+                if (library != null) loadBookData(1, refreshLoaded = true)
+                else loadBookData(currentState.value.currentPage)
+
             else -> loadBookData(1)
         }
     }
 
-    private suspend fun loadBookData(page: Int) {
+    private var loadingMore = false
+
+    /** Browse > Books: appends the next page when the grid nears its end. */
+    fun loadMore() {
+        val current = (state.value as? LoadState.Success<BooksData>)?.value ?: return
+        if (loadingMore || current.currentPage >= current.totalPages) return
+        loadingMore = true
+        screenModelScope.launch {
+            loadBookData(current.currentPage + 1, append = true)
+            loadingMore = false
+        }
+    }
+
+    private suspend fun loadBookData(page: Int, append: Boolean = false, refreshLoaded: Boolean = false) {
         notifications.runCatchingToNotifications {
             val currentState = state.value
             val pageLoadSize = when (currentState) {
@@ -135,9 +152,10 @@ class SeriesBooksState(
                 }
             }
 
+            val loadedCount = (currentState as? LoadState.Success<BooksData>)?.value?.books?.size ?: 0
             val pageRequest = KomgaPageRequest(
-                pageIndex = page - 1,
-                size = pageLoadSize,
+                pageIndex = if (refreshLoaded) 0 else page - 1,
+                size = if (refreshLoaded) maxOf(pageLoadSize, loadedCount) else pageLoadSize,
                 // across series (Browse > Books), keep each series together: series title first, then number.
                 // One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`), because the
                 // client joins several orders into one broken sort parameter.
@@ -160,11 +178,17 @@ class SeriesBooksState(
 
             val newState = when (currentState) {
                 is LoadState.Success<BooksData> -> currentState.value.copy(
-                    books = pageResponse.content,
+                    books = if (append) {
+                        val known = currentState.value.books.mapTo(HashSet()) { it.id }
+                        currentState.value.books + pageResponse.content.filter { it.id !in known }
+                    } else pageResponse.content,
                     pageSize = pageLoadSize,
-                    totalPages = pageResponse.totalPages,
+                    // a refresh asks for everything loaded at once; keep counting in normal pages
+                    totalPages = if (refreshLoaded) ((pageResponse.totalElements + pageLoadSize - 1) / pageLoadSize).coerceAtLeast(1)
+                    else pageResponse.totalPages,
                     totalBooks = pageResponse.totalElements,
-                    currentPage = pageResponse.number + 1,
+                    currentPage = if (refreshLoaded) ((pageResponse.content.size + pageLoadSize - 1) / pageLoadSize).coerceAtLeast(1)
+                    else pageResponse.number + 1,
                     selectedBooks = pageResponse.content.filter { it.id in currentState.value.selectedBooks.map { it.id } }
                 )
 

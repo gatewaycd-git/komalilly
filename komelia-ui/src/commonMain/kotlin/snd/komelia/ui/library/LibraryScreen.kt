@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.common.components.LoadMoreOnScroll
 import snd.komelia.ui.series.view.BooksBulkActionsToolbar
 import snd.komelia.ui.common.menus.bulk.BottomPopupBulkActionsPanel
 import snd.komelia.ui.common.menus.bulk.BooksBulkActionsContent
@@ -191,6 +192,7 @@ class LibraryScreen(
                     onPageChange = seriesTabState::onPageChange,
 
                     minSize = seriesTabState.cardWidth.collectAsState().value,
+                    onLoadMore = seriesTabState::loadMore,
                 )
             }
         }
@@ -256,8 +258,10 @@ class LibraryScreen(
                 booksFilterState = booksState.filterState,
                 bookContextMenuActions = booksState.bookMenuActions(),
                 scrollState = scrollState,
+                endlessScroll = true,
             )
         }
+        LoadMoreOnScroll(scrollState, booksState::loadMore)
     }
 
     @Composable

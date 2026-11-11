@@ -29,6 +29,8 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+- **Endless scrolling in Browse**: Series and Books load more as you scroll, instead of page numbers (and the
+  page size choice is gone there). Series pages, collections and search keep their pages.
 - **Calmer error pages**: an icon, a short title ("Can't reach the server" / "Something went wrong"), the details,
   and Try again / Go back buttons, matching the "Waiting for the server" page. The offline timeout setting says
   what happens at the timeout: "Switch to downloads after..." or "Ask about going offline after...".

@@ -75,6 +75,8 @@ fun SeriesListContent(
     minSize: Dp,
     /** Extra toolbar buttons after the page size selector, e.g. the library's actions menu. */
     toolbarActions: (@Composable () -> Unit)? = null,
+    /** Browse: load more while scrolling instead of page numbers (and no page size choice). */
+    onLoadMore: (() -> Unit)? = null,
 ) {
     Column {
         if (editMode) {
@@ -107,11 +109,13 @@ fun SeriesListContent(
                         isLoading = isLoading,
                         filterState = filterState,
                         toolbarActions = toolbarActions,
+                        showPageSize = onLoadMore == null,
                     )
                 }
 
             },
             minSize = minSize,
+            onLoadMore = onLoadMore,
         )
         val width = LocalWindowWidth.current
         if ((width == COMPACT || width == MEDIUM) && selectedSeries.isNotEmpty()) {
@@ -161,6 +165,7 @@ private fun ToolBar(
     isLoading: Boolean,
     filterState: SeriesFilterState?,
     toolbarActions: (@Composable () -> Unit)?,
+    showPageSize: Boolean,
 ) {
     Box {
         if (isLoading) {
@@ -180,8 +185,8 @@ private fun ToolBar(
                             filterState = filterState,
                             onDismiss = { showFilters = false }
                         )
-                        // view option moved here from the toolbar
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        // view option moved here from the toolbar (not needed while scrolling endlessly)
+                        if (showPageSize) Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(Res.string.sort_filter_per_page))
                             Spacer(Modifier.width(12.dp))
                             PageSizeSelectionDropdown(pageSize, onPageSizeChange)

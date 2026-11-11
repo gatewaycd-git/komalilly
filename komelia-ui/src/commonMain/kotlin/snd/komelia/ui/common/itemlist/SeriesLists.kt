@@ -1,5 +1,6 @@
 package snd.komelia.ui.common.itemlist
 
+import snd.komelia.ui.common.components.LoadMoreOnScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,8 @@ fun SeriesLazyCardGrid(
     onPageChange: (Int) -> Unit,
     minSize: Dp = 200.dp,
     gridState: LazyGridState = rememberLazyGridState(),
+    /** When set, the grid loads more as it's scrolled instead of showing page numbers. */
+    onLoadMore: (() -> Unit)? = null,
 
     modifier: Modifier = Modifier,
 
@@ -105,7 +108,7 @@ fun SeriesLazyCardGrid(
                 }
             }
 
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            if (onLoadMore == null) item(span = { GridItemSpan(maxLineSpan) }) {
                 Pagination(
                     totalPages = totalPages,
                     currentPage = currentPage,
@@ -121,6 +124,7 @@ fun SeriesLazyCardGrid(
 
         VerticalScrollbarWithFullSpans(gridState, Modifier.align(Alignment.TopEnd), 2)
     }
+    if (onLoadMore != null) LoadMoreOnScroll(gridState, onLoadMore)
 }
 
 @Composable
