@@ -29,6 +29,8 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+- **Reader**: the page label shows the total ("12 / 28"), and the settings button is a plain icon instead of a
+  filled circle that looked like a white blob.
 - **Search results as a cover grid**: the same cards (and badges) as Browse, sized by the card width setting,
   instead of tall rows that fit about five results per screen.
 - **One set of cover badges**: downloaded = white badge top left (red when the copy is outdated); unread = small

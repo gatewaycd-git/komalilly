@@ -186,10 +186,10 @@ fun BottomSheetSettingsOverlay(
                 modifier = Modifier.padding(end = 12.dp),
             )
         }
-        FilledIconButton(
+        // a plain icon like the back arrow (the filled circle showed as a white blob in the corner)
+        IconButton(
             onClick = { showSettingsDialog = true },
             modifier = Modifier.size(46.dp)
-
         ) {
             Icon(Icons.Default.Settings, null)
         }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
 import androidx.compose.foundation.BorderStroke
@@ -137,7 +138,9 @@ private fun Slider(
             Ltr -> currentSpread
             Rtl -> currentSpread.reversed()
         }
-        spread.map { it.pageNumber }.joinToString("-")
+        // "12 / 28" (or "12-13 / 28" for a spread): where you are and how much is left
+        val total = pageSpreads.lastOrNull()?.maxOfOrNull { it.pageNumber } ?: 0
+        spread.map { it.pageNumber }.joinToString("-") + " / " + total
 
     }
 
@@ -181,6 +184,7 @@ private fun Slider(
                 )
                 .border(BorderStroke(1.dp, MaterialTheme.colorScheme.surface))
                 .padding(4.dp)
+                .padding(horizontal = 4.dp)
                 .defaultMinSize(minWidth = 40.dp)
         )
 
