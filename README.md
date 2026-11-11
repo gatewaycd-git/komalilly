@@ -19,10 +19,17 @@ Changes compared to upstream:
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as real cards at your card width,
   and the page you're on in the reader.
-- **File details hidden**: a book page's size, format and file path only show with Settings > Appearance > "Show file
+- **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
+  preview), Library & browsing (card width, show unavailable books, show file details), Reading (comics and EPUB on one
+  screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account
+  (including offline accounts and log out), Server (admins only, with Komf) and Advanced (experimental features, logs,
+  about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
+  the left and the open section on the right. Settings > Advanced > Settings layout (experimental) switches to a search
+  box with quick toggles, or a navigation rail (chips on phones).
+- **File details hidden**: a book page's size, format and file path only show with Settings > Library & browsing > "Show file
   details" (off by default); ISBN and the rest of the metadata stay.
 - **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the
-  server's trash is emptied) are left out of every list by default; Settings > Appearance > "Show unavailable books"
+  server's trash is emptied) are left out of every list by default; Settings > Library & browsing > "Show unavailable books"
   brings them back.
 - **Prefer downloaded files when online** (on by default; Settings > Offline Mode > Downloads): downloaded books are read from local
   storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time

@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings
 
+import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.settings.hub.LocalSettingsInPane
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,10 +47,38 @@ fun SettingsScreenContainer(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val platform = LocalPlatform.current
-    when (platform) {
-        MOBILE -> MobileContainer(title, content)
-        DESKTOP, WEB_KOMF -> DesktopContainer(title, content)
+    when {
+        // fork: a section shown in the right-hand pane of the tablet Settings
+        platform == MOBILE && LocalSettingsInPane.current -> PaneContainer(title, content)
+        platform == MOBILE -> MobileContainer(title, content)
+        else -> DesktopContainer(title, content)
     }
+}
+
+/** A Settings section in the tablet's right-hand pane: back arrow only on pages opened from the section. */
+@Composable
+private fun PaneContainer(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val navigator = LocalNavigator.currentOrThrow
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 12.dp, top = 6.dp, end = 12.dp),
+        ) {
+            if (navigator.canPop) IconButton(onClick = { navigator.pop() }) {
+                Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+            }
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
+        }
+        Column(
+            modifier = Modifier.weight(1f, false).imePadding().verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 6.dp).widthIn(max = 760.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            content()
+        }
+    }
+    if (navigator.canPop) BackPressHandler { navigator.pop() }
 }
 
 @Composable
@@ -93,9 +124,16 @@ private fun DesktopContainer(title: String, content: @Composable ColumnScope.() 
 
 @Composable
 private fun DesktopContent(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val navigator = LocalNavigator.current
     Column(Modifier.widthIn(min = 0.dp, max = settingsDesktopContentWidth)) {
         Spacer(Modifier.height(50.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 30.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 30.dp)) {
+            // fork: pages opened from a section (e.g. Account > My account) can go back to it
+            if (navigator?.canPop == true) IconButton(onClick = { navigator.pop() }, modifier = Modifier.cursorForHand()) {
+                Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+            }
+            Text(title, style = MaterialTheme.typography.titleLarge)
+        }
         Spacer(Modifier.height(20.dp))
 
         Column(

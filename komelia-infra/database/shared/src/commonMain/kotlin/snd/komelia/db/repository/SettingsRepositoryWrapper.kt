@@ -8,6 +8,7 @@ import snd.komelia.db.AppSettings
 import snd.komelia.db.SettingsStateWrapper
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.model.AppTheme
+import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
 import snd.komelia.updates.AppVersion
@@ -113,6 +114,14 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(appTheme = theme) }
     }
 
+
+    override fun getSettingsLayout(): Flow<SettingsLayout> {
+        return wrapper.state.map { it.settingsLayout }.distinctUntilChanged()
+    }
+
+    override suspend fun putSettingsLayout(layout: SettingsLayout) {
+        wrapper.transform { it.copy(settingsLayout = layout) }
+    }
 
     override fun getShowFileDetails(): Flow<Boolean> {
         return wrapper.state.map { it.showFileDetails }.distinctUntilChanged()

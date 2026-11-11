@@ -198,28 +198,7 @@ private fun ColumnScope.MainPage(
         )
     }
 
-    SectionLabel(stringResource(Res.string.appearance_cards))
-    Group {
-        NavRow(
-            title = stringResource(Res.string.appearance_card_width),
-            value = "${cardWidth.value.roundToInt()}",
-            onClick = { sheet = AppearanceSheet.CARD_WIDTH },
-        )
-        RowDivider()
-        SwitchRow(
-            title = stringResource(Res.string.appearance_show_deleted),
-            description = stringResource(Res.string.appearance_show_deleted_desc),
-            checked = showDeleted,
-            onCheckedChange = onShowDeletedChange,
-        )
-        RowDivider()
-        SwitchRow(
-            title = stringResource(Res.string.appearance_show_file_details),
-            description = stringResource(Res.string.appearance_show_file_details_desc),
-            checked = showFileDetails,
-            onCheckedChange = onShowFileDetailsChange,
-        )
-    }
+    // card width and the Display switches moved to Settings > Library & browsing
 
     SectionLabel(stringResource(Res.string.appearance_status_colours))
     StatusColours()

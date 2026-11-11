@@ -1,0 +1,500 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.settings.hub
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.TabletAndroid
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.core.screen.Screen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.settings.model.SettingsLayout
+import snd.komelia.settings.model.ThemeMode
+import snd.komelia.ui.LocalOfflineAvailable
+import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.settings.appearance.AppSettingsScreen
+import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
+import snd.komelia.ui.theme.Palettes
+import snd.komelia.ui.theme.ThemeBuilder
+import snd.webview.webviewIsAvailable
+
+/** The sections of the reorganised Settings, in order. */
+enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
+    APPEARANCE(Icons.Default.Palette, Res.string.settings_navigation_appearance),
+    LIBRARY(Icons.Default.GridView, Res.string.settings_section_library),
+    READING(Icons.AutoMirrored.Filled.MenuBook, Res.string.settings_section_reading),
+    OFFLINE(Icons.Default.Download, Res.string.settings_section_offline),
+    ACCOUNT(Icons.Default.Person, Res.string.settings_section_account),
+    SERVER(Icons.Default.Dns, Res.string.settings_section_server),
+    ADVANCED(Icons.Default.Science, Res.string.settings_section_advanced);
+
+    fun screen(): Screen = when (this) {
+        APPEARANCE -> AppSettingsScreen()
+        LIBRARY -> LibrarySettingsScreen()
+        READING -> ReadingSettingsScreen()
+        OFFLINE -> DownloadsOfflineSettingsScreen()
+        ACCOUNT -> AccountHubScreen()
+        SERVER -> ServerHubScreen()
+        ADVANCED -> AdvancedSettingsScreen()
+    }
+}
+
+/** The Settings screen's view model, for section screens that need the hub's state or actions (logout, layout). */
+val LocalSettingsNavigation = staticCompositionLocalOf<SettingsNavigationViewModel?> { null }
+
+/** True while a section is shown in the right-hand pane of a two-pane Settings (tablets, desktop). */
+val LocalSettingsInPane = staticCompositionLocalOf { false }
+
+/** Sections shown to this user: Server only for admins online; Downloads & offline only where downloads exist. */
+@Composable
+fun visibleSections(vm: SettingsNavigationViewModel): List<SettingsSection> {
+    val user = vm.user.collectAsState().value
+    val offline = vm.offline.collectAsState().value
+    val offlineAvailable = LocalOfflineAvailable.current
+    val isAdmin = user?.roleAdmin() ?: true
+    return SettingsSection.entries.filter {
+        when (it) {
+            SettingsSection.SERVER -> isAdmin && !offline
+            SettingsSection.OFFLINE -> offlineAvailable
+            else -> true
+        }
+    }
+}
+
+/** One line under each section: its current state, so it often doesn't need opening. */
+@Composable
+fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): String {
+    return when (section) {
+        SettingsSection.APPEARANCE -> {
+            val theme = vm.theme.collectAsState().value
+            val mode = when (theme.mode) {
+                ThemeMode.LIGHT -> stringResource(Res.string.appearance_mode_light)
+                ThemeMode.DARK -> stringResource(Res.string.appearance_mode_dark)
+                ThemeMode.BLACK -> stringResource(Res.string.appearance_mode_black)
+                ThemeMode.SYSTEM -> stringResource(Res.string.appearance_mode_system)
+            }
+            stringResource(Res.string.settings_sum_two, mode, Palettes.of(theme).name)
+        }
+
+        SettingsSection.LIBRARY -> stringResource(
+            Res.string.settings_sum_two,
+            stringResource(Res.string.settings_sum_cards, vm.cardWidth.collectAsState().value),
+            stringResource(
+                if (vm.showDeleted.collectAsState().value) Res.string.settings_sum_unavailable_shown
+                else Res.string.settings_sum_unavailable_hidden
+            )
+        )
+
+        SettingsSection.READING -> stringResource(
+            if (webviewIsAvailable()) Res.string.settings_sum_reading else Res.string.settings_sum_reading_images
+        )
+
+        SettingsSection.OFFLINE -> stringResource(
+            Res.string.settings_sum_two,
+            stringResource(if (vm.wifiOnly.collectAsState().value) Res.string.settings_sum_wifi_only else Res.string.settings_sum_any_network),
+            stringResource(if (vm.preferDownloads.collectAsState().value) Res.string.settings_sum_prefer_downloads else Res.string.settings_sum_stream)
+        )
+
+        SettingsSection.ACCOUNT -> {
+            if (vm.offline.collectAsState().value) stringResource(Res.string.settings_sum_account_offline)
+            else {
+                val user = vm.user.collectAsState().value
+                val host = vm.serverUrl.collectAsState().value.substringAfter("://").substringBefore("/")
+                listOfNotNull(user?.email, host.ifBlank { null }).joinToString(" · ")
+            }
+        }
+
+        SettingsSection.SERVER -> stringResource(Res.string.settings_sum_server)
+        SettingsSection.ADVANCED -> stringResource(Res.string.settings_sum_advanced)
+    }
+}
+
+// ---------------------------------------------------------------- layout A: grouped list
+
+/** Layout A: sections grouped into Your app / You / Server, each with an icon and its current state. */
+@Composable
+fun SettingsHubList(
+    vm: SettingsNavigationViewModel,
+    selected: SettingsSection?,
+    onOpen: (SettingsSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val sections = visibleSections(vm)
+    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp)) {
+        val groups = listOf(
+            Res.string.settings_group_app to listOf(
+                SettingsSection.APPEARANCE, SettingsSection.LIBRARY, SettingsSection.READING, SettingsSection.OFFLINE
+            ),
+            Res.string.settings_group_you to listOf(SettingsSection.ACCOUNT),
+            Res.string.settings_group_server to listOf(SettingsSection.SERVER),
+            null to listOf(SettingsSection.ADVANCED),
+        )
+        groups.forEach { (label, members) ->
+            val shown = members.filter { it in sections }
+            if (shown.isEmpty()) return@forEach
+            if (label != null) GroupLabel(stringResource(label)) else Spacer(Modifier.height(14.dp))
+            HubGroup {
+                shown.forEachIndexed { i, section ->
+                    if (i > 0) RowDivider()
+                    SectionRow(section, sectionSummary(section, vm), selected == section) { onOpen(section) }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+// ---------------------------------------------------------------- layout B: search + quick settings
+
+private data class SearchEntry(val section: SettingsSection, val label: String)
+
+/** Layout B (experimental): a search box over every setting, four quick toggles, then the sections. */
+@Composable
+fun SettingsHubSearch(
+    vm: SettingsNavigationViewModel,
+    selected: SettingsSection?,
+    onOpen: (SettingsSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val sections = visibleSections(vm)
+    val index = searchIndex().filter { it.section in sections }
+    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text(stringResource(Res.string.settings_search_hint)) },
+            leadingIcon = { Icon(Icons.Default.Search, null) },
+            singleLine = true,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        )
+        if (query.isNotBlank()) {
+            val hits = index.filter { it.label.contains(query.trim(), ignoreCase = true) }
+            Spacer(Modifier.height(10.dp))
+            if (hits.isEmpty()) {
+                Text(
+                    stringResource(Res.string.settings_search_none, query.trim()),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp),
+                )
+            } else HubGroup {
+                hits.forEachIndexed { i, hit ->
+                    if (i > 0) RowDivider()
+                    HubRow(
+                        title = hit.label,
+                        overline = stringResource(hit.section.title),
+                        onClick = { onOpen(hit.section) },
+                    )
+                }
+            }
+            return@Column
+        }
+
+        val offlineAvailable = LocalOfflineAvailable.current
+        val dark = ThemeBuilder.resolveMode(vm.theme.collectAsState().value.mode, isSystemInDarkTheme()) != ThemeMode.LIGHT
+        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuickTile(Icons.Default.DarkMode, stringResource(Res.string.settings_quick_dark), dark, Modifier.weight(1f)) { vm.setDarkMode(!dark) }
+                if (offlineAvailable) {
+                    val wifi = vm.wifiOnly.collectAsState().value
+                    QuickTile(Icons.Default.Wifi, stringResource(Res.string.settings_quick_wifi), wifi, Modifier.weight(1f)) { vm.setWifiOnly(!wifi) }
+                }
+            }
+            if (offlineAvailable) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val auto = vm.autoOffline.collectAsState().value
+                val prefer = vm.preferDownloads.collectAsState().value
+                QuickTile(Icons.Default.CloudOff, stringResource(Res.string.settings_quick_auto_offline), auto, Modifier.weight(1f)) { vm.setAutoOffline(!auto) }
+                QuickTile(Icons.Default.TabletAndroid, stringResource(Res.string.settings_quick_prefer), prefer, Modifier.weight(1f)) { vm.setPreferDownloads(!prefer) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        HubGroup {
+            sections.forEachIndexed { i, section ->
+                if (i > 0) RowDivider()
+                SectionRow(section, sectionSummary(section, vm), selected == section) { onOpen(section) }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun searchIndex(): List<SearchEntry> {
+    fun e(section: SettingsSection, vararg labels: String) = labels.map { SearchEntry(section, it) }
+    return buildList {
+        addAll(e(SettingsSection.APPEARANCE, stringResource(Res.string.settings_navigation_appearance),
+            stringResource(Res.string.appearance_mode), stringResource(Res.string.appearance_palette),
+            stringResource(Res.string.appearance_custom_colours), stringResource(Res.string.appearance_second_accent),
+            stringResource(Res.string.appearance_reader_follows), stringResource(Res.string.appearance_text_on_accent)))
+        addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.appearance_card_width),
+            stringResource(Res.string.appearance_show_deleted), stringResource(Res.string.appearance_show_file_details)))
+        addAll(e(SettingsSection.READING, stringResource(Res.string.settings_search_page_previews),
+            stringResource(Res.string.settings_image_volume_key_navigation), stringResource(Res.string.settings_image_preload_downloaded),
+            stringResource(Res.string.settings_image_clear_cache), stringResource(Res.string.settings_navigation_epub_reader)))
+        addAll(e(SettingsSection.OFFLINE, stringResource(Res.string.settings_offline_mode_wifi_only),
+            stringResource(Res.string.settings_offline_mode_prefer_local_content), stringResource(Res.string.settings_offline_mode_check_outdated),
+            stringResource(Res.string.settings_offline_mode_auto_offline), stringResource(Res.string.settings_offline_mode_storage_location),
+            stringResource(Res.string.downloads_title), stringResource(Res.string.storage_title)))
+        addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.settings_navigation_my_account),
+            stringResource(Res.string.settings_navigation_my_auth_activity), stringResource(Res.string.settings_account_offline_accounts),
+            stringResource(Res.string.settings_navigation_log_out)))
+        addAll(e(SettingsSection.SERVER, stringResource(Res.string.settings_navigation_server_general),
+            stringResource(Res.string.settings_navigation_server_users), stringResource(Res.string.settings_navigation_server_media_management),
+            stringResource(Res.string.settings_navigation_server_auth_activity), stringResource(Res.string.settings_navigation_announcements),
+            stringResource(Res.string.settings_navigation_komf_settings)))
+        addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_title),
+            stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_layout),
+            stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about)))
+    }
+}
+
+@Composable
+private fun QuickTile(icon: ImageVector, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val container = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+    val content = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    Surface(
+        color = container,
+        contentColor = content,
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).cursorForHand(),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Icon(icon, null, modifier = Modifier.size(20.dp))
+            Text(label, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(if (on) Res.string.settings_on else Res.string.settings_off),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------- layout C: rail (wide) / chips (narrow)
+
+/** Layout C on wide screens (experimental): a navigation rail with icons; the section gets the rest of the width. */
+@Composable
+fun SettingsHubRail(
+    vm: SettingsNavigationViewModel,
+    selected: SettingsSection?,
+    onOpen: (SettingsSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NavigationRail(modifier = modifier.verticalScroll(rememberScrollState())) {
+        visibleSections(vm).forEach { section ->
+            NavigationRailItem(
+                selected = selected == section,
+                onClick = { onOpen(section) },
+                icon = { Icon(section.icon, null) },
+                label = { Text(stringResource(section.title), maxLines = 2, style = MaterialTheme.typography.labelSmall) },
+                modifier = Modifier.cursorForHand(),
+            )
+        }
+    }
+}
+
+/** Layout C on phones (experimental): sections as chips across the top. */
+@Composable
+fun SettingsHubChips(
+    vm: SettingsNavigationViewModel,
+    selected: SettingsSection?,
+    onOpen: (SettingsSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        visibleSections(vm).forEach { section ->
+            FilterChip(
+                selected = selected == section,
+                onClick = { onOpen(section) },
+                label = { Text(stringResource(section.title)) },
+                leadingIcon = { Icon(section.icon, null, modifier = Modifier.size(18.dp)) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                modifier = Modifier.cursorForHand(),
+            )
+        }
+    }
+}
+
+/** The hub for [layout] where a list is shown (A and B; C has no list). */
+@Composable
+fun SettingsHubForLayout(
+    layout: SettingsLayout,
+    vm: SettingsNavigationViewModel,
+    selected: SettingsSection?,
+    onOpen: (SettingsSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (layout) {
+        SettingsLayout.SEARCH -> SettingsHubSearch(vm, selected, onOpen, modifier)
+        else -> SettingsHubList(vm, selected, onOpen, modifier)
+    }
+}
+
+// ---------------------------------------------------------------- building blocks (also used by section screens)
+
+@Composable
+fun GroupLabel(text: String) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+fun HubGroup(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)),
+    ) { Column(content = content) }
+}
+
+@Composable
+fun RowDivider() = Box(
+    Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant)
+)
+
+@Composable
+private fun SectionRow(section: SettingsSection, summary: String, selected: Boolean, onClick: () -> Unit) {
+    val badge = if (section == SettingsSection.SERVER) stringResource(Res.string.settings_badge_admin) else null
+    HubRow(
+        title = stringResource(section.title),
+        description = summary,
+        icon = section.icon,
+        badge = badge,
+        selected = selected,
+        onClick = onClick,
+    )
+}
+
+/** A tappable settings row: optional icon tile, title (with badge), a line under it, an optional value, and a chevron. */
+@Composable
+fun HubRow(
+    title: String,
+    onClick: (() -> Unit)?,
+    description: String? = null,
+    overline: String? = null,
+    value: String? = null,
+    icon: ImageVector? = null,
+    badge: String? = null,
+    selected: Boolean = false,
+    danger: Boolean = false,
+) {
+    val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val content = when {
+        danger -> MaterialTheme.colorScheme.error
+        selected -> MaterialTheme.colorScheme.onSecondaryContainer
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    val muted = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().background(background)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick).cursorForHand() else Modifier)
+            .heightIn(min = 52.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        if (icon != null) {
+            Box(
+                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp)) }
+        }
+        Column(Modifier.weight(1f)) {
+            if (overline != null) Text(overline, style = MaterialTheme.typography.labelSmall, color = muted)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = content, fontWeight = if (danger) FontWeight.Medium else null)
+                if (badge != null) {
+                    Text(
+                        badge.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = muted,
+                        modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                }
+            }
+            if (description != null) Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (value != null) Text(value, color = muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        if (onClick != null && !danger) Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = muted, modifier = Modifier.width(20.dp)
+        )
+    }
+}
+
+/** A small dot shown next to a row title (e.g. media errors). */
+@Composable
+fun ErrorDot() = Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error))

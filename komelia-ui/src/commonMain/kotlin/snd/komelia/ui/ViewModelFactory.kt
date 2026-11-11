@@ -593,6 +593,7 @@ class ViewModelFactory(
             platformType = platformType,
             updatesEnabled = dependencies.appUpdater != null,
             user = dependencies.komgaSharedState.authenticatedUser,
+            settingsRepository = appRepositories.settingsRepository,
         )
     }
 

@@ -10,6 +10,7 @@ import snd.komelia.db.ExposedRepository
 import snd.komelia.db.tables.AppSettingsTable
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.OnAccentText
+import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
@@ -48,6 +49,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
+                it[settingsLayout] = settings.settingsLayout.name
                 it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
 
@@ -83,6 +85,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             browseShowsBooks = get(AppSettingsTable.browseShowsBooks),
             showDeleted = get(AppSettingsTable.showDeleted),
             showFileDetails = get(AppSettingsTable.showFileDetails),
+            settingsLayout = runCatching { SettingsLayout.valueOf(get(AppSettingsTable.settingsLayout)) }
+                .getOrDefault(SettingsLayout.LIST),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let {
                 runCatching { Instant.parse(it) }.getOrNull()

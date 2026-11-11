@@ -27,6 +27,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V17__show_deleted.sql",
         "V18__theme_text_on_accent.sql",
         "V19__show_file_details.sql",
+        "V20__settings_layout.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

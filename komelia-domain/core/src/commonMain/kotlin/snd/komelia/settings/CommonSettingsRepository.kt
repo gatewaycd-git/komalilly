@@ -3,6 +3,7 @@ package snd.komelia.settings
 
 import kotlinx.coroutines.flow.Flow
 import snd.komelia.settings.model.AppTheme
+import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
 import snd.komelia.updates.AppVersion
@@ -48,6 +49,9 @@ interface CommonSettingsRepository {
 
     /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
     /** List books and series Komga marks deleted ("Unavailable": files gone, kept until the trash is emptied). */
+    fun getSettingsLayout(): Flow<SettingsLayout>
+    suspend fun putSettingsLayout(layout: SettingsLayout)
+
     /** Size, format and file path on book pages. */
     fun getShowFileDetails(): Flow<Boolean>
     suspend fun putShowFileDetails(show: Boolean)

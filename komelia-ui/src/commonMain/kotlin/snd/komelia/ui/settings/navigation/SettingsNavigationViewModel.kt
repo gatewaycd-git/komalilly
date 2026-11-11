@@ -1,5 +1,11 @@
 package snd.komelia.ui.settings.navigation
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.flowOf
+import snd.komelia.settings.model.ThemeSettings
+import snd.komelia.settings.model.ThemeMode
+import snd.komelia.settings.model.SettingsLayout
+import snd.komelia.settings.CommonSettingsRepository
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -46,7 +52,36 @@ class SettingsNavigationViewModel(
     val updatesEnabled: Boolean,
     val user: StateFlow<KomgaUser?>,
     komfEnabled: Flow<Boolean>,
+    private val settingsRepository: CommonSettingsRepository,
 ) : ScreenModel {
+    // what the Settings hub shows next to each section, and its quick toggles
+    val theme = settingsRepository.getThemeSettings().stateIn(screenModelScope, Eagerly, ThemeSettings())
+    val cardWidth = settingsRepository.getCardWidth().stateIn(screenModelScope, Eagerly, 170)
+    val showDeleted = settingsRepository.getShowDeleted().stateIn(screenModelScope, Eagerly, false)
+    val layout = settingsRepository.getSettingsLayout().stateIn(screenModelScope, Eagerly, SettingsLayout.LIST)
+    val wifiOnly = (offlineSettingsRepository?.getWifiOnlyDownloads() ?: flowOf(true))
+        .stateIn(screenModelScope, Eagerly, true)
+    val preferDownloads = (offlineSettingsRepository?.getPreferLocalContent() ?: flowOf(false))
+        .stateIn(screenModelScope, Eagerly, false)
+    val autoOffline = (offlineSettingsRepository?.getAutoOfflineOnStartup() ?: flowOf(true))
+        .stateIn(screenModelScope, Eagerly, true)
+    val serverUrl = currentServerUrl.stateIn(screenModelScope, Eagerly, "")
+    val offline: StateFlow<Boolean> = isOffline
+
+    fun setDarkMode(dark: Boolean) = screenModelScope.launch {
+        settingsRepository.putThemeSettings(theme.value.copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT))
+    }
+
+    fun setWifiOnly(enabled: Boolean) = screenModelScope.launch { offlineSettingsRepository?.putWifiOnlyDownloads(enabled) }
+    fun setPreferDownloads(enabled: Boolean) = screenModelScope.launch { offlineSettingsRepository?.putPreferLocalContent(enabled) }
+    fun setAutoOffline(enabled: Boolean) = screenModelScope.launch { offlineSettingsRepository?.putAutoOfflineOnStartup(enabled) }
+    fun setLayout(layout: SettingsLayout) = screenModelScope.launch { settingsRepository.putSettingsLayout(layout) }
+
+    val showFileDetails = settingsRepository.getShowFileDetails().stateIn(screenModelScope, Eagerly, false)
+    fun setCardWidth(width: Int) = screenModelScope.launch { settingsRepository.putCardWidth(width) }
+    fun setShowDeleted(show: Boolean) = screenModelScope.launch { settingsRepository.putShowDeleted(show) }
+    fun setShowFileDetails(show: Boolean) = screenModelScope.launch { settingsRepository.putShowFileDetails(show) }
+
     var hasMediaErrors by mutableStateOf(false)
         private set
     var newVersionIsAvailable by mutableStateOf(false)

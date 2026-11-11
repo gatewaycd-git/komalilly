@@ -1,0 +1,438 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.settings.hub
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.core.model.rememberScreenModel
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.Navigator
+import cafe.adriel.voyager.navigator.currentOrThrow
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.settings.model.SettingsLayout
+import snd.komelia.ui.LoadState
+import snd.komelia.ui.LocalOfflineAvailable
+import snd.komelia.ui.LocalViewModelFactory
+import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
+import snd.komelia.ui.dialogs.ConfirmationDialog
+import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.settings.SettingsScreenContainer
+import snd.komelia.ui.settings.account.AccountSettingsScreen
+import snd.komelia.ui.settings.analysis.MediaAnalysisScreen
+import snd.komelia.ui.settings.announcements.AnnouncementsScreen
+import snd.komelia.ui.settings.authactivity.AuthenticationActivityScreen
+import snd.komelia.ui.settings.epub.EpubReaderSettingsContent
+import snd.komelia.ui.settings.imagereader.ImageReaderSettingsContent
+import snd.komelia.ui.settings.komf.general.KomfSettingsScreen
+import snd.komelia.ui.settings.komf.jobs.KomfJobsScreen
+import snd.komelia.ui.settings.komf.mangabaka.KomfMangaBakaSettingsScreen
+import snd.komelia.ui.settings.komf.notifications.KomfNotificationSettingsScreen
+import snd.komelia.ui.settings.komf.processing.KomfProcessingSettingsScreen
+import snd.komelia.ui.settings.komf.providers.KomfProvidersSettingsScreen
+import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
+import snd.komelia.ui.settings.offline.downloads.DownloadsScreen
+import snd.komelia.ui.settings.offline.downloads.OfflineDownloadsContent
+import snd.komelia.ui.settings.offline.logs.OfflineLogsContent
+import snd.komelia.ui.settings.offline.storage.StorageScreen
+import snd.komelia.ui.settings.offline.users.OfflineUserSettingsContent
+import snd.komelia.ui.settings.server.ServerSettingsScreen
+import snd.komelia.ui.settings.updates.AppUpdatesScreen
+import snd.komelia.ui.settings.users.UsersScreen
+import snd.komelia.updates.AppVersion
+import snd.komf.api.MediaServer.KOMGA
+import snd.webview.webviewIsAvailable
+import kotlin.math.roundToInt
+
+/** The Settings view model for a section screen: pushed on phones, so it can't rely on the hub's instance. */
+@Composable
+private fun Screen.rememberSettingsVm(): SettingsNavigationViewModel {
+    val navigator = LocalNavigator.currentOrThrow
+    val root = remember(navigator) { generateSequence(navigator) { it.parent }.last() }
+    val factory = LocalViewModelFactory.current
+    return rememberScreenModel { factory.getSettingsNavigationViewModel(root) }
+}
+
+@Composable
+private fun SwitchRow(title: String, description: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title)
+            if (description != null) Text(
+                description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.cursorForHand())
+    }
+}
+
+// ---------------------------------------------------------------- Library & browsing
+
+/** Card width and what lists and book pages show (moved out of Appearance). */
+class LibrarySettingsScreen : Screen {
+    @Composable
+    override fun Content() {
+        val vm = rememberSettingsVm()
+        SettingsScreenContainer(stringResource(Res.string.settings_section_library)) {
+            val width = vm.cardWidth.collectAsState().value
+            var dragging by remember { mutableStateOf<Float?>(null) }
+            HubGroup {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Text("${stringResource(Res.string.appearance_card_width)}  ${(dragging ?: width.toFloat()).roundToInt()}")
+                    Slider(
+                        value = dragging ?: width.toFloat(),
+                        onValueChange = { dragging = it },
+                        onValueChangeFinished = { dragging?.let { vm.setCardWidth(it.roundToInt()) }; dragging = null },
+                        steps = 19,
+                        valueRange = 150f..350f,
+                        modifier = Modifier.cursorForHand(),
+                    )
+                    Card(Modifier.width((dragging ?: width.toFloat()).dp).aspectRatio(0.703f).align(Alignment.CenterHorizontally)) {}
+                }
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.appearance_show_deleted),
+                    stringResource(Res.string.appearance_show_deleted_desc),
+                    vm.showDeleted.collectAsState().value,
+                    { vm.setShowDeleted(it) },
+                )
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.appearance_show_file_details),
+                    stringResource(Res.string.appearance_show_file_details_desc),
+                    vm.showFileDetails.collectAsState().value,
+                    { vm.setShowFileDetails(it) },
+                )
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Reading
+
+/** Image reader and EPUB reader settings on one screen. */
+class ReadingSettingsScreen : Screen {
+    @Composable
+    override fun Content() {
+        val factory = LocalViewModelFactory.current
+        val imageVm = rememberScreenModel { factory.getImageReaderSettingsViewModel() }
+        LaunchedEffect(Unit) { imageVm.initialize() }
+        val epubAvailable = webviewIsAvailable()
+        val epubVm = if (epubAvailable) rememberScreenModel { factory.getEpubReaderSettingsViewModel() } else null
+        LaunchedEffect(Unit) { epubVm?.initialize() }
+
+        SettingsScreenContainer(stringResource(Res.string.settings_section_reading)) {
+            GroupLabel(stringResource(Res.string.settings_reading_images))
+            ImageReaderSettingsContent(
+                loadThumbnailPreviews = imageVm.loadThumbnailsPreview.collectAsState().value,
+                onLoadThumbnailPreviewsChange = imageVm::onLoadThumbnailsPreviewChange,
+                volumeKeysNavigation = imageVm.volumeKeysNavigation.collectAsState().value,
+                onVolumeKeysNavigationChange = imageVm::onVolumeKeysNavigationChange,
+                preloadDownloaded = imageVm.preloadDownloaded.collectAsState().value,
+                onPreloadDownloadedChange = imageVm::onPreloadDownloadedChange,
+                onCacheClear = imageVm::onClearImageCache,
+                onnxRuntimeSettingsState = imageVm.onnxRuntimeSettingsState,
+            )
+            if (epubVm != null) {
+                GroupLabel(stringResource(Res.string.settings_reading_epub))
+                when (val result = epubVm.state.collectAsState().value) {
+                    is LoadState.Error -> ErrorContent(result.exception)
+                    LoadState.Uninitialized, LoadState.Loading -> LoadingMaxSizeIndicator()
+                    is LoadState.Success<Unit> -> EpubReaderSettingsContent(
+                        epubVm.selectedEpubReader.collectAsState().value,
+                        epubVm::onSelectedTypeChange
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Downloads & offline
+
+/** Everything about downloads and reading without the server, with the queue and storage one tap away. */
+class DownloadsOfflineSettingsScreen : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val factory = LocalViewModelFactory.current
+        val vm = rememberScreenModel { factory.getOfflineModeSettingsViewModel() }
+        LaunchedEffect(Unit) { vm.initialize(navigator) }
+
+        SettingsScreenContainer(stringResource(Res.string.settings_section_offline)) {
+            GroupLabel(stringResource(Res.string.settings_offline_section_now))
+            HubGroup {
+                HubRow(stringResource(Res.string.downloads_title), onClick = { navigator.push(DownloadsScreen()) })
+                RowDivider()
+                HubRow(stringResource(Res.string.storage_title), onClick = { navigator.push(StorageScreen()) })
+            }
+            GroupLabel(stringResource(Res.string.settings_offline_section_options))
+            val state = vm.downloadsSate
+            OfflineDownloadsContent(
+                preferLocalContent = state.preferLocalContent.collectAsState().value,
+                onPreferLocalContentChange = state::onPreferLocalContentChange,
+                checkOutdatedDownloads = state.checkOutdatedDownloads.collectAsState().value,
+                onCheckOutdatedDownloadsChange = state::onCheckOutdatedDownloadsChange,
+                wifiOnlyDownloads = state.wifiOnlyDownloads.collectAsState(true).value,
+                onWifiOnlyDownloadsChange = state::onWifiOnlyDownloadsChange,
+                autoOfflineOnStartup = state.autoOfflineOnStartup.collectAsState().value,
+                onAutoOfflineOnStartupChange = state::onAutoOfflineOnStartupChange,
+                serverUnreachableTimeout = state.serverUnreachableTimeout.collectAsState().value,
+                onServerUnreachableTimeoutChange = state::onServerUnreachableTimeoutChange,
+                storageLocation = state.storageLocation.collectAsState().value,
+                onStorageLocationChange = state::onStorageLocationChange,
+                onStorageLocationReset = state::onStorageLocationReset,
+                downloads = state.downloads.collectAsState().value,
+                onDownloadCancel = state::onDownloadCancel
+            )
+        }
+    }
+}
+
+/** Account > Offline accounts: who can read the downloads without the server (was Offline Mode > Users). */
+class OfflineAccountsScreen : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val factory = LocalViewModelFactory.current
+        val vm = rememberScreenModel { factory.getOfflineModeSettingsViewModel() }
+        LaunchedEffect(Unit) { vm.initialize(navigator) }
+        SettingsScreenContainer(stringResource(Res.string.settings_account_offline_accounts)) {
+            val users = vm.usersState
+            OfflineUserSettingsContent(
+                currentUser = users.currentUser.collectAsState().value,
+                onlineServerUrl = users.onlineServerUrl.collectAsState().value,
+                isOffline = users.isOffline.collectAsState(false).value,
+                goOnline = users::goOnline,
+                loginAs = users::loginAs,
+                serverUsers = users.offlineUsers.collectAsState().value,
+                onServerDelete = users::onServerDelete,
+                onUserDelete = users::onUserDelete,
+            )
+        }
+    }
+}
+
+/** Advanced > Download and sync logs (was Offline Mode > Logs). */
+class OfflineLogsScreen : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val factory = LocalViewModelFactory.current
+        val vm = rememberScreenModel { factory.getOfflineModeSettingsViewModel() }
+        LaunchedEffect(Unit) { vm.initialize(navigator) }
+        SettingsScreenContainer(stringResource(Res.string.settings_advanced_logs)) {
+            val state = vm.logsState
+            OfflineLogsContent(
+                logs = state.logs.collectAsState().value,
+                totalPages = state.totalPages.collectAsState().value,
+                currentPage = state.pageNumber.collectAsState().value,
+                onPageChange = state::onPageChange,
+                selectedTab = state.tab.collectAsState().value,
+                onTabSelect = state::onTabChange,
+                onDelete = state::onLogsDelete
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Account
+
+/** Who you're signed in as, your account pages, offline accounts and logging out. */
+class AccountHubScreen : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val vm = rememberSettingsVm()
+        val offline = vm.offline.collectAsState().value
+        val user = vm.user.collectAsState().value
+        val offlineAvailable = LocalOfflineAvailable.current
+        var confirmLogout by remember { mutableStateOf(false) }
+
+        SettingsScreenContainer(stringResource(Res.string.settings_section_account)) {
+            HubGroup {
+                HubRow(
+                    title = user?.email ?: stringResource(Res.string.settings_section_account),
+                    description = if (offline) stringResource(Res.string.settings_account_offline_mode)
+                    else stringResource(Res.string.settings_account_signed_in, vm.serverUrl.collectAsState().value),
+                    onClick = null,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            HubGroup {
+                if (!offline) {
+                    HubRow(stringResource(Res.string.settings_navigation_my_account), onClick = { navigator.push(AccountSettingsScreen()) })
+                    RowDivider()
+                    HubRow(stringResource(Res.string.settings_navigation_my_auth_activity), onClick = { navigator.push(AuthenticationActivityScreen(true)) })
+                    RowDivider()
+                }
+                if (offlineAvailable) {
+                    HubRow(
+                        stringResource(Res.string.settings_account_offline_accounts),
+                        description = stringResource(Res.string.settings_account_offline_accounts_desc),
+                        onClick = { navigator.push(OfflineAccountsScreen()) },
+                    )
+                    RowDivider()
+                }
+                HubRow(stringResource(Res.string.settings_navigation_log_out), onClick = { confirmLogout = true }, danger = true)
+            }
+        }
+        if (confirmLogout) {
+            ConfirmationDialog(
+                title = stringResource(Res.string.settings_navigation_log_out),
+                body = stringResource(Res.string.settings_navigation_log_out_confirm),
+                buttonConfirm = stringResource(Res.string.settings_navigation_log_out),
+                buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
+                onDialogConfirm = vm::logout,
+                onDialogDismiss = { confirmLogout = false },
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Server (admins)
+
+/** Server administration and Komf, one level down from the hub. */
+class ServerHubScreen : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val vm = rememberSettingsVm()
+        LaunchedEffect(Unit) { vm.initialize() }
+        val komfEnabled = vm.komfEnabledFlow.collectAsState().value
+
+        SettingsScreenContainer(stringResource(Res.string.settings_section_server)) {
+            HubGroup {
+                HubRow(stringResource(Res.string.settings_navigation_server_general), onClick = { navigator.push(ServerSettingsScreen()) })
+                RowDivider()
+                HubRow(stringResource(Res.string.settings_navigation_server_users), onClick = { navigator.push(UsersScreen()) })
+                RowDivider()
+                HubRow(
+                    stringResource(Res.string.settings_navigation_server_media_management),
+                    onClick = { navigator.push(MediaAnalysisScreen()) },
+                    value = if (vm.hasMediaErrors) "!" else null,
+                )
+                RowDivider()
+                HubRow(stringResource(Res.string.settings_navigation_server_auth_activity), onClick = { navigator.push(AuthenticationActivityScreen(false)) })
+                RowDivider()
+                HubRow(stringResource(Res.string.settings_navigation_announcements), onClick = { navigator.push(AnnouncementsScreen()) })
+            }
+            GroupLabel(stringResource(Res.string.settings_navigation_komf_settings))
+            HubGroup {
+                HubRow(stringResource(Res.string.settings_navigation_komf_connection), onClick = { navigator.push(KomfSettingsScreen()) })
+                if (komfEnabled) {
+                    RowDivider()
+                    HubRow("MangaBaka (Beta)", onClick = { navigator.push(KomfMangaBakaSettingsScreen()) })
+                    RowDivider()
+                    HubRow(stringResource(Res.string.settings_navigation_komf_processing), onClick = { navigator.push(KomfProcessingSettingsScreen(KOMGA)) })
+                    RowDivider()
+                    HubRow(stringResource(Res.string.settings_navigation_komf_providers), onClick = { navigator.push(KomfProvidersSettingsScreen()) })
+                    RowDivider()
+                    HubRow(stringResource(Res.string.settings_navigation_komf_notifications), onClick = { navigator.push(KomfNotificationSettingsScreen()) })
+                    RowDivider()
+                    HubRow(stringResource(Res.string.settings_navigation_komf_jobs), onClick = { navigator.push(KomfJobsScreen()) })
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Advanced
+
+/** Experimental features (including the Settings layout), logs, updates and the version. */
+class AdvancedSettingsScreen : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val vm = rememberSettingsVm()
+        val keepNext = LocalViewModelFactory.current.getKeepNextDownloader()
+        val offlineAvailable = LocalOfflineAvailable.current
+
+        SettingsScreenContainer(stringResource(Res.string.settings_section_advanced)) {
+            GroupLabel(stringResource(Res.string.experimental_title))
+            Text(
+                stringResource(Res.string.experimental_intro),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+            )
+            HubGroup {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Text(stringResource(Res.string.settings_layout))
+                    Text(
+                        stringResource(Res.string.settings_layout_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val layout = vm.layout.collectAsState().value
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                        listOf(
+                            SettingsLayout.LIST to Res.string.settings_layout_list,
+                            SettingsLayout.SEARCH to Res.string.settings_layout_search,
+                            SettingsLayout.RAIL to Res.string.settings_layout_rail,
+                        ).forEach { (option, label) ->
+                            FilterChip(
+                                selected = layout == option,
+                                onClick = { vm.setLayout(option) },
+                                label = { Text(stringResource(label)) },
+                                modifier = Modifier.cursorForHand(),
+                            )
+                        }
+                    }
+                }
+                if (keepNext != null) {
+                    RowDivider()
+                    SwitchRow(
+                        stringResource(Res.string.experimental_keep_next),
+                        stringResource(Res.string.experimental_keep_next_description),
+                        keepNext.enabled.collectAsState().value,
+                        keepNext::setEnabled,
+                    )
+                }
+            }
+            GroupLabel(stringResource(Res.string.settings_advanced_about))
+            HubGroup {
+                if (offlineAvailable) {
+                    HubRow(stringResource(Res.string.settings_advanced_logs), onClick = { navigator.push(OfflineLogsScreen()) })
+                    RowDivider()
+                }
+                if (vm.updatesEnabled) {
+                    HubRow(stringResource(Res.string.settings_navigation_updates), onClick = { navigator.push(AppUpdatesScreen()) })
+                    RowDivider()
+                }
+                HubRow(
+                    title = stringResource(Res.string.settings_advanced_about),
+                    description = stringResource(Res.string.settings_advanced_version, AppVersion.current.toString()),
+                    onClick = null,
+                )
+            }
+        }
+    }
+}
