@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -448,7 +450,40 @@ class AdvancedSettingsScreen : Screen {
                     description = stringResource(Res.string.settings_advanced_version, AppVersion.current.toString()),
                     onClick = null,
                 )
+                RowDivider()
+                HubRow(
+                    title = stringResource(Res.string.settings_about_license),
+                    value = stringResource(Res.string.settings_about_license_value),
+                    onClick = { navigator.push(LicenseScreen()) },
+                )
+                RowDivider()
+                val uriHandler = LocalUriHandler.current
+                HubRow(
+                    title = stringResource(Res.string.settings_about_upstream),
+                    description = "github.com/Snd-R/Komelia",
+                    onClick = { uriHandler.openUri("https://github.com/Snd-R/Komelia") },
+                )
             }
+        }
+    }
+}
+
+/** Settings > Advanced > License: the Apache License 2.0 the app is distributed under, in full. */
+class LicenseScreen : Screen {
+    @Composable
+    override fun Content() {
+        var text by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) { text = runCatching { Res.readBytes("files/LICENSE.txt").decodeToString() }.getOrNull() }
+        SettingsScreenContainer(stringResource(Res.string.settings_about_license_value)) {
+            Text(
+                stringResource(Res.string.settings_about_license_intro),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text ?: "",
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -141,6 +141,8 @@ Changes compared to upstream:
   "Komelia Fork" (placeholder name), so it can be installed alongside the official Komelia.
 - **No self-updates**: the update check (Settings > Updates and the startup check) is turned off, since it looks at
   the official Komelia releases and would offer to install upstream instead of the fork.
+- **License in the app**: Settings > Advanced > About shows the Apache License 2.0 in full and credits Komelia by
+  Snd-R with a link to it.
 - **Experimental settings** (Settings > Experimental): features being tried out, off by default.
 - **Keep next books downloaded** (experimental, off by default; enable under Settings > Experimental): a per-series switch on the series page keeps the next unfinished books (2 by
   default, 1-5 chosen per series on its page) downloaded automatically as you read, refreshed when you

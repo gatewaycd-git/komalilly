@@ -611,6 +611,10 @@
     <string name="settings_layout_rail">Rail</string>
     <string name="settings_advanced_logs">Download and sync logs</string>
     <string name="settings_advanced_about">About</string>
+    <string name="settings_about_license">License</string>
+    <string name="settings_about_license_value">Apache License 2.0</string>
+    <string name="settings_about_license_intro">This app is a modified fork of Komelia by Snd-R, distributed under the same license. Files changed in the fork carry a notice saying so.</string>
+    <string name="settings_about_upstream">Based on Komelia by Snd-R</string>
     <string name="settings_advanced_version">Version %1$s, a fork of Komelia</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_none">No settings match "%1$s"</string>
