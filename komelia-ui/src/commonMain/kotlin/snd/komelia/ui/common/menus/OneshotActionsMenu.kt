@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import snd.komelia.ui.LocalHideLibraryTools
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -119,21 +121,24 @@ fun OneshotActionsMenu(
         onDismissRequest = onDismissRequest
     ) {
         if (isAdmin && !isOffline) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.book_analyze)) },
-                onClick = {
-                    actions.analyze(book)
-                    onDismissRequest()
-                }
-            )
+            // fork: library maintenance tools, hidden unless Settings > Library & browsing says otherwise
+            if (!LocalHideLibraryTools.current) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.book_analyze)) },
+                    onClick = {
+                        actions.analyze(book)
+                        onDismissRequest()
+                    }
+                )
 
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.book_refresh_metadata)) },
-                onClick = {
-                    actions.refreshMetadata(book)
-                    onDismissRequest()
-                }
-            )
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.book_refresh_metadata)) },
+                    onClick = {
+                        actions.refreshMetadata(book)
+                        onDismissRequest()
+                    }
+                )
+            }
 
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.book_add_to_readlist)) },

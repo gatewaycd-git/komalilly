@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.LocalHideLibraryTools
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -127,7 +128,10 @@ fun LibraryPicker(
                     onClick = { expanded = false; if (lib.id != library?.id) select(lib.id) },
                 )
             }
-            if (library != null && (isAdmin || isOffline)) {
+            // fork: library maintenance (scan, analyze, refresh, empty trash) and adding libraries follow
+            // Settings > Library & browsing > Hide edit and library tools; offline the menu only manages downloads
+            val hideTools = LocalHideLibraryTools.current
+            if (library != null && ((isAdmin && !hideTools) || isOffline)) {
                 HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.library_actions)) },
@@ -135,7 +139,7 @@ fun LibraryPicker(
                     onClick = { expanded = false; showActions = true },
                 )
             }
-            if (isAdmin && !isOffline) {
+            if (isAdmin && !isOffline && !hideTools) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.library_add_new)) },
                     leadingIcon = { Icon(Icons.Default.Add, null) },

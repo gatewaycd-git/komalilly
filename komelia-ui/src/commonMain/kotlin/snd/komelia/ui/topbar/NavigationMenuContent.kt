@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import snd.komelia.ui.LocalHideLibraryTools
 import androidx.compose.foundation.BasicTooltipBox
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
@@ -149,12 +151,13 @@ fun ColumnScope.LibrariesNavBarContent(
 
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val isOffline = LocalOfflineMode.current.collectAsState().value
+    val hideTools = LocalHideLibraryTools.current // fork: Hide edit and library tools
     NavButton(
         onClick = { onLibrariesClick() },
         icon = Icons.AutoMirrored.Filled.LibraryBooks,
         label = stringResource(Res.string.navbar_libraries),
         isSelected = false,
-        actionButton = if (!isAdmin || isOffline) null else {
+        actionButton = if (!isAdmin || isOffline || hideTools) null else {
             {
                 IconButton(onClick = { showLibraryAddDialog = true }) {
                     Icon(
@@ -173,7 +176,7 @@ fun ColumnScope.LibrariesNavBarContent(
             label = library.name,
             errorLabel = if (library.unavailable) stringResource(Res.string.navbar_libraries_unavailable) else null,
             isSelected = currentScreen is LibraryScreen && currentScreen.libraryId == library.id,
-            actionButton = if (!isAdmin && !isOffline) null else {
+            actionButton = if ((!isAdmin || hideTools) && !isOffline) null else {
                 {
                     var showMenu by remember { mutableStateOf(false) }
                     IconButton(onClick = { showMenu = true }) {
