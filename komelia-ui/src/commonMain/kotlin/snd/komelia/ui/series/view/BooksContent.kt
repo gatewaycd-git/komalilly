@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_reading_now
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.common.components.SortFilterButton
@@ -123,6 +124,8 @@ fun LazyGridScope.SeriesBooksContent(
     toolbarActions: (@Composable () -> Unit)? = null,
     /** Series page: the book to read next gets an "Up next" highlight and finished books are dimmed. */
     upNextBookId: KomgaBookId? = null,
+    /** The highlighted book is in progress ("Reading") rather than the next unread one ("Up next"). */
+    upNextReading: Boolean = false,
     /** Browse > Books: no page numbers or page size; the screen loads more while scrolling. */
     endlessScroll: Boolean = false,
 ) {
@@ -155,6 +158,7 @@ fun LazyGridScope.SeriesBooksContent(
             onBookSelect = onBookSelect,
             layout = booksState.layout,
             upNextBookId = upNextBookId,
+            upNextReading = upNextReading,
             dimRead = series != null,
         )
 
@@ -213,6 +217,7 @@ private fun LazyGridScope.BooksContent(
     onBookSelect: (KomeliaBook) -> Unit,
     layout: BooksLayout,
     upNextBookId: KomgaBookId?,
+    upNextReading: Boolean,
     dimRead: Boolean,
 ) {
     if (books.isEmpty()) {
@@ -231,6 +236,7 @@ private fun LazyGridScope.BooksContent(
                     selectedBooks = selectedBooks,
                     onBookSelect = onBookSelect,
                     upNextBookId = if (selectionMode) null else upNextBookId,
+                    upNextReading = upNextReading,
                     dimRead = dimRead && !selectionMode,
                 )
             }
@@ -628,6 +634,7 @@ private fun LazyGridScope.BooksGrid(
     selectedBooks: List<KomeliaBook> = emptyList(),
     onBookSelect: ((KomeliaBook) -> Unit)? = null,
     upNextBookId: KomgaBookId? = null,
+    upNextReading: Boolean = false,
     dimRead: Boolean = false,
 ) {
     items(books) { book ->
@@ -646,7 +653,7 @@ private fun LazyGridScope.BooksGrid(
             )
             if (upNext) {
                 Text(
-                    stringResource(Res.string.series_up_next),
+                    stringResource(if (upNextReading) Res.string.series_reading_now else Res.string.series_up_next),
                     style = MaterialTheme.typography.labelLarge,
                     color = cardAccent(),
                     modifier = Modifier.padding(top = 4.dp),

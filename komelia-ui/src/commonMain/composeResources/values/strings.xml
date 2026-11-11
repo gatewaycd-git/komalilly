@@ -178,6 +178,7 @@
     <string name="sort_filter_grid">Grid</string>
     <string name="sort_filter_list">List</string>
     <string name="series_up_next">Up next</string>
+    <string name="series_reading_now">Reading</string>
     <string name="series_download_menu_done">Downloaded</string>
     <string name="series_read_start">Start reading</string>
     <string name="series_read_start_number">Start #%1$s</string>

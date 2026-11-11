@@ -39,7 +39,8 @@ Changes compared to upstream:
 - **One "Sort & filter" button**: Browse and series book lists show the count plus a single Sort & filter button
   (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
   and Grid/List moved into the filter sheet.
-- **Up next on series pages**: the book the Continue button opens gets an orange outline and an "Up next" label,
+- **Up next on series pages**: the book the Continue button opens gets an orange outline, labelled "Reading" (in progress) or "Up next"
+  (first unread),
   so you can see where you are at a glance (finished books keep their ✓; covers are never faded for being read,
   since grey means "not available right now").
 - **Downloads screen**: each entry shows its cover, live progress (orange bar), and the size once done, grouped
@@ -51,8 +52,8 @@ Changes compared to upstream:
 - **One set of cover badges**: downloaded = white badge top left (red when the copy is outdated); unread = small
   orange dot, read = small check, top right; in progress = a thin orange bar along the bottom; series show their
   unread count as a rounded orange pill. Replaces the folded corner, the blue pin and the square counter.
-- **Series page: read first**: a big "Continue #3" / "Start #1" / "Read #1 again" button opens the first book
-  you haven't finished (hidden when that book can't be read here, e.g. offline and not downloaded). The download
+- **Series page: read first**: a big "Continue #3" / "Start #1" / "Read #1 again" button opens the book you're
+  reading (the most recently read unfinished one; otherwise the first unread one) (hidden when that book can't be read here, e.g. offline and not downloaded). The download
   choices (Download series, Download unread, Delete downloaded series) moved into one "Download ▾" menu, with
   "x of y downloaded" next to it.
 - **Back button on series, book, collection and read list pages** (phones/tablets): a back arrow next to the title returns to the

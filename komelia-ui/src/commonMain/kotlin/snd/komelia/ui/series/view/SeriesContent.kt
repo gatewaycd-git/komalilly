@@ -246,6 +246,7 @@ fun SeriesContent(
                             booksFilterState = booksState.filterState,
                             bookContextMenuActions = bookMenuActions,
                             upNextBookId = nextRead?.takeIf { it.kind != SeriesViewModel.NextRead.Kind.AGAIN }?.book?.id,
+                            upNextReading = nextRead?.kind == SeriesViewModel.NextRead.Kind.CONTINUE,
                         )
 
                         SeriesTab.COLLECTIONS -> item(span = { GridItemSpan(maxLineSpan) }) {

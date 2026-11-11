@@ -97,11 +97,15 @@ class SeriesViewModel(
             nextRead.value = null
             return
         }
-        val next = books.firstOrNull { it.readProgress?.completed != true }
+        // the book you're actually reading: the most recently read one that isn't finished (not simply the
+        // lowest-numbered unfinished one); otherwise the first unread book; otherwise start over
+        val reading = books.filter { it.readProgress?.completed == false }
+            .maxByOrNull { it.readProgress!!.lastModified }
+        val firstUnread = books.firstOrNull { it.readProgress == null }
         nextRead.value = when {
-            next == null -> NextRead(books.first(), NextRead.Kind.AGAIN)
-            books.any { it.readProgress != null } -> NextRead(next, NextRead.Kind.CONTINUE)
-            else -> NextRead(next, NextRead.Kind.START)
+            reading != null -> NextRead(reading, NextRead.Kind.CONTINUE)
+            firstUnread != null -> NextRead(firstUnread, NextRead.Kind.START)
+            else -> NextRead(books.first(), NextRead.Kind.AGAIN)
         }
     }
 
