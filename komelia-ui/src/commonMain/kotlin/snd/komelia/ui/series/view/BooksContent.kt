@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.common.components.SortFilterButton
+import androidx.compose.material3.FilterChip
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_per_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_grid
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_list
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_up_next
 import snd.komga.client.book.KomgaBookId
 import snd.komelia.ui.common.cards.cardAccent
@@ -304,61 +309,24 @@ private fun BooksToolBar(
 
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (!selectionMode) {
-                    if (width == COMPACT || width == MEDIUM) {
-                        IconButton(onClick = { showFilters = !showFilters }, modifier = Modifier.cursorForHand()) {
-                            Icon(
-                                Icons.Default.FilterList,
-                                null,
-                                tint = if (booksFilterState.isChanged) MaterialTheme.colorScheme.tertiary else LocalContentColor.current
-                            )
-                        }
-                    }
-
-                    PageSizeSelectionDropdown(booksPageSize, onBooksPageSizeChange)
-                    toolbarActions?.invoke()
-                }
-
-                Box(
-                    Modifier
-                        .background(
-                            if (booksLayout == LIST) MaterialTheme.colorScheme.surfaceVariant
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .clickable { onBooksLayoutChange(LIST) }
-                        .cursorForHand()
-                        .padding(10.dp)
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ViewList,
-                        null,
-                    )
-                }
-
-                Box(
-                    Modifier
-                        .background(
-                            if (booksLayout == GRID) MaterialTheme.colorScheme.surfaceVariant
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .clickable { onBooksLayoutChange(GRID) }
-                        .cursorForHand()
-                        .padding(10.dp)
-                ) {
-                    Icon(
-                        Icons.Default.GridView,
-                        null,
-                    )
-                }
+            // one "Sort & filter" button instead of filter icon + page size + two layout toggles
+            if (!selectionMode) {
+                SortFilterButton(
+                    changed = booksFilterState.isChanged,
+                    onClick = { showFilters = !showFilters },
+                    modifier = Modifier.padding(end = 10.dp),
+                )
+                toolbarActions?.invoke()
             }
         }
         if (showFilters) {
             BookFilterDialog(
                 filterState = booksFilterState,
-                onDismiss = { showFilters = false }
+                onDismiss = { showFilters = false },
+                pageSize = booksPageSize,
+                onPageSizeChange = onBooksPageSizeChange,
+                layout = booksLayout,
+                onLayoutChange = onBooksLayoutChange,
             )
         }
 
@@ -470,6 +438,10 @@ fun ExpandableBookFiltersRow(filterState: BooksFilterState) {
 fun BookFilterDialog(
     filterState: BooksFilterState,
     onDismiss: () -> Unit,
+    pageSize: Int? = null,
+    onPageSizeChange: (Int) -> Unit = {},
+    layout: BooksLayout? = null,
+    onLayoutChange: (BooksLayout) -> Unit = {},
 ) {
     val currentFilter = filterState.state.collectAsState().value
     AppDialog(
@@ -511,6 +483,32 @@ fun BookFilterDialog(
                         withLabel = true
                     )
 
+                // view options live here too, so the toolbar needs only one button
+                if (pageSize != null || layout != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (pageSize != null) {
+                            Text(stringResource(Res.string.sort_filter_per_page))
+                            PageSizeSelectionDropdown(pageSize, onPageSizeChange)
+                        }
+                        if (layout != null) {
+                            FilterChip(
+                                selected = layout == GRID,
+                                onClick = { onLayoutChange(GRID) },
+                                label = { Text(stringResource(Res.string.sort_filter_grid)) },
+                                leadingIcon = { Icon(Icons.Default.GridView, null) },
+                            )
+                            FilterChip(
+                                selected = layout == LIST,
+                                onClick = { onLayoutChange(LIST) },
+                                label = { Text(stringResource(Res.string.sort_filter_list)) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ViewList, null) },
+                            )
+                        }
+                    }
+                }
             }
         },
         header = {

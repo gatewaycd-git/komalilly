@@ -29,6 +29,9 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+- **One "Sort & filter" button**: Browse and series book lists show the count plus a single Sort & filter button
+  (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
+  and Grid/List moved into the filter sheet.
 - **Up next on series pages**: the book the Continue button opens gets an orange outline and an "Up next" label,
   and books you've finished are dimmed, so you can see where you are at a glance.
 - **Downloads screen**: each entry shows its cover, live progress (orange bar), and the size once done, grouped

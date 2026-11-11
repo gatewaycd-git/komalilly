@@ -171,6 +171,10 @@
     <string name="series_add_to_collection">Add to collection</string>
     <string name="series_download">Download series</string>
     <string name="series_download_menu">Download</string>
+    <string name="sort_and_filter">Sort &amp; filter</string>
+    <string name="sort_filter_per_page">Per page</string>
+    <string name="sort_filter_grid">Grid</string>
+    <string name="sort_filter_list">List</string>
     <string name="series_up_next">Up next</string>
     <string name="series_download_menu_done">Downloaded</string>
     <string name="series_read_start">Start reading</string>

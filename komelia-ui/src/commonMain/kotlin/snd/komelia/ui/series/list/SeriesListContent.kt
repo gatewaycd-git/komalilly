@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.list
 
+import snd.komelia.ui.common.components.SortFilterButton
+import androidx.compose.foundation.layout.width
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_per_page
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -172,10 +175,18 @@ private fun ToolBar(
 
             if (filterState != null) {
                 AnimatedVisibility(visible = showFilters) {
-                    SeriesFilterContent(
-                        filterState = filterState,
-                        onDismiss = { showFilters = false }
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        SeriesFilterContent(
+                            filterState = filterState,
+                            onDismiss = { showFilters = false }
+                        )
+                        // view option moved here from the toolbar
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.sort_filter_per_page))
+                            Spacer(Modifier.width(12.dp))
+                            PageSizeSelectionDropdown(pageSize, onPageSizeChange)
+                        }
+                    }
                 }
             }
 
@@ -201,17 +212,13 @@ private fun ToolBar(
 
                     Spacer(Modifier.weight(1f))
 
+                    // one "Sort & filter" button (the filter panel also holds the page size)
                     if (filterState != null) {
-                        val color =
-                            if (filterState.isChanged) MaterialTheme.colorScheme.tertiary
-                            else MaterialTheme.colorScheme.primary
-
-                        IconButton(onClick = { showFilters = !showFilters }, modifier = Modifier.cursorForHand()) {
-                            Icon(Icons.Default.FilterList, null, tint = color)
-                        }
-                    }
-
-                    PageSizeSelectionDropdown(pageSize, onPageSizeChange)
+                        SortFilterButton(
+                            changed = filterState.isChanged,
+                            onClick = { showFilters = !showFilters },
+                        )
+                    } else PageSizeSelectionDropdown(pageSize, onPageSizeChange)
                 } else if (toolbarActions != null) {
                     Spacer(Modifier.weight(1f))
                 }
