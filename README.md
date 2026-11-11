@@ -144,8 +144,6 @@ Changes compared to upstream:
   cancelling it no longer leaves "Change location" unresponsive.
 - **Storage overview** (Settings > Storage): space used by downloads in total and per series, with **Free up space**
   to delete the downloaded books you've already read (they stay on the server), per series or all at once.
-- **Installs next to the official app**: the Android app id is `io.github.snd_r.komelia.fork` and it's labelled
-  "Komelia Fork" (placeholder name), so it can be installed alongside the official Komelia.
 - **No self-updates**: the update check (Settings > Updates and the startup check) is turned off, since it looks at
   the official Komelia releases and would offer to install upstream instead of the fork.
 - **License in the app**: Settings > Advanced > About shows the Apache License 2.0 in full and credits Komelia by
@@ -200,6 +198,8 @@ The links below are for the official upstream builds, which don't include the ch
 
 ## Screenshots
 
+These are upstream Komelia's screenshots; Komalilly's themes, Settings and Browse look different.
+
 <details>
   <summary>Mobile</summary>
    <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Komelia" width="270">  
@@ -230,13 +230,18 @@ The links below are for the official upstream builds, which don't include the ch
 </details>
 
 ## Translations
-You can help translate this project to your language by using service provided by [Weblate](https://hosted.weblate.org/engage/komelia/)
+Komalilly's own new texts are English only for now. Upstream Komelia's texts are translated on Weblate: you can help
+translate Komelia to your language by using service provided by [Weblate](https://hosted.weblate.org/engage/komelia/)
 
 [![Translation status](https://hosted.weblate.org/widget/komelia/horizontal-auto.svg)](https://hosted.weblate.org/engage/komelia/)
 
 ## Build instructions
+These are upstream Komelia's instructions and apply to Komalilly too; clone this fork's repository instead of upstream
+to build Komalilly (app ID `app.komalilly`). For a complete, working Android debug build, see the CI workflow in
+`.gitea/workflows/android-debug.yml` and its image `.gitea/ci/Dockerfile`.
+
 Make sure you download all git submodules\
-`git clone --recurse-submodules https://github.com/Snd-R/Komelia` \
+`git clone --recurse-submodules https://github.com/Snd-R/Komelia` (upstream) \
 if you already cloned repository without recurse command run\
 `git submodule update --init --recursive`
 
