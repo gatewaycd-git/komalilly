@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -168,23 +167,15 @@ private fun BookImageOverlay(
         Column {
             Row {
                 if (book.downloaded) {
-                    val tint =
-                        if (book.isLocalFileOutdated || book.remoteFileUnavailable) MaterialTheme.colorScheme.errorContainer
-                        else MaterialTheme.colorScheme.secondary
-                    Icon(
-                        imageVector = Icons.Filled.OfflinePin,
-                        contentDescription = null,
-                        tint = tint,
-                        modifier = Modifier
-                            .padding(1.dp)
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black)
-                    )
+                    DownloadedBadge(outdated = book.isLocalFileOutdated || book.remoteFileUnavailable)
                 }
-
                 Spacer(Modifier.weight(1f))
-                if (book.readProgress == null) BookUnreadTick()
+                val progress = book.readProgress
+                when {
+                    progress == null -> UnreadBadge()
+                    progress.completed -> ReadBadge()
+                    else -> {}
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))
@@ -217,11 +208,13 @@ private fun BookImageOverlay(
 
             val readProgress = book.readProgress
             if (readProgress != null && !readProgress.completed) {
+                // one thin continuous bar (no gap, no stop dot)
                 LinearProgressIndicator(
                     progress = { getReadProgressPercentage(book) },
-                    color = MaterialTheme.colorScheme.tertiary,
-                    trackColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
-                    modifier = Modifier.height(6.dp).fillMaxWidth().background(Color.Black),
+                    color = cardAccent(),
+                    trackColor = Color.Black.copy(alpha = 0.6f),
+                    gapSize = 0.dp,
+                    modifier = Modifier.height(4.dp).fillMaxWidth(),
                     drawStopIndicator = {}
                 )
             }
@@ -283,24 +276,6 @@ private fun BookDownloadCardOverlay(book: KomeliaBook) {
         null -> {}
     }
 
-}
-
-@Composable
-private fun BookUnreadTick() {
-    val color = MaterialTheme.colorScheme.tertiary
-    Canvas(modifier = Modifier.size(30.dp)) {
-        val trianglePath = Path().apply {
-            moveTo(0f, 0f)
-            lineTo(x = size.width, y = size.height)
-            lineTo(x = size.width, y = size.height)
-            lineTo(x = size.width, y = 0f)
-        }
-
-        drawPath(
-            color = color,
-            path = trianglePath
-        )
-    }
 }
 
 @Composable

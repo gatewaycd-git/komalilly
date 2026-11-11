@@ -197,16 +197,7 @@ private fun SeriesImageOverlay(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.TopEnd
             ) {
-                Box(
-                    modifier = Modifier.size(30.dp).background(MaterialTheme.colorScheme.tertiary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "${series.booksUnreadCount}",
-                        color = MaterialTheme.colorScheme.onTertiary,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
+                UnreadCountBadge(series.booksUnreadCount)
             }
         }
 

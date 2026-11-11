@@ -1,0 +1,98 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.common.cards
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/*
+ * One set of cover badges for every card, in one accent colour:
+ * - top left: downloaded (solid white circle, dark icon; red when the downloaded copy is outdated)
+ * - top right: reading status (orange dot = unread, small check = read; in progress shows the bar instead)
+ * - series: unread books as a rounded orange pill, top right
+ */
+
+private val badgeBackground = Color.Black.copy(alpha = 0.8f)
+
+/** The one accent used by reading badges and progress bars. */
+@Composable
+fun cardAccent() = MaterialTheme.colorScheme.tertiary
+
+@Composable
+fun DownloadedBadge(outdated: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .padding(6.dp)
+            .size(24.dp)
+            .background(if (outdated) MaterialTheme.colorScheme.error else Color.White, CircleShape)
+            .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.DownloadDone,
+            contentDescription = null,
+            tint = if (outdated) MaterialTheme.colorScheme.onError else Color.Black,
+            modifier = Modifier.size(17.dp),
+        )
+    }
+}
+
+@Composable
+fun UnreadBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .padding(8.dp)
+            .size(12.dp)
+            .background(cardAccent(), CircleShape)
+            .border(1.5.dp, Color.Black.copy(alpha = 0.5f), CircleShape)
+    )
+}
+
+@Composable
+fun ReadBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.padding(6.dp).size(22.dp).background(badgeBackground, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Check,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(15.dp),
+        )
+    }
+}
+
+@Composable
+fun UnreadCountBadge(count: Int, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .padding(6.dp)
+            .widthIn(min = 24.dp)
+            .background(cardAccent(), RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "$count",
+            color = MaterialTheme.colorScheme.onTertiary,
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}

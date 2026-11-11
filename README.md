@@ -29,6 +29,9 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+- **One set of cover badges**: downloaded = white badge top left (red when the copy is outdated); unread = small
+  orange dot, read = small check, top right; in progress = a thin orange bar along the bottom; series show their
+  unread count as a rounded orange pill. Replaces the folded corner, the blue pin and the square counter.
 - **Series page: read first**: a big "Continue #3" / "Start #1" / "Read #1 again" button opens the first book
   you haven't finished (hidden when that book can't be read here, e.g. offline and not downloaded). The download
   choices (Download series, Download unread, Delete downloaded series) moved into one "Download ▾" menu, with
