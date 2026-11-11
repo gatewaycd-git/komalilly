@@ -108,7 +108,8 @@ class LoginScreen : Screen {
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                         onOfflineSelect = { rootNavigator.replaceAll(OfflineLoginScreen()) },
                         canGoOfflineAsCurrentUser = viewModel.canGoOfflineAsCurrentUser.collectAsState(false).value,
-                        goOfflineAsCurrentUser = viewModel::offlineLogin
+                        goOfflineAsCurrentUser = viewModel::offlineLogin,
+                        autoLoginUnreachable = viewModel.autoLoginUnreachable.collectAsState().value,
                     )
 
                     else -> KomfLoginContent(

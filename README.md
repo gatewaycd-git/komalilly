@@ -64,6 +64,9 @@ Changes compared to upstream:
   automatically" switch (Settings > Offline, on by default): turned off, the app instead asks whether to go
   offline after the retry phase, and the red bar keeps a "Go offline" button. While it already shows the
   downloads, no "Go offline" button is offered.
+- **Friendlier startup when the server is down** (with "Go offline automatically" off): instead of red error text
+  and three equal buttons, a calm page - "Can't reach your server", what it means in plain words, a main
+  **Read downloaded books** button, **Try again**, and a small "Use another server or account" link.
 - **Offline shows only downloads**: in offline mode (and while showing downloads because the server is down) every
   list - Home, Browse, series pages, search, On deck - shows only downloaded books; no greyed-out covers. Series
   pages count the downloaded books and still say "x of y downloaded". Greyed covers are only for the online

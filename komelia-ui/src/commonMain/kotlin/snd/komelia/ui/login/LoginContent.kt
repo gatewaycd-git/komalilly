@@ -1,6 +1,24 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.text.style.TextAlign
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_unreachable_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_unreachable_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_unreachable_body_no_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_error_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_read_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_try_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_other_account
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -77,6 +95,7 @@ fun LoginContent(
     onOfflineSelect: () -> Unit,
     canGoOfflineAsCurrentUser: Boolean,
     goOfflineAsCurrentUser: () -> Unit,
+    autoLoginUnreachable: Boolean = false,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -86,7 +105,9 @@ fun LoginContent(
             onAutoLoginRetry = onAutoLoginRetry,
             canGoOfflineAsCurrentUser = canGoOfflineAsCurrentUser,
             goOfflineAsCurrentUser = goOfflineAsCurrentUser,
-            onErrorDismiss = { showAutoLoginError = false }
+            onErrorDismiss = { showAutoLoginError = false },
+            serverUnreachable = autoLoginUnreachable,
+            serverUrl = url,
         )
     } else {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -195,40 +216,79 @@ fun ColumnScope.LoginForm(
     Spacer(Modifier.imePadding())
 }
 
+/**
+ * Shown when the saved login can't connect at startup. A calm page (same look as the in-app "can't reach the
+ * server" pages): what happened in plain words, one clear main action, and the less common ones below it.
+ */
 @Composable
 fun AutoLoginError(
     autoLoginError: String,
     onAutoLoginRetry: () -> Unit,
     canGoOfflineAsCurrentUser: Boolean,
     goOfflineAsCurrentUser: () -> Unit,
-    onErrorDismiss: () -> Unit
+    onErrorDismiss: () -> Unit,
+    serverUnreachable: Boolean = false,
+    serverUrl: String = "",
 ) {
+    if (!hasLanPermission()) {
+        LanAccessRequestDialog { onAutoLoginRetry() }
+    }
     Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier.widthIn(max = 520.dp).padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (!hasLanPermission()) {
-            LanAccessRequestDialog { onAutoLoginRetry() }
-        }
-
-        Text(
-            autoLoginError,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.error
+        Icon(
+            if (serverUnreachable) Icons.Default.CloudOff else Icons.Default.ErrorOutline,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(44.dp),
         )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(
+                if (serverUnreachable) Res.string.login_startup_unreachable_title
+                else Res.string.login_startup_error_title
+            ),
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(10.dp))
+        val host = serverUrl.removePrefix("https://").removePrefix("http://").trimEnd('/')
+        Text(
+            when {
+                !serverUnreachable -> autoLoginError
+                canGoOfflineAsCurrentUser -> stringResource(Res.string.login_startup_unreachable_body, host)
+                else -> stringResource(Res.string.login_startup_unreachable_body_no_downloads, host)
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(onClick = {
-                onErrorDismiss()
-            }) { Text(stringResource(Res.string.login_with_another_account)) }
-            if (canGoOfflineAsCurrentUser) {
-                Button(onClick = goOfflineAsCurrentUser) { Text(stringResource(Res.string.login_go_offline)) }
+        // the main action: reading what's on the device; otherwise trying again is the main action
+        if (canGoOfflineAsCurrentUser) {
+            Button(onClick = goOfflineAsCurrentUser, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.AutoMirrored.Filled.MenuBook, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.login_startup_read_downloads))
             }
-
-            Button(onClick = onAutoLoginRetry) { Text(stringResource(Res.string.login_retry)) }
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(onClick = onAutoLoginRetry, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.login_startup_try_again))
+            }
+        } else {
+            Button(onClick = onAutoLoginRetry, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.login_startup_try_again))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onErrorDismiss) {
+            Text(stringResource(Res.string.login_startup_other_account))
         }
     }
 }

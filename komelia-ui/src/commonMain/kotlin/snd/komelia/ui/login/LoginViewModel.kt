@@ -72,6 +72,9 @@ class LoginViewModel(
     var autoLoginError = MutableStateFlow<String?>(null)
     val offlineIsAvailable = MutableStateFlow(false)
     private val offlineUser = MutableStateFlow<OfflineUser?>(null)
+
+    /** The startup login failed because the server didn't answer (not e.g. a wrong password). */
+    val autoLoginUnreachable = MutableStateFlow(false)
     val canGoOfflineAsCurrentUser = offlineUser.map { it != null }
 
     private val hasLanPermission = MutableStateFlow(false)
@@ -169,6 +172,7 @@ class LoginViewModel(
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
             if (isServerUnreachable(e) && tryAutoOffline()) return
+            autoLoginUnreachable.value = isServerUnreachable(e)
             mutableState.value = LoadState.Error(e)
             autoLoginError.value = when (e) {
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url)
