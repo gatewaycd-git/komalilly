@@ -129,18 +129,11 @@ class LibraryScreen(
                         }
 
                         when (vm.currentTab) {
-                            SERIES -> BrowseTab(
-                                seriesTabState = vm.seriesTabState,
-                                toolbarActions = {
-                                    LibraryActionsMenuButton(vm.library.collectAsState().value, vm.libraryActions())
-                                }
-                            )
+                            // the library's actions (scan, refresh metadata, ...) live only in the libraries drawer
+                            SERIES -> BrowseTab(seriesTabState = vm.seriesTabState)
                             BOOKS -> BooksTab(
                                 booksState = vm.booksTabState,
                                 cardWidth = vm.cardWidth.collectAsState().value,
-                                toolbarActions = {
-                                    LibraryActionsMenuButton(vm.library.collectAsState().value, vm.libraryActions())
-                                }
                             )
 
                             COLLECTIONS -> CollectionsTab(vm.collectionsTabState)
@@ -156,7 +149,6 @@ class LibraryScreen(
     @Composable
     private fun BrowseTab(
         seriesTabState: LibrarySeriesTabState,
-        toolbarActions: @Composable () -> Unit,
     ) {
         val navigator = LocalNavigator.currentOrThrow
         LaunchedEffect(seriesTabState) { seriesTabState.initialize(seriesFilter) }
@@ -194,7 +186,6 @@ class LibraryScreen(
                     onPageChange = seriesTabState::onPageChange,
 
                     minSize = seriesTabState.cardWidth.collectAsState().value,
-                    toolbarActions = toolbarActions,
                 )
             }
         }
@@ -204,7 +195,6 @@ class LibraryScreen(
     private fun BooksTab(
         booksState: SeriesBooksState,
         cardWidth: Dp,
-        toolbarActions: @Composable () -> Unit,
     ) {
         val navigator = LocalNavigator.currentOrThrow
         val coroutineScope = rememberCoroutineScope()
@@ -239,7 +229,6 @@ class LibraryScreen(
                 booksFilterState = booksState.filterState,
                 bookContextMenuActions = booksState.bookMenuActions(),
                 scrollState = scrollState,
-                toolbarActions = toolbarActions,
             )
         }
     }

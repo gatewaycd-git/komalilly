@@ -26,7 +26,7 @@ Changes compared to upstream:
   like the Series counter, sorted by series and then issue number so each series stays together). Browse reopens on
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
-  ...) moved to a menu next to the page size selector.
+  ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
 - **Back button on series, book, collection and read list pages** (phones/tablets): a back arrow next to the title returns to the
   Browse, Home or Search page you came from, at the same scroll position. Search no longer re-runs the
   search or pops up the keyboard when you come back to its results.
