@@ -40,7 +40,8 @@ Changes compared to upstream:
   (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
   and Grid/List moved into the filter sheet.
 - **Up next on series pages**: the book the Continue button opens gets an orange outline and an "Up next" label,
-  and books you've finished are dimmed, so you can see where you are at a glance.
+  so you can see where you are at a glance (finished books keep their ✓; covers are never faded for being read,
+  since grey means "not available right now").
 - **Downloads screen**: each entry shows its cover, live progress (orange bar), and the size once done, grouped
   under its series.
 - **Reader**: the page label shows the total ("12 / 28"), and the settings button is a plain icon instead of a

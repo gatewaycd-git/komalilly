@@ -633,7 +633,6 @@ private fun LazyGridScope.BooksGrid(
     items(books) { book ->
         Column {
             val upNext = book.id == upNextBookId
-            val read = book.readProgress?.completed == true
             BookImageCard(
                 book = book,
                 onBookClick = onBookClick?.let { { onBookClick(book) } },
@@ -641,13 +640,9 @@ private fun LazyGridScope.BooksGrid(
                 bookMenuActions = bookMenuActions,
                 isSelected = selectedBooks.any { it.id == book.id },
                 onSelect = onBookSelect?.let { { onBookSelect(book) } },
-                modifier = when {
-                    // the book the Continue button opens: an accent outline and label
-                    upNext -> Modifier.border(3.dp, cardAccent(), RoundedCornerShape(8.dp))
-                    // already read: fade back so where you are stands out
-                    dimRead && read -> Modifier.alpha(0.45f)
-                    else -> Modifier
-                },
+                // the book the Continue button opens: an accent outline and label. Read books are not faded:
+                // grey/faded covers only mean "not available right now" (user, 2026-11-10); they keep their ✓ badge.
+                modifier = if (upNext) Modifier.border(3.dp, cardAccent(), RoundedCornerShape(8.dp)) else Modifier,
             )
             if (upNext) {
                 Text(
