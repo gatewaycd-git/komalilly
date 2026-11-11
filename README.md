@@ -1,8 +1,8 @@
-# Komelia - Komga media client
+# Komalilly - Komga media client
 
 ## About this fork
 
-This is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R, distributed under the same
+Komalilly (app ID `app.komalilly`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R, distributed under the same
 [Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the upstream project. Files changed from
 upstream carry a "Modified in this fork" notice at the top; files added by the fork are new work under the same
 license.
@@ -180,6 +180,9 @@ Changes compared to upstream:
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
   link, instead of going straight to the login form.
 - Build fixes for Android and web targets.
+- **Own name and app ID**: the fork is called Komalilly and installs as `app.komalilly` (it was "Komelia Fork",
+  `io.github.snd_r.komelia.fork`), so it sits beside upstream Komelia instead of replacing it. The desktop installer
+  has its own identity too. Data doesn't carry over from the old fork install: sign in and download again.
 - **Automatic debug builds**: a Gitea Actions workflow (`.gitea/workflows/android-debug.yml`) builds a debug APK on
   every push to the working branch, in a CI image with the JDK, Node and Android SDK (`.gitea/ci/Dockerfile`). The
   prebuilt native libraries come from a package on the same Gitea server, since they aren't in git.

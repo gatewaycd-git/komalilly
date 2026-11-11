@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import androidx.compose.foundation.border
@@ -169,7 +170,7 @@ private fun ApplicationScope.MainAppContent(
     val undecorated = remember { canIntegrateWithSystemBar() && DesktopPlatform.Current == Linux }
 
     Window(
-        title = "Komelia",
+        title = "Komalilly",
         onCloseRequest = {
             onCloseRequest()
             exitApplication()

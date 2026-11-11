@@ -63,6 +63,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: komelia-debug-apk
+          name: komalilly-debug-apk
           path: komelia-app/androidApp/build/outputs/apk/debug/*.apk
           retention-days: 14

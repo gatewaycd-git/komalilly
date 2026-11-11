@@ -71,7 +71,7 @@ android {
     }
     defaultConfig {
         // own app id so the fork installs next to the official Komelia (different signing key)
-        applicationId = "io.github.snd_r.komelia.fork"
+        applicationId = "app.komalilly"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = libs.versions.android.versionCode.get().toInt()

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -52,7 +53,7 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "Komelia"
+            packageName = "Komalilly"
             packageVersion = libs.versions.app.version.get()
             description = "Komga media client"
             vendor = "Snd-R"
@@ -63,7 +64,7 @@ compose.desktop {
 
             windows {
                 menu = true
-                upgradeUuid = "40E86376-4E7C-41BF-8E3B-754065032B22"
+                upgradeUuid = "8F6C2A1E-3B7D-4E59-9A0C-5D1B7E2F4C83" // fork: own installer identity, so it never replaces upstream Komelia
                 iconFile.set(project.file("src/main/resources/ic_launcher.ico"))
             }
 
