@@ -141,7 +141,7 @@ class Theme(
             ThemeType.DARK
         )
 
-        /** The theme new installs start with (Light, Amber). */
+        /** The theme new installs start with (Light, Marigold). */
         val DEFAULT: Theme by lazy { ThemeBuilder.build(ThemeSettings(), systemDark = false) }
 
         private fun legacy(scheme: ColorScheme, type: ThemeType) =

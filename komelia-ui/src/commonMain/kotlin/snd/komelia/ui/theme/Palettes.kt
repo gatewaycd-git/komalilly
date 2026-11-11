@@ -26,8 +26,8 @@ data class Palette(
 
 object Palettes {
     val presets = listOf(
-        Palette("amber", "Amber", Color(0xFFE39B2E), Tone.NEUTRAL, Color(0xFF5B8DEF)),
-        Palette("classic", "Classic", Color(0xFF5783D4), Tone.NEUTRAL, Color(0xFFF2A531)),
+        Palette("amber", "Marigold", Color(0xFFE39B2E), Tone.NEUTRAL, Color(0xFF5B8DEF)),
+        Palette("classic", "Bluebell", Color(0xFF5783D4), Tone.NEUTRAL, Color(0xFFF2A531)),
         Palette("ember", "Ember", Color(0xFFE4572E), Tone.WARM, Color(0xFFF2B33D)),
         Palette("rose", "Rose", Color(0xFFE5577E), Tone.WARM, Color(0xFF7FB3D5)),
         Palette("plum", "Plum", Color(0xFFA66CD9), Tone.TINTED, Color(0xFFE6A23C)),
@@ -36,7 +36,7 @@ object Palettes {
         Palette("moss", "Moss", Color(0xFF7FA650), Tone.WARM, Color(0xFFD9A441)),
         Palette("sakura", "Sakura", Color(0xFFEE8FB4), Tone.TINTED, Color(0xFF8FB8EE)),
         Palette("paper", "Paper", Color(0xFFA8703A), Tone.PAPER, Color(0xFF4F7CA8)),
-        Palette("slate", "Slate", Color(0xFF6F95B8), Tone.COOL, Color(0xFFD49A5A)),
+        Palette("slate", "Storm", Color(0xFF6F95B8), Tone.COOL, Color(0xFFD49A5A)),
         Palette("mono", "Mono", Color(0xFF9AA0A6), Tone.NEUTRAL, Color(0xFFE39B2E), mono = true),
     )
 

@@ -9,8 +9,8 @@ license.
 
 Changes compared to upstream:
 
-- **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Amber by
-  default, Classic, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Slate, Mono) plus Custom colours
+- **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
+  default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or
   Black, with a warning when the pick is hard to read). One accent colours buttons, selection, badges and
   progress; "Second accent" gives reading badges and progress their own colour. Every colour is derived from the
