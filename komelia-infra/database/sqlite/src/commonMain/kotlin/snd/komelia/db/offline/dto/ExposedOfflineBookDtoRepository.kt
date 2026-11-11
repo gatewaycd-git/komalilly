@@ -209,7 +209,8 @@ class ExposedOfflineBookDtoRepository(
                 if (userId != OfflineUser.ROOT) {
                     andWhere { bookTable.libraryId.inSubQuery(librariesCondition) }
                 }
-            }.groupBy(bookTable.id)
+            }
+            // no groupBy here: grouping by book made every group count 1, so the total was always 1
             .firstOrNull()
             ?.let { it[bookTable.id.countDistinct()] } ?: 0
 

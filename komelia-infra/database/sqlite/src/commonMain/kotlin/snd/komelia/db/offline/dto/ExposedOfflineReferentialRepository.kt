@@ -204,15 +204,16 @@ class ExposedOfflineReferentialRepository(
         filterBy: FilterBy?
     ): Page<KomgaAuthor> {
         return transaction {
-            val query = bookMetaAggregationAuthorTable
-                .apply {
-                    if (filterBy?.type == FilterByType.LIBRARY) join(
-                        otherTable = seriesTable,
-                        joinType = JoinType.LEFT,
-                        onColumn = bookMetaAggregationAuthorTable.seriesId,
-                        otherColumn = seriesTable.id,
-                    )
-                }
+            // the join must be used, not just built: `apply { join(...) }` dropped it, so the library filter
+            // failed with "no such column: SERIES.library_id"
+            val source =
+                if (filterBy?.type == FilterByType.LIBRARY) bookMetaAggregationAuthorTable.join(
+                    otherTable = seriesTable,
+                    joinType = JoinType.LEFT,
+                    onColumn = bookMetaAggregationAuthorTable.seriesId,
+                    otherColumn = seriesTable.id,
+                ) else bookMetaAggregationAuthorTable
+            val query = source
                 .select(bookMetaAggregationAuthorTable.name, bookMetaAggregationAuthorTable.role)
                 .withDistinct()
                 .apply {
