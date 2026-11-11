@@ -636,6 +636,11 @@
     <string name="heartbeat_unreachable_message">The server hasn't responded for a while. Switch to offline mode to keep reading downloaded books?</string>
     <string name="heartbeat_unreachable_message_no_offline">The server hasn't responded for a while. No books from this server are downloaded, so offline mode isn't available.</string>
     <string name="heartbeat_go_offline">Go offline</string>
+    <string name="heartbeat_waiting">Waiting for the server…</string>
+    <string name="heartbeat_waiting_go_offline">Waiting for the server · Go offline…</string>
+    <string name="heartbeat_go_offline_options">Go offline…</string>
+    <string name="waiting_page_title">Waiting for the server…</string>
+    <string name="waiting_page_message">This page loads by itself as soon as the server answers. Settings and your downloaded books still work.</string>
     <string name="heartbeat_keep_waiting">Keep waiting</string>
     <string name="heartbeat_ok">OK</string>
     <string name="settings_offline_mode_check_outdated">Check downloaded books for newer versions</string>

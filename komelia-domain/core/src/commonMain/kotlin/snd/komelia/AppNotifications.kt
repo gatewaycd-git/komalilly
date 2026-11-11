@@ -17,6 +17,11 @@ import snd.komga.client.common.toViolationResponse
 import kotlin.time.Clock
 
 class AppNotifications {
+    /**
+     * True while the app already tells the user the server isn't answering (retrying / server-down bars):
+     * connection errors then don't also pop up as raw "Failed to connect to ..." messages.
+     */
+    var serverTroubleShown: () -> Boolean = { false }
     private val notifications: MutableStateFlow<Map<Long, AppNotification>> = MutableStateFlow(emptyMap())
 
     fun getNotifications(): Flow<Collection<AppNotification>> {
@@ -62,6 +67,7 @@ class AppNotifications {
 
     suspend fun addErrorNotification(exception: Throwable) {
         KotlinLogging.logger {}.catching(exception)
+        if (serverTroubleShown() && snd.komelia.heartbeat.isServerUnreachable(exception)) return
         when (exception) {
             is CancellationException -> {}
             is ResponseException -> toErrorNotification(exception)

@@ -208,6 +208,12 @@ abstract class AppModule {
                 scope = initScope,
             ).also { it.start() }
         }
+        serverHeartbeat?.let { heartbeat ->
+            appNotifications.serverTroubleShown = {
+                val state = heartbeat.state.value
+                !isOffline.value && (state.serverDown || state.reconnecting)
+            }
+        }
         if (serverHeartbeat != null && offlineRepositories != null) {
             // only with "Go offline automatically" on; with it off the user is offered "Go offline" instead
             serverHeartbeat.state.map { it.serverDown }

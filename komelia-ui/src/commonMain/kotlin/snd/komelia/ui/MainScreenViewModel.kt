@@ -174,6 +174,11 @@ class MainScreenViewModel(
         }
     }
 
+    /** The server-down bar with "Go offline automatically" off: show the Go offline / Keep waiting dialog again. */
+    fun showOfflineOffer() {
+        heartbeatActions?.showOfflineOffer()
+    }
+
     fun goOffline() {
         val actions = heartbeatActions ?: return
         val rootNavigator = navigator.parent ?: return

@@ -63,4 +63,9 @@ class HeartbeatTracker(nowMs: Long) {
     fun dismissUnreachable() {
         unreachableDismissed = true
     }
+
+    /** Undoes [dismissUnreachable]: the user asked to see the offer again. */
+    fun reofferUnreachable() {
+        unreachableDismissed = false
+    }
 }

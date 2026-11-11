@@ -86,6 +86,12 @@ class ServerHeartbeat(
         _state.value = _state.value.copy(serverUnreachable = false)
     }
 
+    /** Shows the "Can't reach the server" offer again (the user tapped the server-down bar). */
+    fun reofferUnreachable() {
+        tracker.reofferUnreachable()
+        _state.value = _state.value.copy(serverUnreachable = _state.value.serverDown)
+    }
+
     /** Pings the server once, right now, and updates [HeartbeatState.serverReachable]. */
     suspend fun checkNow(): Boolean {
         val reachable = probe()

@@ -14,6 +14,19 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.style.TextAlign
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.waiting_page_message
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.waiting_page_title
+import snd.komelia.ui.heartbeat.LocalServerAvailability
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -54,6 +67,51 @@ fun ErrorContent(
     message: String,
     onReload: (() -> Unit)? = null,
     onExit: (() -> Unit)? = null,
+) {
+    // online but the server isn't answering: wait calmly instead of showing an error, and reload once it's back
+    val availability = LocalServerAvailability.current
+    val waiting = availability?.waiting?.collectAsState()?.value ?: false
+    var waited by remember { mutableStateOf(false) }
+    if (waiting) {
+        waited = true
+        WaitingForServerContent()
+        return
+    }
+    LaunchedEffect(waited) {
+        if (waited) {
+            waited = false
+            onReload?.invoke()
+        }
+    }
+    ErrorBody(message, onReload, onExit)
+}
+
+@Composable
+private fun WaitingForServerContent() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier.widthIn(max = 600.dp).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CircularProgressIndicator(strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(Res.string.waiting_page_title), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(Res.string.waiting_page_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ErrorBody(
+    message: String,
+    onReload: (() -> Unit)?,
+    onExit: (() -> Unit)?,
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),

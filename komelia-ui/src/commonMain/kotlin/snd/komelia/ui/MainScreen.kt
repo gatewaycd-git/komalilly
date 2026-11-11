@@ -158,7 +158,7 @@ class MainScreen(
                 reconnecting = vm.reconnecting.collectAsState().value,
                 canGoOffline = vm.canGoOffline.collectAsState().value,
                 showingDownloads = vm.showingDownloads.collectAsState().value,
-                onGoOffline = vm::goOffline,
+                onGoOffline = vm::showOfflineOffer,
             )
 
             when (width) {
@@ -202,7 +202,7 @@ class MainScreen(
                         ServerDownBanner(
                             canGoOffline = vm.canGoOffline.collectAsState().value,
                             showingDownloads = vm.showingDownloads.collectAsState().value,
-                            onGoOffline = vm::goOffline,
+                            onGoOffline = vm::showOfflineOffer,
                         )
                     }
                     BottomNavigationBar(

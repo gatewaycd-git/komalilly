@@ -64,4 +64,7 @@ class ServerHeartbeatState(
     }
 
     fun keepWaiting() = heartbeat.dismissUnreachable()
+
+    /** Brings the "Can't reach the server" dialog back (Go offline / Keep waiting). */
+    fun showOfflineOffer() = heartbeat.reofferUnreachable()
 }

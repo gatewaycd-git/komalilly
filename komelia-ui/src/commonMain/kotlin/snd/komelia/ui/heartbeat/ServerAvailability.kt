@@ -60,6 +60,14 @@ class ServerAvailability(
         .combine(isOffline) { state, offline -> !offline && state.serverDown }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
+    /**
+     * Online and the server isn't answering (retrying or down): pages that fail to load show a calm
+     * "Waiting for the server" placeholder instead of an error, and reload by themselves when it answers.
+     */
+    val waiting: StateFlow<Boolean> = (heartbeat?.state ?: MutableStateFlow(HeartbeatState()))
+        .combine(isOffline) { state, offline -> !offline && (state.serverDown || state.reconnecting) }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
     var blocked by mutableStateOf<UnavailableItem?>(null)
         private set
 

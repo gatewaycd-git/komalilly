@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_showing_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_waiting
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_waiting_go_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline_options
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_unreachable_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_reachable
@@ -127,8 +130,8 @@ fun ServerDownButton(
             stringResource(
                 when {
                     showingDownloads -> Res.string.heartbeat_showing_downloads
-                    canGoOffline -> Res.string.heartbeat_go_offline
-                    else -> Res.string.heartbeat_unreachable_title
+                    canGoOffline -> Res.string.heartbeat_waiting_go_offline
+                    else -> Res.string.heartbeat_waiting
                 }
             )
         )
@@ -164,7 +167,7 @@ fun ServerDownBanner(
         Text(
             text = stringResource(
                 if (showingDownloads) Res.string.heartbeat_showing_downloads
-                else Res.string.heartbeat_unreachable_title
+                else Res.string.heartbeat_waiting
             ),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onErrorContainer,
@@ -175,7 +178,7 @@ fun ServerDownBanner(
                 onClick = onGoOffline,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
             ) {
-                Text(stringResource(Res.string.heartbeat_go_offline))
+                Text(stringResource(Res.string.heartbeat_go_offline_options))
             }
         }
     }

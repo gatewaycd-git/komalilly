@@ -40,9 +40,11 @@ Changes compared to upstream:
 - **Reconnecting hint**: as soon as a server check fails, a quiet amber "Server not responding · retrying" bar
   (a "Reconnecting…" chip on desktop) explains the wait and what happens next, instead of pages just spinning
   until the timeout; it disappears if the server answers, or turns into the red server-down bar.
-- **Server down bar**: while online and the server isn't answering, a red "Can't reach the server" bar (top bar
-  button on desktop) stays visible with a "Go offline" action until the server answers again, so choosing
-  "Keep waiting" in the dialog never leaves you without a way to switch.
+- **Waiting for the server** (when "Go offline automatically" is off): after the retry phase the app asks
+  "Can't reach the server" with Go offline / Keep waiting. Keep waiting leaves a red "Waiting for the server…"
+  bar whose "Go offline…" brings that dialog back. Pages that need the server show a calm "Waiting for the
+  server…" placeholder instead of an error (no raw "Failed to connect" pop-ups) and reload by themselves when it
+  answers; settings, navigation and downloaded books keep working.
 - **No dead ends while the server is down**: opening a book that isn't downloaded while the server can't be
   reached shows "Can't open this book" (OK goes back, Go offline switches to your downloads) instead of a raw
   connection error, and pages that need the server say "Can't reach the server" in plain words (the login screen too,
