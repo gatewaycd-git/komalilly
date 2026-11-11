@@ -56,6 +56,8 @@ class SeriesBooksState(
         val books: List<KomeliaBook> = emptyList(),
         val pageSize: Int = 20,
         val totalPages: Int = 1,
+        /** Books matching the filter across all pages; shown as the counter in Browse > Books. */
+        val totalBooks: Int = 0,
         val currentPage: Int = 1,
         val layout: BooksLayout = BooksLayout.GRID,
         val selectionMode: Boolean = false,
@@ -146,6 +148,7 @@ class SeriesBooksState(
                     books = pageResponse.content,
                     pageSize = pageLoadSize,
                     totalPages = pageResponse.totalPages,
+                    totalBooks = pageResponse.totalElements,
                     currentPage = pageResponse.number + 1,
                     selectedBooks = pageResponse.content.filter { it.id in currentState.value.selectedBooks.map { it.id } }
                 )
@@ -154,6 +157,7 @@ class SeriesBooksState(
                     books = pageResponse.content,
                     pageSize = pageLoadSize,
                     totalPages = pageResponse.totalPages,
+                    totalBooks = pageResponse.totalElements,
                     currentPage = pageResponse.number + 1,
                     layout = settingsRepository.getBookListLayout().first(),
                     selectionMode = false,

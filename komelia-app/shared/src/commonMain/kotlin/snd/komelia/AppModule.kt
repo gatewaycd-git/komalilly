@@ -209,7 +209,12 @@ abstract class AppModule {
             ).also { it.start() }
         }
         if (serverHeartbeat != null && offlineRepositories != null) {
-            serverHeartbeat.state.map { it.serverDown }.distinctUntilChanged()
+            // only with "Go offline automatically" on; with it off the user is offered "Go offline" instead
+            serverHeartbeat.state.map { it.serverDown }
+                .combine(offlineRepositories.offlineSettingsRepository.getAutoOfflineOnStartup()) { down, auto ->
+                    down && auto
+                }
+                .distinctUntilChanged()
                 .onEach { down ->
                     if (!down) {
                         serverDownFallback.value = false

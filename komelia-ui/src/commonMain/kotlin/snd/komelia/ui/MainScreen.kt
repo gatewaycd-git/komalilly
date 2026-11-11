@@ -194,7 +194,10 @@ class MainScreen(
                             onGoOnline = vm::goOnline,
                         )
                     } else if (vm.reconnecting.collectAsState().value) {
-                        ReconnectingBanner(hasDownloads = vm.canGoOffline.collectAsState().value)
+                        ReconnectingBanner(
+                            switchesToDownloads = vm.canGoOffline.collectAsState().value &&
+                                    vm.autoOffline.collectAsState().value
+                        )
                     } else if (vm.serverDown.collectAsState().value) {
                         ServerDownBanner(
                             canGoOffline = vm.canGoOffline.collectAsState().value,

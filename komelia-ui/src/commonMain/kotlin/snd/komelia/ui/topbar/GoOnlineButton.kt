@@ -111,7 +111,8 @@ fun ServerDownButton(
 ) {
     ElevatedButton(
         onClick = onGoOffline,
-        enabled = canGoOffline,
+        // already showing the downloads by itself: nothing to offer
+        enabled = canGoOffline && !showingDownloads,
         modifier = modifier,
         colors = ButtonDefaults.elevatedButtonColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -169,7 +170,7 @@ fun ServerDownBanner(
             color = MaterialTheme.colorScheme.onErrorContainer,
             modifier = Modifier.weight(1f),
         )
-        if (canGoOffline) {
+        if (canGoOffline && !showingDownloads) {
             TextButton(
                 onClick = onGoOffline,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
@@ -185,7 +186,7 @@ fun ServerDownBanner(
  * don't look like a hang. Says what happens next; replaced by [ServerDownBanner] if the server stays down.
  */
 @Composable
-fun ReconnectingBanner(hasDownloads: Boolean) {
+fun ReconnectingBanner(switchesToDownloads: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -202,7 +203,7 @@ fun ReconnectingBanner(hasDownloads: Boolean) {
         )
         Text(
             stringResource(
-                if (hasDownloads) Res.string.heartbeat_reconnecting_with_downloads
+                if (switchesToDownloads) Res.string.heartbeat_reconnecting_with_downloads
                 else Res.string.heartbeat_reconnecting
             ),
             style = MaterialTheme.typography.labelMedium,

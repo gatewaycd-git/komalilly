@@ -629,7 +629,7 @@
     <string name="settings_offline_mode_prefer_local_content">Prefer downloaded files when online</string>
     <string name="settings_offline_mode_prefer_local_content_description">Read downloaded books from local storage instead of streaming from the server</string>
     <string name="settings_offline_mode_auto_offline">Go offline automatically when the server is unreachable</string>
-    <string name="settings_offline_mode_auto_offline_description">At startup, switch to offline mode instead of showing the login screen if the server doesn't respond</string>
+    <string name="settings_offline_mode_auto_offline_description">When the server stops responding (after the retry phase, or at startup), the app switches to your downloaded books by itself. When off, it asks whether to go offline instead.</string>
     <string name="settings_offline_mode_unreachable_timeout">Offer offline mode after the server is unreachable for</string>
     <string name="heartbeat_startup_offline">Server unreachable, working offline</string>
     <string name="heartbeat_unreachable_title">Can't reach the server</string>

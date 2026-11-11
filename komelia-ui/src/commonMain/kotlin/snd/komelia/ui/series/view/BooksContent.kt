@@ -122,6 +122,7 @@ fun LazyGridScope.SeriesBooksContent(
                 selectionMode = booksState.selectionMode,
                 booksFilterState = booksFilterState,
                 totalBookPages = booksState.totalPages,
+                totalBooks = booksState.totalBooks,
                 currentBookPage = booksState.currentPage,
                 onPageChange = onPageChange,
                 toolbarActions = toolbarActions,
@@ -234,6 +235,7 @@ private fun BooksToolBar(
     booksFilterState: BooksFilterState,
 
     totalBookPages: Int,
+    totalBooks: Int,
     currentBookPage: Int,
     onPageChange: (Int) -> Unit,
     toolbarActions: (@Composable () -> Unit)?,
@@ -258,6 +260,19 @@ private fun BooksToolBar(
                     label = {
                         Text(
                             text = pluralStringResource(Res.plurals.series_books_count, series.booksCount, label),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    modifier = Modifier.padding(10.dp, 0.dp)
+                )
+            }
+            // Browse > Books (no series): count every matching book, like the Series tab's counter
+            if (series == null && totalBooks != 0) {
+                SuggestionChip(
+                    onClick = {},
+                    label = {
+                        Text(
+                            text = pluralStringResource(Res.plurals.series_books_count, totalBooks, totalBooks),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },

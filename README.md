@@ -22,7 +22,8 @@ Changes compared to upstream:
   answering. It also shows when the server is reachable again.
 - **Browse**: the bottom bar's Libraries button is now Browse, which opens the server's first library (or
   the one last picked this session), with a fixed
-  Series | Books switch at the top (Books lists the books of the library, or of all libraries). Browse reopens on
+  Series | Books switch at the top (Books lists the books of the library, or of all libraries, with a book counter
+  like the Series counter). Browse reopens on
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) moved to a menu next to the page size selector.
@@ -32,8 +33,10 @@ Changes compared to upstream:
 - **Server down = downloads**: when the server stops answering while online, the app switches to your
   downloaded books on its own, using the same rules as offline mode (not-downloaded books greyed out, nothing
   leads to an error page). The red bar reads "Server unreachable · showing downloads", and everything switches
-  back as soon as the server answers; read progress made meanwhile syncs then. The "go offline?" dialog now
-  only appears for a server you have nothing downloaded from.
+  back as soon as the server answers; read progress made meanwhile syncs then. This follows the "Go offline
+  automatically" switch (Settings > Offline, on by default): turned off, the app instead asks whether to go
+  offline after the retry phase, and the red bar keeps a "Go offline" button. While it already shows the
+  downloads, no "Go offline" button is offered.
 - **Reconnecting hint**: as soon as a server check fails, a quiet amber "Server not responding · retrying" bar
   (a "Reconnecting…" chip on desktop) explains the wait and what happens next, instead of pages just spinning
   until the timeout; it disappears if the server answers, or turns into the red server-down bar.

@@ -29,6 +29,9 @@ class ServerHeartbeatState(
 ) {
     val state: StateFlow<HeartbeatState> = heartbeat.state
 
+    /** "Go offline automatically": the app switches to the downloads by itself after the retry phase. */
+    val autoOffline = offlineSettingsRepository.getAutoOfflineOnStartup()
+
     /** The offline user for the current server, if books from it were downloaded. */
     suspend fun findOfflineUser(): OfflineUser? {
         val url = settingsRepository.getServerUrl().first()

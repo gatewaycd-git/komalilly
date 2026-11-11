@@ -96,6 +96,11 @@ class MainScreenViewModel(
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
         ?: MutableStateFlow(false)
 
+    /** "Go offline automatically": after the retry phase the app switches to the downloads by itself. */
+    val autoOffline: StateFlow<Boolean> = offlineSettingsRepository?.getAutoOfflineOnStartup()
+        ?.stateIn(screenModelScope, SharingStarted.Eagerly, true)
+        ?: MutableStateFlow(false)
+
     /** The library last picked in the libraries drawer this session; Browse returns to it. */
     var browseLibraryId: KomgaLibraryId? = null
 
