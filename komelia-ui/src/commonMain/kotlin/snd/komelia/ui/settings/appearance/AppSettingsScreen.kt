@@ -39,6 +39,8 @@ class AppSettingsScreen : Screen {
                     onShowDeletedChange = vm::onShowDeletedChange,
                     showFileDetails = vm.showFileDetails,
                     onShowFileDetailsChange = vm::onShowFileDetailsChange,
+                    textSize = vm.textSize,
+                    onTextSizeChange = vm::onTextSizeChange,
                 )
             }
         }

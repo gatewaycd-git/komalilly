@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.settings.model.TextSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -49,6 +50,8 @@ class AppSettingsViewModel(
         private set
     var showFileDetails by mutableStateOf(false)
         private set
+    var textSize by mutableStateOf(TextSize.AUTO)
+        private set
 
     suspend fun initialize() {
         if (state.value !is LoadState.Uninitialized) return
@@ -57,6 +60,7 @@ class AppSettingsViewModel(
         theme = settingsRepository.getThemeSettings().first()
         showDeleted = settingsRepository.getShowDeleted().first()
         showFileDetails = settingsRepository.getShowFileDetails().first()
+        textSize = settingsRepository.getTextSize().first()
         mutableState.value = LoadState.Success(Unit)
         screenModelScope.launch { preview = loadPreview() }
     }
@@ -72,6 +76,11 @@ class AppSettingsViewModel(
     }
 
     fun onThemeReset() = onThemeChange(ThemeSettings())
+
+    fun onTextSizeChange(size: TextSize) {
+        textSize = size
+        screenModelScope.launch { settingsRepository.putTextSize(size) }
+    }
 
     fun onShowFileDetailsChange(show: Boolean) {
         showFileDetails = show

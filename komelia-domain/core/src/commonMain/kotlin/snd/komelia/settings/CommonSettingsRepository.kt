@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings
 
+import snd.komelia.settings.model.TextSize
 import kotlinx.coroutines.flow.Flow
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.SettingsLayout
@@ -56,6 +57,9 @@ interface CommonSettingsRepository {
     /** Browse loads more while scrolling (on) or shows page numbers (off). */
     fun getEndlessScroll(): Flow<Boolean>
     suspend fun putEndlessScroll(enabled: Boolean)
+
+    fun getTextSize(): Flow<TextSize>
+    suspend fun putTextSize(size: TextSize)
 
     fun getSettingsLayout(): Flow<SettingsLayout>
     suspend fun putSettingsLayout(layout: SettingsLayout)

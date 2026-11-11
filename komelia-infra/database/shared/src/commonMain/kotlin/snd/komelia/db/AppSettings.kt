@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db
 
+import snd.komelia.settings.model.TextSize
 import kotlinx.serialization.Serializable
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.BooksLayout
@@ -29,6 +30,7 @@ data class AppSettings(
     val endlessScroll: Boolean = true,
     /** Edit buttons and Analyze / Refresh metadata are hidden unless this is off. */
     val hideLibraryTools: Boolean = true,
+    val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,
 

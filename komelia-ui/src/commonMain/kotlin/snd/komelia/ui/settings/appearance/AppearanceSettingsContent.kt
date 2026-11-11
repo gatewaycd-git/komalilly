@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.settings.model.TextSize
 import androidx.compose.foundation.layout.BoxWithConstraints
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.drop
@@ -123,6 +124,8 @@ fun AppearanceSettingsContent(
     onShowDeletedChange: (Boolean) -> Unit,
     showFileDetails: Boolean,
     onShowFileDetailsChange: (Boolean) -> Unit,
+    textSize: TextSize = TextSize.AUTO,
+    onTextSizeChange: (TextSize) -> Unit = {},
 ) {
     var page by rememberSaveable { mutableStateOf(AppearancePage.MAIN) }
     // Palette and Custom colours replace the main page in place: remember where the main page was scrolled to,
@@ -160,14 +163,14 @@ fun AppearanceSettingsContent(
                     MainPage(
                         theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
                         showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
-                        onOpen = { go(it) }, showPreview = false,
+                        onOpen = { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
                     )
                 }
             } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MainPage(
                     theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
                     showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
-                    onOpen = { go(it) },
+                    onOpen = { go(it) }, textSize = textSize, onTextSizeChange = onTextSizeChange,
                 )
             }
 
@@ -196,6 +199,8 @@ private fun MainPage(
     onShowFileDetailsChange: (Boolean) -> Unit,
     onOpen: (AppearancePage) -> Unit,
     showPreview: Boolean = true,
+    textSize: TextSize = TextSize.AUTO,
+    onTextSizeChange: (TextSize) -> Unit = {},
 ) {
     var sheet by remember { mutableStateOf<AppearanceSheet?>(null) }
     val palette = Palettes.of(theme)
@@ -246,6 +251,33 @@ private fun MainPage(
     }
 
     // card width and the Display switches moved to Settings > Library & browsing
+
+    SectionLabel(stringResource(Res.string.appearance_text_size))
+    Group {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            FlowRowCompat {
+                listOf(
+                    TextSize.AUTO to Res.string.appearance_text_size_auto,
+                    TextSize.SMALL to Res.string.appearance_text_size_small,
+                    TextSize.MEDIUM to Res.string.appearance_text_size_medium,
+                    TextSize.LARGE to Res.string.appearance_text_size_large,
+                ).forEach { (size, label) ->
+                    FilterChip(
+                        selected = textSize == size,
+                        onClick = { onTextSizeChange(size) },
+                        label = { Text(stringResource(label)) },
+                        modifier = Modifier.cursorForHand(),
+                    )
+                }
+            }
+            Text(
+                stringResource(Res.string.appearance_text_size_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
 
     SectionLabel(stringResource(Res.string.appearance_status_colours))
     StatusColours()

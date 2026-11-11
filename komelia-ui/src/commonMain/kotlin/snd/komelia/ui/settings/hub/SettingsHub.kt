@@ -281,7 +281,8 @@ private fun searchIndex(): List<SearchEntry> {
         addAll(e(SettingsSection.APPEARANCE, stringResource(Res.string.settings_navigation_appearance),
             stringResource(Res.string.appearance_mode), stringResource(Res.string.appearance_palette),
             stringResource(Res.string.appearance_custom_colours), stringResource(Res.string.appearance_second_accent),
-            stringResource(Res.string.appearance_reader_follows), stringResource(Res.string.appearance_text_on_accent)))
+            stringResource(Res.string.appearance_reader_follows), stringResource(Res.string.appearance_text_on_accent),
+            stringResource(Res.string.appearance_text_size)))
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.appearance_card_width),
             stringResource(Res.string.settings_endless_scroll),
             stringResource(Res.string.settings_hide_library_tools),

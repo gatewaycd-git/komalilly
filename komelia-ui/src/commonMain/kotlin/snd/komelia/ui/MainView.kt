@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.theme.textScale
+import snd.komelia.ui.theme.scaledTypography
+import snd.komelia.settings.model.TextSize
 import kotlinx.coroutines.flow.withIndex
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -82,6 +85,14 @@ fun MainView(
     var showFileDetails by remember { mutableStateOf(false) }
     var endlessScroll by remember { mutableStateOf(true) }
     var hideLibraryTools by remember { mutableStateOf(true) }
+    var textSize by remember { mutableStateOf(TextSize.AUTO) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getTextSize()?.collect { textSize = it }
+    }
+    // fork: text a little bigger on tablets (or the size chosen in Settings > Appearance)
+    val typography = remember(textSize, platformType, windowWidth) {
+        scaledTypography(textScale(textSize, platformType, windowWidth))
+    }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getHideLibraryTools()?.collect { hideLibraryTools = it }
     }
@@ -96,7 +107,7 @@ fun MainView(
         themeSettings?.let { ThemeBuilder.build(it, systemDark) } ?: Theme.DEFAULT
     }
 
-    MaterialTheme(colorScheme = theme.colorScheme) {
+    MaterialTheme(colorScheme = theme.colorScheme, typography = typography) {
         ConfigurePlatformTheme(theme)
         val focusManager = LocalFocusManager.current
         Surface(

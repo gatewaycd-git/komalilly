@@ -27,10 +27,16 @@ Changes compared to upstream:
   the left and the open section on the right. Settings > Advanced > Settings layout (experimental) switches to a search
   box with quick toggles, or a navigation rail (chips on phones).
 - **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide edit and library tools"):
-  the edit buttons and Analyze / Refresh metadata on series, book and one-shot pages are hidden for a calmer reading
-  app; turn the switch off to manage the library from the app (admins).
+  the edit buttons, Analyze / Refresh metadata on series, book and one-shot pages, and the library actions (scan,
+  analyze, refresh metadata, empty trash) and Add library in Browse are hidden for a calmer reading app; turn the
+  switch off to manage the library from the app (admins).
 - **File details hidden**: a book page's size, format and file path only show with Settings > Library & browsing > "Show file
   details" (off by default); ISBN and the rest of the metadata stay.
+- **Text size** (Settings > Appearance): Automatic makes text a little bigger on tablets (about 8% on medium widths,
+  12% on wide ones; phones and desktop unchanged), or pick Small, Medium or Large.
+- **EPUB reader follows the theme**: the Komga EPUB reader's toolbars and menus use the app's light/dark mode and
+  accent. Its own reading themes for the page itself are unchanged. (The reader bundles are built with
+  `./gradlew buildEpubReaders`, which now keeps the bundled license file.)
 - **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the
   server's trash is emptied) are left out of every list by default; Settings > Library & browsing > "Show unavailable books"
   brings them back.

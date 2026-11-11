@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.settings
 
+import snd.komelia.settings.model.TextSize
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -52,6 +53,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[settingsLayout] = settings.settingsLayout.name
                 it[endlessScroll] = settings.endlessScroll
                 it[hideLibraryTools] = settings.hideLibraryTools
+                it[textSize] = settings.textSize.name
                 it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
 
@@ -91,6 +93,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 .getOrDefault(SettingsLayout.LIST),
             endlessScroll = get(AppSettingsTable.endlessScroll),
             hideLibraryTools = get(AppSettingsTable.hideLibraryTools),
+            textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let {
                 runCatching { Instant.parse(it) }.getOrNull()

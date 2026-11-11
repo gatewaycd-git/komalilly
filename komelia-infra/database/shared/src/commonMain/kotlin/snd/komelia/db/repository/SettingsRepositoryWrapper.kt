@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.repository
 
+import snd.komelia.settings.model.TextSize
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -129,6 +130,14 @@ class SettingsRepositoryWrapper(
 
     override suspend fun putEndlessScroll(enabled: Boolean) {
         wrapper.transform { it.copy(endlessScroll = enabled) }
+    }
+
+    override fun getTextSize(): Flow<TextSize> {
+        return wrapper.state.map { it.textSize }.distinctUntilChanged()
+    }
+
+    override suspend fun putTextSize(size: TextSize) {
+        wrapper.transform { it.copy(textSize = size) }
     }
 
     override fun getSettingsLayout(): Flow<SettingsLayout> {
