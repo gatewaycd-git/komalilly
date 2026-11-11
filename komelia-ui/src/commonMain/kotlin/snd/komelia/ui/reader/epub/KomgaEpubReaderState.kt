@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.epub
 
 import cafe.adriel.voyager.navigator.Navigator
@@ -99,9 +100,13 @@ class KomgaEpubReaderState(
         }
     }
 
+    override var appTheme: snd.komelia.ui.Theme? = null
+
     @OptIn(ExperimentalResourceApi::class)
     private suspend fun loadEpub(webview: KomeliaWebview) {
         val serverUrl = settingsRepository.getServerUrl().stateIn(coroutineScope)
+        // fork: the reader's toolbars and menus follow the app theme (light/dark, accent, surfaces)
+        webview.bind<Unit, JsonObject?>("getAppTheme") { appTheme?.let { epubThemeJson(it) } }
         webview.bind<Unit, String>("bookId") {
             bookId.value.value
         }

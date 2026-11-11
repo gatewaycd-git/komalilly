@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader
 
+import snd.komelia.ui.LocalTheme
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Box
@@ -112,6 +113,7 @@ class EpubScreen(
                     }
                 }
             }
+            val theme = LocalTheme.current
             when (state) {
                 LoadState.Loading, LoadState.Uninitialized -> {
                     val isLocalCopy = vm.loadingLocalCopy.collectAsState().value
@@ -134,7 +136,10 @@ class EpubScreen(
                 )
 
                 is LoadState.Success -> EpubContent(
-                    onWebviewCreated = { state.value.onWebviewCreated(it) },
+                    onWebviewCreated = {
+                        state.value.appTheme = theme // the web reader asks for it while loading
+                        state.value.onWebviewCreated(it)
+                    },
                     onBackButtonPress = state.value::onBackButtonPress
                 )
             }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 import org.apache.commons.io.IOUtils
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.gradle.api.file.DuplicatesStrategy.EXCLUDE
@@ -317,6 +318,8 @@ tasks.register<Sync>("buildEpubReaders") {
     from("$epubReaderKomga/dist/")
     from("$epubReaderTtsu/dist/")
     into(composeCommonResources)
+    // fork: Sync mirrors the bundles into the resources folder; keep the bundled license next to them
+    preserve { include("LICENSE.txt") }
 }
 
 tasks.register<Exec>("cmakeSystemDepsConfigure") {

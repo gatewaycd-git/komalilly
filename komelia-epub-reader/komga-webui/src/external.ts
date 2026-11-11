@@ -8,6 +8,8 @@ import {EpubReaderSettings} from "@/types/epub-reader-settings";
 declare global {
     interface Window {
         resourceBaseUrl: string,
+        /** fork: the Komelia app's colours, so the reader's controls follow its theme */
+        getAppTheme?: () => Promise<CallbackResponse<AppTheme | null>>
 
         bookId: () => Promise<CallbackResponse<string>>
         incognito: () => Promise<CallbackResponse<boolean>>
@@ -44,6 +46,17 @@ declare global {
         isFullscreenAvailable: () => Promise<CallbackResponse<boolean>>
         toggleFullscreen: () => Promise<CallbackResponse<undefined>>
     }
+}
+
+export interface AppTheme {
+    dark: boolean
+    primary: string
+    onPrimary: string
+    background: string
+    surface: string
+    onSurface: string
+    surfaceVariant: string
+    onSurfaceVariant: string
 }
 
 export interface CallbackResponse<T> {

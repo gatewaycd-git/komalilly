@@ -106,6 +106,9 @@ interface EpubReaderState {
     val book: StateFlow<KomeliaBook?>
     suspend fun initialize(navigator: Navigator)
     fun onWebviewCreated(webview: KomeliaWebview)
+
+    /** The app's current colours, for the web reader's controls (fork: EPUB reader follows the theme). */
+    var appTheme: snd.komelia.ui.Theme?
     fun onBackButtonPress()
     fun closeWebview()
 }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.epub
 
 import cafe.adriel.voyager.navigator.Navigator
@@ -111,6 +112,8 @@ class TtsuReaderState(
             state.value = LoadState.Error(it)
         }
     }
+
+    override var appTheme: snd.komelia.ui.Theme? = null
 
     override fun onWebviewCreated(webview: KomeliaWebview) {
         this.webview.value = webview
