@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_up_next
+import snd.komga.client.book.KomgaBookId
+import snd.komelia.ui.common.cards.cardAccent
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.border
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -109,6 +114,8 @@ fun LazyGridScope.SeriesBooksContent(
     scrollState: LazyGridState,
     /** Extra toolbar buttons after the page size selector, e.g. the library's actions menu. */
     toolbarActions: (@Composable () -> Unit)? = null,
+    /** Series page: the book to read next gets an "Up next" highlight and finished books are dimmed. */
+    upNextBookId: KomgaBookId? = null,
 ) {
     if (booksLoadState is LoadState.Success<BooksData>) {
         val booksState = booksLoadState.value
@@ -137,6 +144,8 @@ fun LazyGridScope.SeriesBooksContent(
             selectedBooks = booksState.selectedBooks,
             onBookSelect = onBookSelect,
             layout = booksState.layout,
+            upNextBookId = upNextBookId,
+            dimRead = series != null,
         )
 
         if (!booksState.selectionMode) {
@@ -193,6 +202,8 @@ private fun LazyGridScope.BooksContent(
     selectedBooks: List<KomeliaBook>,
     onBookSelect: (KomeliaBook) -> Unit,
     layout: BooksLayout,
+    upNextBookId: KomgaBookId?,
+    dimRead: Boolean,
 ) {
     if (books.isEmpty()) {
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -209,6 +220,8 @@ private fun LazyGridScope.BooksContent(
 
                     selectedBooks = selectedBooks,
                     onBookSelect = onBookSelect,
+                    upNextBookId = if (selectionMode) null else upNextBookId,
+                    dimRead = dimRead && !selectionMode,
                 )
             }
 
@@ -604,9 +617,13 @@ private fun LazyGridScope.BooksGrid(
 
     selectedBooks: List<KomeliaBook> = emptyList(),
     onBookSelect: ((KomeliaBook) -> Unit)? = null,
+    upNextBookId: KomgaBookId? = null,
+    dimRead: Boolean = false,
 ) {
     items(books) { book ->
         Column {
+            val upNext = book.id == upNextBookId
+            val read = book.readProgress?.completed == true
             BookImageCard(
                 book = book,
                 onBookClick = onBookClick?.let { { onBookClick(book) } },
@@ -614,7 +631,22 @@ private fun LazyGridScope.BooksGrid(
                 bookMenuActions = bookMenuActions,
                 isSelected = selectedBooks.any { it.id == book.id },
                 onSelect = onBookSelect?.let { { onBookSelect(book) } },
+                modifier = when {
+                    // the book the Continue button opens: an accent outline and label
+                    upNext -> Modifier.border(3.dp, cardAccent(), RoundedCornerShape(8.dp))
+                    // already read: fade back so where you are stands out
+                    dimRead && read -> Modifier.alpha(0.45f)
+                    else -> Modifier
+                },
             )
+            if (upNext) {
+                Text(
+                    stringResource(Res.string.series_up_next),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = cardAccent(),
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             Spacer(Modifier.height(15.dp))
         }
 

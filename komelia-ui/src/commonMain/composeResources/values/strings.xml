@@ -171,6 +171,7 @@
     <string name="series_add_to_collection">Add to collection</string>
     <string name="series_download">Download series</string>
     <string name="series_download_menu">Download</string>
+    <string name="series_up_next">Up next</string>
     <string name="series_download_menu_done">Downloaded</string>
     <string name="series_read_start">Start reading</string>
     <string name="series_read_start_number">Start #%1$s</string>

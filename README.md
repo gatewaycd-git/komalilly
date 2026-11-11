@@ -29,6 +29,8 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+- **Up next on series pages**: the book the Continue button opens gets an orange outline and an "Up next" label,
+  and books you've finished are dimmed, so you can see where you are at a glance.
 - **Downloads screen**: each entry shows its cover, live progress (orange bar), and the size once done, grouped
   under its series.
 - **Reader**: the page label shows the total ("12 / 28"), and the settings button is a plain icon instead of a
