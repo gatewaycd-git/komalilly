@@ -1,6 +1,17 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.width
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title_unreachable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_retry
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_back
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,32 +124,48 @@ private fun ErrorBody(
     onReload: (() -> Unit)?,
     onExit: (() -> Unit)?,
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
+    // the same calm layout as the "Waiting for the server" page: icon, short title, the details, one clear action
+    val serverUnreachable = message == stringResource(Res.string.error_server_unreachable)
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            modifier = Modifier.widthIn(max = 1200.dp).fillMaxSize(),
+            modifier = Modifier.widthIn(max = 600.dp).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
         ) {
-            SelectionContainer { Text(message) }
+            Icon(
+                if (serverUnreachable) Icons.Default.CloudOff else Icons.Default.ErrorOutline,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(36.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                stringResource(
+                    if (serverUnreachable) Res.string.error_page_title_unreachable else Res.string.error_page_title
+                ),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(Modifier.height(8.dp))
+            SelectionContainer {
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.height(20.dp))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (onReload != null) {
                     FilledTonalButton(onClick = onReload) {
-                        Text("Reload")
+                        Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(Res.string.error_page_retry))
                     }
                 }
-
                 if (onExit != null) {
-                    FilledTonalButton(onClick = onExit) {
-                        Text("Exit")
-                    }
+                    OutlinedButton(onClick = onExit) { Text(stringResource(Res.string.error_page_back)) }
                 }
             }
-
         }
     }
 }

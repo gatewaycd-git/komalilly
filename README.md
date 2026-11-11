@@ -29,6 +29,9 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+- **Calmer error pages**: an icon, a short title ("Can't reach the server" / "Something went wrong"), the details,
+  and Try again / Go back buttons, matching the "Waiting for the server" page. The offline timeout setting says
+  what happens at the timeout: "Switch to downloads after..." or "Ask about going offline after...".
 - **One "Sort & filter" button**: Browse and series book lists show the count plus a single Sort & filter button
   (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
   and Grid/List moved into the filter sheet.

@@ -643,7 +643,8 @@
     <string name="settings_offline_mode_prefer_local_content_description">Read downloaded books from local storage instead of streaming from the server</string>
     <string name="settings_offline_mode_auto_offline">Go offline automatically when the server is unreachable</string>
     <string name="settings_offline_mode_auto_offline_description">When the server stops responding (after the retry phase, or at startup), the app switches to your downloaded books by itself. When off, it asks whether to go offline instead.</string>
-    <string name="settings_offline_mode_unreachable_timeout">Offer offline mode after the server is unreachable for</string>
+    <string name="settings_offline_mode_unreachable_timeout">Ask about going offline after the server is unreachable for</string>
+    <string name="settings_offline_mode_unreachable_timeout_auto">Switch to downloads after the server is unreachable for</string>
     <string name="heartbeat_startup_offline">Server unreachable, working offline</string>
     <string name="heartbeat_unreachable_title">Can't reach the server</string>
     <string name="heartbeat_unreachable_message">The server hasn't responded for a while. Switch to offline mode to keep reading downloaded books?</string>
@@ -1144,6 +1145,10 @@
     </plurals>
 
     <string name="error_unknown">Unknown error</string>
+    <string name="error_page_title">Something went wrong</string>
+    <string name="error_page_title_unreachable">Can't reach the server</string>
+    <string name="error_page_retry">Try again</string>
+    <string name="error_page_back">Go back</string>
     <string name="error_unrecoverable">Encountered unrecoverable error: %1$s</string>
     <string name="error_copy">Copy stacktrace to clipboard</string>
     <string name="error_copied">Copied to clipboard</string>

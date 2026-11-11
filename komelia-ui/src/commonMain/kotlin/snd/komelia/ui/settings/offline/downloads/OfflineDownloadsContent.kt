@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_unreachable_timeout_auto
 import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.platform.PlatformType
@@ -141,7 +142,15 @@ fun OfflineDownloadsContent(
                 ?: LabeledEntry(serverUnreachableTimeout, "$serverUnreachableTimeout s"),
             options = timeoutOptions,
             onOptionChange = { onServerUnreachableTimeoutChange(it.value) },
-            label = { Text(stringResource(Res.string.settings_offline_mode_unreachable_timeout)) },
+            // says what actually happens at the timeout, which depends on the switch above
+            label = {
+                Text(
+                    stringResource(
+                        if (autoOfflineOnStartup) Res.string.settings_offline_mode_unreachable_timeout_auto
+                        else Res.string.settings_offline_mode_unreachable_timeout
+                    )
+                )
+            },
             inputFieldModifier = Modifier.fillMaxWidth(),
         )
         HorizontalDivider()
