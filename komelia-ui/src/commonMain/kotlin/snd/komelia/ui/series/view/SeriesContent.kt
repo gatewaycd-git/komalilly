@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.series.SeriesViewModel
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.AnimatedVisibility
@@ -390,7 +391,7 @@ fun SeriesEditDialogButton(series: KomeliaSeries) {
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val isOffline = LocalOfflineMode.current.collectAsState().value
     var showEditDialog by remember { mutableStateOf(false) }
-    if (isAdmin && !isOffline) {
+    if (isAdmin && !isOffline && !LocalHideLibraryTools.current) {
         TooltipBox(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             state = rememberTooltipState(),

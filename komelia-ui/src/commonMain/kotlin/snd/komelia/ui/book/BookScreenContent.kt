@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_large_file_hint
 import snd.komelia.ui.common.cards.unavailableCaption
@@ -211,7 +212,7 @@ private fun ToolbarBookActions(
         val isOffline = LocalOfflineMode.current.collectAsState().value
         var showEditDialog by remember { mutableStateOf(false) }
 
-        if (isAdmin && !isOffline) {
+        if (isAdmin && !isOffline && !LocalHideLibraryTools.current) {
             IconButton(onClick = { showEditDialog = true }) {
                 Icon(Icons.Default.Edit, null)
             }

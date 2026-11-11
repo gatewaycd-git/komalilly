@@ -34,6 +34,9 @@ val LocalShowFileDetails = compositionLocalOf { false }
 /** Settings > Library & browsing > Endless scrolling: Browse loads more while scrolling instead of page numbers. */
 val LocalEndlessScroll = compositionLocalOf { true }
 
+/** Settings > Library & browsing > Hide edit and library tools: edit buttons, Analyze and Refresh metadata. */
+val LocalHideLibraryTools = compositionLocalOf { true }
+
 /** Downloaded books per series (series cards show a badge); null where there are no downloads (web). */
 val LocalDownloadedSeriesCounts = staticCompositionLocalOf<kotlinx.coroutines.flow.StateFlow<Map<snd.komga.client.series.KomgaSeriesId, Int>>?> { null }
 val LocalWindowState = compositionLocalOf<AppWindowState> { error("Window state was not initialized") }

@@ -51,6 +51,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[showFileDetails] = settings.showFileDetails
                 it[settingsLayout] = settings.settingsLayout.name
                 it[endlessScroll] = settings.endlessScroll
+                it[hideLibraryTools] = settings.hideLibraryTools
                 it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
 
@@ -89,6 +90,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             settingsLayout = runCatching { SettingsLayout.valueOf(get(AppSettingsTable.settingsLayout)) }
                 .getOrDefault(SettingsLayout.LIST),
             endlessScroll = get(AppSettingsTable.endlessScroll),
+            hideLibraryTools = get(AppSettingsTable.hideLibraryTools),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let {
                 runCatching { Instant.parse(it) }.getOrNull()

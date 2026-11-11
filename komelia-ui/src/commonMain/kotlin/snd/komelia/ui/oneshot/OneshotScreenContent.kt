@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
+import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -203,7 +204,7 @@ private fun ToolbarOneshotActions(
 
         val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
         var showEditDialog by remember { mutableStateOf(false) }
-        if (isAdmin) {
+        if (isAdmin && !LocalHideLibraryTools.current) {
             IconButton(onClick = { showEditDialog = true }) {
                 Icon(Icons.Default.Edit, null)
             }

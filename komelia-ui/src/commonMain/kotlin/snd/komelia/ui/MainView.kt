@@ -81,6 +81,10 @@ fun MainView(
     }
     var showFileDetails by remember { mutableStateOf(false) }
     var endlessScroll by remember { mutableStateOf(true) }
+    var hideLibraryTools by remember { mutableStateOf(true) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getHideLibraryTools()?.collect { hideLibraryTools = it }
+    }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getEndlessScroll()?.collect { endlessScroll = it }
     }
@@ -131,6 +135,7 @@ fun MainView(
                 LocalTheme provides theme,
                 LocalShowFileDetails provides showFileDetails,
                 LocalEndlessScroll provides endlessScroll,
+                LocalHideLibraryTools provides hideLibraryTools,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,
                 LocalWindowState provides dependencies.windowState,
                 LocalWindowWidth provides windowWidth,

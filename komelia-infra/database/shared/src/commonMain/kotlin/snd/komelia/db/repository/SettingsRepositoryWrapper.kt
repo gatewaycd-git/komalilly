@@ -115,6 +115,14 @@ class SettingsRepositoryWrapper(
     }
 
 
+    override fun getHideLibraryTools(): Flow<Boolean> {
+        return wrapper.state.map { it.hideLibraryTools }.distinctUntilChanged()
+    }
+
+    override suspend fun putHideLibraryTools(hide: Boolean) {
+        wrapper.transform { it.copy(hideLibraryTools = hide) }
+    }
+
     override fun getEndlessScroll(): Flow<Boolean> {
         return wrapper.state.map { it.endlessScroll }.distinctUntilChanged()
     }

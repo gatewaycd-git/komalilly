@@ -127,6 +127,13 @@ class LibrarySettingsScreen : Screen {
                 )
                 RowDivider()
                 SwitchRow(
+                    stringResource(Res.string.settings_hide_library_tools),
+                    stringResource(Res.string.settings_hide_library_tools_desc),
+                    vm.hideLibraryTools.collectAsState().value,
+                    { vm.setHideLibraryTools(it) },
+                )
+                RowDivider()
+                SwitchRow(
                     stringResource(Res.string.appearance_show_deleted),
                     stringResource(Res.string.appearance_show_deleted_desc),
                     vm.showDeleted.collectAsState().value,

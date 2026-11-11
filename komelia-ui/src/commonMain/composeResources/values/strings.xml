@@ -616,6 +616,8 @@
     <string name="settings_search_none">No settings match "%1$s"</string>
     <string name="settings_search_page_previews">Page previews on the slider</string>
     <string name="settings_endless_scroll">Endless scrolling</string>
+    <string name="settings_hide_library_tools">Hide edit and library tools</string>
+    <string name="settings_hide_library_tools_desc">Hides the edit buttons and Analyze / Refresh metadata on series and book pages. Turn off to manage your library from here (admins).</string>
     <string name="settings_endless_scroll_desc">Browse loads more as you scroll. Off: page numbers and a page size choice.</string>
     <string name="settings_quick_dark">Dark mode</string>
     <string name="settings_quick_wifi">Wi-Fi only</string>

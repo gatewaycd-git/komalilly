@@ -26,6 +26,9 @@ Changes compared to upstream:
   about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
   the left and the open section on the right. Settings > Advanced > Settings layout (experimental) switches to a search
   box with quick toggles, or a navigation rail (chips on phones).
+- **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide edit and library tools"):
+  the edit buttons and Analyze / Refresh metadata on series, book and one-shot pages are hidden for a calmer reading
+  app; turn the switch off to manage the library from the app (admins).
 - **File details hidden**: a book page's size, format and file path only show with Settings > Library & browsing > "Show file
   details" (off by default); ISBN and the rest of the metadata stay.
 - **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the

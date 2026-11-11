@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import snd.komelia.ui.LocalHideLibraryTools
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.book.KomgaReadStatus
 import snd.komga.client.search.allOfBooks
@@ -59,6 +60,7 @@ fun SeriesActionsMenu(
     onDismissRequest: () -> Unit,
 ) {
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val hideLibraryTools = LocalHideLibraryTools.current
     val isOffline = LocalOfflineMode.current.collectAsState().value
 
     var showDeleteDownloadedDialog by remember { mutableStateOf(false) }
@@ -120,21 +122,24 @@ fun SeriesActionsMenu(
         onDismissRequest = onDismissRequest
     ) {
         if (isAdmin && !isOffline) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.series_analyze)) },
-                onClick = {
-                    actions.analyze(series)
-                    onDismissRequest()
-                }
-            )
+            // fork: library maintenance tools, hidden unless Settings > Library & browsing says otherwise
+            if (!hideLibraryTools) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.series_analyze)) },
+                    onClick = {
+                        actions.analyze(series)
+                        onDismissRequest()
+                    }
+                )
 
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.series_refresh_metadata)) },
-                onClick = {
-                    actions.refreshMetadata(series)
-                    onDismissRequest()
-                }
-            )
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.series_refresh_metadata)) },
+                    onClick = {
+                        actions.refreshMetadata(series)
+                        onDismissRequest()
+                    }
+                )
+            }
 
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.series_add_to_collection)) },
@@ -164,7 +169,7 @@ fun SeriesActionsMenu(
             )
         }
 
-        if (isAdmin && !isOffline && showEditOption) {
+        if (isAdmin && !isOffline && showEditOption && !hideLibraryTools) {
             DropdownMenuItem(
                 text = { Text("Edit") },
                 onClick = { showEditDialog = true },

@@ -27,6 +27,8 @@ data class AppSettings(
     val settingsLayout: SettingsLayout = SettingsLayout.LIST,
     /** Browse loads more while scrolling; off shows page numbers. */
     val endlessScroll: Boolean = true,
+    /** Edit buttons and Analyze / Refresh metadata are hidden unless this is off. */
+    val hideLibraryTools: Boolean = true,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,
 

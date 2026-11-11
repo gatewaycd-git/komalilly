@@ -80,6 +80,8 @@ class SettingsNavigationViewModel(
 
     val showFileDetails = settingsRepository.getShowFileDetails().stateIn(screenModelScope, Eagerly, false)
     val endlessScroll = settingsRepository.getEndlessScroll().stateIn(screenModelScope, Eagerly, true)
+    val hideLibraryTools = settingsRepository.getHideLibraryTools().stateIn(screenModelScope, Eagerly, true)
+    fun setHideLibraryTools(hide: Boolean) = screenModelScope.launch { settingsRepository.putHideLibraryTools(hide) }
     fun setEndlessScroll(enabled: Boolean) = screenModelScope.launch { settingsRepository.putEndlessScroll(enabled) }
     fun setCardWidth(width: Int) = screenModelScope.launch { settingsRepository.putCardWidth(width) }
     fun setShowDeleted(show: Boolean) = screenModelScope.launch { settingsRepository.putShowDeleted(show) }

@@ -49,6 +49,10 @@ interface CommonSettingsRepository {
 
     /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
     /** List books and series Komga marks deleted ("Unavailable": files gone, kept until the trash is emptied). */
+    /** Hide the edit buttons and Analyze / Refresh metadata on series and book pages (on by default). */
+    fun getHideLibraryTools(): Flow<Boolean>
+    suspend fun putHideLibraryTools(hide: Boolean)
+
     /** Browse loads more while scrolling (on) or shows page numbers (off). */
     fun getEndlessScroll(): Flow<Boolean>
     suspend fun putEndlessScroll(enabled: Boolean)
