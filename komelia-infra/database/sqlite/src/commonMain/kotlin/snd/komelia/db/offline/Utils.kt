@@ -13,14 +13,16 @@ import snd.komga.client.common.Pageable
 import snd.komga.client.common.Sort
 
 
-fun KomgaSort.Order.toSortField(sorts: Map<String, ExpressionWithColumnType<out Any?>>): Pair<Expression<*>, SortOrder>? {
-    val column = sorts[property] ?: return null
-
+/**
+ * Like Komga's `sort=a,b,asc`, a property may list several comma-separated fields sharing one direction
+ * (used for "series, then number" because the client can't send more than one order).
+ */
+fun KomgaSort.Order.toSortFields(sorts: Map<String, ExpressionWithColumnType<out Any?>>): List<Pair<Expression<*>, SortOrder>> {
     val order = when (direction) {
         ASC -> SortOrder.ASC
         DESC -> SortOrder.DESC
     }
-    return column to order
+    return property.split(',').mapNotNull { sorts[it.trim()] }.map { it to order }
 }
 
 fun KomgaPageRequest.offset(): Long = ((this.pageIndex ?: 0) * (size ?: 20)).toLong()

@@ -42,7 +42,7 @@ import snd.komelia.db.offline.tables.OfflineReadProgressTable
 import snd.komelia.db.offline.tables.OfflineSeriesMetadataTable
 import snd.komelia.db.offline.tables.OfflineSeriesTable
 import snd.komelia.db.offline.tables.OfflineUserTable
-import snd.komelia.db.offline.toSortField
+import snd.komelia.db.offline.toSortFields
 import snd.komelia.formatDecimal
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.api.repository.OfflineBookDtoRepository
@@ -213,8 +213,8 @@ class ExposedOfflineBookDtoRepository(
             .firstOrNull()
             ?.let { it[bookTable.id.countDistinct()] } ?: 0
 
-        val orderBy = pageRequest.sort.orders.mapNotNull {
-            it.toSortField(sorts)
+        val orderBy = pageRequest.sort.orders.flatMap {
+            it.toSortFields(sorts)
         }
         val result = selectBase(userId, joins)
             .where { conditions }

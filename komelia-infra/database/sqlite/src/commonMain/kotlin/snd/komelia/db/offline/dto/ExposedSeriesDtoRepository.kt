@@ -34,7 +34,7 @@ import snd.komelia.db.offline.tables.OfflineSeriesMetadataSharingTable
 import snd.komelia.db.offline.tables.OfflineSeriesMetadataTable
 import snd.komelia.db.offline.tables.OfflineSeriesMetadataTagTable
 import snd.komelia.db.offline.tables.OfflineSeriesTable
-import snd.komelia.db.offline.toSortField
+import snd.komelia.db.offline.toSortFields
 import snd.komelia.offline.api.repository.OfflineSeriesDtoRepository
 import snd.komga.client.common.KomgaAuthor
 import snd.komga.client.common.KomgaPageRequest
@@ -204,8 +204,8 @@ class ExposedSeriesDtoRepository(
                 .firstOrNull()
                 ?.let { it[seriesTable.id.countDistinct()] } ?: 0
 
-            val orderBy = pageRequest.sort.orders.mapNotNull {
-                it.toSortField(sorts)
+            val orderBy = pageRequest.sort.orders.flatMap {
+                it.toSortFields(sorts)
             }
 
             val result = selectBase(userId, joins)

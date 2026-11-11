@@ -34,6 +34,7 @@ import snd.komelia.ui.common.menus.bulk.BookBulkActions
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.KomgaSort
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.series.KomgaSeriesId
@@ -139,7 +140,14 @@ class SeriesBooksState(
                 pageRequest = KomgaPageRequest(
                     pageIndex = page - 1,
                     size = pageLoadSize,
-                    sort = filter.sortOrder.komgaSort
+                    // across series (Browse > Books), keep each series together: series title first, then number.
+                    // One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`), because the
+                    // client joins several orders into one broken sort parameter.
+                    sort = if (library != null) KomgaSort.KomgaBooksSort(
+                        filter.sortOrder.komgaSort.orders.map { order ->
+                            KomgaSort.Order("series,${order.property}", order.direction)
+                        }
+                    ) else filter.sortOrder.komgaSort
                 )
             )
 
