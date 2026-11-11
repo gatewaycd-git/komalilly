@@ -605,6 +605,7 @@ class ViewModelFactory(
             isOffline = dependencies.isOffline,
             currentServerUrl = appRepositories.settingsRepository.getServerUrl(),
             bookApi = komgaApi.bookApi,
+            seriesApi = komgaApi.seriesApi,
             latestVersion = appRepositories.settingsRepository.getLastCheckedReleaseVersion(),
             komfEnabled = appRepositories.komfSettingsRepository.getKomfEnabled(),
             platformType = platformType,

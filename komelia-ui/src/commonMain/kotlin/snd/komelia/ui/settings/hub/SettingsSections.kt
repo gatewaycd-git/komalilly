@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import snd.komelia.ui.common.cards.BookImageCard
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.clickable
@@ -118,7 +119,12 @@ class LibrarySettingsScreen : Screen {
                         valueRange = 150f..350f,
                         modifier = Modifier.cursorForHand(),
                     )
-                    Card(Modifier.width((dragging ?: width.toFloat()).dp).aspectRatio(0.703f).align(Alignment.CenterHorizontally)) {}
+                    // the same cover as Appearance's reading example (last book read, else first A-Z)
+                    LaunchedEffect(Unit) { vm.loadPreviewBook() }
+                    val book = vm.previewBook
+                    val cardModifier = Modifier.width((dragging ?: width.toFloat()).dp).align(Alignment.CenterHorizontally)
+                    if (book != null) BookImageCard(book = book, modifier = cardModifier)
+                    else Card(cardModifier.aspectRatio(0.703f)) {}
                 }
                 RowDivider()
                 SwitchRow(

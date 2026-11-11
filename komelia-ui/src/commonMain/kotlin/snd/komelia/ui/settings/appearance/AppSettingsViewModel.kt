@@ -20,10 +20,8 @@ import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.common.cards.defaultCardWidth
-import snd.komga.client.book.KomgaReadStatus
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.KomgaSort
-import snd.komga.client.search.BookConditionBuilder
 import snd.komga.client.search.allOfBooks
 
 /**
@@ -93,12 +91,8 @@ class AppSettingsViewModel(
     }
 
     private suspend fun loadPreview(): ThemePreviewContent {
-        // the book you're reading: the most recently read unfinished one, else the most recently read one,
-        // else anything (so even a fresh account shows its own covers)
-        val current = firstBook(allOfBooks { readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) } }, true)
-            ?: firstBook(allOfBooks { readStatus { isEqualTo(KomgaReadStatus.READ) } }, true)
-            ?: firstBook(allOfBooks { }, false)
-            ?: return ThemePreviewContent(null, emptyList(), null)
+        // the last book read, else the first book alphabetically - the same one the card width preview shows
+        val current = loadPreviewBook(bookApi, seriesApi) ?: return ThemePreviewContent(null, emptyList(), null)
 
         val series = runCatching { seriesApi.getOneSeries(current.seriesId) }.getOrNull()
         val seriesBooks = runCatching {
@@ -115,19 +109,4 @@ class AppSettingsViewModel(
         else seriesBooks.subList((index - 1).coerceAtLeast(0), (index + 4).coerceAtMost(seriesBooks.size))
         return ThemePreviewContent(series, books, current)
     }
-
-    private suspend fun firstBook(
-        condition: BookConditionBuilder,
-        byReadDate: Boolean
-    ): KomeliaBook? = runCatching {
-        bookApi.getBookList(
-            conditionBuilder = condition,
-            fullTextSearch = null,
-            pageRequest = KomgaPageRequest(
-                size = 1,
-                sort = if (byReadDate) KomgaSort.KomgaBooksSort.byReadDateDesc()
-                else KomgaSort.KomgaBooksSort.byLastModifiedDateDesc()
-            ),
-        ).content.firstOrNull()
-    }.getOrNull()
 }

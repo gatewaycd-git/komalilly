@@ -18,7 +18,8 @@ Changes compared to upstream:
   (`ThemeContrastTest`) checks every text/background pair of every palette in Light, Dark and Black.
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as real cards at your card width,
-  and the page you're on in the reader.
+  and the page you're on in the reader. The preview book is the last one you read (else the first book of the
+  alphabetically first series), and the card width slider in Library & browsing shows that same book's cover.
 - **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
   preview), Library & browsing (card width, show unavailable books, show file details), Reading (comics and EPUB on one
   screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account

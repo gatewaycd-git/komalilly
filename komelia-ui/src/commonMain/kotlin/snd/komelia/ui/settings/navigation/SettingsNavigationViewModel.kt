@@ -22,6 +22,9 @@ import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaSeriesApi
+import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.ui.settings.appearance.loadPreviewBook
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.settings.SecretsRepository
@@ -48,6 +51,7 @@ class SettingsNavigationViewModel(
     private val isOffline: StateFlow<Boolean>,
     private val currentServerUrl: Flow<String>,
     private val bookApi: KomgaBookApi,
+    private val seriesApi: KomgaSeriesApi,
     private val latestVersion: Flow<AppVersion?>,
     private val platformType: PlatformType,
     val updatesEnabled: Boolean,
@@ -84,6 +88,16 @@ class SettingsNavigationViewModel(
     fun setHideLibraryTools(hide: Boolean) = screenModelScope.launch { settingsRepository.putHideLibraryTools(hide) }
     fun setEndlessScroll(enabled: Boolean) = screenModelScope.launch { settingsRepository.putEndlessScroll(enabled) }
     fun setCardWidth(width: Int) = screenModelScope.launch { settingsRepository.putCardWidth(width) }
+
+    /** The cover under the card width slider: the same book as Appearance's reading example. */
+    var previewBook by mutableStateOf<KomeliaBook?>(null)
+        private set
+    private var previewBookLoaded = false
+    fun loadPreviewBook() {
+        if (previewBookLoaded) return
+        previewBookLoaded = true
+        screenModelScope.launch { previewBook = loadPreviewBook(bookApi, seriesApi) }
+    }
     fun setShowDeleted(show: Boolean) = screenModelScope.launch { settingsRepository.putShowDeleted(show) }
     fun setShowFileDetails(show: Boolean) = screenModelScope.launch { settingsRepository.putShowFileDetails(show) }
 
