@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.heartbeat.LocalServerAvailability
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu_done
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu
 import androidx.compose.material3.DropdownMenuItem
@@ -71,7 +72,9 @@ fun SeriesDownloadControls(
 ) {
     if (!LocalOfflineAvailable.current || downloadedBooksCount == null) return
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    val canDownload = !isOffline && !unavailable && downloadedBooksCount < series.booksCount
+    // downloading needs the server
+    val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+    val canDownload = !isOffline && !serverUnreachable && !unavailable && downloadedBooksCount < series.booksCount
     val canDelete = downloadedBooksCount > 0
     // unread = not finished (unread or in progress); only offered when it differs from the whole series
     val unreadCount = series.booksUnreadCount + series.booksInProgressCount

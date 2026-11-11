@@ -64,6 +64,9 @@ Changes compared to upstream:
   automatically" switch (Settings > Offline, on by default): turned off, the app instead asks whether to go
   offline after the retry phase, and the red bar keeps a "Go offline" button. While it already shows the
   downloads, no "Go offline" button is offered.
+- **Greyed out while retrying**: from the first failed server check (the amber "retrying" bar), not only after
+  the timeout, books and series that need the server grey out ("Not available right now") and can't be opened,
+  and Download buttons are hidden; downloaded books stay usable. Everything comes back when the server answers.
 - **Reconnecting hint**: as soon as a server check fails, a quiet amber "Server not responding · retrying" bar
   (a "Reconnecting…" chip on desktop) explains the wait and what happens next, instead of pages just spinning
   until the timeout; it disappears if the server answers, or turns into the red server-down bar.

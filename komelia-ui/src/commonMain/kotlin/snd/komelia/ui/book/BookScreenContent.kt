@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.heartbeat.LocalServerAvailability
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_large_file_hint
 import snd.komelia.ui.common.cards.unavailableCaption
 import snd.komelia.ui.common.components.ScreenBackButton
@@ -264,7 +265,9 @@ private fun FlowRowScope.BookMainInfo(
                         isLocalCopy = if (offlineAvailable) isLocalCopy else null,
                     )
                 }
-                if (offlineAvailable && (!book.downloaded || book.isLocalFileOutdated)) {
+                // downloading needs the server
+                val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+                if (offlineAvailable && !serverUnreachable && (!book.downloaded || book.isLocalFileOutdated)) {
                     DownloadButton(book, onDownload)
                 }
             }

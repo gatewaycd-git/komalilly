@@ -53,12 +53,13 @@ class ServerAvailability(
     scope: CoroutineScope,
 ) {
     /**
-     * Online, and the server has been down past the unreachable timeout: the same rule as the red bar and the
-     * switch to downloaded data, so one slow or failed ping never blocks taps or greys out books.
+     * Online and the server isn't answering: from the first failed check (the amber "retrying" bar) on, not only
+     * after the timeout. Books and series that need the server grey out and can't be opened, so nothing leads into
+     * a page or reader that can only fail (user, 2026-11-10). Clears as soon as the server answers again.
      * Offline mode has its own handling.
      */
     val unreachable: StateFlow<Boolean> = (heartbeat?.state ?: MutableStateFlow(HeartbeatState()))
-        .combine(isOffline) { state, offline -> !offline && state.serverDown }
+        .combine(isOffline) { state, offline -> !offline && (state.serverDown || state.reconnecting) }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     /**
