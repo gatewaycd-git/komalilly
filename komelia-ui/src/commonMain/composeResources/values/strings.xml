@@ -744,6 +744,7 @@
     <string name="settings_offline_mode_storage_location">Storage locations</string>
     <string name="settings_offline_mode_storage_location_change">Change location</string>
     <string name="settings_offline_mode_storage_location_reset">Reset to internal</string>
+    <string name="settings_offline_mode_storage_location_hint">Android doesn't let apps use the top level of storage, Download or Android. Pick or create a folder inside Documents, for example Documents/Komelia.</string>
     <string name="settings_offline_mode_prefer_local_content">Prefer downloaded files when online</string>
     <string name="settings_offline_mode_prefer_local_content_description">Read downloaded books from local storage instead of streaming from the server</string>
     <string name="settings_offline_mode_auto_offline">Go offline automatically when the server is unreachable</string>

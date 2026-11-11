@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.permissions
 
+import android.provider.DocumentsContract
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -30,15 +32,20 @@ actual fun StoragePermissionRequestDialog(onComplete: (directory: PlatformFile?)
     val context = LocalContext.current
 
     val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-
-
+        // fork: always report back, also when the picker is cancelled - otherwise the caller keeps waiting and
+        // "Change location" stops responding (the picker's top level can't be used, so cancelling is common)
+        if (uri == null) {
+            onComplete(null)
+            return@rememberLauncherForActivityResult
+        }
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        context.contentResolver.takePersistableUriPermission(uri, flags)
-        onComplete(PlatformFile(uri))
+        val granted = runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }.isSuccess
+        onComplete(if (granted) PlatformFile(uri) else null)
     }
     LaunchedEffect(Unit) {
-        launcher.launch(null)
+        // fork: start in Documents; Android doesn't let apps use the top level of storage, Download or Android
+        val documents = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
+        runCatching { launcher.launch(documents) }.onFailure { onComplete(null) }
     }
 }
 

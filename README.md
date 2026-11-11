@@ -129,6 +129,8 @@ Changes compared to upstream:
   (one notification per book, cleared once the retry succeeds).
 - **Downloads screen** (Settings > Downloads): everything downloading, waiting (e.g. for Wi-Fi), failed or done
   this session, with cancel, retry for failed or cancelled downloads, and clear.
+- **Download location picker** (Android): opens in Documents, explains which folders Android won't allow, and
+  cancelling it no longer leaves "Change location" unresponsive.
 - **Storage overview** (Settings > Storage): space used by downloads in total and per series, with **Free up space**
   to delete the downloaded books you've already read (they stay on the server), per series or all at once.
 - **Installs next to the official app**: the Android app id is `io.github.snd_r.komelia.fork` and it's labelled

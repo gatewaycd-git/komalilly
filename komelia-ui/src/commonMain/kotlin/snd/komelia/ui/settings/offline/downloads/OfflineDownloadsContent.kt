@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_storage_location_hint
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_unreachable_timeout_auto
 import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalViewModelFactory
@@ -174,6 +175,11 @@ fun OfflineDownloadsContent(
                 showDirectoryPickerDialog = false
             }
         }
+        if (LocalPlatform.current == PlatformType.MOBILE) Text(
+            stringResource(Res.string.settings_offline_mode_storage_location_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(onClick = { showDirectoryPickerDialog = true }) {
                 Text(
