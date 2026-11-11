@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import kotlinx.coroutines.flow.sample
+import kotlinx.coroutines.flow.drop
+import androidx.compose.runtime.rememberUpdatedState
 import snd.komelia.ui.settings.LocalSettingsScroll
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
@@ -613,7 +616,7 @@ private fun PaletteCard(
 }
 
 /** Suggested accents as dots, plus a hue slider for any other colour (kept at a pleasant lightness and chroma). */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
 private fun ColourPicker(selected: Color?, onPick: (Color) -> Unit) {
     FlowRow(
@@ -643,14 +646,22 @@ private fun ColourPicker(selected: Color?, onPick: (Color) -> Unit) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     val startHue = remember(selected) { selected?.let { Oklch.from(it).h.toFloat() } ?: 200f }
-    var hue by remember(selected) { mutableFloatStateOf(startHue) }
+    var hue by remember { mutableFloatStateOf(startHue) }
+    var dragging by remember { mutableStateOf(false) }
+    // follow outside changes (a swatch, a reset) but never fight the finger while dragging
+    LaunchedEffect(startHue) { if (!dragging) hue = startHue }
+    // apply live while dragging, at most ~8 times a second, so the whole app recolours as you slide
+    val latestPick by rememberUpdatedState(onPick)
+    LaunchedEffect(Unit) {
+        snapshotFlow { hue }.drop(1).sample(120).collect { if (dragging) latestPick(hueColour(it)) }
+    }
     val rainbow = remember { Brush.horizontalGradient((0..12).map { hueColour(it * 30f) }) }
     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(40.dp)) {
         Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(12.dp).clip(CircleShape).background(rainbow))
         Slider(
             value = hue,
-            onValueChange = { hue = it },
-            onValueChangeFinished = { onPick(hueColour(hue)) },
+            onValueChange = { dragging = true; hue = it },
+            onValueChangeFinished = { dragging = false; onPick(hueColour(hue)) },
             valueRange = 0f..360f,
             colors = SliderDefaults.colors(
                 thumbColor = hueColour(hue),
