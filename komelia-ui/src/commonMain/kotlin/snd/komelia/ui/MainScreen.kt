@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.library.LocalSelectLibrary
 import snd.komelia.ui.topbar.ReconnectingBanner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +99,14 @@ class MainScreen(
             val vm = rememberScreenModel { viewModelFactory.getNavigationViewModel() }
             val menuScope = rememberCoroutineScope()
             // Browse's hamburger opens the libraries drawer to pick the library
-            CompositionLocalProvider(LocalOpenLibrariesMenu provides { menuScope.launch { vm.toggleNavBar() } }) {
+            CompositionLocalProvider(
+                LocalOpenLibrariesMenu provides { menuScope.launch { vm.toggleNavBar() } },
+                // Browse's library dropdown: same as picking a library in the drawer
+                LocalSelectLibrary provides { id ->
+                    vm.browseLibraryId = id
+                    navigator.replaceAll(LibraryScreen(id))
+                },
+            ) {
                 when (platform) {
                     MOBILE -> MobileLayout(navigator, vm)
                     DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)

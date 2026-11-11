@@ -130,7 +130,8 @@ class LibraryScreen(
                                 onBrowseClick = vm::toBrowseTab,
                                 onBooksClick = vm::toBooksTab,
                                 onCollectionsClick = vm::toCollectionsTab,
-                                onReadListsClick = vm::toReadListsTab
+                                onReadListsClick = vm::toReadListsTab,
+                                libraryActions = vm.libraryActions(),
                             )
                         }
 
@@ -348,19 +349,18 @@ fun LibraryToolBar(
     onBooksClick: () -> Unit,
     onCollectionsClick: () -> Unit,
     onReadListsClick: () -> Unit,
+    libraryActions: LibraryMenuActions,
 ) {
 
-    // hamburger picks the library; the label is capped so a long library name ends in "..." and the
+    // the library name picks the library (dropdown; hamburger + drawer for many libraries); the label is capped so a long library name ends in "..." and the
     // Series | Books chips stay in view
     val maxLabelWidth = if (LocalWindowWidth.current == COMPACT) 170.dp else 320.dp
     Row(verticalAlignment = Alignment.CenterVertically) {
-        LibrariesMenuButton()
-        Text(
-            text = library?.let { stringResource(Res.string.library_label, it.name) }
-                ?: stringResource(Res.string.library_all_libraries),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = maxLabelWidth).padding(end = 10.dp),
+        LibraryPicker(
+            library = library,
+            label = library?.name ?: stringResource(Res.string.library_all_libraries),
+            actions = libraryActions,
+            maxLabelWidth = maxLabelWidth,
         )
         LibraryTabChips(
             currentTab = currentTab,

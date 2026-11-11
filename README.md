@@ -28,7 +28,9 @@ Changes compared to upstream:
   book to select several and download them (or mark read, etc.) from the bar at the bottom. Browse reopens on
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
-  ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+  ...) are only in one place, not in the Browse toolbars. **Library picker**: the library name at the top of Browse
+  ("Comics ▾") is a dropdown with the libraries ("All libraries" when there are several), "Library actions…" and
+  "Add library" (admins); with more than six libraries it falls back to the ☰ drawer.
 - **Endless scrolling in Browse**: Series and Books load more as you scroll, instead of page numbers (and the
   page size choice is gone there). Series pages, collections and search keep their pages.
 - **Calmer error pages**: an icon, a short title ("Can't reach the server" / "Something went wrong"), the details,
