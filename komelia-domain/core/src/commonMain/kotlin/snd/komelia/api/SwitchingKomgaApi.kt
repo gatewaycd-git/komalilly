@@ -194,6 +194,9 @@ private class SwitchingKomgaBookApi(private val current: () -> KomgaBookApi) : K
 
     override suspend fun isContentLocal(bookId: KomgaBookId): Boolean =
         current().isContentLocal(bookId)
+
+    override suspend fun getDownloadedBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
+        current().getDownloadedBookList(search, pageRequest)
 }
 
 private class SwitchingKomgaCollectionsApi(private val current: () -> KomgaCollectionsApi) : KomgaCollectionsApi {

@@ -148,6 +148,23 @@ class ExposedOfflineBookDtoRepository(
         }
     }
 
+    override suspend fun findAllDownloaded(
+        userId: KomgaUserId,
+        search: KomgaBookSearch,
+        pageRequest: KomgaPageRequest
+    ): Page<KomeliaBook> {
+        return transaction {
+            val (conditions, joins) = BookSearchHelper(userId).toCondition(search.condition)
+            findAll(
+                conditions = conditions and (bookTable.fileDownloaded eq true),
+                userId = userId,
+                pageRequest = pageRequest,
+                searchTerm = search.fullTextSearch,
+                joins = joins
+            )
+        }
+    }
+
     private fun findAll(
         conditions: Op<Boolean>,
         userId: KomgaUserId,

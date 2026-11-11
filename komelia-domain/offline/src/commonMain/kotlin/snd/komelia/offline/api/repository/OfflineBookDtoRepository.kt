@@ -20,6 +20,13 @@ interface OfflineBookDtoRepository {
         pageRequest: KomgaPageRequest,
     ): Page<KomeliaBook>
 
+    /** [findAll] limited to books whose file is downloaded. */
+    suspend fun findAllDownloaded(
+        userId: KomgaUserId,
+        search: KomgaBookSearch,
+        pageRequest: KomgaPageRequest,
+    ): Page<KomeliaBook> = findAll(userId, search, pageRequest)
+
     suspend fun get(
         bookId: KomgaBookId,
         userId: KomgaUserId,

@@ -91,6 +91,17 @@ class OfflineBookApi(
         )
     }
 
+    override suspend fun getDownloadedBookList(
+        search: KomgaBookSearch,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaBook> {
+        return komeliaBookRepository.findAllDownloaded(
+            userId = userId,
+            search = search,
+            pageRequest = pageRequest ?: KomgaPageRequest(unpaged = true),
+        )
+    }
+
     override suspend fun getLatestBooks(pageRequest: KomgaPageRequest?): Page<KomeliaBook> {
         val sort = KomgaSort.KomgaBooksSort.byLastModifiedDateDesc()
         val page = (pageRequest ?: KomgaPageRequest()).copy(sort = sort)

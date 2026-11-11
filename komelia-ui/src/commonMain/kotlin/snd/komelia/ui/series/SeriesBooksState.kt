@@ -33,6 +33,7 @@ import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.menus.bulk.BookBulkActions
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.book.KomgaBookSearch
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.KomgaSort
 import snd.komga.client.search.allOfBooks
@@ -134,21 +135,27 @@ class SeriesBooksState(
                 }
             }
 
-            val pageResponse = bookApi.getBookList(
+            val pageRequest = KomgaPageRequest(
+                pageIndex = page - 1,
+                size = pageLoadSize,
+                // across series (Browse > Books), keep each series together: series title first, then number.
+                // One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`), because the
+                // client joins several orders into one broken sort parameter.
+                sort = if (library != null) KomgaSort.KomgaBooksSort(
+                    filter.sortOrder.komgaSort.orders.map { order ->
+                        KomgaSort.Order("series,${order.property}", order.direction)
+                    }
+                ) else filter.sortOrder.komgaSort
+            )
+            // Browse > Books lists only books that can be read here: offline that means downloaded ones
+            // (series pages still show the greyed-out rest of the series)
+            val pageResponse = if (library != null) bookApi.getDownloadedBookList(
+                search = KomgaBookSearch(condition = condition.toBookCondition(), fullTextSearch = null),
+                pageRequest = pageRequest,
+            ) else bookApi.getBookList(
                 conditionBuilder = condition,
                 fullTextSearch = null,
-                pageRequest = KomgaPageRequest(
-                    pageIndex = page - 1,
-                    size = pageLoadSize,
-                    // across series (Browse > Books), keep each series together: series title first, then number.
-                    // One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`), because the
-                    // client joins several orders into one broken sort parameter.
-                    sort = if (library != null) KomgaSort.KomgaBooksSort(
-                        filter.sortOrder.komgaSort.orders.map { order ->
-                            KomgaSort.Order("series,${order.property}", order.direction)
-                        }
-                    ) else filter.sortOrder.komgaSort
-                )
+                pageRequest = pageRequest,
             )
 
             val newState = when (currentState) {

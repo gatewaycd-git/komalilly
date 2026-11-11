@@ -23,7 +23,9 @@ Changes compared to upstream:
 - **Browse**: the bottom bar's Libraries button is now Browse, which opens the server's first library (or
   the one last picked this session), with a fixed
   Series | Books switch at the top (Books lists the books of the library, or of all libraries, with a book counter
-  like the Series counter, sorted by series and then issue number so each series stays together). Browse reopens on
+  like the Series counter, sorted by series and then issue number so each series stays together; offline it lists
+  only downloaded books, while series pages keep showing the greyed-out rest of a series). Long-press a series or
+  book to select several and download them (or mark read, etc.) from the bar at the bottom. Browse reopens on
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.

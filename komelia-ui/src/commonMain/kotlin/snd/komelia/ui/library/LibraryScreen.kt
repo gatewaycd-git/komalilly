@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.series.view.BooksBulkActionsToolbar
+import snd.komelia.ui.common.menus.bulk.BottomPopupBulkActionsPanel
+import snd.komelia.ui.common.menus.bulk.BooksBulkActionsContent
+import snd.komelia.ui.platform.WindowSizeClass.MEDIUM
+import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.foundation.layout.Arrangement
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_label
@@ -211,6 +216,28 @@ class LibraryScreen(
             return
         }
         val scrollState = rememberLazyGridState()
+        // long-press selection: the same select-all / bulk actions (download, mark read, ...) as a series page
+        val booksData = (loadState as? LoadState.Success<SeriesBooksState.BooksData>)?.value
+        if (booksData != null && booksData.selectionMode) {
+            BooksBulkActionsToolbar(
+                onCancel = { booksState.setSelectionMode(false) },
+                books = booksData.books,
+                actions = booksState.bookBulkMenuActions(),
+                selectedBooks = booksData.selectedBooks,
+                onBookSelect = booksState::onBookSelect,
+            )
+            BackPressHandler { booksState.setSelectionMode(false) }
+        }
+        val width = LocalWindowWidth.current
+        if (booksData != null && (width == COMPACT || width == MEDIUM) && booksData.selectedBooks.isNotEmpty()) {
+            BottomPopupBulkActionsPanel {
+                BooksBulkActionsContent(
+                    books = booksData.selectedBooks,
+                    actions = booksState.bookBulkMenuActions(),
+                    compact = true,
+                )
+            }
+        }
         LazyVerticalGrid(
             state = scrollState,
             columns = GridCells.Adaptive(cardWidth),

@@ -78,4 +78,11 @@ interface KomgaBookApi {
      * rather than streamed from the server. Must not throw.
      */
     suspend fun isContentLocal(bookId: KomgaBookId): Boolean = false
+
+    /**
+     * Like [getBookList], but offline only books whose file is downloaded (not the greyed-out siblings that are
+     * listed alongside them). Online every book is downloadable, so this is the plain book list.
+     */
+    suspend fun getDownloadedBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
+        getBookList(search, pageRequest)
 }
