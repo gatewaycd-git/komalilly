@@ -49,8 +49,9 @@ Changes compared to upstream:
   filled circle that looked like a white blob.
 - **Search results as a cover grid**: the same cards (and badges) as Browse, sized by the card width setting,
   instead of tall rows that fit about five results per screen.
-- **One set of cover badges**: downloaded = white badge top left (red when the copy is outdated); unread = small
-  orange dot, read = small check, top right; in progress = a thin orange bar along the bottom; series show their
+- **One set of cover badges**: downloaded = white badge top left (red when the copy is outdated); top right = an
+  orange open-book button that opens the reader right away; under the title "New" (unread, orange) or "Read";
+  in progress = a thin orange bar along the bottom; series show their
   unread count as a rounded orange pill. Replaces the folded corner, the blue pin and the square counter.
 - **Series page: read first**: a big "Continue #3" / "Start #1" / "Read #1 again" button opens the book you're
   reading (the most recently read unfinished one; otherwise the first unread one) (hidden when that book can't be read here, e.g. offline and not downloaded). The download

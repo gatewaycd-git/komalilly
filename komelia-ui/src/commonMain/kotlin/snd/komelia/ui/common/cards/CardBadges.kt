@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -24,7 +26,8 @@ import androidx.compose.ui.unit.dp
 /*
  * One set of cover badges for every card, in one accent colour:
  * - top left: downloaded (solid white circle, dark icon; red when the downloaded copy is outdated)
- * - top right: reading status (orange dot = unread, small check = read; in progress shows the bar instead)
+ * - top right: open-book button to read right away; reading status is written under the title
+ *   ("New" / "Read"), in progress shows the thin bar
  * - series: unread books as a rounded orange pill, top right
  */
 
@@ -93,6 +96,27 @@ fun UnreadCountBadge(count: Int, modifier: Modifier = Modifier) {
             "$count",
             color = MaterialTheme.colorScheme.onTertiary,
             style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+/** Small open-book button in a card's top-right corner: opens the reader directly. */
+@Composable
+fun QuickReadButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .padding(6.dp)
+            .size(34.dp)
+            .background(cardAccent(), CircleShape)
+            .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onTertiary,
+            modifier = Modifier.size(20.dp),
         )
     }
 }

@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_new
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_read
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_title
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.heartbeat.guardBookClick
@@ -110,6 +112,10 @@ fun BookImageCard(
                     book = book,
                     libraryIsDeleted = libraryIsDeleted,
                     showSeriesTitle = showSeriesTitle,
+                    // the open-book button reads right away (not while selecting, not when it can't be read)
+                    onQuickRead = if (onSelect != null && isSelected) null
+                    else if (isUnavailableOffline(book)) null
+                    else onBookReadClick?.let { { it(true) } },
                 ) {
                     BookThumbnail(
                         book.id,
@@ -153,6 +159,7 @@ private fun BookImageOverlay(
     libraryIsDeleted: Boolean,
     showTitle: Boolean = true,
     showSeriesTitle: Boolean = false,
+    onQuickRead: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val unavailableOffline = isUnavailableOffline(book)
@@ -170,11 +177,9 @@ private fun BookImageOverlay(
                     DownloadedBadge(outdated = book.isLocalFileOutdated || book.remoteFileUnavailable)
                 }
                 Spacer(Modifier.weight(1f))
-                val progress = book.readProgress
-                when {
-                    progress == null -> UnreadBadge()
-                    progress.completed -> ReadBadge()
-                    else -> {}
+                // top right: read it now (reading status is spelled out under the title instead)
+                if (onQuickRead != null && !book.deleted && !libraryIsDeleted && readIsSupported(book)) {
+                    QuickReadButton(onQuickRead)
                 }
             }
 
@@ -192,6 +197,21 @@ private fun BookImageOverlay(
                         text = book.metadata.title,
                         maxLines = 3
                     )
+                }
+                // reading status in words: "New" (unread, accent) / "Read" (finished); in progress = the bar below
+                val progress = book.readProgress
+                if (!unavailableOffline && !(book.deleted || libraryIsDeleted)) when {
+                    progress == null -> CardOutlinedText(
+                        text = stringResource(Res.string.card_status_new),
+                        style = MaterialTheme.typography.labelMedium.copy(color = cardAccent()),
+                    )
+
+                    progress.completed -> CardOutlinedText(
+                        text = stringResource(Res.string.card_status_read),
+                        style = MaterialTheme.typography.labelMedium.copy(color = Color(190, 190, 190)),
+                    )
+
+                    else -> {}
                 }
                 if (book.deleted || libraryIsDeleted) {
                     CardOutlinedText(
