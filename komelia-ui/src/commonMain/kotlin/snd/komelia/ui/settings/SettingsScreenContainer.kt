@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings
 
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.ScrollState
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.settings.hub.LocalSettingsInPane
 import androidx.compose.foundation.background
@@ -41,6 +44,10 @@ import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.VerticalScrollbar
 
+/** The scroll position of the settings page around the content, so a page that swaps its own sub-pages
+ *  (Appearance > Palette) can bring the main page back to where it was. */
+val LocalSettingsScroll = compositionLocalOf<ScrollState?> { null }
+
 @Composable
 fun SettingsScreenContainer(
     title: String,
@@ -59,6 +66,7 @@ fun SettingsScreenContainer(
 @Composable
 private fun PaneContainer(title: String, content: @Composable ColumnScope.() -> Unit) {
     val navigator = LocalNavigator.currentOrThrow
+    val paneScroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -71,11 +79,11 @@ private fun PaneContainer(title: String, content: @Composable ColumnScope.() -> 
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
         }
         Column(
-            modifier = Modifier.weight(1f, false).imePadding().verticalScroll(rememberScrollState())
+            modifier = Modifier.weight(1f, false).imePadding().verticalScroll(paneScroll)
                 .padding(horizontal = 16.dp, vertical = 6.dp).widthIn(max = 760.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            content()
+            CompositionLocalProvider(LocalSettingsScroll provides paneScroll) { content() }
         }
     }
     if (navigator.canPop) BackPressHandler { navigator.pop() }
@@ -84,6 +92,7 @@ private fun PaneContainer(title: String, content: @Composable ColumnScope.() -> 
 @Composable
 private fun MobileContainer(title: String, content: @Composable ColumnScope.() -> Unit) {
     val navigator = LocalNavigator.currentOrThrow
+    val mobileScroll = rememberScrollState()
     Column(Modifier.padding()) {
         PlatformTitleBar()
         Row(
@@ -100,10 +109,10 @@ private fun MobileContainer(title: String, content: @Composable ColumnScope.() -
         HorizontalDivider()
 
         Column(
-            modifier = Modifier.weight(1f, false).imePadding().verticalScroll(rememberScrollState()).padding(10.dp),
+            modifier = Modifier.weight(1f, false).imePadding().verticalScroll(mobileScroll).padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            content()
+            CompositionLocalProvider(LocalSettingsScroll provides mobileScroll) { content() }
         }
 
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
@@ -116,7 +125,7 @@ private fun DesktopContainer(title: String, content: @Composable ColumnScope.() 
     val scrollState = rememberScrollState()
     Box(Modifier.background(MaterialTheme.colorScheme.surface)) {
         Box(Modifier.fillMaxSize().verticalScroll(scrollState)) {
-            DesktopContent(title, content)
+            CompositionLocalProvider(LocalSettingsScroll provides scrollState) { DesktopContent(title, content) }
         }
         VerticalScrollbar(scrollState, Modifier.align(Alignment.TopEnd))
     }

@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.settings.LocalSettingsScroll
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -115,7 +121,23 @@ fun AppearanceSettingsContent(
     onShowFileDetailsChange: (Boolean) -> Unit,
 ) {
     var page by rememberSaveable { mutableStateOf(AppearancePage.MAIN) }
-    if (page != AppearancePage.MAIN) BackPressHandler { page = AppearancePage.MAIN }
+    // Palette and Custom colours replace the main page in place: remember where the main page was scrolled to,
+    // start sub-pages at the top, and come back to the same spot
+    val scroll = LocalSettingsScroll.current
+    var mainScroll by rememberSaveable { mutableIntStateOf(0) }
+    fun go(to: AppearancePage) {
+        if (page == AppearancePage.MAIN) mainScroll = scroll?.value ?: 0
+        page = to
+    }
+    LaunchedEffect(page) {
+        val state = scroll ?: return@LaunchedEffect
+        if (page == AppearancePage.MAIN) {
+            // wait until the main page is tall enough again (the preview may still be loading)
+            withTimeoutOrNull(1500) { snapshotFlow { state.maxValue }.first { it >= mainScroll } }
+            state.scrollTo(mainScroll)
+        } else state.scrollTo(0)
+    }
+    if (page != AppearancePage.MAIN) BackPressHandler { go(AppearancePage.MAIN) }
 
     Column(
         modifier = Modifier.widthIn(max = 720.dp),
@@ -125,14 +147,14 @@ fun AppearanceSettingsContent(
             AppearancePage.MAIN -> MainPage(
                 theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
                 showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
-                onOpen = { page = it },
+                onOpen = { go(it) },
             )
 
-            AppearancePage.PALETTE -> PalettePage(theme, onThemeChange, onBack = { page = AppearancePage.MAIN },
-                onCustom = { page = AppearancePage.CUSTOM })
+            AppearancePage.PALETTE -> PalettePage(theme, onThemeChange, onBack = { go(AppearancePage.MAIN) },
+                onCustom = { go(AppearancePage.CUSTOM) })
 
             AppearancePage.CUSTOM -> CustomPage(theme, onThemeChange, cardWidth, preview,
-                onBack = { page = AppearancePage.MAIN })
+                onBack = { go(AppearancePage.MAIN) })
         }
     }
 }
