@@ -131,6 +131,7 @@ fun MainView(
                 LocalTheme provides theme,
                 LocalShowFileDetails provides showFileDetails,
                 LocalEndlessScroll provides endlessScroll,
+                LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,
                 LocalWindowState provides dependencies.windowState,
                 LocalWindowWidth provides windowWidth,
                 LocalWindowHeight provides windowHeight,

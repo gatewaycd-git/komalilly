@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.foundation.background
@@ -53,6 +55,38 @@ fun DownloadedBadge(outdated: Boolean, modifier: Modifier = Modifier) {
             tint = if (outdated) MaterialTheme.colorScheme.onError else Color.Black,
             modifier = Modifier.size(17.dp),
         )
+    }
+}
+
+/**
+ * Series cards: how many of the series' books are on this device - the downloaded badge's tablet with the count on
+ * its screen.
+ */
+@Composable
+fun DownloadedCountBadge(count: Int, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .padding(6.dp)
+            .size(28.dp)
+            .background(Color.White, CircleShape)
+            .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        // a little tablet: dark body, the count on its screen
+        Box(
+            modifier = Modifier.size(width = 17.dp, height = 21.dp)
+                .background(Color(0xFF1C1C1C), RoundedCornerShape(3.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = if (count > 99) "99" else count.toString(),
+                color = Color.White,
+                fontSize = if (count > 9) 9.sp else 11.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 11.sp,
+                maxLines = 1,
+            )
+        }
     }
 }
 

@@ -36,7 +36,8 @@ Changes compared to upstream:
   notice).
 - **Book source indicator**: in the reader controls and on the book page's Read button, a tablet icon means the
   book opens from the copy on this device, a cloud means it streams from the server. The tablet also marks
-  downloaded books on covers (states, not actions: nothing looks like a download button).
+  downloaded books on covers (states, not actions: nothing looks like a download button). Series covers show how many of
+  their books are downloaded: the same tablet, with the count on its screen.
 - **Local PDF rendering** for downloaded books: Android's built-in PdfRenderer and Apache PDFBox on desktop.
 - **Server heartbeat**: offers offline mode when the server stops responding for a configurable time and goes offline
   automatically at startup when the server is unreachable. It never asks to go back online by itself.

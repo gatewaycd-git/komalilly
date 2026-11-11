@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.settings.offline.downloads.DownloadedSeriesCounts
 import kotlinx.coroutines.launch
 import snd.komelia.ui.settings.offline.downloads.KeepNextDownloader
 import snd.komelia.ui.settings.offline.storage.StorageViewModel
@@ -359,6 +360,22 @@ class ViewModelFactory(
     }
 
     fun getDownloadsTracker(): DownloadsTracker? = sharedDownloadsTracker
+
+    // app-wide: how many books of each series are downloaded, for the badge on series cards
+    private val sharedDownloadedSeriesCounts by lazy {
+        dependencies.offlineDependencies?.let { offline ->
+            DownloadedSeriesCounts(
+                downloadEvents = offline.bookDownloadEvents,
+                offlineEvents = offline.komgaEvents,
+                libraryRepository = offline.repositories.libraryRepository,
+                seriesRepository = offline.repositories.seriesRepository,
+                bookRepository = offline.repositories.bookRepository,
+                scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+            )
+        }
+    }
+
+    fun getDownloadedSeriesCounts(): DownloadedSeriesCounts? = sharedDownloadedSeriesCounts
 
     private val sharedKeepNextDownloader by lazy {
         dependencies.offlineDependencies?.let { offline ->

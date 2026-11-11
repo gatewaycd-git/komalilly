@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import androidx.compose.runtime.collectAsState
+import snd.komelia.ui.LocalDownloadedSeriesCounts
 import snd.komelia.ui.heartbeat.guardSeriesClick
 
 import androidx.compose.foundation.background
@@ -198,6 +200,13 @@ private fun SeriesImageOverlay(
                 contentAlignment = Alignment.TopEnd
             ) {
                 UnreadCountBadge(series.booksUnreadCount)
+            }
+        }
+        // books of this series on the device: a tablet badge with the count, top left (like on book cards)
+        val downloaded = LocalDownloadedSeriesCounts.current?.collectAsState()?.value?.get(series.id) ?: 0
+        if (downloaded > 0) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
+                DownloadedCountBadge(downloaded)
             }
         }
 
