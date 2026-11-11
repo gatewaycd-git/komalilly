@@ -329,7 +329,7 @@ fun DownloadButton(
                     CircularProgressIndicator(
                         progress = { event.completed / event.total.toFloat() },
                         color = MaterialTheme.colorScheme.tertiary,
-                        trackColor = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(24.dp),
                     )

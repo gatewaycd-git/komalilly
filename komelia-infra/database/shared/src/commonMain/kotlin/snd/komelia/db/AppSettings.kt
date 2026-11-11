@@ -4,6 +4,7 @@ package snd.komelia.db
 import kotlinx.serialization.Serializable
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.BooksLayout
+import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.updates.AppVersion
 import kotlin.time.Instant
 
@@ -17,6 +18,7 @@ data class AppSettings(
     val bookPageLoadSize: Int = 20,
     val bookListLayout: BooksLayout = BooksLayout.GRID,
     val appTheme: AppTheme = AppTheme.DARK,
+    val theme: ThemeSettings = ThemeSettings(),
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,
 

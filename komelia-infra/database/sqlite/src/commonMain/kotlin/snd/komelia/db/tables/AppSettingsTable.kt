@@ -13,6 +13,13 @@ object AppSettingsTable : Table("AppSettings") {
     val bookPageLoadSize = integer("book_page_load_size")
     val bookListLayout = text("book_list_layout")
     val appTheme = text("app_theme")
+    val themeMode = text("theme_mode")
+    val themePalette = text("theme_palette")
+    val themeCustomAccent = long("theme_custom_accent")
+    val themeCustomBackground = text("theme_custom_background")
+    val themeCustomSecondAccent = long("theme_custom_second_accent")
+    val themeSecondAccent = bool("theme_second_accent")
+    val themeReaderFollows = bool("theme_reader_follows")
     // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)
     val browseShowsBooks = bool("browse_default_books")
 

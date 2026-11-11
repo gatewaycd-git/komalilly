@@ -9,6 +9,9 @@ import snd.komelia.db.AppSettings
 import snd.komelia.db.ExposedRepository
 import snd.komelia.db.tables.AppSettingsTable
 import snd.komelia.settings.model.AppTheme
+import snd.komelia.settings.model.ThemeBackground
+import snd.komelia.settings.model.ThemeMode
+import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
 import snd.komelia.updates.AppVersion
 import kotlin.time.Instant
@@ -35,6 +38,13 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[bookPageLoadSize] = settings.bookPageLoadSize
                 it[bookListLayout] = settings.bookListLayout.name
                 it[appTheme] = settings.appTheme.name
+                it[themeMode] = settings.theme.mode.name
+                it[themePalette] = settings.theme.palette
+                it[themeCustomAccent] = settings.theme.customAccent
+                it[themeCustomBackground] = settings.theme.customBackground.name
+                it[themeCustomSecondAccent] = settings.theme.customSecondAccent
+                it[themeSecondAccent] = settings.theme.secondAccent
+                it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[browseShowsBooks] = settings.browseShowsBooks
 
                 it[checkForUpdatesOnStartup] = settings.checkForUpdatesOnStartup
@@ -54,6 +64,16 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             bookPageLoadSize = get(AppSettingsTable.bookPageLoadSize),
             bookListLayout = BooksLayout.valueOf(get(AppSettingsTable.bookListLayout)),
             appTheme = AppTheme.valueOf(get(AppSettingsTable.appTheme)),
+            theme = ThemeSettings(
+                mode = runCatching { ThemeMode.valueOf(get(AppSettingsTable.themeMode)) }.getOrDefault(ThemeMode.LIGHT),
+                palette = get(AppSettingsTable.themePalette),
+                customAccent = get(AppSettingsTable.themeCustomAccent),
+                customBackground = runCatching { ThemeBackground.valueOf(get(AppSettingsTable.themeCustomBackground)) }
+                    .getOrDefault(ThemeBackground.NEUTRAL),
+                customSecondAccent = get(AppSettingsTable.themeCustomSecondAccent),
+                secondAccent = get(AppSettingsTable.themeSecondAccent),
+                readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
+            ),
             browseShowsBooks = get(AppSettingsTable.browseShowsBooks),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let {

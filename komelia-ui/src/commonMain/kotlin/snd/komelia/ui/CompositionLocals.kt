@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
 import androidx.compose.runtime.compositionLocalOf
@@ -25,7 +26,7 @@ val LocalKeyEvents = compositionLocalOf<SharedFlow<KeyEvent>> { error("Key event
 val LocalWindowWidth = compositionLocalOf<WindowSizeClass> { error("Window size is not set") }
 val LocalWindowHeight = compositionLocalOf<WindowSizeClass> { error("Window size is not set") }
 val LocalPlatform = compositionLocalOf<PlatformType> { error("Platform type is not set") }
-val LocalTheme = compositionLocalOf { Theme.DARK }
+val LocalTheme = compositionLocalOf { Theme.DEFAULT }
 val LocalWindowState = compositionLocalOf<AppWindowState> { error("Window state was not initialized") }
 val LocalLibraries = compositionLocalOf<StateFlow<List<KomgaLibrary>>> { error("Libraries were not initialized") }
 val LocalReloadEvents = staticCompositionLocalOf<SharedFlow<Unit>> { error("Reload event flow was not initialized") }

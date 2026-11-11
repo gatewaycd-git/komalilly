@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.continuous
 
+import snd.komelia.ui.LocalTheme
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -202,7 +204,7 @@ private fun VerticalLayout(
                 modifier = Modifier
                     .animateContentSize(spring(stiffness = Spring.StiffnessVeryLow))
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceDim)
+                    .background(LocalTheme.current.colors.readerBackground)
             ) {
                 ContinuousReaderImage(
                     state = state,
@@ -241,7 +243,7 @@ private fun HorizontalLayout(
                 Modifier
                     .animateContentSize(spring(stiffness = Spring.StiffnessVeryLow))
                     .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.surfaceDim)
+                    .background(LocalTheme.current.colors.readerBackground)
             ) {
                 ContinuousReaderImage(
                     state = state,

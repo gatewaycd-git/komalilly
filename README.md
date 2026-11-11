@@ -9,6 +9,14 @@ license.
 
 Changes compared to upstream:
 
+- **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Amber by
+  default, Classic, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Slate, Mono) plus Custom colours
+  (any accent and a Neutral / Warm / Cool / Tinted background). One accent colours buttons, selection, badges and
+  progress; "Second accent" gives reading badges and progress their own colour. Every colour is derived from the
+  accent in OKLCH and contrast-checked, and status colours (warning, error, success) stay the same in every palette.
+  The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
+  live preview made from your own library: the series you're reading, its books as real cards at your card width,
+  and the page you're on in the reader.
 - **Prefer downloaded files when online** (on by default; Settings > Offline Mode > Downloads): downloaded books are read from local
   storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time
   notice).

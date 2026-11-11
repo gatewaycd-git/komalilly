@@ -8,6 +8,7 @@ import snd.komelia.db.AppSettings
 import snd.komelia.db.SettingsStateWrapper
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.model.AppTheme
+import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
 import snd.komelia.updates.AppVersion
 import kotlin.time.Instant
@@ -112,4 +113,12 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(appTheme = theme) }
     }
 
+
+    override fun getThemeSettings(): Flow<ThemeSettings> {
+        return wrapper.state.map { it.theme }.distinctUntilChanged()
+    }
+
+    override suspend fun putThemeSettings(settings: ThemeSettings) {
+        wrapper.transform { it.copy(theme = settings) }
+    }
 }

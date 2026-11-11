@@ -288,7 +288,7 @@ private fun BookDownloadCardOverlay(book: KomeliaBook) {
                 CircularProgressIndicator(
                     progress = { event.completed / event.total.toFloat() },
                     color = MaterialTheme.colorScheme.tertiary,
-                    trackColor = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
                 )
             }
         }

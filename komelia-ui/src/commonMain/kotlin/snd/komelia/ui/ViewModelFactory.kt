@@ -583,7 +583,7 @@ class ViewModelFactory(
     }
 
     fun getAppearanceViewModel(): AppSettingsViewModel {
-        return AppSettingsViewModel(appRepositories.settingsRepository)
+        return AppSettingsViewModel(appRepositories.settingsRepository, komgaApi.bookApi, komgaApi.seriesApi)
     }
 
     fun getSettingsUpdatesViewModel(): AppUpdatesViewModel {

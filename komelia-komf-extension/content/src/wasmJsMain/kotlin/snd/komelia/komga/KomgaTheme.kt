@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.komga
 
 import kotlinx.browser.localStorage
@@ -13,9 +14,9 @@ private const val darkThemeClass = "theme--dark"
 private const val lightThemeClass = "theme--light"
 
 fun Element.changeTheme(theme: Theme) {
-    val (from, to) = when (theme) {
-        Theme.DARK, Theme.DARKER -> lightThemeClass to darkThemeClass
-        Theme.LIGHT -> darkThemeClass to lightThemeClass
+    val (from, to) = when (theme.type) {
+        Theme.ThemeType.DARK -> lightThemeClass to darkThemeClass
+        Theme.ThemeType.LIGHT -> darkThemeClass to lightThemeClass
     }
     (this.getElementsByClassName(from).asList().toList() + this)
         .forEach { it.classList.replace(from, to) }

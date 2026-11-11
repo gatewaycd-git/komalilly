@@ -3,6 +3,7 @@ package snd.komelia.settings
 
 import kotlinx.coroutines.flow.Flow
 import snd.komelia.settings.model.AppTheme
+import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
 import snd.komelia.updates.AppVersion
 import kotlin.time.Instant
@@ -44,4 +45,8 @@ interface CommonSettingsRepository {
 
     fun getAppTheme(): Flow<AppTheme>
     suspend fun putAppTheme(theme: AppTheme)
+
+    /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
+    fun getThemeSettings(): Flow<ThemeSettings>
+    suspend fun putThemeSettings(settings: ThemeSettings)
 }

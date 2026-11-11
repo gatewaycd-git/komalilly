@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import snd.komelia.ui.LocalTheme
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -104,6 +107,8 @@ fun ReaderContent(
     Box(
         Modifier
             .fillMaxSize()
+            // black behind the pages unless "Reader follows the theme" is on (Settings > Appearance)
+            .background(LocalTheme.current.colors.readerBackground)
             .onSizeChanged {
                 screenScaleState.setAreaSize(it)
             }

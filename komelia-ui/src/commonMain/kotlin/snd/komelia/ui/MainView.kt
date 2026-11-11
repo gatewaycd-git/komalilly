@@ -41,7 +41,9 @@ import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.KomgaAuthenticationState.DataState.AuthenticationRequired
 import snd.komelia.KomgaAuthenticationState.DataState.Loaded
-import snd.komelia.ui.Theme.Companion.toTheme
+import snd.komelia.settings.model.ThemeSettings
+import snd.komelia.ui.theme.ThemeBuilder
+import androidx.compose.foundation.isSystemInDarkTheme
 import snd.komelia.ui.Theme.ThemeType
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.dialogs.update.UpdateDialog
@@ -72,9 +74,14 @@ fun MainView(
     platformType: PlatformType,
     keyEvents: SharedFlow<KeyEvent>
 ) {
-    var theme by rememberSaveable { mutableStateOf(Theme.DARK) }
+    // the fork's themes are generated from the theme settings (mode, palette, accents); System follows the device
+    var themeSettings by remember { mutableStateOf<ThemeSettings?>(null) }
     LaunchedEffect(dependencies) {
-        dependencies?.appRepositories?.settingsRepository?.getAppTheme()?.collect { theme = it.toTheme() }
+        dependencies?.appRepositories?.settingsRepository?.getThemeSettings()?.collect { themeSettings = it }
+    }
+    val systemDark = isSystemInDarkTheme()
+    val theme = remember(themeSettings, systemDark) {
+        themeSettings?.let { ThemeBuilder.build(it, systemDark) } ?: Theme.DEFAULT
     }
 
     MaterialTheme(colorScheme = theme.colorScheme) {

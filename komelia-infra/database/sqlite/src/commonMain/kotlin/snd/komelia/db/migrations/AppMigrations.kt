@@ -23,6 +23,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V13__komf_mangabaka.sql",
         "V14__browse_default_books.sql",
         "V15__preload_downloaded.sql",
+        "V16__theme_settings.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

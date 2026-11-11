@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
 import androidx.compose.material3.Text
@@ -28,10 +29,12 @@ class AppSettingsScreen : Screen {
                 is LoadState.Error -> Text("${result::class.simpleName}: ${result.exception.message}")
                 LoadState.Uninitialized, LoadState.Loading -> LoadingMaxSizeIndicator()
                 is LoadState.Success -> AppearanceSettingsContent(
+                    theme = vm.theme,
+                    onThemeChange = vm::onThemeChange,
+                    onThemeReset = vm::onThemeReset,
                     cardWidth = vm.cardWidth,
                     onCardWidthChange = vm::onCardWidthChange,
-                    currentTheme = vm.currentTheme,
-                    onThemeChange = vm::onAppThemeChange
+                    preview = vm.preview,
                 )
             }
         }
