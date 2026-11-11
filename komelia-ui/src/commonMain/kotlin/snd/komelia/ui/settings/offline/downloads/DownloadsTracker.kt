@@ -22,6 +22,10 @@ data class DownloadEntry(
     val completedBytes: Long = 0,
     val totalBytes: Long = 0,
     val error: String? = null,
+    /** For grouping by series on the Downloads screen; empty until known. */
+    val seriesTitle: String = "",
+    /** File size, shown next to finished downloads; 0 until known. */
+    val sizeBytes: Long = 0,
 ) {
     enum class State { WAITING, DOWNLOADING, FAILED, CANCELLED, DONE }
 }
@@ -70,10 +74,14 @@ class DownloadsTracker(
                 val known = entriesMap.value[event.bookId]?.title
                 put(event.bookId, DownloadEntry(event.bookId, known ?: event.bookId.value, DownloadEntry.State.WAITING))
                 if (known == null) scope.launch {
-                    val title = runCatching { bookApi.getOne(event.bookId).metadata.title }.getOrNull() ?: return@launch
+                    val book = runCatching { bookApi.getOne(event.bookId) }.getOrNull() ?: return@launch
                     entriesMap.update { current ->
                         val entry = current[event.bookId] ?: return@update current
-                        current + (event.bookId to entry.copy(title = title))
+                        current + (event.bookId to entry.copy(
+                            title = book.metadata.title,
+                            seriesTitle = book.seriesTitle,
+                            sizeBytes = book.sizeBytes,
+                        ))
                     }
                 }
             }
@@ -86,12 +94,20 @@ class DownloadsTracker(
                     state = DownloadEntry.State.DOWNLOADING,
                     completedBytes = event.completed,
                     totalBytes = event.total,
+                    seriesTitle = event.book.seriesTitle,
+                    sizeBytes = event.book.sizeBytes,
                 )
             )
 
             is DownloadEvent.BookDownloadCompleted -> put(
                 event.bookId,
-                DownloadEntry(event.bookId, event.book.metadata.title, DownloadEntry.State.DONE)
+                DownloadEntry(
+                    bookId = event.bookId,
+                    title = event.book.metadata.title,
+                    state = DownloadEntry.State.DONE,
+                    seriesTitle = event.book.seriesTitle,
+                    sizeBytes = event.book.sizeBytes,
+                )
             )
 
             is DownloadEvent.BookDownloadError -> {
@@ -111,6 +127,14 @@ class DownloadsTracker(
     }
 
     private fun put(bookId: KomgaBookId, entry: DownloadEntry) {
-        entriesMap.update { it + (bookId to entry) }
+        entriesMap.update { current ->
+            // keep series and size learned from an earlier event when this one doesn't carry them
+            val previous = current[bookId]
+            val merged = entry.copy(
+                seriesTitle = entry.seriesTitle.ifEmpty { previous?.seriesTitle ?: "" },
+                sizeBytes = if (entry.sizeBytes > 0) entry.sizeBytes else previous?.sizeBytes ?: 0,
+            )
+            current + (bookId to merged)
+        }
     }
 }

@@ -1,6 +1,13 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.ui.common.cards.cardAccent
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.layout.ContentScale
+import snd.komelia.ui.common.images.BookThumbnail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,7 +81,7 @@ private fun DownloadsContent(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (active.isNotEmpty()) {
             Text(stringResource(Res.string.downloads_section_active), style = MaterialTheme.typography.titleSmall)
-            active.forEach { DownloadRow(it, onCancel, onRetry) }
+            GroupedBySeries(active) { DownloadRow(it, onCancel, onRetry) }
         }
         if (finished.isNotEmpty()) {
             if (active.isNotEmpty()) HorizontalDivider()
@@ -86,7 +93,9 @@ private fun DownloadsContent(
                 )
                 ElevatedButton(onClick = onClearFinished) { Text(stringResource(Res.string.downloads_clear_finished)) }
             }
-            finished.sortedBy { if (it.state == State.FAILED) 0 else 1 }.forEach { DownloadRow(it, onCancel, onRetry) }
+            GroupedBySeries(finished.sortedBy { if (it.state == State.FAILED) 0 else 1 }) {
+                DownloadRow(it, onCancel, onRetry)
+            }
         }
     }
 }
@@ -98,6 +107,12 @@ private fun DownloadRow(
     onRetry: (snd.komga.client.book.KomgaBookId) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        BookThumbnail(
+            bookId = entry.bookId,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(width = 44.dp, height = 64.dp).clip(RoundedCornerShape(4.dp)),
+        )
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.title, style = MaterialTheme.typography.bodyLarge)
             when (entry.state) {
@@ -105,6 +120,10 @@ private fun DownloadRow(
                     if (entry.totalBytes > 0) {
                         LinearProgressIndicator(
                             progress = { entry.completedBytes / entry.totalBytes.toFloat() },
+                            color = cardAccent(),
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {},
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(
@@ -121,7 +140,10 @@ private fun DownloadRow(
                 )
 
                 State.CANCELLED -> Status(stringResource(Res.string.downloads_cancelled))
-                State.DONE -> Status(stringResource(Res.string.downloads_done))
+                State.DONE -> Status(
+                    if (entry.sizeBytes > 0) stringResource(Res.string.downloads_done) + " · " + mib(entry.sizeBytes) + " MiB"
+                    else stringResource(Res.string.downloads_done)
+                )
             }
         }
         Spacer(Modifier.padding(4.dp))
@@ -134,6 +156,23 @@ private fun DownloadRow(
 
             State.DONE -> {}
         }
+    }
+}
+
+/** Entries under a small series heading each, in the order given (unknown series last). */
+@Composable
+private fun GroupedBySeries(entries: List<DownloadEntry>, row: @Composable (DownloadEntry) -> Unit) {
+    val groups = entries.groupBy { it.seriesTitle }.toList().sortedBy { (series, _) -> series.isEmpty() }
+    groups.forEach { (series, items) ->
+        if (series.isNotEmpty()) {
+            Text(
+                series,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        items.forEach { row(it) }
     }
 }
 
