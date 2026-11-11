@@ -179,6 +179,9 @@ Changes compared to upstream:
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
   link, instead of going straight to the login form.
 - Build fixes for Android and web targets.
+- **Automatic debug builds**: a Gitea Actions workflow (`.gitea/workflows/android-debug.yml`) builds a debug APK on
+  every push to the working branch, in a CI image with the JDK, Node and Android SDK (`.gitea/ci/Dockerfile`). The
+  prebuilt native libraries come from a package on the same Gitea server, since they aren't in git.
 
 ### Upstream downloads:
 

@@ -1,0 +1,67 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Builds a debug APK on the self-hosted Gitea runner for every push to the working branch (or on demand).
+# The job runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
+# komelia-jnilibs generic package (they are not in git).
+name: Android debug APK
+
+on:
+  push:
+    branches: [local-copy-indicator]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: <gitea-host>/<owner>/komelia-ci:1
+      credentials:
+        username: ${{ gitea.actor }}
+        password: ${{ gitea.token }}
+    env:
+      JNILIBS_VERSION: "0.20.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Submodules the app build needs
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 \
+            third_party/secret-service third_party/compose-sonner third_party/ChipTextField third_party/indexeddb
+
+      - name: Native libraries
+        run: |
+          curl -fsSL -H "Authorization: token ${{ gitea.token }}" \
+            "${{ gitea.server_url }}/api/packages/${{ gitea.repository_owner }}/generic/komelia-jnilibs/${JNILIBS_VERSION}/jniLibs.tar.gz" \
+            | tar xz -C komelia-infra/jni/src/androidMain
+          ls komelia-infra/jni/src/androidMain/jniLibs
+
+      - name: Gradle settings for a 10 GB runner
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/gradle.properties <<'PROPS'
+          org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g
+          org.gradle.daemon=false
+          org.gradle.workers.max=2
+          kotlin.compiler.execution.strategy=in-process
+          PROPS
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.npm
+          key: gradle-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+
+      - name: EPUB reader bundles
+        run: ./gradlew --no-configuration-cache buildEpubReaders
+
+      - name: Build debug APK
+        run: ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: komelia-debug-apk
+          path: komelia-app/androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 14
