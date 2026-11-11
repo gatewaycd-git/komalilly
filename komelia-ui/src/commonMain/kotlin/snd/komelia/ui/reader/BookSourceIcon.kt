@@ -4,7 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,8 +23,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_source_r
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Shows where the current book's content comes from: a plain house for a downloaded (local) copy,
- * or the house struck through, Material "off" icon style, when streaming from the server.
+ * Shows where the current book's content comes from: the download symbol (arrow onto a line) for a downloaded
+ * (local) copy, or the same symbol struck through, Material "off" icon style, when streaming from the server.
+ * The same symbol marks downloaded books on covers (DownloadedBadge).
  *
  * @param backgroundColor color behind the icon, used to cut a gap around the slash so it stays legible
  */
@@ -41,7 +42,7 @@ fun BookSourceIcon(
     )
     Box(modifier.size(size).semantics { contentDescription = description }) {
         Icon(
-            imageVector = Icons.Filled.Home,
+            imageVector = Icons.Filled.Download,
             contentDescription = null,
             tint = tint,
             modifier = Modifier.matchParentSize(),

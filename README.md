@@ -12,8 +12,9 @@ Changes compared to upstream:
 - **Prefer downloaded files when online** (on by default; Settings > Offline Mode > Downloads): downloaded books are read from local
   storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time
   notice).
-- **Book source indicator**: a house icon in the reader controls and on the book page's Read button shows whether a
-  book opens from its downloaded copy (plain) or streams from the server (struck through).
+- **Book source indicator**: the download symbol (arrow onto a line) in the reader controls and on the book page's
+  Read button shows whether a book opens from its downloaded copy (plain) or streams from the server (struck
+  through). The same symbol marks downloaded books on covers.
 - **Local PDF rendering** for downloaded books: Android's built-in PdfRenderer and Apache PDFBox on desktop.
 - **Server heartbeat**: offers offline mode when the server stops responding for a configurable time and goes offline
   automatically at startup when the server is unreachable. It never asks to go back online by itself.
@@ -136,7 +137,7 @@ Changes compared to upstream:
   button next to Download series fetches only the books you haven't finished (unread or in progress).
 - **Show/hide password** toggle (eye icon) on the Komga login screen.
 - **Next up card**: the end-of-book page in the paged and panel readers shows the next book's cover, whether it's
-  on the device (house icon) or streamed, and a one-tap **Continue** button.
+  on the device (download symbol) or streamed, and a one-tap **Continue** button.
 - **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
   link, instead of going straight to the login form.
