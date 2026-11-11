@@ -25,6 +25,8 @@ data class AppSettings(
     /** Size, format and file path on book pages; hidden unless this is on. */
     val showFileDetails: Boolean = false,
     val settingsLayout: SettingsLayout = SettingsLayout.LIST,
+    /** Browse loads more while scrolling; off shows page numbers. */
+    val endlessScroll: Boolean = true,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,
 

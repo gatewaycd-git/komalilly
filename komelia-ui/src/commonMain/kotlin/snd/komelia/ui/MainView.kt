@@ -80,6 +80,10 @@ fun MainView(
         dependencies?.appRepositories?.settingsRepository?.getThemeSettings()?.collect { themeSettings = it }
     }
     var showFileDetails by remember { mutableStateOf(false) }
+    var endlessScroll by remember { mutableStateOf(true) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getEndlessScroll()?.collect { endlessScroll = it }
+    }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getShowFileDetails()?.collect { showFileDetails = it }
     }
@@ -126,6 +130,7 @@ fun MainView(
                 LocalPlatform provides platformType,
                 LocalTheme provides theme,
                 LocalShowFileDetails provides showFileDetails,
+                LocalEndlessScroll provides endlessScroll,
                 LocalWindowState provides dependencies.windowState,
                 LocalWindowWidth provides windowWidth,
                 LocalWindowHeight provides windowHeight,

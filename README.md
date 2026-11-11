@@ -54,8 +54,9 @@ Changes compared to upstream:
   ...) are only in one place, not in the Browse toolbars. **Library picker**: the library name at the top of Browse
   ("Comics ▾") is a dropdown with the libraries ("All libraries" when there are several), "Library actions…" and
   "Add library" (admins); with more than six libraries it falls back to the ☰ drawer.
-- **Endless scrolling in Browse**: Series and Books load more as you scroll, instead of page numbers (and the
-  page size choice is gone there). Series pages, collections and search keep their pages.
+- **Endless scrolling in Browse** (on by default; Settings > Library & browsing > "Endless scrolling"): Series and
+  Books load more as you scroll, instead of page numbers (and the page size choice is gone there). Turned off, Browse
+  shows page numbers and the page size choice again. Series pages, collections and search keep their pages.
 - **Calmer error pages**: an icon, a short title ("Can't reach the server" / "Something went wrong"), the details,
   and Try again / Go back buttons, matching the "Waiting for the server" page. The offline timeout setting says
   what happens at the timeout: "Switch to downloads after..." or "Ask about going offline after...".

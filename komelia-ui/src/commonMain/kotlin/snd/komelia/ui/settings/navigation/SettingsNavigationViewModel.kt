@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
 import kotlinx.coroutines.launch
@@ -78,6 +79,8 @@ class SettingsNavigationViewModel(
     fun setLayout(layout: SettingsLayout) = screenModelScope.launch { settingsRepository.putSettingsLayout(layout) }
 
     val showFileDetails = settingsRepository.getShowFileDetails().stateIn(screenModelScope, Eagerly, false)
+    val endlessScroll = settingsRepository.getEndlessScroll().stateIn(screenModelScope, Eagerly, true)
+    fun setEndlessScroll(enabled: Boolean) = screenModelScope.launch { settingsRepository.putEndlessScroll(enabled) }
     fun setCardWidth(width: Int) = screenModelScope.launch { settingsRepository.putCardWidth(width) }
     fun setShowDeleted(show: Boolean) = screenModelScope.launch { settingsRepository.putShowDeleted(show) }
     fun setShowFileDetails(show: Boolean) = screenModelScope.launch { settingsRepository.putShowFileDetails(show) }

@@ -30,6 +30,9 @@ val LocalTheme = compositionLocalOf { Theme.DEFAULT }
 
 /** Settings > Appearance > Show file details: size, format and file path on book pages. */
 val LocalShowFileDetails = compositionLocalOf { false }
+
+/** Settings > Library & browsing > Endless scrolling: Browse loads more while scrolling instead of page numbers. */
+val LocalEndlessScroll = compositionLocalOf { true }
 val LocalWindowState = compositionLocalOf<AppWindowState> { error("Window state was not initialized") }
 val LocalLibraries = compositionLocalOf<StateFlow<List<KomgaLibrary>>> { error("Libraries were not initialized") }
 val LocalReloadEvents = staticCompositionLocalOf<SharedFlow<Unit>> { error("Reload event flow was not initialized") }

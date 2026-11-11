@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.LocalEndlessScroll
 import snd.komelia.ui.common.components.LoadMoreOnScroll
 import snd.komelia.ui.series.view.BooksBulkActionsToolbar
 import snd.komelia.ui.common.menus.bulk.BottomPopupBulkActionsPanel
@@ -193,7 +194,7 @@ class LibraryScreen(
                     onPageChange = seriesTabState::onPageChange,
 
                     minSize = seriesTabState.cardWidth.collectAsState().value,
-                    onLoadMore = seriesTabState::loadMore,
+                    onLoadMore = if (LocalEndlessScroll.current) seriesTabState::loadMore else null,
                 )
             }
         }
@@ -241,6 +242,7 @@ class LibraryScreen(
                 )
             }
         }
+        val endlessScroll = LocalEndlessScroll.current
         LazyVerticalGrid(
             state = scrollState,
             columns = GridCells.Adaptive(cardWidth),
@@ -259,10 +261,10 @@ class LibraryScreen(
                 booksFilterState = booksState.filterState,
                 bookContextMenuActions = booksState.bookMenuActions(),
                 scrollState = scrollState,
-                endlessScroll = true,
+                endlessScroll = endlessScroll,
             )
         }
-        LoadMoreOnScroll(scrollState, booksState::loadMore)
+        if (endlessScroll) LoadMoreOnScroll(scrollState, booksState::loadMore)
     }
 
     @Composable

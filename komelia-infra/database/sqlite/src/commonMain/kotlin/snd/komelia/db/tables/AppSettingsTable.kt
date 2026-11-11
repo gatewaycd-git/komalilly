@@ -23,6 +23,7 @@ object AppSettingsTable : Table("AppSettings") {
     val showDeleted = bool("show_deleted")
     val showFileDetails = bool("show_file_details")
     val settingsLayout = text("settings_layout")
+    val endlessScroll = bool("endless_scroll")
     val themeCustomTextOnAccent = text("theme_custom_text_on_accent")
     // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)
     val browseShowsBooks = bool("browse_default_books")

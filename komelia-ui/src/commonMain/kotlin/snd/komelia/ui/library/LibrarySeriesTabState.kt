@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -92,9 +95,14 @@ class LibrarySeriesTabState(
 
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }
-            refreshLoaded()
+            // endless: refresh everything loaded so far; page numbers: reload the page on screen
+            if (endlessScroll.value) refreshLoaded() else loadSeriesPage(currentSeriesPage)
             delay(1000)
         }.launchIn(screenModelScope)
+
+        settingsRepository.getEndlessScroll().drop(1)
+            .onEach { loadSeriesPage(1) }
+            .launchIn(screenModelScope)
 
         filterState.state.drop(1).onEach { loadSeriesPage(1) }
             .launchIn(screenModelScope)
@@ -117,6 +125,8 @@ class LibrarySeriesTabState(
     }
 
     private var loadingMore = false
+    private val endlessScroll = settingsRepository.getEndlessScroll()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, true)
 
     /** Browse scrolls endlessly: appends the next page when the grid nears its end. */
     fun loadMore() {

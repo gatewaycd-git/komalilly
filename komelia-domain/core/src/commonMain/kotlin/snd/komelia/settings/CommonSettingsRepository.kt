@@ -49,6 +49,10 @@ interface CommonSettingsRepository {
 
     /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
     /** List books and series Komga marks deleted ("Unavailable": files gone, kept until the trash is emptied). */
+    /** Browse loads more while scrolling (on) or shows page numbers (off). */
+    fun getEndlessScroll(): Flow<Boolean>
+    suspend fun putEndlessScroll(enabled: Boolean)
+
     fun getSettingsLayout(): Flow<SettingsLayout>
     suspend fun putSettingsLayout(layout: SettingsLayout)
 

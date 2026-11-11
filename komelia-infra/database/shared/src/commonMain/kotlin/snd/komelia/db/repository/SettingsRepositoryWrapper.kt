@@ -115,6 +115,14 @@ class SettingsRepositoryWrapper(
     }
 
 
+    override fun getEndlessScroll(): Flow<Boolean> {
+        return wrapper.state.map { it.endlessScroll }.distinctUntilChanged()
+    }
+
+    override suspend fun putEndlessScroll(enabled: Boolean) {
+        wrapper.transform { it.copy(endlessScroll = enabled) }
+    }
+
     override fun getSettingsLayout(): Flow<SettingsLayout> {
         return wrapper.state.map { it.settingsLayout }.distinctUntilChanged()
     }

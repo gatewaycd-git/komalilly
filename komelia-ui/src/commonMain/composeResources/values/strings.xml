@@ -615,6 +615,8 @@
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_none">No settings match "%1$s"</string>
     <string name="settings_search_page_previews">Page previews on the slider</string>
+    <string name="settings_endless_scroll">Endless scrolling</string>
+    <string name="settings_endless_scroll_desc">Browse loads more as you scroll. Off: page numbers and a page size choice.</string>
     <string name="settings_quick_dark">Dark mode</string>
     <string name="settings_quick_wifi">Wi-Fi only</string>
     <string name="settings_quick_auto_offline">Auto offline</string>

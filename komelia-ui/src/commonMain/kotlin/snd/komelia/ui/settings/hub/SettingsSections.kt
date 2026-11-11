@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,7 +82,8 @@ private fun Screen.rememberSettingsVm(): SettingsNavigationViewModel {
 private fun SwitchRow(title: String, description: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.cursorForHand()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title)
@@ -116,6 +118,13 @@ class LibrarySettingsScreen : Screen {
                     )
                     Card(Modifier.width((dragging ?: width.toFloat()).dp).aspectRatio(0.703f).align(Alignment.CenterHorizontally)) {}
                 }
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.settings_endless_scroll),
+                    stringResource(Res.string.settings_endless_scroll_desc),
+                    vm.endlessScroll.collectAsState().value,
+                    { vm.setEndlessScroll(it) },
+                )
                 RowDivider()
                 SwitchRow(
                     stringResource(Res.string.appearance_show_deleted),

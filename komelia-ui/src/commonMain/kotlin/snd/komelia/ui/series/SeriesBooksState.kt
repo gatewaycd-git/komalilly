@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
@@ -98,13 +100,18 @@ class SeriesBooksState(
         filterState.state.drop(1)
             .onEach { loadBookData(1) }
             .launchIn(screenModelScope)
+
+        // Browse > Books: switching between endless scrolling and page numbers starts over from page 1
+        if (library != null) settingsRepository.getEndlessScroll().drop(1)
+            .onEach { loadBookData(1) }
+            .launchIn(screenModelScope)
     }
 
     suspend fun reload() {
         when (val currentState = state.value) {
-            // Browse > Books scrolls endlessly: reload everything loaded so far in one go
+            // Browse > Books scrolling endlessly: reload everything loaded so far in one go
             is LoadState.Success<BooksData> ->
-                if (library != null) loadBookData(1, refreshLoaded = true)
+                if (library != null && endlessScroll.value) loadBookData(1, refreshLoaded = true)
                 else loadBookData(currentState.value.currentPage)
 
             else -> loadBookData(1)
@@ -112,6 +119,8 @@ class SeriesBooksState(
     }
 
     private var loadingMore = false
+    private val endlessScroll = settingsRepository.getEndlessScroll()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, true)
 
     /** Browse > Books: appends the next page when the grid nears its end. */
     fun loadMore() {
