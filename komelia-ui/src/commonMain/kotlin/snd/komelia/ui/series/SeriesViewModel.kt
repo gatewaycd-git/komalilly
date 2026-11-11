@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
+import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.KomgaSort
+import snd.komga.client.search.allOfBooks
+import snd.komelia.komga.api.model.KomeliaBook
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -74,6 +78,32 @@ class SeriesViewModel(
 
     /** Books of this series downloaded to this device; null when offline features aren't available. */
     val downloadedBooksCount = MutableStateFlow<Int?>(null)
+
+    /**
+     * The series page's main button: the first book (by number) that isn't finished, or the first book again
+     * when everything is read. Null until known, or when it can't be loaded (e.g. the server is down).
+     */
+    val nextRead = MutableStateFlow<NextRead?>(null)
+
+    suspend fun refreshNextRead() {
+        val books = runCatching {
+            bookApi.getBookList(
+                conditionBuilder = allOfBooks { seriesId { isEqualTo(seriesId) } },
+                fullTextSearch = null,
+                pageRequest = KomgaPageRequest(unpaged = true, sort = KomgaSort.KomgaBooksSort.byNumberAsc()),
+            ).content
+        }.getOrNull() ?: return
+        if (books.isEmpty()) {
+            nextRead.value = null
+            return
+        }
+        val next = books.firstOrNull { it.readProgress?.completed != true }
+        nextRead.value = when {
+            next == null -> NextRead(books.first(), NextRead.Kind.AGAIN)
+            books.any { it.readProgress != null } -> NextRead(next, NextRead.Kind.CONTINUE)
+            else -> NextRead(next, NextRead.Kind.START)
+        }
+    }
 
     suspend fun refreshDownloadedCount() {
         val repository = offlineBookRepository ?: return
@@ -154,6 +184,7 @@ class SeriesViewModel(
         booksState.initialize()
         collectionsState.initialize()
         startKomgaEventListener()
+        screenModelScope.launch { refreshNextRead() }
 
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }
@@ -212,10 +243,20 @@ class SeriesViewModel(
     private fun startKomgaEventListener() {
         events.onEach { event ->
             when (event) {
-                is KomgaEvent.SeriesChanged -> if (event.seriesId == seriesId) reloadJobsFlow.tryEmit(Unit)
+                is KomgaEvent.SeriesChanged -> if (event.seriesId == seriesId) {
+                    reloadJobsFlow.tryEmit(Unit)
+                    screenModelScope.launch { refreshNextRead() }
+                }
+
+                is KomgaEvent.ReadProgressChanged, is KomgaEvent.ReadProgressDeleted ->
+                    screenModelScope.launch { refreshNextRead() }
                 else -> {}
             }
         }.launchIn(screenModelScope)
+    }
+
+    data class NextRead(val book: KomeliaBook, val kind: Kind) {
+        enum class Kind { START, CONTINUE, AGAIN }
     }
 
     enum class SeriesTab {

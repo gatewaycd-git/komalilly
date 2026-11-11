@@ -58,6 +58,8 @@ fun BookReadButton(
     onDropdownOpenChange: (Boolean) -> Unit = {},
     /** Shows the book source icon (downloaded copy vs streaming) when not null. */
     isLocalCopy: Boolean? = null,
+    /** Button text; "Read" when null (the series page says e.g. "Continue #3"). */
+    label: String? = null,
 ) {
     val containerColor = MaterialTheme.colorScheme.tertiaryContainer
     val contentColor = MaterialTheme.colorScheme.onTertiary
@@ -77,6 +79,7 @@ fun BookReadButton(
                 onRead = onRead,
                 isLocalCopy = isLocalCopy,
                 backgroundColor = containerColor,
+                label = label,
             )
             VerticalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
             IncognitoDropDown(
@@ -94,6 +97,7 @@ private fun ReadButton(
     onRead: () -> Unit,
     isLocalCopy: Boolean?,
     backgroundColor: Color,
+    label: String?,
 ) {
     Row(
         modifier = Modifier.clickable { onRead() }.then(modifier),
@@ -105,7 +109,7 @@ private fun ReadButton(
             contentDescription = null,
         )
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(Res.string.book_read_button))
+        Text(label ?: stringResource(Res.string.book_read_button))
         if (isLocalCopy != null) {
             Spacer(Modifier.width(8.dp))
             BookSourceIcon(

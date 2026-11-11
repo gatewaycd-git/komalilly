@@ -1,6 +1,14 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu_done
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.foundation.layout.Box
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_next_count
 import snd.komelia.ui.settings.offline.downloads.DEFAULT_KEEP_NEXT
 import androidx.compose.material3.FilterChip
@@ -147,37 +155,63 @@ fun SeriesDownloadControls(
                 }
             }
         }
-        if (canDelete) {
-            Text(
-                stringResource(Res.string.series_downloaded_count, downloadedBooksCount, series.booksCount),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        // wraps onto a second line on narrow screens (up to three buttons)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        // one "Download" button with a menu instead of up to three buttons; the count sits next to it
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (canDownload) {
-                ElevatedButton(onClick = { showDownloadDialog = true }) {
-                    Icon(Icons.Default.Download, contentDescription = null)
+            var menuOpen by remember { mutableStateOf(false) }
+            val allDownloaded = downloadedBooksCount >= series.booksCount
+            Box {
+                ElevatedButton(onClick = { menuOpen = true }) {
+                    Icon(
+                        if (allDownloaded) Icons.Default.DownloadDone else Icons.Default.Download,
+                        contentDescription = null,
+                    )
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.series_download))
+                    Text(
+                        stringResource(
+                            if (allDownloaded) Res.string.series_download_menu_done
+                            else Res.string.series_download_menu
+                        )
+                    )
+                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                 }
-            }
-            if (canDownloadUnread) {
-                ElevatedButton(onClick = { showDownloadUnreadDialog = true }) {
-                    Text(stringResource(Res.string.series_download_unread))
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    if (canDownload) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.series_download)) },
+                            leadingIcon = { Icon(Icons.Default.Download, null) },
+                            onClick = { menuOpen = false; showDownloadDialog = true },
+                        )
+                    }
+                    if (canDownloadUnread) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.series_download_unread)) },
+                            leadingIcon = { Icon(Icons.Default.Download, null) },
+                            onClick = { menuOpen = false; showDownloadUnreadDialog = true },
+                        )
+                    }
+                    if (canDelete) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(Res.string.series_delete_downloaded),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            onClick = { menuOpen = false; showDeleteDialog = true },
+                        )
+                    }
                 }
             }
             if (canDelete) {
-                ElevatedButton(
-                    onClick = { showDeleteDialog = true },
-                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Text(stringResource(Res.string.series_delete_downloaded))
-                }
+                Text(
+                    stringResource(Res.string.series_downloaded_count, downloadedBooksCount, series.booksCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

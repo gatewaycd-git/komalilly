@@ -29,6 +29,10 @@ Changes compared to upstream:
   whichever of Series or Books you chose last. The
   library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
   ...) are only in that libraries drawer (the ⋮ next to each library), not in the Browse toolbars.
+- **Series page: read first**: a big "Continue #3" / "Start #1" / "Read #1 again" button opens the first book
+  you haven't finished (hidden when that book can't be read here, e.g. offline and not downloaded). The download
+  choices (Download series, Download unread, Delete downloaded series) moved into one "Download ▾" menu, with
+  "x of y downloaded" next to it.
 - **Back button on series, book, collection and read list pages** (phones/tablets): a back arrow next to the title returns to the
   Browse, Home or Search page you came from, at the same scroll position. Search no longer re-runs the
   search or pops up the keyboard when you come back to its results.

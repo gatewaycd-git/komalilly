@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.series.SeriesViewModel
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -123,6 +124,8 @@ fun SeriesContent(
     onLibraryClick: (KomgaLibrary) -> Unit,
     seriesMenuActions: SeriesMenuActions,
     downloadedBooksCount: Int?,
+    nextRead: SeriesViewModel.NextRead?,
+    onRefreshNextRead: suspend () -> Unit,
     onFilterClick: (SeriesScreenFilter) -> Unit,
     currentTab: SeriesTab,
     onTabChange: (SeriesTab) -> Unit,
@@ -191,6 +194,12 @@ fun SeriesContent(
                                     mangaBakaState = mangaBaka,
                                     onLibraryClick = onLibraryClick
                                 )
+                                SeriesReadButton(
+                                    nextRead = nextRead,
+                                    onRefresh = onRefreshNextRead,
+                                    onRead = onBookReadClick,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                )
                                 // same "x of y downloaded" + download/delete buttons as the regular series header
                                 SeriesDownloadControls(
                                     series = series,
@@ -208,6 +217,9 @@ fun SeriesContent(
                                 onFilterClick = onFilterClick,
                                 seriesMenuActions = seriesMenuActions,
                                 downloadedBooksCount = downloadedBooksCount,
+                                nextRead = nextRead,
+                                onRefreshNextRead = onRefreshNextRead,
+                                onRead = onBookReadClick,
                             )
                         }
                     }
@@ -495,6 +507,9 @@ fun Series(
     onFilterClick: (SeriesScreenFilter) -> Unit,
     seriesMenuActions: SeriesMenuActions,
     downloadedBooksCount: Int?,
+    nextRead: SeriesViewModel.NextRead?,
+    onRefreshNextRead: suspend () -> Unit,
+    onRead: (KomeliaBook, Boolean) -> Unit,
 ) {
     val width = LocalWindowWidth.current
     val animation: FiniteAnimationSpec<IntSize> = remember(series) {
@@ -531,6 +546,13 @@ fun Series(
                         alternateTitles = series.metadata.alternateTitles,
                         onFilterClick = onFilterClick,
                         modifier = Modifier,
+                    )
+                    // the main action: read (start / continue / again), above the download controls
+                    SeriesReadButton(
+                        nextRead = nextRead,
+                        onRefresh = onRefreshNextRead,
+                        onRead = onRead,
+                        modifier = Modifier.padding(top = 14.dp),
                     )
                     SeriesDownloadControls(
                         series = series,
