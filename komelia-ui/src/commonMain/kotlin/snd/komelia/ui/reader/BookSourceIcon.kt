@@ -4,7 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,11 +24,11 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_source_r
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Shows where the current book's content comes from: the download symbol (arrow onto a line) for a downloaded
- * (local) copy, or the same symbol struck through, Material "off" icon style, when streaming from the server.
- * The same symbol marks downloaded books on covers (DownloadedBadge).
+ * Shows where the current book's content comes from: a tablet for a copy on this device, a cloud when it streams
+ * from the server. States, not actions: neither looks like a download button (user, 2026-11-10).
+ * The tablet also marks downloaded books on covers (DownloadedBadge).
  *
- * @param backgroundColor color behind the icon, used to cut a gap around the slash so it stays legible
+ * @param backgroundColor kept for callers; no longer needed (no struck-through variant)
  */
 @Composable
 fun BookSourceIcon(
@@ -35,27 +36,17 @@ fun BookSourceIcon(
     modifier: Modifier = Modifier,
     size: Dp = 24.dp,
     tint: Color = LocalContentColor.current,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    @Suppress("UNUSED_PARAMETER") backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
 ) {
     val description = stringResource(
         if (isLocal) Res.string.reader_source_local else Res.string.reader_source_remote
     )
     Box(modifier.size(size).semantics { contentDescription = description }) {
         Icon(
-            imageVector = Icons.Filled.Download,
+            imageVector = if (isLocal) Icons.Filled.TabletAndroid else Icons.Filled.Cloud,
             contentDescription = null,
             tint = tint,
             modifier = Modifier.matchParentSize(),
         )
-        if (!isLocal) {
-            Canvas(Modifier.matchParentSize()) {
-                val start = Offset(this.size.width * 0.12f, this.size.height * 0.12f)
-                val end = Offset(this.size.width * 0.88f, this.size.height * 0.88f)
-                val stroke = this.size.minDimension * 0.09f
-                // background-colored gap first, then the slash on top
-                drawLine(backgroundColor, start, end, strokeWidth = stroke * 2.6f, cap = StrokeCap.Round)
-                drawLine(tint, start, end, strokeWidth = stroke, cap = StrokeCap.Round)
-            }
-        }
     }
 }

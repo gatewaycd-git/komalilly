@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 
 /*
  * One set of cover badges for every card, in one accent colour:
- * - top left: downloaded (solid white circle, dark icon; red when the downloaded copy is outdated)
+ * - top left: on this device (white circle with a tablet; red when the downloaded copy is outdated)
  * - top right: open-book button to read right away; reading status is written under the title
  *   ("New" / "Read"), in progress shows the thin bar
  * - series: unread books as a rounded orange pill, top right
@@ -48,7 +48,7 @@ fun DownloadedBadge(outdated: Boolean, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.Download,
+            imageVector = Icons.Filled.TabletAndroid,
             contentDescription = null,
             tint = if (outdated) MaterialTheme.colorScheme.onError else Color.Black,
             modifier = Modifier.size(17.dp),
