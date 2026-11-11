@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.common.components.SortFilterButton
 import androidx.compose.material3.FilterChip
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_per_page
@@ -271,17 +273,23 @@ private fun BooksToolBar(
         ) {
 
             series?.let {
-                val label = remember(series) {
+                // offline (or showing downloads) only downloaded books are listed: count those, not the server's total
+                val offlineData = LocalOfflineMode.current.collectAsState().value ||
+                        (LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false)
+                val label = remember(series, offlineData, totalBooks) {
                     buildString {
-                        append(series.booksCount)
-                        if (series.metadata.totalBookCount != null) append(" / ${series.metadata.totalBookCount}")
+                        if (offlineData) append(totalBooks)
+                        else {
+                            append(series.booksCount)
+                            if (series.metadata.totalBookCount != null) append(" / ${series.metadata.totalBookCount}")
+                        }
                     }
                 }
                 SuggestionChip(
                     onClick = {},
                     label = {
                         Text(
-                            text = pluralStringResource(Res.plurals.series_books_count, series.booksCount, label),
+                            text = pluralStringResource(Res.plurals.series_books_count, if (offlineData) totalBooks else series.booksCount, label),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },

@@ -64,6 +64,10 @@ Changes compared to upstream:
   automatically" switch (Settings > Offline, on by default): turned off, the app instead asks whether to go
   offline after the retry phase, and the red bar keeps a "Go offline" button. While it already shows the
   downloads, no "Go offline" button is offered.
+- **Offline shows only downloads**: in offline mode (and while showing downloads because the server is down) every
+  list - Home, Browse, series pages, search, On deck - shows only downloaded books; no greyed-out covers. Series
+  pages count the downloaded books and still say "x of y downloaded". Greyed covers are only for the online
+  "retrying"/server-down state.
 - **Greyed out while retrying**: from the first failed server check (the amber "retrying" bar), not only after
   the timeout, books and series that need the server grey out ("Not available right now") and can't be opened,
   and Download buttons are hidden; downloaded books stay usable. Everything comes back when the server answers.

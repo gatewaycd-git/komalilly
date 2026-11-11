@@ -139,7 +139,9 @@ class ExposedOfflineBookDtoRepository(
         return transaction {
             val (conditions, joins) = BookSearchHelper(userId).toCondition(search.condition)
             findAll(
-                conditions = conditions,
+                // offline lists show only books that can be read here: the not-downloaded siblings stay in the
+                // database (for "x of y downloaded" and syncing) but never appear as greyed covers (user, 2026-11-10)
+                conditions = conditions and (bookTable.fileDownloaded eq true),
                 userId = userId,
                 pageRequest = pageRequest,
                 searchTerm = search.fullTextSearch,
@@ -337,9 +339,11 @@ class ExposedOfflineBookDtoRepository(
                     otherColumn = seriesMetaTable.seriesId,
                 )
                 .select(seriesTable.id)
+                // on deck only from downloaded books (offline lists never show the not-downloaded siblings)
+                .where { bookTable.fileDownloaded eq true }
                 .apply {
                     if (userId != OfflineUser.ROOT) {
-                        where { seriesTable.libraryId.inSubQuery(librariesCondition) }
+                        andWhere { seriesTable.libraryId.inSubQuery(librariesCondition) }
                     }
                 }
                 .groupBy(seriesTable.id)
@@ -362,6 +366,7 @@ class ExposedOfflineBookDtoRepository(
                         .where {
                             bookTable.seriesId.eq(seriesId)
                                 .and { readProgressTable.completed.isNull() }
+                                .and { bookTable.fileDownloaded eq true }
                         }
                         .orderBy(bookMetaTable.numberSort, SortOrder.ASC)
                         .limit(1)
