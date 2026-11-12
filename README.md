@@ -196,6 +196,9 @@ Changes compared to upstream:
 - **Waiting for Wi-Fi notice** (Android): starting a download on mobile data while Download over Wi-Fi only is on
   shows why it's waiting and how to change it; **Open setting** goes straight to Settings > Downloads & offline, where
   the switch pulses three times. Shown at most once a minute, so queuing a whole series asks once.
+- **Fix: offline Browse > Series was empty**: the offline database read true/false conditions backwards (an
+  upstream bug), so "not deleted", which hiding unavailable books adds, matched nothing, and oneshot filters were
+  flipped. Offline series, books and Home shelves now list what's downloaded.
 - **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the
   quick-read button on covers are all the same 30dp, so the two top corners of a cover match.
 - Build fixes for Android and web targets.

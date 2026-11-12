@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.conditions
 
 import kotlinx.datetime.DateTimeUnit.Companion.DAY
@@ -84,10 +85,11 @@ fun KomgaSearchOperator.Date.toCondition(field: Column<String?>): Op<Boolean> =
         IsNotNull -> field.isNotNull()
     }
 
+// fork: was inverted (IsFalse matched true), so offline "not deleted" lists came back empty and oneshot filters flipped
 fun KomgaSearchOperator.Boolean.toCondition(field: Column<Boolean>) =
     when (this) {
-        IsFalse -> field.eq(true)
-        IsTrue -> field.eq(false)
+        IsFalse -> field.eq(false)
+        IsTrue -> field.eq(true)
     }
 
 fun KomgaSearchOperator.NumericNullable<Int>.toCondition(field: Column<Int?>) =
