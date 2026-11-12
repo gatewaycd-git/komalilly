@@ -16,6 +16,7 @@ object OfflineSettingsTable : Table("SETTINGS") {
     val autoOfflineOnStartup = bool("auto_offline_on_startup")
     val checkOutdatedDownloads = bool("check_outdated_downloads")
     val wifiOnlyDownloads = bool("wifi_only_downloads")
+    val moveDownloadsOnLocationChange = bool("move_downloads_on_location_change")
     /** Comma-separated "seriesId:count" entries. */
     val keepNextSeries = text("keep_next_series")
     val keepNextEnabled = bool("keep_next_enabled")

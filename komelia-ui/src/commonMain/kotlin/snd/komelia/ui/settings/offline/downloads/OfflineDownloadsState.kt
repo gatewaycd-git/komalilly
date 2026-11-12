@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import snd.komelia.offline.sync.DownloadsMover
 import coil3.PlatformContext
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +30,25 @@ class OfflineDownloadsState(
     private val taskEmitter: OfflineTaskEmitter,
     private val settingsRepository: OfflineSettingsRepository,
     private val coroutineScope: CoroutineScope,
+    private val downloadsMover: DownloadsMover,
 ) {
+    /** fork: progress of moving downloads to a new location (kept by the app-wide mover): null before any move */
+    val moveProgress: StateFlow<DownloadsMover.Progress?> = downloadsMover.progress
+
+    val moveDownloadsOnLocationChange = settingsRepository.getMoveDownloadsOnLocationChange()
+        .stateIn(coroutineScope, SharingStarted.Eagerly, true)
+
+    fun onMoveDownloadsOnLocationChange(enabled: Boolean) {
+        coroutineScope.launch { settingsRepository.putMoveDownloadsOnLocationChange(enabled) }
+    }
+
+    private suspend fun changeLocation(directory: PlatformFile) {
+        val old = settingsRepository.getDownloadDirectory().first()
+        settingsRepository.putDownloadDirectory(directory)
+        if (!settingsRepository.getMoveDownloadsOnLocationChange().first()) return
+        downloadsMover.start(from = old, to = directory)
+    }
+
     private val internalDownloadDir = getDefaultInternalDownloadsDir(platformContext)
     private val downloadsMap = MutableStateFlow<Map<KomgaBookId, DownloadEvent>>(emptyMap())
     val downloads = downloadsMap.map { it.values }
@@ -93,11 +114,11 @@ class OfflineDownloadsState(
     }
 
     fun onStorageLocationChange(directory: PlatformFile) {
-        coroutineScope.launch { settingsRepository.putDownloadDirectory(directory) }
+        coroutineScope.launch { changeLocation(directory) }
     }
 
     fun onStorageLocationReset() {
-        coroutineScope.launch { settingsRepository.putDownloadDirectory(internalDownloadDir.platformFile) }
+        coroutineScope.launch { changeLocation(internalDownloadDir.platformFile) }
     }
 
     private fun updateDownloads(event: DownloadEvent) {

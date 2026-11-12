@@ -122,11 +122,7 @@ class BookDownloadService(
         val url = URLBuilder(onlineServerUrl.value).build()
         val target = prepareOutput(
             downloadRoot = libraryDownloadPath.first(),
-            serverName = buildString {
-                append(url.host)
-                if (url.specifiedPort != 0) append("_${url.specifiedPort}")
-                url.segments.forEach { append("_$it") }
-            },
+            serverName = serverDirectoryName(url),
             libraryName = uniqueDirectoryName(library.name, library.id.value),
             seriesName = uniqueDirectoryName(series.name, series.id.value),
             bookFileName = Path(book.url).name,
@@ -169,6 +165,15 @@ class BookDownloadService(
  * in separate folders so one can never overwrite another.
  */
 internal fun uniqueDirectoryName(name: String, id: String) = "$name [$id]"
+
+/** fork: the folder for a server's downloads, shared with [DownloadsMover] */
+internal fun serverDirectoryName(url: Url): String = buildString {
+    append(url.host)
+    if (url.specifiedPort != 0) append("_${url.specifiedPort}")
+    url.segments.forEach { append("_$it") }
+}
+
+internal fun serverDirectoryName(url: String): String = serverDirectoryName(URLBuilder(url).build())
 
 internal expect suspend fun prepareOutput(
     downloadRoot: PlatformFile,

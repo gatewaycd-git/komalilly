@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline
 
+import snd.komelia.offline.sync.DownloadsMover
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
@@ -32,6 +34,7 @@ class OfflineSettingsViewModel(
 
     private val taskEmitter: OfflineTaskEmitter,
     private val downloadEvents: SharedFlow<DownloadEvent>,
+    private val downloadsMover: DownloadsMover,
 ) : ScreenModel {
 
     val usersState = OfflineUsersState(
@@ -55,6 +58,7 @@ class OfflineSettingsViewModel(
         settingsRepository = offlineSettingsRepository,
         platformContext = platformContext,
         coroutineScope = screenModelScope,
+        downloadsMover = downloadsMover,
     )
 
     suspend fun initialize(navigator: Navigator) {

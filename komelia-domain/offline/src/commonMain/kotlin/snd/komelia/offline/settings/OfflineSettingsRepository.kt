@@ -37,6 +37,10 @@ interface OfflineSettingsRepository {
     fun getCheckOutdatedDownloads(): Flow<Boolean>
     suspend fun putCheckOutdatedDownloads(enabled: Boolean)
 
+    /** Move downloaded books to the new storage location when it changes. On by default. */
+    fun getMoveDownloadsOnLocationChange(): Flow<Boolean>
+    suspend fun putMoveDownloadsOnLocationChange(enabled: Boolean)
+
     /** Android: only download over Wi-Fi (unmetered networks). On by default. */
     fun getWifiOnlyDownloads(): Flow<Boolean>
     suspend fun putWifiOnlyDownloads(enabled: Boolean)

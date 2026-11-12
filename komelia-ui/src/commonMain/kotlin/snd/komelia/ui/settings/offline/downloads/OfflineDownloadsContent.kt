@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.offline.sync.DownloadsMover
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_downloads_failed
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moving_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_move_downloads_description
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_move_downloads
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_storage_location_hint
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_unreachable_timeout_auto
 import androidx.compose.runtime.collectAsState
@@ -75,8 +81,9 @@ fun OfflineDownloadsContent(
 
     onStorageLocationChange: (PlatformFile) -> Unit,
     onStorageLocationReset: () -> Unit,
-    downloads: Collection<DownloadEvent>,
-    onDownloadCancel: (KomgaBookId) -> Unit,
+    moveDownloads: Boolean,
+    onMoveDownloadsChange: (Boolean) -> Unit,
+    moveProgress: DownloadsMover.Progress?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SwitchWithLabel(
@@ -188,80 +195,32 @@ fun OfflineDownloadsContent(
             }
             Button(onClick = onStorageLocationReset) { Text(stringResource(Res.string.settings_offline_mode_storage_location_reset)) }
         }
-
-        HorizontalDivider()
-        for (event in downloads) {
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(5.dp)
-                    .fillMaxWidth()
-            ) {
-                when (event) {
-                    is DownloadEvent.BookDownloadProgress -> DownloadProgress(event, onDownloadCancel)
-                    is DownloadEvent.BookDownloadCompleted -> DownloadCompleted(event)
-                    is DownloadEvent.BookDownloadError -> DownloadError(event)
-                    is DownloadEvent.BookDownloadQueued -> {}
-                }
+        // fork: how the move is going, right under the buttons that started it
+        if (moveProgress != null) {
+            if (!moveProgress.finished) {
+                Text(stringResource(Res.string.settings_offline_moving_downloads, moveProgress.done, moveProgress.total))
+                if (moveProgress.total == 0) LinearProgressIndicator(Modifier.fillMaxWidth())
+                else LinearProgressIndicator(progress = { moveProgress.done / moveProgress.total.toFloat() }, modifier = Modifier.fillMaxWidth())
+            } else if (moveProgress.total > 0) {
+                Text(
+                    if (moveProgress.failed == 0) stringResource(Res.string.settings_offline_moved_downloads, moveProgress.done)
+                    else stringResource(Res.string.settings_offline_moved_downloads_failed, moveProgress.done, moveProgress.failed),
+                    color = if (moveProgress.failed == 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun DownloadProgress(
-    event: DownloadEvent.BookDownloadProgress,
-    onCancel: (KomgaBookId) -> Unit
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        DownloadProgressIndicator(event)
-        IconButton(onClick = { onCancel(event.book.id) }) { Icon(Icons.Default.Cancel, null) }
-    }
-}
-
-@Composable
-private fun RowScope.DownloadProgressIndicator(
-    event: DownloadEvent.BookDownloadProgress,
-) {
-    Column(modifier = Modifier.weight(1f)) {
-        Text(event.book.metadata.title)
-        if (event.total == 0L) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        } else {
-            LinearProgressIndicator(
-                progress = { event.completed / event.total.toFloat() },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            val totalMiB = remember(event.total) {
-                (event.total.toFloat() / 1024 / 1024).formatDecimal(2)
-            }
-            val completedMiB = remember(event.completed) {
-                (event.completed.toFloat() / 1024 / 1024).formatDecimal(2)
-            }
-            Text("${completedMiB}MiB / ${totalMiB}MiB")
-        }
-    }
-}
-
-@Composable
-private fun DownloadCompleted(event: DownloadEvent.BookDownloadCompleted) {
-    Column {
-        Text(event.book.metadata.title)
-        Text(stringResource(Res.string.settings_offline_mode_download_complete))
-    }
-}
-
-@Composable
-private fun DownloadError(event: DownloadEvent.BookDownloadError) {
-    Column {
-        Text(event.book?.metadata?.title ?: event.bookId.value)
-        val errorMessage =
-            if (event.error is CancellationException) stringResource(Res.string.settings_offline_mode_download_canceled)
-            else "${event.error::class.simpleName}: ${event.error.message}"
-
-        Text(errorMessage, color = MaterialTheme.colorScheme.error)
+        // fork: move what's downloaded along with the location (on by default)
+        SwitchWithLabel(
+            checked = moveDownloads,
+            onCheckedChange = onMoveDownloadsChange,
+            label = { Text(stringResource(Res.string.settings_offline_move_downloads)) },
+            supportingText = {
+                Text(
+                    stringResource(Res.string.settings_offline_move_downloads_description),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            },
+        )
     }
 }
 

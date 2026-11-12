@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.offline.sync.DownloadsMover
 import snd.komelia.ui.settings.offline.downloads.DownloadedSeriesCounts
 import kotlinx.coroutines.launch
 import snd.komelia.ui.settings.offline.downloads.KeepNextDownloader
@@ -377,6 +378,19 @@ class ViewModelFactory(
     }
 
     fun getDownloadedSeriesCounts(): DownloadedSeriesCounts? = sharedDownloadedSeriesCounts
+
+    // app-wide: moving downloads to a new storage location keeps going when Settings is left
+    private val sharedDownloadsMover by lazy {
+        dependencies.offlineDependencies?.let { offline ->
+            DownloadsMover(
+                libraryRepository = offline.repositories.libraryRepository,
+                seriesRepository = offline.repositories.seriesRepository,
+                bookRepository = offline.repositories.bookRepository,
+                mediaServerRepository = offline.repositories.mediaServerRepository,
+                scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+            )
+        }
+    }
 
     private val sharedKeepNextDownloader by lazy {
         dependencies.offlineDependencies?.let { offline ->
@@ -876,7 +890,8 @@ class ViewModelFactory(
             platformContext = dependencies.coilContext,
 
             taskEmitter = offlineDependencies.taskEmitter,
-            downloadEvents = offlineDependencies.bookDownloadEvents
+            downloadEvents = offlineDependencies.bookDownloadEvents,
+            downloadsMover = checkNotNull(sharedDownloadsMover),
         )
     }
 

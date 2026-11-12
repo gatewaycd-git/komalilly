@@ -21,6 +21,11 @@
     <string name="home_on_device">On this device</string>
     <string name="home_streams">Streams</string>
     <string name="home_show_everything">Everything</string>
+    <string name="settings_offline_move_downloads">Move downloads when the location changes</string>
+    <string name="settings_offline_move_downloads_description">Your downloaded books move to the new folder so they stay readable offline. Off: they stay where they are and only new downloads go to the new folder.</string>
+    <string name="settings_offline_moving_downloads">Moving downloads: %1$d of %2$d</string>
+    <string name="settings_offline_moved_downloads">Moved %1$d downloads to the new location</string>
+    <string name="settings_offline_moved_downloads_failed">Moved %1$d downloads; %2$d couldn't be moved and stay in the old location</string>
     <string name="home_customize_title">Customize Home</string>
     <string name="home_customize_hint">Turn shelves on or off and drag them into the order you like. Continue reading always comes first.</string>
     <string name="home_customize_always_on">Your current book and what comes next · always on</string>

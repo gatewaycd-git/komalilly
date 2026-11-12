@@ -23,6 +23,7 @@ data class OfflineSettings(
     val checkOutdatedDownloads: Boolean = false,
     /** Android: downloads wait for Wi-Fi (an unmetered network). */
     val wifiOnlyDownloads: Boolean = true,
+    val moveDownloadsOnLocationChange: Boolean = true,
     /** Series id -> how many unfinished books to keep downloaded ahead ("keep next books downloaded"). */
     val keepNextSeries: Map<String, Int> = emptyMap(),
     /** Experimental: "keep next books downloaded" is switched on in Settings > Experimental. */

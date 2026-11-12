@@ -187,6 +187,12 @@ Changes compared to upstream:
   Step 3: **Customize** opens a sheet listing the shelves: turn each on or off (a turned-off filter is kept, just
   not shown or loaded) and drag them into order; Continue reading stays first. "Edit or add filters…" opens the
   full filter editor, which keeps the on/off choice.
+- **Move downloads with the storage location** (Settings > Downloads & offline, on by default): changing the
+  location (or Reset to internal) moves every downloaded book into the same server / library / series folders there,
+  one at a time: copied, saved with its new path, then removed from the old place, so a failure leaves that book
+  readable where it was. It runs in the background (leaving Settings doesn't stop it) with "Moving downloads: 3 of
+  17" and a bar under the buttons. Off: books stay put and only new downloads go to the new folder. The page no
+  longer repeats the download list at its bottom (the Downloads screen at its top shows it).
 - **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the
   quick-read button on covers are all the same 30dp, so the two top corners of a cover match.
 - Build fixes for Android and web targets.

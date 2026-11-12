@@ -39,6 +39,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
                 it[OfflineSettingsTable.autoOfflineOnStartup] = settings.autoOfflineOnStartup
                 it[OfflineSettingsTable.checkOutdatedDownloads] = settings.checkOutdatedDownloads
                 it[OfflineSettingsTable.wifiOnlyDownloads] = settings.wifiOnlyDownloads
+                it[OfflineSettingsTable.moveDownloadsOnLocationChange] = settings.moveDownloadsOnLocationChange
                 it[OfflineSettingsTable.keepNextEnabled] = settings.keepNextEnabled
                 it[OfflineSettingsTable.keepNextSeries] =
                     settings.keepNextSeries.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }
@@ -59,6 +60,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             autoOfflineOnStartup = this[OfflineSettingsTable.autoOfflineOnStartup],
             checkOutdatedDownloads = this[OfflineSettingsTable.checkOutdatedDownloads],
             wifiOnlyDownloads = this[OfflineSettingsTable.wifiOnlyDownloads],
+            moveDownloadsOnLocationChange = this[OfflineSettingsTable.moveDownloadsOnLocationChange],
             keepNextEnabled = this[OfflineSettingsTable.keepNextEnabled],
             keepNextSeries = this[OfflineSettingsTable.keepNextSeries].split(",")
                 .mapNotNull { entry ->

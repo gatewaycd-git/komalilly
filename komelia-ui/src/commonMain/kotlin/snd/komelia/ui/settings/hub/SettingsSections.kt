@@ -233,8 +233,9 @@ class DownloadsOfflineSettingsScreen : Screen {
                 storageLocation = state.storageLocation.collectAsState().value,
                 onStorageLocationChange = state::onStorageLocationChange,
                 onStorageLocationReset = state::onStorageLocationReset,
-                downloads = state.downloads.collectAsState().value,
-                onDownloadCancel = state::onDownloadCancel
+                moveDownloads = state.moveDownloadsOnLocationChange.collectAsState().value,
+                onMoveDownloadsChange = state::onMoveDownloadsOnLocationChange,
+                moveProgress = state.moveProgress.collectAsState().value
             )
         }
     }
