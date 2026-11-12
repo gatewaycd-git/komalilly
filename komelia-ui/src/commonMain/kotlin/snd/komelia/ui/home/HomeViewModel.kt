@@ -1,5 +1,9 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komga.client.search.allOfBooks
+import snd.komga.client.common.KomgaSort
+import snd.komga.client.book.KomgaReadStatus
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.StateScreenModel
@@ -60,6 +64,9 @@ class HomeViewModel(
     val currentFilters = MutableStateFlow(emptyList<HomeFilterData>())
     val activeFilterNumber = MutableStateFlow(0)
 
+    /** fork: the book on Home's Continue reading card and the next books of its series */
+    val hero = MutableStateFlow<HomeHero?>(null)
+
     suspend fun initialize() {
         if (state.value !is Uninitialized) return
 
@@ -81,10 +88,15 @@ class HomeViewModel(
         appNotifications.runCatchingToNotifications {
             mutableState.value = LoadState.Loading
 
-            currentFilters.value = filterRepository.getFilters().first()
+            val heroJob = screenModelScope.async { runCatching { loadHero() }.onFailure { logger.warn(it) { "Continue reading card not loaded" } }.getOrNull() }
+            val filters = filterRepository.getFilters().first()
                 .map { screenModelScope.async { fetchFilterData(it) } }
                 .awaitAll()
                 .filterNotNull()
+            // the card first: the list keeps its place on the first shelf, so a card added later would sit above
+            // the top of the screen
+            hero.value = heroJob.await()
+            currentFilters.value = filters
 
             mutableState.value = LoadState.Success(Unit)
         }.onFailure { mutableState.value = LoadState.Error(it) }
@@ -138,6 +150,23 @@ class HomeViewModel(
             }
         }
 
+    }
+
+    /** The most recently read unfinished book, and up to three books after it in its series. */
+    private suspend fun loadHero(): HomeHero? {
+        val book = bookApi.getBookList(
+            conditionBuilder = allOfBooks { readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) } },
+            fullTextSearch = null,
+            pageRequest = KomgaPageRequest(size = 1, sort = KomgaSort.KomgaBooksSort.byReadDateDesc()),
+        ).content.firstOrNull() ?: return null
+        val upNext = runCatching {
+            bookApi.getBookList(
+                conditionBuilder = allOfBooks { seriesId { isEqualTo(book.seriesId) } },
+                fullTextSearch = null,
+                pageRequest = KomgaPageRequest(unpaged = true, sort = KomgaSort.KomgaBooksSort.byNumberAsc()),
+            ).content.filter { it.metadata.numberSort > book.metadata.numberSort }.take(3)
+        }.getOrDefault(emptyList())
+        return HomeHero(book, upNext)
     }
 
     fun seriesMenuActions() = SeriesMenuActions(seriesApi, appNotifications, taskEmitter, screenModelScope)

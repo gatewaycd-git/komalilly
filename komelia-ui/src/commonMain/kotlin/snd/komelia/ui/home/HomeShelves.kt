@@ -1,0 +1,310 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.home
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_book_details
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_book_number
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_continue
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_continue_reading
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_not_started
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_on_device
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_page_of
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_percent_read
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_see_all
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_streams
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_up_next
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.komga.api.model.KomeliaSeries
+import snd.komelia.ui.common.cards.BookImageCard
+import snd.komelia.ui.common.cards.DownloadedBadge
+import snd.komelia.ui.common.cards.SeriesImageCard
+import snd.komelia.ui.common.images.BookThumbnail
+import snd.komelia.ui.common.menus.BookMenuActions
+import snd.komelia.ui.common.menus.SeriesMenuActions
+import snd.komelia.ui.reader.BookSourceIcon
+
+/** The book you're reading now and the next few books of its series, for the top of Home. */
+data class HomeHero(val book: KomeliaBook, val upNext: List<KomeliaBook>)
+
+/**
+ * Home as shelves: a Continue reading card, then each Home filter as a row you scroll sideways, with See all
+ * opening that filter as a full grid.
+ */
+@Composable
+fun HomeShelves(
+    hero: HomeHero?,
+    filters: List<HomeFilterData>,
+    cardWidth: Dp,
+    onSeeAll: (Int) -> Unit,
+    onSeriesClick: (KomeliaSeries) -> Unit,
+    seriesMenuActions: SeriesMenuActions,
+    bookMenuActions: BookMenuActions,
+    onBookClick: (KomeliaBook) -> Unit,
+    onBookReadClick: (KomeliaBook, Boolean) -> Unit,
+) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 50.dp)) {
+        if (hero != null) {
+            item(key = "hero") {
+                ContinueReadingCard(
+                    hero = hero,
+                    onBookClick = onBookClick,
+                    onBookReadClick = onBookReadClick,
+                    modifier = Modifier.padding(horizontal = 20.dp).padding(top = 4.dp, bottom = 8.dp),
+                )
+            }
+        }
+        for (data in filters) {
+            when (data) {
+                is BookFilterData -> {
+                    // the book on the Continue reading card isn't repeated below it
+                    val books = data.books.filter { it.id != hero?.book?.id }
+                    if (books.isEmpty()) continue
+                    item(key = "shelf-${data.filter.order}") {
+                        Shelf(data.filter.label, onSeeAll = { onSeeAll(data.filter.order) }) {
+                            items(books, key = { it.id.value }) { book ->
+                                BookImageCard(
+                                    book = book,
+                                    onBookClick = { onBookClick(book) },
+                                    onBookReadClick = { onBookReadClick(book, it) },
+                                    bookMenuActions = bookMenuActions,
+                                    showSeriesTitle = true,
+                                    modifier = Modifier.width(cardWidth),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is SeriesFilterData -> {
+                    if (data.series.isEmpty()) continue
+                    item(key = "shelf-${data.filter.order}") {
+                        Shelf(data.filter.label, onSeeAll = { onSeeAll(data.filter.order) }) {
+                            items(data.series, key = { it.id.value }) { series ->
+                                SeriesImageCard(
+                                    series = series,
+                                    onSeriesClick = { onSeriesClick(series) },
+                                    seriesMenuActions = seriesMenuActions,
+                                    modifier = Modifier.width(cardWidth),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Shelf(
+    label: String,
+    onSeeAll: () -> Unit,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
+    Column(Modifier.padding(top = 12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp),
+        ) {
+            Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = onSeeAll) { Text(stringResource(Res.string.home_see_all) + " ›") }
+        }
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun ContinueReadingCard(
+    hero: HomeHero,
+    onBookClick: (KomeliaBook) -> Unit,
+    onBookReadClick: (KomeliaBook, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val book = hero.book
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        BoxWithConstraints(Modifier.padding(16.dp)) {
+            val wide = maxWidth >= 760.dp
+            val narrow = maxWidth < 480.dp
+            if (narrow) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        HeroCover(book, Modifier.width(92.dp))
+                        HeroDetails(book, showButtons = false, onBookClick, onBookReadClick)
+                    }
+                    Button(onClick = { onBookReadClick(book, true) }, modifier = Modifier.fillMaxWidth().height(46.dp)) {
+                        Text(stringResource(Res.string.home_continue))
+                    }
+                    if (hero.upNext.isNotEmpty()) UpNextList(hero.upNext, compact = true, onBookClick)
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        HeroCover(book, Modifier.width(if (wide) 150.dp else 120.dp))
+                        Box(Modifier.weight(1f)) { HeroDetails(book, showButtons = true, onBookClick, onBookReadClick) }
+                        if (wide && hero.upNext.isNotEmpty()) {
+                            VerticalDivider(Modifier.height(210.dp))
+                            Box(Modifier.width(300.dp)) { UpNextList(hero.upNext, compact = false, onBookClick) }
+                        }
+                    }
+                    // medium widths: up next goes under the card's row
+                    if (!wide && hero.upNext.isNotEmpty()) UpNextList(hero.upNext, compact = true, onBookClick)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroCover(book: KomeliaBook, modifier: Modifier) {
+    Box(modifier.aspectRatio(0.703f).clip(RoundedCornerShape(10.dp))) {
+        BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        if (book.downloaded) DownloadedBadge(outdated = false, modifier = Modifier.align(Alignment.TopStart))
+    }
+}
+
+@Composable
+private fun HeroDetails(
+    book: KomeliaBook,
+    showButtons: Boolean,
+    onBookClick: (KomeliaBook) -> Unit,
+    onBookReadClick: (KomeliaBook, Boolean) -> Unit,
+) {
+    val pages = book.media.pagesCount.coerceAtLeast(1)
+    val page = (book.readProgress?.page ?: 0).coerceIn(0, pages)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            stringResource(Res.string.home_continue_reading).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            book.metadata.title,
+            style = if (showButtons) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            BookSourceIcon(isLocal = book.downloaded, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(if (book.downloaded) Res.string.home_on_device else Res.string.home_streams) + " · " +
+                    stringResource(Res.string.home_book_number, book.number, book.seriesTitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            LinearProgressIndicator(progress = { page.toFloat() / pages }, modifier = Modifier.weight(1f))
+            Text(
+                stringResource(Res.string.home_page_of, page, pages),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (showButtons) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+                Button(onClick = { onBookReadClick(book, true) }, modifier = Modifier.height(44.dp)) {
+                    Text(stringResource(Res.string.home_continue))
+                }
+                OutlinedButton(onClick = { onBookClick(book) }, modifier = Modifier.height(44.dp)) {
+                    Text(stringResource(Res.string.home_book_details))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpNextList(books: List<KomeliaBook>, compact: Boolean, onBookClick: (KomeliaBook) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp)) {
+        Text(
+            stringResource(Res.string.home_up_next).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        for (next in books) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { onBookClick(next) },
+            ) {
+                Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(RoundedCornerShape(5.dp))) {
+                    BookThumbnail(next.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(next.metadata.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        BookSourceIcon(isLocal = next.downloaded, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(if (next.downloaded) Res.string.home_on_device else Res.string.home_streams) + " · " + readState(next),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun readState(book: KomeliaBook): String {
+    val progress = book.readProgress ?: return stringResource(Res.string.home_not_started)
+    val pages = book.media.pagesCount.coerceAtLeast(1)
+    return stringResource(Res.string.home_percent_read, (progress.page * 100 / pages).coerceIn(0, 100))
+}

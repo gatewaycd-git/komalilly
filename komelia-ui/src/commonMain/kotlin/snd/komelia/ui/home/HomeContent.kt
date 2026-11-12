@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_title
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.layout.fillMaxWidth
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_customize
 import snd.komelia.ui.common.components.SortFilterButton
 import snd.komelia.ui.common.components.AppFilterChipDefaults
@@ -60,6 +63,7 @@ import snd.komelia.ui.platform.PlatformType
 @Composable
 fun HomeContent(
     filters: List<HomeFilterData>,
+    hero: HomeHero?,
     onEditStart: () -> Unit,
 
     activeFilterNumber: Int,
@@ -74,16 +78,30 @@ fun HomeContent(
 ) {
     val gridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
+    // fork: Home is a Continue reading card and shelves; See all shows one filter in full, with a way back
     Column {
-        Toolbar(
-            filters = filters,
-            currentFilterNumber = activeFilterNumber,
+        HomeTopBar(
+            title = filters.firstOrNull { it.filter.order == activeFilterNumber }?.filter?.label,
+            onBack = { onFilterChange(0) },
             onEditStart = onEditStart,
-            onFilterChange = {
-                onFilterChange(it)
-                coroutineScope.launch { gridState.animateScrollToItem(0) }
-            },
         )
+        if (activeFilterNumber == 0) {
+            HomeShelves(
+                hero = hero,
+                filters = filters,
+                cardWidth = cardWidth,
+                onSeeAll = {
+                    onFilterChange(it)
+                    coroutineScope.launch { gridState.scrollToItem(0) }
+                },
+                onSeriesClick = onSeriesClick,
+                seriesMenuActions = seriesMenuActions,
+                bookMenuActions = bookMenuActions,
+                onBookClick = onBookClick,
+                onBookReadClick = onBookReadClick,
+            )
+            return@Column
+        }
         DisplayContent(
             filters = filters,
             activeFilterNumber = activeFilterNumber,
@@ -99,6 +117,7 @@ fun HomeContent(
     }
 }
 
+@Suppress("unused")
 @Composable
 private fun Toolbar(
     filters: List<HomeFilterData>,
@@ -291,5 +310,26 @@ private fun LazyGridScope.SeriesFilterEntries(
             seriesMenuActions = seriesMenuActions,
             modifier = Modifier.fillMaxSize()
         )
+    }
+}
+
+/** Home's title (or the filter shown in full, with a back arrow) and the Customize button. */
+@Composable
+private fun HomeTopBar(title: String?, onBack: () -> Unit, onEditStart: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+    ) {
+        if (title != null) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title)) }
+        } else {
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(
+            title ?: stringResource(Res.string.home_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+        )
+        SortFilterButton(changed = false, onClick = onEditStart, label = stringResource(Res.string.home_customize))
     }
 }

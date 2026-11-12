@@ -63,6 +63,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                 else ->
                     HomeContent(
                         filters = vm.currentFilters.collectAsState().value,
+                        hero = vm.hero.collectAsState().value,
                         activeFilterNumber = vm.activeFilterNumber.collectAsState().value,
                         onFilterChange = vm::onFilterChange,
                         onEditStart = { navigator.replaceAll(FilterEditScreen(vm.currentFilters.value)) },
