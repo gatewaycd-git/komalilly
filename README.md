@@ -177,10 +177,14 @@ Changes compared to upstream:
 - **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
   link, instead of going straight to the login form.
-- **New Home** (step 1 of 3): a Continue reading card on top with your most recent unfinished book, whether it's on
+- **New Home**: a Continue reading card on top with your most recent unfinished book, whether it's on
   this device or streams, its page, Continue and Book details, and the next three books of its series. Below it each
   Home filter is a shelf you scroll sideways at your card width; See all opens it as a full grid with a back arrow.
   The Customize button on the right (like Browse's Sort & filter) edits the filters.
+  Step 2: an **Everything / On this device** switch next to the title (hidden offline and on the web, where
+  there's nothing to switch). On this device keeps only downloaded books and series with downloads, puts your most
+  recent downloaded book on the card, greys up-next books that aren't downloaded ("Not on this device") and adds a
+  **Downloaded, not started** shelf.
 - Build fixes for Android and web targets.
 - **Own name and app ID**: the fork is called Komalilly and installs as `app.komalilly` (it was "Komelia Fork",
   `io.github.snd_r.komelia.fork`), so it sits beside upstream Komelia instead of replacing it. The desktop installer

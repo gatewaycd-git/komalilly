@@ -174,6 +174,7 @@ class ViewModelFactory(
             komgaEvents = dependencies.komgaEvents.events,
             filterRepository = appRepositories.homeScreenFilterRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
+            downloadedSeries = getDownloadedSeriesCounts()?.counts,
             cardWidthFlow = getGridCardWidth(),
         )
     }

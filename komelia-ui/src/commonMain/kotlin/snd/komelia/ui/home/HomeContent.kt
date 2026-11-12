@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_on_device
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_show_everything
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.TabletAndroid
+import androidx.compose.runtime.collectAsState
+import snd.komelia.ui.LocalDownloadedSeriesCounts
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_title
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,6 +70,11 @@ import snd.komelia.ui.platform.PlatformType
 fun HomeContent(
     filters: List<HomeFilterData>,
     hero: HomeHero?,
+    heroLocal: HomeHero?,
+    unstartedLocal: List<KomeliaBook>,
+    localOnly: Boolean,
+    canShowLocalOnly: Boolean,
+    onLocalOnlyChange: (Boolean) -> Unit,
     onEditStart: () -> Unit,
 
     activeFilterNumber: Int,
@@ -78,17 +89,34 @@ fun HomeContent(
 ) {
     val gridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
-    // fork: Home is a Continue reading card and shelves; See all shows one filter in full, with a way back
+    // fork: Home is a Continue reading card and shelves; See all shows one filter in full, with a way back.
+    // On this device keeps only downloaded books and series with downloads.
+    val local = localOnly && canShowLocalOnly
+    val downloadedSeries = LocalDownloadedSeriesCounts.current?.collectAsState()?.value.orEmpty()
+    val allFilters = filters
+    val filters = remember(allFilters, local, downloadedSeries) {
+        if (!local) allFilters
+        else allFilters.map { data ->
+            when (data) {
+                is BookFilterData -> data.copy(books = data.books.filter { it.downloaded })
+                is SeriesFilterData -> data.copy(series = data.series.filter { (downloadedSeries[it.id] ?: 0) > 0 })
+            }
+        }
+    }
     Column {
         HomeTopBar(
             title = filters.firstOrNull { it.filter.order == activeFilterNumber }?.filter?.label,
             onBack = { onFilterChange(0) },
             onEditStart = onEditStart,
+            localOnly = if (canShowLocalOnly) local else null,
+            onLocalOnlyChange = onLocalOnlyChange,
         )
         if (activeFilterNumber == 0) {
             HomeShelves(
-                hero = hero,
+                hero = if (local) heroLocal else hero,
                 filters = filters,
+                localOnly = local,
+                unstartedLocal = if (local) unstartedLocal else emptyList(),
                 cardWidth = cardWidth,
                 onSeeAll = {
                     onFilterChange(it)
@@ -315,7 +343,13 @@ private fun LazyGridScope.SeriesFilterEntries(
 
 /** Home's title (or the filter shown in full, with a back arrow) and the Customize button. */
 @Composable
-private fun HomeTopBar(title: String?, onBack: () -> Unit, onEditStart: () -> Unit) {
+private fun HomeTopBar(
+    title: String?,
+    onBack: () -> Unit,
+    onEditStart: () -> Unit,
+    localOnly: Boolean?,
+    onLocalOnlyChange: (Boolean) -> Unit,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
@@ -328,8 +362,30 @@ private fun HomeTopBar(title: String?, onBack: () -> Unit, onEditStart: () -> Un
         Text(
             title ?: stringResource(Res.string.home_title),
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.weight(1f),
+            maxLines = 1,
         )
+        if (localOnly != null) {
+            // Everything | On this device, styled like Browse's Series | Books
+            val chipColors = AppFilterChipDefaults.filterChipColors()
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(start = 16.dp)) {
+                FilterChip(
+                    selected = !localOnly,
+                    onClick = { onLocalOnlyChange(false) },
+                    label = { Text(stringResource(Res.string.home_show_everything)) },
+                    colors = chipColors,
+                    border = null,
+                )
+                FilterChip(
+                    selected = localOnly,
+                    onClick = { onLocalOnlyChange(true) },
+                    label = { Text(stringResource(Res.string.home_on_device)) },
+                    leadingIcon = { Icon(Icons.Filled.TabletAndroid, null, Modifier.size(16.dp)) },
+                    colors = chipColors,
+                    border = null,
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
         SortFilterButton(changed = false, onClick = onEditStart, label = stringResource(Res.string.home_customize))
     }
 }

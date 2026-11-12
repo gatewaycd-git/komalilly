@@ -20,6 +20,10 @@
     <string name="home_see_all">See all</string>
     <string name="home_on_device">On this device</string>
     <string name="home_streams">Streams</string>
+    <string name="home_show_everything">Everything</string>
+    <string name="home_not_on_device">Not on this device</string>
+    <string name="home_downloaded_not_started">Downloaded, not started</string>
+    <string name="home_nothing_on_device">Nothing downloaded yet. Download books from Browse or a series page to read them here without the server.</string>
     <string name="home_book_number">Book %1$d of %2$s</string>
     <string name="home_page_of">Page %1$d of %2$d</string>
     <string name="home_not_started">Not started</string>

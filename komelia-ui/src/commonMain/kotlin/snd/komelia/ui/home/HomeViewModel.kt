@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.komga.api.model.KomeliaBook
+import snd.komga.client.series.KomgaSeriesId
+import kotlinx.coroutines.flow.StateFlow
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.common.KomgaSort
 import snd.komga.client.book.KomgaReadStatus
@@ -54,6 +57,8 @@ class HomeViewModel(
     private val komgaEvents: SharedFlow<KomgaEvent>,
     private val filterRepository: HomeScreenFilterRepository,
     private val taskEmitter: OfflineTaskEmitter?,
+    /** fork: downloaded books per series (null where there are no downloads), for On this device */
+    private val downloadedSeries: StateFlow<Map<KomgaSeriesId, Int>>?,
     cardWidthFlow: Flow<Dp>,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, defaultCardWidth.dp)
@@ -66,6 +71,17 @@ class HomeViewModel(
 
     /** fork: the book on Home's Continue reading card and the next books of its series */
     val hero = MutableStateFlow<HomeHero?>(null)
+
+    /** fork: the Continue reading card when Home shows only what's on this device */
+    val heroLocal = MutableStateFlow<HomeHero?>(null)
+
+    /** fork: Everything (false) or On this device (true) */
+    val localOnly = MutableStateFlow(false)
+
+    /** fork: downloaded books not started yet, for On this device */
+    val unstartedLocal = MutableStateFlow<List<KomeliaBook>>(emptyList())
+
+    val canShowLocalOnly: Boolean get() = downloadedSeries != null
 
     suspend fun initialize() {
         if (state.value !is Uninitialized) return
@@ -88,14 +104,17 @@ class HomeViewModel(
         appNotifications.runCatchingToNotifications {
             mutableState.value = LoadState.Loading
 
-            val heroJob = screenModelScope.async { runCatching { loadHero() }.onFailure { logger.warn(it) { "Continue reading card not loaded" } }.getOrNull() }
+            val heroJob = screenModelScope.async { runCatching { loadHeroes() }.onFailure { logger.warn(it) { "Continue reading card not loaded" } }.getOrNull() }
             val filters = filterRepository.getFilters().first()
                 .map { screenModelScope.async { fetchFilterData(it) } }
                 .awaitAll()
                 .filterNotNull()
             // the card first: the list keeps its place on the first shelf, so a card added later would sit above
             // the top of the screen
-            hero.value = heroJob.await()
+            val heroes = heroJob.await()
+            hero.value = heroes?.first
+            heroLocal.value = heroes?.second
+            if (localOnly.value) loadUnstartedLocal()
             currentFilters.value = filters
 
             mutableState.value = LoadState.Success(Unit)
@@ -152,13 +171,22 @@ class HomeViewModel(
 
     }
 
-    /** The most recently read unfinished book, and up to three books after it in its series. */
-    private suspend fun loadHero(): HomeHero? {
-        val book = bookApi.getBookList(
+    /**
+     * The most recently read unfinished book (and the most recent one that's downloaded, for On this device), each
+     * with up to three books after it in its series.
+     */
+    private suspend fun loadHeroes(): Pair<HomeHero?, HomeHero?> {
+        val reading = bookApi.getBookList(
             conditionBuilder = allOfBooks { readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) } },
             fullTextSearch = null,
-            pageRequest = KomgaPageRequest(size = 1, sort = KomgaSort.KomgaBooksSort.byReadDateDesc()),
-        ).content.firstOrNull() ?: return null
+            pageRequest = KomgaPageRequest(size = 30, sort = KomgaSort.KomgaBooksSort.byReadDateDesc()),
+        ).content
+        val all = reading.firstOrNull()?.let { heroFor(it) }
+        val local = reading.firstOrNull { it.downloaded }?.let { if (it.id == all?.book?.id) all else heroFor(it) }
+        return all to local
+    }
+
+    private suspend fun heroFor(book: KomeliaBook): HomeHero {
         val upNext = runCatching {
             bookApi.getBookList(
                 conditionBuilder = allOfBooks { seriesId { isEqualTo(book.seriesId) } },
@@ -167,6 +195,30 @@ class HomeViewModel(
             ).content.filter { it.metadata.numberSort > book.metadata.numberSort }.take(3)
         }.getOrDefault(emptyList())
         return HomeHero(book, upNext)
+    }
+
+    fun setLocalOnly(local: Boolean) {
+        localOnly.value = local
+        if (local) screenModelScope.launch { loadUnstartedLocal() }
+    }
+
+    /** Unread books of the series that have downloads, keeping the downloaded ones. */
+    private suspend fun loadUnstartedLocal() {
+        val seriesIds = downloadedSeries?.value?.keys?.toList().orEmpty()
+        if (seriesIds.isEmpty()) {
+            unstartedLocal.value = emptyList()
+            return
+        }
+        unstartedLocal.value = runCatching {
+            bookApi.getBookList(
+                conditionBuilder = allOfBooks {
+                    readStatus { isEqualTo(KomgaReadStatus.UNREAD) }
+                    anyOf { seriesIds.forEach { id -> seriesId { isEqualTo(id) } } }
+                },
+                fullTextSearch = null,
+                pageRequest = KomgaPageRequest(unpaged = true, sort = KomgaSort.KomgaBooksSort.byNumberAsc()),
+            ).content.filter { it.downloaded }
+        }.onFailure { logger.warn(it) { "Downloaded, not started not loaded" } }.getOrDefault(emptyList())
     }
 
     fun seriesMenuActions() = SeriesMenuActions(seriesApi, appNotifications, taskEmitter, screenModelScope)

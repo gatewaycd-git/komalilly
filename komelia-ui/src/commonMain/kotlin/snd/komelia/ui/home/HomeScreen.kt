@@ -64,6 +64,12 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                     HomeContent(
                         filters = vm.currentFilters.collectAsState().value,
                         hero = vm.hero.collectAsState().value,
+                        heroLocal = vm.heroLocal.collectAsState().value,
+                        unstartedLocal = vm.unstartedLocal.collectAsState().value,
+                        localOnly = vm.localOnly.collectAsState().value,
+                        // in offline mode everything shown is on the device already
+                        canShowLocalOnly = vm.canShowLocalOnly && !isOffline,
+                        onLocalOnlyChange = vm::setLocalOnly,
                         activeFilterNumber = vm.activeFilterNumber.collectAsState().value,
                         onFilterChange = vm::onFilterChange,
                         onEditStart = { navigator.replaceAll(FilterEditScreen(vm.currentFilters.value)) },
