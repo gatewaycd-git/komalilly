@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +56,21 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
             onDispose { vm.stopKomgaEventsHandler() }
         }
 
+        // fork: Customize opens a sheet to turn shelves on/off and reorder them; the full filter editor is one tap away
+        var showCustomize by remember { mutableStateOf(false) }
+        if (showCustomize) {
+            HomeCustomizeSheet(
+                filters = vm.allFilters.collectAsState().value,
+                onDone = {
+                    vm.saveCustomization(it)
+                    showCustomize = false
+                },
+                onEditFilters = {
+                    showCustomize = false
+                    navigator.replaceAll(FilterEditScreen(vm.currentFilters.value))
+                },
+            )
+        }
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
             when (val state = vm.state.collectAsState().value) {
                 is LoadState.Error -> ErrorContent(
@@ -72,7 +90,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                         onLocalOnlyChange = vm::setLocalOnly,
                         activeFilterNumber = vm.activeFilterNumber.collectAsState().value,
                         onFilterChange = vm::onFilterChange,
-                        onEditStart = { navigator.replaceAll(FilterEditScreen(vm.currentFilters.value)) },
+                        onEditStart = { showCustomize = true },
 
                         cardWidth = vm.cardWidth.collectAsState().value,
                         onSeriesClick = { navigator push seriesScreen(it) },

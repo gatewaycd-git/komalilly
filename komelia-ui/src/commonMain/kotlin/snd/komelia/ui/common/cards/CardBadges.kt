@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
@@ -39,12 +40,15 @@ private val badgeBackground = Color.Black.copy(alpha = 0.8f)
 @Composable
 fun cardAccent() = MaterialTheme.colorScheme.tertiary
 
+/** fork: one size for every badge and button on a cover, so the corners match */
+val CardBadgeSize = 30.dp
+
 @Composable
 fun DownloadedBadge(outdated: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .padding(6.dp)
-            .size(24.dp)
+            .size(CardBadgeSize)
             .background(if (outdated) MaterialTheme.colorScheme.error else Color.White, CircleShape)
             .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape),
         contentAlignment = Alignment.Center,
@@ -53,7 +57,7 @@ fun DownloadedBadge(outdated: Boolean, modifier: Modifier = Modifier) {
             imageVector = Icons.Filled.TabletAndroid,
             contentDescription = null,
             tint = if (outdated) MaterialTheme.colorScheme.onError else Color.Black,
-            modifier = Modifier.size(17.dp),
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -67,14 +71,14 @@ fun DownloadedCountBadge(count: Int, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .padding(6.dp)
-            .size(28.dp)
+            .size(CardBadgeSize)
             .background(Color.White, CircleShape)
             .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         // a little tablet: dark body, the count on its screen
         Box(
-            modifier = Modifier.size(width = 17.dp, height = 21.dp)
+            modifier = Modifier.size(width = 18.dp, height = 23.dp)
                 .background(Color(0xFF1C1C1C), RoundedCornerShape(3.dp)),
             contentAlignment = Alignment.Center,
         ) {
@@ -104,14 +108,14 @@ fun UnreadBadge(modifier: Modifier = Modifier) {
 @Composable
 fun ReadBadge(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.padding(6.dp).size(22.dp).background(badgeBackground, CircleShape),
+        modifier = modifier.padding(6.dp).size(CardBadgeSize).background(badgeBackground, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Filled.Check,
             contentDescription = null,
             tint = Color.White,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -121,9 +125,10 @@ fun UnreadCountBadge(count: Int, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .padding(6.dp)
-            .widthIn(min = 24.dp)
+            .height(CardBadgeSize)
+            .widthIn(min = CardBadgeSize)
             .background(cardAccent(), RoundedCornerShape(50))
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+            .padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -140,7 +145,7 @@ fun QuickReadButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .padding(6.dp)
-            .size(34.dp)
+            .size(CardBadgeSize)
             .background(cardAccent(), CircleShape)
             .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape)
             .clickable(onClick = onClick),
@@ -150,7 +155,7 @@ fun QuickReadButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onTertiary,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(19.dp),
         )
     }
 }

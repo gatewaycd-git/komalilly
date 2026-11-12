@@ -21,6 +21,13 @@
     <string name="home_on_device">On this device</string>
     <string name="home_streams">Streams</string>
     <string name="home_show_everything">Everything</string>
+    <string name="home_customize_title">Customize Home</string>
+    <string name="home_customize_hint">Turn shelves on or off and drag them into the order you like. Continue reading always comes first.</string>
+    <string name="home_customize_always_on">Your current book and what comes next · always on</string>
+    <string name="home_customize_books">Books</string>
+    <string name="home_customize_series">Series</string>
+    <string name="home_customize_edit_filters">Edit or add filters…</string>
+    <string name="home_customize_reorder">Drag to reorder</string>
     <string name="home_not_on_device">Not on this device</string>
     <string name="home_downloaded_not_started">Downloaded, not started</string>
     <string name="home_nothing_on_device">Nothing downloaded yet. Download books from Browse or a series page to read them here without the server.</string>

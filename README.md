@@ -180,11 +180,15 @@ Changes compared to upstream:
 - **New Home**: a Continue reading card on top with your most recent unfinished book, whether it's on
   this device or streams, its page, Continue and Book details, and the next three books of its series. Below it each
   Home filter is a shelf you scroll sideways at your card width; See all opens it as a full grid with a back arrow.
-  The Customize button on the right (like Browse's Sort & filter) edits the filters.
   Step 2: an **Everything / On this device** switch next to the title (hidden offline and on the web, where
   there's nothing to switch). On this device keeps only downloaded books and series with downloads, puts your most
   recent downloaded book on the card, greys up-next books that aren't downloaded ("Not on this device") and adds a
   **Downloaded, not started** shelf.
+  Step 3: **Customize** opens a sheet listing the shelves: turn each on or off (a turned-off filter is kept, just
+  not shown or loaded) and drag them into order; Continue reading stays first. "Edit or add filters…" opens the
+  full filter editor, which keeps the on/off choice.
+- **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the
+  quick-read button on covers are all the same 30dp, so the two top corners of a cover match.
 - Build fixes for Android and web targets.
 - **Own name and app ID**: the fork is called Komalilly and installs as `app.komalilly` (it was "Komelia Fork",
   `io.github.snd_r.komelia.fork`), so it sits beside upstream Komelia instead of replacing it. The desktop installer

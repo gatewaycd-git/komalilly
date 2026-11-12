@@ -83,6 +83,17 @@ class HomeViewModel(
 
     val canShowLocalOnly: Boolean get() = downloadedSeries != null
 
+    /** fork: every Home filter, hidden ones included, for the Customize sheet */
+    val allFilters = filterRepository.getFilters().stateIn(screenModelScope, Eagerly, emptyList())
+
+    /** fork: the Customize sheet's result: the filters in their new order, some turned off */
+    fun saveCustomization(filters: List<HomeScreenFilter>) {
+        screenModelScope.launch {
+            filterRepository.putFilters(filters.mapIndexed { index, filter -> filter.withOrder(index + 1) })
+            load()
+        }
+    }
+
     suspend fun initialize() {
         if (state.value !is Uninitialized) return
 
@@ -106,6 +117,7 @@ class HomeViewModel(
 
             val heroJob = screenModelScope.async { runCatching { loadHeroes() }.onFailure { logger.warn(it) { "Continue reading card not loaded" } }.getOrNull() }
             val filters = filterRepository.getFilters().first()
+                .filterNot { it.hidden }
                 .map { screenModelScope.async { fetchFilterData(it) } }
                 .awaitAll()
                 .filterNotNull()

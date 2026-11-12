@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit
 
 import androidx.compose.ui.unit.Dp
@@ -211,8 +212,13 @@ class FilterEditViewModel(
     }
 
     suspend fun onEditEnd() {
+        // fork: a filter turned off in Home's Customize sheet stays off after editing (matched by label)
+        val hiddenLabels = filterRepository.getFilters().first().filter { it.hidden }.map { it.label }.toSet()
         filterRepository.putFilters(
-            filters.value.mapIndexed { index, state -> state.toFilter(index + 1) }
+            filters.value.mapIndexed { index, state ->
+                val filter = state.toFilter(index + 1)
+                if (filter.label in hiddenLabels) filter.withHidden(true) else filter
+            }
         )
     }
 
