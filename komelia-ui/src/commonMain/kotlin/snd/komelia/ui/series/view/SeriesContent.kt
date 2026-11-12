@@ -1,6 +1,14 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import snd.komelia.ui.common.cards.CoverElevation
+import snd.komelia.ui.common.cards.CoverShape
+import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.series.SeriesViewModel
 import snd.komelia.ui.common.components.ScreenBackButton
@@ -140,11 +148,8 @@ fun SeriesContent(
     onSeriesClick: (KomeliaSeries) -> Unit,
 ) {
     val windowWidth = LocalWindowWidth.current
-    val contentPadding = when (windowWidth) {
-        COMPACT, MEDIUM -> Modifier.padding(5.dp)
-        EXPANDED -> Modifier.padding(start = 20.dp, end = 20.dp)
-        FULL -> Modifier.padding(start = 30.dp, end = 30.dp)
-    }
+    // fork: the screen's page margin (16 / 24 / 32dp)
+    val contentPadding = Modifier.padding(horizontal = LocalPageLayout.current.margin)
     val gridMinWidth = booksState.cardWidth.collectAsState().value
     val width = LocalWindowWidth.current
     val booksLoadState = booksState.state.collectAsState().value
@@ -502,6 +507,11 @@ fun KomfSeriesActionsButton(series: KomeliaSeries) {
     }
 }
 
+/**
+ * fork: the series header, laid out for the screen. Wide: the name as a heading beside the cover, the description held
+ * to a reading width with publisher, genres and people beside it. Tablet portrait: the same with the details below.
+ * Phone: a smaller cover beside the name, then the buttons and description full width.
+ */
 @Composable
 fun Series(
     series: KomeliaSeries,
@@ -515,98 +525,99 @@ fun Series(
     onRead: (KomeliaBook, Boolean) -> Unit,
 ) {
     val width = LocalWindowWidth.current
-    val animation: FiniteAnimationSpec<IntSize> = remember(series) {
-        when (width) {
-            COMPACT, MEDIUM -> spring(stiffness = Spring.StiffnessHigh)
-            else -> spring(stiffness = Spring.StiffnessMediumLow)
+    val page = LocalPageLayout.current
+    val compact = width == COMPACT
+    val wide = page.wide
+
+    val cover: @Composable (Dp) -> Unit = { coverWidth ->
+        Box(
+            Modifier.width(coverWidth).aspectRatio(0.703f)
+                .shadow(CoverElevation * 2, CoverShape)
+                .clip(CoverShape)
+        ) {
+            SeriesThumbnail(seriesId = series.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        }
+    }
+    val title: @Composable () -> Unit = {
+        Text(
+            series.metadata.title,
+            style = when {
+                compact -> MaterialTheme.typography.headlineSmall
+                wide -> MaterialTheme.typography.displaySmall
+                else -> MaterialTheme.typography.headlineLarge
+            },
+        )
+    }
+    val chips: @Composable () -> Unit = {
+        SeriesDescriptionRow(
+            library = library,
+            onLibraryClick = onLibraryClick,
+            releaseDate = series.booksMetadata.releaseDate,
+            status = series.metadata.status,
+            ageRating = series.metadata.ageRating,
+            language = series.metadata.language,
+            readingDirection = series.metadata.readingDirection,
+            deleted = series.deleted || library.unavailable,
+            alternateTitles = series.metadata.alternateTitles,
+            onFilterClick = onFilterClick,
+            modifier = Modifier,
+        )
+    }
+    val actions: @Composable () -> Unit = {
+        // the main action: read (start / continue / again), above the download controls
+        SeriesReadButton(nextRead = nextRead, onRefresh = onRefreshNextRead, onRead = onRead)
+        SeriesDownloadControls(
+            series = series,
+            actions = seriesMenuActions,
+            downloadedBooksCount = downloadedBooksCount,
+            unavailable = series.deleted || library.unavailable,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+    val summary: @Composable () -> Unit = {
+        Box(Modifier.widthIn(max = page.readingWidth)) {
+            SeriesSummary(
+                seriesSummary = series.metadata.summary,
+                bookSummary = series.booksMetadata.summary,
+                bookSummaryNumber = series.booksMetadata.summaryNumber,
+            )
         }
     }
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Layout(
-            content = {
-                SeriesThumbnail(
-                    seriesId = series.id,
-                    modifier = Modifier
-                        .animateContentSize(animationSpec = animation)
-                        .heightIn(min = 100.dp, max = 400.dp)
-                        .widthIn(min = 300.dp, max = 500.dp),
-                    contentScale = ContentScale.Fit
-                )
-
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SeriesDescriptionRow(
-                        library = library,
-                        onLibraryClick = onLibraryClick,
-                        releaseDate = series.booksMetadata.releaseDate,
-                        status = series.metadata.status,
-                        ageRating = series.metadata.ageRating,
-                        language = series.metadata.language,
-                        readingDirection = series.metadata.readingDirection,
-                        deleted = series.deleted || library.unavailable,
-                        alternateTitles = series.metadata.alternateTitles,
-                        onFilterClick = onFilterClick,
-                        modifier = Modifier,
-                    )
-                    // the main action: read (start / continue / again), above the download controls
-                    SeriesReadButton(
-                        nextRead = nextRead,
-                        onRefresh = onRefreshNextRead,
-                        onRead = onRead,
-                        modifier = Modifier.padding(top = 14.dp),
-                    )
-                    SeriesDownloadControls(
-                        series = series,
-                        actions = seriesMenuActions,
-                        downloadedBooksCount = downloadedBooksCount,
-                        unavailable = series.deleted || library.unavailable,
-                        modifier = Modifier.padding(top = 10.dp),
-                    )
-                    HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                    SeriesSummary(
-                        seriesSummary = series.metadata.summary,
-                        bookSummary = series.booksMetadata.summary,
-                        bookSummaryNumber = series.booksMetadata.summaryNumber,
-                    )
-                }
-
-            }
-        ) { measurables, constraints ->
-            val spacing = 15.dp.roundToPx()
-            val infoMinWidth = 350.dp.toPx().toInt()
-
-            val thumbnail = measurables[0].measure(constraints)
-            val availableWidth = (constraints.maxWidth - thumbnail.width).coerceAtMost(1200.dp.toPx().toInt())
-            val isRow = availableWidth > infoMinWidth + spacing
-
-            val infoConstraints = if (isRow) {
-                constraints.copy(
-                    minWidth = infoMinWidth.dp.toPx().toInt().coerceAtMost(availableWidth),
-                    maxWidth = availableWidth
-                )
-            } else constraints
-
-            val info = measurables[1].measure(infoConstraints)
-
-            val (totalWidth, totalHeight) = if (isRow) {
-                thumbnail.width + info.width + spacing to max(thumbnail.height, info.height)
-            } else {
-                max(thumbnail.width, info.width) to thumbnail.height + info.height + spacing
-
-            }
-            layout(totalWidth, totalHeight) {
-                thumbnail.placeRelative(0, 0)
-                if (isRow) {
-                    info.placeRelative(thumbnail.width + spacing, 0)
-                } else {
-                    info.placeRelative(0, thumbnail.height + spacing)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 4.dp)) {
+        if (compact) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                cover(112.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                    title()
+                    chips()
                 }
             }
+            Column { actions() }
+            summary()
+            SeriesChipTags(series, onFilterClick)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 32.dp else 24.dp)) {
+                cover(if (wide) 230.dp else 190.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                    title()
+                    chips()
+                    Column(Modifier.padding(top = 4.dp)) { actions() }
+                    if (wide) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(32.dp),
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) {
+                            Box(Modifier.weight(1.4f, fill = false)) { summary() }
+                            Box(Modifier.weight(1f)) { SeriesChipTags(series, onFilterClick) }
+                        }
+                    } else {
+                        Box(Modifier.padding(top = 8.dp)) { summary() }
+                    }
+                }
+            }
+            if (!wide) SeriesChipTags(series, onFilterClick)
         }
-
-        SeriesChipTags(series, onFilterClick)
     }
 }
 

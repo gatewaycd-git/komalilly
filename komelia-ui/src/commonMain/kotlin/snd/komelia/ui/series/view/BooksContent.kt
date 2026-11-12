@@ -320,9 +320,7 @@ private fun BooksToolBar(
                 Spacer(Modifier.weight(1f))
             } else {
 
-                if (width == EXPANDED || width == FULL) {
-                    ExpandableBookFiltersRow(filterState = booksFilterState)
-                }
+                // fork: sort and filters live in the one Sort & filter button (no duplicate dropdowns on wide screens)
                 Spacer(Modifier.weight(1f))
 
             }

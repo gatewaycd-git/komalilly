@@ -204,6 +204,11 @@ Changes compared to upstream:
 - **Sizes per screen** (Text size: Automatic): phones as designed; tablets grow body text a little and headings more
   (portrait +6% / +12%, landscape +10% / +20%); desktop grows headings 10%. Small, Medium and Large set the body size
   and keep the screen's heading proportion. Screens can use shared page margins (16 / 24 / 32dp) and a reading width.
+- **Series page laid out for the screen**: the series name is a heading beside a rounded cover; on wide screens the
+  description keeps a reading width (about 70 characters a line) with publisher, genres and people in a column beside
+  it; tablet portrait puts the details below; phones show a smaller cover beside the name with buttons and description
+  full width. Page margins follow the screen. The books section has only the Sort & filter button (the duplicate
+  Ascending / Read status dropdowns on wide screens are gone).
 - **Rounded covers**: covers are rounded on all four corners (10dp) and sit slightly above the page with a soft
   shadow (they were rounded only at the top).
 - **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the
