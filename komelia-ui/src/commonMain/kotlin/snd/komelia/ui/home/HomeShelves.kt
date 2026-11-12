@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_not_on_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_nothing_on_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_downloaded_not_started
@@ -84,6 +85,7 @@ fun HomeShelves(
     onBookClick: (KomeliaBook) -> Unit,
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
 ) {
+    val margin = LocalPageLayout.current.margin
     LazyColumn(contentPadding = PaddingValues(bottom = 50.dp)) {
         if (hero != null) {
             item(key = "hero") {
@@ -92,7 +94,7 @@ fun HomeShelves(
                     localOnly = localOnly,
                     onBookClick = onBookClick,
                     onBookReadClick = onBookReadClick,
-                    modifier = Modifier.padding(horizontal = 20.dp).padding(top = 4.dp, bottom = 8.dp),
+                    modifier = Modifier.padding(horizontal = margin).padding(top = 4.dp, bottom = 8.dp),
                 )
             }
         }
@@ -118,7 +120,7 @@ fun HomeShelves(
                     stringResource(Res.string.home_nothing_on_device),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 32.dp),
+                    modifier = Modifier.padding(horizontal = margin, vertical = 32.dp),
                 )
             }
         }
@@ -175,17 +177,18 @@ private fun Shelf(
     onSeeAll: (() -> Unit)?,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
+    val margin = LocalPageLayout.current.margin
     Column(Modifier.padding(top = 12.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp),
         ) {
             Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
             if (onSeeAll != null) TextButton(onClick = onSeeAll) { Text(stringResource(Res.string.home_see_all) + " ›") }
         }
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(15.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp),
+            contentPadding = PaddingValues(horizontal = margin),
             content = content,
         )
     }

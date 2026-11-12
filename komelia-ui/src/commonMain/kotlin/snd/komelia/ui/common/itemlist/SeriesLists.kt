@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.itemlist
 
+import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.common.components.LoadMoreOnScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +86,8 @@ fun SeriesLazyCardGrid(
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             verticalArrangement = Arrangement.spacedBy(15.dp),
             contentPadding = PaddingValues(bottom = 50.dp),
-            modifier = Modifier.padding(horizontal = 20.dp)
+            // fork: the screen's page margin (16 / 24 / 32dp)
+            modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 beforeContent()

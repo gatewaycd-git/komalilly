@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_on_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_show_everything
 import androidx.compose.foundation.layout.size
@@ -254,7 +255,7 @@ private fun DisplayContent(
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
 ) {
     LazyVerticalGrid(
-        modifier = Modifier.padding(horizontal = 20.dp),
+        modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin),
         state = gridState,
         columns = GridCells.Adaptive(cardWidth),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -352,7 +353,7 @@ private fun HomeTopBar(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = LocalPageLayout.current.margin - 12.dp, end = LocalPageLayout.current.margin, top = 6.dp, bottom = 6.dp),
     ) {
         if (title != null) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title)) }

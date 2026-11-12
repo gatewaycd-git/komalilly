@@ -203,7 +203,8 @@ Changes compared to upstream:
   (bundled, SIL Open Font License; its licence follows the app's on the Licence page); everything else stays Roboto.
 - **Sizes per screen** (Text size: Automatic): phones as designed; tablets grow body text a little and headings more
   (portrait +6% / +12%, landscape +10% / +20%); desktop grows headings 10%. Small, Medium and Large set the body size
-  and keep the screen's heading proportion. Screens can use shared page margins (16 / 24 / 32dp) and a reading width.
+  and keep the screen's heading proportion. Home, Browse, the series page and the book page use page margins that
+  grow with the screen (16 / 24 / 32dp), and long text keeps a reading width.
 - **Series page laid out for the screen**: the series name is a heading beside a rounded cover; on wide screens the
   description keeps a reading width (about 70 characters a line) with publisher, genres and people in a column beside
   it; tablet portrait puts the details below; phones show a smaller cover beside the name with buttons and description
