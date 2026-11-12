@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.theme.LocalPageLayout
+import snd.komelia.ui.theme.pageLayout
+import snd.komelia.ui.theme.headingFontFamily
 import snd.komelia.ui.settings.hub.SettingsSection
 import snd.komelia.ui.settings.MobileSettingsScreen
 import snd.komelia.ui.settings.offline.downloads.SettingsHighlight
@@ -94,9 +97,11 @@ fun MainView(
         dependencies?.appRepositories?.settingsRepository?.getTextSize()?.collect { textSize = it }
     }
     // fork: text a little bigger on tablets (or the size chosen in Settings > Appearance)
-    val typography = remember(textSize, platformType, windowWidth) {
-        scaledTypography(textScale(textSize, platformType, windowWidth))
+    val headingFamily = headingFontFamily()
+    val typography = remember(textSize, platformType, windowWidth, headingFamily) {
+        scaledTypography(textScale(textSize, platformType, windowWidth), headingFamily)
     }
+    val pageLayout = remember(platformType, windowWidth) { pageLayout(platformType, windowWidth) }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getHideLibraryTools()?.collect { hideLibraryTools = it }
     }
@@ -151,6 +156,7 @@ fun MainView(
                 LocalShowFileDetails provides showFileDetails,
                 LocalEndlessScroll provides endlessScroll,
                 LocalHideLibraryTools provides hideLibraryTools,
+                LocalPageLayout provides pageLayout,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,
                 LocalWindowState provides dependencies.windowState,
                 LocalWindowWidth provides windowWidth,

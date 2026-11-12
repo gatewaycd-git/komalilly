@@ -2,40 +2,89 @@
 package snd.komelia.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bricolage_grotesque_bold
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bricolage_grotesque_medium
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bricolage_grotesque_semibold
+import org.jetbrains.compose.resources.Font
 import snd.komelia.settings.model.TextSize
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.WindowSizeClass
 
+/** How much bigger body text and headings are than Material's defaults. */
+data class TextScale(val body: Float, val heading: Float)
+
 /**
- * How much bigger (or smaller) the app's text is. Automatic: phones and desktop as designed, tablets a little bigger
- * the wider the screen, so descriptions and lists read comfortably at arm's length.
+ * The screen's own sizing: phones as designed; tablets grow body text a little and headings more, the wider the
+ * screen; desktop windows grow only headings. Automatic uses it as is; Small / Medium / Large set the body size and
+ * keep the screen's heading proportion.
  */
-fun textScale(size: TextSize, platform: PlatformType, width: WindowSizeClass): Float = when (size) {
-    TextSize.SMALL -> 0.9f
-    TextSize.MEDIUM -> 1f
-    TextSize.LARGE -> 1.15f
-    TextSize.AUTO -> if (platform != PlatformType.MOBILE) 1f else when (width) {
-        WindowSizeClass.COMPACT -> 1f
-        WindowSizeClass.MEDIUM -> 1.08f
-        WindowSizeClass.EXPANDED, WindowSizeClass.FULL -> 1.12f
+fun textScale(size: TextSize, platform: PlatformType, width: WindowSizeClass): TextScale {
+    val screen = when {
+        platform != PlatformType.MOBILE -> TextScale(1f, 1.1f)
+        width == WindowSizeClass.COMPACT -> TextScale(1f, 1f)
+        width == WindowSizeClass.MEDIUM -> TextScale(1.06f, 1.12f)
+        else -> TextScale(1.10f, 1.20f)
     }
+    val body = when (size) {
+        TextSize.AUTO -> return screen
+        TextSize.SMALL -> 0.9f
+        TextSize.MEDIUM -> 1f
+        TextSize.LARGE -> 1.15f
+    }
+    return TextScale(body, body * screen.heading / screen.body)
 }
 
 private fun TextUnit.times(f: Float): TextUnit = if (isSpecified) this * f else this
 private fun TextStyle.scaled(f: Float) = copy(fontSize = fontSize.times(f), lineHeight = lineHeight.times(f))
+private fun TextStyle.heading(f: Float, family: FontFamily?) =
+    scaled(f).let { if (family == null) it else it.copy(fontFamily = family, fontWeight = it.fontWeight ?: FontWeight.Medium) }
 
-/** Material's type scale with every size (and line height) multiplied by [factor]. */
-fun scaledTypography(factor: Float, base: Typography = Typography()): Typography =
-    if (factor == 1f) base else base.copy(
-        displayLarge = base.displayLarge.scaled(factor), displayMedium = base.displayMedium.scaled(factor),
-        displaySmall = base.displaySmall.scaled(factor), headlineLarge = base.headlineLarge.scaled(factor),
-        headlineMedium = base.headlineMedium.scaled(factor), headlineSmall = base.headlineSmall.scaled(factor),
-        titleLarge = base.titleLarge.scaled(factor), titleMedium = base.titleMedium.scaled(factor),
-        titleSmall = base.titleSmall.scaled(factor), bodyLarge = base.bodyLarge.scaled(factor),
-        bodyMedium = base.bodyMedium.scaled(factor), bodySmall = base.bodySmall.scaled(factor),
-        labelLarge = base.labelLarge.scaled(factor), labelMedium = base.labelMedium.scaled(factor),
-        labelSmall = base.labelSmall.scaled(factor),
+/** Komalilly's heading typeface: Bricolage Grotesque (SIL Open Font License, bundled so it works offline). */
+@Composable
+fun headingFontFamily(): FontFamily = FontFamily(
+    Font(Res.font.bricolage_grotesque_medium, FontWeight.Normal),
+    Font(Res.font.bricolage_grotesque_medium, FontWeight.Medium),
+    Font(Res.font.bricolage_grotesque_semibold, FontWeight.SemiBold),
+    Font(Res.font.bricolage_grotesque_bold, FontWeight.Bold),
+)
+
+/**
+ * Material's type scale with body sizes multiplied by [scale].body and headings (display, headline, title large) by
+ * [scale].heading and set in [headingFamily].
+ */
+fun scaledTypography(scale: TextScale, headingFamily: FontFamily? = null, base: Typography = Typography()): Typography =
+    base.copy(
+        displayLarge = base.displayLarge.heading(scale.heading, headingFamily),
+        displayMedium = base.displayMedium.heading(scale.heading, headingFamily),
+        displaySmall = base.displaySmall.heading(scale.heading, headingFamily),
+        headlineLarge = base.headlineLarge.heading(scale.heading, headingFamily),
+        headlineMedium = base.headlineMedium.heading(scale.heading, headingFamily),
+        headlineSmall = base.headlineSmall.heading(scale.heading, headingFamily),
+        titleLarge = base.titleLarge.heading(scale.heading, headingFamily),
+        titleMedium = base.titleMedium.scaled(scale.body), titleSmall = base.titleSmall.scaled(scale.body),
+        bodyLarge = base.bodyLarge.scaled(scale.body), bodyMedium = base.bodyMedium.scaled(scale.body),
+        bodySmall = base.bodySmall.scaled(scale.body), labelLarge = base.labelLarge.scaled(scale.body),
+        labelMedium = base.labelMedium.scaled(scale.body), labelSmall = base.labelSmall.scaled(scale.body),
     )
+
+/** Page measurements for the screen size: side margins, and how wide long text may run before it wraps. */
+data class PageLayout(val margin: Dp, val readingWidth: Dp, val wide: Boolean)
+
+fun pageLayout(platform: PlatformType, width: WindowSizeClass): PageLayout = when {
+    platform != PlatformType.MOBILE -> PageLayout(32.dp, 640.dp, wide = width != WindowSizeClass.COMPACT)
+    width == WindowSizeClass.COMPACT -> PageLayout(16.dp, Dp.Unspecified, wide = false)
+    width == WindowSizeClass.MEDIUM -> PageLayout(24.dp, 640.dp, wide = false)
+    else -> PageLayout(32.dp, 640.dp, wide = true)
+}
+
+val LocalPageLayout = staticCompositionLocalOf { PageLayout(16.dp, Dp.Unspecified, wide = false) }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
 import androidx.compose.foundation.BorderStroke
@@ -42,6 +43,10 @@ import snd.komelia.ui.platform.cursorForHand
 
 const val defaultCardWidth = 240
 
+/** fork: covers are rounded on all four corners (10dp) and sit a little above the page, like books on a shelf */
+val CoverShape = RoundedCornerShape(10.dp)
+val CoverElevation = 3.dp
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ItemCard(
@@ -53,7 +58,8 @@ fun ItemCard(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     Card(
-        shape = RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp),
+        shape = CoverShape,
+        elevation = CardDefaults.cardElevation(defaultElevation = CoverElevation),
         modifier = modifier
             .combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
             .then(if (onClick != null || onLongClick != null) Modifier.cursorForHand() else Modifier),
@@ -71,7 +77,8 @@ fun ItemCardWithContent(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp),
+        shape = CoverShape,
+        elevation = CardDefaults.cardElevation(defaultElevation = CoverElevation),
         modifier = modifier
     ) {
         Box(modifier = Modifier.aspectRatio(0.703f)) { image() }
@@ -97,7 +104,7 @@ fun CardGradientOverlay() {
 
 @Composable
 fun overlayBorderModifier() =
-    Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.tertiary), RoundedCornerShape(5.dp))
+    Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.tertiary), CoverShape)
 
 
 @Composable

@@ -199,6 +199,13 @@ Changes compared to upstream:
 - **Fix: offline Browse > Series was empty**: the offline database read true/false conditions backwards (an
   upstream bug), so "not deleted", which hiding unavailable books adds, matched nothing, and oneshot filters were
   flipped. Offline series, books and Home shelves now list what's downloaded.
+- **Headings in Bricolage Grotesque**: screen titles, book and series names and shelf titles use Bricolage Grotesque
+  (bundled, SIL Open Font License; its licence follows the app's on the Licence page); everything else stays Roboto.
+- **Sizes per screen** (Text size: Automatic): phones as designed; tablets grow body text a little and headings more
+  (portrait +6% / +12%, landscape +10% / +20%); desktop grows headings 10%. Small, Medium and Large set the body size
+  and keep the screen's heading proportion. Screens can use shared page margins (16 / 24 / 32dp) and a reading width.
+- **Rounded covers**: covers are rounded on all four corners (10dp) and sit slightly above the page with a soft
+  shadow (they were rounded only at the top).
 - **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the
   quick-read button on covers are all the same 30dp, so the two top corners of a cover match.
 - Build fixes for Android and web targets.

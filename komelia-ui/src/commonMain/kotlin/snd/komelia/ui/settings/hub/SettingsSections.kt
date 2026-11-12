@@ -482,7 +482,14 @@ class LicenseScreen : Screen {
     @Composable
     override fun Content() {
         var text by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(Unit) { text = runCatching { Res.readBytes("files/LICENSE.txt").decodeToString() }.getOrNull() }
+        LaunchedEffect(Unit) {
+            // fork: the app's licence, then the bundled heading typeface's (SIL Open Font License)
+            text = runCatching {
+                Res.readBytes("files/LICENSE.txt").decodeToString() +
+                    "\n\n\nBricolage Grotesque (headings)\n\n" +
+                    Res.readBytes("files/BRICOLAGE_GROTESQUE_OFL.txt").decodeToString()
+            }.getOrNull()
+        }
         SettingsScreenContainer(stringResource(Res.string.settings_about_license_value)) {
             Text(
                 stringResource(Res.string.settings_about_license_intro),
