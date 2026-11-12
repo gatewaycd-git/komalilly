@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -447,6 +449,7 @@ fun HubRow(
     badge: String? = null,
     selected: Boolean = false,
     danger: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val content = when {
@@ -492,6 +495,7 @@ fun HubRow(
             )
         }
         if (value != null) Text(value, color = muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        trailing?.invoke()
         if (onClick != null && !danger) Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = muted, modifier = Modifier.width(20.dp)
         )
@@ -501,3 +505,16 @@ fun HubRow(
 /** A small dot shown next to a row title (e.g. media errors). */
 @Composable
 fun ErrorDot() = Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error))
+
+/** fork: the Komalilly mark, the lily bud cut out of an accent-coloured disc (as on the welcome screen). */
+@Composable
+fun KomalillyMark(modifier: Modifier = Modifier) {
+    Box(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary)) {
+        Icon(
+            painterResource(Res.drawable.komalilly_mark),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.matchParentSize(),
+        )
+    }
+}

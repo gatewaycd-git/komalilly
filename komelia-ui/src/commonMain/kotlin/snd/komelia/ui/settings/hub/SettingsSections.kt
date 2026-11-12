@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import androidx.compose.foundation.layout.size
 import snd.komelia.ui.common.cards.BookImageCard
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalUriHandler
@@ -456,6 +457,7 @@ class AdvancedSettingsScreen : Screen {
                     title = stringResource(Res.string.settings_advanced_about),
                     description = stringResource(Res.string.settings_advanced_version, AppVersion.current.toString()),
                     onClick = null,
+                    trailing = { KomalillyMark(Modifier.size(40.dp)) },
                 )
                 RowDivider()
                 HubRow(
