@@ -209,6 +209,8 @@ Changes compared to upstream:
   it; tablet portrait puts the details below; phones show a smaller cover beside the name with buttons and description
   full width. Page margins follow the screen. The books section has only the Sort & filter button (the duplicate
   Ascending / Read status dropdowns on wide screens are gone).
+  The book page follows the same rules: title as a heading beside the cover, description at reading width with the
+  credits and file details beside it on wide screens, everything stacked on phones.
 - **Rounded covers**: covers are rounded on all four corners (10dp) and sit slightly above the page with a soft
   shadow (they were rounded only at the top).
 - **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the

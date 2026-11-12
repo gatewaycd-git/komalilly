@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import snd.komelia.ui.common.cards.CoverElevation
+import snd.komelia.ui.common.cards.CoverShape
+import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_large_file_hint
@@ -110,11 +117,10 @@ fun BookScreenContent(
             bookMenuActions = bookMenuActions,
         )
 
-        val contentPadding = when (LocalWindowWidth.current) {
-            COMPACT, MEDIUM -> Modifier.padding(5.dp)
-            EXPANDED -> Modifier.padding(start = 20.dp, end = 20.dp)
-            FULL -> Modifier.padding(start = 30.dp, end = 30.dp)
-        }
+        // fork: the screen's page margin (16 / 24 / 32dp)
+        val page = LocalPageLayout.current
+        val compact = LocalWindowWidth.current == COMPACT
+        val contentPadding = Modifier.padding(horizontal = page.margin)
 
         Box {
             Column(
@@ -124,14 +130,27 @@ fun BookScreenContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.Start
             ) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(15.dp)) {
-                    BookThumbnail(
-                        book.id,
-                        modifier = Modifier
-                            .heightIn(min = 100.dp, max = 400.dp)
-                            .widthIn(min = 300.dp, max = 500.dp)
-                            .animateContentSize()
+                // fork: laid out for the screen, like the series page (heading beside the cover, reading width,
+                // details beside the description on wide screens)
+                val cover: @Composable (Dp) -> Unit = { coverWidth ->
+                    Box(
+                        Modifier.width(coverWidth).aspectRatio(0.703f)
+                            .shadow(CoverElevation * 2, CoverShape).clip(CoverShape)
+                    ) {
+                        BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                    }
+                }
+                val title: @Composable () -> Unit = {
+                    Text(
+                        book.metadata.title,
+                        style = when {
+                            compact -> MaterialTheme.typography.headlineSmall
+                            page.wide -> MaterialTheme.typography.displaySmall
+                            else -> MaterialTheme.typography.headlineLarge
+                        },
                     )
+                }
+                val actions: @Composable () -> Unit = {
                     BookMainInfo(
                         book = book,
                         isLocalCopy = isLocalCopy,
@@ -139,22 +158,56 @@ fun BookScreenContent(
                         onBookReadPress = onBookReadPress,
                         onSeriesParentSeriesPress = onParentSeriesPress,
                         onDownload = onBookDownload,
-                        onDownloadDelete = onBookDownloadDelete
+                        onDownloadDelete = onBookDownloadDelete,
+                    )
+                }
+                val summary: @Composable () -> Unit = {
+                    if (book.metadata.summary.isNotBlank()) Box(Modifier.widthIn(max = page.readingWidth)) {
+                        ExpandableText(text = book.metadata.summary, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                val details: @Composable () -> Unit = {
+                    BookInfoColumn(
+                        publisher = null,
+                        genres = null,
+                        authors = book.metadata.authors,
+                        tags = book.metadata.tags,
+                        links = book.metadata.links,
+                        sizeInMiB = book.size,
+                        mediaType = book.media.mediaType,
+                        isbn = book.metadata.isbn,
+                        fileUrl = book.url,
+                        onFilterClick = onFilterClick,
                     )
                 }
 
-                BookInfoColumn(
-                    publisher = null,
-                    genres = null,
-                    authors = book.metadata.authors,
-                    tags = book.metadata.tags,
-                    links = book.metadata.links,
-                    sizeInMiB = book.size,
-                    mediaType = book.media.mediaType,
-                    isbn = book.metadata.isbn,
-                    fileUrl = book.url,
-                    onFilterClick = onFilterClick,
-                )
+                if (compact) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        cover(112.dp)
+                        Box(Modifier.weight(1f)) { title() }
+                    }
+                    actions()
+                    summary()
+                    details()
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(if (page.wide) 32.dp else 24.dp),
+                        modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                        cover(if (page.wide) 230.dp else 190.dp)
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
+                            title()
+                            actions()
+                            if (page.wide) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(32.dp), modifier = Modifier.padding(top = 4.dp)) {
+                                    Box(Modifier.weight(1.4f, fill = false)) { summary() }
+                                    Box(Modifier.weight(1f)) { details() }
+                                }
+                            } else summary()
+                        }
+                    }
+                    if (!page.wide) details()
+                }
                 BookReadListsContent(
                     readLists = readLists,
                     onReadListClick = onReadListClick,
@@ -224,7 +277,7 @@ private fun ToolbarBookActions(
 }
 
 @Composable
-private fun FlowRowScope.BookMainInfo(
+private fun BookMainInfo(
     book: KomeliaBook,
     isLocalCopy: Boolean?,
     library: KomgaLibrary,
@@ -233,15 +286,7 @@ private fun FlowRowScope.BookMainInfo(
     onDownload: () -> Unit,
     onDownloadDelete: () -> Unit
 ) {
-    val maxWidth = when (LocalWindowWidth.current) {
-        FULL -> 1200.dp
-        else -> Dp.Unspecified
-    }
-
-    Column(
-        modifier = Modifier.weight(1f, false).widthIn(min = 350.dp, max = maxWidth),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BookInfoRow(
             book = book,
             onSeriesButtonClick = onSeriesParentSeriesPress,
@@ -292,11 +337,6 @@ private fun FlowRowScope.BookMainInfo(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        HorizontalDivider()
-        ExpandableText(
-            text = book.metadata.summary,
-            style = MaterialTheme.typography.bodyMedium
-        )
     }
 }
 
