@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.settings.hub.SettingsSection
+import snd.komelia.ui.settings.MobileSettingsScreen
+import snd.komelia.ui.settings.offline.downloads.SettingsHighlight
+import snd.komelia.ui.settings.offline.downloads.WifiOnlyDownloadNotice
 import snd.komelia.ui.theme.textScale
 import snd.komelia.ui.theme.scaledTypography
 import snd.komelia.settings.model.TextSize
@@ -231,6 +235,18 @@ private fun MainContent(
         val heartbeatState = remember { viewModelFactory.getServerHeartbeatState() }
         if (heartbeatState != null) ServerHeartbeatDialogs(heartbeatState, navigator)
         ServerAvailabilityDialog(viewModelFactory.getServerAvailability(), heartbeatState, navigator)
+        // fork: a download waiting for Wi-Fi says so, with a way to the setting
+        val wifiOnlySources = remember { viewModelFactory.getWifiOnlyNoticeSources() }
+        if (wifiOnlySources != null) {
+            WifiOnlyDownloadNotice(
+                downloadEvents = wifiOnlySources.first,
+                wifiOnly = wifiOnlySources.second,
+                onOpenSetting = {
+                    SettingsHighlight.wifiOnly = true
+                    navigator.push(MobileSettingsScreen(initialSection = SettingsSection.OFFLINE))
+                },
+            )
+        }
         // start recording downloads for the Downloads screen right away
         remember { viewModelFactory.getDownloadsTracker() }
         remember { viewModelFactory.getKeepNextDownloader() }

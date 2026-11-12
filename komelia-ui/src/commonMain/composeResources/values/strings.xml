@@ -21,6 +21,10 @@
     <string name="home_on_device">On this device</string>
     <string name="home_streams">Streams</string>
     <string name="home_show_everything">Everything</string>
+    <string name="wifi_only_notice_title">Waiting for Wi-Fi</string>
+    <string name="wifi_only_notice_text">You're on mobile data and Download over Wi-Fi only is on, so this download will start when you're back on Wi-Fi. To download over mobile data now, turn that setting off.</string>
+    <string name="wifi_only_notice_open_setting">Open setting</string>
+    <string name="wifi_only_notice_ok">OK</string>
     <string name="settings_offline_move_downloads">Move downloads when the location changes</string>
     <string name="settings_offline_move_downloads_description">Your downloaded books move to the new folder so they stay readable offline. Off: they stay where they are and only new downloads go to the new folder.</string>
     <string name="settings_offline_moving_downloads">Moving downloads: %1$d of %2$d</string>

@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.offline.sync.model.DownloadEvent
+import kotlinx.coroutines.flow.SharedFlow
 import snd.komelia.offline.sync.DownloadsMover
 import snd.komelia.ui.settings.offline.downloads.DownloadedSeriesCounts
 import kotlinx.coroutines.launch
@@ -378,6 +380,12 @@ class ViewModelFactory(
     }
 
     fun getDownloadedSeriesCounts(): DownloadedSeriesCounts? = sharedDownloadedSeriesCounts
+
+    /** fork: queued downloads and the Wi-Fi only setting, for the "waiting for Wi-Fi" notice (null: no downloads) */
+    fun getWifiOnlyNoticeSources(): Pair<SharedFlow<DownloadEvent>, Flow<Boolean>>? =
+        dependencies.offlineDependencies?.let {
+            it.bookDownloadEvents to it.repositories.offlineSettingsRepository.getWifiOnlyDownloads()
+        }
 
     // app-wide: moving downloads to a new storage location keeps going when Settings is left
     private val sharedDownloadsMover by lazy {

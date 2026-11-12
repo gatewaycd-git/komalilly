@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import snd.komelia.offline.sync.DownloadsMover
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_downloads_failed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_downloads
@@ -110,7 +113,22 @@ fun OfflineDownloadsContent(
         )
         // only Android downloads run on a schedule that can wait for Wi-Fi
         if (LocalPlatform.current == PlatformType.MOBILE) {
+            // fork: three soft pulses behind the switch when the "waiting for Wi-Fi" notice sent you here
+            val pulse = remember { Animatable(0f) }
+            LaunchedEffect(SettingsHighlight.wifiOnly) {
+                if (SettingsHighlight.wifiOnly) {
+                    repeat(3) {
+                        pulse.animateTo(1f, tween(450))
+                        pulse.animateTo(0f, tween(450))
+                    }
+                    SettingsHighlight.wifiOnly = false
+                }
+            }
             SwitchWithLabel(
+                modifier = Modifier.background(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.28f * pulse.value),
+                    RoundedCornerShape(12.dp),
+                ),
                 checked = wifiOnlyDownloads,
                 onCheckedChange = onWifiOnlyDownloadsChange,
                 label = { Text(stringResource(Res.string.settings_offline_mode_wifi_only)) },

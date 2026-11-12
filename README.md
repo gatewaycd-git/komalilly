@@ -193,6 +193,9 @@ Changes compared to upstream:
   readable where it was. It runs in the background (leaving Settings doesn't stop it) with "Moving downloads: 3 of
   17" and a bar under the buttons. Off: books stay put and only new downloads go to the new folder. The page no
   longer repeats the download list at its bottom (the Downloads screen at its top shows it).
+- **Waiting for Wi-Fi notice** (Android): starting a download on mobile data while Download over Wi-Fi only is on
+  shows why it's waiting and how to change it; **Open setting** goes straight to Settings > Downloads & offline, where
+  the switch pulses three times. Shown at most once a minute, so queuing a whole series asks once.
 - **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the
   quick-read button on covers are all the same 30dp, so the two top corners of a cover match.
 - Build fixes for Android and web targets.

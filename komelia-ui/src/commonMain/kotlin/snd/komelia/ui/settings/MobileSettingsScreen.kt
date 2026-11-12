@@ -61,7 +61,7 @@ import snd.komelia.ui.settings.hub.SettingsSection
  * across the top instead). Tablets (medium width and up): the hub, or a rail in layout C, on the left and the open
  * section on the right.
  */
-class MobileSettingsScreen : Screen {
+class MobileSettingsScreen(private val initialSection: SettingsSection? = null) : Screen {
     @Composable
     override fun Content() {
         val currentNavigator = LocalNavigator.currentOrThrow
@@ -70,6 +70,14 @@ class MobileSettingsScreen : Screen {
         LaunchedEffect(Unit) { vm.initialize() }
         val layout = vm.layout.collectAsState().value
         val wide = LocalWindowWidth.current >= WindowSizeClass.MEDIUM
+        // fork: opened at a section (e.g. from the Wi-Fi only notice): on a phone, open that section's page once
+        var initialOpened by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            if (initialSection != null && !initialOpened && !wide && layout != SettingsLayout.RAIL) {
+                initialOpened = true
+                currentNavigator.push(initialSection.screen())
+            }
+        }
 
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize()) {
@@ -95,7 +103,7 @@ class MobileSettingsScreen : Screen {
                         modifier = Modifier.weight(1f),
                     )
                 } else {
-                    var section by rememberSaveable { mutableStateOf(SettingsSection.APPEARANCE) }
+                    var section by rememberSaveable { mutableStateOf(initialSection ?: SettingsSection.APPEARANCE) }
                     Box(Modifier.weight(1f)) {
                     Navigator(screen = section.screen(), onBackPressed = null, key = "settings-pane") { pane ->
                         val open: (SettingsSection) -> Unit = { section = it; pane.replaceAll(it.screen()) }
