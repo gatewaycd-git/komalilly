@@ -43,6 +43,9 @@ import snd.komga.client.book.KomgaBookSearch
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.series.KomgaSeriesSearch
 import snd.komga.client.sse.KomgaEvent
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.search.KomgaSearchCondition
+import snd.komga.client.search.allOfSeries
 import snd.komga.client.sse.KomgaEvent.BookEvent
 import snd.komga.client.sse.KomgaEvent.ReadProgressEvent
 import snd.komga.client.sse.KomgaEvent.ReadProgressSeriesEvent
@@ -51,6 +54,8 @@ import snd.komga.client.sse.KomgaEvent.SeriesEvent
 private val logger = KotlinLogging.logger { }
 
 class HomeViewModel(
+    /** fork: Home shows this library only (null = all libraries) */
+    private val libraryId: KomgaLibraryId?,
     private val seriesApi: KomgaSeriesApi,
     private val bookApi: KomgaBookApi,
     private val appNotifications: AppNotifications,
@@ -133,11 +138,26 @@ class HomeViewModel(
         }.onFailure { mutableState.value = LoadState.Error(it) }
     }
 
+    private val libraryIds = libraryId?.let { listOf(it) }
+
+    /** A shelf's own filter, narrowed to Home's library. */
+    private fun inLibrary(condition: KomgaSearchCondition.BookCondition?): KomgaSearchCondition.BookCondition? {
+        val id = libraryId ?: return condition
+        val library = allOfBooks { library { isEqualTo(id) } }.toBookCondition()
+        return if (condition == null) library else KomgaSearchCondition.AllOfBook(listOf(library, condition))
+    }
+
+    private fun inLibrary(condition: KomgaSearchCondition.SeriesCondition?): KomgaSearchCondition.SeriesCondition? {
+        val id = libraryId ?: return condition
+        val library = allOfSeries { library { isEqualTo(id) } }.toSeriesCondition()
+        return if (condition == null) library else KomgaSearchCondition.AllOfSeries(listOf(library, condition))
+    }
+
     private suspend fun fetchFilterData(filter: HomeScreenFilter): HomeFilterData? {
         return when (filter) {
             is BooksHomeScreenFilter.CustomFilter -> {
                 val books = bookApi.getBookList(
-                    search = KomgaBookSearch(filter.filter, filter.textSearch),
+                    search = KomgaBookSearch(inLibrary(filter.filter), filter.textSearch),
                     pageRequest = filter.pageRequest
                 ).content
 
@@ -145,13 +165,13 @@ class HomeViewModel(
             }
 
             is BooksHomeScreenFilter.OnDeck -> {
-                val books = bookApi.getBooksOnDeck(pageRequest = KomgaPageRequest(size = filter.pageSize)).content
+                val books = bookApi.getBooksOnDeck(libraryIds = libraryIds, pageRequest = KomgaPageRequest(size = filter.pageSize)).content
                 BookFilterData(books, filter)
             }
 
             is SeriesHomeScreenFilter.CustomFilter -> {
                 val series = seriesApi.getSeriesList(
-                    search = KomgaSeriesSearch(filter.filter, filter.textSearch),
+                    search = KomgaSeriesSearch(inLibrary(filter.filter), filter.textSearch),
                     pageRequest = filter.pageRequest
                 ).content
 
@@ -160,6 +180,7 @@ class HomeViewModel(
 
             is SeriesHomeScreenFilter.RecentlyAdded -> {
                 val series = seriesApi.getNewSeries(
+                    libraryIds = libraryIds,
                     oneshot = false,
                     pageRequest = KomgaPageRequest(size = filter.pageSize)
                 ).content
@@ -171,6 +192,7 @@ class HomeViewModel(
 
             is SeriesHomeScreenFilter.RecentlyUpdated -> {
                 val series = seriesApi.getUpdatedSeries(
+                    libraryIds = libraryIds,
                     oneshot = false,
                     pageRequest = KomgaPageRequest(size = filter.pageSize)
                 ).content
@@ -189,7 +211,10 @@ class HomeViewModel(
      */
     private suspend fun loadHeroes(): Pair<HomeHero?, HomeHero?> {
         val reading = bookApi.getBookList(
-            conditionBuilder = allOfBooks { readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) } },
+            conditionBuilder = allOfBooks {
+                libraryId?.let { id -> library { isEqualTo(id) } }
+                readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) }
+            },
             fullTextSearch = null,
             pageRequest = KomgaPageRequest(size = 30, sort = KomgaSort.KomgaBooksSort.byReadDateDesc()),
         ).content
@@ -224,6 +249,7 @@ class HomeViewModel(
         unstartedLocal.value = runCatching {
             bookApi.getBookList(
                 conditionBuilder = allOfBooks {
+                    libraryId?.let { id -> library { isEqualTo(id) } }
                     readStatus { isEqualTo(KomgaReadStatus.UNREAD) }
                     anyOf { seriesIds.forEach { id -> seriesId { isEqualTo(id) } } }
                 },

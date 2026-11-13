@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.Arrangement
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_label
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import snd.komelia.ui.LocalWindowWidth
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import snd.komelia.ui.theme.LocalPageLayout
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_title
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
@@ -354,16 +358,25 @@ fun LibraryToolBar(
     libraryActions: LibraryMenuActions,
 ) {
 
-    // the library name picks the library (dropdown; hamburger + drawer for many libraries); the label is capped so a long library name ends in "..." and the
-    // Series | Books chips stay in view
-    val maxLabelWidth = if (LocalWindowWidth.current == COMPACT) 170.dp else 320.dp
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        LibraryPicker(
-            library = library,
-            label = library?.name ?: stringResource(Res.string.library_all_libraries),
-            actions = libraryActions,
-            maxLabelWidth = maxLabelWidth,
+    // fork: a real "Browse" title like Home's, the Series | Books chips, and the library pill on the right
+    // (phones: title and pill on the first row, chips below). With the experimental "Library button only on
+    // Home" Browse has no pill and follows Home's library.
+    val select = LocalSelectLibrary.current
+    val page = LocalPageLayout.current
+    val pill: @Composable () -> Unit = {
+        if (select != null && !LocalLibraryButtonHomeOnly.current) {
+            LibraryPill(libraryId = library?.id, onSelect = select, actions = libraryActions)
+        }
+    }
+    val title: @Composable () -> Unit = {
+        Text(
+            stringResource(Res.string.browse_title),
+            style = MaterialTheme.typography.headlineSmall,
+            maxLines = 1,
+            modifier = Modifier.padding(end = 16.dp),
         )
+    }
+    val chips: @Composable (Modifier) -> Unit = { modifier ->
         LibraryTabChips(
             currentTab = currentTab,
             collectionsCount = collectionsCount,
@@ -372,8 +385,25 @@ fun LibraryToolBar(
             onBooksClick = onBooksClick,
             onCollectionsClick = onCollectionsClick,
             onReadListsClick = onReadListsClick,
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         )
+    }
+    val padding = Modifier.fillMaxWidth().padding(start = page.margin, end = page.margin, top = 6.dp, bottom = 6.dp)
+    if (LocalWindowWidth.current == COMPACT) {
+        Column(padding) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                title()
+                Spacer(Modifier.weight(1f))
+                pill()
+            }
+            chips(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = padding) {
+            title()
+            chips(Modifier.weight(1f))
+            pill()
+        }
     }
 }
 

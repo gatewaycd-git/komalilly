@@ -440,6 +440,13 @@ class AdvancedSettingsScreen : Screen {
                         }
                     }
                 }
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.experimental_library_home_only),
+                    stringResource(Res.string.experimental_library_home_only_desc),
+                    vm.libraryButtonHomeOnly.collectAsState().value,
+                    { vm.setLibraryButtonHomeOnly(it) },
+                )
                 if (keepNext != null) {
                     RowDivider()
                     SwitchRow(

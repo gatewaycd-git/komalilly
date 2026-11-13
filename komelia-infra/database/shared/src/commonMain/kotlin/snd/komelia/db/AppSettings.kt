@@ -32,6 +32,12 @@ data class AppSettings(
     val hideLibraryTools: Boolean = true,
     /** Search button on the bottom bar; off because Browse already has search. */
     val showSearchTab: Boolean = false,
+    /** Home's library (null or "" = all libraries). */
+    val homeLibrary: String? = null,
+    /** Browse's library ("" = all libraries, null = none picked yet: the first library). */
+    val browseLibrary: String? = null,
+    /** Experimental: the library button is only on Home and its choice applies to Browse too. */
+    val libraryButtonHomeOnly: Boolean = false,
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

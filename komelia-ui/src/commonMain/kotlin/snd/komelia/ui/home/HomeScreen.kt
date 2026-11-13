@@ -26,6 +26,8 @@ import snd.komelia.ui.platform.ScreenPullToRefreshBox
 import snd.komelia.ui.reader.readerScreen
 import snd.komelia.ui.series.seriesScreen
 import snd.komga.client.library.KomgaLibraryId
+import snd.komelia.ui.library.LocalHomeLibrary
+import snd.komelia.ui.library.LocalSelectHomeLibrary
 
 class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScreen {
 
@@ -35,6 +37,9 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
         val isOffline = LocalOfflineMode.current.value
         val serverUrl = LocalKomgaState.current.serverUrl.value
 
+        // fork: Home's own library, picked from the pill in its header
+        val libraryId = libraryId ?: LocalHomeLibrary.current
+        val selectLibrary = LocalSelectHomeLibrary.current
         val vmKey = remember(libraryId, isOffline, serverUrl) {
             buildString {
                 libraryId?.let { append(it.value) }
@@ -42,7 +47,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                 append(isOffline.toString())
             }
         }
-        val vm = rememberScreenModel(vmKey) { viewModelFactory.getHomeViewModel() }
+        val vm = rememberScreenModel(vmKey) { viewModelFactory.getHomeViewModel(libraryId) }
         val navigator = LocalNavigator.currentOrThrow
         val reloadEvents = LocalReloadEvents.current
 
@@ -91,6 +96,8 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                         activeFilterNumber = vm.activeFilterNumber.collectAsState().value,
                         onFilterChange = vm::onFilterChange,
                         onEditStart = { showCustomize = true },
+                        libraryId = libraryId,
+                        onLibrarySelect = selectLibrary,
 
                         cardWidth = vm.cardWidth.collectAsState().value,
                         onSeriesClick = { navigator push seriesScreen(it) },

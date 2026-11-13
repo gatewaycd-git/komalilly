@@ -50,6 +50,18 @@ interface CommonSettingsRepository {
 
     /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
     /** List books and series Komga marks deleted ("Unavailable": files gone, kept until the trash is emptied). */
+    /** Home's library: a library id, or null / "" for all libraries. */
+    fun getHomeLibrary(): Flow<String?>
+    suspend fun putHomeLibrary(libraryId: String?)
+
+    /** Browse's library: a library id, "" for all libraries, null when none was picked yet (the first library). */
+    fun getBrowseLibrary(): Flow<String?>
+    suspend fun putBrowseLibrary(libraryId: String?)
+
+    /** Experimental: the library button is only on Home and its choice applies to Browse too. */
+    fun getLibraryButtonHomeOnly(): Flow<Boolean>
+    suspend fun putLibraryButtonHomeOnly(homeOnly: Boolean)
+
     /** Search button on the bottom bar (off by default: Browse already has search). */
     fun getShowSearchTab(): Flow<Boolean>
     suspend fun putShowSearchTab(show: Boolean)

@@ -61,6 +61,10 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalPlatform
+import snd.komelia.ui.LocalWindowWidth
+import snd.komelia.ui.platform.WindowSizeClass
+import snd.komelia.ui.library.LibraryPill
+import snd.komga.client.library.KomgaLibraryId
 import snd.komelia.ui.common.cards.BookImageCard
 import snd.komelia.ui.common.cards.SeriesImageCard
 import snd.komelia.ui.common.menus.BookMenuActions
@@ -77,6 +81,8 @@ fun HomeContent(
     canShowLocalOnly: Boolean,
     onLocalOnlyChange: (Boolean) -> Unit,
     onEditStart: () -> Unit,
+    libraryId: KomgaLibraryId?,
+    onLibrarySelect: ((KomgaLibraryId?) -> Unit)?,
 
     activeFilterNumber: Int,
     onFilterChange: (Int) -> Unit,
@@ -111,6 +117,8 @@ fun HomeContent(
             onEditStart = onEditStart,
             localOnly = if (canShowLocalOnly) local else null,
             onLocalOnlyChange = onLocalOnlyChange,
+            libraryId = libraryId,
+            onLibrarySelect = onLibrarySelect,
         )
         if (activeFilterNumber == 0) {
             HomeShelves(
@@ -342,7 +350,10 @@ private fun LazyGridScope.SeriesFilterEntries(
     }
 }
 
-/** Home's title (or the filter shown in full, with a back arrow) and the Customize button. */
+/**
+ * Home's title (or the filter shown in full, with a back arrow), Everything | On this device, the library pill and
+ * the Customize button. Phones: title and pill on the first row, the chips and Customize below.
+ */
 @Composable
 private fun HomeTopBar(
     title: String?,
@@ -350,11 +361,12 @@ private fun HomeTopBar(
     onEditStart: () -> Unit,
     localOnly: Boolean?,
     onLocalOnlyChange: (Boolean) -> Unit,
+    libraryId: KomgaLibraryId?,
+    onLibrarySelect: ((KomgaLibraryId?) -> Unit)?,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(start = LocalPageLayout.current.margin - 12.dp, end = LocalPageLayout.current.margin, top = 6.dp, bottom = 6.dp),
-    ) {
+    val page = LocalPageLayout.current
+    val compact = LocalWindowWidth.current == WindowSizeClass.COMPACT
+    val heading: @Composable () -> Unit = {
         if (title != null) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title)) }
         } else {
@@ -365,10 +377,12 @@ private fun HomeTopBar(
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 1,
         )
+    }
+    val chips: @Composable () -> Unit = {
         if (localOnly != null) {
             // Everything | On this device, styled like Browse's Series | Books
             val chipColors = AppFilterChipDefaults.filterChipColors()
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(start = 16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 FilterChip(
                     selected = !localOnly,
                     onClick = { onLocalOnlyChange(false) },
@@ -386,7 +400,36 @@ private fun HomeTopBar(
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
+    }
+    val pill: @Composable () -> Unit = {
+        if (onLibrarySelect != null) LibraryPill(libraryId = libraryId, onSelect = onLibrarySelect)
+    }
+    val customize: @Composable () -> Unit = {
         SortFilterButton(changed = false, onClick = onEditStart, label = stringResource(Res.string.home_customize))
+    }
+    val padding = Modifier.fillMaxWidth().padding(start = page.margin - 12.dp, end = page.margin, top = 6.dp, bottom = 6.dp)
+    if (compact) {
+        Column(padding) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                heading()
+                Spacer(Modifier.weight(1f))
+                pill()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp)) {
+                chips()
+                Spacer(Modifier.weight(1f))
+                customize()
+            }
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = padding) {
+            heading()
+            Spacer(Modifier.width(16.dp))
+            chips()
+            Spacer(Modifier.weight(1f))
+            pill()
+            Spacer(Modifier.width(8.dp))
+            customize()
+        }
     }
 }

@@ -32,6 +32,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V22__hide_library_tools.sql",
         "V23__text_size.sql",
         "V24__search_tab.sql",
+        "V25__library_choice.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

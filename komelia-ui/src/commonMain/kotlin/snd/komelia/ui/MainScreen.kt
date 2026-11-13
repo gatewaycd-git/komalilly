@@ -66,6 +66,10 @@ import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.home.HomeScreen
 import snd.komelia.ui.library.LibraryScreen
 import snd.komelia.ui.library.LocalOpenLibrariesMenu
+import snd.komelia.ui.library.LocalHomeLibrary
+import snd.komelia.ui.library.LocalSelectHomeLibrary
+import snd.komelia.ui.library.LocalLibraryButtonHomeOnly
+import androidx.compose.runtime.remember
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
@@ -98,18 +102,36 @@ class MainScreen(
 
             val vm = rememberScreenModel { viewModelFactory.getNavigationViewModel() }
             val menuScope = rememberCoroutineScope()
+            val homeStored = vm.homeLibrary.collectAsState().value
+            val allLibraries = vm.libraries.collectAsState().value
+            val homeLibraryId = remember(homeStored, allLibraries) { vm.existingLibrary(homeStored, allLibraries) }
+            val homeOnly = vm.libraryButtonHomeOnly.collectAsState().value
             // Browse's hamburger opens the libraries drawer to pick the library
             CompositionLocalProvider(
                 LocalOpenLibrariesMenu provides { menuScope.launch { vm.toggleNavBar() } },
                 // Browse's library dropdown: same as picking a library in the drawer
                 LocalSelectLibrary provides { id ->
-                    vm.browseLibraryId = id
+                    vm.selectBrowseLibrary(id)
                     navigator.replaceAll(LibraryScreen(id))
                 },
+                // fork: Home has its own library; with "Library button only on Home" Browse follows it
+                LocalHomeLibrary provides homeLibraryId,
+                LocalSelectHomeLibrary provides { id -> vm.selectHomeLibrary(id) },
+                LocalLibraryButtonHomeOnly provides homeOnly,
             ) {
-                when (platform) {
-                    MOBILE -> MobileLayout(navigator, vm)
-                    DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
+                // the stored library choices are read first, so Home loads once and for the right library
+                if (vm.libraryChoiceLoaded.collectAsState().value) {
+                    when (platform) {
+                        MOBILE -> MobileLayout(navigator, vm)
+                        DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
+                    }
+                }
+            }
+            // "Library button only on Home" switched on, or Home's library changed, while Browse is open
+            LaunchedEffect(homeOnly, homeLibraryId) {
+                val browse = navigator.lastItem as? LibraryScreen
+                if (homeOnly && browse != null && browse.libraryId != homeLibraryId) {
+                    navigator.replaceAll(vm.browseScreen())
                 }
             }
             LaunchedEffect(Unit) {
@@ -225,6 +247,8 @@ class MainScreen(
 
             ModalNavigationDrawer(
                 drawerState = vm.navBarState,
+                // fork: the library is picked from the pill in Home's and Browse's header; no swipe-in drawer
+                gesturesEnabled = false,
                 drawerContent = {
                     LibrariesNavBar(
                         modifier = Modifier.padding(
@@ -363,7 +387,7 @@ class MainScreen(
             },
 
             onLibraryClick = {
-                vm.browseLibraryId = it
+                vm.selectBrowseLibrary(it)
                 navigator.replaceAll(LibraryScreen(it))
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
@@ -390,7 +414,7 @@ class MainScreen(
             },
 
             onLibraryClick = {
-                vm.browseLibraryId = it
+                vm.selectBrowseLibrary(it)
                 navigator.replaceAll(LibraryScreen(it))
                 coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },

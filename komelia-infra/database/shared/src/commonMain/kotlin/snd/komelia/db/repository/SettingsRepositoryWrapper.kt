@@ -116,6 +116,30 @@ class SettingsRepositoryWrapper(
     }
 
 
+    override fun getHomeLibrary(): Flow<String?> {
+        return wrapper.state.map { it.homeLibrary }.distinctUntilChanged()
+    }
+
+    override suspend fun putHomeLibrary(libraryId: String?) {
+        wrapper.transform { it.copy(homeLibrary = libraryId) }
+    }
+
+    override fun getBrowseLibrary(): Flow<String?> {
+        return wrapper.state.map { it.browseLibrary }.distinctUntilChanged()
+    }
+
+    override suspend fun putBrowseLibrary(libraryId: String?) {
+        wrapper.transform { it.copy(browseLibrary = libraryId) }
+    }
+
+    override fun getLibraryButtonHomeOnly(): Flow<Boolean> {
+        return wrapper.state.map { it.libraryButtonHomeOnly }.distinctUntilChanged()
+    }
+
+    override suspend fun putLibraryButtonHomeOnly(homeOnly: Boolean) {
+        wrapper.transform { it.copy(libraryButtonHomeOnly = homeOnly) }
+    }
+
     override fun getShowSearchTab(): Flow<Boolean> {
         return wrapper.state.map { it.showSearchTab }.distinctUntilChanged()
     }

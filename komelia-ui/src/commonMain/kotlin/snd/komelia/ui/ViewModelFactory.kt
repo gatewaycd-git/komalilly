@@ -169,8 +169,9 @@ class ViewModelFactory(
         )
     }
 
-    fun getHomeViewModel(): HomeViewModel {
+    fun getHomeViewModel(libraryId: KomgaLibraryId? = null): HomeViewModel {
         return HomeViewModel(
+            libraryId = libraryId,
             seriesApi = komgaApi.seriesApi,
             bookApi = komgaApi.bookApi,
             appNotifications = dependencies.appNotifications,
@@ -214,6 +215,7 @@ class ViewModelFactory(
                 bookDownloadEvents = dependencies.offlineDependencies?.bookDownloadEvents
             ),
             libraries = dependencies.komgaSharedState.libraries,
+            settingsRepository = appRepositories.settingsRepository,
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             serverHeartbeat = dependencies.serverHeartbeat,

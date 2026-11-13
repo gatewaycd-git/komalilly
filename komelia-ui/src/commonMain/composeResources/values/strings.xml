@@ -653,6 +653,10 @@
     <string name="settings_search_none">No settings match "%1$s"</string>
     <string name="settings_search_page_previews">Page previews on the slider</string>
     <string name="settings_endless_scroll">Endless scrolling</string>
+    <string name="browse_title">Browse</string>
+    <string name="library_pick">Choose library</string>
+    <string name="experimental_library_home_only">Library button only on Home</string>
+    <string name="experimental_library_home_only_desc">Browse loses its library button and follows the library picked on Home.</string>
     <string name="settings_show_search_tab">Search button on the bottom bar</string>
     <string name="settings_show_search_tab_desc">Adds Search next to Browse and Home. Browse already has a search box, so this is off.</string>
     <string name="settings_hide_library_tools">Hide edit and library tools</string>

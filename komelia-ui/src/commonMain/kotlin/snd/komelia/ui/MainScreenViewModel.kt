@@ -22,6 +22,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
+import snd.komelia.settings.CommonSettingsRepository
+import kotlinx.coroutines.flow.first
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -64,6 +66,7 @@ class MainScreenViewModel(
     val searchBarState: SearchBarState,
     val notificationsState: NotificationsState,
     val libraries: StateFlow<List<KomgaLibrary>>,
+    private val settingsRepository: CommonSettingsRepository,
 ) : ScreenModel {
 
     val isOffline = offlineSettingsRepository?.getOfflineMode()
@@ -101,18 +104,58 @@ class MainScreenViewModel(
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, true)
         ?: MutableStateFlow(false)
 
-    /** The library last picked in the libraries drawer this session; Browse returns to it. */
-    var browseLibraryId: KomgaLibraryId? = null
+    // fork: Home and Browse each have their own library, remembered across restarts. Stored as the library id,
+    // "" for all libraries; null for Browse means nothing was picked yet (it opens on the first library).
+    val homeLibrary = MutableStateFlow<String?>(null)
+    private val browseLibrary = MutableStateFlow<String?>(null)
+
+    /** The stored choices were read; the pages wait for this so Home loads once, for the right library. */
+    val libraryChoiceLoaded = MutableStateFlow(false)
+
+    /** Experimental: the library button is only on Home and Browse follows Home's library. */
+    val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+
+    init {
+        screenModelScope.launch {
+            homeLibrary.value = settingsRepository.getHomeLibrary().first()
+            browseLibrary.value = settingsRepository.getBrowseLibrary().first()
+            libraryChoiceLoaded.value = true
+        }
+    }
+
+    /** A stored choice as a library id: null for all libraries, or when that library is gone. */
+    fun existingLibrary(stored: String?, libraries: List<KomgaLibrary>): KomgaLibraryId? {
+        if (stored.isNullOrEmpty()) return null
+        if (libraries.isNotEmpty() && libraries.none { it.id.value == stored }) return null
+        return KomgaLibraryId(stored)
+    }
+
+    fun selectHomeLibrary(id: KomgaLibraryId?) = selectLibrary(id, home = true)
+    fun selectBrowseLibrary(id: KomgaLibraryId?) = selectLibrary(id, home = false)
+
+    private fun selectLibrary(id: KomgaLibraryId?, home: Boolean) {
+        val stored = id?.value ?: ""
+        val linked = libraryButtonHomeOnly.value
+        if (home || linked) homeLibrary.value = stored
+        if (!home || linked) browseLibrary.value = stored
+        screenModelScope.launch {
+            if (home || linked) settingsRepository.putHomeLibrary(stored)
+            if (!home || linked) settingsRepository.putBrowseLibrary(stored)
+        }
+    }
 
     /**
-     * Browse's screen: the library last picked if it still exists, otherwise the server's first library.
-     * All libraries only when the server has none available.
+     * Browse's screen: the library last picked there (or all libraries, if that was picked); the server's first
+     * library when nothing was picked yet or the picked one is gone. With "Library button only on Home" it is
+     * Home's library.
      */
     fun browseScreen(): LibraryScreen {
         val libraries = libraries.value
-        val libraryId = browseLibraryId?.takeIf { id -> libraries.any { it.id == id } }
-            ?: libraries.firstOrNull()?.id
-        return LibraryScreen(libraryId)
+        if (libraryButtonHomeOnly.value) return LibraryScreen(existingLibrary(homeLibrary.value, libraries))
+        val stored = browseLibrary.value
+        if (stored != null && stored.isEmpty()) return LibraryScreen(null)
+        return LibraryScreen(existingLibrary(stored, libraries) ?: libraries.firstOrNull()?.id)
     }
 
     /** A manual "Go online" check is running. */

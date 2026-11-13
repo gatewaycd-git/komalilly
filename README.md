@@ -27,6 +27,12 @@ Changes compared to upstream:
   about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
   the left and the open section on the right. Settings > Advanced > Settings layout (experimental) switches to a search
   box with quick toggles, or a navigation rail (chips on phones).
+- **Library button on Home and Browse**: Browse has a real "Browse" title like Home, and both headers carry the same
+  outlined library button (library icon, name, arrow) on the right; phones put it beside the title with the chips
+  below. Each screen keeps its own library, remembered across restarts, and Home's shelves and Continue reading card
+  now follow Home's library. The button is hidden when there is only one library and nothing else to offer. The
+  swipe-in libraries drawer is gone on phones and tablets. Settings > Advanced > Experimental > "Library button only
+  on Home" removes it from Browse and makes Browse follow Home's choice.
 - **Search button off the bottom bar** (Settings > Library & browsing > "Search button on the bottom bar", off by
   default): Browse already has a search box, so the bar is Browse, Home and Settings; the switch brings Search back.
 - **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide edit and library tools"):
