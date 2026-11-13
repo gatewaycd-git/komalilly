@@ -51,12 +51,13 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
         val navigator = LocalNavigator.currentOrThrow
         val reloadEvents = LocalReloadEvents.current
 
-        LaunchedEffect(Unit) {
+        // keyed on the view model: picking another library makes a new one, which has to load too
+        LaunchedEffect(vm) {
             vm.initialize()
             reloadEvents.collect { vm.reload() }
         }
 
-        DisposableEffect(Unit) {
+        DisposableEffect(vm) {
             vm.startKomgaEventsHandler()
             onDispose { vm.stopKomgaEventsHandler() }
         }
