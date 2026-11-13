@@ -136,6 +136,13 @@ class LibrarySettingsScreen : Screen {
                 )
                 RowDivider()
                 SwitchRow(
+                    stringResource(Res.string.settings_show_search_tab),
+                    stringResource(Res.string.settings_show_search_tab_desc),
+                    vm.showSearchTab.collectAsState().value,
+                    { vm.setShowSearchTab(it) },
+                )
+                RowDivider()
+                SwitchRow(
                     stringResource(Res.string.settings_hide_library_tools),
                     stringResource(Res.string.settings_hide_library_tools_desc),
                     vm.hideLibraryTools.collectAsState().value,

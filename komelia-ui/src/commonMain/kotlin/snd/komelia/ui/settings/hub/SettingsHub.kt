@@ -288,6 +288,7 @@ private fun searchIndex(): List<SearchEntry> {
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.appearance_card_width),
             stringResource(Res.string.settings_endless_scroll),
             stringResource(Res.string.settings_hide_library_tools),
+            stringResource(Res.string.settings_show_search_tab),
             stringResource(Res.string.appearance_show_deleted), stringResource(Res.string.appearance_show_file_details)))
         addAll(e(SettingsSection.READING, stringResource(Res.string.settings_search_page_previews),
             stringResource(Res.string.settings_image_volume_key_navigation), stringResource(Res.string.settings_image_preload_downloaded),

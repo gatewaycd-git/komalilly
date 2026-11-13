@@ -92,6 +92,10 @@ fun MainView(
     var showFileDetails by remember { mutableStateOf(false) }
     var endlessScroll by remember { mutableStateOf(true) }
     var hideLibraryTools by remember { mutableStateOf(true) }
+    var showSearchTab by remember { mutableStateOf(false) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getShowSearchTab()?.collect { showSearchTab = it }
+    }
     var textSize by remember { mutableStateOf(TextSize.AUTO) }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getTextSize()?.collect { textSize = it }
@@ -156,6 +160,7 @@ fun MainView(
                 LocalShowFileDetails provides showFileDetails,
                 LocalEndlessScroll provides endlessScroll,
                 LocalHideLibraryTools provides hideLibraryTools,
+                LocalShowSearchTab provides showSearchTab,
                 LocalPageLayout provides pageLayout,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,
                 LocalWindowState provides dependencies.windowState,

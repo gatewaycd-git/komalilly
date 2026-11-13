@@ -289,13 +289,16 @@ class MainScreen(
                     )
 
 
-                    CompactNavButton(
-                        text = stringResource(Res.string.navbar_search),
-                        icon = Icons.Default.Search,
-                        onClick = { navigator.push(SearchScreen(null)) },
-                        isSelected = navigator.lastItem is SearchScreen,
-                        modifier = Modifier.weight(1f)
-                    )
+                    // fork: Browse has its own search box, so this button is a setting (off by default)
+                    if (LocalShowSearchTab.current) {
+                        CompactNavButton(
+                            text = stringResource(Res.string.navbar_search),
+                            icon = Icons.Default.Search,
+                            onClick = { navigator.push(SearchScreen(null)) },
+                            isSelected = navigator.lastItem is SearchScreen,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
 
                     CompactNavButton(
                         text = stringResource(Res.string.navbar_settings),

@@ -27,6 +27,8 @@ Changes compared to upstream:
   about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
   the left and the open section on the right. Settings > Advanced > Settings layout (experimental) switches to a search
   box with quick toggles, or a navigation rail (chips on phones).
+- **Search button off the bottom bar** (Settings > Library & browsing > "Search button on the bottom bar", off by
+  default): Browse already has a search box, so the bar is Browse, Home and Settings; the switch brings Search back.
 - **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide edit and library tools"):
   the edit buttons, Analyze / Refresh metadata on series, book and one-shot pages, and the library actions (scan,
   analyze, refresh metadata, empty trash) and Add library in Browse are hidden for a calmer reading app; turn the

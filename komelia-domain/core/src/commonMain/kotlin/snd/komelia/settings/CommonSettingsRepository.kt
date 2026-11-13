@@ -50,6 +50,10 @@ interface CommonSettingsRepository {
 
     /** Mode, palette and colour options (replaces [getAppTheme] in this fork). */
     /** List books and series Komga marks deleted ("Unavailable": files gone, kept until the trash is emptied). */
+    /** Search button on the bottom bar (off by default: Browse already has search). */
+    fun getShowSearchTab(): Flow<Boolean>
+    suspend fun putShowSearchTab(show: Boolean)
+
     /** Hide the edit buttons and Analyze / Refresh metadata on series and book pages (on by default). */
     fun getHideLibraryTools(): Flow<Boolean>
     suspend fun putHideLibraryTools(hide: Boolean)

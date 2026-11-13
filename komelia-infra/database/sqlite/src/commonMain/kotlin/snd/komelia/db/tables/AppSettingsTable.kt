@@ -25,6 +25,7 @@ object AppSettingsTable : Table("AppSettings") {
     val settingsLayout = text("settings_layout")
     val endlessScroll = bool("endless_scroll")
     val hideLibraryTools = bool("hide_library_tools")
+    val showSearchTab = bool("show_search_tab")
     val textSize = text("text_size")
     val themeCustomTextOnAccent = text("theme_custom_text_on_accent")
     // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)

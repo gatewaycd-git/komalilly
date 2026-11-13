@@ -30,6 +30,8 @@ data class AppSettings(
     val endlessScroll: Boolean = true,
     /** Edit buttons and Analyze / Refresh metadata are hidden unless this is off. */
     val hideLibraryTools: Boolean = true,
+    /** Search button on the bottom bar; off because Browse already has search. */
+    val showSearchTab: Boolean = false,
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

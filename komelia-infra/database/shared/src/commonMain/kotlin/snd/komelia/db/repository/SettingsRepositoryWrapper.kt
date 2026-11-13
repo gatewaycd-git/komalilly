@@ -116,6 +116,14 @@ class SettingsRepositoryWrapper(
     }
 
 
+    override fun getShowSearchTab(): Flow<Boolean> {
+        return wrapper.state.map { it.showSearchTab }.distinctUntilChanged()
+    }
+
+    override suspend fun putShowSearchTab(show: Boolean) {
+        wrapper.transform { it.copy(showSearchTab = show) }
+    }
+
     override fun getHideLibraryTools(): Flow<Boolean> {
         return wrapper.state.map { it.hideLibraryTools }.distinctUntilChanged()
     }

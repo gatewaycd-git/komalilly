@@ -34,6 +34,9 @@ val LocalShowFileDetails = compositionLocalOf { false }
 /** Settings > Library & browsing > Endless scrolling: Browse loads more while scrolling instead of page numbers. */
 val LocalEndlessScroll = compositionLocalOf { true }
 
+/** Settings > Library & browsing > Search button on the bottom bar (off: Browse already has search). */
+val LocalShowSearchTab = compositionLocalOf { false }
+
 /** Settings > Library & browsing > Hide edit and library tools: edit buttons, Analyze and Refresh metadata. */
 val LocalHideLibraryTools = compositionLocalOf { true }
 
