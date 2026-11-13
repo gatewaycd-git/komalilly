@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -237,8 +238,8 @@ private fun ContinueReadingCard(
                             Box(Modifier.width(300.dp)) { UpNextList(hero.upNext, compact = false, localOnly, onBookClick) }
                         }
                     }
-                    // medium widths: up next goes under the card's row
-                    if (!wide && hero.upNext.isNotEmpty()) UpNextList(hero.upNext, compact = true, localOnly, onBookClick)
+                    // medium widths (tablet portrait): up next goes under the card's row, side by side across the card
+                    if (!wide && hero.upNext.isNotEmpty()) UpNextList(hero.upNext, compact = false, localOnly, onBookClick, sideBySide = true)
                 }
             }
         }
@@ -313,7 +314,14 @@ private fun HeroDetails(
 }
 
 @Composable
-private fun UpNextList(books: List<KomeliaBook>, compact: Boolean, localOnly: Boolean, onBookClick: (KomeliaBook) -> Unit) {
+private fun UpNextList(
+    books: List<KomeliaBook>,
+    compact: Boolean,
+    localOnly: Boolean,
+    onBookClick: (KomeliaBook) -> Unit,
+    /** the books in one row, a third of the width each, instead of a list */
+    sideBySide: Boolean = false,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp)) {
         Text(
             stringResource(Res.string.home_up_next).uppercase(),
@@ -322,31 +330,54 @@ private fun UpNextList(books: List<KomeliaBook>, compact: Boolean, localOnly: Bo
             letterSpacing = 1.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        for (next in books) {
-            // On this device: books that aren't downloaded stay listed, greyed, so you see what to download
-            val missing = localOnly && !next.downloaded
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { onBookClick(next) }
-                    .alpha(if (missing) 0.45f else 1f),
-            ) {
-                Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(RoundedCornerShape(5.dp))) {
-                    BookThumbnail(next.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(next.metadata.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        BookSourceIcon(isLocal = next.downloaded, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            if (missing) stringResource(Res.string.home_not_on_device)
-                            else stringResource(if (next.downloaded) Res.string.home_on_device else Res.string.home_streams) + " · " + readState(next),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
-                }
+        if (sideBySide) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                for (next in books) UpNextBook(next, compact, localOnly, onBookClick, titleLines = 2, Modifier.weight(1f))
+                // fewer than three books keep their third of the row
+                repeat(3 - books.size) { Spacer(Modifier.weight(1f)) }
+            }
+        } else {
+            for (next in books) UpNextBook(next, compact, localOnly, onBookClick, titleLines = 1, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun UpNextBook(
+    next: KomeliaBook,
+    compact: Boolean,
+    localOnly: Boolean,
+    onBookClick: (KomeliaBook) -> Unit,
+    titleLines: Int,
+    modifier: Modifier,
+) {
+    // On this device: books that aren't downloaded stay listed, greyed, so you see what to download
+    val missing = localOnly && !next.downloaded
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.clip(RoundedCornerShape(8.dp)).clickable { onBookClick(next) }
+            .alpha(if (missing) 0.45f else 1f),
+    ) {
+        Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(RoundedCornerShape(5.dp))) {
+            BookThumbnail(next.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        }
+        Column(Modifier.weight(1f)) {
+            Text(next.metadata.title, style = MaterialTheme.typography.titleSmall, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                BookSourceIcon(isLocal = next.downloaded, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    when {
+                        missing -> stringResource(Res.string.home_not_on_device)
+                        // side by side there's a third of the width: the icon already says where the book is
+                        titleLines > 1 -> readState(next)
+                        else -> stringResource(if (next.downloaded) Res.string.home_on_device else Res.string.home_streams) + " \u00b7 " + readState(next)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
