@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.sp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_book_details
@@ -91,6 +92,7 @@ fun HomeShelves(
             item(key = "hero") {
                 ContinueReadingCard(
                     hero = hero,
+                    coverWidth = cardWidth,
                     localOnly = localOnly,
                     onBookClick = onBookClick,
                     onBookReadClick = onBookReadClick,
@@ -197,6 +199,8 @@ private fun Shelf(
 @Composable
 private fun ContinueReadingCard(
     hero: HomeHero,
+    /** the shelf cards' width: on tablets the card's cover is the same size as the covers under it */
+    coverWidth: Dp,
     localOnly: Boolean,
     onBookClick: (KomeliaBook) -> Unit,
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
@@ -226,7 +230,7 @@ private fun ContinueReadingCard(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        HeroCover(book, Modifier.width(if (wide) 150.dp else 120.dp))
+                        HeroCover(book, Modifier.width(coverWidth.coerceIn(120.dp, 220.dp)))
                         Box(Modifier.weight(1f)) { HeroDetails(book, showButtons = true, onBookClick, onBookReadClick) }
                         if (wide && hero.upNext.isNotEmpty()) {
                             VerticalDivider(Modifier.height(210.dp))

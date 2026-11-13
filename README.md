@@ -186,7 +186,7 @@ Changes compared to upstream:
   a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
   link, instead of going straight to the login form.
 - **New Home**: a Continue reading card on top with your most recent unfinished book, whether it's on
-  this device or streams, its page, Continue and Book details, and the next three books of its series. Below it each
+  this device or streams, its page, Continue and Book details, and the next three books of its series; on tablets its cover is your card width, like the covers under it. Below it each
   Home filter is a shelf you scroll sideways at your card width; See all opens it as a full grid with a back arrow.
   Step 2: an **Everything / On this device** switch next to the title (hidden offline and on the web, where
   there's nothing to switch). On this device keeps only downloaded books and series with downloads, puts your most
