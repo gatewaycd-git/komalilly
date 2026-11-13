@@ -8,11 +8,16 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.series.KomgaSeriesId
 
 /** One book in the Downloads screen. */
 data class DownloadEntry(
@@ -26,6 +31,8 @@ data class DownloadEntry(
     val seriesTitle: String = "",
     /** File size, shown next to finished downloads; 0 until known. */
     val sizeBytes: Long = 0,
+    /** For the downloading badge on series cards; null until known. */
+    val seriesId: KomgaSeriesId? = null,
 ) {
     enum class State { WAITING, DOWNLOADING, FAILED, CANCELLED, DONE }
 }
@@ -42,6 +49,25 @@ class DownloadsTracker(
 ) {
     private val entriesMap = MutableStateFlow<Map<KomgaBookId, DownloadEntry>>(emptyMap())
     val entries: StateFlow<Map<KomgaBookId, DownloadEntry>> = entriesMap.asStateFlow()
+
+    /**
+     * Series with a book downloading or waiting to: the progress (0..1) of the book being downloaded, or null
+     * when the series' books are only waiting. For the downloading badge on series cards.
+     */
+    val activeSeries: StateFlow<Map<KomgaSeriesId, Float?>> = entriesMap.map { entries ->
+        val result = HashMap<KomgaSeriesId, Float?>()
+        for (entry in entries.values) {
+            val seriesId = entry.seriesId ?: continue
+            when (entry.state) {
+                DownloadEntry.State.DOWNLOADING ->
+                    result[seriesId] = if (entry.totalBytes > 0) entry.completedBytes / entry.totalBytes.toFloat() else 0f
+
+                DownloadEntry.State.WAITING -> if (seriesId !in result) result[seriesId] = null
+                else -> {}
+            }
+        }
+        result as Map<KomgaSeriesId, Float?>
+    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     init {
         scope.launch { events.collect { onEvent(it) } }
@@ -81,6 +107,7 @@ class DownloadsTracker(
                             title = book.metadata.title,
                             seriesTitle = book.seriesTitle,
                             sizeBytes = book.sizeBytes,
+                            seriesId = book.seriesId,
                         ))
                     }
                 }
@@ -96,6 +123,7 @@ class DownloadsTracker(
                     totalBytes = event.total,
                     seriesTitle = event.book.seriesTitle,
                     sizeBytes = event.book.sizeBytes,
+                    seriesId = event.book.seriesId,
                 )
             )
 
@@ -107,6 +135,7 @@ class DownloadsTracker(
                     state = DownloadEntry.State.DONE,
                     seriesTitle = event.book.seriesTitle,
                     sizeBytes = event.book.sizeBytes,
+                    seriesId = event.book.seriesId,
                 )
             )
 
@@ -133,6 +162,7 @@ class DownloadsTracker(
             val merged = entry.copy(
                 seriesTitle = entry.seriesTitle.ifEmpty { previous?.seriesTitle ?: "" },
                 sizeBytes = if (entry.sizeBytes > 0) entry.sizeBytes else previous?.sizeBytes ?: 0,
+                seriesId = entry.seriesId ?: previous?.seriesId,
             )
             current + (bookId to merged)
         }

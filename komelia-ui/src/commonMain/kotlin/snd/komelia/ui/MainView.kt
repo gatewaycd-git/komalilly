@@ -163,6 +163,7 @@ fun MainView(
                 LocalShowSearchTab provides showSearchTab,
                 LocalPageLayout provides pageLayout,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,
+                LocalDownloadingSeries provides viewModelFactory.getDownloadsTracker()?.activeSeries,
                 LocalWindowState provides dependencies.windowState,
                 LocalWindowWidth provides windowWidth,
                 LocalWindowHeight provides windowHeight,

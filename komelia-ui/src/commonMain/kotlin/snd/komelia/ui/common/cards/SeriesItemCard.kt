@@ -46,6 +46,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_unavaila
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalLibraries
+import androidx.compose.foundation.layout.offset
+import snd.komelia.ui.LocalDownloadingSeries
 import snd.komelia.ui.common.components.NoPaddingChip
 import snd.komelia.ui.common.images.SeriesThumbnail
 import snd.komelia.ui.common.menus.SeriesActionsMenu
@@ -204,9 +206,16 @@ private fun SeriesImageOverlay(
         }
         // books of this series on the device: a tablet badge with the count, top left (like on book cards)
         val downloaded = LocalDownloadedSeriesCounts.current?.collectAsState()?.value?.get(series.id) ?: 0
-        if (downloaded > 0) {
+        // a book of this series is downloading (or waiting to): the downloading badge beside it
+        val downloading = LocalDownloadingSeries.current?.collectAsState()?.value
+        val isDownloading = downloading?.containsKey(series.id) == true
+        if (downloaded > 0 || isDownloading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
-                DownloadedCountBadge(downloaded)
+                Row {
+                    if (downloaded > 0) DownloadedCountBadge(downloaded)
+                    // badges carry their own 6dp padding; pull the second one closer
+                    if (isDownloading) DownloadingBadge(downloading?.get(series.id), Modifier.offset(x = if (downloaded > 0) (-8).dp else 0.dp))
+                }
             }
         }
 

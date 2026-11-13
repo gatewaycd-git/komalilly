@@ -16,8 +16,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,6 +91,39 @@ fun DownloadedCountBadge(count: Int, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
                 lineHeight = 11.sp,
                 maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * Series cards: a book of the series is downloading - the white badge with a download arrow and the book's
+ * progress as a ring. [progress] null: its books are waiting (for Wi-Fi, or their turn), no ring.
+ */
+@Composable
+fun DownloadingBadge(progress: Float?, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .padding(6.dp)
+            .size(CardBadgeSize)
+            .background(Color.White, CircleShape)
+            .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Download,
+            contentDescription = null,
+            tint = if (progress == null) Color.Black.copy(alpha = 0.55f) else Color.Black,
+            modifier = Modifier.size(17.dp),
+        )
+        if (progress != null) {
+            CircularProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                color = cardAccent(),
+                trackColor = Color.Black.copy(alpha = 0.15f),
+                strokeWidth = 3.dp,
+                gapSize = 0.dp,
+                modifier = Modifier.size(CardBadgeSize - 3.dp),
             )
         }
     }

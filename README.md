@@ -27,6 +27,9 @@ Changes compared to upstream:
   about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
   the left and the open section on the right. Settings > Advanced > Settings layout (experimental) switches to a search
   box with quick toggles, or a navigation rail (chips on phones).
+- **Downloading badge on series cards**: while a book of a series is downloading, its card shows a white badge with
+  a download arrow and that book's progress as a ring, next to the downloaded count; the arrow alone while its books
+  are waiting (for Wi-Fi or their turn).
 - **Library button on Home and Browse**: Browse has a real "Browse" title like Home, and both headers carry the same
   outlined library button (library icon, name, arrow) on the right; phones put it beside the title with the chips
   below. Each screen keeps its own library, remembered across restarts, and Home's shelves and Continue reading card
