@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import snd.komelia.settings.model.PaletteStrength
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.ui.Theme
@@ -54,19 +55,29 @@ data class AppColors(
 object ThemeBuilder {
 
     fun build(settings: ThemeSettings, systemDark: Boolean): Theme =
-        build(Palettes.of(settings), resolveMode(settings.mode, systemDark), settings.secondAccent, settings.readerFollowsTheme)
+        build(
+            Palettes.of(settings), resolveMode(settings.mode, systemDark), settings.secondAccent,
+            settings.readerFollowsTheme, settings.paletteStrength,
+        )
 
     fun resolveMode(mode: ThemeMode, systemDark: Boolean): ThemeMode = when (mode) {
         ThemeMode.SYSTEM -> if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT
         else -> mode
     }
 
-    fun build(palette: Palette, mode: ThemeMode, secondAccent: Boolean, readerFollowsTheme: Boolean): Theme {
+    fun build(
+        palette: Palette,
+        mode: ThemeMode,
+        secondAccent: Boolean,
+        readerFollowsTheme: Boolean,
+        strength: PaletteStrength = PaletteStrength.SUBTLE,
+    ): Theme {
         val dark = mode != ThemeMode.LIGHT
         val black = mode == ThemeMode.BLACK
         val acc = Oklch.from(palette.accent)
-        val (toneHue, toneChroma) = tone(palette.tone, acc.h, dark)
-        val c = if (black) 0.0 else toneChroma
+        val (toneHue, toneChroma) = tone(palette, acc.h, dark, strength)
+        // Black keeps a true black background; its cards stay grey too unless the palette is set stronger
+        val c = if (black && strength == PaletteStrength.SUBTLE) 0.0 else toneChroma
         val paperLight = palette.tone == Tone.PAPER && !dark
 
         val levels = when {
@@ -75,7 +86,7 @@ object ThemeBuilder {
             paperLight -> Levels(bg = 0.955, surf = 0.98, surf2 = 0.915, line = 0.86, bright = 0.78)
             else -> Levels(bg = 0.972, surf = 0.993, surf2 = 0.93, line = 0.875, bright = 0.80)
         }
-        val bg = Oklch(levels.bg, c, toneHue).toColor()
+        val bg = Oklch(levels.bg, if (black) 0.0 else c, toneHue).toColor()
         val surf = Oklch(levels.surf, c, toneHue).toColor()
         val surf2 = Oklch(levels.surf2, c * 1.1, toneHue).toColor()
         val line = Oklch(levels.line, c, toneHue).toColor()
@@ -162,13 +173,29 @@ object ThemeBuilder {
 
     private data class Levels(val bg: Double, val surf: Double, val surf2: Double, val line: Double, val bright: Double)
 
-    /** Hue and chroma of the background greys. */
-    private fun tone(tone: Tone, accentHue: Double, dark: Boolean): Pair<Double, Double> = when (tone) {
-        Tone.WARM -> 65.0 to if (dark) 0.010 else 0.009
-        Tone.COOL -> 250.0 to if (dark) 0.014 else 0.010
-        Tone.TINTED -> accentHue to if (dark) 0.020 else 0.011
-        Tone.PAPER -> 80.0 to if (dark) 0.018 else 0.022
-        Tone.NEUTRAL -> accentHue to 0.002
+    /**
+     * Hue and chroma of the background greys. [PaletteStrength.STRONGER] doubles the lean and gives the neutral
+     * presets a tint of their accent; [PaletteStrength.STRONGEST] also leans every palette toward its own accent
+     * (Paper keeps its cream), so Moss goes greenish and Rose pinkish. Mono stays grey, and a custom palette with a
+     * Neutral background stays neutral: that was the user's pick.
+     */
+    private fun tone(palette: Palette, accentHue: Double, dark: Boolean, strength: PaletteStrength): Pair<Double, Double> {
+        val (hue, chroma) = when (palette.tone) {
+            Tone.WARM -> 65.0 to if (dark) 0.010 else 0.009
+            Tone.COOL -> 250.0 to if (dark) 0.014 else 0.010
+            Tone.TINTED -> accentHue to if (dark) 0.020 else 0.011
+            Tone.PAPER -> 80.0 to if (dark) 0.018 else 0.022
+            Tone.NEUTRAL -> accentHue to 0.002
+        }
+        if (strength == PaletteStrength.SUBTLE || palette.mono) return hue to chroma
+        val most = strength == PaletteStrength.STRONGEST
+        return when (palette.tone) {
+            Tone.NEUTRAL ->
+                if (palette.id == ThemeSettings.CUSTOM_PALETTE) hue to chroma
+                else accentHue to if (most) (if (dark) 0.030 else 0.020) else (if (dark) 0.018 else 0.012)
+            Tone.PAPER -> hue to chroma * if (most) 1.9 else 1.4
+            else -> (if (most) accentHue else hue) to chroma * if (most) 3.2 else 2.0
+        }
     }
 
     /**

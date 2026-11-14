@@ -13,6 +13,7 @@ import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeBackground
+import snd.komelia.settings.model.PaletteStrength
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
@@ -48,6 +49,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeCustomSecondAccent] = settings.theme.customSecondAccent
                 it[themeSecondAccent] = settings.theme.secondAccent
                 it[themeSecondAccentChoice] = settings.theme.secondAccentChoice
+                it[themePaletteStrength] = settings.theme.paletteStrength.name
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
@@ -88,6 +90,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 customSecondAccent = get(AppSettingsTable.themeCustomSecondAccent),
                 secondAccent = get(AppSettingsTable.themeSecondAccent),
                 secondAccentChoice = get(AppSettingsTable.themeSecondAccentChoice),
+                paletteStrength = runCatching { PaletteStrength.valueOf(get(AppSettingsTable.themePaletteStrength)) }
+                    .getOrDefault(PaletteStrength.SUBTLE),
                 readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
                 customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
                     .getOrDefault(OnAccentText.AUTO),

@@ -87,6 +87,7 @@ import snd.komelia.image.coil.BookPageThumbnailRequest
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.ThemeBackground
+import snd.komelia.settings.model.PaletteStrength
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.ui.LocalTheme
@@ -212,7 +213,12 @@ private fun MainPage(
     val isCustom = theme.palette == ThemeSettings.CUSTOM_PALETTE
     val ownColour = stringResource(Res.string.appearance_your_own_colour)
     Group {
-        ModeSwitch(theme.mode) { onThemeChange(theme.copy(mode = it)) }
+        SegmentedSwitch(
+            options = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.BLACK),
+            selected = theme.mode,
+            label = { stringResource(modeLabel(it)) },
+            onChange = { onThemeChange(theme.copy(mode = it)) },
+        )
         RowDivider()
 
         // the palette: every preset as a swatch; the rainbow one is your own colours (opens Custom colours)
@@ -231,6 +237,17 @@ private fun MainPage(
                 onOpen(AppearancePage.CUSTOM)
             }
         }
+        RowDivider()
+
+        // how far the palette colours backgrounds and cards, not only the accent
+        PickHeader(stringResource(Res.string.appearance_palette_strength), null)
+        SegmentedSwitch(
+            options = PaletteStrength.entries,
+            selected = theme.paletteStrength,
+            label = { stringResource(strengthLabel(it)) },
+            onChange = { onThemeChange(theme.copy(paletteStrength = it)) },
+            topPadding = 0.dp,
+        )
         RowDivider()
 
         // the second accent: switched on, a second row of swatches picks it. A custom palette's own second
@@ -757,14 +774,21 @@ private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean
 
 /** System / Light / Dark / Black as one four-way switch. */
 @Composable
-private fun ModeSwitch(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
+private fun <T> SegmentedSwitch(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onChange: (T) -> Unit,
+    topPadding: Dp = 12.dp,
+) {
+    val current = selected
     Row(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)
+        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = topPadding, bottom = 12.dp)
             .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).padding(3.dp),
     ) {
-        listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.BLACK).forEach { option ->
-            val selected = mode == option
+        options.forEach { option ->
+            val selected = current == option
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.weight(1f).clip(CircleShape)
@@ -774,7 +798,7 @@ private fun ModeSwitch(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
                     .padding(vertical = 9.dp),
             ) {
                 Text(
-                    stringResource(modeLabel(option)),
+                    label(option),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -853,6 +877,12 @@ private fun BackRow(title: String, onBack: () -> Unit) {
         }
         Text(title, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+private fun strengthLabel(strength: PaletteStrength): StringResource = when (strength) {
+    PaletteStrength.SUBTLE -> Res.string.appearance_palette_strength_subtle
+    PaletteStrength.STRONGER -> Res.string.appearance_palette_strength_stronger
+    PaletteStrength.STRONGEST -> Res.string.appearance_palette_strength_strongest
 }
 
 private fun modeLabel(mode: ThemeMode): StringResource = when (mode) {

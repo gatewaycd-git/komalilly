@@ -680,6 +680,10 @@
     <string name="appearance_mode_system">System</string>
     <string name="appearance_mode_system_desc">Follows the device setting</string>
     <string name="appearance_palette">Palette</string>
+    <string name="appearance_palette_strength">Palette strength</string>
+    <string name="appearance_palette_strength_subtle">Subtle</string>
+    <string name="appearance_palette_strength_stronger">Stronger</string>
+    <string name="appearance_palette_strength_strongest">Strongest</string>
     <string name="appearance_custom_colours">Custom colours</string>
     <string name="appearance_second_accent">Second accent</string>
     <string name="appearance_second_accent_own">%1$s's own</string>

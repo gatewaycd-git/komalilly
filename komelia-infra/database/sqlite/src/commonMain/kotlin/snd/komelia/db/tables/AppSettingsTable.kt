@@ -20,6 +20,7 @@ object AppSettingsTable : Table("AppSettings") {
     val themeCustomSecondAccent = long("theme_custom_second_accent")
     val themeSecondAccent = bool("theme_second_accent")
     val themeSecondAccentChoice = text("theme_second_accent_choice")
+    val themePaletteStrength = text("theme_palette_strength")
     val themeReaderFollows = bool("theme_reader_follows")
     val showDeleted = bool("show_deleted")
     val showFileDetails = bool("show_file_details")

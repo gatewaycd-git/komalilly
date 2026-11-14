@@ -13,6 +13,12 @@ enum class OnAccentText { AUTO, WHITE, BLACK }
 enum class ThemeBackground { NEUTRAL, WARM, COOL, TINTED }
 
 /**
+ * How far a palette colours the backgrounds and cards: barely ([SUBTLE]), clearly ([STRONGER]), or clearly and
+ * always toward the palette's own colour ([STRONGEST]).
+ */
+enum class PaletteStrength { SUBTLE, STRONGER, STRONGEST }
+
+/**
  * The app's colours: a [mode], a palette (one of the built-in presets by id, or [CUSTOM_PALETTE]),
  * the user's own colours for the custom palette, and two switches.
  * Colours are stored as 0xAARRGGBB.
@@ -33,6 +39,8 @@ data class ThemeSettings(
      * palette's accent, or [CUSTOM_PALETTE] for [customSecondAccent].
      */
     val secondAccentChoice: String = OWN_SECOND_ACCENT,
+    /** How far the palette colours backgrounds and cards. */
+    val paletteStrength: PaletteStrength = PaletteStrength.SUBTLE,
     /** The reader's page background follows the theme too, not only its controls. */
     val readerFollowsTheme: Boolean = false,
 ) {
