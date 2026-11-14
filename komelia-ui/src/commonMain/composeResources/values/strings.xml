@@ -1258,6 +1258,7 @@
     <string name="login_plain_http_hint">Plain HTTP is off. Use https://, or turn on Allow plain HTTP below.</string>
     <string name="login_plain_http_off">This address uses plain HTTP, which is turned off. Use an https:// address, or turn on Allow plain HTTP.</string>
     <string name="settings_allow_plain_http">Allow plain HTTP</string>
+    <string name="login_allow_plain_http_desc">Unencrypted http:// addresses. Only use this at home.</string>
     <string name="settings_allow_plain_http_desc">Unencrypted http:// addresses. Your password and books can be read by others on the network, so only use this at home. Off by default.</string>
     <string name="settings_allow_plain_http_off_title">Turn off plain HTTP?</string>
     <string name="settings_allow_plain_http_off_body">Your server is at %1$s, which is plain HTTP. Turning this off logs you out; sign in again with an https:// address.</string>

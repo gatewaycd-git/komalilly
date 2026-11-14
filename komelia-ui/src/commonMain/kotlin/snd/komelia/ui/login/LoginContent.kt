@@ -75,10 +75,11 @@ import snd.komelia.ui.common.components.OutlinedHttpTextField
 import snd.komelia.http.needsPlainHttp
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
+import androidx.compose.material3.TextFieldDefaults
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_allow_plain_http_desc
 import androidx.compose.ui.semantics.Role
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_hint
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_desc
 import snd.komelia.ui.common.components.withTextFieldNavigation
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.AccessLocalNetworkRequestDialog
@@ -211,7 +212,11 @@ fun ColumnScope.LoginForm(
     )
 
     if (errorMessage != null) {
-        Text(errorMessage, style = TextStyle(color = MaterialTheme.colorScheme.error))
+        Text(
+            errorMessage,
+            style = TextStyle(color = MaterialTheme.colorScheme.error),
+            modifier = Modifier.width(TextFieldDefaults.MinWidth).padding(vertical = 4.dp),
+        )
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(50.dp)) {
@@ -314,18 +319,18 @@ fun AutoLoginError(
 @Composable
 fun PlainHttpSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
+        // as wide as the text fields above and below it
         modifier = Modifier
-            .widthIn(max = 420.dp)
-            .fillMaxWidth()
+            .width(TextFieldDefaults.MinWidth)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.settings_allow_plain_http), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(Res.string.settings_allow_plain_http_desc),
+                stringResource(Res.string.login_allow_plain_http_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
