@@ -2,6 +2,11 @@
 package snd.komelia.ui.settings.appearance
 
 import snd.komelia.settings.model.TextSize
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.BoxWithConstraints
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.drop
@@ -17,7 +22,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,8 +43,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,7 +53,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -97,20 +98,20 @@ import snd.komelia.ui.theme.Oklch
 import snd.komelia.ui.theme.Palette
 import snd.komelia.ui.theme.Palettes
 import snd.komelia.ui.theme.Palettes.asCustomFrom
-import snd.komelia.ui.theme.ThemeBuilder
 import snd.komelia.ui.theme.contrast
 import snd.komelia.ui.theme.toArgbColor
 import snd.komelia.ui.theme.toArgbLong
 import kotlin.math.roundToInt
 
-private enum class AppearancePage { MAIN, PALETTE, CUSTOM }
-private enum class AppearanceSheet { MODE, CARD_WIDTH }
+private enum class AppearancePage { MAIN, CUSTOM }
+private enum class AppearanceSheet { SECOND_COLOUR, CARD_WIDTH }
 
 /**
  * Settings > Appearance: a live preview made from your own library (the series you're reading, its books as real
- * cards, the page you're on in the reader), then plain rows. Mode and Card width open a sheet; Palette and Custom
- * colours open their own page, with the preview kept at the top of Custom colours. Changes apply app-wide at once,
- * so the preview simply draws with the current theme.
+ * cards, the page you're on in the reader), then the theme controls on the page itself: a four-way mode switch,
+ * the palettes as a row of swatches, and, with Second accent on, a second row of swatches to pick it. The rainbow
+ * swatch of the palette row opens Custom colours (its own page, preview kept at the top); the one of the second
+ * row opens a colour sheet. Changes apply app-wide at once, so the preview simply draws with the current theme.
  */
 @Composable
 fun AppearanceSettingsContent(
@@ -174,9 +175,6 @@ fun AppearanceSettingsContent(
                 )
             }
 
-            AppearancePage.PALETTE -> PalettePage(theme, onThemeChange, onBack = { go(AppearancePage.MAIN) },
-                onCustom = { go(AppearancePage.CUSTOM) })
-
             AppearancePage.CUSTOM -> CustomPage(theme, onThemeChange, cardWidth, preview,
                 onBack = { go(AppearancePage.MAIN) })
         }
@@ -211,40 +209,73 @@ private fun MainPage(
     }
 
     SectionLabel(stringResource(Res.string.appearance_theme))
+    val isCustom = theme.palette == ThemeSettings.CUSTOM_PALETTE
+    val ownColour = stringResource(Res.string.appearance_your_own_colour)
     Group {
-        NavRow(
-            title = stringResource(Res.string.appearance_mode),
-            value = stringResource(modeLabel(theme.mode)),
-            onClick = { sheet = AppearanceSheet.MODE },
-        )
+        ModeSwitch(theme.mode) { onThemeChange(theme.copy(mode = it)) }
         RowDivider()
-        NavRow(
-            title = stringResource(Res.string.appearance_palette),
-            value = palette.name,
-            swatch = palette,
-            onClick = { onOpen(AppearancePage.PALETTE) },
-        )
+
+        // the palette: every preset as a swatch; the rainbow one is your own colours (opens Custom colours)
+        PickHeader(stringResource(Res.string.appearance_palette), palette.name)
+        Swatches {
+            Palettes.presets.forEach { preset ->
+                Swatch(
+                    colour = if (preset.mono) MaterialTheme.colorScheme.onSurface else preset.accent,
+                    selected = theme.palette == preset.id,
+                    label = preset.name,
+                    onClick = { onThemeChange(theme.copy(palette = preset.id)) },
+                )
+            }
+            Swatch(colour = null, selected = isCustom, label = ownColour) {
+                onThemeChange(theme.copy(palette = ThemeSettings.CUSTOM_PALETTE))
+                onOpen(AppearancePage.CUSTOM)
+            }
+        }
         RowDivider()
-        NavRow(
-            title = stringResource(Res.string.appearance_custom_colours),
-            description = stringResource(Res.string.appearance_custom_colours_desc),
-            value = if (theme.palette == ThemeSettings.CUSTOM_PALETTE) stringResource(Res.string.appearance_in_use) else null,
-            onClick = { onOpen(AppearancePage.CUSTOM) },
-        )
-        RowDivider()
-        SwitchRow(
+
+        // the second accent: switched on, a second row of swatches picks it. A custom palette's own second
+        // colour is the one made with the rainbow swatch, so it has no separate "own" swatch
+        val base = Palettes.base(theme)
+        val choice = theme.secondAccentChoice
+        val ownChoice = ThemeSettings.OWN_SECOND_ACCENT
+        val customChoice = if (isCustom) ownChoice else ThemeSettings.CUSTOM_PALETTE
+        PickHeader(
             title = stringResource(Res.string.appearance_second_accent),
-            description = stringResource(Res.string.appearance_second_accent_desc),
-            checked = theme.secondAccent,
-            onCheckedChange = { onThemeChange(theme.copy(secondAccent = it)) },
-        )
+            value = when {
+                !theme.secondAccent -> null
+                choice == customChoice || (isCustom && choice == ThemeSettings.CUSTOM_PALETTE) -> ownColour
+                choice == ownChoice -> stringResource(Res.string.appearance_second_accent_own, base.name)
+                else -> Palettes.presets.firstOrNull { it.id == choice }?.name
+            },
+            onClick = { onThemeChange(theme.copy(secondAccent = !theme.secondAccent)) },
+        ) { Switch(checked = theme.secondAccent, onCheckedChange = { onThemeChange(theme.copy(secondAccent = it)) }) }
+        if (theme.secondAccent) Swatches {
+            if (!isCustom) Swatch(
+                colour = base.secondAccent,
+                selected = choice == ownChoice,
+                label = stringResource(Res.string.appearance_second_accent_own, base.name),
+                onClick = { onThemeChange(theme.copy(secondAccentChoice = ownChoice)) },
+            )
+            Palettes.presets.filter { it.id != theme.palette && !it.mono }.forEach { preset ->
+                Swatch(
+                    colour = preset.accent,
+                    selected = choice == preset.id,
+                    label = preset.name,
+                    onClick = { onThemeChange(theme.copy(secondAccentChoice = preset.id)) },
+                )
+            }
+            Swatch(
+                colour = null,
+                selected = choice == customChoice || (isCustom && choice == ThemeSettings.CUSTOM_PALETTE),
+                label = ownColour,
+            ) {
+                onThemeChange(theme.copy(secondAccentChoice = customChoice))
+                sheet = AppearanceSheet.SECOND_COLOUR
+            }
+        }
         RowDivider()
         SwitchRow(
             title = stringResource(Res.string.appearance_reader_follows),
-            description = stringResource(
-                if (theme.readerFollowsTheme) Res.string.appearance_reader_follows_on
-                else Res.string.appearance_reader_follows_off
-            ),
             checked = theme.readerFollowsTheme,
             onCheckedChange = { onThemeChange(theme.copy(readerFollowsTheme = it)) },
         )
@@ -270,12 +301,6 @@ private fun MainPage(
                     )
                 }
             }
-            Text(
-                stringResource(Res.string.appearance_text_size_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
         }
     }
 
@@ -288,34 +313,26 @@ private fun MainPage(
     ) { Text(stringResource(Res.string.appearance_reset)) }
 
     when (sheet) {
-        AppearanceSheet.MODE -> ModalBottomSheet(onDismissRequest = { sheet = null }) {
+        // your own second accent, on any palette
+        AppearanceSheet.SECOND_COLOUR -> ModalBottomSheet(onDismissRequest = { sheet = null }) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-                Text(stringResource(Res.string.appearance_mode), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(6.dp))
-                listOf(
-                    ThemeMode.LIGHT to null,
-                    ThemeMode.DARK to null,
-                    ThemeMode.BLACK to Res.string.appearance_mode_black_desc,
-                    ThemeMode.SYSTEM to Res.string.appearance_mode_system_desc,
-                ).forEach { (mode, description) ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { onThemeChange(theme.copy(mode = mode)); sheet = null }
-                            .padding(vertical = 4.dp),
-                    ) {
-                        RadioButton(selected = theme.mode == mode, onClick = { onThemeChange(theme.copy(mode = mode)); sheet = null })
-                        Column {
-                            Text(stringResource(modeLabel(mode)))
-                            if (description != null) Text(
-                                stringResource(description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text(stringResource(Res.string.appearance_second_accent), style = MaterialTheme.typography.titleMedium)
+                ColourPicker(
+                    selected = theme.customSecondAccent.toArgbColor(),
+                    onPick = { colour ->
+                        onThemeChange(
+                            theme.copy(
+                                customSecondAccent = colour.toArgbLong(),
+                                secondAccentChoice = if (theme.palette == ThemeSettings.CUSTOM_PALETTE)
+                                    ThemeSettings.OWN_SECOND_ACCENT else ThemeSettings.CUSTOM_PALETTE,
                             )
-                        }
-                    }
-                }
+                        )
+                    },
+                )
+                Button(
+                    onClick = { sheet = null },
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).cursorForHand(),
+                ) { Text(stringResource(Res.string.appearance_done)) }
             }
         }
 
@@ -346,36 +363,6 @@ private fun MainPage(
         }
 
         null -> {}
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ColumnScope.PalettePage(
-    theme: ThemeSettings,
-    onThemeChange: (ThemeSettings) -> Unit,
-    onBack: () -> Unit,
-    onCustom: () -> Unit,
-) {
-    BackRow(stringResource(Res.string.appearance_palette), onBack)
-    val mode = ThemeBuilder.resolveMode(theme.mode, isSystemInDarkTheme())
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        (Palettes.presets + Palettes.custom(theme)).forEach { palette ->
-            PaletteCard(
-                palette = palette,
-                mode = mode,
-                secondAccent = theme.secondAccent,
-                selected = theme.palette == palette.id,
-                onClick = { onThemeChange(theme.copy(palette = palette.id)) },
-            )
-        }
-    }
-    Spacer(Modifier.height(4.dp))
-    Group {
-        NavRow(title = stringResource(Res.string.appearance_custom_colours), onClick = onCustom)
     }
 }
 
@@ -445,7 +432,15 @@ private fun ColumnScope.CustomPage(
                 Text(stringResource(Res.string.appearance_second_accent), style = MaterialTheme.typography.labelLarge)
                 ColourPicker(
                     selected = if (isCustom) theme.customSecondAccent.toArgbColor() else null,
-                    onPick = { colour -> change { it.copy(customSecondAccent = colour.toArgbLong()) } },
+                    // a custom palette's own second colour is this one: make sure it is the one in use
+                    onPick = { colour ->
+                        change {
+                            it.copy(
+                                customSecondAccent = colour.toArgbLong(),
+                                secondAccentChoice = ThemeSettings.OWN_SECOND_ACCENT,
+                            )
+                        }
+                    },
                 )
             }
 
@@ -618,57 +613,6 @@ private fun readLabel(book: KomeliaBook): String {
 
 // ---------------------------------------------------------------- palette and colour pickers
 
-@Composable
-private fun PaletteCard(
-    palette: Palette,
-    mode: ThemeMode,
-    secondAccent: Boolean,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val look = remember(palette, mode, secondAccent) { ThemeBuilder.build(palette, mode, secondAccent, false) }
-    val scheme = look.colorScheme
-    Column(
-        modifier = Modifier
-            .width(150.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .border(
-                if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-                else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                RoundedCornerShape(10.dp)
-            )
-            .clickable(onClick = onClick)
-            .cursorForHand()
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().height(78.dp).background(scheme.background).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            Box(Modifier.fillMaxWidth(0.6f).height(6.dp).clip(CircleShape).background(scheme.surfaceVariant))
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                repeat(3) { i ->
-                    Box(
-                        Modifier.weight(1f).height(28.dp).clip(RoundedCornerShape(3.dp))
-                            .background(if (i == 1) scheme.onSurfaceVariant.copy(alpha = 0.35f) else scheme.surfaceVariant)
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(56.dp).height(10.dp).clip(CircleShape).background(scheme.primary))
-                Box(Modifier.size(10.dp).clip(CircleShape).background(look.colors.accent2))
-            }
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-        ) {
-            Text(palette.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            if (selected) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-        }
-    }
-}
-
 /** Suggested accents as dots, plus a hue slider for any other colour (kept at a pleasant lightness and chroma). */
 @OptIn(ExperimentalLayoutApi::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
@@ -800,57 +744,104 @@ private fun RowDivider() = HorizontalDivider(
 )
 
 @Composable
-private fun NavRow(
-    title: String,
-    onClick: () -> Unit,
-    description: String? = null,
-    value: String? = null,
-    swatch: Palette? = null,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).cursorForHand()
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title)
-            if (description != null) Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (swatch != null) {
-            Box(
-                Modifier.padding(end = 6.dp).size(14.dp).clip(CircleShape)
-                    .background(if (swatch.mono) MaterialTheme.colorScheme.onSurface else swatch.accent)
-            )
-        }
-        if (value != null) Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.cursorForHand()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(title, modifier = Modifier.weight(1f).padding(end = 12.dp))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+/** System / Light / Dark / Black as one four-way switch. */
+@Composable
+private fun ModeSwitch(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)
+            .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).padding(3.dp),
+    ) {
+        listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.BLACK).forEach { option ->
+            val selected = mode == option
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.weight(1f).clip(CircleShape)
+                    .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .selectable(selected = selected, role = Role.RadioButton) { onChange(option) }
+                    .cursorForHand()
+                    .padding(vertical = 9.dp),
+            ) {
+                Text(
+                    stringResource(modeLabel(option)),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** A setting's name with the current pick beside it in small type, and optionally a switch at the end. */
+@Composable
+private fun PickHeader(
+    title: String,
+    value: String?,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick).cursorForHand() else Modifier)
+            .padding(start = 14.dp, end = 14.dp, top = if (trailing == null) 12.dp else 6.dp, bottom = if (trailing == null) 8.dp else 6.dp),
+    ) {
+        Text(title)
+        if (value != null) Text(
+            value,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+        Spacer(Modifier.weight(1f))
+        trailing?.invoke()
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Swatches(content: @Composable () -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
+    ) { content() }
+}
+
+/** A round colour to pick; [colour] null draws the rainbow that stands for a colour of your own. */
+@Composable
+private fun Swatch(colour: Color?, selected: Boolean, label: String, onClick: () -> Unit) {
+    val fill = remember(colour) {
+        if (colour != null) SolidColor(colour) else Brush.sweepGradient((0..12).map { hueColour(it * 30f) })
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(42.dp)
+            .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
+            .clip(CircleShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .cursorForHand()
+            .semantics { contentDescription = label },
+    ) {
+        Box(
+            Modifier.size(if (selected) 30.dp else 34.dp).clip(CircleShape).background(fill)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+        )
     }
 }
 

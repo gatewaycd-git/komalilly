@@ -64,10 +64,21 @@ object Palettes {
         },
     )
 
-    /** The palette [settings] point at; an unknown id falls back to the default. */
-    fun of(settings: ThemeSettings): Palette =
+    /** The preset or custom palette [settings] point at, with its own second accent; an unknown id is the default. */
+    fun base(settings: ThemeSettings): Palette =
         if (settings.palette == ThemeSettings.CUSTOM_PALETTE) custom(settings)
         else presets.firstOrNull { it.id == settings.palette } ?: presets.first()
+
+    /** [base] with the second accent the user picked for it (the palette's own unless another was chosen). */
+    fun of(settings: ThemeSettings): Palette {
+        val base = base(settings)
+        val second = when (val choice = settings.secondAccentChoice) {
+            ThemeSettings.OWN_SECOND_ACCENT -> base.secondAccent
+            ThemeSettings.CUSTOM_PALETTE -> settings.customSecondAccent.toArgbColor()
+            else -> presets.firstOrNull { it.id == choice }?.accent ?: base.secondAccent
+        }
+        return if (second == base.secondAccent) base else base.copy(secondAccent = second)
+    }
 
     /** Settings that turn [palette] into the starting point of a custom palette. */
     fun ThemeSettings.asCustomFrom(palette: Palette): ThemeSettings =

@@ -28,11 +28,17 @@ data class ThemeSettings(
     val customTextOnAccent: OnAccentText = OnAccentText.AUTO,
     /** Reading badges and progress get their own colour instead of the accent. */
     val secondAccent: Boolean = false,
+    /**
+     * Which colour the second accent is: [OWN_SECOND_ACCENT] for the palette's own, a preset palette's id for that
+     * palette's accent, or [CUSTOM_PALETTE] for [customSecondAccent].
+     */
+    val secondAccentChoice: String = OWN_SECOND_ACCENT,
     /** The reader's page background follows the theme too, not only its controls. */
     val readerFollowsTheme: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_PALETTE = "amber"
         const val CUSTOM_PALETTE = "custom"
+        const val OWN_SECOND_ACCENT = ""
     }
 }

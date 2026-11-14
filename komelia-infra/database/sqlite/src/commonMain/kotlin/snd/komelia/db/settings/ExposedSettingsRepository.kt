@@ -47,6 +47,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeCustomBackground] = settings.theme.customBackground.name
                 it[themeCustomSecondAccent] = settings.theme.customSecondAccent
                 it[themeSecondAccent] = settings.theme.secondAccent
+                it[themeSecondAccentChoice] = settings.theme.secondAccentChoice
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
@@ -86,6 +87,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                     .getOrDefault(ThemeBackground.NEUTRAL),
                 customSecondAccent = get(AppSettingsTable.themeCustomSecondAccent),
                 secondAccent = get(AppSettingsTable.themeSecondAccent),
+                secondAccentChoice = get(AppSettingsTable.themeSecondAccentChoice),
                 readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
                 customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
                     .getOrDefault(OnAccentText.AUTO),

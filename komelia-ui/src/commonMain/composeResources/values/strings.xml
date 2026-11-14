@@ -681,10 +681,9 @@
     <string name="appearance_mode_system_desc">Follows the device setting</string>
     <string name="appearance_palette">Palette</string>
     <string name="appearance_custom_colours">Custom colours</string>
-    <string name="appearance_custom_colours_desc">Your own accent and background</string>
-    <string name="appearance_in_use">In use</string>
     <string name="appearance_second_accent">Second accent</string>
-    <string name="appearance_second_accent_desc">Separate colour for reading badges and progress</string>
+    <string name="appearance_second_accent_own">%1$s's own</string>
+    <string name="appearance_your_own_colour">Your own colour</string>
     <string name="appearance_reader_follows">Reader follows the theme</string>
     <string name="appearance_reader_follows_on">Pages sit on the theme background</string>
     <string name="appearance_reader_follows_off">Pages keep a black background</string>

@@ -16,6 +16,11 @@ Changes compared to upstream:
   progress; "Second accent" gives reading badges and progress their own colour. Every colour is derived from the
   accent in OKLCH and contrast-checked, and status colours (warning, error, success) stay the same in every palette. A test
   (`ThemeContrastTest`) checks every text/background pair of every palette in Light, Dark and Black.
+- **Theme controls on the Appearance screen itself**: Mode is a four-way switch (System, Light, Dark, Black) and
+  the palettes are a row of swatches, instead of a sheet and a sub-page; the rainbow swatch is your own colours
+  (opens Custom colours). Switching on "Second accent" opens a second row of swatches to pick it: the palette's own
+  second colour first, then any other palette's colour, then a rainbow swatch for a colour of your own, on any
+  palette. The descriptions under these rows are gone.
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as real cards at your card width,
   and the page you're on in the reader. The preview book is the last one you read (else the first book of the
