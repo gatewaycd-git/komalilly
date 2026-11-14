@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
 import snd.komelia.ui.theme.coverShape
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.core.animateDpAsState
@@ -600,8 +602,13 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
         derivedStateOf { scroll != null && height <= scroll.viewportSize * 0.65f && scroll.value > gap }
     }
     val lift by animateDpAsState(if (pinned && floats) 12.dp else 0.dp)
+    // the most the preview may take: just under the pinning limit, so a preview that can shrink (the reader strip)
+    // does, and still pins on shorter screens; generous while the page's height isn't known yet
+    val density = LocalDensity.current
+    val maxHeight = scroll?.viewportSize?.takeIf { it > 0 }?.let { with(density) { (it * 0.64f).toDp() } } ?: 2000.dp
     Box(
         Modifier
+            .heightIn(max = maxHeight)
             .onGloballyPositioned {
                 gap = (it.positionInRoot().y - pin.anchorY).roundToInt()
                 height = it.size.height
@@ -680,7 +687,13 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                     Spacer(Modifier.height(10.dp))
                     BadgeExamples(preview)
                     Spacer(Modifier.height(10.dp))
-                    ReaderPreview(current, readerFollowsTheme)
+                    // the reader strip gives up height (170dp down to 96dp) when the screen is short, so the whole
+                    // preview still fits the pinning limit (see PinnedPreview)
+                    ReaderPreview(
+                        current,
+                        readerFollowsTheme,
+                        Modifier.weight(1f, fill = false).heightIn(min = 96.dp, max = 170.dp),
+                    )
                 }
             }
         }
@@ -739,7 +752,11 @@ private fun BadgeExamples(preview: ThemePreviewContent) {
 }
 
 @Composable
-private fun ReaderPreview(book: KomeliaBook, readerFollowsTheme: Boolean) {
+private fun ReaderPreview(
+    book: KomeliaBook,
+    readerFollowsTheme: Boolean,
+    modifier: Modifier = Modifier.height(170.dp),
+) {
     val pages = book.media.pagesCount.coerceAtLeast(1)
     val page = (book.readProgress?.page ?: 1).coerceIn(1, pages)
     val context = LocalPlatformContext.current
@@ -752,9 +769,8 @@ private fun ReaderPreview(book: KomeliaBook, readerFollowsTheme: Boolean) {
             .build()
     }
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(170.dp)
             .clip(cornerShape(8.dp))
             .background(LocalTheme.current.colors.readerBackground)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cornerShape(8.dp)),
