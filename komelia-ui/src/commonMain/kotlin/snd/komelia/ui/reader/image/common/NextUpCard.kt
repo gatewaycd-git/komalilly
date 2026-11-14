@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import snd.komelia.ui.theme.coverShape
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,7 +79,7 @@ fun NextUpCard(
                 BookThumbnail(
                     next.id,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(width = 160.dp, height = 230.dp).clip(cornerShape(6.dp)),
+                    modifier = Modifier.size(width = 160.dp, height = 230.dp).clip(coverShape(6.dp)),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BookSourceIcon(isLocal = next.downloaded, size = 20.dp)

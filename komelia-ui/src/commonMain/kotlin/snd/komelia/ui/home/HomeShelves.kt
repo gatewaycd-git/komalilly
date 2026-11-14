@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.theme.coverShape
 import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_not_on_device
@@ -243,7 +244,7 @@ private fun ContinueReadingCard(
 
 @Composable
 private fun HeroCover(book: KomeliaBook, modifier: Modifier) {
-    Box(modifier.aspectRatio(0.703f).clip(cornerShape(10.dp))) {
+    Box(modifier.aspectRatio(0.703f).clip(coverShape(10.dp))) {
         BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
         if (book.downloaded) DownloadedBadge(outdated = false, modifier = Modifier.align(Alignment.TopStart))
     }
@@ -327,7 +328,7 @@ private fun UpNextList(books: List<KomeliaBook>, compact: Boolean, localOnly: Bo
                 modifier = Modifier.fillMaxWidth().clip(cornerShape(8.dp)).clickable { onBookClick(next) }
                     .alpha(if (missing) 0.45f else 1f),
             ) {
-                Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(cornerShape(5.dp))) {
+                Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(coverShape(5.dp))) {
                     BookThumbnail(next.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 }
                 Column(Modifier.weight(1f)) {

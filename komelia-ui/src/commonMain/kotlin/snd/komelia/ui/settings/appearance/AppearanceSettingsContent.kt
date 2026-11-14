@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.theme.coverShape
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.draw.shadow
@@ -361,24 +362,22 @@ private fun MainPage(
             }
         }
         RowDivider()
-        StylePick(stringResource(Res.string.appearance_corners)) {
-            CornerStyle.entries.forEach { style ->
-                FilterChip(
-                    selected = theme.corners == style,
-                    onClick = { onThemeChange(theme.copy(corners = style)) },
-                    leadingIcon = {
-                        // a corner drawn the way this style rounds it
-                        Box(
-                            Modifier.size(14.dp).border(
-                                1.5.dp, LocalContentColor.current,
-                                RoundedCornerShape(topStart = 5.dp * style.factor),
-                            )
-                        )
-                    },
-                    label = { Text(stringResource(cornersLabel(style))) },
-                    modifier = Modifier.cursorForHand(),
-                )
-            }
+        // one Corners row for everything; with the experimental switch on, covers and the interface get one each
+        val separate = theme.separateInterfaceCorners
+        CornersPick(
+            title = stringResource(
+                if (separate) Res.string.appearance_cover_corners else Res.string.appearance_corners
+            ),
+            selected = theme.corners,
+            onPick = { onThemeChange(theme.copy(corners = it)) },
+        )
+        if (separate) {
+            RowDivider()
+            CornersPick(
+                title = stringResource(Res.string.appearance_interface_corners),
+                selected = theme.interfaceCorners,
+                onPick = { onThemeChange(theme.copy(interfaceCorners = it)) },
+            )
         }
     }
 
@@ -589,7 +588,7 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                             SeriesThumbnail(
                                 seriesId = series.id,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.width(44.dp).aspectRatio(0.703f).clip(cornerShape(6.dp)),
+                                modifier = Modifier.width(44.dp).aspectRatio(0.703f).clip(coverShape(6.dp)),
                             )
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -695,7 +694,7 @@ private fun ReaderPreview(book: KomeliaBook, readerFollowsTheme: Boolean) {
 private fun PlaceholderPreview() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.width(44.dp).aspectRatio(0.703f).clip(cornerShape(6.dp))
+            Modifier.width(44.dp).aspectRatio(0.703f).clip(coverShape(6.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -805,6 +804,29 @@ private fun StatusColours() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CornersPick(title: String, selected: CornerStyle, onPick: (CornerStyle) -> Unit) {
+    StylePick(title) {
+        CornerStyle.entries.forEach { style ->
+            FilterChip(
+                selected = selected == style,
+                onClick = { onPick(style) },
+                leadingIcon = {
+                    // a corner drawn the way this style rounds it
+                    Box(
+                        Modifier.size(14.dp).border(
+                            1.5.dp, LocalContentColor.current,
+                            RoundedCornerShape(topStart = 5.dp * style.factor),
+                        )
+                    )
+                },
+                label = { Text(stringResource(cornersLabel(style))) },
+                modifier = Modifier.cursorForHand(),
             )
         }
     }

@@ -38,6 +38,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V28__palette_strength.sql",
         "V29__heading_font_and_corners.sql",
         "V30__use_new_lookups.sql",
+        "V31__interface_corners.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

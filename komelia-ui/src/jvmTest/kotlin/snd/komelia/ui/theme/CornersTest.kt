@@ -34,4 +34,16 @@ class CornersTest {
         assertEquals(factors.distinct(), factors)
         assertEquals(RoundedCornerShape(12.dp * CornerStyle.EXTRA.factor), appShapes(CornerStyle.EXTRA).medium)
     }
+
+    @Test
+    fun oneCornersSettingChangesCoversAndInterfaceUnlessTheyAreSeparated() {
+        val together = ThemeSettings(corners = CornerStyle.SQUARE, interfaceCorners = CornerStyle.EXTRA)
+        assertEquals(false, together.separateInterfaceCorners, "separate corners are off by default")
+        assertEquals(CornerStyle.SQUARE, together.coverCornerStyle)
+        assertEquals(CornerStyle.SQUARE, together.interfaceCornerStyle, "the interface pick is ignored while off")
+
+        val separate = together.copy(separateInterfaceCorners = true)
+        assertEquals(CornerStyle.SQUARE, separate.coverCornerStyle)
+        assertEquals(CornerStyle.EXTRA, separate.interfaceCornerStyle)
+    }
 }

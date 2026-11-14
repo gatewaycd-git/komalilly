@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.ui.theme.coverShape
 import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.common.cards.cardAccent
 import androidx.compose.ui.draw.clip
@@ -110,7 +111,7 @@ private fun DownloadRow(
         BookThumbnail(
             bookId = entry.bookId,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(width = 44.dp, height = 64.dp).clip(cornerShape(4.dp)),
+            modifier = Modifier.size(width = 44.dp, height = 64.dp).clip(coverShape(4.dp)),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -307,6 +307,7 @@ private fun searchIndex(): List<SearchEntry> {
         addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_title),
             stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_layout),
             stringResource(Res.string.settings_show_search_tab),
+            stringResource(Res.string.experimental_interface_corners),
             stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about)))
     }
 }

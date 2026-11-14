@@ -74,7 +74,12 @@ class AppSettingsViewModel(
     }
 
     // "Reset colours to default": the typeface and corners are not colours and stay as picked
-    fun onThemeReset() = onThemeChange(ThemeSettings(headingFont = theme.headingFont, corners = theme.corners))
+    fun onThemeReset() = onThemeChange(
+        ThemeSettings(
+            headingFont = theme.headingFont, corners = theme.corners,
+            separateInterfaceCorners = theme.separateInterfaceCorners, interfaceCorners = theme.interfaceCorners,
+        )
+    )
 
     fun onTextSizeChange(size: TextSize) {
         textSize = size

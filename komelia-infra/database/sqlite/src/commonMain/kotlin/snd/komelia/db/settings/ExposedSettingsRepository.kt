@@ -54,6 +54,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themePaletteStrength] = settings.theme.paletteStrength.name
                 it[themeHeadingFont] = settings.theme.headingFont.name
                 it[themeCorners] = settings.theme.corners.name
+                it[themeSeparateInterfaceCorners] = settings.theme.separateInterfaceCorners
+                it[themeInterfaceCorners] = settings.theme.interfaceCorners.name
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
@@ -100,6 +102,9 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 headingFont = runCatching { HeadingFont.valueOf(get(AppSettingsTable.themeHeadingFont)) }
                     .getOrDefault(HeadingFont.BRICOLAGE),
                 corners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeCorners)) }
+                    .getOrDefault(CornerStyle.ROUND),
+                separateInterfaceCorners = get(AppSettingsTable.themeSeparateInterfaceCorners),
+                interfaceCorners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeInterfaceCorners)) }
                     .getOrDefault(CornerStyle.ROUND),
                 readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
                 customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }

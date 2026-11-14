@@ -451,6 +451,13 @@ class AdvancedSettingsScreen : Screen {
                     !vm.libraryButtonHomeOnly.collectAsState().value,
                     { vm.setLibraryButtonHomeOnly(!it) },
                 )
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.experimental_interface_corners),
+                    stringResource(Res.string.experimental_interface_corners_desc),
+                    vm.theme.collectAsState().value.separateInterfaceCorners,
+                    { vm.setSeparateInterfaceCorners(it) },
+                )
                 // the original app's Search tab: kept as an option, off by default
                 RowDivider()
                 SwitchRow(

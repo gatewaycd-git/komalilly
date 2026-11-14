@@ -23,6 +23,8 @@ object AppSettingsTable : Table("AppSettings") {
     val themePaletteStrength = text("theme_palette_strength")
     val themeHeadingFont = text("theme_heading_font")
     val themeCorners = text("theme_corners")
+    val themeSeparateInterfaceCorners = bool("theme_separate_interface_corners")
+    val themeInterfaceCorners = text("theme_interface_corners")
     val themeReaderFollows = bool("theme_reader_follows")
     val showDeleted = bool("show_deleted")
     val showFileDetails = bool("show_file_details")

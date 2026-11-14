@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.theme.LocalCoverCornerStyle
 import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.theme.pageLayout
 import snd.komelia.ui.theme.headingFontFamily
@@ -107,7 +108,8 @@ fun MainView(
     // fork: text a little bigger on tablets (or the size chosen in Settings > Appearance)
     val headingFamily = headingFontFamily(themeSettings?.headingFont ?: HeadingFont.BRICOLAGE)
     // fork: how round corners are, app-wide (Settings > Appearance > Corners)
-    val corners = themeSettings?.corners ?: CornerStyle.ROUND
+    val corners = themeSettings?.interfaceCornerStyle ?: CornerStyle.ROUND
+    val coverCorners = themeSettings?.coverCornerStyle ?: CornerStyle.ROUND
     val shapes = remember(corners) { appShapes(corners) }
     val typography = remember(textSize, platformType, windowWidth, headingFamily) {
         scaledTypography(textScale(textSize, platformType, windowWidth), headingFamily)
@@ -127,7 +129,7 @@ fun MainView(
         themeSettings?.let { ThemeBuilder.build(it, systemDark) } ?: Theme.DEFAULT
     }
 
-    CompositionLocalProvider(LocalCornerStyle provides corners) {
+    CompositionLocalProvider(LocalCornerStyle provides corners, LocalCoverCornerStyle provides coverCorners) {
     MaterialTheme(colorScheme = theme.colorScheme, typography = typography, shapes = shapes) {
         ConfigurePlatformTheme(theme)
         val focusManager = LocalFocusManager.current

@@ -49,10 +49,20 @@ data class ThemeSettings(
     /** How far the palette colours backgrounds and cards. */
     val paletteStrength: PaletteStrength = PaletteStrength.SUBTLE,
     val headingFont: HeadingFont = HeadingFont.BRICOLAGE,
+    /** How round corners are: everything, or only covers when [separateInterfaceCorners] is on. */
     val corners: CornerStyle = CornerStyle.ROUND,
+    /** Experimental: the interface (cards, chips, dialogs, buttons) gets its own corner style, [interfaceCorners]. */
+    val separateInterfaceCorners: Boolean = false,
+    val interfaceCorners: CornerStyle = CornerStyle.ROUND,
     /** The reader's page background follows the theme too, not only its controls. */
     val readerFollowsTheme: Boolean = false,
 ) {
+    /** The corner style of covers. */
+    val coverCornerStyle: CornerStyle get() = corners
+
+    /** The corner style of everything that is not a cover. */
+    val interfaceCornerStyle: CornerStyle get() = if (separateInterfaceCorners) interfaceCorners else corners
+
     companion object {
         const val DEFAULT_PALETTE = "amber"
         const val CUSTOM_PALETTE = "custom"

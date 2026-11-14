@@ -35,6 +35,9 @@ Changes compared to upstream:
   buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
   go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
   Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
+- **Interface corners** (experimental; Settings > Advanced > Experimental > "Interface corners", off by default):
+  adds a second corners setting to Appearance. "Corners" becomes "Cover corners" and only changes covers;
+  "Interface corners" changes cards, chips, dialogs, sheets and buttons. Off, the one Corners setting changes both.
 - **The Appearance preview stays in view**: once the page scrolls past it, the preview is pinned at the top and the
   settings scroll under it, so every change shows as it is made (also on Custom colours). While pinned it floats
   on a shadow. On screens where the

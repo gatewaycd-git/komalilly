@@ -12,8 +12,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import snd.komelia.settings.model.CornerStyle
 
-/** The "Corners" pick of Settings > Appearance. */
+/**
+ * The corner style of the interface (cards, chips, dialogs, buttons): the "Corners" pick of Settings > Appearance,
+ * or "Interface corners" when the two are set separately.
+ */
 val LocalCornerStyle = staticCompositionLocalOf { CornerStyle.ROUND }
+
+/** The corner style of covers: "Corners", or "Cover corners" when the two are set separately. */
+val LocalCoverCornerStyle = staticCompositionLocalOf { CornerStyle.ROUND }
 
 /** How much each style multiplies a corner radius; [CornerStyle.ROUND] is the app as designed. */
 val CornerStyle.factor: Float
@@ -28,6 +34,11 @@ val CornerStyle.factor: Float
 @Composable
 @ReadOnlyComposable
 fun cornerShape(radius: Dp): RoundedCornerShape = RoundedCornerShape(radius * LocalCornerStyle.current.factor)
+
+/** A cover's rounded shape; its [radius] follows the cover corner style. Use for anything that shows a cover. */
+@Composable
+@ReadOnlyComposable
+fun coverShape(radius: Dp): RoundedCornerShape = RoundedCornerShape(radius * LocalCoverCornerStyle.current.factor)
 
 /** Material's own shapes (cards, chips, menus, dialogs, sheets, text fields) for a corner style. */
 fun appShapes(style: CornerStyle, base: Shapes = Shapes()): Shapes {

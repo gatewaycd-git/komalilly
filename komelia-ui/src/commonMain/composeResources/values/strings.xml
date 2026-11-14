@@ -716,6 +716,10 @@
     <string name="appearance_heading_typeface">Heading typeface</string>
     <string name="appearance_heading_typeface_system">System</string>
     <string name="appearance_corners">Corners</string>
+    <string name="appearance_cover_corners">Cover corners</string>
+    <string name="appearance_interface_corners">Interface corners</string>
+    <string name="experimental_interface_corners">Interface corners</string>
+    <string name="experimental_interface_corners_desc">Adds a second corners setting to Appearance for cards, buttons and dialogs. Corners then only changes covers.</string>
     <string name="appearance_corners_square">Square</string>
     <string name="appearance_corners_soft">Soft</string>
     <string name="appearance_corners_round">Round</string>
