@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -21,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
@@ -31,11 +32,11 @@ import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedButton
+import snd.komelia.ui.common.components.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType.Companion.PrimaryNotEditable
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.FilledTonalButton
+import snd.komelia.ui.common.components.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -243,7 +244,7 @@ private fun ReorderableCollectionItemScope.FilterContent(
     Column(
         modifier = Modifier
             .padding(vertical = 5.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(cornerShape(10.dp))
             .background(
                 if (isDragging) MaterialTheme.colorScheme.surfaceBright
                 else MaterialTheme.colorScheme.surface
@@ -252,7 +253,7 @@ private fun ReorderableCollectionItemScope.FilterContent(
                 if (isDragging) Modifier.border(
                     4.dp,
                     MaterialTheme.colorScheme.secondary,
-                    RoundedCornerShape(10.dp)
+                    cornerShape(10.dp)
                 )
                 else Modifier
             )

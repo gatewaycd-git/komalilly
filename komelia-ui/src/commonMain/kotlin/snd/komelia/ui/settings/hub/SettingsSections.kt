@@ -498,11 +498,15 @@ class LicenseScreen : Screen {
     override fun Content() {
         var text by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(Unit) {
-            // fork: the app's licence, then the bundled heading typeface's (SIL Open Font License)
+            // fork: the app's licence, then the bundled heading typefaces' (SIL Open Font License)
             text = runCatching {
                 Res.readBytes("files/LICENSE.txt").decodeToString() +
                     "\n\n\nBricolage Grotesque (headings)\n\n" +
-                    Res.readBytes("files/BRICOLAGE_GROTESQUE_OFL.txt").decodeToString()
+                    Res.readBytes("files/BRICOLAGE_GROTESQUE_OFL.txt").decodeToString() +
+                    "\n\n\nLiterata (headings, when picked in Appearance)\n\n" +
+                    Res.readBytes("files/LITERATA_OFL.txt").decodeToString() +
+                    "\n\n\nFraunces (headings, when picked in Appearance)\n\n" +
+                    Res.readBytes("files/FRAUNCES_OFL.txt").decodeToString()
             }.getOrNull()
         }
         SettingsScreenContainer(stringResource(Res.string.settings_about_license_value)) {

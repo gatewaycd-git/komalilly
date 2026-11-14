@@ -710,6 +710,14 @@
     <string name="appearance_custom_hint_preset">Using %1$s. Picking a colour here switches to your Custom palette.</string>
     <string name="appearance_custom_hint_custom">Your Custom palette is in use.</string>
     <string name="appearance_reading_label">Reading</string>
+    <string name="appearance_style">Style</string>
+    <string name="appearance_heading_typeface">Heading typeface</string>
+    <string name="appearance_heading_typeface_system">System</string>
+    <string name="appearance_corners">Corners</string>
+    <string name="appearance_corners_square">Square</string>
+    <string name="appearance_corners_soft">Soft</string>
+    <string name="appearance_corners_round">Round</string>
+    <string name="appearance_corners_extra">Extra round</string>
     <string name="appearance_text_size">Text size</string>
     <string name="appearance_text_size_auto">Automatic</string>
     <string name="appearance_text_size_small">Small</string>

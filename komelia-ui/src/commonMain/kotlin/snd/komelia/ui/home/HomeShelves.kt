@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_not_on_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_nothing_on_device
@@ -22,14 +23,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import snd.komelia.ui.common.components.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import snd.komelia.ui.common.components.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -204,7 +204,7 @@ private fun ContinueReadingCard(
 ) {
     val book = hero.book
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = cornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier.fillMaxWidth(),
@@ -243,7 +243,7 @@ private fun ContinueReadingCard(
 
 @Composable
 private fun HeroCover(book: KomeliaBook, modifier: Modifier) {
-    Box(modifier.aspectRatio(0.703f).clip(RoundedCornerShape(10.dp))) {
+    Box(modifier.aspectRatio(0.703f).clip(cornerShape(10.dp))) {
         BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
         if (book.downloaded) DownloadedBadge(outdated = false, modifier = Modifier.align(Alignment.TopStart))
     }
@@ -324,10 +324,10 @@ private fun UpNextList(books: List<KomeliaBook>, compact: Boolean, localOnly: Bo
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { onBookClick(next) }
+                modifier = Modifier.fillMaxWidth().clip(cornerShape(8.dp)).clickable { onBookClick(next) }
                     .alpha(if (missing) 0.45f else 1f),
             ) {
-                Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(RoundedCornerShape(5.dp))) {
+                Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(cornerShape(5.dp))) {
                     BookThumbnail(next.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 }
                 Column(Modifier.weight(1f)) {

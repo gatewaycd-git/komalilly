@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,8 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedButton
+import snd.komelia.ui.common.components.ElevatedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -158,7 +159,7 @@ private fun ResultDescriptionContent(
         ElevatedButton(
             onClick = { url?.let { uriHandler.openUri(it) } },
             enabled = url != null,
-            shape = RoundedCornerShape(5.dp)
+            shape = cornerShape(5.dp)
         ) {
             Text(
                 text = providerName,
@@ -178,7 +179,7 @@ private fun ResultCardOverlay(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered = interactionSource.collectIsHoveredAsState()
     val selectionModifier = if (isSelected) {
-        Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.secondary), RoundedCornerShape(5.dp))
+        Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.secondary), cornerShape(5.dp))
     } else if (isHovered.value) overlayBorderModifier()
     else Modifier
 

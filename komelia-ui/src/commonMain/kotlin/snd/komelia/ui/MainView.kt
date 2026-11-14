@@ -4,6 +4,10 @@ package snd.komelia.ui
 import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.theme.pageLayout
 import snd.komelia.ui.theme.headingFontFamily
+import snd.komelia.ui.theme.LocalCornerStyle
+import snd.komelia.ui.theme.appShapes
+import snd.komelia.settings.model.CornerStyle
+import snd.komelia.settings.model.HeadingFont
 import snd.komelia.ui.settings.hub.SettingsSection
 import snd.komelia.ui.settings.MobileSettingsScreen
 import snd.komelia.ui.settings.offline.downloads.SettingsHighlight
@@ -101,7 +105,10 @@ fun MainView(
         dependencies?.appRepositories?.settingsRepository?.getTextSize()?.collect { textSize = it }
     }
     // fork: text a little bigger on tablets (or the size chosen in Settings > Appearance)
-    val headingFamily = headingFontFamily()
+    val headingFamily = headingFontFamily(themeSettings?.headingFont ?: HeadingFont.BRICOLAGE)
+    // fork: how round corners are, app-wide (Settings > Appearance > Corners)
+    val corners = themeSettings?.corners ?: CornerStyle.ROUND
+    val shapes = remember(corners) { appShapes(corners) }
     val typography = remember(textSize, platformType, windowWidth, headingFamily) {
         scaledTypography(textScale(textSize, platformType, windowWidth), headingFamily)
     }
@@ -120,7 +127,8 @@ fun MainView(
         themeSettings?.let { ThemeBuilder.build(it, systemDark) } ?: Theme.DEFAULT
     }
 
-    MaterialTheme(colorScheme = theme.colorScheme, typography = typography) {
+    CompositionLocalProvider(LocalCornerStyle provides corners) {
+    MaterialTheme(colorScheme = theme.colorScheme, typography = typography, shapes = shapes) {
         ConfigurePlatformTheme(theme)
         val focusManager = LocalFocusManager.current
         Surface(
@@ -190,6 +198,7 @@ fun MainView(
 
             BackPressHandler {}
         }
+    }
     }
 }
 

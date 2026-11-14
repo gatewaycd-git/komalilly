@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.komf.identify
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,13 +16,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedButton
-import androidx.compose.material3.FilledTonalButton
+import snd.komelia.ui.common.components.ElevatedButton
+import snd.komelia.ui.common.components.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -203,7 +204,7 @@ private fun ProviderProgressCard(progress: ProviderProgressStatus) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(5.dp))
+            .clip(cornerShape(5.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(5.dp)
     ) {
@@ -254,7 +255,7 @@ private fun ProcessingProgressCard() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(5.dp))
+            .clip(cornerShape(5.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(5.dp)
     ) {

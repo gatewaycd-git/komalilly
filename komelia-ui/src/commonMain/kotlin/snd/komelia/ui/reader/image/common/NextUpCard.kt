@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,10 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.Button
+import snd.komelia.ui.common.components.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +64,7 @@ fun NextUpCard(
             return@Column
         }
 
-        ElevatedCard(shape = RoundedCornerShape(12.dp)) {
+        ElevatedCard(shape = cornerShape(12.dp)) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -78,7 +78,7 @@ fun NextUpCard(
                 BookThumbnail(
                     next.id,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(width = 160.dp, height = 230.dp).clip(RoundedCornerShape(6.dp)),
+                    modifier = Modifier.size(width = 160.dp, height = 230.dp).clip(cornerShape(6.dp)),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BookSourceIcon(isLocal = next.downloaded, size = 20.dp)

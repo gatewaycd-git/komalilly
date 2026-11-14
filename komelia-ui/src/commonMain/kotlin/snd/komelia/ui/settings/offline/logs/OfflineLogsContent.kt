@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.logs
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,9 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.FilledTonalButton
+import snd.komelia.ui.common.components.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -127,7 +128,7 @@ private fun LogsContent(logs: List<OfflineLogEntry>) {
     SelectionContainer {
         Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(5.dp))
+                .clip(cornerShape(5.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(5.dp),

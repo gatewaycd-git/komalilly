@@ -6,7 +6,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilledTonalButton
+import snd.komelia.ui.common.components.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

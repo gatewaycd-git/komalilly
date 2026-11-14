@@ -6,7 +6,7 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.foundation.layout.width
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title_unreachable
@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.FilledTonalButton
+import snd.komelia.ui.common.components.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

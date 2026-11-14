@@ -13,6 +13,8 @@ import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeBackground
+import snd.komelia.settings.model.CornerStyle
+import snd.komelia.settings.model.HeadingFont
 import snd.komelia.settings.model.PaletteStrength
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
@@ -50,6 +52,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeSecondAccent] = settings.theme.secondAccent
                 it[themeSecondAccentChoice] = settings.theme.secondAccentChoice
                 it[themePaletteStrength] = settings.theme.paletteStrength.name
+                it[themeHeadingFont] = settings.theme.headingFont.name
+                it[themeCorners] = settings.theme.corners.name
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
@@ -92,6 +96,10 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 secondAccentChoice = get(AppSettingsTable.themeSecondAccentChoice),
                 paletteStrength = runCatching { PaletteStrength.valueOf(get(AppSettingsTable.themePaletteStrength)) }
                     .getOrDefault(PaletteStrength.SUBTLE),
+                headingFont = runCatching { HeadingFont.valueOf(get(AppSettingsTable.themeHeadingFont)) }
+                    .getOrDefault(HeadingFont.BRICOLAGE),
+                corners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeCorners)) }
+                    .getOrDefault(CornerStyle.ROUND),
                 readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
                 customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
                     .getOrDefault(OnAccentText.AUTO),

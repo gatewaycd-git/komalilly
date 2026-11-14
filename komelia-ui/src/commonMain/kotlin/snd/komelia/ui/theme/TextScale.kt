@@ -13,9 +13,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bricolage_grotesque_bold
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.fraunces_bold
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.fraunces_semibold
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.fraunces_medium
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.literata_bold
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.literata_semibold
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.literata_medium
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bricolage_grotesque_medium
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bricolage_grotesque_semibold
 import org.jetbrains.compose.resources.Font
+import org.jetbrains.compose.resources.FontResource
+import snd.komelia.settings.model.HeadingFont
 import snd.komelia.settings.model.TextSize
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.WindowSizeClass
@@ -49,13 +57,26 @@ private fun TextStyle.scaled(f: Float) = copy(fontSize = fontSize.times(f), line
 private fun TextStyle.heading(f: Float, family: FontFamily?) =
     scaled(f).let { if (family == null) it else it.copy(fontFamily = family, fontWeight = it.fontWeight ?: FontWeight.Medium) }
 
-/** Komalilly's heading typeface: Bricolage Grotesque (SIL Open Font License, bundled so it works offline). */
+/**
+ * The heading typeface picked in Settings > Appearance. Bricolage Grotesque, Literata and Fraunces are bundled (SIL
+ * Open Font License) so they work offline; [HeadingFont.SYSTEM] is null: headings stay in the device's own typeface.
+ */
 @Composable
-fun headingFontFamily(): FontFamily = FontFamily(
-    Font(Res.font.bricolage_grotesque_medium, FontWeight.Normal),
-    Font(Res.font.bricolage_grotesque_medium, FontWeight.Medium),
-    Font(Res.font.bricolage_grotesque_semibold, FontWeight.SemiBold),
-    Font(Res.font.bricolage_grotesque_bold, FontWeight.Bold),
+fun headingFontFamily(font: HeadingFont = HeadingFont.BRICOLAGE): FontFamily? = when (font) {
+    HeadingFont.SYSTEM -> null
+    HeadingFont.BRICOLAGE -> headingFamily(
+        Res.font.bricolage_grotesque_medium, Res.font.bricolage_grotesque_semibold, Res.font.bricolage_grotesque_bold,
+    )
+    HeadingFont.LITERATA -> headingFamily(Res.font.literata_medium, Res.font.literata_semibold, Res.font.literata_bold)
+    HeadingFont.FRAUNCES -> headingFamily(Res.font.fraunces_medium, Res.font.fraunces_semibold, Res.font.fraunces_bold)
+}
+
+@Composable
+private fun headingFamily(medium: FontResource, semibold: FontResource, bold: FontResource) = FontFamily(
+    Font(medium, FontWeight.Normal),
+    Font(medium, FontWeight.Medium),
+    Font(semibold, FontWeight.SemiBold),
+    Font(bold, FontWeight.Bold),
 )
 
 /**

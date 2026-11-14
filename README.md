@@ -29,6 +29,12 @@ Changes compared to upstream:
   a palette colours the backgrounds and cards, not only the accent. Stronger doubles the lean and tints Marigold
   and Bluebell; Strongest also leans every palette toward its own colour (Moss greenish, Rose pinkish). Black
   keeps a true black background; its cards take the colour. `ThemeContrastTest` covers all three.
+- **Style** (Settings > Appearance): Text size is joined by **Heading typeface** (Bricolage Grotesque, the device's
+  own, Literata or Fraunces; the last two are bundled too, SIL Open Font License, shown on the License page) and
+  **Corners** (Square, Soft, Round, Extra round), which sets how round covers, cards, chips, dialogs, sheets and
+  buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
+  go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
+  Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
 - **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
   preview), Library & browsing (card width, show unavailable books, show file details), Reading (comics and EPUB on one
   screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account

@@ -35,7 +35,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.LocalLibrary
-import androidx.compose.material3.OutlinedButton
+import snd.komelia.ui.common.components.OutlinedButton
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_pick
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT

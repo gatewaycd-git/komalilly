@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.theme.cornerShape
+import snd.komelia.ui.theme.factor
+import snd.komelia.ui.theme.headingFontFamily
+import snd.komelia.ui.theme.pillShape
 import snd.komelia.settings.model.TextSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.graphics.SolidColor
@@ -41,9 +45,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import snd.komelia.ui.common.components.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -52,7 +57,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
+import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -87,6 +92,8 @@ import snd.komelia.image.coil.BookPageThumbnailRequest
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.ThemeBackground
+import snd.komelia.settings.model.CornerStyle
+import snd.komelia.settings.model.HeadingFont
 import snd.komelia.settings.model.PaletteStrength
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
@@ -300,23 +307,63 @@ private fun MainPage(
 
     // card width and the Display switches moved to Settings > Library & browsing
 
-    SectionLabel(stringResource(Res.string.appearance_text_size))
+    SectionLabel(stringResource(Res.string.appearance_style))
     Group {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-            FlowRowCompat {
-                listOf(
-                    TextSize.AUTO to Res.string.appearance_text_size_auto,
-                    TextSize.SMALL to Res.string.appearance_text_size_small,
-                    TextSize.MEDIUM to Res.string.appearance_text_size_medium,
-                    TextSize.LARGE to Res.string.appearance_text_size_large,
-                ).forEach { (size, label) ->
-                    FilterChip(
-                        selected = textSize == size,
-                        onClick = { onTextSizeChange(size) },
-                        label = { Text(stringResource(label)) },
-                        modifier = Modifier.cursorForHand(),
-                    )
-                }
+        StylePick(stringResource(Res.string.appearance_text_size)) {
+            listOf(
+                TextSize.AUTO to Res.string.appearance_text_size_auto,
+                TextSize.SMALL to Res.string.appearance_text_size_small,
+                TextSize.MEDIUM to Res.string.appearance_text_size_medium,
+                TextSize.LARGE to Res.string.appearance_text_size_large,
+            ).forEach { (size, label) ->
+                FilterChip(
+                    selected = textSize == size,
+                    onClick = { onTextSizeChange(size) },
+                    label = { Text(stringResource(label)) },
+                    modifier = Modifier.cursorForHand(),
+                )
+            }
+        }
+        RowDivider()
+        // each typeface's chip is drawn in that typeface
+        StylePick(stringResource(Res.string.appearance_heading_typeface)) {
+            HeadingFont.entries.forEach { font ->
+                FilterChip(
+                    selected = theme.headingFont == font,
+                    onClick = { onThemeChange(theme.copy(headingFont = font)) },
+                    label = {
+                        Text(
+                            text = when (font) {
+                                HeadingFont.BRICOLAGE -> "Bricolage"
+                                HeadingFont.SYSTEM -> stringResource(Res.string.appearance_heading_typeface_system)
+                                HeadingFont.LITERATA -> "Literata"
+                                HeadingFont.FRAUNCES -> "Fraunces"
+                            },
+                            fontFamily = headingFontFamily(font),
+                        )
+                    },
+                    modifier = Modifier.cursorForHand(),
+                )
+            }
+        }
+        RowDivider()
+        StylePick(stringResource(Res.string.appearance_corners)) {
+            CornerStyle.entries.forEach { style ->
+                FilterChip(
+                    selected = theme.corners == style,
+                    onClick = { onThemeChange(theme.copy(corners = style)) },
+                    leadingIcon = {
+                        // a corner drawn the way this style rounds it
+                        Box(
+                            Modifier.size(14.dp).border(
+                                1.5.dp, LocalContentColor.current,
+                                RoundedCornerShape(topStart = 5.dp * style.factor),
+                            )
+                        )
+                    },
+                    label = { Text(stringResource(cornersLabel(style))) },
+                    modifier = Modifier.cursorForHand(),
+                )
             }
         }
     }
@@ -493,7 +540,7 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                             SeriesThumbnail(
                                 seriesId = series.id,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.width(44.dp).aspectRatio(0.703f).clip(RoundedCornerShape(6.dp)),
+                                modifier = Modifier.width(44.dp).aspectRatio(0.703f).clip(cornerShape(6.dp)),
                             )
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -525,7 +572,7 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                                         .width(cardWidth)
                                         .then(
                                             if (reading) Modifier.border(
-                                                3.dp, MaterialTheme.colorScheme.tertiary, RoundedCornerShape(8.dp)
+                                                3.dp, MaterialTheme.colorScheme.tertiary, cornerShape(8.dp)
                                             ) else Modifier
                                         ),
                                 )
@@ -564,9 +611,9 @@ private fun ReaderPreview(book: KomeliaBook, readerFollowsTheme: Boolean) {
         modifier = Modifier
             .fillMaxWidth()
             .height(170.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(cornerShape(8.dp))
             .background(LocalTheme.current.colors.readerBackground)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cornerShape(8.dp)),
     ) {
         AsyncImage(
             model = request,
@@ -599,7 +646,7 @@ private fun ReaderPreview(book: KomeliaBook, readerFollowsTheme: Boolean) {
 private fun PlaceholderPreview() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.width(44.dp).aspectRatio(0.703f).clip(RoundedCornerShape(6.dp))
+            Modifier.width(44.dp).aspectRatio(0.703f).clip(cornerShape(6.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -714,6 +761,15 @@ private fun StatusColours() {
     }
 }
 
+/** A style setting: its name, then the options as chips. */
+@Composable
+private fun StylePick(title: String, options: @Composable () -> Unit) {
+    Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp)) {
+        Text(title)
+        FlowRowCompat(options)
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlowRowCompat(content: @Composable () -> Unit) {
@@ -729,7 +785,7 @@ private fun StatusChip(text: String, background: Color, foreground: Color) {
         text,
         color = foreground,
         style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(background).padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = Modifier.clip(cornerShape(6.dp)).background(background).padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
 
@@ -747,7 +803,7 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun Group(content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = cornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
@@ -785,13 +841,13 @@ private fun <T> SegmentedSwitch(
     Row(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = topPadding, bottom = 12.dp)
-            .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).padding(3.dp),
+            .clip(pillShape()).background(MaterialTheme.colorScheme.surfaceVariant).padding(3.dp),
     ) {
         options.forEach { option ->
             val selected = current == option
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.weight(1f).clip(CircleShape)
+                modifier = Modifier.weight(1f).clip(pillShape())
                     .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .selectable(selected = selected, role = Role.RadioButton) { onChange(option) }
                     .cursorForHand()
@@ -877,6 +933,13 @@ private fun BackRow(title: String, onBack: () -> Unit) {
         }
         Text(title, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+private fun cornersLabel(style: CornerStyle): StringResource = when (style) {
+    CornerStyle.SQUARE -> Res.string.appearance_corners_square
+    CornerStyle.SOFT -> Res.string.appearance_corners_soft
+    CornerStyle.ROUND -> Res.string.appearance_corners_round
+    CornerStyle.EXTRA -> Res.string.appearance_corners_extra
 }
 
 private fun strengthLabel(strength: PaletteStrength): StringResource = when (strength) {

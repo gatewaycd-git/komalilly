@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BasicTooltipBox
 import androidx.compose.foundation.BorderStroke
@@ -38,10 +40,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import snd.komelia.ui.common.components.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.runtime.Composable
@@ -329,7 +331,7 @@ fun <T> FilterDropdownChoice(
         contentPadding = PaddingValues(5.dp),
         label = label?.let { { Text(it) } },
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier.clip(RoundedCornerShape(5.dp)),
+        modifier = modifier.clip(cornerShape(5.dp)),
         inputFieldModifier = Modifier.fillMaxWidth()
     )
 }
@@ -351,7 +353,7 @@ fun <T> FilterDropdownMultiChoice(
         label = label?.let { { FilterLabelAndCount(label, selectedOptions.size) } },
         placeholder = placeholder,
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier.clip(RoundedCornerShape(5.dp)),
+        modifier = modifier.clip(cornerShape(5.dp)),
         inputFieldModifier = Modifier.fillMaxWidth()
     )
 }
@@ -375,7 +377,7 @@ fun <T> FilterDropdownMultiChoiceWithSearch(
         label = label?.let { { FilterLabelAndCount(label, selectedOptions.size) } },
         placeholder = placeholder,
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier.clip(RoundedCornerShape(5.dp)),
+        modifier = modifier.clip(cornerShape(5.dp)),
         textFieldModifier = Modifier.fillMaxWidth()
     )
 }
@@ -549,7 +551,7 @@ private fun TagFilterDropdownContent(
                     onReset()
                 },
                 enabled = includeTags.isNotEmpty() || excludeTags.isNotEmpty() || includeGenres.isNotEmpty() || excludeGenres.isNotEmpty(),
-                shape = RoundedCornerShape(5.dp),
+                shape = cornerShape(5.dp),
                 modifier = Modifier.cursorForHand()
             ) {
                 Text(
@@ -652,7 +654,7 @@ private fun TagsRow(
         if (tags.size > maxTagNum) {
             TextButton(
                 onClick = { isExpanded = !isExpanded },
-                shape = RoundedCornerShape(5.dp),
+                shape = cornerShape(5.dp),
                 modifier = Modifier.cursorForHand()
             ) {
                 Text(

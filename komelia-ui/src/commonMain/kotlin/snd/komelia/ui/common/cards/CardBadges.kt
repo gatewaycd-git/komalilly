@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -81,7 +82,7 @@ fun DownloadedCountBadge(count: Int, modifier: Modifier = Modifier) {
         // a little tablet: dark body, the count on its screen
         Box(
             modifier = Modifier.size(width = 18.dp, height = 23.dp)
-                .background(Color(0xFF1C1C1C), RoundedCornerShape(3.dp)),
+                .background(Color(0xFF1C1C1C), cornerShape(3.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Text(

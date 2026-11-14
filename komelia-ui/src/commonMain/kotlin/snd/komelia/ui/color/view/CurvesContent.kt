@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,13 +22,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -154,7 +155,7 @@ fun ColorCurvesContent(
 
             OutlinedButton(
                 onClick = onAllChannelsReset,
-                shape = RoundedCornerShape(5.dp),
+                shape = cornerShape(5.dp),
                 modifier = Modifier
                     .align(Alignment.CenterVertically)
                     .pointerHoverIcon(PointerIcon.Hand),
@@ -427,7 +428,7 @@ private fun PointTypeSelection(
         Row {
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(cornerShape(5.dp))
                     .border(Dp.Hairline, selectColor)
                     .background(if (pointType == CurvePointType.SMOOTH) selectColor else Color.Unspecified)
                     .clickable { onPointTypeChange(CurvePointType.SMOOTH) }
@@ -444,7 +445,7 @@ private fun PointTypeSelection(
             }
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(cornerShape(5.dp))
                     .border(Dp.Hairline, selectColor)
                     .background(if (pointType == CurvePointType.CORNER) selectColor else Color.Unspecified)
                     .clickable { onPointTypeChange(CurvePointType.CORNER) }

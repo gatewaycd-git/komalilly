@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.komf.jobs
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -24,7 +25,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
+import snd.komelia.ui.common.components.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -170,7 +171,7 @@ private fun JobCard(
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(cornerShape(5.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .height(70.dp)
             .padding(end = 5.dp),
@@ -233,7 +234,7 @@ private fun JobCard(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .9f),
                             border = BorderStroke(Dp.Hairline, MaterialTheme.colorScheme.surface),
                             modifier = Modifier.widthIn(max = 400.dp),
-                            shape = RoundedCornerShape(5.dp)
+                            shape = cornerShape(5.dp)
                         ) {
                             job.message?.let {
                                 Text(it, modifier = Modifier.padding(10.dp))
@@ -300,7 +301,7 @@ private fun StatusFilters(
         var showConfirmationDialog by remember { mutableStateOf(false) }
         FilledTonalButton(
             onClick = { showConfirmationDialog = true },
-            shape = RoundedCornerShape(12.dp),
+            shape = cornerShape(12.dp),
             colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer),
             modifier = Modifier.cursorForHand()
         ) {

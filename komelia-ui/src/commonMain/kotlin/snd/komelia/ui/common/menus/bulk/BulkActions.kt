@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus.bulk
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,13 +14,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedButton
+import snd.komelia.ui.common.components.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
@@ -70,13 +71,13 @@ fun BulkActionsContainer(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .clip(cornerShape(5.dp))
             .background(MaterialTheme.colorScheme.secondary.copy(alpha = .3f))
     ) {
         IconButton(onClick = onCancel) { Icon(Icons.Default.Close, null) }
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(5.dp))
+                .clip(cornerShape(5.dp))
                 .clickable { onSelectAll() }
                 .cursorForHand()
                 .padding(end = 15.dp),
@@ -107,7 +108,7 @@ fun BottomPopupBulkActionsPanel(content: @Composable RowScope.() -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(cornerShape(5.dp))
                     .background(MaterialTheme.colorScheme.secondary.copy(alpha = .3f))
             ) {
                 content()

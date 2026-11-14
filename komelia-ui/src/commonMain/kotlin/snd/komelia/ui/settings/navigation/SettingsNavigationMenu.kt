@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
+import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.LocalTheme
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_title
 import snd.komelia.ui.settings.experimental.ExperimentalSettingsScreen
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -322,7 +322,7 @@ fun NavigationButton(
 
     Surface(
         onClick = { if (!isSelected) onClick() },
-        shape = RoundedCornerShape(3.dp),
+        shape = cornerShape(3.dp),
         color = containerColor,
         modifier = Modifier
             .height(height)

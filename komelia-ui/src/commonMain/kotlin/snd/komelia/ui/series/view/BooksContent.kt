@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.theme.cornerShape
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_reading_now
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.LocalOfflineMode
@@ -35,7 +36,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -201,7 +201,7 @@ private fun LoadIndicator() {
             .height(500.dp)
             .fillMaxWidth()
             .background(animatedColor.value)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(cornerShape(10.dp))
     )
 
 }
@@ -617,7 +617,7 @@ private fun TagsFilter(
         label = if (withLabel) stringResource(Res.string.series_book_filter_tags) else null,
         placeholder = if (withLabel) null else stringResource(Res.string.series_book_filter_tags),
         contentPadding = PaddingValues(5.dp),
-        modifier = modifier.clip(RoundedCornerShape(5.dp)),
+        modifier = modifier.clip(cornerShape(5.dp)),
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
         inputFieldModifier = Modifier.fillMaxWidth()
     )
@@ -647,7 +647,7 @@ private fun LazyGridScope.BooksGrid(
                 onSelect = onBookSelect?.let { { onBookSelect(book) } },
                 // the book the Continue button opens: an accent outline and label. Read books are not faded:
                 // grey/faded covers only mean "not available right now" (user, 2026-11-10); they keep their ✓ badge.
-                modifier = if (upNext) Modifier.border(3.dp, cardAccent(), RoundedCornerShape(8.dp)) else Modifier,
+                modifier = if (upNext) Modifier.border(3.dp, cardAccent(), cornerShape(8.dp)) else Modifier,
             )
             if (upNext) {
                 Text(

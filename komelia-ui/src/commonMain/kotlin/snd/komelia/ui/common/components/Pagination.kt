@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -142,7 +143,7 @@ fun PageSizeSelectionDropdown(
         inputFieldColor = MaterialTheme.colorScheme.surface,
         inputFieldModifier = Modifier
             .widthIn(min = 70.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .clip(cornerShape(5.dp))
             .padding(end = 10.dp)
     )
 }

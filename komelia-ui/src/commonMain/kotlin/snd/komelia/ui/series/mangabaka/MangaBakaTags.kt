@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.mangabaka
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -246,7 +246,7 @@ private fun TagOtherFilters(
                 modifier = Modifier.dashedBorder(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.secondary,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = cornerShape(8.dp),
                     on = 5.dp,
                     off = 5.dp
                 ),
@@ -323,19 +323,21 @@ fun TagChip(
 
     val tag = node.tag
     val (colors, borderColors) = tagChipColors(tag)
-    val blurModifier = remember(tag, showSpoilers, isHovered, isFocused) {
+    val blurShape = cornerShape(5.dp)
+    val impliedShape = cornerShape(8.dp)
+    val blurModifier = remember(tag, showSpoilers, isHovered, isFocused, blurShape) {
         if (tag.isSpoiler && !showSpoilers && !isHovered && !isFocused) Modifier.blur(
             radius = 8.dp,
-            edgeTreatment = BlurredEdgeTreatment(RoundedCornerShape(5.dp))
+            edgeTreatment = BlurredEdgeTreatment(blurShape)
         ) else Modifier
     }
     val impliedBorderColor = MaterialTheme.colorScheme.secondary
-    val impliedModifier = remember(tag) {
+    val impliedModifier = remember(tag, impliedShape) {
         if (!tag.isExplicit) {
             Modifier.dashedBorder(
                 width = 1.dp,
                 color = impliedBorderColor,
-                shape = RoundedCornerShape(8.dp),
+                shape = impliedShape,
                 on = 5.dp,
                 off = 5.dp
             )

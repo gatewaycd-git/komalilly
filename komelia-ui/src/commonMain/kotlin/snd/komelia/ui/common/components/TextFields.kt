@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -145,7 +145,7 @@ fun NoPaddingTextField(
     text: String,
     placeholder: String,
     onTextChange: (String) -> Unit,
-    shape: Shape = RoundedCornerShape(5.dp),
+    shape: Shape = cornerShape(5.dp),
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
     trailingIcon: @Composable () -> Unit = {},
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
@@ -407,7 +407,7 @@ fun NumberFieldWithIncrements(
                     .pointerHoverIcon(PointerIcon.Hand)
                     .indication(remember { MutableInteractionSource() }, ripple)
                     .doWhilePointerPressed { value?.let { onvValueChange((it + stepSize).coerceAtMost(maxValue)) } }
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(cornerShape(5.dp))
                     .clickable(enabled = value != null) { }
             )
             Icon(
@@ -418,7 +418,7 @@ fun NumberFieldWithIncrements(
                     .pointerHoverIcon(PointerIcon.Hand)
                     .indication(remember { MutableInteractionSource() }, ripple)
                     .doWhilePointerPressed { value?.let { onvValueChange((it - stepSize).coerceAtLeast(minValue)) } }
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(cornerShape(5.dp))
                     .clickable(enabled = value != null) { }
             )
         }

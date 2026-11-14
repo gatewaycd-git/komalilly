@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import snd.komelia.ui.theme.cornerShape
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -223,7 +223,7 @@ fun SettingsHubSearch(
             placeholder = { Text(stringResource(Res.string.settings_search_hint)) },
             leadingIcon = { Icon(Icons.Default.Search, null) },
             singleLine = true,
-            shape = RoundedCornerShape(24.dp),
+            shape = cornerShape(24.dp),
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         )
         if (query.isNotBlank()) {
@@ -317,8 +317,8 @@ private fun QuickTile(icon: ImageVector, label: String, on: Boolean, modifier: M
     Surface(
         color = container,
         contentColor = content,
-        shape = RoundedCornerShape(16.dp),
-        modifier = modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).cursorForHand(),
+        shape = cornerShape(16.dp),
+        modifier = modifier.heightIn(min = 64.dp).clip(cornerShape(16.dp)).clickable(onClick = onClick).cursorForHand(),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Icon(icon, null, modifier = Modifier.size(20.dp))
@@ -414,9 +414,9 @@ fun GroupLabel(text: String) {
 @Composable
 fun HubGroup(content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = cornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)),
+        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, cornerShape(14.dp)),
     ) { Column(content = content) }
 }
 
@@ -468,7 +468,7 @@ fun HubRow(
     ) {
         if (icon != null) {
             Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                Modifier.size(36.dp).clip(cornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp)) }
         }
@@ -482,7 +482,7 @@ fun HubRow(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = muted,
-                        modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp))
+                        modifier = Modifier.padding(start = 8.dp).clip(cornerShape(5.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 6.dp, vertical = 1.dp),
                     )
                 }

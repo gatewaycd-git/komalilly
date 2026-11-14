@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.ui.theme.cornerShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
@@ -25,10 +26,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material3.Button
+import snd.komelia.ui.common.components.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -127,7 +127,7 @@ fun OfflineDownloadsContent(
             SwitchWithLabel(
                 modifier = Modifier.background(
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.28f * pulse.value),
-                    RoundedCornerShape(12.dp),
+                    cornerShape(12.dp),
                 ),
                 checked = wifiOnlyDownloads,
                 onCheckedChange = onWifiOnlyDownloadsChange,

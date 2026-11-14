@@ -73,7 +73,8 @@ class AppSettingsViewModel(
         screenModelScope.launch { settingsRepository.putThemeSettings(theme) }
     }
 
-    fun onThemeReset() = onThemeChange(ThemeSettings())
+    // "Reset colours to default": the typeface and corners are not colours and stay as picked
+    fun onThemeReset() = onThemeChange(ThemeSettings(headingFont = theme.headingFont, corners = theme.corners))
 
     fun onTextSizeChange(size: TextSize) {
         textSize = size

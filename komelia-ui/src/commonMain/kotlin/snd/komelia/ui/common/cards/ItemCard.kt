@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.ui.theme.cornerShape
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -44,7 +46,8 @@ import snd.komelia.ui.platform.cursorForHand
 const val defaultCardWidth = 240
 
 /** fork: covers are rounded on all four corners (10dp) and sit a little above the page, like books on a shelf */
-val CoverShape = RoundedCornerShape(10.dp)
+val CoverShape: RoundedCornerShape
+    @Composable @ReadOnlyComposable get() = cornerShape(10.dp)
 val CoverElevation = 3.dp
 
 @OptIn(ExperimentalFoundationApi::class)

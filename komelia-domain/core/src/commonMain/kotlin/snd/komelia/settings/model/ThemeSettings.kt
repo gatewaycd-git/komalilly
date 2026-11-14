@@ -18,9 +18,16 @@ enum class ThemeBackground { NEUTRAL, WARM, COOL, TINTED }
  */
 enum class PaletteStrength { SUBTLE, STRONGER, STRONGEST }
 
+/** The typeface of headings; [SYSTEM] is the device's own (Roboto on Android). The others are bundled. */
+enum class HeadingFont { BRICOLAGE, SYSTEM, LITERATA, FRAUNCES }
+
+/** How round corners are across the app: covers, cards, chips, dialogs and buttons. [ROUND] is the original look. */
+enum class CornerStyle { SQUARE, SOFT, ROUND, EXTRA }
+
 /**
  * The app's colours: a [mode], a palette (one of the built-in presets by id, or [CUSTOM_PALETTE]),
- * the user's own colours for the custom palette, and two switches.
+ * the user's own colours for the custom palette, and two switches; plus the style picks that are not colours
+ * ([headingFont], [corners]), which "Reset colours to default" leaves alone.
  * Colours are stored as 0xAARRGGBB.
  */
 @Serializable
@@ -41,6 +48,8 @@ data class ThemeSettings(
     val secondAccentChoice: String = OWN_SECOND_ACCENT,
     /** How far the palette colours backgrounds and cards. */
     val paletteStrength: PaletteStrength = PaletteStrength.SUBTLE,
+    val headingFont: HeadingFont = HeadingFont.BRICOLAGE,
+    val corners: CornerStyle = CornerStyle.ROUND,
     /** The reader's page background follows the theme too, not only its controls. */
     val readerFollowsTheme: Boolean = false,
 ) {
