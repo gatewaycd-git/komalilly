@@ -1,0 +1,260 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.heartbeat
+
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * The heartbeat loop on a virtual clock: when the app decides the server is down, what it does while offline,
+ * and what a single "Go online" check reports.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ServerHeartbeatTest {
+    private val loggedIn = MutableStateFlow(true)
+    private val offline = MutableStateFlow(false)
+    private val timeoutSeconds = MutableStateFlow(30)
+
+    /** What the fake server does when pinged; null answers. */
+    private var pingFailure: Throwable? = null
+    private var hang = false
+    private var pings = 0
+
+    private fun TestScope.heartbeat() = ServerHeartbeat(
+        ping = {
+            pings++
+            if (hang) awaitCancellation()
+            pingFailure?.let { throw it }
+        },
+        isLoggedIn = loggedIn,
+        isOffline = offline,
+        unreachableTimeoutSeconds = timeoutSeconds,
+        scope = backgroundScope,
+        nowMs = { testScheduler.currentTime },
+    )
+
+    private fun TestScope.started() = heartbeat().also {
+        it.start()
+        runCurrent()
+    }
+
+    /** Moves the clock and runs everything due up to and including the new time. */
+    private fun TestScope.wait(seconds: Int) {
+        advanceTimeBy(seconds.seconds)
+        runCurrent()
+    }
+
+    @Test
+    fun answeringServerIsReportedReachable() = runTest {
+        val heartbeat = started()
+        assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value)
+    }
+
+    @Test
+    fun nothingIsPingedWhileLoggedOut() = runTest {
+        loggedIn.value = false
+        val heartbeat = started()
+        wait(120)
+        assertEquals(0, pings)
+        assertEquals(HeartbeatState(), heartbeat.state.value)
+    }
+
+    @Test
+    fun silentServerIsRetriedThenReportedDownAfterTheTimeout() = runTest {
+        pingFailure = IOException("connection refused")
+        val heartbeat = started()
+
+        assertTrue(heartbeat.state.value.reconnecting)
+        wait(29)
+        assertTrue(heartbeat.state.value.reconnecting)
+        assertFalse(heartbeat.state.value.serverDown)
+        assertFalse(heartbeat.state.value.serverUnreachable)
+
+        wait(1)
+        assertTrue(heartbeat.state.value.serverDown)
+        assertTrue(heartbeat.state.value.serverUnreachable, "the offline offer should be up")
+        assertFalse(heartbeat.state.value.reconnecting)
+    }
+
+    @Test
+    fun shortTimeoutIsNoticedInTime() = runTest {
+        timeoutSeconds.value = 6
+        pingFailure = IOException("connection refused")
+        val heartbeat = started()
+        wait(6)
+        assertTrue(heartbeat.state.value.serverDown)
+    }
+
+    @Test
+    fun serverComingBackClearsTheDownState() = runTest {
+        pingFailure = IOException("connection refused")
+        val heartbeat = started()
+        wait(30)
+        assertTrue(heartbeat.state.value.serverDown)
+
+        pingFailure = null
+        wait(10)
+        assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value)
+    }
+
+    @Test
+    fun hangingServerCountsAsNotAnswering() = runTest {
+        hang = true
+        val heartbeat = started()
+        wait(8)
+        assertEquals(false, heartbeat.state.value.serverReachable)
+        wait(40)
+        assertTrue(heartbeat.state.value.serverDown)
+    }
+
+    @Test
+    fun keepWaitingHidesTheOfferButNotTheDownBar() = runTest {
+        pingFailure = IOException("connection refused")
+        val heartbeat = started()
+        wait(30)
+
+        heartbeat.dismissUnreachable()
+        assertFalse(heartbeat.state.value.serverUnreachable)
+        assertTrue(heartbeat.state.value.serverDown)
+
+        wait(60)
+        assertFalse(heartbeat.state.value.serverUnreachable, "the offer came back by itself")
+        assertTrue(heartbeat.state.value.serverDown)
+
+        heartbeat.reofferUnreachable()
+        assertTrue(heartbeat.state.value.serverUnreachable)
+    }
+
+    @Test
+    fun reofferingDoesNothingWhileTheServerIsUp() = runTest {
+        val heartbeat = started()
+        heartbeat.reofferUnreachable()
+        assertFalse(heartbeat.state.value.serverUnreachable)
+    }
+
+    @Test
+    fun offlineModeNeverOffersAnythingAndPingsSlowly() = runTest {
+        offline.value = true
+        pingFailure = IOException("connection refused")
+        val heartbeat = started()
+        assertEquals(1, pings)
+
+        wait(29)
+        assertEquals(1, pings)
+        wait(31)
+        assertEquals(3, pings)
+        wait(600)
+        assertEquals(HeartbeatState(serverReachable = false), heartbeat.state.value)
+
+        pingFailure = null
+        wait(30)
+        assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value)
+        assertTrue(offline.value, "the heartbeat must never switch back online by itself")
+    }
+
+    @Test
+    fun switchingModeStartsTheOutageClockAfresh() = runTest {
+        pingFailure = IOException("connection refused")
+        val heartbeat = started()
+        wait(30)
+        assertTrue(heartbeat.state.value.serverDown)
+
+        offline.value = true
+        runCurrent()
+        assertFalse(heartbeat.state.value.serverDown)
+
+        offline.value = false
+        runCurrent()
+        assertFalse(heartbeat.state.value.serverDown, "back online: the server gets a fresh retry phase")
+        assertTrue(heartbeat.state.value.reconnecting)
+        wait(30)
+        assertTrue(heartbeat.state.value.serverDown)
+    }
+
+    @Test
+    fun loggingOutStopsThePingsAndClearsTheState() = runTest {
+        pingFailure = IOException("connection refused")
+        val heartbeat = started()
+        wait(30)
+
+        loggedIn.value = false
+        runCurrent()
+        val pingsAtLogout = pings
+        wait(120)
+        assertEquals(pingsAtLogout, pings)
+        assertEquals(HeartbeatState(), heartbeat.state.value)
+    }
+
+    @Test
+    fun autoOfflineLastsUntilTheUserGoesBackOnline() = runTest {
+        val heartbeat = started()
+
+        // "Go offline" marks the session before the offline flag is stored
+        heartbeat.markAutoOffline()
+        runCurrent()
+        assertTrue(heartbeat.isAutoOffline.value, "cleared before offline mode even started")
+
+        offline.value = true
+        runCurrent()
+        assertTrue(heartbeat.isAutoOffline.value)
+
+        offline.value = false
+        runCurrent()
+        assertFalse(heartbeat.isAutoOffline.value)
+    }
+
+    @Test
+    fun goingOfflineByHandIsNotAutoOffline() = runTest {
+        val heartbeat = started()
+        offline.value = true
+        runCurrent()
+        assertFalse(heartbeat.isAutoOffline.value)
+    }
+
+    @Test
+    fun checkNowReportsWhetherTheServerAnswers() = runTest {
+        val heartbeat = heartbeat()
+        assertNull(heartbeat.state.value.serverReachable)
+
+        assertTrue(heartbeat.checkNow())
+        assertEquals(true, heartbeat.state.value.serverReachable)
+
+        pingFailure = IOException("connection refused")
+        assertFalse(heartbeat.checkNow())
+        assertEquals(false, heartbeat.state.value.serverReachable)
+
+        pingFailure = null
+        hang = true
+        assertFalse(heartbeat.checkNow(), "a server that never answers must not block Go online forever")
+        assertEquals(8_000, testScheduler.currentTime)
+    }
+
+    @Test
+    fun onlyNetworkFailuresMeanTheServerIsUnreachable() {
+        assertTrue(isServerUnreachable(IOException("connection refused")))
+        assertTrue(isServerUnreachable(java.net.UnknownHostException("komga.example")))
+        assertTrue(isServerUnreachable(HttpRequestTimeoutException("http://komga.example", 8000L)))
+        assertFalse(isServerUnreachable(IllegalStateException("bad response body")))
+    }
+
+    @Test
+    fun pingIntervalFollowsTheTimeout() {
+        assertEquals(10.seconds, intervalFor(60.seconds))
+        assertEquals(10.seconds, intervalFor(20.seconds))
+        assertEquals(5.seconds, intervalFor(10.seconds))
+        assertEquals(3.seconds, intervalFor(6.seconds))
+        assertEquals(3.seconds, intervalFor(1.seconds))
+    }
+}

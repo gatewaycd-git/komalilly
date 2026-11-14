@@ -236,6 +236,14 @@ Changes compared to upstream:
 - **Automatic debug builds**: a Gitea Actions workflow (`.gitea/workflows/android-debug.yml`) builds a debug APK on
   every push to the working branch, in a CI image with the JDK, Node and Android SDK (`.gitea/ci/Dockerfile`). The
   prebuilt native libraries come from a package on the same Gitea server, since they aren't in git.
+- **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
+  failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
+  from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server
+  heartbeat on a virtual clock: retry phase, server-down, offline pings, the "Go online" check
+  (`ServerHeartbeatTest`, `HeartbeatTrackerTest`), moving downloads to a new location (`DownloadsMoverTest`), safe
+  download files (`DownloadTargetTest`), hidden unavailable books (`HideDeletedTest`), offline PDF pages
+  (`PdfBoxExtractorTest`) and palette contrast (`ThemeContrastTest`). Run them locally with
+  `./gradlew :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-ui:jvmTest`.
 
 ### Upstream downloads:
 
