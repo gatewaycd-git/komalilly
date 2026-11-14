@@ -74,7 +74,6 @@ import snd.komelia.ui.settings.offline.logs.OfflineLogsContent
 import snd.komelia.ui.settings.offline.storage.StorageScreen
 import snd.komelia.ui.settings.offline.users.OfflineUserSettingsContent
 import snd.komelia.ui.settings.server.ServerSettingsScreen
-import snd.komelia.ui.settings.updates.AppUpdatesScreen
 import snd.komelia.ui.settings.users.UsersScreen
 import snd.komelia.updates.AppVersion
 import snd.komf.api.MediaServer.KOMGA
@@ -514,10 +513,6 @@ class AdvancedSettingsScreen : Screen {
             HubGroup {
                 if (offlineAvailable) {
                     HubRow(stringResource(Res.string.settings_advanced_logs), onClick = { navigator.push(OfflineLogsScreen()) })
-                    RowDivider()
-                }
-                if (vm.updatesEnabled) {
-                    HubRow(stringResource(Res.string.settings_navigation_updates), onClick = { navigator.push(AppUpdatesScreen()) })
                     RowDivider()
                 }
                 HubRow(

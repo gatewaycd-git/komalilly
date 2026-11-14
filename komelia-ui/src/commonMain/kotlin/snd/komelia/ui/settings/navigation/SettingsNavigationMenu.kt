@@ -59,7 +59,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_naviga
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_server_media_management
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_server_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_server_users
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_updates
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_user_settings
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalOfflineAvailable
@@ -85,7 +84,6 @@ import snd.komelia.ui.settings.komf.processing.KomfProcessingSettingsScreen
 import snd.komelia.ui.settings.komf.providers.KomfProvidersSettingsScreen
 import snd.komelia.ui.settings.offline.OfflineSettingsScreen
 import snd.komelia.ui.settings.server.ServerSettingsScreen
-import snd.komelia.ui.settings.updates.AppUpdatesScreen
 import snd.komelia.ui.settings.users.UsersScreen
 import snd.komf.api.MediaServer.KOMGA
 import snd.komga.client.user.KomgaUser
@@ -95,8 +93,6 @@ import snd.webview.webviewIsAvailable
 fun SettingsNavigationMenu(
     hasMediaErrors: Boolean,
     komfEnabled: Boolean,
-    updatesEnabled: Boolean,
-    newVersionIsAvailable: Boolean,
     currentScreen: Screen,
     onNavigation: (Screen) -> Unit = {},
     onLogout: () -> Unit,
@@ -131,15 +127,6 @@ fun SettingsNavigationMenu(
                 label = stringResource(Res.string.settings_navigation_epub_reader),
                 onClick = { onNavigation(EpubReaderSettingsScreen()) },
                 isSelected = currentScreen is EpubReaderSettingsScreen,
-                color = contentColor,
-            )
-        }
-        if (updatesEnabled) {
-            NavigationButton(
-                label = stringResource(Res.string.settings_navigation_updates),
-                onClick = { onNavigation(AppUpdatesScreen()) },
-                isSelected = currentScreen is AppUpdatesScreen,
-                error = newVersionIsAvailable,
                 color = contentColor,
             )
         }

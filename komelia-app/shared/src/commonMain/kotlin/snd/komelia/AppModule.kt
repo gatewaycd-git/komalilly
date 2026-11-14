@@ -68,7 +68,6 @@ import snd.komelia.offline.OfflineRepositories
 import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.DependencyContainer
-import snd.komelia.updates.AppUpdater
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.OnnxRuntimeInstaller
 import snd.komelia.updates.UpdateClient
@@ -308,7 +307,6 @@ abstract class AppModule {
             appNotifications = appNotifications,
             komgaSharedState = komgaSharedState,
             komgaEvents = komgaEvents,
-            appUpdater = createAppUpdater(updateClient),
 
             coilContext = androidContext,
             coilImageLoader = coil,
@@ -462,7 +460,6 @@ abstract class AppModule {
     protected abstract fun createKtorClient(): HttpClient
     protected abstract fun createKtorClientWithoutCache(): HttpClient
 
-    protected abstract fun createAppUpdater(updateClient: UpdateClient): AppUpdater?
 
     protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder
     protected abstract suspend fun createReaderImageFactory(

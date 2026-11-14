@@ -572,7 +572,6 @@
     <string name="settings_navigation_appearance">Appearance</string>
     <string name="settings_navigation_image_reader">Image Reader</string>
     <string name="settings_navigation_epub_reader">Epub Reader</string>
-    <string name="settings_navigation_updates">Updates</string>
     <string name="settings_navigation_offline_mode">Offline Mode</string>
     <string name="settings_navigation_user_settings">User Settings</string>
     <string name="settings_navigation_my_account">My Account</string>
@@ -912,15 +911,6 @@
     <string name="settings_offline_mode_users_delete_user_data_confirm">Yes, delete user data and associated read progress</string>
     <string name="settings_offline_mode_users_root">root</string>
     <string name="settings_offline_mode_users_root_desc">Special user that has access to all downloaded books\n Read progress will not be synced</string>
-    <string name="settings_updates_title">App Updates</string>
-    <string name="settings_updates_check_on_startup">Check for updates on startup</string>
-    <string name="settings_updates_check">Check for updates</string>
-    <string name="settings_updates_update">Update</string>
-    <string name="settings_updates_release_notes">Release notes:</string>
-    <string name="settings_updates_release_date">Release date: %1$s</string>
-    <string name="settings_updates_current_version">Current version: </string>
-    <string name="settings_updates_last_checked_version">Last checked version: </string>
-    <string name="settings_updates_last_checked_date">checked at %1$s</string>
     <string name="settings_users_title">Users</string>
     <string name="settings_users_add">Add user</string>
     <string name="settings_users_roles">Roles</string>
@@ -1218,11 +1208,6 @@
     <string name="komf_reset_remove_comicinfo">Remove ComicInfo.xml?</string>
     <string name="komf_reset_remove_comicinfo_desc">Requires write access to files</string>
 
-    <string name="app_updates_new_version_available">New version is available</string>
-    <string name="app_updates_dismiss">Dismiss</string>
-    <string name="app_updates_update">Update</string>
-    <string name="app_updates_updating">Updating</string>
-    <string name="app_updates_cancel">Cancel</string>
 
     <string name="change_password_dialog_title">Change password</string>
     <string name="change_password_dialog_new_password">New password</string>

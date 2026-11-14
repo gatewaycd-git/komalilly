@@ -65,8 +65,6 @@ import snd.komelia.ui.theme.ThemeBuilder
 import androidx.compose.foundation.isSystemInDarkTheme
 import snd.komelia.ui.Theme.ThemeType
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
-import snd.komelia.ui.dialogs.update.UpdateDialog
-import snd.komelia.ui.dialogs.update.UpdateProgressDialog
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.heartbeat.ServerAvailabilityDialog
 import snd.komelia.ui.heartbeat.ServerHeartbeatDialogs
@@ -80,8 +78,6 @@ import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.WindowSizeClass
-import snd.komelia.updates.AppRelease
-import snd.komelia.updates.StartupUpdateChecker
 
 private val vmFactory = MutableStateFlow<ViewModelFactory?>(null)
 
@@ -205,10 +201,6 @@ fun MainView(
                 MainContent(platformType, dependencies.komgaSharedState)
 
                 AppNotifications(dependencies.appNotifications, theme)
-                val updateChecker = remember { viewModelFactory.getStartupUpdateChecker() }
-                if (updateChecker != null) {
-                    StartupUpdateChecker(updateChecker)
-                }
             }
 
             BackPressHandler {}
@@ -324,37 +316,4 @@ fun AppNotifications(
         // there's no simple way to enable edge to edge in compose dialogs on lower apis
         offset = IntOffset(0, -WindowInsets.navigationBars.getBottom(LocalDensity.current))
     )
-}
-
-
-@Composable
-private fun StartupUpdateChecker(updater: StartupUpdateChecker) {
-    val coroutineScope = rememberCoroutineScope()
-    var newRelease by remember { mutableStateOf<AppRelease?>(null) }
-    LaunchedEffect(Unit) { updater.checkForUpdates()?.let { newRelease = it } }
-
-    val progress = updater.downloadProgress.collectAsState().value
-    val release = newRelease
-    if (release != null) {
-        UpdateDialog(
-            newRelease = release,
-            onConfirm = {
-                coroutineScope.launch {
-                    updater.onUpdate(release)
-                    newRelease = null
-                }
-            },
-            onDismiss = {
-                coroutineScope.launch { updater.onUpdateDismiss(release) }
-                newRelease = null
-            }
-        )
-    }
-    if (progress != null) {
-        UpdateProgressDialog(
-            totalSize = progress.total,
-            downloadedSize = progress.completed,
-            onCancel = updater::onUpdateCancel
-        )
-    }
 }

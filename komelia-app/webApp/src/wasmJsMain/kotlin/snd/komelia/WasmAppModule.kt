@@ -35,7 +35,6 @@ import snd.komelia.settings.WasmJsSecretsRepository
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.DependencyContainer
 import snd.komelia.ui.home.edit.getDefaultFilters
-import snd.komelia.updates.AppUpdater
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.OnnxRuntimeInstaller
 import snd.komelia.updates.UpdateClient
@@ -113,10 +112,6 @@ class WasmAppModule(
             expectSuccess = true
             followRedirects = false
         }
-    }
-
-    override fun createAppUpdater(updateClient: UpdateClient): AppUpdater? {
-        return null
     }
 
     override suspend fun createImageDecoder(): KomeliaImageDecoder {

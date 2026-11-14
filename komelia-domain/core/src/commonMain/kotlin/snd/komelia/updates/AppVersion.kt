@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.updates
 
 import kotlinx.serialization.KSerializer
@@ -7,7 +8,6 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import kotlin.time.Instant
 
 @Serializable(with = AppVersionSerializer::class)
 data class AppVersion(
@@ -41,16 +41,6 @@ data class AppVersion(
         return "$major.$minor.$patch"
     }
 }
-
-data class AppRelease(
-    val version: AppVersion,
-    val publishDate: Instant,
-    val releaseNotesBody: String,
-    val htmlUrl: String,
-
-    val assetName: String?,
-    val assetUrl: String?,
-)
 
 object AppVersionSerializer : KSerializer<AppVersion> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("AppVersion", PrimitiveKind.STRING)

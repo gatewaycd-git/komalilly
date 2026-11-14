@@ -88,12 +88,9 @@ import snd.komelia.ui.settings.komf.providers.KomfProvidersSettingsViewModel
 import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
 import snd.komelia.ui.settings.offline.OfflineSettingsViewModel
 import snd.komelia.ui.settings.server.ServerSettingsViewModel
-import snd.komelia.ui.settings.updates.AppUpdatesViewModel
 import snd.komelia.ui.settings.users.UsersViewModel
 import snd.komelia.ui.topbar.NotificationsState
 import snd.komelia.ui.topbar.SearchBarState
-import snd.komelia.updates.AppRelease
-import snd.komelia.updates.StartupUpdateChecker
 import snd.komf.api.KomfServerLibraryId
 import snd.komf.api.KomfServerSeriesId
 import snd.komf.api.MediaServer
@@ -130,7 +127,6 @@ class ViewModelFactory(
         SwitchingKomgaApi(dependencies.komgaApi) { !showDeleted.value }
     }
 
-    private val releases = MutableStateFlow<List<AppRelease>>(emptyList())
     private val imageReaderCurrentBook = MutableStateFlow<KomgaBookId?>(null)
         .also { dependencies.colorCorrectionStep.setBookFlow(it) }
 
@@ -141,13 +137,6 @@ class ViewModelFactory(
         notifications = dependencies.appNotifications,
     )
 
-    private val startupUpdateChecker = dependencies.appUpdater?.let { updater ->
-        StartupUpdateChecker(
-            updater,
-            appRepositories.settingsRepository,
-            releases
-        )
-    }
     val screenReloadEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = DROP_OLDEST)
 
     fun getLibraryViewModel(
@@ -631,10 +620,8 @@ class ViewModelFactory(
             currentServerUrl = appRepositories.settingsRepository.getServerUrl(),
             bookApi = komgaApi.bookApi,
             seriesApi = komgaApi.seriesApi,
-            latestVersion = appRepositories.settingsRepository.getLastCheckedReleaseVersion(),
             komfEnabled = appRepositories.komfSettingsRepository.getKomfEnabled(),
             platformType = platformType,
-            updatesEnabled = dependencies.appUpdater != null,
             user = dependencies.komgaSharedState.authenticatedUser,
             settingsRepository = appRepositories.settingsRepository,
         )
@@ -642,15 +629,6 @@ class ViewModelFactory(
 
     fun getAppearanceViewModel(): AppSettingsViewModel {
         return AppSettingsViewModel(appRepositories.settingsRepository, komgaApi.bookApi, komgaApi.seriesApi)
-    }
-
-    fun getSettingsUpdatesViewModel(): AppUpdatesViewModel {
-        return AppUpdatesViewModel(
-            releases = releases,
-            updater = dependencies.appUpdater,
-            settings = appRepositories.settingsRepository,
-            notifications = dependencies.appNotifications,
-        )
     }
 
     fun getCollectionViewModel(collectionId: KomgaCollectionId): CollectionViewModel {
@@ -918,8 +896,6 @@ class ViewModelFactory(
             userDeleteAction = offlineDependencies.actions.get(),
         )
     }
-
-    fun getStartupUpdateChecker() = startupUpdateChecker
 
     fun getLibraries(): StateFlow<List<KomgaLibrary>> = dependencies.komgaSharedState.libraries
 

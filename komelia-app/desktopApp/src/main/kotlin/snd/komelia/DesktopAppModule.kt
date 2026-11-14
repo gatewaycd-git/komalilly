@@ -87,7 +87,6 @@ import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.KeyringSecretsRepository
 import snd.komelia.ui.error.NonRestartableException
 import snd.komelia.ui.home.edit.getDefaultFilters
-import snd.komelia.updates.AppUpdater
 import snd.komelia.updates.DesktopOnnxModelDownloader
 import snd.komelia.updates.DesktopOnnxRuntimeInstaller
 import snd.komelia.updates.OnnxModelDownloader
@@ -258,7 +257,6 @@ class DesktopAppModule(
     }
 
     // the fork doesn't self-update: the updater checks the official releases and would offer upstream Komelia
-    override fun createAppUpdater(updateClient: UpdateClient): AppUpdater? = null
 
     override suspend fun createImageDecoder() = VipsImageDecoder()
 

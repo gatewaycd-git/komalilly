@@ -467,7 +467,6 @@
     <string name="settings_navigation_appearance">外观</string>
     <string name="settings_navigation_image_reader">图像阅读器</string>
     <string name="settings_navigation_epub_reader">Epub 阅读器</string>
-    <string name="settings_navigation_updates">更新</string>
     <string name="settings_navigation_offline_mode">离线模式</string>
     <string name="settings_navigation_user_settings">用户设置</string>
     <string name="settings_navigation_my_account">我的账户</string>
@@ -615,15 +614,6 @@
     <string name="settings_offline_mode_users_delete_user_data_confirm">是的，删除用户数据及相关的阅读进度</string>
     <string name="settings_offline_mode_users_root">root</string>
     <string name="settings_offline_mode_users_root_desc">有权访问所有下载书籍的特殊用户\n 阅读进度不会同步</string>
-    <string name="settings_updates_title">应用更新</string>
-    <string name="settings_updates_check_on_startup">启动时检查更新</string>
-    <string name="settings_updates_check">检查更新</string>
-    <string name="settings_updates_update">更新</string>
-    <string name="settings_updates_release_notes">发布说明：</string>
-    <string name="settings_updates_release_date">发布日期：%1$s</string>
-    <string name="settings_updates_current_version">当前版本：</string>
-    <string name="settings_updates_last_checked_version">最后检查版本：</string>
-    <string name="settings_updates_last_checked_date">在 %1$s 处检查</string>
     <string name="settings_users_title">用户</string>
     <string name="settings_users_add">添加用户</string>
     <string name="settings_users_roles">角色</string>
@@ -916,11 +906,6 @@
     <string name="komf_reset_library_warning">该库内所有系列的所有元数据都将被重置，包括字段锁定状态以及由 Komf 上传的缩略图。文件本身不会被修改。是否继续？</string>
     <string name="komf_reset_remove_comicinfo">移除 ComicInfo.xml?</string>
     <string name="komf_reset_remove_comicinfo_desc">需要对文件拥有写入权限</string>
-    <string name="app_updates_new_version_available">新版本现已推出</string>
-    <string name="app_updates_dismiss">解除</string>
-    <string name="app_updates_update">更新</string>
-    <string name="app_updates_updating">正在更新</string>
-    <string name="app_updates_cancel">取消</string>
     <string name="change_password_dialog_title">更改密码</string>
     <string name="change_password_dialog_new_password">新密码</string>
     <string name="change_password_dialog_new_password_required">需要设置新密码</string>

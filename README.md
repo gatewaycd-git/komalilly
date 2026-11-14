@@ -213,8 +213,11 @@ Changes compared to upstream:
   cancelling it no longer leaves "Change location" unresponsive.
 - **Storage overview** (Settings > Storage): space used by downloads in total and per series, with **Free up space**
   to delete the downloaded books you've already read (they stay on the server), per series or all at once.
-- **No self-updates**: the update check (Settings > Updates and the startup check) is turned off, since it looks at
-  the official Komelia releases and would offer to install upstream instead of the fork.
+- **No self-updates**: upstream's updater (the startup check, Settings > Updates, downloading and installing new
+  APKs from the official Komelia releases) is removed, along with the `REQUEST_INSTALL_PACKAGES` permission it needed,
+  so the app no longer appears under Android's "Install unknown apps". Updates come from the store the app was
+  installed from (F-Droid, Google Play). The download helper stays for the upscaling models; the old update settings
+  stay in the database, unused.
 - **License in the app**: Settings > Advanced > About shows the Apache License 2.0 in full and credits Komelia by
   Snd-R with a link to it.
 - **Open-source licenses** (Settings > Advanced > About): every piece of other people's software the app ships,

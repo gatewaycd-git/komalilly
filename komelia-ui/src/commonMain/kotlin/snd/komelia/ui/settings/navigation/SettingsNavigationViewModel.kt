@@ -52,9 +52,7 @@ class SettingsNavigationViewModel(
     private val currentServerUrl: Flow<String>,
     private val bookApi: KomgaBookApi,
     private val seriesApi: KomgaSeriesApi,
-    private val latestVersion: Flow<AppVersion?>,
     private val platformType: PlatformType,
-    val updatesEnabled: Boolean,
     val user: StateFlow<KomgaUser?>,
     komfEnabled: Flow<Boolean>,
     private val settingsRepository: CommonSettingsRepository,
@@ -114,8 +112,6 @@ class SettingsNavigationViewModel(
 
     var hasMediaErrors by mutableStateOf(false)
         private set
-    var newVersionIsAvailable by mutableStateOf(false)
-        private set
     val komfEnabledFlow = komfEnabled.stateIn(screenModelScope, Eagerly, false)
 
     suspend fun initialize() {
@@ -130,8 +126,6 @@ class SettingsNavigationViewModel(
             if (pageResponse.numberOfElements > 0) {
                 hasMediaErrors = true
             }
-            val latestVersion = latestVersion.first()
-            newVersionIsAvailable = latestVersion != null && AppVersion.current < latestVersion
         }
     }
 

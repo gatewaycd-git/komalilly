@@ -82,7 +82,6 @@ import snd.komelia.settings.AndroidSecretsRepository
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.home.edit.getDefaultFilters
 import snd.komelia.updates.AndroidOnnxModelDownloader
-import snd.komelia.updates.AppUpdater
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
@@ -246,11 +245,6 @@ class AndroidAppModule(
             }
         }
 
-    }
-
-    override fun createAppUpdater(updateClient: UpdateClient): AppUpdater? {
-        // the fork doesn't self-update: the updater checks the official releases and would offer upstream Komelia
-        return null
     }
 
     override suspend fun createImageDecoder() = VipsImageDecoder()
