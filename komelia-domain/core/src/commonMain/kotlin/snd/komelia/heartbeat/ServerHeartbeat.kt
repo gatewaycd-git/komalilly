@@ -1,3 +1,4 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.heartbeat
 
 import io.github.oshai.kotlinlogging.KotlinLogging

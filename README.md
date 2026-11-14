@@ -5,7 +5,10 @@
 Komalilly (app ID `app.komalilly`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R, distributed under the same
 [Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the upstream project. Files changed from
 upstream carry a "Modified in this fork" notice at the top; files added by the fork are new work under the same
-license.
+license and are marked "Added in this fork". Exceptions: database migrations already shipped (the offline database's
+V2 to V5) stay byte for byte as they first ran, because the database checks each applied migration's checksum and
+editing one would stop existing installs from starting; generated files (the detekt baseline, library lists) and
+verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
