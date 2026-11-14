@@ -77,6 +77,8 @@ fun SeriesListContent(
     toolbarActions: (@Composable () -> Unit)? = null,
     /** Browse: load more while scrolling instead of page numbers (and no page size choice). */
     onLoadMore: (() -> Unit)? = null,
+    /** Browse: the count / Sort / applied-filter chips replace the toolbar (filters open from the header). */
+    browseChips: (@Composable () -> Unit)? = null,
 ) {
     Column {
         if (editMode) {
@@ -101,7 +103,18 @@ fun SeriesListContent(
             onPageChange = onPageChange,
 
             beforeContent = {
-                AnimatedVisibility(!editMode) {
+                if (browseChips != null) AnimatedVisibility(!editMode) {
+                    Box {
+                        if (isLoading) {
+                            LinearProgressIndicator(
+                                color = MaterialTheme.colorScheme.tertiary,
+                                trackColor = Color.Transparent,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        browseChips()
+                    }
+                } else AnimatedVisibility(!editMode) {
                     ToolBar(
                         seriesTotalCount = seriesTotalCount,
                         pageSize = pageSize,

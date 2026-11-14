@@ -128,6 +128,8 @@ fun LazyGridScope.SeriesBooksContent(
     upNextReading: Boolean = false,
     /** Browse > Books: no page numbers or page size; the screen loads more while scrolling. */
     endlessScroll: Boolean = false,
+    /** Browse > Books: the count / Sort / applied-filter chips replace the toolbar's own count and button. */
+    browseChips: (@Composable (totalBooks: Int) -> Unit)? = null,
 ) {
     if (booksLoadState is LoadState.Success<BooksData>) {
         val booksState = booksLoadState.value
@@ -146,6 +148,7 @@ fun LazyGridScope.SeriesBooksContent(
                 onPageChange = onPageChange,
                 toolbarActions = toolbarActions,
                 endlessScroll = endlessScroll,
+                browseChips = browseChips,
             )
         }
         BooksContent(
@@ -269,11 +272,13 @@ private fun BooksToolBar(
     onPageChange: (Int) -> Unit,
     toolbarActions: (@Composable () -> Unit)?,
     endlessScroll: Boolean = false,
+    browseChips: (@Composable (totalBooks: Int) -> Unit)? = null,
 ) {
     val width = LocalWindowWidth.current
     var showFilters by remember { mutableStateOf(false) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(
+        if (browseChips != null && !selectionMode) browseChips(totalBooks)
+        else Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(bottom = 5.dp)
         ) {
@@ -459,7 +464,6 @@ fun BookFilterDialog(
     layout: BooksLayout? = null,
     onLayoutChange: (BooksLayout) -> Unit = {},
 ) {
-    val currentFilter = filterState.state.collectAsState().value
     AppDialog(
         modifier = Modifier.fillMaxWidth(.8f),
         content = {
@@ -467,64 +471,7 @@ fun BookFilterDialog(
                 modifier = Modifier.padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                SortOrder(
-                    sortOrder = currentFilter.sortOrder,
-                    filterState = filterState,
-                    modifier = Modifier.fillMaxWidth(),
-                    withLabel = true
-                )
-                ReadStatusFilter(
-                    readStatus = currentFilter.readStatus,
-                    filterState = filterState,
-                    modifier = Modifier.fillMaxWidth(),
-                    withLabel = true
-                )
-
-                if (filterState.authorsOptions.isNotEmpty())
-                    AuthorsFilter(
-                        authors = currentFilter.authors,
-                        filterState = filterState,
-                        modifier = Modifier.fillMaxWidth(),
-                        withLabel = true
-                    )
-
-                if (filterState.tagOptions.isNotEmpty())
-                    TagsFilter(
-                        includeTags = currentFilter.includeTags,
-                        excludeTags = currentFilter.excludeTags,
-                        inclusionMode = currentFilter.inclusionMode,
-                        exclusionMode = currentFilter.exclusionMode,
-                        filterState = filterState,
-                        modifier = Modifier.fillMaxWidth(),
-                        withLabel = true
-                    )
-
-                // view options live here too, so the toolbar needs only one button
-                if (pageSize != null || layout != null) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (pageSize != null) {
-                            Text(stringResource(Res.string.sort_filter_per_page))
-                            PageSizeSelectionDropdown(pageSize, onPageSizeChange)
-                        }
-                        if (layout != null) {
-                            FilterChip(
-                                selected = layout == GRID,
-                                onClick = { onLayoutChange(GRID) },
-                                label = { Text(stringResource(Res.string.sort_filter_grid)) },
-                                leadingIcon = { Icon(Icons.Default.GridView, null) },
-                            )
-                            FilterChip(
-                                selected = layout == LIST,
-                                onClick = { onLayoutChange(LIST) },
-                                label = { Text(stringResource(Res.string.sort_filter_list)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ViewList, null) },
-                            )
-                        }
-                    }
-                }
+                BookFilterFields(filterState, pageSize, onPageSizeChange, layout, onLayoutChange)
             }
         },
         header = {
@@ -540,6 +487,78 @@ fun BookFilterDialog(
         onDismissRequest = onDismiss
     )
 
+}
+
+/** The book filters (sort, read status, authors, tags) and view options; in a dialog or Browse's Filters sheet. */
+@Composable
+fun BookFilterFields(
+    filterState: BooksFilterState,
+    pageSize: Int? = null,
+    onPageSizeChange: (Int) -> Unit = {},
+    layout: BooksLayout? = null,
+    onLayoutChange: (BooksLayout) -> Unit = {},
+) {
+    val currentFilter = filterState.state.collectAsState().value
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SortOrder(
+            sortOrder = currentFilter.sortOrder,
+            filterState = filterState,
+            modifier = Modifier.fillMaxWidth(),
+            withLabel = true
+        )
+        ReadStatusFilter(
+            readStatus = currentFilter.readStatus,
+            filterState = filterState,
+            modifier = Modifier.fillMaxWidth(),
+            withLabel = true
+        )
+
+        if (filterState.authorsOptions.isNotEmpty())
+            AuthorsFilter(
+                authors = currentFilter.authors,
+                filterState = filterState,
+                modifier = Modifier.fillMaxWidth(),
+                withLabel = true
+            )
+
+        if (filterState.tagOptions.isNotEmpty())
+            TagsFilter(
+                includeTags = currentFilter.includeTags,
+                excludeTags = currentFilter.excludeTags,
+                inclusionMode = currentFilter.inclusionMode,
+                exclusionMode = currentFilter.exclusionMode,
+                filterState = filterState,
+                modifier = Modifier.fillMaxWidth(),
+                withLabel = true
+            )
+
+        // view options live here too, so the toolbar needs only one button
+        if (pageSize != null || layout != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (pageSize != null) {
+                    Text(stringResource(Res.string.sort_filter_per_page))
+                    PageSizeSelectionDropdown(pageSize, onPageSizeChange)
+                }
+                if (layout != null) {
+                    FilterChip(
+                        selected = layout == GRID,
+                        onClick = { onLayoutChange(GRID) },
+                        label = { Text(stringResource(Res.string.sort_filter_grid)) },
+                        leadingIcon = { Icon(Icons.Default.GridView, null) },
+                    )
+                    FilterChip(
+                        selected = layout == LIST,
+                        onClick = { onLayoutChange(LIST) },
+                        label = { Text(stringResource(Res.string.sort_filter_list)) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.ViewList, null) },
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

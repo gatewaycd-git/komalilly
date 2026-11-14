@@ -651,6 +651,28 @@
     <string name="settings_search_page_previews">Page previews on the slider</string>
     <string name="settings_endless_scroll">Endless scrolling</string>
     <string name="browse_title">Browse</string>
+    <string name="browse_search">Search</string>
+    <string name="browse_search_series">Search series</string>
+    <string name="browse_search_books">Search books</string>
+    <string name="browse_clear_search">Clear search</string>
+    <string name="browse_filters">Filters</string>
+    <string name="browse_filters_reset">Reset</string>
+    <string name="browse_clear_all">Clear all</string>
+    <string name="browse_remove_filter">Remove filter %1$s</string>
+    <string name="browse_chip_not">Not %1$s</string>
+    <string name="browse_chip_age">Age %1$s</string>
+    <string name="browse_chip_complete">Complete</string>
+    <string name="browse_chip_incomplete">Not complete</string>
+    <string name="browse_chip_oneshot">One-shots</string>
+    <string name="browse_chip_not_oneshot">Not one-shots</string>
+    <plurals name="browse_show_series">
+        <item quantity="one">Show %1$s series</item>
+        <item quantity="other">Show %1$s series</item>
+    </plurals>
+    <plurals name="browse_show_books">
+        <item quantity="one">Show %1$s book</item>
+        <item quantity="other">Show %1$s books</item>
+    </plurals>
     <string name="library_pick">Choose library</string>
     <string name="experimental_separate_library_selectors">Separate library selectors for Home and Browse</string>
     <string name="experimental_separate_library_selectors_desc">Browse gets its own library button and remembers its own library. Off: the button is only on Home and Browse follows it.</string>

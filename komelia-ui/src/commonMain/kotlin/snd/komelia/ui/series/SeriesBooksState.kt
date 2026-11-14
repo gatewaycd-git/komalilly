@@ -177,11 +177,14 @@ class SeriesBooksState(
             // Browse > Books lists only books that can be read here: offline that means downloaded ones
             // (series pages still show the greyed-out rest of the series)
             val pageResponse = if (library != null) bookApi.getDownloadedBookList(
-                search = KomgaBookSearch(condition = condition.toBookCondition(), fullTextSearch = null),
+                search = KomgaBookSearch(
+                    condition = condition.toBookCondition(),
+                    fullTextSearch = filter.searchTerm.ifBlank { null },
+                ),
                 pageRequest = pageRequest,
             ) else bookApi.getBookList(
                 conditionBuilder = condition,
-                fullTextSearch = null,
+                fullTextSearch = filter.searchTerm.ifBlank { null },
                 pageRequest = pageRequest,
             )
 

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
 import androidx.compose.runtime.getValue
@@ -397,6 +398,15 @@ class SeriesFilterState(
         isChanged = false
         mutableFilterState.value = DEFAULT
     }
+
+    /** Browse's filter chips: change the filter directly (e.g. drop one value). */
+    fun update(transform: (SeriesFilter) -> SeriesFilter) {
+        mutableFilterState.update(transform)
+        checkIfAllDefault()
+    }
+
+    /** Browse's Reset / Clear all: every filter back to "any", keeping the search and the sort. */
+    fun clearFilters() = update { DEFAULT.copy(searchTerm = it.searchTerm, sortOrder = it.sortOrder) }
 
     fun resetTagFilters() {
         mutableFilterState.update {

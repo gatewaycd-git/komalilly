@@ -2,6 +2,19 @@
 package snd.komelia.ui.library
 
 import snd.komelia.ui.LocalEndlessScroll
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.runtime.saveable.rememberSaveable
+import org.jetbrains.compose.resources.pluralStringResource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_search_series
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_search_books
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_show_series
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_show_books
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_list_series_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_books_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_per_page
+import snd.komelia.ui.common.components.PageSizeSelectionDropdown
+import snd.komelia.ui.series.view.SeriesFilterContent
+import snd.komelia.ui.series.view.BookFilterFields
 import snd.komelia.ui.common.components.LoadMoreOnScroll
 import snd.komelia.ui.series.view.BooksBulkActionsToolbar
 import snd.komelia.ui.common.menus.bulk.BottomPopupBulkActionsPanel
@@ -121,6 +134,44 @@ class LibraryScreen(
             onDispose { vm.stopKomgaEventHandler() }
         }
 
+        // fork: one search for Series and Books (it follows to the other tab), filters in a sheet
+        var searchTerm by rememberSaveable { mutableStateOf(vm.seriesTabState.filterState.state.value.searchTerm) }
+        var showFilters by remember { mutableStateOf(false) }
+        val focusManager = LocalFocusManager.current
+        LaunchedEffect(searchTerm, vm.currentTab) {
+            when (vm.currentTab) {
+                SERIES -> vm.seriesTabState.filterState.onSearchTermChange(searchTerm)
+                BOOKS -> vm.booksTabState.filterState.onSearchTermChange(searchTerm)
+                else -> {}
+            }
+        }
+        val seriesFilters = seriesAppliedFilters(vm.seriesTabState.filterState)
+        val booksFilters = booksAppliedFilters(vm.booksTabState.filterState)
+        val headerSearch = when (vm.currentTab) {
+            SERIES, BOOKS -> BrowseHeaderSearch(
+                term = searchTerm,
+                onTermChange = { searchTerm = it },
+                placeholder = stringResource(
+                    if (vm.currentTab == SERIES) Res.string.browse_search_series else Res.string.browse_search_books
+                ),
+                filterCount = if (vm.currentTab == SERIES) seriesFilters.size else booksFilters.size,
+                onFiltersClick = {
+                    // otherwise the search box takes focus back (and the keyboard opens) when the sheet closes
+                    focusManager.clearFocus()
+                    showFilters = true
+                },
+            )
+
+            else -> null
+        }
+        if (showFilters) {
+            when (vm.currentTab) {
+                SERIES -> SeriesFiltersSheet(vm.seriesTabState, seriesFilters.isNotEmpty()) { showFilters = false }
+                BOOKS -> BooksFiltersSheet(vm.booksTabState, booksFilters.isNotEmpty()) { showFilters = false }
+                else -> showFilters = false
+            }
+        }
+
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
             when (val state = vm.state.collectAsState().value) {
                 is Error -> ErrorContent(message = errorMessage(state.exception, "Unknown Error"), onReload = vm::reload)
@@ -128,6 +179,7 @@ class LibraryScreen(
                     Column {
                         if (vm.showToolbar.collectAsState().value) {
                             LibraryToolBar(
+                                search = headerSearch,
                                 library = vm.library.collectAsState().value,
                                 currentTab = vm.currentTab,
                                 collectionsCount = vm.collectionsCount,
@@ -142,10 +194,11 @@ class LibraryScreen(
 
                         when (vm.currentTab) {
                             // the library's actions (scan, refresh metadata, ...) live only in the libraries drawer
-                            SERIES -> BrowseTab(seriesTabState = vm.seriesTabState)
+                            SERIES -> BrowseTab(seriesTabState = vm.seriesTabState, applied = seriesFilters)
                             BOOKS -> BooksTab(
                                 booksState = vm.booksTabState,
                                 cardWidth = vm.cardWidth.collectAsState().value,
+                                applied = booksFilters,
                             )
 
                             COLLECTIONS -> CollectionsTab(vm.collectionsTabState)
@@ -161,6 +214,7 @@ class LibraryScreen(
     @Composable
     private fun BrowseTab(
         seriesTabState: LibrarySeriesTabState,
+        applied: List<AppliedFilter>,
     ) {
         val navigator = LocalNavigator.currentOrThrow
         LaunchedEffect(seriesTabState) { seriesTabState.initialize(seriesFilter) }
@@ -199,6 +253,17 @@ class LibraryScreen(
 
                     minSize = seriesTabState.cardWidth.collectAsState().value,
                     onLoadMore = if (LocalEndlessScroll.current) seriesTabState::loadMore else null,
+                    browseChips = {
+                        val total = seriesTabState.totalSeriesCount
+                        BrowseFilterChipsRow(
+                            countLabel = if (loading && total == 0) null
+                            else pluralStringResource(Res.plurals.series_list_series_count, total, total),
+                            sortChoices = seriesSortChoices(seriesTabState.filterState),
+                            applied = applied,
+                            onClearAll = seriesTabState.filterState::clearFilters,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        )
+                    },
                 )
             }
         }
@@ -208,6 +273,7 @@ class LibraryScreen(
     private fun BooksTab(
         booksState: SeriesBooksState,
         cardWidth: Dp,
+        applied: List<AppliedFilter>,
     ) {
         val navigator = LocalNavigator.currentOrThrow
         val coroutineScope = rememberCoroutineScope()
@@ -266,6 +332,15 @@ class LibraryScreen(
                 bookContextMenuActions = booksState.bookMenuActions(),
                 scrollState = scrollState,
                 endlessScroll = endlessScroll,
+                browseChips = { total ->
+                    BrowseFilterChipsRow(
+                        countLabel = pluralStringResource(Res.plurals.series_books_count, total, total),
+                        sortChoices = booksSortChoices(booksState.filterState),
+                        applied = applied,
+                        onClearAll = booksState.filterState::clearFilters,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    )
+                },
             )
         }
         if (endlessScroll) LoadMoreOnScroll(scrollState, booksState::loadMore)
@@ -345,8 +420,61 @@ class LibraryScreen(
 
 }
 
+/** What the header's search box and Filters button act on (Series and Books tabs only). */
+class BrowseHeaderSearch(
+    val term: String,
+    val onTermChange: (String) -> Unit,
+    val placeholder: String,
+    val filterCount: Int,
+    val onFiltersClick: () -> Unit,
+)
+
+@Composable
+private fun SeriesFiltersSheet(state: LibrarySeriesTabState, anyApplied: Boolean, onDismiss: () -> Unit) {
+    val total = state.totalSeriesCount
+    val endless = LocalEndlessScroll.current
+    BrowseFiltersSheet(
+        resultLabel = pluralStringResource(Res.plurals.browse_show_series, total, total),
+        resetEnabled = anyApplied,
+        onReset = state.filterState::clearFilters,
+        onDismiss = onDismiss,
+    ) { fieldWidth ->
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SeriesFilterContent(state.filterState, onDismiss, inSheet = true, fieldWidth = fieldWidth)
+            // page size only matters with page numbers (endless scroll off)
+            if (!endless) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.sort_filter_per_page))
+                Spacer(Modifier.width(12.dp))
+                PageSizeSelectionDropdown(state.pageLoadSize.collectAsState().value, state::onPageSizeChange)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BooksFiltersSheet(state: SeriesBooksState, anyApplied: Boolean, onDismiss: () -> Unit) {
+    val data = (state.state.collectAsState().value as? LoadState.Success<SeriesBooksState.BooksData>)?.value
+    val total = data?.totalBooks ?: 0
+    val endless = LocalEndlessScroll.current
+    BrowseFiltersSheet(
+        resultLabel = pluralStringResource(Res.plurals.browse_show_books, total, total),
+        resetEnabled = anyApplied,
+        onReset = state.filterState::clearFilters,
+        onDismiss = onDismiss,
+    ) { _ ->
+        BookFilterFields(
+            filterState = state.filterState,
+            pageSize = if (endless) null else data?.pageSize,
+            onPageSizeChange = state::onBookPageSizeChange,
+            layout = data?.layout,
+            onLayoutChange = state::onBookLayoutChange,
+        )
+    }
+}
+
 @Composable
 fun LibraryToolBar(
+    search: BrowseHeaderSearch? = null,
     library: KomgaLibrary?,
     currentTab: LibraryTab,
     collectionsCount: Int,
@@ -390,18 +518,52 @@ fun LibraryToolBar(
     }
     val padding = Modifier.fillMaxWidth().padding(start = page.margin, end = page.margin, top = 6.dp, bottom = 6.dp)
     if (LocalWindowWidth.current == COMPACT) {
+        // phones: search and filters are two icons; the magnifier opens a search row under the chips
+        var searchOpen by rememberSaveable { mutableStateOf(false) }
+        val showSearch = search != null && (searchOpen || search.term.isNotEmpty())
         Column(padding) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 title()
                 Spacer(Modifier.weight(1f))
+                if (search != null) {
+                    BrowseSearchIconButton(active = showSearch) {
+                        if (showSearch) {
+                            searchOpen = false
+                            search.onTermChange("")
+                        } else searchOpen = true
+                    }
+                    FiltersButton(search.filterCount, search.onFiltersClick, iconOnly = true)
+                }
                 pill()
             }
             chips(Modifier.fillMaxWidth())
+            if (showSearch) {
+                BrowseSearchField(
+                    term = search.term,
+                    onTermChange = search.onTermChange,
+                    placeholder = search.placeholder,
+                    autoFocus = searchOpen && search.term.isEmpty(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                )
+            }
         }
     } else {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = padding) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = padding,
+        ) {
             title()
             chips(Modifier.weight(1f))
+            if (search != null) {
+                BrowseSearchField(
+                    term = search.term,
+                    onTermChange = search.onTermChange,
+                    placeholder = search.placeholder,
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
+                )
+                FiltersButton(search.filterCount, search.onFiltersClick)
+            }
             pill()
         }
     }

@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_search
@@ -77,6 +78,9 @@ import snd.komga.client.series.KomgaSeriesStatus
 fun SeriesFilterContent(
     filterState: SeriesFilterState,
     onDismiss: () -> Unit,
+    /** Browse's Filters sheet: no search box or Reset/Hide row (the sheet has its own), fields [fieldWidth] wide. */
+    inSheet: Boolean = false,
+    fieldWidth: Dp? = null,
 ) {
     val widthClass = LocalWindowWidth.current
 
@@ -86,7 +90,7 @@ fun SeriesFilterContent(
             FULL -> 20.dp
         }
     }
-    val width = remember(widthClass) {
+    val width = fieldWidth ?: remember(widthClass) {
         when (widthClass) {
             COMPACT -> 400.dp
             MEDIUM -> 220.dp
@@ -100,7 +104,7 @@ fun SeriesFilterContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing)
     ) {
-        FlowRow(
+        if (!inSheet) FlowRow(
             horizontalArrangement = Arrangement.spacedBy(spacing),
             verticalArrangement = Arrangement.Center,
         ) {
@@ -149,7 +153,7 @@ fun SeriesFilterContent(
         }
 
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing),
+            horizontalArrangement = Arrangement.spacedBy(if (inSheet) 10.dp else spacing),
             verticalArrangement = Arrangement.spacedBy(spacing),
         ) {
             FilterDropdownChoice(

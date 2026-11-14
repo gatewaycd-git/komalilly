@@ -119,9 +119,15 @@ Changes compared to upstream:
 - **Calmer error pages**: an icon, a short title ("Can't reach the server" / "Something went wrong"), the details,
   and Try again / Go back buttons, matching the "Waiting for the server" page. The offline timeout setting says
   what happens at the timeout: "Switch to downloads after..." or "Ask about going offline after...".
-- **One "Sort & filter" button**: Browse and series book lists show the count plus a single Sort & filter button
+- **One "Sort & filter" button** on series pages: the book list shows the count plus a single Sort & filter button
   (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
   and Grid/List moved into the filter sheet.
+- **Browse: search in the open, filters behind one button**: Browse's header has a search box (on phones a
+  magnifier that opens a search row) and a "Filters" button, in the same style as Home's Customize, with the
+  number of filters applied. Filters opens a sheet (Reset, and "Show 12 series" with a live count). Under the
+  header: the result count, a Sort chip, one removable chip per applied filter and "Clear all". The search follows
+  you between Series and Books; Books can now be searched at all (it had no search). Also fixes an upstream bug:
+  the books filter compared itself with the series filter's defaults, so it always counted as changed.
 - **Up next on series pages**: the book the Continue button opens gets an orange outline, labelled "Reading" (in progress) or "Up next"
   (first unread),
   so you can see where you are at a glance (finished books keep their ✓; covers are never faded for being read,

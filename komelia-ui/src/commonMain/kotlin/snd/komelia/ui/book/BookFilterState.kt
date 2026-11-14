@@ -16,7 +16,7 @@ import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaReferentialApi
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.book.BooksFilterState.BooksSort
-import snd.komelia.ui.series.SeriesFilter.Companion.DEFAULT
+import snd.komelia.ui.book.BookFilter.Companion.DEFAULT
 import snd.komelia.ui.series.SeriesFilterState.TagExclusionMode
 import snd.komelia.ui.series.SeriesFilterState.TagInclusionMode
 import snd.komga.client.book.KomgaReadStatus
@@ -26,6 +26,8 @@ import snd.komga.client.common.KomgaSort.KomgaBooksSort
 import snd.komga.client.search.BookConditionBuilder
 import snd.komga.client.search.KomgaSearchCondition
 data class BookFilter(
+    /** Browse > Books' search box (series pages don't search). */
+    val searchTerm: String = "",
     val sortOrder: BooksSort = BooksSort.NUMBER_ASC,
     val readStatus: List<KomgaReadStatus> = emptyList(),
     val includeTags: List<String> = emptyList(),
@@ -111,6 +113,21 @@ class BooksFilterState(
                 .distinctBy { it.name }
         }
     }
+
+    fun onSearchTermChange(searchTerm: String) {
+        if (state.value.searchTerm == searchTerm) return
+        mutableFilterState.update { it.copy(searchTerm = searchTerm) }
+        checkIfAllDefault()
+    }
+
+    /** Browse's filter chips: change the filter directly (e.g. drop one value). */
+    fun update(transform: (BookFilter) -> BookFilter) {
+        mutableFilterState.update(transform)
+        checkIfAllDefault()
+    }
+
+    /** Browse's Reset / Clear all: every filter back to "any", keeping the search and the sort. */
+    fun clearFilters() = update { DEFAULT.copy(searchTerm = it.searchTerm, sortOrder = it.sortOrder) }
 
     fun onSortOrderChange(sortOrder: BooksSort) {
         mutableFilterState.update { current ->
