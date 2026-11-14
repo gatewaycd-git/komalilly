@@ -35,6 +35,9 @@ Changes compared to upstream:
   buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
   go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
   Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
+- **The Appearance preview stays in view**: once the page scrolls past it, the preview is pinned at the top and the
+  settings scroll under it, so every change shows as it is made (also on Custom colours). On screens where the
+  preview would take more than 65% of the visible height it scrolls away as before.
 - **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
   preview), Library & browsing (card width, show unavailable books, show file details), Reading (comics and EPUB on one
   screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account

@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.foundation.layout.offset
 import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.theme.factor
 import snd.komelia.ui.theme.headingFontFamily
@@ -119,7 +124,8 @@ private enum class AppearanceSheet { SECOND_COLOUR, CARD_WIDTH }
  * cards, the page you're on in the reader), then the theme controls on the page itself: a four-way mode switch,
  * the palettes as a row of swatches, and, with Second accent on, a second row of swatches to pick it. The rainbow
  * swatch of the palette row opens Custom colours (its own page, preview kept at the top); the one of the second
- * row opens a colour sheet. Changes apply app-wide at once, so the preview simply draws with the current theme.
+ * row opens a colour sheet. Changes apply app-wide at once, so the preview simply draws with the current theme, and
+ * it stays pinned at the top while the settings scroll ([PinnedPreview]).
  */
 @Composable
 fun AppearanceSettingsContent(
@@ -155,7 +161,10 @@ fun AppearanceSettingsContent(
     }
     if (page != AppearancePage.MAIN) BackPressHandler { go(AppearancePage.MAIN) }
 
+    val pin = remember { PreviewPin() }
     BoxWithConstraints {
+    // where the page's content starts: the preview stays pinned here once the page scrolls past it
+    Spacer(Modifier.onGloballyPositioned { pin.anchorY = it.positionInRoot().y })
     // wide panes (landscape tablets, desktop): the live preview on the left, the settings on the right
     val twoColumns = page == AppearancePage.MAIN && maxWidth >= 860.dp
     Column(
@@ -166,24 +175,25 @@ fun AppearanceSettingsContent(
             AppearancePage.MAIN -> if (twoColumns) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionLabel(stringResource(Res.string.appearance_preview))
-                    ThemePreview(preview, cardWidth, theme.readerFollowsTheme)
+                    PinnedPreview(pin) { ThemePreview(preview, cardWidth, theme.readerFollowsTheme) }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MainPage(
                         theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
                         showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
                         onOpen = { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
+                        pin = pin,
                     )
                 }
             } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MainPage(
                     theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
                     showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
-                    onOpen = { go(it) }, textSize = textSize, onTextSizeChange = onTextSizeChange,
+                    onOpen = { go(it) }, textSize = textSize, onTextSizeChange = onTextSizeChange, pin = pin,
                 )
             }
 
-            AppearancePage.CUSTOM -> CustomPage(theme, onThemeChange, cardWidth, preview,
+            AppearancePage.CUSTOM -> CustomPage(theme, onThemeChange, cardWidth, preview, pin,
                 onBack = { go(AppearancePage.MAIN) })
         }
     }
@@ -207,13 +217,14 @@ private fun MainPage(
     showPreview: Boolean = true,
     textSize: TextSize = TextSize.AUTO,
     onTextSizeChange: (TextSize) -> Unit = {},
+    pin: PreviewPin,
 ) {
     var sheet by remember { mutableStateOf<AppearanceSheet?>(null) }
     val palette = Palettes.of(theme)
 
     if (showPreview) {
         SectionLabel(stringResource(Res.string.appearance_preview))
-        ThemePreview(preview, cardWidth, theme.readerFollowsTheme)
+        PinnedPreview(pin) { ThemePreview(preview, cardWidth, theme.readerFollowsTheme) }
     }
 
     SectionLabel(stringResource(Res.string.appearance_theme))
@@ -437,10 +448,11 @@ private fun ColumnScope.CustomPage(
     onThemeChange: (ThemeSettings) -> Unit,
     cardWidth: Dp,
     preview: ThemePreviewContent?,
+    pin: PreviewPin,
     onBack: () -> Unit,
 ) {
     BackRow(stringResource(Res.string.appearance_custom_colours), onBack)
-    ThemePreview(preview, cardWidth, theme.readerFollowsTheme)
+    PinnedPreview(pin) { ThemePreview(preview, cardWidth, theme.readerFollowsTheme) }
 
     val isCustom = theme.palette == ThemeSettings.CUSTOM_PALETTE
     val base = Palettes.of(theme)
@@ -520,6 +532,39 @@ private fun ColumnScope.CustomPage(
 }
 
 // ---------------------------------------------------------------- preview
+
+/** Where the Appearance page's content starts on screen, so the preview knows where to stay. */
+private class PreviewPin {
+    var anchorY = 0f
+}
+
+/**
+ * Keeps the preview in view: once the page scrolls past it, it stays at the top and the settings scroll under it, so
+ * a change shows in the preview as it is made. Only when the preview leaves room for the settings (at most 65% of
+ * the visible height); otherwise it scrolls away as before.
+ */
+@Composable
+private fun PinnedPreview(pin: PreviewPin, content: @Composable () -> Unit) {
+    val scroll = LocalSettingsScroll.current
+    // how far below the top of the page the preview sits, and how tall it is
+    var gap by remember { mutableIntStateOf(0) }
+    var height by remember { mutableIntStateOf(0) }
+    Box(
+        Modifier
+            .onGloballyPositioned {
+                gap = (it.positionInRoot().y - pin.anchorY).roundToInt()
+                height = it.size.height
+            }
+            .zIndex(1f)
+            .offset {
+                val fits = scroll != null && height <= scroll.viewportSize * 0.65f
+                IntOffset(0, if (fits) (scroll!!.value - gap).coerceAtLeast(0) else 0)
+            }
+            // opaque, with a little room below, so the settings don't show through or touch it
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(bottom = 8.dp)
+    ) { content() }
+}
 
 @Composable
 private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFollowsTheme: Boolean) {
