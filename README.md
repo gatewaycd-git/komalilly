@@ -53,6 +53,8 @@ Changes compared to upstream:
 - **Interface corners** (experimental; Settings > Advanced > Experimental > "Interface corners", off by default):
   adds a second corners setting to Appearance. "Corners" becomes "Cover corners" and only changes covers;
   "Interface corners" changes cards, chips, dialogs, sheets and buttons. Off, the one Corners setting changes both.
+  Outlines drawn around a cover (the "Up next"/"Reading" accent, the Appearance preview's reading outline, Komf's
+  selected result) follow the cover corners, so they always hug the cover.
 - **The Appearance preview stays in view**: once the page scrolls past it, the preview is pinned at the top and the
   settings scroll under it, so every change shows as it is made (also on Custom colours). While pinned it floats
   on a shadow. On screens where the

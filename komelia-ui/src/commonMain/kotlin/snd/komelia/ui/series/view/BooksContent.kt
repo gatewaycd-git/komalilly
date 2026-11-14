@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.common.cards.CoverShape
 import snd.komelia.ui.theme.cornerShape
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_reading_now
 import snd.komelia.ui.heartbeat.LocalServerAvailability
@@ -669,7 +670,8 @@ private fun LazyGridScope.BooksGrid(
                 onSelect = onBookSelect?.let { { onBookSelect(book) } },
                 // the book the Continue button opens: an accent outline and label. Read books are not faded:
                 // grey/faded covers only mean "not available right now" (user, 2026-11-10); they keep their ✓ badge.
-                modifier = if (upNext) Modifier.border(3.dp, cardAccent(), cornerShape(8.dp)) else Modifier,
+                // the outline hugs the cover, so it follows Cover corners (not Interface corners)
+                modifier = if (upNext) Modifier.border(3.dp, cardAccent(), CoverShape) else Modifier,
             )
             if (upNext) {
                 Text(

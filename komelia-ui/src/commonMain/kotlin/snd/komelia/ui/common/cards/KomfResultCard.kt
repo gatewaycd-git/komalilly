@@ -179,7 +179,7 @@ private fun ResultCardOverlay(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered = interactionSource.collectIsHoveredAsState()
     val selectionModifier = if (isSelected) {
-        Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.secondary), cornerShape(5.dp))
+        Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.secondary), CoverShape)
     } else if (isHovered.value) overlayBorderModifier()
     else Modifier
 

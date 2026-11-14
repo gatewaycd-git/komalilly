@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.common.cards.CoverShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
 import snd.komelia.ui.theme.coverShape
@@ -670,7 +671,7 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                                         .width(cardWidth)
                                         .then(
                                             if (reading) Modifier.border(
-                                                3.dp, MaterialTheme.colorScheme.tertiary, cornerShape(8.dp)
+                                                3.dp, MaterialTheme.colorScheme.tertiary, CoverShape
                                             ) else Modifier
                                         ),
                                 )
