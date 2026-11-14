@@ -655,8 +655,8 @@
     <string name="settings_endless_scroll">Endless scrolling</string>
     <string name="browse_title">Browse</string>
     <string name="library_pick">Choose library</string>
-    <string name="experimental_library_home_only">Library button only on Home</string>
-    <string name="experimental_library_home_only_desc">Browse loses its library button and follows the library picked on Home.</string>
+    <string name="experimental_separate_library_selectors">Separate library selectors for Home and Browse</string>
+    <string name="experimental_separate_library_selectors_desc">Browse gets its own library button and remembers its own library. Off: the button is only on Home and Browse follows it.</string>
     <string name="settings_show_search_tab">Search button on the bottom bar</string>
     <string name="settings_show_search_tab_desc">Adds Search next to Browse and Home. Browse already has a search box, so this is off.</string>
     <string name="settings_hide_library_tools">Hide edit and library tools</string>

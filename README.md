@@ -34,8 +34,9 @@ Changes compared to upstream:
   outlined library button (library icon, name, arrow) on the right; phones put it beside the title with the chips
   below. Each screen keeps its own library, remembered across restarts, and Home's shelves and Continue reading card
   now follow Home's library. The button is hidden when there is only one library and nothing else to offer. The
-  swipe-in libraries drawer is gone on phones and tablets. Settings > Advanced > Experimental > "Library button only
-  on Home" removes it from Browse and makes Browse follow Home's choice.
+  swipe-in libraries drawer is gone on phones and tablets. By default the button is only on Home and Browse follows
+  Home's choice; Settings > Advanced > Experimental > "Separate library selectors for Home and Browse" gives Browse
+  its own button and its own remembered library.
 - **Search button off the bottom bar** (Settings > Library & browsing > "Search button on the bottom bar", off by
   default): Browse already has a search box, so the bar is Browse, Home and Settings; the switch brings Search back.
 - **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide edit and library tools"):

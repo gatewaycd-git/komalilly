@@ -36,8 +36,8 @@ data class AppSettings(
     val homeLibrary: String? = null,
     /** Browse's library ("" = all libraries, null = none picked yet: the first library). */
     val browseLibrary: String? = null,
-    /** Experimental: the library button is only on Home and its choice applies to Browse too. */
-    val libraryButtonHomeOnly: Boolean = false,
+    /** The library button is only on Home and its choice applies to Browse too. On by default; off = separate selectors. */
+    val libraryButtonHomeOnly: Boolean = true,
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

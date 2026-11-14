@@ -71,8 +71,8 @@ val LocalHomeLibrary = compositionLocalOf<KomgaLibraryId?> { null }
 /** Switches Home to a library (null = all libraries); provided by MainScreen. */
 val LocalSelectHomeLibrary = staticCompositionLocalOf<((KomgaLibraryId?) -> Unit)?> { null }
 
-/** Experimental setting: the library button is only on Home and Browse follows it; provided by MainScreen. */
-val LocalLibraryButtonHomeOnly = compositionLocalOf { false }
+/** The library button is only on Home and Browse follows it (off with "Separate library selectors"); provided by MainScreen. */
+val LocalLibraryButtonHomeOnly = compositionLocalOf { true }
 
 /** Hamburger that opens the libraries drawer (desktop). */
 @Composable

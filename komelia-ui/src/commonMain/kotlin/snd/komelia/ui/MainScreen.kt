@@ -114,7 +114,7 @@ class MainScreen(
                     vm.selectBrowseLibrary(id)
                     navigator.replaceAll(LibraryScreen(id))
                 },
-                // fork: Home has its own library; with "Library button only on Home" Browse follows it
+                // fork: Home has its own library; unless "Separate library selectors" is on, Browse follows it
                 LocalHomeLibrary provides homeLibraryId,
                 LocalSelectHomeLibrary provides { id -> vm.selectHomeLibrary(id) },
                 LocalLibraryButtonHomeOnly provides homeOnly,
@@ -127,7 +127,7 @@ class MainScreen(
                     }
                 }
             }
-            // "Library button only on Home" switched on, or Home's library changed, while Browse is open
+            // "Separate library selectors" switched off, or Home's library changed, while Browse is open
             LaunchedEffect(homeOnly, homeLibraryId) {
                 val browse = navigator.lastItem as? LibraryScreen
                 if (homeOnly && browse != null && browse.libraryId != homeLibraryId) {

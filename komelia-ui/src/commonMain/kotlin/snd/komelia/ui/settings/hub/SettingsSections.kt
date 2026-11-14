@@ -442,10 +442,11 @@ class AdvancedSettingsScreen : Screen {
                 }
                 RowDivider()
                 SwitchRow(
-                    stringResource(Res.string.experimental_library_home_only),
-                    stringResource(Res.string.experimental_library_home_only_desc),
-                    vm.libraryButtonHomeOnly.collectAsState().value,
-                    { vm.setLibraryButtonHomeOnly(it) },
+                    stringResource(Res.string.experimental_separate_library_selectors),
+                    stringResource(Res.string.experimental_separate_library_selectors_desc),
+                    // stored the other way round: the library button only on Home is the default
+                    !vm.libraryButtonHomeOnly.collectAsState().value,
+                    { vm.setLibraryButtonHomeOnly(!it) },
                 )
                 if (keepNext != null) {
                     RowDivider()

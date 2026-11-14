@@ -58,7 +58,7 @@ interface CommonSettingsRepository {
     fun getBrowseLibrary(): Flow<String?>
     suspend fun putBrowseLibrary(libraryId: String?)
 
-    /** Experimental: the library button is only on Home and its choice applies to Browse too. */
+    /** The library button is only on Home and its choice applies to Browse too (default); off = separate selectors. */
     fun getLibraryButtonHomeOnly(): Flow<Boolean>
     suspend fun putLibraryButtonHomeOnly(homeOnly: Boolean)
 

@@ -112,9 +112,9 @@ class MainScreenViewModel(
     /** The stored choices were read; the pages wait for this so Home loads once, for the right library. */
     val libraryChoiceLoaded = MutableStateFlow(false)
 
-    /** Experimental: the library button is only on Home and Browse follows Home's library. */
+    /** The library button is only on Home and Browse follows Home's library (the default). */
     val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly()
-        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+        .stateIn(screenModelScope, SharingStarted.Eagerly, true)
 
     init {
         screenModelScope.launch {
@@ -147,7 +147,7 @@ class MainScreenViewModel(
 
     /**
      * Browse's screen: the library last picked there (or all libraries, if that was picked); the server's first
-     * library when nothing was picked yet or the picked one is gone. With "Library button only on Home" it is
+     * library when nothing was picked yet or the picked one is gone. Unless "Separate library selectors" is on, it is
      * Home's library.
      */
     fun browseScreen(): LibraryScreen {
