@@ -643,6 +643,17 @@
     <string name="settings_advanced_about">About</string>
     <string name="settings_about_license">License</string>
     <string name="settings_about_license_value">Apache License 2.0</string>
+    <string name="oss_title">Open-source licenses</string>
+    <string name="oss_row_desc">The libraries, readers and typefaces the app includes</string>
+    <string name="oss_intro">Komalilly is built with software written by many other people. Each entry shows its license; tap one to read it.</string>
+    <string name="oss_group_native">Image and system libraries</string>
+    <string name="oss_native_intro">Compiled into the app from the source of the exact versions listed. Each entry links to that source. The app's own source, which builds them (including a small patch to libvips), is at github.com/Snd-R/Komelia, release 0.20.0.</string>
+    <string name="oss_group_source_included">Built from source with the app</string>
+    <string name="oss_group_epub">EPUB readers</string>
+    <string name="oss_group_fonts">Typefaces</string>
+    <string name="oss_group_libraries">Kotlin and Android libraries (%1$d)</string>
+    <string name="oss_bundled_packages">Libraries included in this reader</string>
+    <string name="oss_source">Source of this version: %1$s</string>
     <string name="settings_about_license_intro">Komalilly is a modified fork of Komelia by Snd-R, distributed under the same license. Files changed in the fork carry a notice saying so.</string>
     <string name="settings_about_upstream">Based on Komelia by Snd-R</string>
     <string name="settings_advanced_version">Komalilly %1$s, a fork of Komelia</string>

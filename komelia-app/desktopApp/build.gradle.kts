@@ -7,6 +7,21 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.aboutLibrariesJvm)
+}
+
+// fork: the libraries the desktop app ships, with their licences, for Settings > Advanced > Open-source licences.
+// Re-run after changing dependencies: ./gradlew :komelia-app:desktopApp:exportLibraryDefinitions
+aboutLibraries {
+    export {
+        outputFile = rootProject.file("komelia-ui/src/commonMain/composeResources/files/aboutlibraries-desktop.json")
+        prettyPrint = true
+        excludeFields.addAll("developers", "funding", "description", "organization", "scm")
+    }
+    collect {
+        fetchRemoteLicense = false
+        fetchRemoteFunding = false
+    }
 }
 
 group = "io.github.snd-r.komelia"

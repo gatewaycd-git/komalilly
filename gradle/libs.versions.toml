@@ -134,5 +134,8 @@ kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref =
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+# fork: the open-source licences page lists the app's libraries from this plugin's export
+aboutLibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version = "15.3.0" }
+aboutLibrariesJvm = { id = "com.mikepenz.aboutlibraries.plugin", version = "15.3.0" }
 # fork: linter, run by CI on every push (./gradlew detekt)
 detekt = { id = "dev.detekt", version = "2.0.0-alpha.6" }

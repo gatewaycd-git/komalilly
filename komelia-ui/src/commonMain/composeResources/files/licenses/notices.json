@@ -1,0 +1,260 @@
+{
+ "native": [
+  {
+   "name": "libvips",
+   "version": "8.18.5",
+   "license": "LGPL-2.1-or-later",
+   "file": "native-libvips.txt",
+   "website": "https://github.com/libvips/libvips",
+   "source": "7c28da9c2b8b5b8defe54f2ae92ee474c0e2d6e4",
+   "note": "The image library behind the comic reader. Built with a small patch (thumbnail resampling kernel): https://github.com/Snd-R/Komelia/tree/0.20.0/cmake/external/patches"
+  },
+  {
+   "name": "GLib (glib, gobject, gio, gmodule)",
+   "version": "2.88.3",
+   "license": "LGPL-2.1-or-later",
+   "file": "lgpl-2.1.txt",
+   "website": "https://gitlab.gnome.org/GNOME/glib",
+   "source": "43bc79ea8803e33c5eb368085e2d5906f9f98079",
+   "note": null
+  },
+  {
+   "name": "proxy-libintl",
+   "version": "0.5",
+   "license": "LGPL-2.0-or-later",
+   "file": "lgpl-2.0.txt",
+   "website": "https://github.com/frida/proxy-libintl",
+   "source": "0.5",
+   "note": null
+  },
+  {
+   "name": "GNU libiconv",
+   "version": "1.18",
+   "license": "LGPL-2.1-or-later",
+   "file": "lgpl-2.1.txt",
+   "website": "https://www.gnu.org/software/libiconv/",
+   "source": "https://mirrors.kernel.org/gnu/libiconv/libiconv-1.18.tar.gz",
+   "note": null
+  },
+  {
+   "name": "libheif",
+   "version": "1.23.1",
+   "license": "LGPL-3.0-or-later",
+   "file": "native-libheif.txt",
+   "website": "https://github.com/strukturag/libheif",
+   "source": "2c4bbb54c2738d4a5efbbe3e5fa1d5d76bb88eb0",
+   "note": null
+  },
+  {
+   "name": "libde265",
+   "version": "1.1.1",
+   "license": "LGPL-3.0-or-later",
+   "file": "native-libde265.txt",
+   "website": "https://github.com/strukturag/libde265",
+   "source": "4dd701fffac01632ffd5cabc5ef10deb56accba1",
+   "note": null
+  },
+  {
+   "name": "libexif",
+   "version": "0.6.26",
+   "license": "LGPL-2.1-or-later",
+   "file": "native-libexif.txt",
+   "website": "https://github.com/libexif/libexif",
+   "source": "b2edc5a8adf4d1b79ce9413a9c9d8f3ab871c082",
+   "note": null
+  },
+  {
+   "name": "libjpeg-turbo",
+   "version": "3.2.0",
+   "license": "IJG, BSD-3-Clause, Zlib",
+   "file": "native-libjpeg-turbo.txt",
+   "website": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+   "source": "b47f048e2387a31842e6c09b89d55a1772ed06c9",
+   "note": "This software is based in part on the work of the Independent JPEG Group."
+  },
+  {
+   "name": "libjxl (JPEG XL)",
+   "version": "0.11.0",
+   "license": "BSD-3-Clause",
+   "file": "native-libjxl.txt",
+   "website": "https://github.com/libjxl/libjxl",
+   "source": "4df1e9eccdf86b8df4c0c7c08f529263906f9c4f",
+   "note": null
+  },
+  {
+   "name": "Highway",
+   "version": "1.4.0",
+   "license": "Apache-2.0 OR BSD-3-Clause",
+   "file": "native-highway.txt",
+   "website": "https://github.com/google/highway",
+   "source": "2607d3b5b0113992fe84d3848859eae13b3b52c1",
+   "note": null
+  },
+  {
+   "name": "libwebp",
+   "version": "1.6.0",
+   "license": "BSD-3-Clause",
+   "file": "native-libwebp.txt",
+   "website": "https://chromium.googlesource.com/webm/libwebp",
+   "source": "991170bbab3e6afc74666d124f3f1dc7be942cd0",
+   "note": null
+  },
+  {
+   "name": "libpng",
+   "version": "1.6.58",
+   "license": "libpng-2.0",
+   "file": "native-libpng.txt",
+   "website": "https://github.com/pnggroup/libpng",
+   "source": "3061454d980de7d53608f594194cfac722721d2a",
+   "note": null
+  },
+  {
+   "name": "LibTIFF",
+   "version": "4.7.2",
+   "license": "libtiff",
+   "file": "native-libtiff.txt",
+   "website": "https://gitlab.com/libtiff/libtiff",
+   "source": "d01a94be176f5f6a87f7ee1c0b32e65416aa2b4d",
+   "note": null
+  },
+  {
+   "name": "dav1d",
+   "version": "1.5.4",
+   "license": "BSD-2-Clause",
+   "file": "native-dav1d.txt",
+   "website": "https://code.videolan.org/videolan/dav1d",
+   "source": "54706fc6bc0cdecab7e9593974a4039cc038fca7",
+   "note": null
+  },
+  {
+   "name": "Little CMS",
+   "version": "2.19.1",
+   "license": "MIT",
+   "file": "native-lcms2.txt",
+   "website": "https://github.com/mm2/Little-CMS",
+   "source": "21c582a594fe5279f90c0b93437c398f93bf62b0",
+   "note": null
+  },
+  {
+   "name": "Brotli",
+   "version": "1.2.0",
+   "license": "MIT",
+   "file": "native-brotli.txt",
+   "website": "https://github.com/google/brotli",
+   "source": "028fb5a23661f123017c060daa546b55cf4bde29",
+   "note": null
+  },
+  {
+   "name": "Expat",
+   "version": "2.8.2",
+   "license": "MIT",
+   "file": "native-expat.txt",
+   "website": "https://github.com/libexpat/libexpat",
+   "source": "c61098da494eea1cbd091118118dcee417faacea",
+   "note": null
+  },
+  {
+   "name": "libffi",
+   "version": "3.7.1",
+   "license": "MIT",
+   "file": "native-libffi.txt",
+   "website": "https://github.com/libffi/libffi",
+   "source": "5c1c43091ed611fdea774374355eb938c73a9157",
+   "note": null
+  },
+  {
+   "name": "zlib-ng",
+   "version": "2.3.3",
+   "license": "Zlib",
+   "file": "native-zlib-ng.txt",
+   "website": "https://github.com/zlib-ng/zlib-ng",
+   "source": "12731092979c6d07f42da27da673a9f6c7b13586",
+   "note": null
+  },
+  {
+   "name": "ONNX Runtime",
+   "version": "1.25.0",
+   "license": "MIT",
+   "file": "native-onnxruntime.txt",
+   "website": "https://github.com/microsoft/onnxruntime",
+   "source": "7a71bc575b189cdedea7fa2c0f87389f870bd10e",
+   "note": "Used for image upscaling. Its third-party notices are included with the licence."
+  },
+  {
+   "name": "LLVM OpenMP runtime (libomp)",
+   "version": null,
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "file": "native-libomp.txt",
+   "website": "https://github.com/llvm/llvm-project",
+   "source": "Android NDK",
+   "note": "Comes with the Android NDK; used by ONNX Runtime on Android."
+  }
+ ],
+ "sourceIncluded": [
+  {
+   "name": "ChipTextField",
+   "version": null,
+   "license": "Apache-2.0",
+   "file": "apache-2.0.txt",
+   "website": "https://github.com/Snd-R/ChipTextField",
+   "source": "7c575c550c83e95fb2c9eb44ffa35264becd8739",
+   "note": "Built from source with the app (third_party/ChipTextField)."
+  },
+  {
+   "name": "compose-sonner",
+   "version": null,
+   "license": "Apache-2.0",
+   "file": "apache-2.0.txt",
+   "website": "https://github.com/Snd-R/compose-sonner",
+   "source": "92c5c82d175a106f9779c8fad886679bf430d484",
+   "note": "Built from source with the app (third_party/compose-sonner)."
+  }
+ ],
+ "epubReaders": [
+  {
+   "name": "Komga EPUB reader",
+   "license": "MIT",
+   "website": "https://github.com/gotson/komga",
+   "packages": "komga-licenses.json",
+   "file": "epub-komga.txt"
+  },
+  {
+   "name": "ッツ Reader (ttsu)",
+   "license": "BSD-3-Clause",
+   "website": "https://github.com/ttu-ttu/ebook-reader",
+   "packages": "ttsu-licenses.json",
+   "file": "epub-ttsu.txt"
+  }
+ ],
+ "fonts": [
+  {
+   "name": "Bricolage Grotesque",
+   "license": "OFL-1.1",
+   "file": "../BRICOLAGE_GROTESQUE_OFL.txt",
+   "website": "https://github.com/ateliertriay/bricolage"
+  },
+  {
+   "name": "Literata",
+   "license": "OFL-1.1",
+   "file": "../LITERATA_OFL.txt",
+   "website": "https://github.com/googlefonts/literata"
+  },
+  {
+   "name": "Fraunces",
+   "license": "OFL-1.1",
+   "file": "../FRAUNCES_OFL.txt",
+   "website": "https://github.com/undercasetype/Fraunces"
+  }
+ ],
+ "licenseFiles": {
+  "cafe.adriel.voyager:": "lib-adrielcafe_voyager.txt",
+  "com.fleeksoft.ksoup:": "lib-fleeksoft_ksoup.txt",
+  "io.github.snd-r.komf:": "lib-Snd-R_komf.txt",
+  "io.github.snd-r:komga-client": "lib-Snd-R_komga-client.txt",
+  "io.github.vinceglb:filekit": "lib-vinceglb_FileKit.txt",
+  "org.slf4j:": "lib-qos-ch_slf4j.txt",
+  "com.github.hypfvieh:dbus-java": "lib-hypfvieh_dbus-java.txt",
+  "pt.davidafsilva.apple:jkeychain": "lib-davidafsilva_jkeychain.txt",
+  "com.github.javakeyring:java-keyring": "lib-javakeyring_java-keyring.txt"
+ }
+}

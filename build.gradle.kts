@@ -336,8 +336,12 @@ tasks.register<Sync>("buildEpubReaders") {
     from("$epubReaderKomga/dist/")
     from("$epubReaderTtsu/dist/")
     into(composeCommonResources)
-    // fork: Sync mirrors the bundles into the resources folder; keep the bundled license next to them
-    preserve { include("LICENSE.txt") }
+    // fork: Sync mirrors the bundles into the resources folder; it owns only the reader files (the bundles and
+    // their licence lists), everything else there (app licence, font licences, library list) is kept
+    preserve {
+        include("**")
+        exclude("*.html", "*-licenses.json")
+    }
 }
 
 tasks.register<Exec>("cmakeSystemDepsConfigure") {

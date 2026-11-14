@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_row_desc
 import snd.komelia.http.needsPlainHttp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_desc
@@ -530,6 +533,12 @@ class AdvancedSettingsScreen : Screen {
                     onClick = { navigator.push(LicenseScreen()) },
                 )
                 RowDivider()
+                HubRow(
+                    title = stringResource(Res.string.oss_title),
+                    description = stringResource(Res.string.oss_row_desc),
+                    onClick = { navigator.push(OpenSourceLicensesScreen()) },
+                )
+                RowDivider()
                 val uriHandler = LocalUriHandler.current
                 HubRow(
                     title = stringResource(Res.string.settings_about_upstream),
@@ -547,16 +556,8 @@ class LicenseScreen : Screen {
     override fun Content() {
         var text by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(Unit) {
-            // fork: the app's licence, then the bundled heading typefaces' (SIL Open Font License)
-            text = runCatching {
-                Res.readBytes("files/LICENSE.txt").decodeToString() +
-                    "\n\n\nBricolage Grotesque (headings)\n\n" +
-                    Res.readBytes("files/BRICOLAGE_GROTESQUE_OFL.txt").decodeToString() +
-                    "\n\n\nLiterata (headings, when picked in Appearance)\n\n" +
-                    Res.readBytes("files/LITERATA_OFL.txt").decodeToString() +
-                    "\n\n\nFraunces (headings, when picked in Appearance)\n\n" +
-                    Res.readBytes("files/FRAUNCES_OFL.txt").decodeToString()
-            }.getOrNull()
+            // fork: the app's own licence; the typefaces and libraries are on Open-source licenses
+            text = runCatching { Res.readBytes("files/LICENSE.txt").decodeToString() }.getOrNull()
         }
         SettingsScreenContainer(stringResource(Res.string.settings_about_license_value)) {
             Text(

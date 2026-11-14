@@ -6,6 +6,21 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.aboutLibraries)
+}
+
+// fork: the libraries the Android app ships, with their licences, for Settings > Advanced > Open-source licences.
+// Re-run after changing dependencies: ./gradlew :komelia-app:androidApp:exportLibraryDefinitions
+aboutLibraries {
+    export {
+        outputFile = rootProject.file("komelia-ui/src/commonMain/composeResources/files/aboutlibraries.json")
+        prettyPrint = true
+        excludeFields.addAll("developers", "funding", "description", "organization", "scm")
+    }
+    collect {
+        fetchRemoteLicense = false
+        fetchRemoteFunding = false
+    }
 }
 
 group = "io.github.snd-r.komelia"

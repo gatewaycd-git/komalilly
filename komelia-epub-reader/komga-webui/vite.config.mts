@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 // Plugins
 import Components from 'unplugin-vue-components/vite'
 import Vue from '@vitejs/plugin-vue'
@@ -7,6 +8,8 @@ import Vuetify, {transformAssetUrls} from 'vite-plugin-vuetify'
 import {defineConfig} from 'vite'
 import {fileURLToPath, URL} from 'node:url'
 import {viteSingleFile} from "vite-plugin-singlefile";
+// fork: the bundled npm packages and their licences, for the app's open-source licences page
+import {bundledLicenses} from "../bundled-licenses.mjs";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -18,6 +21,7 @@ export default defineConfig({
         // https://github.com/vuetifyjs/vuetify-loader/tree/master/packages/vite-plugin#readme
         Vuetify(),
         Components(),
+        bundledLicenses("komga-licenses.json"),
         viteSingleFile({useRecommendedBuildConfig: true}),
     ],
     define: {'process.env': {}},
