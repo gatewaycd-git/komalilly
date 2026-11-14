@@ -63,6 +63,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_filters
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_filters_reset
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_remove_filter
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_search
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_no_results
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.Button
@@ -235,12 +237,35 @@ fun BrowseFilterChipsRow(
     applied: List<AppliedFilter>,
     onClearAll: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Nothing matches the search and filters: say so under the chips instead of leaving the page blank. */
+    noResults: Boolean = false,
+) {
+    Column(modifier) {
+        ChipsRow(countLabel, sortChoices, applied, onClearAll)
+        if (noResults) {
+            Text(
+                stringResource(Res.string.browse_no_results),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChipsRow(
+    countLabel: String?,
+    sortChoices: List<SortChoice>,
+    applied: List<AppliedFilter>,
+    onClearAll: () -> Unit,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         val colors = MaterialTheme.colorScheme
         if (countLabel != null) {

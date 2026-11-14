@@ -163,6 +163,8 @@ fun LazyGridScope.SeriesBooksContent(
             upNextBookId = upNextBookId,
             upNextReading = upNextReading,
             dimRead = series != null,
+            // Browse says "nothing matches" under its chips instead
+            showEmptyText = browseChips == null,
         )
 
         if (!booksState.selectionMode && !endlessScroll) {
@@ -222,9 +224,10 @@ private fun LazyGridScope.BooksContent(
     upNextBookId: KomgaBookId?,
     upNextReading: Boolean,
     dimRead: Boolean,
+    showEmptyText: Boolean = true,
 ) {
     if (books.isEmpty()) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        if (showEmptyText) item(span = { GridItemSpan(maxLineSpan) }) {
             Text(stringResource(Res.string.series_no_books), modifier = Modifier.fillMaxWidth())
         }
     } else

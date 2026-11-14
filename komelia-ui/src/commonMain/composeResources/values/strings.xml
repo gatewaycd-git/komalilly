@@ -658,6 +658,7 @@
     <string name="browse_filters">Filters</string>
     <string name="browse_filters_reset">Reset</string>
     <string name="browse_clear_all">Clear all</string>
+    <string name="browse_no_results">Nothing matches. Remove a filter or change the search.</string>
     <string name="browse_remove_filter">Remove filter %1$s</string>
     <string name="browse_chip_not">Not %1$s</string>
     <string name="browse_chip_age">Age %1$s</string>

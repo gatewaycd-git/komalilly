@@ -255,6 +255,7 @@ class LibraryScreen(
                     onLoadMore = if (LocalEndlessScroll.current) seriesTabState::loadMore else null,
                     browseChips = {
                         val total = seriesTabState.totalSeriesCount
+                        val searching = seriesTabState.filterState.state.collectAsState().value.searchTerm.isNotBlank()
                         BrowseFilterChipsRow(
                             countLabel = if (loading && total == 0) null
                             else pluralStringResource(Res.plurals.series_list_series_count, total, total),
@@ -262,6 +263,8 @@ class LibraryScreen(
                             applied = applied,
                             onClearAll = seriesTabState.filterState::clearFilters,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            noResults = !loading && total == 0 &&
+                                (applied.isNotEmpty() || searching),
                         )
                     },
                 )
@@ -339,6 +342,7 @@ class LibraryScreen(
                         applied = applied,
                         onClearAll = booksState.filterState::clearFilters,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        noResults = total == 0,
                     )
                 },
             )
