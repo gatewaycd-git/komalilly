@@ -37,13 +37,15 @@ jobs:
             | tar xz -C komelia-infra/jni/src/androidMain
           ls komelia-infra/jni/src/androidMain/jniLibs
 
-      - name: Gradle settings for a 10 GB runner
+      # 24 GB runner: 8 GB for Gradle (the Kotlin compiler runs inside it), the rest is headroom for test JVMs
+      # and, later, an emulator.
+      - name: Gradle settings for a 24 GB runner
         run: |
           mkdir -p ~/.gradle
           cat > ~/.gradle/gradle.properties <<'PROPS'
-          org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g
+          org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g
           org.gradle.daemon=false
-          org.gradle.workers.max=2
+          org.gradle.workers.max=6
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
