@@ -33,6 +33,7 @@ object AppSettingsTable : Table("AppSettings") {
     val homeLibrary = text("home_library").nullable()
     val browseLibrary = text("browse_library").nullable()
     val libraryButtonHomeOnly = bool("library_button_home_only")
+    val useNewLookups = bool("use_new_lookups")
     val textSize = text("text_size")
     val themeCustomTextOnAccent = text("theme_custom_text_on_accent")
     // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)

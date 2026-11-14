@@ -38,6 +38,8 @@ data class AppSettings(
     val browseLibrary: String? = null,
     /** The library button is only on Home and its choice applies to Browse too. On by default; off = separate selectors. */
     val libraryButtonHomeOnly: Boolean = true,
+    /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
+    val useNewLookups: Boolean = true,
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

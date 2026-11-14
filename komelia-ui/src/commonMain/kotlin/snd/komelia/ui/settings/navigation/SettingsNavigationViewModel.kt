@@ -86,6 +86,8 @@ class SettingsNavigationViewModel(
     val endlessScroll = settingsRepository.getEndlessScroll().stateIn(screenModelScope, Eagerly, true)
     val hideLibraryTools = settingsRepository.getHideLibraryTools().stateIn(screenModelScope, Eagerly, true)
     fun setHideLibraryTools(hide: Boolean) = screenModelScope.launch { settingsRepository.putHideLibraryTools(hide) }
+    val useNewLookups = settingsRepository.getUseNewLookups().stateIn(screenModelScope, Eagerly, true)
+    fun setUseNewLookups(use: Boolean) = screenModelScope.launch { settingsRepository.putUseNewLookups(use) }
     val showSearchTab = settingsRepository.getShowSearchTab().stateIn(screenModelScope, Eagerly, false)
     fun setShowSearchTab(show: Boolean) = screenModelScope.launch { settingsRepository.putShowSearchTab(show) }
     val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly().stateIn(screenModelScope, Eagerly, true)

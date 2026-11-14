@@ -39,6 +39,13 @@ Changes compared to upstream:
   settings scroll under it, so every change shows as it is made (also on Custom colours). While pinned it floats
   on a shadow. On screens where the
   preview would take more than 65% of the visible height it scrolls away as before.
+- **Ready for Komga 2.0** (Settings > Account > "Use Komga's newer lookups", on by default): the lists behind
+  filters and edit suggestions (genres, tags, publishers, languages, age ratings, sharing labels, release years,
+  author names and roles) come from Komga's `/api/v2` lookups, which exist since Komga 1.26.0. Komga 2.0 removes
+  the `/api/v1` ones that the client library (and upstream Komelia) still calls. The switch's label says "Only turn
+  off if your Komga server is older than 1.26.0"; if such a server is met with the switch on, the app falls back to
+  the old lookups for the session and shows a notice pointing at the switch. Tested against a stand-in Komga
+  (`LookupsIntegrationTest`).
 - **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
   preview), Library & browsing (card width, show unavailable books, show file details), Reading (comics and EPUB on one
   screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account
@@ -56,7 +63,7 @@ Changes compared to upstream:
   swipe-in libraries drawer is gone on phones and tablets. By default the button is only on Home and Browse follows
   Home's choice; Settings > Advanced > Experimental > "Separate library selectors for Home and Browse" gives Browse
   its own button and its own remembered library.
-- **Search button off the bottom bar** (Settings > Library & browsing > "Search button on the bottom bar", off by
+- **Search button off the bottom bar** (Settings > Advanced > Experimental > "Search button on the bottom bar", off by
   default): Browse already has a search box, so the bar is Browse, Home and Settings; the switch brings Search back.
 - **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide edit and library tools"):
   the edit buttons, Analyze / Refresh metadata on series, book and one-shot pages, and the library actions (scan,

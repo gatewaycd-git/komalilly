@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.io.files.Path
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
+import snd.komelia.AppNotification
 import snd.komelia.api.LocalFirstBookApi
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.api.RemoteActuatorApi
@@ -82,6 +83,7 @@ private val logger = KotlinLogging.logger { }
 abstract class AppModule {
     protected val initScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     protected val appNotifications = AppNotifications()
+    private var oldServerNoticeShown = false
 
     suspend fun initDependencies(): DependencyContainer {
         beforeInit()
@@ -143,6 +145,7 @@ abstract class AppModule {
         val preferLocalContent = offlineRepositories?.offlineSettingsRepository?.getPreferLocalContent()
             ?.stateIn(initScope)
             ?: MutableStateFlow(false)
+        val useNewLookups = appRepositories.settingsRepository.getUseNewLookups().stateIn(initScope)
         val currentUserFlow = MutableStateFlow<KomgaUser?>(null)
         val currentServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
 
@@ -175,6 +178,7 @@ abstract class AppModule {
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
+                useNewLookups = useNewLookups,
             )
         }.stateIn(initScope)
 
@@ -187,6 +191,7 @@ abstract class AppModule {
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
+                useNewLookups = useNewLookups,
             )
         }.stateIn(initScope)
 
@@ -331,6 +336,7 @@ abstract class AppModule {
         komfMangaBaka: Flow<KomfMangaBakaClient?>,
         localBookApi: KomgaBookApi?,
         preferLocalContent: StateFlow<Boolean>,
+        useNewLookups: StateFlow<Boolean>,
     ) = RemoteApi(
         actuatorApi = RemoteActuatorApi(komgaClientFactory.actuatorClient()),
         announcementsApi = RemoteAnnouncementsApi(komgaClientFactory.announcementClient()),
@@ -355,7 +361,22 @@ abstract class AppModule {
             readListClient = komgaClientFactory.readListClient(),
             offlineBookRepository = offlineRepositories?.bookRepository
         ),
-        referentialApi = RemoteReferentialApi(komgaClientFactory.referentialClient()),
+        // fork: Komga 2.0 removes the v1 lookups; use the v2 ones (Komga 1.26.0+) unless switched off or missing
+        referentialApi = RemoteReferentialApi(
+            referentialClient = komgaClientFactory.referentialClient(),
+            ktor = komgaClientFactory.ktor(),
+            useNewLookups = { useNewLookups.value },
+            onOldServer = {
+                // once per run, however many API instances notice
+                if (!oldServerNoticeShown) appNotifications.add(
+                    AppNotification.Normal(
+                        "This Komga server is older than 1.26.0. Using the older lookups for now; " +
+                            "to make that permanent, turn off \"Use Komga's newer lookups\" in Settings > Account."
+                    )
+                )
+                oldServerNoticeShown = true
+            },
+        ),
         seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komfMangaBaka),
         settingsApi = RemoteSettingsApi(komgaClientFactory.settingsClient()),
         tasksApi = RemoteTaskApi(komgaClientFactory.taskClient()),

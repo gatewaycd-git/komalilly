@@ -64,6 +64,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[homeLibrary] = settings.homeLibrary
                 it[browseLibrary] = settings.browseLibrary
                 it[libraryButtonHomeOnly] = settings.libraryButtonHomeOnly
+                it[useNewLookups] = settings.useNewLookups
                 it[textSize] = settings.textSize.name
                 it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
@@ -115,6 +116,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             homeLibrary = get(AppSettingsTable.homeLibrary),
             browseLibrary = get(AppSettingsTable.browseLibrary),
             libraryButtonHomeOnly = get(AppSettingsTable.libraryButtonHomeOnly),
+            useNewLookups = get(AppSettingsTable.useNewLookups),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let {

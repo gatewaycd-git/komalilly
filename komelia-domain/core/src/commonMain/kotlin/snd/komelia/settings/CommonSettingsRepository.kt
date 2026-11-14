@@ -63,6 +63,10 @@ interface CommonSettingsRepository {
     suspend fun putLibraryButtonHomeOnly(homeOnly: Boolean)
 
     /** Search button on the bottom bar (off by default: Browse already has search). */
+    /** Filter and suggestion lookups use Komga's /api/v2 endpoints (Komga 1.26.0+); off = the ones removed in 2.0. */
+    fun getUseNewLookups(): Flow<Boolean>
+    suspend fun putUseNewLookups(use: Boolean)
+
     fun getShowSearchTab(): Flow<Boolean>
     suspend fun putShowSearchTab(show: Boolean)
 

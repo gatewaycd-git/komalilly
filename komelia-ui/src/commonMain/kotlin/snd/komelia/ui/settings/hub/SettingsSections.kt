@@ -136,13 +136,6 @@ class LibrarySettingsScreen : Screen {
                 )
                 RowDivider()
                 SwitchRow(
-                    stringResource(Res.string.settings_show_search_tab),
-                    stringResource(Res.string.settings_show_search_tab_desc),
-                    vm.showSearchTab.collectAsState().value,
-                    { vm.setShowSearchTab(it) },
-                )
-                RowDivider()
-                SwitchRow(
                     stringResource(Res.string.settings_hide_library_tools),
                     stringResource(Res.string.settings_hide_library_tools_desc),
                     vm.hideLibraryTools.collectAsState().value,
@@ -336,6 +329,16 @@ class AccountHubScreen : Screen {
                 }
                 HubRow(stringResource(Res.string.settings_navigation_log_out), onClick = { confirmLogout = true }, danger = true)
             }
+            // which of Komga's lookups the filters use: the newer ones are the only ones Komga 2.0 has
+            Spacer(Modifier.height(10.dp))
+            HubGroup {
+                SwitchRow(
+                    stringResource(Res.string.settings_use_new_lookups),
+                    stringResource(Res.string.settings_use_new_lookups_desc),
+                    vm.useNewLookups.collectAsState().value,
+                    { vm.setUseNewLookups(it) },
+                )
+            }
         }
         if (confirmLogout) {
             ConfirmationDialog(
@@ -447,6 +450,14 @@ class AdvancedSettingsScreen : Screen {
                     // stored the other way round: the library button only on Home is the default
                     !vm.libraryButtonHomeOnly.collectAsState().value,
                     { vm.setLibraryButtonHomeOnly(!it) },
+                )
+                // the original app's Search tab: kept as an option, off by default
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.settings_show_search_tab),
+                    stringResource(Res.string.settings_show_search_tab_desc),
+                    vm.showSearchTab.collectAsState().value,
+                    { vm.setShowSearchTab(it) },
                 )
                 if (keepNext != null) {
                     RowDivider()

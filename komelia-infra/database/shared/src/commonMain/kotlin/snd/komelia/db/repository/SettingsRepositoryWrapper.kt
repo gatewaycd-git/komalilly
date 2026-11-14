@@ -140,6 +140,14 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(libraryButtonHomeOnly = homeOnly) }
     }
 
+    override fun getUseNewLookups(): Flow<Boolean> {
+        return wrapper.state.map { it.useNewLookups }.distinctUntilChanged()
+    }
+
+    override suspend fun putUseNewLookups(use: Boolean) {
+        wrapper.transform { it.copy(useNewLookups = use) }
+    }
+
     override fun getShowSearchTab(): Flow<Boolean> {
         return wrapper.state.map { it.showSearchTab }.distinctUntilChanged()
     }

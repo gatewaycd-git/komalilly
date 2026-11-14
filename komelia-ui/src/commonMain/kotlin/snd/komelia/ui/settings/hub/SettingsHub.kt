@@ -288,7 +288,6 @@ private fun searchIndex(): List<SearchEntry> {
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.appearance_card_width),
             stringResource(Res.string.settings_endless_scroll),
             stringResource(Res.string.settings_hide_library_tools),
-            stringResource(Res.string.settings_show_search_tab),
             stringResource(Res.string.appearance_show_deleted), stringResource(Res.string.appearance_show_file_details)))
         addAll(e(SettingsSection.READING, stringResource(Res.string.settings_search_page_previews),
             stringResource(Res.string.settings_image_volume_key_navigation), stringResource(Res.string.settings_image_preload_downloaded),
@@ -299,13 +298,15 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.downloads_title), stringResource(Res.string.storage_title)))
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.settings_navigation_my_account),
             stringResource(Res.string.settings_navigation_my_auth_activity), stringResource(Res.string.settings_account_offline_accounts),
-            stringResource(Res.string.settings_navigation_log_out)))
+            stringResource(Res.string.settings_navigation_log_out),
+            stringResource(Res.string.settings_use_new_lookups)))
         addAll(e(SettingsSection.SERVER, stringResource(Res.string.settings_navigation_server_general),
             stringResource(Res.string.settings_navigation_server_users), stringResource(Res.string.settings_navigation_server_media_management),
             stringResource(Res.string.settings_navigation_server_auth_activity), stringResource(Res.string.settings_navigation_announcements),
             stringResource(Res.string.settings_navigation_komf_settings)))
         addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_title),
             stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_layout),
+            stringResource(Res.string.settings_show_search_tab),
             stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about)))
     }
 }

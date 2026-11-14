@@ -657,6 +657,8 @@
     <string name="library_pick">Choose library</string>
     <string name="experimental_separate_library_selectors">Separate library selectors for Home and Browse</string>
     <string name="experimental_separate_library_selectors_desc">Browse gets its own library button and remembers its own library. Off: the button is only on Home and Browse follows it.</string>
+    <string name="settings_use_new_lookups">Use Komga's newer lookups</string>
+    <string name="settings_use_new_lookups_desc">Only turn off if your Komga server is older than 1.26.0.</string>
     <string name="settings_show_search_tab">Search button on the bottom bar</string>
     <string name="settings_show_search_tab_desc">Adds Search next to Browse and Home. Browse already has a search box, so this is off.</string>
     <string name="settings_hide_library_tools">Hide edit and library tools</string>

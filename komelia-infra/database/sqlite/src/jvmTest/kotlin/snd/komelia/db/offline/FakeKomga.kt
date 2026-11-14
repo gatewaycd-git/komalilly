@@ -34,6 +34,19 @@ class FakeKomga : AutoCloseable {
     /** Every request received, as "METHOD /path". */
     val requests = CopyOnWriteArrayList<String>()
 
+    /** Every request with its query string, as "METHOD /path?query" (no "?" when there is none). */
+    val requestsWithQuery = CopyOnWriteArrayList<String>()
+
+    /**
+     * Whether this server has the /api/v2 lookups (Komga 1.26.0+) and the /api/v1 ones (gone in Komga 2.0).
+     * Both on is a 1.26-1.30 server.
+     */
+    @Volatile
+    var hasNewLookups = true
+
+    @Volatile
+    var hasOldLookups = true
+
     /** Requests no route answered: a test relying on one of these is talking to a server that isn't there. */
     val unhandled = CopyOnWriteArrayList<String>()
 
@@ -74,6 +87,7 @@ class FakeKomga : AutoCloseable {
         val path = exchange.requestURI.path
         val method = exchange.requestMethod
         requests += "$method $path"
+        requestsWithQuery += "$method $path" + (exchange.requestURI.rawQuery?.let { "?$it" } ?: "")
         failWith(path)?.let { return exchange.respond(it, """{"message":"fake failure"}""") }
 
         val segments = path.trim('/').split('/')
@@ -81,6 +95,14 @@ class FakeKomga : AutoCloseable {
         val tail = segments.drop(4).joinToString("/")
         when {
             path == "/api/v2/users/me" -> exchange.respond(200, USER)
+            path in NEW_LOOKUPS ->
+                if (hasNewLookups) exchange.respond(200, pageJson(NEW_LOOKUPS.getValue(path)))
+                else exchange.notHandled()
+
+            path in OLD_LOOKUPS ->
+                if (hasOldLookups) exchange.respond(200, "[${OLD_LOOKUPS.getValue(path).joinToString(",")}]")
+                else exchange.notHandled()
+
             segments.take(3) == listOf("api", "v1", "libraries") && id != null && tail.isEmpty() ->
                 exchange.respondOrNotFound(libraries[id]?.let(::libraryJson))
 
@@ -204,6 +226,34 @@ class FakeKomga : AutoCloseable {
     """.trimIndent()
 
     companion object {
+        /** The v2 lookups and what each answers (already JSON values). Age ratings are numbers in v2. */
+        val NEW_LOOKUPS = mapOf(
+            "/api/v2/genres" to listOf("\"Crime\"", "\"Horror\""),
+            "/api/v2/tags" to listOf("\"noir\"", "\"southern\""),
+            "/api/v2/publishers" to listOf("\"Image\""),
+            "/api/v2/languages" to listOf("\"en\""),
+            "/api/v2/age-ratings" to listOf("13", "18"),
+            "/api/v2/sharing-labels" to listOf("\"kids\""),
+            "/api/v2/series/release-years" to listOf("\"2014\"", "\"2022\""),
+            "/api/v2/authors/names" to listOf("\"Jason Aaron\""),
+            "/api/v2/authors/roles" to listOf("\"writer\""),
+        )
+
+        /** The v1 lookups Komga 2.0 removes; same data, as plain arrays of text. */
+        val OLD_LOOKUPS = mapOf(
+            "/api/v1/genres" to listOf("\"Crime\"", "\"Horror\""),
+            "/api/v1/tags" to listOf("\"noir\"", "\"southern\""),
+            "/api/v1/tags/book" to listOf("\"noir\"", "\"southern\""),
+            "/api/v1/tags/series" to listOf("\"noir\"", "\"southern\""),
+            "/api/v1/publishers" to listOf("\"Image\""),
+            "/api/v1/languages" to listOf("\"en\""),
+            "/api/v1/age-ratings" to listOf("\"13\"", "\"18\""),
+            "/api/v1/sharing-labels" to listOf("\"kids\""),
+            "/api/v1/series/release-dates" to listOf("\"2014\"", "\"2022\""),
+            "/api/v1/authors/names" to listOf("\"Jason Aaron\""),
+            "/api/v1/authors/roles" to listOf("\"writer\""),
+        )
+
         const val USER_ID = "user1"
         private const val DATE = "2026-01-01T00:00:00Z"
         private const val USER = """{"id":"$USER_ID","email":"reader@example.com","roles":["USER"],
