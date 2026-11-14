@@ -16,6 +16,24 @@ plugins {
     alias(libs.plugins.jetbrainsCompose) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.parcelize) apply false
+    alias(libs.plugins.detekt)
+}
+
+// fork: one lint task for all of the app's own Kotlin (not third_party, not generated code). Issues that were
+// already there when the linter was added are listed in config/detekt/baseline.xml and don't fail the build;
+// anything new does. `./gradlew detekt` checks, `./gradlew detektBaseline` re-records the baseline.
+detekt {
+    source.setFrom(
+        fileTree(projectDir) {
+            include("komelia-app/**/src/**/*.kt", "komelia-domain/**/src/**/*.kt", "komelia-infra/**/src/**/*.kt")
+            include("komelia-ui/src/**/*.kt", "komelia-komf-extension/**/src/**/*.kt")
+            exclude("**/build/**", "**/node_modules/**")
+        }
+    )
+    config.setFrom(file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    baseline = file("config/detekt/baseline.xml")
+    parallel = true
 }
 
 val linuxBuildDir = "$projectDir/cmake/build"

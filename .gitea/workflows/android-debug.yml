@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-# Runs the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to the working
+# Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to the working
 # branch (or on demand).
 # The job runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
 # komelia-jnilibs generic package (they are not in git).
@@ -60,6 +60,19 @@ jobs:
 
       - name: EPUB reader bundles
         run: ./gradlew --no-configuration-cache buildEpubReaders
+
+      # The linter (detekt; rules in config/detekt/detekt.yml). Findings that predate it are in
+      # config/detekt/baseline.xml; a new finding stops the job.
+      - name: Lint
+        run: ./gradlew --no-configuration-cache detekt
+
+      - name: Keep the lint report when the linter fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: build/reports/detekt
+          retention-days: 14
 
       # A failing test stops the job before the APK is built. Add a module here when it gets its first test.
       - name: Unit tests

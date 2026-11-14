@@ -1,0 +1,696 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:BookActionsMenu.kt:isAdmin &amp;&amp; !isOffline &amp;&amp; showEditOption &amp;&amp; !hideLibraryTools</ID>
+    <ID>ComplexCondition:BookItemCard.kt:onBookReadClick != null &amp;&amp; !book.deleted &amp;&amp; readIsSupported(book) &amp;&amp; !libraryIsDeleted</ID>
+    <ID>ComplexCondition:BookItemCard.kt:onQuickRead != null &amp;&amp; !book.deleted &amp;&amp; !libraryIsDeleted &amp;&amp; readIsSupported(book)</ID>
+    <ID>ComplexCondition:BookScreenContent.kt:LocalOfflineAvailable.current &amp;&amp; !isOffline &amp;&amp; !book.downloaded &amp;&amp; !book.deleted &amp;&amp; book.sizeBytes &gt;= LARGE_BOOK_BYTES</ID>
+    <ID>ComplexCondition:BookScreenContent.kt:offlineAvailable &amp;&amp; !serverUnreachable &amp;&amp; (!book.downloaded || book.isLocalFileOutdated)</ID>
+    <ID>ComplexCondition:Curve.kt:Curve$points.size == 2 &amp;&amp; points[0].x == 0.0f &amp;&amp; points[0].y == 0.0f &amp;&amp; points[1].x == 1.0f &amp;&amp; points[1].y == 1.0f</ID>
+    <ID>ComplexCondition:HomeShelves.kt:localOnly &amp;&amp; hero == null &amp;&amp; unstartedLocal.isEmpty() &amp;&amp; filters.all { it.isEmpty() }</ID>
+    <ID>ComplexCondition:KavitaDropdown.kt:KavitaDropdown$target is HTMLElement &amp;&amp; !element.contains(target) &amp;&amp; !parent.contains(target) &amp;&amp; parent != target</ID>
+    <ID>ComplexCondition:KomgaDropdown.kt:KomgaDropdown$target is HTMLElement &amp;&amp; !element.contains(target) &amp;&amp; !parent.contains(target) &amp;&amp; parent != target</ID>
+    <ID>ComplexCondition:KomgaDropdownNext.kt:KomgaDropdownNext$target is HTMLElement &amp;&amp; !containerElement.contains(target) &amp;&amp; !parent.contains(target) &amp;&amp; parent != target</ID>
+    <ID>ComplexCondition:LibraryScreen.kt:LibraryScreen$booksData != null &amp;&amp; (width == COMPACT || width == MEDIUM) &amp;&amp; booksData.selectedBooks.isNotEmpty()</ID>
+    <ID>ComplexCondition:MangaBakaTags.kt:tag.isSpoiler &amp;&amp; !showSpoilers &amp;&amp; !isHovered &amp;&amp; !isFocused</ID>
+    <ID>ComplexCondition:MobileSettingsScreen.kt:MobileSettingsScreen$initialSection != null &amp;&amp; !initialOpened &amp;&amp; !wide &amp;&amp; layout != SettingsLayout.RAIL</ID>
+    <ID>ComplexCondition:SeriesActionsMenu.kt:isAdmin &amp;&amp; !isOffline &amp;&amp; showEditOption &amp;&amp; !hideLibraryTools</ID>
+    <ID>ComplexCondition:SeriesContent.kt:currentTab == SeriesTab.BOOKS &amp;&amp; (width == COMPACT || width == MEDIUM) &amp;&amp; booksData.selectedBooks.isNotEmpty()</ID>
+    <ID>ComplexCondition:VipsImageActor.kt:VipsImageActor$result.interpretation == Interpretation.B_W &amp;&amp; result.bands != 1 || result.interpretation != Interpretation.sRGB &amp;&amp; result.interpretation != Interpretation.B_W</ID>
+    <ID>CyclomaticComplexMethod:AbstractImageActor.kt:AbstractImageActor$@Suppress("UNCHECKED_CAST_TO_EXTERNAL_INTERFACE") fun launch</ID>
+    <ID>CyclomaticComplexMethod:AppIcons.kt:AppIcons$fun flagForLanguage: ImageVector?</ID>
+    <ID>CyclomaticComplexMethod:AppModule.kt:AppModule$suspend fun initDependencies: DependencyContainer</ID>
+    <ID>CyclomaticComplexMethod:BookFilterEditState.kt:BookCustomFilterState$private fun createCondition: BookConditionState</ID>
+    <ID>CyclomaticComplexMethod:BookFilterEditState.kt:BookMatchConditionState$private fun createConditionState: BookConditionState</ID>
+    <ID>CyclomaticComplexMethod:BookSearchHelper.kt:BookSearchHelper$private fun toConditionInternal: Pair&lt;Op&lt;Boolean&gt;, Set&lt;RequiredJoin&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:ColorCorrectionViewModel.kt:ColorCorrectionViewModel$private suspend fun processDisplayImage: KomeliaImage</ID>
+    <ID>CyclomaticComplexMethod:Common.kt:fun histogramDrawOrder: List&lt;Pair&lt;Path, Color&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:ContinuousReaderState.kt:ContinuousReaderState$@OptIn(ExperimentalCoroutinesApi::class) fun guessPageDisplaySize: IntSize</ID>
+    <ID>CyclomaticComplexMethod:ContinuousReaderState.kt:ContinuousReaderState$suspend fun initialize</ID>
+    <ID>CyclomaticComplexMethod:CurvesState.kt:CurvesState$private fun onPointerMove</ID>
+    <ID>CyclomaticComplexMethod:CustomConditionStates.kt:fun BookCondition.toBookConditionState: BookConditionState</ID>
+    <ID>CyclomaticComplexMethod:CustomConditionStates.kt:fun SeriesCondition.toSeriesConditionState: SeriesConditionState</ID>
+    <ID>CyclomaticComplexMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
+    <ID>CyclomaticComplexMethod:DownloadsMover.kt:DownloadsMover$suspend fun moveAll: Result</ID>
+    <ID>CyclomaticComplexMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$private fun findAll: Page&lt;KomeliaBook&gt;</ID>
+    <ID>CyclomaticComplexMethod:ExposedOfflineReferentialRepository.kt:ExposedOfflineReferentialRepository$private suspend fun findAuthorsByName: Page&lt;KomgaAuthor&gt;</ID>
+    <ID>CyclomaticComplexMethod:ExposedSeriesDtoRepository.kt:ExposedSeriesDtoRepository$private suspend fun findAll: Page&lt;KomgaSeries&gt;</ID>
+    <ID>CyclomaticComplexMethod:FakeKomga.kt:FakeKomga$private fun handle</ID>
+    <ID>CyclomaticComplexMethod:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
+    <ID>CyclomaticComplexMethod:OnnxRuntimeSharedLibraries.kt:OnnxRuntimeSharedLibraries$private fun getAvailableOrtLibraries: OrtLibraries</ID>
+    <ID>CyclomaticComplexMethod:PagedReaderContent.kt:private fun pagedReaderOnKeyEvents: Boolean</ID>
+    <ID>CyclomaticComplexMethod:PagedReaderState.kt:PagedReaderState$private suspend fun calculateScreenScale: ScreenScaleState</ID>
+    <ID>CyclomaticComplexMethod:PanelsReaderContent.kt:private fun pagedReaderOnKeyEvents: Boolean</ID>
+    <ID>CyclomaticComplexMethod:PanelsSort.kt:private fun insertPanel: List&lt;Rect&gt;</ID>
+    <ID>CyclomaticComplexMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
+    <ID>CyclomaticComplexMethod:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$suspend fun run</ID>
+    <ID>CyclomaticComplexMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
+    <ID>CyclomaticComplexMethod:SeriesFilterEditState.kt:SeriesCustomFilterState$private fun createCondition: SeriesConditionState</ID>
+    <ID>CyclomaticComplexMethod:SeriesFilterEditState.kt:SeriesMatchConditionState$private fun createConditionState: SeriesConditionState</ID>
+    <ID>CyclomaticComplexMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
+    <ID>CyclomaticComplexMethod:SeriesSearchHelper.kt:SeriesSearchHelper$private fun toConditionInternal: Pair&lt;Op&lt;Boolean&gt;, Set&lt;RequiredJoin&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:TaskHandler.kt:TaskHandler$suspend fun handleTask</ID>
+    <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
+    <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
+    <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private fun scanAndReplaceImagePaths: List&lt;Url&gt;</ID>
+    <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun putBookmark</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:Scrollbars.kt:val (topPadding, bottomPadding, startPadding, endPadding) = listOf( padding.calculateTopPadding().toPx(), padding.calculateBottomPadding().toPx(), padding.calculateStartPadding(layoutDirection).toPx(), padding.calculateEndPadding(layoutDirection).toPx() )</ID>
+    <ID>EmptyClassBlock:CloseImage.kt:CloseImageResponse${ }</ID>
+    <ID>EmptyClassBlock:CoreModule.kt:CoreModule${ }</ID>
+    <ID>EmptyClassBlock:OfflineLibrary.kt:OfflineLibrary${ }</ID>
+    <ID>EmptyDefaultConstructor:CustomConditionStates.kt:CompleteConditionState</ID>
+    <ID>EmptyDefaultConstructor:CustomConditionStates.kt:DeletedConditionState</ID>
+    <ID>EmptyDefaultConstructor:CustomConditionStates.kt:MatchType</ID>
+    <ID>EmptyDefaultConstructor:CustomConditionStates.kt:OneShotConditionState</ID>
+    <ID>EmptyDefaultConstructor:SeriesAddThumbnailAction.kt:SeriesAddThumbnailAction</ID>
+    <ID>EmptyDefaultConstructor:SeriesAnalyzeAction.kt:SeriesAnalyzeAction</ID>
+    <ID>EmptyDefaultConstructor:SeriesDeleteThumbnailAction.kt:SeriesDeleteThumbnailAction</ID>
+    <ID>EmptyDefaultConstructor:SeriesRefreshMetadataAction.kt:SeriesRefreshMetadataAction</ID>
+    <ID>EmptyDefaultConstructor:SeriesSelectThumbnailAction.kt:SeriesSelectThumbnailAction</ID>
+    <ID>EmptyDefaultConstructor:TilingReaderImage.kt:TilingReaderImage.TiledPainter</ID>
+    <ID>EmptyDefaultConstructor:TtsuReaderSettings.kt:TtsuBlurMode.TtuBlurModeSerializer</ID>
+    <ID>EmptyDefaultConstructor:TtsuReaderSettings.kt:TtuTheme.TtuThemeSerializer</ID>
+    <ID>EmptyFunctionBlock:AndroidSecretsRepository.kt:AndroidSecretsRepository${ }</ID>
+    <ID>EmptyFunctionBlock:BookDeleteFilesAction.wasmJs.kt:BookDeleteFilesAction${ }</ID>
+    <ID>EmptyFunctionBlock:BookDownloadService.wasmJs.kt:UnsupportedDownloadTarget${}</ID>
+    <ID>EmptyFunctionBlock:BookDownloadService.wasmJs.kt:{ }</ID>
+    <ID>EmptyFunctionBlock:KeyringSecretsRepository.kt:KeyringSecretsRepository${ }</ID>
+    <ID>EmptyFunctionBlock:NoopFontsRepository.kt:NoopFontsRepository${ }</ID>
+    <ID>EmptyFunctionBlock:NoopOfflineRepositories.kt:NoopOfflineMediaServerRepository${ }</ID>
+    <ID>EmptyFunctionBlock:NoopOfflineRepositories.kt:NoopOfflineSettingsRepository${ }</ID>
+    <ID>EmptyFunctionBlock:NoopOfflineRepositories.kt:NoopOfflineSettingsRepository${}</ID>
+    <ID>EmptyFunctionBlock:OfflineBookApi.kt:OfflineBookApi${ }</ID>
+    <ID>EmptyFunctionBlock:OfflineCollectionsApi.kt:OfflineCollectionsApi${ }</ID>
+    <ID>EmptyFunctionBlock:OfflineReadListApi.kt:OfflineReadListApi${ }</ID>
+    <ID>EmptyFunctionBlock:OfflineUserApi.kt:OfflineUserApi${ }</ID>
+    <ID>EmptyFunctionBlock:PlatformTheme.wasmJs.kt:{ }</ID>
+    <ID>EmptyFunctionBlock:ProviderConfigState.kt:AniListConfigState${ }</ID>
+    <ID>EmptyFunctionBlock:SeriesUpdateMetadataAction.kt:SeriesUpdateMetadataAction${ }</ID>
+    <ID>EmptyFunctionBlock:ThumbnailImage.kt:NoopPainter${}</ID>
+    <ID>EmptyFunctionBlock:WasmJsSecretsRepository.kt:WasmJsSecretsRepository${ }</ID>
+    <ID>EmptyFunctionBlock:Webview.android.kt:KomeliaWebview${}</ID>
+    <ID>EmptyFunctionBlock:WebviewPanel.kt:WebviewPanel.&lt;no name provided&gt;${}</ID>
+    <ID>ForEachOnRange:SeriesDownloadControls.kt:1..5</ID>
+    <ID>ForbiddenComment:ImageReaderScreen.kt:ImageReaderScreen$//FIXME: do outside of composition? No proper multiplatform way to do it in viewmodel</ID>
+    <ID>ForbiddenComment:MainView.kt://FIXME: on Android API 35 popup is shown under nav bar due to enforced edge to edge mode.</ID>
+    <ID>ForbiddenImport:OriginSettings.kt:import androidx.compose.material3.FilledTonalButton</ID>
+    <ID>FunctionNaming:BooksContent.kt:fun LazyGridScope.BooksList</ID>
+    <ID>FunctionNaming:BooksContent.kt:fun LazyGridScope.SeriesBooksContent</ID>
+    <ID>FunctionNaming:BooksContent.kt:private fun LazyGridScope.BooksContent</ID>
+    <ID>FunctionNaming:BooksContent.kt:private fun LazyGridScope.BooksGrid</ID>
+    <ID>FunctionNaming:HomeContent.kt:private fun LazyGridScope.BookFilterEntry</ID>
+    <ID>FunctionNaming:HomeContent.kt:private fun LazyGridScope.SeriesFilterEntries</ID>
+    <ID>InvalidPackageDeclaration:events.kt:package chrome.events</ID>
+    <ID>InvalidPackageDeclaration:permissions.kt:package chrome.permissions</ID>
+    <ID>InvalidPackageDeclaration:permissionsCompanion.kt:package chrome.permissions</ID>
+    <ID>InvalidPackageDeclaration:runtime.kt:package chrome.runtime</ID>
+    <ID>InvalidPackageDeclaration:scripting.kt:package chrome.scripting</ID>
+    <ID>InvalidPackageDeclaration:scriptingCompanion.kt:package chrome.scripting</ID>
+    <ID>InvalidPackageDeclaration:storage.kt:package chrome.storage</ID>
+    <ID>LargeClass:ViewModelFactory.kt:ViewModelFactory</ID>
+    <ID>LongMethod:AppModule.kt:AppModule$suspend fun initDependencies: DependencyContainer</ID>
+    <ID>LongMethod:AppState.kt:AppState$@OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class) private fun startDialogContentApp</ID>
+    <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$@OptIn(ExperimentalCoroutinesApi::class) fun guessPageDisplaySize: IntSize</ID>
+    <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$private suspend fun updateVisibleImages</ID>
+    <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$suspend fun initialize</ID>
+    <ID>LongMethod:Curve.kt:Curve.CurveState$fun addCurve</ID>
+    <ID>LongMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
+    <ID>LongMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$override suspend fun findAllOnDeck: Page&lt;KomeliaBook&gt;</ID>
+    <ID>LongMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$private fun findAll: Page&lt;KomeliaBook&gt;</ID>
+    <ID>LongMethod:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$override suspend fun save</ID>
+    <ID>LongMethod:KomeliaFetcherFactory.kt:KomeliaFetcherFactory$override fun create: Fetcher?</ID>
+    <ID>LongMethod:KomfIdentifyDialogViewModel.kt:KomfIdentifyDialogViewModel.IdentificationState$fun launchEventCollection</ID>
+    <ID>LongMethod:KomgaEpubReaderState.kt:KomgaEpubReaderState$@OptIn(ExperimentalResourceApi::class) private suspend fun loadEpub</ID>
+    <ID>LongMethod:OfflineModule.kt:OfflineModule$fun initDependencies: OfflineDependencies</ID>
+    <ID>LongMethod:OfflineModule.kt:OfflineModule$private fun createActions: OfflineActions</ID>
+    <ID>LongMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
+    <ID>LongMethod:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$suspend fun run</ID>
+    <ID>LongMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
+    <ID>LongMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
+    <ID>LongMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
+    <ID>LongMethod:TilingReaderImage.kt:TilingReaderImage$private suspend fun doTile</ID>
+    <ID>LongMethod:TtsuReaderState.kt:TtsuReaderState$@OptIn(ExperimentalResourceApi::class) private suspend fun loadEpub</ID>
+    <ID>LongMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun generateEpubHtml: TtuEpubData</ID>
+    <ID>LoopWithTooManyJumpStatements:DownloadsMover.kt:DownloadsMover$for</ID>
+    <ID>LoopWithTooManyJumpStatements:HomeShelves.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:MangaBakaTagsState.kt:MangaBakaTagsState$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MangaBakaTagsState.kt:MangaBakaTagsState$while</ID>
+    <ID>LoopWithTooManyJumpStatements:RectArea.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:SyncManager.kt:SyncManager$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TilingReaderImage.kt:TilingReaderImage$while</ID>
+    <ID>LoopWithTooManyJumpStatements:TtsuReaderState.kt:TtsuReaderState$for</ID>
+    <ID>MatchingDeclarationName:BookColorCorrection.kt:JsBookColorCorrection : JsAny</ID>
+    <ID>MatchingDeclarationName:BookColorCurve.kt:JsColorCurveBookPoints : JsAny</ID>
+    <ID>MatchingDeclarationName:BookColorLevels.kt:JsBookColorLevels : JsAny</ID>
+    <ID>MatchingDeclarationName:BookDeleteFilesAction.wasmJs.kt:BookDeleteFilesAction : OfflineAction</ID>
+    <ID>MatchingDeclarationName:CommonParcelable.desktop.kt:CommonParcelable</ID>
+    <ID>MatchingDeclarationName:CommonParcelable.wasmJs.kt:CommonParcelable</ID>
+    <ID>MatchingDeclarationName:CurvePreset.kt:JsColorCurvePreset : JsAny</ID>
+    <ID>MatchingDeclarationName:Decode.kt:DecodeRequest : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:DecodeAndGet.kt:DecodeAndResizeRequest : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:DownloadEvents.kt:DownloadEvent</ID>
+    <ID>MatchingDeclarationName:Error.kt:ErrorResponse : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:ExtractArea.kt:ExtractAreaRequest : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:HomeShelves.kt:HomeHero</ID>
+    <ID>MatchingDeclarationName:ImagePainter.kt:SkiaTiledPainter : TiledPainter</ID>
+    <ID>MatchingDeclarationName:Init.kt:InitMessage : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:LevelsPreset.kt:JsColorLevelsPreset : JsAny</ID>
+    <ID>MatchingDeclarationName:MakeHistogram.kt:MakeHistogramRequest : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:MapLookupTable.kt:MapLookupTableRequest : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:OriginPermissions.kt:OriginSettings : JsAny</ID>
+    <ID>MatchingDeclarationName:Resize.kt:ResizeRequest : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:ResourceReader.kt:CustomWasmResourceReader : ResourceReader</ID>
+    <ID>MatchingDeclarationName:ScreenSerializable.wasmJs.kt:ScreenSerializable</ID>
+    <ID>MatchingDeclarationName:SettingsHub.kt:SettingsSection</ID>
+    <ID>MatchingDeclarationName:Shrink.kt:ShrinkRequest : WorkerMessage</ID>
+    <ID>MatchingDeclarationName:Slider.kt:AppSliderDefaults</ID>
+    <ID>MatchingDeclarationName:ViewModelState.kt:LoadState&lt;out T&gt;</ID>
+    <ID>MatchingDeclarationName:WifiOnlyNotice.kt:SettingsHighlight</ID>
+    <ID>MatchingDeclarationName:scripting.kt:RegisteredContentScript : JsAny</ID>
+    <ID>MaxLineLength:AddToCollectionDialog.kt:alreadyContainsSeries = series.size == 1 &amp;&amp; collection.seriesIds.any { it == series.first().id }</ID>
+    <ID>MaxLineLength:AppNotifications.kt:AppNotifications$if</ID>
+    <ID>MaxLineLength:AppSettings.kt:AppSettings$/** The library button is only on Home and its choice applies to Browse too. On by default; off = separate selectors. */</ID>
+    <ID>MaxLineLength:AppearanceSettingsContent.kt:.</ID>
+    <ID>MaxLineLength:AppearanceSettingsContent.kt:Box(Modifier.fillMaxWidth(0.3f).height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))</ID>
+    <ID>MaxLineLength:AppearanceSettingsContent.kt:Box(Modifier.fillMaxWidth(0.6f).height(12.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))</ID>
+    <ID>MaxLineLength:AppearanceSettingsContent.kt:StatusChip(stringResource(Res.string.appearance_status_error), MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError)</ID>
+    <ID>MaxLineLength:AppearanceSettingsContent.kt:onOpen = { go(it) }</ID>
+    <ID>MaxLineLength:AppearanceSettingsContent.kt:pluralStringResource(Res.plurals.series_books_count, series.booksCount, series.booksCount)</ID>
+    <ID>MaxLineLength:AppriseContent.kt:supportingText = { if (isError) Text(stringResource(Res.string.komf_notification_apprise_failed_to_parse_url)) }</ID>
+    <ID>MaxLineLength:AuthenticationActivityContent.kt:withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(stringResource(Res.string.settings_auth_activity_useragent)) }</ID>
+    <ID>MaxLineLength:BookDownloadService.wasmJs.kt:UnsupportedDownloadTarget$override suspend fun commit: PlatformFile</ID>
+    <ID>MaxLineLength:BookFilterEditState.kt:BookMatchConditionState$private</ID>
+    <ID>MaxLineLength:BookInfoContent.kt:// size, format and path only when Settings &gt; Appearance &gt; Show file details is on (ISBN is metadata, always shown)</ID>
+    <ID>MaxLineLength:BookItemCard.kt:colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)</ID>
+    <ID>MaxLineLength:BookScreen.kt:BookScreen$val vm = rememberScreenModel("${bookId.value}:${LocalDataSourceKey.current}") { viewModelFactory.getBookViewModel(bookId, book) }</ID>
+    <ID>MaxLineLength:BookScreenContent.kt:Row</ID>
+    <ID>MaxLineLength:BookSearchHelper.kt:BookSearchHelper$private</ID>
+    <ID>MaxLineLength:BookSearchHelper.kt:BookSearchHelper$return this.operator.toConditionNullable(OfflineMediaTable.mediaProfile) { it.name } to setOf(RequiredJoin.Media)</ID>
+    <ID>MaxLineLength:BooksContent.kt:scrollState.scrollToItem(scrollState.layoutInfo.totalItemsCount - (booksState.books.size + 2))</ID>
+    <ID>MaxLineLength:BooksContent.kt:text = pluralStringResource(Res.plurals.series_books_count, if (offlineData) totalBooks else series.booksCount, label)</ID>
+    <ID>MaxLineLength:BottomSheetSettingsOverlay.kt:AnimatedVisibility</ID>
+    <ID>MaxLineLength:BottomSheetSettingsOverlay.kt:label = { Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.LEFT_TO_RIGHT))) }</ID>
+    <ID>MaxLineLength:BottomSheetSettingsOverlay.kt:label = { Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.RIGHT_TO_LEFT))) }</ID>
+    <ID>MaxLineLength:BottomSheetSettingsOverlay.kt:label = { Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.TOP_TO_BOTTOM))) }</ID>
+    <ID>MaxLineLength:CollectionEditDialogViewModel.kt:CollectionEditDialogViewModel$name != collection.name &amp;&amp; collections.any { it.name == this.name } -&gt; "A collection with this name already exists"</ID>
+    <ID>MaxLineLength:CompositionLocals.kt:val</ID>
+    <ID>MaxLineLength:CompositionLocals.kt:val LocalDownloadedSeriesCounts = staticCompositionLocalOf&lt;kotlinx.coroutines.flow.StateFlow&lt;Map&lt;snd.komga.client.series.KomgaSeriesId, Int&gt;&gt;?&gt; { null }</ID>
+    <ID>MaxLineLength:ContinuousReaderState.kt:ContinuousReaderState$// on new interval prepend interval index stays the same because old previous interval becomes current one</ID>
+    <ID>MaxLineLength:DataSourceKey.kt:*</ID>
+    <ID>MaxLineLength:DesktopAppModule.kt:DesktopAppModule$?:</ID>
+    <ID>MaxLineLength:DesktopAppModule.kt:DesktopAppModule$throw NonRestartableException("libvips shared libraries were not loaded. libvips is required for image decoding")</ID>
+    <ID>MaxLineLength:DesktopDownloadManager.kt:DesktopDownloadManager$is DownloadEvent.BookDownloadCompleted -&gt; logsJournalRepository.logInfo { "Book downloaded ${it.book.metadata.title}" }</ID>
+    <ID>MaxLineLength:DesktopDownloadManager.kt:DesktopDownloadManager$is DownloadEvent.BookDownloadError -&gt; logsJournalRepository.logError(it.error) { "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}" }</ID>
+    <ID>MaxLineLength:DesktopOnnxRuntimeInstaller.kt:DesktopOnnxRuntimeInstaller$downloadUrl = "https://github.com/Snd-R/komelia-onnxruntime/releases/download/webgpu-1.25.0/libonnxruntime.zip"</ID>
+    <ID>MaxLineLength:DesktopOnnxRuntimeInstaller.kt:DesktopOnnxRuntimeInstaller$downloadUrl = "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/onnxruntime_rocm-1.22.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"</ID>
+    <ID>MaxLineLength:DesktopSettingsScreen.kt:SettingsScreen$else</ID>
+    <ID>MaxLineLength:DiscordContent.kt:supportingText = { if (isError.value) Text(stringResource(Res.string.komf_notification_discord_webhook_invalid)) }</ID>
+    <ID>MaxLineLength:DiscordContent.kt:uriHandler.openUri("https://support.discord.com/hc/en-us/articles/210298617-Markdown-Text-101-Chat-Formatting-Bold-Italic-Underline")</ID>
+    <ID>MaxLineLength:DownloadWorker.kt:DownloadWorker$logsJournalRepository.logError(it.error) { "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}" }</ID>
+    <ID>MaxLineLength:DownloadedSeriesCounts.kt:DownloadedSeriesCounts$offlineEvents.filter { it is KomgaEvent.BookDeleted || it is KomgaEvent.BookChanged || it is KomgaEvent.SeriesDeleted }.map { }</ID>
+    <ID>MaxLineLength:DownloadsMover.kt:DownloadsMover$add</ID>
+    <ID>MaxLineLength:DownloadsMoverTest.kt:FakeSeries$override suspend fun findAllByLibraryId</ID>
+    <ID>MaxLineLength:DownloadsScreen.kt:if</ID>
+    <ID>MaxLineLength:DownloadsTracker.kt:DownloadsTracker$current.filterValues { it.state == DownloadEntry.State.WAITING || it.state == DownloadEntry.State.DOWNLOADING }</ID>
+    <ID>MaxLineLength:DownloadsTracker.kt:DownloadsTracker$if</ID>
+    <ID>MaxLineLength:DownloadsTracker.kt:DownloadsTracker$result[seriesId] = if (entry.totalBytes &gt; 0) entry.completedBytes / entry.totalBytes.toFloat() else 0f</ID>
+    <ID>MaxLineLength:DropdownChoiceMenu.kt:enabled = includeTags.isNotEmpty() || excludeTags.isNotEmpty() || includeGenres.isNotEmpty() || excludeGenres.isNotEmpty()</ID>
+    <ID>MaxLineLength:DropdownChoiceMenu.kt:if (isExpanded) stringResource(Res.string.filter_tags_show_less) else stringResource(Res.string.filter_tags_show_more)</ID>
+    <ID>MaxLineLength:EpubReaderViewModel.kt:EpubReaderViewModel$LoadState.Loading, LoadState.Uninitialized -&gt; error("Unreachable. failed to initialize komga epub reader")</ID>
+    <ID>MaxLineLength:EpubReaderViewModel.kt:EpubReaderViewModel$LoadState.Loading, LoadState.Uninitialized -&gt; error("Unreachable. failed to initialize ttsu epub reader")</ID>
+    <ID>MaxLineLength:EpubScreen.kt:EpubScreen$else</ID>
+    <ID>MaxLineLength:ExpandableText.kt:text = (if (isExpanded) stringResource(Res.string.text_collapse) else stringResource(Res.string.text_expand)).uppercase()</ID>
+    <ID>MaxLineLength:ExposedImageReaderSettingsRepository.kt:ExposedImageReaderSettingsRepository$continuousReadingDirection = ContinuousReadingDirection.valueOf(it[ImageReaderSettingsTable.continuousReadingDirection])</ID>
+    <ID>MaxLineLength:ExposedImageReaderSettingsRepository.kt:ExposedImageReaderSettingsRepository$pagedReadingDirection = PagedReadingDirection.valueOf(it[ImageReaderSettingsTable.pagedReadingDirection])</ID>
+    <ID>MaxLineLength:ExposedOfflineBookMetadataRepository.kt:ExposedOfflineBookMetadataRepository$OfflineBookMetadataAuthorTable.deleteWhere { OfflineBookMetadataAuthorTable.bookId.eq(metadata.bookId.value) }</ID>
+    <ID>MaxLineLength:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$OfflineSeriesMetadataGenreTable.deleteWhere { OfflineSeriesMetadataGenreTable.seriesId.eq(metadata.seriesId.value) }</ID>
+    <ID>MaxLineLength:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$OfflineSeriesMetadataLinkTable.deleteWhere { OfflineSeriesMetadataLinkTable.seriesId.eq(metadata.seriesId.value) }</ID>
+    <ID>MaxLineLength:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$OfflineSeriesMetadataSharingTable.deleteWhere { OfflineSeriesMetadataSharingTable.seriesId.eq(metadata.seriesId.value) }</ID>
+    <ID>MaxLineLength:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$OfflineSeriesMetadataTagTable.deleteWhere { OfflineSeriesMetadataTagTable.seriesId.eq(metadata.seriesId.value) }</ID>
+    <ID>MaxLineLength:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$readingDirection = this[OfflineSeriesMetadataTable.readingDirection]?.let { KomgaReadingDirection.valueOf(it) }</ID>
+    <ID>MaxLineLength:ExposedOfflineSettingsRepository.kt:ExposedOfflineSettingsRepository$readProgressSyncDate = this[OfflineSettingsTable.readProgressSyncDate]?.let { Instant.fromEpochSeconds(it) }</ID>
+    <ID>MaxLineLength:HomeContent.kt:IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title)) }</ID>
+    <ID>MaxLineLength:HomeContent.kt:colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface)</ID>
+    <ID>MaxLineLength:HomeContent.kt:val padding = Modifier.fillMaxWidth().padding(start = page.margin - 12.dp, end = page.margin, top = 6.dp, bottom = 6.dp)</ID>
+    <ID>MaxLineLength:HomeCustomizeSheet.kt:Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:HomeCustomizeSheet.kt:val rows = remember(filters) { mutableStateListOf&lt;HomeScreenFilter&gt;().apply { addAll(filters.sortedBy { it.order }) } }</ID>
+    <ID>MaxLineLength:HomeShelves.kt:BookSourceIcon(isLocal = next.downloaded, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:HomeShelves.kt:Box(Modifier.width(300.dp)) { UpNextList(hero.upNext, compact = false, localOnly, onBookClick) }</ID>
+    <ID>MaxLineLength:HomeShelves.kt:Button</ID>
+    <ID>MaxLineLength:HomeShelves.kt:Row</ID>
+    <ID>MaxLineLength:HomeShelves.kt:Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(vertical = 8.dp))</ID>
+    <ID>MaxLineLength:HomeShelves.kt:Text(next.metadata.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:HomeShelves.kt:else</ID>
+    <ID>MaxLineLength:HomeShelves.kt:if (!wide &amp;&amp; hero.upNext.isNotEmpty()) UpNextList(hero.upNext, compact = true, localOnly, onBookClick)</ID>
+    <ID>MaxLineLength:HomeShelves.kt:if (onSeeAll != null) TextButton(onClick = onSeeAll) { Text(stringResource(Res.string.home_see_all) + " ›") }</ID>
+    <ID>MaxLineLength:HomeShelves.kt:private</ID>
+    <ID>MaxLineLength:HomeViewModel.kt:HomeViewModel$val books = bookApi.getBooksOnDeck(libraryIds = libraryIds, pageRequest = KomgaPageRequest(size = filter.pageSize)).content</ID>
+    <ID>MaxLineLength:HomeViewModel.kt:HomeViewModel$val heroJob = screenModelScope.async { runCatching { loadHeroes() }.onFailure { logger.warn(it) { "Continue reading card not loaded" } }.getOrNull() }</ID>
+    <ID>MaxLineLength:IdentifyDialog.kt:Text("Launch auto identification job for entire library? This action might take a long time for big libraries\nContinue?")</ID>
+    <ID>MaxLineLength:InstallDialog.kt:" API for cross-platform efficient GPU access using system's underlying Vulkan, Metal, or Direct3D 12 technologies"</ID>
+    <ID>MaxLineLength:InstallDialog.kt:"Uses TensorRT to create optimized graph engine. Takes a significant time on model first load. After initial load engine is cached for future use"</ID>
+    <ID>MaxLineLength:InstallDialog.kt:.</ID>
+    <ID>MaxLineLength:KomeliaWebview.wasmJs.kt:KomeliaWebview$"position:fixed; top:0; left:0; bottom:0; right:0; width:100%; height:100%; border:none; margin:0; padding:0; overflow:scroll; z-index:999999"</ID>
+    <ID>MaxLineLength:KomfLoginContent.kt:uriHandler.openUri("https://komga.org/docs/installation/configuration/#sample-configuration-file")</ID>
+    <ID>MaxLineLength:KomfProvidersSettingsContent.kt:if</ID>
+    <ID>MaxLineLength:KomgaSettingsButtonNext.kt:KomgaSettingsButtonNext$parent != null &amp;&amp; parent.tagName == "NAV" &amp;&amp; !parent.classList.contains("v-navigation-drawer--temporary")</ID>
+    <ID>MaxLineLength:LibrariesMenu.kt:/** The library button is only on Home and Browse follows it (off with "Separate library selectors"); provided by MainScreen. */</ID>
+    <ID>MaxLineLength:LibraryScreen.kt:LibraryScreen$is Error -&gt; ErrorContent(message = errorMessage(state.exception, "Unknown Error"), onReload = vm::reload)</ID>
+    <ID>MaxLineLength:LibraryScreen.kt:LibraryScreen$val vm = rememberScreenModel("${libraryId?.value}:${LocalDataSourceKey.current}") { viewModelFactory.getLibraryViewModel(libraryId) }</ID>
+    <ID>MaxLineLength:LocalFirstBookApiTest.kt:LocalFirstBookApiTest.FakeOfflineBooks$override suspend</ID>
+    <ID>MaxLineLength:MainView.kt:// not really necessary since Voyager navigator doesn't dispose existing MainScreen when it's replaced with LoginScreen</ID>
+    <ID>MaxLineLength:MainView.kt:LocalKomfMangaBakaIntegration provides dependencies.appRepositories.komfSettingsRepository.getMangaBakaEnabled()</ID>
+    <ID>MaxLineLength:MangaBakaLinks.kt:positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above)</ID>
+    <ID>MaxLineLength:MangaBakaLinks.kt:state = rememberTooltipState(mutatorMutex = LinkTooltipMutatorMutex.linkUrlMutatorMutex)</ID>
+    <ID>MaxLineLength:MangaBakaTags.kt:style = if (topLevel) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelMedium</ID>
+    <ID>MaxLineLength:MangaBakaTags.kt:tint = if (incidentalSelected) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current</ID>
+    <ID>MaxLineLength:MobileSettingsScreen.kt:MobileSettingsScreen$CompositionLocalProvider</ID>
+    <ID>MaxLineLength:NotificationContextContent.kt:FilledTonalButton(onClick = state::onBookAdd) { Text(stringResource(Res.string.komf_notification_context_book_add)) }</ID>
+    <ID>MaxLineLength:OfflineBookApi.kt:OfflineBookApi$bookRepository.get(bookId).fileDownloaded &amp;&amp; fileContentExtractors.supportsContent(mediaRepository.get(bookId))</ID>
+    <ID>MaxLineLength:OfflineDownloadsContent.kt:Button(onClick = onStorageLocationReset) { Text(stringResource(Res.string.settings_offline_mode_storage_location_reset)) }</ID>
+    <ID>MaxLineLength:OfflineDownloadsContent.kt:Text(stringResource(Res.string.settings_offline_moving_downloads, moveProgress.done, moveProgress.total))</ID>
+    <ID>MaxLineLength:OfflineDownloadsContent.kt:color = if (moveProgress.failed == 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error</ID>
+    <ID>MaxLineLength:OfflineDownloadsContent.kt:else</ID>
+    <ID>MaxLineLength:OfflineDownloadsContent.kt:if</ID>
+    <ID>MaxLineLength:OfflineSettingsContent.kt:FilledTonalButton(onClick = { currentUser?.let { loginAs(it.id) } }) { Text(stringResource(Res.string.settings_offline_mode_users_go_offline)) }</ID>
+    <ID>MaxLineLength:OfflineSettingsContent.kt:FilledTonalButton(onClick = { goOnline() }) { Text(stringResource(Res.string.settings_offline_mode_users_go_online)) }</ID>
+    <ID>MaxLineLength:OfflineSettingsContent.kt:if</ID>
+    <ID>MaxLineLength:OfflineTestEnvironment.kt:OfflineTestEnvironment$settings = runBlocking { repo.get() } ?: OfflineSettings(downloadDirectory = PlatformFile(downloads))</ID>
+    <ID>MaxLineLength:OriginSettings.kt:Text("Due to unresolved issue with Firefox, a browser restart might be required for host permissions to apply")</ID>
+    <ID>MaxLineLength:PagedReaderState.kt:PagedReaderState$return (spreadIndex - 1).coerceAtLeast(0)..(spreadIndex + readerState.preloadAhead()).coerceAtMost(spreads.size - 1)</ID>
+    <ID>MaxLineLength:PaletteStrengthTest.kt:PaletteStrengthTest$ThemeBuilder.build(ThemeSettings(palette = palette, mode = mode, paletteStrength = strength), systemDark = false)</ID>
+    <ID>MaxLineLength:PaletteStrengthTest.kt:PaletteStrengthTest$assertTrue(subtle &lt; stronger &amp;&amp; stronger &lt; strongest, "${palette.name} $mode: $subtle, $stronger, $strongest")</ID>
+    <ID>MaxLineLength:PdfRendererExtractor.kt:PdfRendererExtractor$is AndroidFile.UriWrapper</ID>
+    <ID>MaxLineLength:ProgressMarkAction.kt:ProgressMarkAction$require(page in 1..media.pageCount) { "Page argument ($page) must be within 1 and book page count (${media.pageCount})" }</ID>
+    <ID>MaxLineLength:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$check(newLocations.position in 1..media.pageCount) { "Page argument (${newLocations.position}) must be within 1 and book page count (${media.pageCount})" }</ID>
+    <ID>MaxLineLength:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$if</ID>
+    <ID>MaxLineLength:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$matchingPositions.filter { it.locations!!.progression!! &lt; newProgression.locator.locations!!.progression!! }</ID>
+    <ID>MaxLineLength:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$matchingPositions.filter { it.locations!!.progression!! &gt; newProgression.locator.locations!!.progression!! }</ID>
+    <ID>MaxLineLength:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$matchingPositions.firstOrNull { it.locations!!.progression == newProgression.locator.locations!!.progression }</ID>
+    <ID>MaxLineLength:ReadListEditDialogViewModel.kt:ReadListEditDialogViewModel$name != readList.name &amp;&amp; readLists.any { it.name == this.name } -&gt; "A read list with this name already exists"</ID>
+    <ID>MaxLineLength:ReadListScreen.kt:ReadListScreen$val vm = rememberScreenModel("${readListId.value}:${LocalDataSourceKey.current}") { viewModelFactory.getReadListViewModel(readListId) }</ID>
+    <ID>MaxLineLength:RememberMePersistingCookieStore.kt:RememberMePersistingCookieStore$if</ID>
+    <ID>MaxLineLength:RemoteApi.kt:RemoteApi.CombinedSSESession$// and for the server to respond with at least single event so that ktor could transform response body to sse session</ID>
+    <ID>MaxLineLength:SearchOperatorUtils.kt:infix fun ExpressionWithColumnType&lt;String?&gt;.notEqualsIgnoreCaseNullable: Op&lt;Boolean&gt;</ID>
+    <ID>MaxLineLength:SearchViewModel.kt:SearchViewModel$sort = if (query.isBlank()) KomgaSort.KomgaBooksSort.byLastModifiedDateDesc() else KomgaSort.Unsorted</ID>
+    <ID>MaxLineLength:SearchViewModel.kt:SearchViewModel$sort = if (query.isBlank()) KomgaSort.KomgaSeriesSort.byLastModifiedDateDesc() else KomgaSort.Unsorted</ID>
+    <ID>MaxLineLength:SeriesBooksState.kt:SeriesBooksState$currentPage</ID>
+    <ID>MaxLineLength:SeriesBooksState.kt:SeriesBooksState$download = { books -&gt; launchWithReloadLock { books.forEach { requireNotNull(taskEmitter).downloadBook(it.id) } } }</ID>
+    <ID>MaxLineLength:SeriesBooksState.kt:SeriesBooksState$selectedBooks = pageResponse.content.filter { it.id in currentState.value.selectedBooks.map { it.id } }</ID>
+    <ID>MaxLineLength:SeriesBooksState.kt:SeriesBooksState$totalPages</ID>
+    <ID>MaxLineLength:SeriesContent.kt:SeriesThumbnail(seriesId = series.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())</ID>
+    <ID>MaxLineLength:SeriesContent.kt:upNextBookId = nextRead?.takeIf { it.kind != SeriesViewModel.NextRead.Kind.AGAIN }?.book?.id</ID>
+    <ID>MaxLineLength:SeriesDownloadControls.kt:pluralStringResource(Res.plurals.series_download_unread_confirm, unreadCount, unreadCount, series.metadata.title)</ID>
+    <ID>MaxLineLength:SeriesFilterContent.kt:containerColor = if (filterState.isChanged) MaterialTheme.colorScheme.tertiaryContainer else Color.Unspecified</ID>
+    <ID>MaxLineLength:SeriesFilterEditState.kt:SeriesMatchConditionState$private</ID>
+    <ID>MaxLineLength:SeriesItemCard.kt:colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface)</ID>
+    <ID>MaxLineLength:SeriesItemCard.kt:if (isDownloading) DownloadingBadge(downloading?.get(series.id), Modifier.offset(x = if (downloaded &gt; 0) (-8).dp else 0.dp))</ID>
+    <ID>MaxLineLength:SeriesScreen.kt:SeriesScreen$launch { downloadEvents?.collect { if (it is DownloadEvent.BookDownloadCompleted) vm.refreshDownloadedCount() } }</ID>
+    <ID>MaxLineLength:SeriesSearchHelper.kt:SeriesSearchHelper$private</ID>
+    <ID>MaxLineLength:SeriesSearchHelper.kt:SeriesSearchHelper$return this.operator.toCondition(field = OfflineSeriesMetadataTable.ageRating) to setOf(RequiredJoin.SeriesMetadata)</ID>
+    <ID>MaxLineLength:SeriesSearchHelper.kt:SeriesSearchHelper$return this.operator.toCondition(field = OfflineSeriesMetadataTable.language) to setOf(RequiredJoin.SeriesMetadata)</ID>
+    <ID>MaxLineLength:SeriesSearchHelper.kt:SeriesSearchHelper$return this.operator.toCondition(field = OfflineSeriesMetadataTable.publisher) to setOf(RequiredJoin.SeriesMetadata)</ID>
+    <ID>MaxLineLength:SeriesSearchHelper.kt:SeriesSearchHelper$return this.operator.toCondition(field = OfflineSeriesMetadataTable.titleSort) to setOf(RequiredJoin.SeriesMetadata)</ID>
+    <ID>MaxLineLength:ServerHeartbeat.kt:return</ID>
+    <ID>MaxLineLength:ServerManagementContent.kt:body = "By default the media server doesn't remove information for media right away. This helps if a drive is temporarily disconnected. When you empty the trash for a library, all information about missing media is deleted."</ID>
+    <ID>MaxLineLength:SettingsHub.kt:.</ID>
+    <ID>MaxLineLength:SettingsHub.kt:/** A tappable settings row: optional icon tile, title (with badge), a line under it, an optional value, and a chevron. */</ID>
+    <ID>MaxLineLength:SettingsHub.kt:Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:QuickTile(Icons.Default.CloudOff, stringResource(Res.string.settings_quick_auto_offline), auto, Modifier.weight(1f)) { vm.setAutoOffline(!auto) }</ID>
+    <ID>MaxLineLength:SettingsHub.kt:QuickTile(Icons.Default.DarkMode, stringResource(Res.string.settings_quick_dark), dark, Modifier.weight(1f)) { vm.setDarkMode(!dark) }</ID>
+    <ID>MaxLineLength:SettingsHub.kt:QuickTile(Icons.Default.TabletAndroid, stringResource(Res.string.settings_quick_prefer), prefer, Modifier.weight(1f)) { vm.setPreferDownloads(!prefer) }</ID>
+    <ID>MaxLineLength:SettingsHub.kt:QuickTile(Icons.Default.Wifi, stringResource(Res.string.settings_quick_wifi), wifi, Modifier.weight(1f)) { vm.setWifiOnly(!wifi) }</ID>
+    <ID>MaxLineLength:SettingsHub.kt:label = { Text(stringResource(section.title), maxLines = 2, style = MaterialTheme.typography.labelSmall) }</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.appearance_show_deleted)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_image_clear_cache)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_image_volume_key_navigation)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_navigation_my_auth_activity)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_navigation_server_auth_activity)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_navigation_server_users)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_offline_mode_auto_offline)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_offline_mode_prefer_local_content)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(if (vm.preferDownloads.collectAsState().value) Res.string.settings_sum_prefer_downloads else Res.string.settings_sum_stream)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:stringResource(if (vm.wifiOnly.collectAsState().value) Res.string.settings_sum_wifi_only else Res.string.settings_sum_any_network)</ID>
+    <ID>MaxLineLength:SettingsHub.kt:val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow</ID>
+    <ID>MaxLineLength:SettingsHub.kt:val dark = ThemeBuilder.resolveMode(vm.theme.collectAsState().value.mode, isSystemInDarkTheme()) != ThemeMode.LIGHT</ID>
+    <ID>MaxLineLength:SettingsHub.kt:val muted = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant</ID>
+    <ID>MaxLineLength:SettingsNavigationViewModel.kt:SettingsNavigationViewModel$fun setAutoOffline</ID>
+    <ID>MaxLineLength:SettingsNavigationViewModel.kt:SettingsNavigationViewModel$fun setLibraryButtonHomeOnly</ID>
+    <ID>MaxLineLength:SettingsNavigationViewModel.kt:SettingsNavigationViewModel$fun setPreferDownloads</ID>
+    <ID>MaxLineLength:SettingsNavigationViewModel.kt:SettingsNavigationViewModel$fun setWifiOnly</ID>
+    <ID>MaxLineLength:SettingsScreenContainer.kt:if</ID>
+    <ID>MaxLineLength:SettingsSections.kt:AccountHubScreen$HubRow(stringResource(Res.string.settings_navigation_log_out), onClick = { confirmLogout = true }, danger = true)</ID>
+    <ID>MaxLineLength:SettingsSections.kt:AccountHubScreen$HubRow(stringResource(Res.string.settings_navigation_my_account), onClick = { navigator.push(AccountSettingsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:AccountHubScreen$HubRow(stringResource(Res.string.settings_navigation_my_auth_activity), onClick = { navigator.push(AuthenticationActivityScreen(true)) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:AdvancedSettingsScreen$HubRow(stringResource(Res.string.settings_advanced_logs), onClick = { navigator.push(OfflineLogsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:AdvancedSettingsScreen$HubRow(stringResource(Res.string.settings_navigation_updates), onClick = { navigator.push(AppUpdatesScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:LibrarySettingsScreen$Text("${stringResource(Res.string.appearance_card_width)} ${(dragging ?: width.toFloat()).roundToInt()}")</ID>
+    <ID>MaxLineLength:SettingsSections.kt:LibrarySettingsScreen$val cardModifier = Modifier.width((dragging ?: width.toFloat()).dp).align(Alignment.CenterHorizontally)</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_announcements), onClick = { navigator.push(AnnouncementsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_komf_connection), onClick = { navigator.push(KomfSettingsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_komf_jobs), onClick = { navigator.push(KomfJobsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_komf_notifications), onClick = { navigator.push(KomfNotificationSettingsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_komf_processing), onClick = { navigator.push(KomfProcessingSettingsScreen(KOMGA)) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_komf_providers), onClick = { navigator.push(KomfProvidersSettingsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_server_auth_activity), onClick = { navigator.push(AuthenticationActivityScreen(false)) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_server_general), onClick = { navigator.push(ServerSettingsScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:ServerHubScreen$HubRow(stringResource(Res.string.settings_navigation_server_users), onClick = { navigator.push(UsersScreen()) })</ID>
+    <ID>MaxLineLength:SettingsSections.kt:description</ID>
+    <ID>MaxLineLength:SettingsSideMenu.kt:options = derivedStateOf { if (panelsReaderState == null) readerTypes.filter { it.value != PANELS } else readerTypes }.value</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaApi$override val announcementsApi: KomgaAnnouncementsApi = SwitchingKomgaAnnouncementsApi { current.value.announcementsApi }</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaApi$override val collectionsApi: KomgaCollectionsApi = SwitchingKomgaCollectionsApi(hideDeleted) { current.value.collectionsApi }</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaBookApi$if</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaBookApi$override suspend</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaCollectionsApi$override suspend</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaReadListApi$override suspend</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaReferentialApi$override suspend</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaSeriesApi$if</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaSeriesApi$override suspend</ID>
+    <ID>MaxLineLength:SwitchingKomgaApi.kt:SwitchingKomgaUserApi$override suspend</ID>
+    <ID>MaxLineLength:TextScale.kt:scaled(f).let { if (family == null) it else it.copy(fontFamily = family, fontWeight = it.fontWeight ?: FontWeight.Medium) }</ID>
+    <ID>MaxLineLength:ThemeBuilder.kt:ThemeBuilder$private</ID>
+    <ID>MaxLineLength:ThemeContrastTest.kt:ThemeContrastTest$*</ID>
+    <ID>MaxLineLength:ThemeContrastTest.kt:ThemeContrastTest$if (ratio &lt; min) problems += "${palette.name} $mode $strength second=$second: $name ${"%.2f".format(ratio)} &lt; $min"</ID>
+    <ID>MaxLineLength:ThemeContrastTest.kt:ThemeContrastTest$val theme = ThemeBuilder.build(palette, mode, secondAccent = second, readerFollowsTheme = false, strength)</ID>
+    <ID>MaxLineLength:ThemedButtons.kt:)</ID>
+    <ID>MaxLineLength:TilingReaderImage.kt:TilingReaderImage$logger.info { "page ${pageId.pageNumber} completed tiled resize in ${end - start}; ${newTiles.size} tiles" }</ID>
+    <ID>MaxLineLength:UndecoratedWindowResizer.desktop.kt:UndecoratedWindowResizer$if (window.placement == WindowPlacement.Maximized || window.placement == WindowPlacement.Fullscreen) 0 else borderThickness.roundToPx()</ID>
+    <ID>MaxLineLength:Utils.kt:fun</ID>
+    <ID>MaxLineLength:ViewModelFactory.kt:ViewModelFactory$kavitaMediaServerClient = if (enableKavita) dependencies.komfClientFactory.mediaServerClient(KAVITA) else null</ID>
+    <ID>MaxLineLength:Webview.android.kt:KomeliaWebview$logger.error(error) { "Encountered error during execution of bind function \"$name\"; js params: $jsRequest" }</ID>
+    <ID>MaxLineLength:Webview.jvm.kt:KomeliaWebview$logger.error(error) { "Encountered error during execution of bind function \"$name\"; js params: $jsRequest" }</ID>
+    <ID>MayBeConstant:UndecoratedWindowResizer.desktop.kt:UndecoratedWindowResizer.Side$val Bottom = 0x1000</ID>
+    <ID>MayBeConstant:UndecoratedWindowResizer.desktop.kt:UndecoratedWindowResizer.Side$val Left = 0x0001</ID>
+    <ID>MayBeConstant:UndecoratedWindowResizer.desktop.kt:UndecoratedWindowResizer.Side$val Right = 0x0100</ID>
+    <ID>MayBeConstant:UndecoratedWindowResizer.desktop.kt:UndecoratedWindowResizer.Side$val Top = 0x0010</ID>
+    <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
+    <ID>NestedBlockDepth:ThemeContrastTest.kt:ThemeContrastTest$@Test fun allThemesAreReadable</ID>
+    <ID>NestedBlockDepth:TtsuReaderState.kt:TtsuReaderState$private fun charCountForElementBeforeText: Long</ID>
+    <ID>PrintStackTrace:SafSeekableReadByteChannel.kt:SafSeekableReadByteChannel$e</ID>
+    <ID>ReturnCount:AndroidAppUpdater.kt:AndroidAppUpdater$override fun updateTo: Flow&lt;UpdateProgress&gt;?</ID>
+    <ID>ReturnCount:BookFilterEditState.kt:BookCustomFilterState$private fun toBookSort: BookSort</ID>
+    <ID>ReturnCount:BookImageLoader.kt:BookImageLoader$private suspend fun doLoad: ImageSource</ID>
+    <ID>ReturnCount:BookItemCard.kt:private fun getReadProgressPercentage: Float</ID>
+    <ID>ReturnCount:BookKomgaImportAction.kt:BookKomgaImportAction$private suspend fun getEpubReadProgress: OfflineReadProgress?</ID>
+    <ID>ReturnCount:BookResourceRequest.kt:suspend fun proxyResourceRequest: ResourceLoadResult</ID>
+    <ID>ReturnCount:CanvasImageActor.kt:CanvasImageActor$private fun cropToAspectRatio: ImageBitmap?</ID>
+    <ID>ReturnCount:ColorCorrectionStep.kt:ColorCorrectionStep$override suspend fun process: KomeliaImage?</ID>
+    <ID>ReturnCount:ColorCorrectionViewModel.kt:ColorCorrectionViewModel$private suspend fun processDisplayImage: KomeliaImage</ID>
+    <ID>ReturnCount:ContinuousReaderState.kt:ContinuousReaderState$private suspend fun updateVisibleImages</ID>
+    <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleImage: ReaderImageData</ID>
+    <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleRegion: ReaderImageData</ID>
+    <ID>ReturnCount:HeartbeatTracker.kt:HeartbeatTracker$fun onPingResult: HeartbeatState</ID>
+    <ID>ReturnCount:KavitaLibraryActions.kt:KavitaLibraryActions$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KavitaSeriesActions.kt:KavitaSeriesActions$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KavitaSettingsButton.kt:KavitaSettingsButton$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KomgaLibraryActions.kt:KomgaLibraryActions$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KomgaLibraryActionsNext.kt:KomgaLibraryActionsNext$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KomgaSeriesActions.kt:KomgaSeriesActions$fun getLibraryId: KomfServerLibraryId?</ID>
+    <ID>ReturnCount:KomgaSeriesActions.kt:KomgaSeriesActions$fun getSeriesTitle: String?</ID>
+    <ID>ReturnCount:KomgaSeriesActions.kt:KomgaSeriesActions$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KomgaSeriesActionsNext.kt:KomgaSeriesActionsNext$fun getLibraryId: KomfServerLibraryId?</ID>
+    <ID>ReturnCount:KomgaSeriesActionsNext.kt:KomgaSeriesActionsNext$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KomgaSettingsButton.kt:KomgaSettingsButton$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:KomgaSettingsButtonNext.kt:KomgaSettingsButtonNext$fun tryMount: Boolean</ID>
+    <ID>ReturnCount:LocalFirstBookApi.kt:LocalFirstBookApi$private suspend fun useLocal: Boolean</ID>
+    <ID>ReturnCount:LoginViewModel.kt:LoginViewModel$private suspend fun tryAutoOffline: Boolean</ID>
+    <ID>ReturnCount:MainScreenViewModel.kt:MainScreenViewModel$fun browseScreen: LibraryScreen</ID>
+    <ID>ReturnCount:MainScreenViewModel.kt:MainScreenViewModel$fun existingLibrary: KomgaLibraryId?</ID>
+    <ID>ReturnCount:MangaBakaTagsState.kt:MangaBakaTagsState.BakaTagNode$fun isValid: Boolean</ID>
+    <ID>ReturnCount:OfflineSeriesApi.kt:OfflineSeriesApi$override suspend fun getDefaultThumbnail: ByteArray?</ID>
+    <ID>ReturnCount:OutdatedCopyPrompt.kt:OutdatedCopyCheck$suspend fun findOutdatedCopy: KomeliaBook?</ID>
+    <ID>ReturnCount:PanelsReaderState.kt:PanelsReaderState$private suspend fun getScaleFor: ScreenScaleState</ID>
+    <ID>ReturnCount:PanelsSort.kt:private fun panelBelongsToRow: Boolean</ID>
+    <ID>ReturnCount:ReaderImage.kt:ReaderImage$suspend fun calculateSizeForArea: IntSize?</ID>
+    <ID>ReturnCount:ResourceReader.kt:CustomWasmResourceReader$private suspend fun readAsBlob: Blob</ID>
+    <ID>ReturnCount:SeriesFilterEditState.kt:SeriesCustomFilterState$private fun toSeriesSort: SeriesSort</ID>
+    <ID>ReturnCount:SeriesReadButton.kt:@Composable fun SeriesReadButton</ID>
+    <ID>ReturnCount:ServerAvailability.kt:@Composable fun guardBookClick: (() -&gt; Unit)?</ID>
+    <ID>ReturnCount:ServerAvailability.kt:@Composable fun guardSeriesClick: (() -&gt; Unit)?</ID>
+    <ID>ReturnCount:ServerHeartbeatDialogs.kt:@Composable fun ServerHeartbeatDialogs</ID>
+    <ID>ReturnCount:ServerHeartbeatState.kt:ServerHeartbeatState$suspend fun isBookUnavailable: Boolean</ID>
+    <ID>ReturnCount:SharedLibrariesLoader.kt:SharedLibrariesLoader$@Suppress("UnsafeDynamicallyLoadedCode") fun loadLibrary: LibraryLoadResult</ID>
+    <ID>ReturnCount:StartupUpdateChecker.kt:StartupUpdateChecker$suspend fun checkForUpdates: AppRelease?</ID>
+    <ID>ReturnCount:TtsuReaderState.kt:TtsuReaderState$private fun getBeforeTextForCharCount: String?</ID>
+    <ID>ReturnCount:TtsuReaderState.kt:TtsuReaderState$private suspend fun putBookmark</ID>
+    <ID>ReturnCount:UnavailableBookGuard.kt:UnavailableBookGuard$suspend fun blocks: Boolean</ID>
+    <ID>ReturnCount:ViewModelFactory.kt:ViewModelFactory$fun getServerHeartbeatState: ServerHeartbeatState?</ID>
+    <ID>ReturnCount:Webview.android.kt:KomeliaWebview$override fun shouldInterceptRequest: WebResourceResponse?</ID>
+    <ID>SwallowedException:AppKeyring.kt:AppKeyring$e: PasswordAccessException</ID>
+    <ID>SwallowedException:AppMigrations.kt:AppMigrations$e: Exception</ID>
+    <ID>SwallowedException:BookDownloadService.android.kt:&lt;no name provided&gt;$e: AtomicMoveNotSupportedException</ID>
+    <ID>SwallowedException:BookDownloadService.jvm.kt:&lt;no name provided&gt;$e: AtomicMoveNotSupportedException</ID>
+    <ID>SwallowedException:GlobalExceptionHandler.kt:GlobalExceptionHandler$e: Exception</ID>
+    <ID>SwallowedException:GlobalExceptionHandler.kt:GlobalExceptionHandler.Companion$e: Exception</ID>
+    <ID>SwallowedException:KeyringSecretsRepository.kt:KeyringSecretsRepository$e: PasswordAccessException</ID>
+    <ID>SwallowedException:OfflineBookApi.kt:OfflineBookApi$e: Exception</ID>
+    <ID>SwallowedException:OfflineMigrations.kt:OfflineMigrations$e: Exception</ID>
+    <ID>SwallowedException:OfflineTasksMigrations.kt:OfflineTasksMigrations$e: Exception</ID>
+    <ID>SwallowedException:OfflineTestEnvironment.kt:OfflineTestEnvironment$e: kotlinx.coroutines.TimeoutCancellationException</ID>
+    <ID>SwallowedException:StorageScreen.kt:StorageViewModel$e: Exception</ID>
+    <ID>SwallowedException:VipsSharedLibraries.kt:VipsSharedLibraries$e: UnsatisfiedLinkError</ID>
+    <ID>ThrowsCount:BookContentExtractors.kt:BookContentExtractors$fun getBookPage: ByteArray</ID>
+    <ID>TooGenericExceptionCaught:AbstractImageActor.kt:AbstractImageActor$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:AppMigrations.kt:AppMigrations$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AppNotifications.kt:AppNotifications$exception: Throwable</ID>
+    <ID>TooGenericExceptionCaught:BookDownloadService.kt:BookDownloadService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BookImageLoader.kt:BookImageLoader$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BookImageLoader.kt:BookImageLoader$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:BookKomgaImportAction.kt:BookKomgaImportAction$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CoilDecoder.kt:CoilDecoder$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DesktopDownloadManager.kt:DesktopDownloadManager$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DesktopOnnxRuntimeUpscaler.kt:DesktopOnnxRuntimeUpscaler$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DownloadWorker.kt:DownloadWorker$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DownloadsMover.kt:DownloadsMover$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GlobalExceptionHandler.kt:GlobalExceptionHandler$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GlobalExceptionHandler.kt:GlobalExceptionHandler.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:KavitaConnectionState.kt:KavitaConnectionState$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:KeepNextDownloader.kt:KeepNextDownloader$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:KomgaConnectionState.kt:KomgaConnectionState$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LibraryKomgaImportAction.kt:LibraryKomgaImportAction$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LocalFirstBookApi.kt:LocalFirstBookApi$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LocalFirstBookApi.kt:LocalFirstBookApi$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:LoginViewModel.kt:LoginViewModel$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ManagedKomgaEvents.kt:ManagedKomgaEvents$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OfflineBookApi.kt:OfflineBookApi$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OfflineMigrations.kt:OfflineMigrations$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OfflineTasksMigrations.kt:OfflineTasksMigrations$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OnnxRuntimeSharedLibraries.kt:OnnxRuntimeSharedLibraries$e: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:OutdatedCopyPrompt.kt:OutdatedCopyCheck$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PdfRendererExtractor.kt:PdfRendererExtractor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SeriesKomgaImportAction.kt:SeriesKomgaImportAction$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ServerAvailability.kt:ServerAvailability$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ServerHeartbeat.kt:ServerHeartbeat$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:StartupUpdateChecker.kt:StartupUpdateChecker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StorageScreen.kt:StorageViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SyncManager.kt:SyncManager$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SyncReadProgressAction.kt:SyncReadProgressAction$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TaskProcessor.kt:TaskProcessor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TilingReaderImage.kt:TilingReaderImage$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:VipsSharedLibraries.kt:VipsSharedLibraries$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:main.kt:e: Throwable</ID>
+    <ID>TooGenericExceptionThrown:CoilDecoder.kt:CoilDecoder$throw RuntimeException(e)</ID>
+    <ID>TopLevelPropertyNaming:AndroidOnnxModelDownloader.kt:private const val panelDetectionModelLink = "https://github.com/Snd-R/komelia-onnxruntime/releases/download/model/rf-detr-nano.onnx.zip"</ID>
+    <ID>TopLevelPropertyNaming:AndroidSecretsRepository.kt:private const val cookieKey = "cookieKey"</ID>
+    <ID>TopLevelPropertyNaming:CurvesContent.kt:const val curvePointSize = 10f</ID>
+    <ID>TopLevelPropertyNaming:DefaultBookId.kt:internal const val defaultBookId = "DEFAULT"</ID>
+    <ID>TopLevelPropertyNaming:DesktopOnnxModelDownloader.kt:private const val mangaJaNaiDownloadLink = "https://github.com/Snd-R/mangajanai/releases/download/1.0.0/MangaJaNaiOnnxModels.zip"</ID>
+    <ID>TopLevelPropertyNaming:DesktopOnnxModelDownloader.kt:private const val panelDetectionModelLink = "https://github.com/Snd-R/komelia-onnxruntime/releases/download/model/rf-detr-med.onnx.zip"</ID>
+    <ID>TopLevelPropertyNaming:DownloadWorker.kt:const val downloadChannelId = "downloads_channel"</ID>
+    <ID>TopLevelPropertyNaming:DownloadWorker.kt:internal const val bookIdDataKey = "bookId"</ID>
+    <ID>TopLevelPropertyNaming:HandleBar.kt:const val handleBarSize = 24f</ID>
+    <ID>TopLevelPropertyNaming:ItemCard.kt:const val defaultCardWidth = 240</ID>
+    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorCorrectionStore = "bookColorCorrection"</ID>
+    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorCurvePresets = "colorCurvePresets"</ID>
+    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorCurvesStore = "bookColorCurves"</ID>
+    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorLevelsPresets = "colorLevelsPresets"</ID>
+    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorLevelsStore = "bookColorLevels"</ID>
+    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:private const val currentVersion = 2</ID>
+    <ID>TopLevelPropertyNaming:KomeliaWebview.wasmJs.kt:// adapted from https://github.com/webview/webview/blob/1e1298331e687e23871a61854a016df45c8e419c/core/include/webview/detail/engine_base.hh#L203 private const val initScript = """ (function() { 'use strict'; var port; var initQueue = []; window.onmessage = function(e) { port = e.ports[0]; initQueue.forEach((el) =&gt; port.postMessage(JSON.stringify(el))); initQueue = []; window.onmessage = undefined; } function generateId() { var crypto = window.crypto || window.msCrypto; var bytes = new Uint8Array(16); crypto.getRandomValues(bytes); return Array.prototype.slice.call(bytes).map(function(n) { var s = n.toString(16); return ((s.length % 2) == 1 ? '0' : '') + s; }).join(''); } var Webview = (function() { var _promises = {}; function Webview_() {} Webview_.prototype.call = function(method) { var _id = generateId(); var _params = Array.prototype.slice.call(arguments, 1); var promise = new Promise(function(resolve, reject) { _promises[_id] = { resolve, reject }; }); var message = { id: _id, method: method, params: _params}; if(port == undefined){ initQueue.push(message); } else{ port.postMessage(JSON.stringify(message)) } return promise; }; Webview_.prototype.onReply = function(id, status, result) { var promise = _promises[id]; if (result !== undefined) { try { result = JSON.parse(result); } catch (e) { promise.reject(new Error("Failed to parse binding result as JSON")); return; } } if (status === 0) { promise.resolve(result); } else { promise.reject(result); } }; Webview_.prototype.onBind = function(name) { if (window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" already exists'); } window[name] = (function() { var params = [name].concat(Array.prototype.slice.call(arguments)); return Webview_.prototype.call.apply(this, params); }).bind(this); }; Webview_.prototype.onUnbind = function(name) { if (!window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" does not exist'); } delete window[name]; }; return Webview_; })(); window.__webview__ = new Webview(); })(); """</ID>
+    <ID>TopLevelPropertyNaming:KomgaTheme.kt:private const val darkThemeClass = "theme--dark"</ID>
+    <ID>TopLevelPropertyNaming:KomgaTheme.kt:private const val lightThemeClass = "theme--light"</ID>
+    <ID>TopLevelPropertyNaming:LocalStorageHomeScreenFilterRepository.kt:const val homeFiltersKey = "homeFilters"</ID>
+    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val appSettingsKey = "appSettings"</ID>
+    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val epubReaderKey = "epubReader"</ID>
+    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val imageReaderKey = "imageReader"</ID>
+    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val komfSettingsKey = "komfSettings"</ID>
+    <ID>TopLevelPropertyNaming:RememberMePersistingCookieStore.kt:private const val rememberMeCookie = "komga-remember-me"</ID>
+    <ID>TopLevelPropertyNaming:RememberMePersistingCookieStore.kt:private const val sessionCookie = "KOMGA-SESSION"</ID>
+    <ID>TopLevelPropertyNaming:TilingReaderImage.kt:private const val tileThreshold1 = 2048 * 2048</ID>
+    <ID>TopLevelPropertyNaming:TilingReaderImage.kt:private const val tileThreshold2 = 4096 * 4096</ID>
+    <ID>TopLevelPropertyNaming:TilingReaderImage.kt:private const val tileThreshold3 = 6144 * 6144</ID>
+    <ID>TopLevelPropertyNaming:UpdateClient.kt:private const val komeliaBaseUrl = "https://api.github.com/repos/Snd-R/Komelia"</ID>
+    <ID>TopLevelPropertyNaming:UpdateClient.kt:private const val onnxRuntimeBaseUrl = "https://api.github.com/repos/microsoft/onnxruntime"</ID>
+    <ID>TopLevelPropertyNaming:UserAgent.kt:const val komeliaUserAgent = "Snd-R/Komelia (https://github.com/Snd-R/Komelia)"</ID>
+    <ID>TopLevelPropertyNaming:VipsSharedLibraries.kt:private const val linuxBundledLibVipsName = "vips"</ID>
+    <ID>TopLevelPropertyNaming:VipsSharedLibraries.kt:private const val windowsBundledLibVipsName = "libvips-42"</ID>
+    <ID>TopLevelPropertyNaming:VipsWasmJs.kt:internal const val vipsMaxSize = 10_000_000</ID>
+    <ID>TopLevelPropertyNaming:WasmJsSecretsRepository.kt:private const val apiKeyKey = "KomeliaApiKey"</ID>
+    <ID>TopLevelPropertyNaming:Webview.android.kt:// adapted from https://github.com/webview/webview/blob/1e1298331e687e23871a61854a016df45c8e419c/core/include/webview/detail/engine_base.hh#L203 private const val initScript = """ (function() { 'use strict'; var port; var initQueue = []; window.onmessage = function(e) { port = e.ports[0]; initQueue.forEach((el) =&gt; port.postMessage(JSON.stringify(el))); initQueue = []; window.onmessage = undefined; } function generateId() { var crypto = window.crypto || window.msCrypto; var bytes = new Uint8Array(16); crypto.getRandomValues(bytes); return Array.prototype.slice.call(bytes).map(function(n) { var s = n.toString(16); return ((s.length % 2) == 1 ? '0' : '') + s; }).join(''); } var Webview = (function() { var _promises = {}; function Webview_() {} Webview_.prototype.call = function(method) { var _id = generateId(); var _params = Array.prototype.slice.call(arguments, 1); var promise = new Promise(function(resolve, reject) { _promises[_id] = { resolve, reject }; }); var message = { id: _id, method: method, params: _params}; if(port == undefined){ initQueue.push(message); } else{ port.postMessage(JSON.stringify(message)) } return promise; }; Webview_.prototype.onReply = function(id, status, result) { var promise = _promises[id]; if (result !== undefined) { try { result = JSON.parse(result); } catch (e) { promise.reject(new Error("Failed to parse binding result as JSON")); return; } } if (status === 0) { promise.resolve(result); } else { promise.reject(result); } }; Webview_.prototype.onBind = function(name) { if (window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" already exists'); } window[name] = (function() { var params = [name].concat(Array.prototype.slice.call(arguments)); return Webview_.prototype.call.apply(this, params); }).bind(this); }; Webview_.prototype.onUnbind = function(name) { if (!window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" does not exist'); } delete window[name]; }; return Webview_; })(); window.__webview__ = new Webview(); })(); """</ID>
+    <ID>UnusedParameter:AppearanceSettingsContent.kt:onShowDeletedChange: (Boolean) -&gt; Unit</ID>
+    <ID>UnusedParameter:AppearanceSettingsContent.kt:onShowFileDetailsChange: (Boolean) -&gt; Unit</ID>
+    <ID>UnusedParameter:AppearanceSettingsContent.kt:showDeleted: Boolean</ID>
+    <ID>UnusedParameter:AppearanceSettingsContent.kt:showFileDetails: Boolean</ID>
+    <ID>UnusedParameter:BookAnalyzeAction.kt:BookAnalyzeAction$bookId: KomgaBookId</ID>
+    <ID>UnusedParameter:BookMetadataRefreshAction.kt:BookMetadataRefreshAction$bookId: KomgaBookId</ID>
+    <ID>UnusedParameter:BookMetadataUpdateAction.kt:BookMetadataUpdateAction$bookId: KomgaBookId</ID>
+    <ID>UnusedParameter:BookMetadataUpdateAction.kt:BookMetadataUpdateAction$request: KomgaBookMetadataUpdateRequest</ID>
+    <ID>UnusedParameter:BookThumbnailDeleteAction.kt:BookThumbnailDeleteAction$bookId: KomgaBookId</ID>
+    <ID>UnusedParameter:BookThumbnailDeleteAction.kt:BookThumbnailDeleteAction$thumbnailId: KomgaThumbnailId</ID>
+    <ID>UnusedParameter:BookThumbnailSelectAction.kt:BookThumbnailSelectAction$bookId: KomgaBookId</ID>
+    <ID>UnusedParameter:BookThumbnailSelectAction.kt:BookThumbnailSelectAction$thumbnailId: KomgaThumbnailId</ID>
+    <ID>UnusedParameter:BookThumbnailUploadAction.kt:BookThumbnailUploadAction$bookId: KomgaBookId</ID>
+    <ID>UnusedParameter:BookThumbnailUploadAction.kt:BookThumbnailUploadAction$file: ByteArray</ID>
+    <ID>UnusedParameter:BookThumbnailUploadAction.kt:BookThumbnailUploadAction$selected: Boolean</ID>
+    <ID>UnusedParameter:BooksContent.kt:dimRead: Boolean = false</ID>
+    <ID>UnusedParameter:CanvasImageActor.kt:height: Int</ID>
+    <ID>UnusedParameter:CanvasImageActor.kt:image: ImageBitmap</ID>
+    <ID>UnusedParameter:CanvasImageActor.kt:imageBytes: Uint8Array</ID>
+    <ID>UnusedParameter:CanvasImageActor.kt:lut: Uint8Array</ID>
+    <ID>UnusedParameter:CanvasImageActor.kt:width: Int</ID>
+    <ID>UnusedParameter:Expects.wasmJs.kt:num: Int</ID>
+    <ID>UnusedParameter:Expects.wasmJs.kt:s: String</ID>
+    <ID>UnusedParameter:Expects.wasmJs.kt:x: Double</ID>
+    <ID>UnusedParameter:Expects.wasmJs.kt:x: Float</ID>
+    <ID>UnusedParameter:JsUtils.kt:ab: ArrayBuffer</ID>
+    <ID>UnusedParameter:JsUtils.kt:array: Uint8Array</ID>
+    <ID>UnusedParameter:JsUtils.kt:element1: JsAny</ID>
+    <ID>UnusedParameter:JsUtils.kt:element2: JsAny</ID>
+    <ID>UnusedParameter:JsUtils.kt:element: JsAny</ID>
+    <ID>UnusedParameter:JsUtils.kt:ptr: Int</ID>
+    <ID>UnusedParameter:KomeliaWebview.wasmJs.kt:array: JsArray&lt;JsAny&gt;</ID>
+    <ID>UnusedParameter:KomeliaWebview.wasmJs.kt:element: JsAny</ID>
+    <ID>UnusedParameter:KomeliaWebview.wasmJs.kt:window: Window</ID>
+    <ID>UnusedParameter:KomgaLibraryActionsNext.kt:x: JsAny</ID>
+    <ID>UnusedParameter:LibraryAddAction.kt:LibraryAddAction$mediaServerId: OfflineMediaServerId</ID>
+    <ID>UnusedParameter:LibraryAddAction.kt:LibraryAddAction$request: KomgaLibraryCreateRequest</ID>
+    <ID>UnusedParameter:LibraryAnalyzeAction.kt:LibraryAnalyzeAction$libraryId: KomgaLibraryId</ID>
+    <ID>UnusedParameter:LibraryEmptyTrashAction.kt:LibraryEmptyTrashAction$libraryId: KomgaLibraryId</ID>
+    <ID>UnusedParameter:LibraryPatchAction.kt:LibraryPatchAction$libraryId: KomgaLibraryId</ID>
+    <ID>UnusedParameter:LibraryPatchAction.kt:LibraryPatchAction$request: KomgaLibraryUpdateRequest</ID>
+    <ID>UnusedParameter:LibraryRefreshMetadataAction.kt:LibraryRefreshMetadataAction$libraryId: KomgaLibraryId</ID>
+    <ID>UnusedParameter:LibraryScanAction.kt:LibraryScanAction$libraryId: KomgaLibraryId</ID>
+    <ID>UnusedParameter:OriginSettingsViewModel.kt:origin: String</ID>
+    <ID>UnusedParameter:ResourceReader.kt:ab: ArrayBuffer</ID>
+    <ID>UnusedParameter:ResourceReader.kt:ptr: Int</ID>
+    <ID>UnusedParameter:SeriesAddThumbnailAction.kt:SeriesAddThumbnailAction$file: ByteArray</ID>
+    <ID>UnusedParameter:SeriesAddThumbnailAction.kt:SeriesAddThumbnailAction$selected: Boolean</ID>
+    <ID>UnusedParameter:SeriesAddThumbnailAction.kt:SeriesAddThumbnailAction$seriesId: KomgaSeriesId</ID>
+    <ID>UnusedParameter:SeriesAnalyzeAction.kt:SeriesAnalyzeAction$seriesId: KomgaSeriesId</ID>
+    <ID>UnusedParameter:SeriesDeleteThumbnailAction.kt:SeriesDeleteThumbnailAction$seriesId: KomgaSeriesId</ID>
+    <ID>UnusedParameter:SeriesDeleteThumbnailAction.kt:SeriesDeleteThumbnailAction$thumbnailId: KomgaThumbnailId</ID>
+    <ID>UnusedParameter:SeriesRefreshMetadataAction.kt:SeriesRefreshMetadataAction$seriesId: KomgaSeriesId</ID>
+    <ID>UnusedParameter:SeriesSelectThumbnailAction.kt:SeriesSelectThumbnailAction$seriesId: KomgaSeriesId</ID>
+    <ID>UnusedParameter:SeriesSelectThumbnailAction.kt:SeriesSelectThumbnailAction$thumbnailId: KomgaThumbnailId</ID>
+    <ID>UnusedParameter:SeriesUpdateMetadataAction.kt:SeriesUpdateMetadataAction$request: KomgaSeriesMetadataUpdateRequest</ID>
+    <ID>UnusedParameter:SeriesUpdateMetadataAction.kt:SeriesUpdateMetadataAction$seriesId: KomgaSeriesId</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:bands: Int</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:buffer: Uint8Array</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:dstHeight: Int</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:dstWidth: Int</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:format: BandFormat</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:height: Int</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:memory: Blob</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:shouldCrop: Boolean</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:vips: JsAny</ID>
+    <ID>UnusedParameter:VipsWasmJs.kt:width: Int</ID>
+    <ID>UnusedParameter:WasmAppModule.kt:komgaUrl: () -&gt; String</ID>
+    <ID>UnusedParameter:permissionsCompanion.kt:origins: JsArray&lt;JsString&gt;</ID>
+    <ID>UnusedParameter:permissionsCompanion.kt:permissions: JsArray&lt;JsString&gt;</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:allFrames: Boolean? = null</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:css: JsArray&lt;JsString&gt;? = null</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:excludeMatches: JsArray&lt;JsString&gt;? = null</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:id: String</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:matchOriginAsFallback: Boolean? = null</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:matches: JsArray&lt;JsString&gt;? = null</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:persistAcrossSessions: Boolean? = null</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:runAt: String? = null</ID>
+    <ID>UnusedParameter:scriptingCompanion.kt:world: String? = null</ID>
+    <ID>VariableNaming:storage.kt:LocalStorageArea$var QUOTA_BYTES: JsNumber</ID>
+    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_ITEMS: JsNumber</ID>
+    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_SUSTAINED_WRITE_OPERATIONS_PER_MINUTE: JsNumber</ID>
+    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_WRITE_OPERATIONS_PER_HOUR: JsNumber</ID>
+    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_WRITE_OPERATIONS_PER_MINUTE: JsNumber</ID>
+    <ID>VariableNaming:storage.kt:SyncStorageArea$var QUOTA_BYTES: JsNumber</ID>
+    <ID>VariableNaming:storage.kt:SyncStorageArea$var QUOTA_BYTES_PER_ITEM: JsNumber</ID>
+    <ID>WildcardImport:AndroidAppModule.kt:import io.ktor.client.*</ID>
+    <ID>WildcardImport:AndroidAppModule.kt:import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:AndroidAppModule.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:AndroidAppUpdater.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:AndroidAppUpdater.kt:import io.ktor.utils.io.*</ID>
+    <ID>WildcardImport:AndroidOnnxModelDownloader.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:AndroidOnnxModelDownloader.kt:import io.ktor.utils.io.*</ID>
+    <ID>WildcardImport:ApiKeyStore.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:AppModule.kt:import io.ktor.client.*</ID>
+    <ID>WildcardImport:AppModule.kt:import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:AppModule.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:AppModule.kt:import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:AppNotifications.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:AppNotifications.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:AppNotifications.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:AppriseContent.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:BookDownloadService.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:BookDownloadService.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:BookDownloadService.kt:import io.ktor.utils.io.*</ID>
+    <ID>WildcardImport:BookDownloadService.kt:import io.ktor.utils.io.core.*</ID>
+    <ID>WildcardImport:ContinuousReaderState.kt:import io.ktor.util.collections.*</ID>
+    <ID>WildcardImport:DesktopAppModule.kt:import io.ktor.client.*</ID>
+    <ID>WildcardImport:DesktopAppModule.kt:import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:DesktopAppModule.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:DesktopOnnxModelDownloader.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:DesktopOnnxModelDownloader.kt:import io.ktor.utils.io.*</ID>
+    <ID>WildcardImport:DesktopOnnxRuntimeInstaller.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:DesktopOnnxRuntimeInstaller.kt:import io.ktor.utils.io.*</ID>
+    <ID>WildcardImport:DiscordContent.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:Expects.android.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:Expects.jvm.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:Expects.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:Expects.wasmJs.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:FileBrowserDialogViewModel.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:KavitaConnectionState.kt:import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:KavitaConnectionState.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:KavitaConnectionState.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:KomeliaWebview.wasmJs.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:KomfJobsViewModel.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:KomfJobsViewModel.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:KomgaConnectionState.kt:import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:KomgaConnectionState.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:KomgaConnectionState.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:KomgaUrl.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:LoginViewModel.kt:import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:LoginViewModel.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.client.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.client.engine.js.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.client.plugins.sse.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.util.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.util.date.*</ID>
+    <ID>WildcardImport:Main.kt:import io.ktor.utils.io.*</ID>
+    <ID>WildcardImport:ProgressMarkProgressionAction.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:ReaderState.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:RememberMePersistingCookieStore.kt:import io.ktor.client.plugins.cookies.*</ID>
+    <ID>WildcardImport:RememberMePersistingCookieStore.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:RequestInterceptor.kt:import io.ktor.client.*</ID>
+    <ID>WildcardImport:RequestInterceptor.kt:import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:RequestInterceptor.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:RequestInterceptor.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:RequestInterceptor.kt:import io.ktor.util.*</ID>
+    <ID>WildcardImport:SyncManager.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:SyncManager.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:TtsuReaderState.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:UpdateClient.kt:import io.ktor.client.*</ID>
+    <ID>WildcardImport:UpdateClient.kt:import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:UpdateClient.kt:import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:UpdateClient.kt:import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:UserFont.kt:import io.ktor.utils.io.core.*</ID>
+    <ID>WildcardImport:UsersViewModel.kt:import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:UsersViewModel.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:WasmAppModule.kt:import io.ktor.client.*</ID>
+    <ID>WildcardImport:WasmAppModule.kt:import io.ktor.client.engine.js.*</ID>
+    <ID>WildcardImport:Webview.android.kt:import io.ktor.http.*</ID>
+    <ID>WildcardImport:Webview.jvm.kt:import io.ktor.http.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

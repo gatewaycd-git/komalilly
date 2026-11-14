@@ -252,6 +252,11 @@ Changes compared to upstream:
 - **Automatic debug builds**: a Gitea Actions workflow (`.gitea/workflows/android-debug.yml`) builds a debug APK on
   every push to the working branch, in a CI image with the JDK, Node and Android SDK (`.gitea/ci/Dockerfile`). The
   prebuilt native libraries come from a package on the same Gitea server, since they aren't in git.
+- **Linter, run on every push**: detekt (`./gradlew detekt`, rules in `config/detekt/detekt.yml`) checks all of the
+  app's own Kotlin before the tests. The findings that were already there when it was added (mostly upstream code)
+  are recorded in `config/detekt/baseline.xml` and don't fail the build; a new one does. It also enforces a fork
+  rule: screens must use the fork's `Button` wrappers, not Material's. `./gradlew detektBaseline` re-records the
+  baseline.
 - **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
   failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
   from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server

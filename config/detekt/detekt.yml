@@ -1,0 +1,42 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Detekt's defaults, adjusted for a Compose app. Findings that were already in the code when the linter was added
+# are listed in baseline.xml and don't fail the build; new ones do.
+
+naming:
+  FunctionNaming:
+    # composables are named like classes
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongMethod:
+    # a screen's layout is one long composable by nature
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: false
+
+style:
+  MagicNumber:
+    # sizes, paddings and colours are written where they are used
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  WildcardImport:
+    excludeImports:
+      - 'java.util.*'
+      - 'io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*'
+  ForbiddenImport:
+    active: true
+    excludes: ['**/ThemedButtons.kt']
+    forbiddenImports:
+      - value: 'androidx.compose.material3.Button'
+        reason: 'Use snd.komelia.ui.common.components.Button: its shape follows the Corners setting.'
+      - value: 'androidx.compose.material3.ElevatedButton'
+        reason: 'Use snd.komelia.ui.common.components.ElevatedButton: its shape follows the Corners setting.'
+      - value: 'androidx.compose.material3.FilledTonalButton'
+        reason: 'Use snd.komelia.ui.common.components.FilledTonalButton: its shape follows the Corners setting.'
+      - value: 'androidx.compose.material3.OutlinedButton'
+        reason: 'Use snd.komelia.ui.common.components.OutlinedButton: its shape follows the Corners setting.'
+      - value: 'androidx.compose.material3.TextButton'
+        reason: 'Use snd.komelia.ui.common.components.TextButton: its shape follows the Corners setting.'
