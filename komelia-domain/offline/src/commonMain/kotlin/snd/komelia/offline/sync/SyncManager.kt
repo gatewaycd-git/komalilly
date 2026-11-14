@@ -66,8 +66,17 @@ class SyncManager(
     private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     init {
-        onlineUser.filterNotNull().onEach { user -> doSync(user) }
-            .launchIn(coroutineScope)
+        onlineUser.filterNotNull().onEach { user ->
+            // fork: a sync that fails (server error, connection lost) used to end this collector, so nothing
+            // synced again until the app was restarted, including read progress made offline
+            try {
+                doSync(user)
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                logger.warn(e) { "Sync failed" }
+                logJournalRepository.logError(e) { "Sync failed" }
+            }
+        }.launchIn(coroutineScope)
     }
 
     private suspend fun doSync(

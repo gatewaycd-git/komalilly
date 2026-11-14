@@ -48,6 +48,14 @@ kotlin {
             implementation(libs.flyway.core)
             implementation(libs.sqlite.xerial.jdbc)
         }
+        // fork: integration tests of downloads and sync against a real database and a fake Komga server
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.komga.client)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.okhttp)
+        }
     }
 }
 

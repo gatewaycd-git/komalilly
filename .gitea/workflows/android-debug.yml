@@ -66,6 +66,7 @@ jobs:
         run: >-
           ./gradlew --no-configuration-cache
           :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-ui:jvmTest
+          :komelia-infra:database:sqlite:jvmTest
 
       - name: Keep the test reports when a test fails
         if: failure()

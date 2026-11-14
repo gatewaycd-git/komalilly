@@ -1,0 +1,108 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import io.github.vinceglb.filekit.PlatformFile
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import snd.komelia.db.ExposedTransactionTemplate
+import snd.komelia.db.KomeliaDatabase
+import snd.komelia.db.OfflineSettings
+import snd.komelia.db.SettingsStateWrapper
+import snd.komelia.db.offline.dto.ExposedOfflineBookDtoRepository
+import snd.komelia.db.offline.dto.ExposedOfflineReferentialRepository
+import snd.komelia.db.offline.dto.ExposedSeriesDtoRepository
+import snd.komelia.db.repository.OfflineSettingsRepositoryWrapper
+import snd.komelia.offline.DesktopOfflineModule
+import snd.komelia.offline.OfflineDependencies
+import snd.komelia.offline.OfflineRepositories
+import snd.komga.client.KomgaClientFactory
+import snd.komga.client.user.KomgaUser
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * The app's offline side put together the way the desktop app does it, for tests: a real SQLite database in a
+ * temporary folder (created by the real migrations), a downloads folder, and the real Komga client talking to a
+ * [FakeKomga]. Close it after each test.
+ */
+class OfflineTestEnvironment : AutoCloseable {
+    private val temp: File = createTempDirectory("komalilly-offline-test").toFile()
+    val downloads: File = temp.resolve("downloads").apply { mkdirs() }
+    val komga = FakeKomga()
+
+    val onlineUser = MutableStateFlow<KomgaUser?>(null)
+    val isOffline = MutableStateFlow(false)
+    val serverUrl = MutableStateFlow(komga.url)
+
+    private val database = KomeliaDatabase(temp.resolve("db").apply { mkdirs() }.path)
+    private val httpClient = HttpClient(OkHttp) { expectSuccess = true }
+    val clients: KomgaClientFactory = KomgaClientFactory.Builder()
+        .ktor(httpClient)
+        .baseUrl { serverUrl.value }
+        .build()
+
+    val repositories = OfflineRepositories(
+        mediaServerRepository = ExposedOfflineMediaServerRepository(database.offline),
+        mediaRepository = ExposedMediaRepository(database.offline),
+        bookRepository = ExposedOfflineBookRepository(database.offline),
+        bookMetadataRepository = ExposedOfflineBookMetadataRepository(database.offline),
+        bookMetadataAggregationRepository = ExposedOfflineBookMetadataAggregationRepository(database.offline),
+        libraryRepository = ExposedOfflineLibraryRepository(database.offline),
+        readProgressRepository = ExposedOfflineReadProgressRepository(database.offline),
+        seriesMetadataRepository = ExposedOfflineSeriesMetadataRepository(database.offline),
+        seriesRepository = ExposedOfflineSeriesRepository(database.offline),
+        thumbnailBookRepository = ExposedOfflineThumbnailBookRepository(database.offline),
+        thumbnailSeriesRepository = ExposedOfflineThumbnailSeriesRepository(database.offline),
+        userRepository = ExposedOfflineUserRepository(database.offline),
+        tasksRepository = ExposedOfflineTasksRepository(database.offline),
+        logJournalRepository = ExposedLogJournalRepository(database.offline),
+        offlineSettingsRepository = ExposedOfflineSettingsRepository(database.offline).let { repo ->
+            OfflineSettingsRepositoryWrapper(
+                SettingsStateWrapper(
+                    settings = runBlocking { repo.get() } ?: OfflineSettings(downloadDirectory = PlatformFile(downloads)),
+                    saveSettings = repo::save
+                )
+            )
+        },
+        transactionTemplate = ExposedTransactionTemplate(database.offline),
+        bookDtoRepository = ExposedOfflineBookDtoRepository(database.offlineReadOnly),
+        seriesDtoRepository = ExposedSeriesDtoRepository(database.offlineReadOnly),
+        referentialRepository = ExposedOfflineReferentialRepository(database.offlineReadOnly),
+    )
+
+    val offline: OfflineDependencies = DesktopOfflineModule(
+        repositories = repositories,
+        onlineUser = onlineUser,
+        onlineServerUrl = serverUrl,
+        isOffline = isOffline,
+        komgaClientFactory = clients,
+    ).initDependencies()
+
+    /** Every file under the downloads folder, as paths relative to it with forward slashes. */
+    fun downloadedFiles(): List<String> = downloads.walkTopDown().filter { it.isFile }
+        .map { it.relativeTo(downloads).invariantSeparatorsPath }.sorted().toList()
+
+    /** Background work (file clean-up, sync) runs on its own threads: waits until [condition] holds. */
+    suspend fun eventually(what: String, timeout: Duration = 10.seconds, condition: suspend () -> Boolean) {
+        try {
+            withTimeout(timeout) { while (!condition()) delay(25.milliseconds) }
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            throw AssertionError("Still not true after $timeout: $what")
+        }
+    }
+
+    override fun close() {
+        komga.close()
+        httpClient.close()
+        // the database pool stays open until the test JVM exits, so this can leave files behind on Windows
+        temp.deleteRecursively()
+        temp.deleteOnExit()
+    }
+}

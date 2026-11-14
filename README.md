@@ -243,7 +243,18 @@ Changes compared to upstream:
   (`ServerHeartbeatTest`, `HeartbeatTrackerTest`), moving downloads to a new location (`DownloadsMoverTest`), safe
   download files (`DownloadTargetTest`), hidden unavailable books (`HideDeletedTest`), offline PDF pages
   (`PdfBoxExtractorTest`) and palette contrast (`ThemeContrastTest`). Run them locally with
-  `./gradlew :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-ui:jvmTest`.
+  `./gradlew :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-ui:jvmTest
+  :komelia-infra:database:sqlite:jvmTest`.
+- **Integration tests**: downloads and sync run end to end against a real SQLite database (created by the real
+  migrations) and a small fake Komga server over HTTP (`komelia-infra/database/sqlite/src/jvmTest`). They check
+  that a finished download is on disk and readable offline, that a dropped connection or a failed import leaves
+  neither a partial file nor a book that claims to be downloaded, that a failed re-download keeps the working
+  copy, what deleting does, and that the sign-in sync keeps books that are gone from the server
+  (`DownloadIntegrationTest`, `SyncIntegrationTest`). `DatabaseSetupTest` checks that every migration file is
+  registered, a new install's defaults, and that changed settings survive a restart.
+- **Sync keeps working after a failed sync**: a server error or lost connection during the sign-in sync used to stop
+  all syncing until the app was restarted, so read progress made offline wasn't sent back. The failure is now
+  logged (also in the offline log) and the next sign-in syncs again.
 
 ### Upstream downloads:
 

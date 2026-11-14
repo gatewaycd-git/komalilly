@@ -1,0 +1,225 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import java.io.ByteArrayOutputStream
+import java.net.InetSocketAddress
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+/**
+ * A small Komga server for tests: real HTTP on a local port, answering the calls a download and a sync make
+ * with JSON shaped like Komga's. Tests add libraries, series and books, and can make it misbehave.
+ */
+class FakeKomga : AutoCloseable {
+    class Library(val id: String, val name: String)
+    class Series(val id: String, val libraryId: String, val name: String)
+    class Book(
+        val id: String,
+        val seriesId: String,
+        val number: Int,
+        val fileName: String,
+        val pages: List<String>,
+        @Volatile var file: ByteArray,
+        @Volatile var title: String,
+    )
+
+    val libraries = ConcurrentHashMap<String, Library>()
+    val series = ConcurrentHashMap<String, Series>()
+    val books = ConcurrentHashMap<String, Book>()
+
+    /** Every request received, as "METHOD /path". */
+    val requests = CopyOnWriteArrayList<String>()
+
+    /** Requests no route answered: a test relying on one of these is talking to a server that isn't there. */
+    val unhandled = CopyOnWriteArrayList<String>()
+
+    /** Return a status code to fail the request for that path, or null to answer normally. */
+    @Volatile
+    var failWith: (path: String) -> Int? = { null }
+
+    /** When set, book files end after this many bytes although the full length was announced. */
+    @Volatile
+    var cutFilesAfter: Int? = null
+
+    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/") { exchange -> exchange.use { handle(it) } }
+        start()
+    }
+    val url: String = "http://127.0.0.1:${server.address.port}"
+
+    fun library(id: String, name: String) = Library(id, name).also { libraries[id] = it }
+    fun series(id: String, library: Library, name: String) = Series(id, library.id, name).also { series[id] = it }
+
+    /** Adds a comic with [pageCount] pages; its file is a real zip of small page files. */
+    fun book(id: String, series: Series, number: Int, pageCount: Int = 3): Book {
+        val pages = (1..pageCount).map { "%03d.jpg".format(it) }
+        return Book(
+            id = id,
+            seriesId = series.id,
+            number = number,
+            fileName = "Volume %02d.cbz".format(number),
+            pages = pages,
+            file = cbz(pages.associateWith { "$id $it".encodeToByteArray() }),
+            title = "Volume $number",
+        ).also { books[id] = it }
+    }
+
+    override fun close() = server.stop(0)
+
+    private fun handle(exchange: HttpExchange) {
+        val path = exchange.requestURI.path
+        val method = exchange.requestMethod
+        requests += "$method $path"
+        failWith(path)?.let { return exchange.respond(it, """{"message":"fake failure"}""") }
+
+        val segments = path.trim('/').split('/')
+        val id = segments.getOrNull(3)
+        val tail = segments.drop(4).joinToString("/")
+        when {
+            path == "/api/v2/users/me" -> exchange.respond(200, USER)
+            segments.take(3) == listOf("api", "v1", "libraries") && id != null && tail.isEmpty() ->
+                exchange.respondOrNotFound(libraries[id]?.let(::libraryJson))
+
+            segments.take(3) == listOf("api", "v1", "series") && id != null -> when (tail) {
+                "" -> exchange.respondOrNotFound(series[id]?.let(::seriesJson))
+                "thumbnails" -> exchange.respond(200, "[]")
+                else -> exchange.notHandled()
+            }
+
+            method == "POST" && path == "/api/v1/books/list" -> {
+                val body = exchange.requestBody.readBytes().decodeToString()
+                val wanted = books.values.filter { "\"${it.seriesId}\"" in body }.sortedBy { it.number }
+                exchange.respond(200, pageJson(wanted.map(::bookJson)))
+            }
+
+            segments.take(3) == listOf("api", "v1", "books") && id != null -> {
+                val book = books[id] ?: return exchange.respond(404, """{"message":"Not Found"}""")
+                when (tail) {
+                    "" -> exchange.respond(200, bookJson(book))
+                    "pages" -> exchange.respond(200, pagesJson(book))
+                    "thumbnails" -> exchange.respond(200, "[]")
+                    "file" -> exchange.respondFile(book.file)
+                    else -> exchange.notHandled()
+                }
+            }
+
+            else -> exchange.notHandled()
+        }
+    }
+
+    private fun HttpExchange.notHandled() {
+        unhandled += "$requestMethod ${requestURI.path}"
+        respond(404, """{"message":"Not Found"}""")
+    }
+
+    private fun HttpExchange.respondOrNotFound(json: String?) =
+        if (json == null) respond(404, """{"message":"Not Found"}""") else respond(200, json)
+
+    private fun HttpExchange.respond(status: Int, json: String) {
+        val bytes = json.encodeToByteArray()
+        responseHeaders.add("Content-Type", "application/json")
+        sendResponseHeaders(status, bytes.size.toLong())
+        responseBody.write(bytes)
+    }
+
+    private fun HttpExchange.respondFile(bytes: ByteArray) {
+        responseHeaders.add("Content-Type", "application/zip")
+        sendResponseHeaders(200, bytes.size.toLong())
+        val cut = cutFilesAfter
+        if (cut == null) {
+            responseBody.write(bytes)
+        } else {
+            // the connection drops part-way: the announced length is never reached
+            runCatching {
+                responseBody.write(bytes, 0, cut.coerceAtMost(bytes.size - 1))
+                responseBody.flush()
+            }
+        }
+    }
+
+    private fun libraryJson(library: Library) = """
+        {"id":"${library.id}","name":"${library.name}","root":"/comics",
+        "importComicInfoBook":true,"importComicInfoSeries":true,"importComicInfoCollection":true,
+        "importComicInfoReadList":true,"importComicInfoSeriesAppendVolume":true,"importEpubBook":true,
+        "importEpubSeries":true,"importMylarSeries":true,"importLocalArtwork":true,"importBarcodeIsbn":false,
+        "scanForceModifiedTime":false,"scanInterval":"DAILY","scanOnStartup":false,"scanCbx":true,"scanPdf":true,
+        "scanEpub":true,"scanDirectoryExclusions":[],"repairExtensions":false,"convertToCbz":false,
+        "emptyTrashAfterScan":false,"seriesCover":"FIRST","hashFiles":true,"hashPages":false,"hashKoreader":false,
+        "analyzeDimensions":true,"oneshotsDirectory":null,"unavailable":false}
+    """.trimIndent()
+
+    private fun seriesJson(series: Series): String {
+        val count = books.values.count { it.seriesId == series.id }
+        return """
+            {"id":"${series.id}","libraryId":"${series.libraryId}","name":"${series.name}",
+            "url":"/comics/${series.name}","created":"$DATE","lastModified":"$DATE","fileLastModified":"$DATE",
+            "booksCount":$count,"booksReadCount":0,"booksUnreadCount":$count,"booksInProgressCount":0,
+            "metadata":{"status":"ONGOING","statusLock":false,"title":"${series.name}","titleLock":false,
+            "titleSort":"${series.name}","titleSortLock":false,"summary":"","summaryLock":false,
+            "readingDirection":"LEFT_TO_RIGHT","readingDirectionLock":false,"publisher":"","publisherLock":false,
+            "ageRating":null,"ageRatingLock":false,"language":"en","languageLock":false,"genres":[],
+            "genresLock":false,"tags":[],"tagsLock":false,"totalBookCount":null,"totalBookCountLock":false,
+            "sharingLabels":[],"sharingLabelsLock":false,"links":[],"linksLock":false,"alternateTitles":[],
+            "alternateTitlesLock":false,"created":"$DATE","lastModified":"$DATE"},
+            "booksMetadata":{"authors":[],"tags":[],"releaseDate":null,"summary":"","summaryNumber":"",
+            "created":"$DATE","lastModified":"$DATE"},
+            "deleted":false,"oneshot":false}
+        """.trimIndent()
+    }
+
+    private fun bookJson(book: Book): String {
+        val series = series.getValue(book.seriesId)
+        return """
+            {"id":"${book.id}","seriesId":"${series.id}","seriesTitle":"${series.name}",
+            "libraryId":"${series.libraryId}","name":"${book.title}",
+            "url":"/comics/${series.name}/${book.fileName}","number":${book.number},
+            "created":"$DATE","lastModified":"$DATE","fileLastModified":"$DATE",
+            "sizeBytes":${book.file.size},"size":"1 KiB",
+            "media":{"status":"READY","mediaType":"application/zip","pagesCount":${book.pages.size},"comment":"",
+            "epubDivinaCompatible":false,"epubIsKepub":false,"mediaProfile":"DIVINA"},
+            "metadata":{"title":"${book.title}","titleLock":false,"summary":"","summaryLock":false,
+            "number":"${book.number}","numberLock":false,"numberSort":${book.number}.0,"numberSortLock":false,
+            "releaseDate":null,"releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,
+            "isbn":"","isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
+            "readProgress":null,"deleted":false,"fileHash":"","oneshot":false}
+        """.trimIndent()
+    }
+
+    private fun pagesJson(book: Book) = book.pages.mapIndexed { index, name ->
+        """{"number":${index + 1},"fileName":"$name","mediaType":"image/jpeg","width":100,"height":150,""" +
+                """"sizeBytes":10,"size":"10 B"}"""
+    }.joinToString(",", "[", "]")
+
+    private fun pageJson(content: List<String>) = """
+        {"content":[${content.joinToString(",")}],
+        "pageable":{"sort":{"sorted":false,"unsorted":true,"empty":true},"offset":0,"pageNumber":0,
+        "pageSize":${content.size.coerceAtLeast(1)},"paged":false,"unpaged":true},
+        "totalElements":${content.size},"totalPages":1,"last":true,"number":0,
+        "sort":{"sorted":false,"unsorted":true,"empty":true},"first":true,
+        "numberOfElements":${content.size},"size":${content.size},"empty":${content.isEmpty()}}
+    """.trimIndent()
+
+    companion object {
+        const val USER_ID = "user1"
+        private const val DATE = "2026-01-01T00:00:00Z"
+        private const val USER = """{"id":"$USER_ID","email":"reader@example.com","roles":["USER"],
+            "sharedAllLibraries":true,"sharedLibrariesIds":[],"labelsAllow":[],"labelsExclude":[],
+            "ageRestriction":null}"""
+
+        fun cbz(entries: Map<String, ByteArray>): ByteArray {
+            val bytes = ByteArrayOutputStream()
+            ZipOutputStream(bytes).use { zip ->
+                for ((name, content) in entries) {
+                    zip.putNextEntry(ZipEntry(name))
+                    zip.write(content)
+                    zip.closeEntry()
+                }
+            }
+            return bytes.toByteArray()
+        }
+    }
+}
