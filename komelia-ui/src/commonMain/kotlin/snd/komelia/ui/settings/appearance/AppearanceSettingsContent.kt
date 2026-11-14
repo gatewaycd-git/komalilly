@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.layout.positionInRoot
@@ -175,7 +178,7 @@ fun AppearanceSettingsContent(
             AppearancePage.MAIN -> if (twoColumns) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionLabel(stringResource(Res.string.appearance_preview))
-                    PinnedPreview(pin) { ThemePreview(preview, cardWidth, theme.readerFollowsTheme) }
+                    PinnedPreview(pin, floats = false) { ThemePreview(preview, cardWidth, theme.readerFollowsTheme) }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MainPage(
@@ -540,15 +543,21 @@ private class PreviewPin {
 
 /**
  * Keeps the preview in view: once the page scrolls past it, it stays at the top and the settings scroll under it, so
- * a change shows in the preview as it is made. Only when the preview leaves room for the settings (at most 65% of
- * the visible height); otherwise it scrolls away as before.
+ * a change shows in the preview as it is made. While pinned it floats: it lifts on a shadow and the settings stay
+ * visible around its corners as they pass beneath. Only when the preview leaves room for the settings (at most 65%
+ * of the visible height); otherwise it scrolls away as before. [floats] is false where nothing passes under it (the
+ * two-column layout).
  */
 @Composable
-private fun PinnedPreview(pin: PreviewPin, content: @Composable () -> Unit) {
+private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Composable () -> Unit) {
     val scroll = LocalSettingsScroll.current
     // how far below the top of the page the preview sits, and how tall it is
     var gap by remember { mutableIntStateOf(0) }
     var height by remember { mutableIntStateOf(0) }
+    val pinned by remember(scroll) {
+        derivedStateOf { scroll != null && height <= scroll.viewportSize * 0.65f && scroll.value > gap }
+    }
+    val lift by animateDpAsState(if (pinned && floats) 12.dp else 0.dp)
     Box(
         Modifier
             .onGloballyPositioned {
@@ -556,13 +565,8 @@ private fun PinnedPreview(pin: PreviewPin, content: @Composable () -> Unit) {
                 height = it.size.height
             }
             .zIndex(1f)
-            .offset {
-                val fits = scroll != null && height <= scroll.viewportSize * 0.65f
-                IntOffset(0, if (fits) (scroll!!.value - gap).coerceAtLeast(0) else 0)
-            }
-            // opaque, with a little room below, so the settings don't show through or touch it
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(bottom = 8.dp)
+            .offset { IntOffset(0, if (pinned) scroll!!.value - gap else 0) }
+            .shadow(lift, cornerShape(12.dp), clip = false)
     ) { content() }
 }
 
