@@ -54,8 +54,8 @@ Changes compared to upstream:
   screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account
   (including offline accounts and log out), Server (admins only, with Komf) and Advanced (experimental features, logs,
   about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
-  the left and the open section on the right. Settings > Advanced > Settings layout (experimental) switches to a search
-  box with quick toggles, or a navigation rail (chips on phones).
+  the left and the open section on the right. Settings > Advanced > Experimental > "Enable search in Settings" (off by
+  default) adds a search box with quick toggles on top. (An earlier navigation-rail layout was removed.)
 - **Downloading badge on series cards**: while a book of a series is downloading, its card shows a white badge with
   a download arrow and that book's progress as a ring, next to the downloaded count; the arrow alone while its books
   are waiting (for Wi-Fi or their turn).

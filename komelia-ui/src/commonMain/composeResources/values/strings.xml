@@ -637,11 +637,8 @@
     <string name="settings_account_offline_mode">Reading offline from your downloads</string>
     <string name="settings_account_offline_accounts">Offline accounts</string>
     <string name="settings_account_offline_accounts_desc">Who can read downloads without the server</string>
-    <string name="settings_layout">Settings layout</string>
-    <string name="settings_layout_desc">How this screen is arranged. Search and Rail are being tried out.</string>
-    <string name="settings_layout_list">List</string>
-    <string name="settings_layout_search">Search</string>
-    <string name="settings_layout_rail">Rail</string>
+    <string name="settings_search_in_settings">Enable search in Settings</string>
+    <string name="settings_search_in_settings_desc">Adds a search box and quick toggles to the top of Settings.</string>
     <string name="settings_advanced_logs">Download and sync logs</string>
     <string name="settings_advanced_about">About</string>
     <string name="settings_about_license">License</string>

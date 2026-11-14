@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import snd.komelia.ui.settings.hub.SettingsSection
-import snd.komelia.ui.settings.hub.SettingsHubRail
 import snd.komelia.ui.settings.hub.SettingsHubForLayout
 import snd.komelia.settings.model.SettingsLayout
 import androidx.compose.foundation.BorderStroke
@@ -75,9 +74,8 @@ class SettingsScreen : Screen {
                                 .padding(top = settingsDesktopTopPadding, start = 10.dp, end = 10.dp)
                         ) {
                             Spacer(Modifier.weight(1f))
-                            // fork: the reorganised Settings hub (or the rail in the experimental layout)
-                            if (layout == SettingsLayout.RAIL) SettingsHubRail(vm, section, open)
-                            else SettingsHubForLayout(layout, vm, section, open, Modifier.width(settingsDesktopNavMenuWidth))
+                            // fork: the reorganised Settings hub
+                            SettingsHubForLayout(layout, vm, section, open, Modifier.width(settingsDesktopNavMenuWidth))
                         }
                     },
                     dismissButton = {

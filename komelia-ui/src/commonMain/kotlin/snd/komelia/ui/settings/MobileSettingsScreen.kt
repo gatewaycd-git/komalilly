@@ -51,9 +51,7 @@ import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.settings.hub.LocalSettingsInPane
 import snd.komelia.ui.settings.hub.LocalSettingsNavigation
-import snd.komelia.ui.settings.hub.SettingsHubChips
 import snd.komelia.ui.settings.hub.SettingsHubForLayout
-import snd.komelia.ui.settings.hub.SettingsHubRail
 import snd.komelia.ui.settings.hub.SettingsSection
 
 /**
@@ -73,7 +71,7 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
         // fork: opened at a section (e.g. from the Wi-Fi only notice): on a phone, open that section's page once
         var initialOpened by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(Unit) {
-            if (initialSection != null && !initialOpened && !wide && layout != SettingsLayout.RAIL) {
+            if (initialSection != null && !initialOpened && !wide) {
                 initialOpened = true
                 currentNavigator.push(initialSection.screen())
             }
@@ -94,7 +92,7 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
                 }
                 HorizontalDivider()
 
-                if (!wide && layout != SettingsLayout.RAIL) {
+                if (!wide) {
                     SettingsHubForLayout(
                         layout = layout,
                         vm = vm,
@@ -108,21 +106,14 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
                     Navigator(screen = section.screen(), onBackPressed = null, key = "settings-pane") { pane ->
                         val open: (SettingsSection) -> Unit = { section = it; pane.replaceAll(it.screen()) }
                         CompositionLocalProvider(LocalSettingsInPane provides true, LocalSettingsNavigation provides vm) {
-                            if (wide) Row(Modifier.fillMaxSize()) {
-                                if (layout == SettingsLayout.RAIL) {
-                                    SettingsHubRail(vm, section, open, Modifier.fillMaxHeight())
-                                } else {
-                                    SettingsHubForLayout(
-                                        layout, vm, section, open,
-                                        Modifier.width(340.dp).fillMaxHeight()
-                                            .background(MaterialTheme.colorScheme.surface)
-                                    )
-                                }
+                            Row(Modifier.fillMaxSize()) {
+                                SettingsHubForLayout(
+                                    layout, vm, section, open,
+                                    Modifier.width(340.dp).fillMaxHeight()
+                                        .background(MaterialTheme.colorScheme.surface)
+                                )
                                 VerticalDivider()
                                 Box(Modifier.weight(1f).fillMaxHeight()) { CurrentScreen() }
-                            } else Column(Modifier.fillMaxSize()) {
-                                SettingsHubChips(vm, section, open, Modifier.padding(vertical = 6.dp))
-                                Box(Modifier.weight(1f)) { CurrentScreen() }
                             }
                         }
                     }

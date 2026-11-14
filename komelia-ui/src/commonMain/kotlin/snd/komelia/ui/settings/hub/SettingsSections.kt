@@ -420,29 +420,13 @@ class AdvancedSettingsScreen : Screen {
                 modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
             )
             HubGroup {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Text(stringResource(Res.string.settings_layout))
-                    Text(
-                        stringResource(Res.string.settings_layout_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    val layout = vm.layout.collectAsState().value
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                        listOf(
-                            SettingsLayout.LIST to Res.string.settings_layout_list,
-                            SettingsLayout.SEARCH to Res.string.settings_layout_search,
-                            SettingsLayout.RAIL to Res.string.settings_layout_rail,
-                        ).forEach { (option, label) ->
-                            FilterChip(
-                                selected = layout == option,
-                                onClick = { vm.setLayout(option) },
-                                label = { Text(stringResource(label)) },
-                                modifier = Modifier.cursorForHand(),
-                            )
-                        }
-                    }
-                }
+                // a search box and quick toggles on top of Settings
+                SwitchRow(
+                    stringResource(Res.string.settings_search_in_settings),
+                    stringResource(Res.string.settings_search_in_settings_desc),
+                    vm.layout.collectAsState().value == SettingsLayout.SEARCH,
+                    { vm.setLayout(if (it) SettingsLayout.SEARCH else SettingsLayout.LIST) },
+                )
                 RowDivider()
                 SwitchRow(
                     stringResource(Res.string.experimental_separate_library_selectors),

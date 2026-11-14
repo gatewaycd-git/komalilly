@@ -2,8 +2,8 @@
 package snd.komelia.settings.model
 
 /**
- * How the Settings screen is laid out: [LIST] grouped sections with their current state (default),
- * [SEARCH] a search box and quick toggles on top, [RAIL] a navigation rail (tablets) or chips (phones).
- * SEARCH and RAIL are experimental (Settings > Advanced).
+ * How the Settings screen is laid out: [LIST] grouped sections with their current state (default), or [SEARCH],
+ * the same with a search box and quick toggles on top ("Search in Settings", Settings > Advanced > Experimental).
+ * A stored value that no longer exists (the removed rail layout) reads as [LIST].
  */
-enum class SettingsLayout { LIST, SEARCH, RAIL }
+enum class SettingsLayout { LIST, SEARCH }

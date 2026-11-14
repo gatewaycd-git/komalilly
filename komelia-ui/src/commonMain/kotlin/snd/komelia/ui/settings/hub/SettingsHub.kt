@@ -305,7 +305,7 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.settings_navigation_server_auth_activity), stringResource(Res.string.settings_navigation_announcements),
             stringResource(Res.string.settings_navigation_komf_settings)))
         addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_title),
-            stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_layout),
+            stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_search_in_settings),
             stringResource(Res.string.settings_show_search_tab),
             stringResource(Res.string.experimental_interface_corners),
             stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about)))
@@ -333,59 +333,7 @@ private fun QuickTile(icon: ImageVector, label: String, on: Boolean, modifier: M
     }
 }
 
-// ---------------------------------------------------------------- layout C: rail (wide) / chips (narrow)
-
-/** Layout C on wide screens (experimental): a navigation rail with icons; the section gets the rest of the width. */
-@Composable
-fun SettingsHubRail(
-    vm: SettingsNavigationViewModel,
-    selected: SettingsSection?,
-    onOpen: (SettingsSection) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    NavigationRail(modifier = modifier.verticalScroll(rememberScrollState())) {
-        visibleSections(vm).forEach { section ->
-            NavigationRailItem(
-                selected = selected == section,
-                onClick = { onOpen(section) },
-                icon = { Icon(section.icon, null) },
-                label = { Text(stringResource(section.title), maxLines = 2, style = MaterialTheme.typography.labelSmall) },
-                modifier = Modifier.cursorForHand(),
-            )
-        }
-    }
-}
-
-/** Layout C on phones (experimental): sections as chips across the top. */
-@Composable
-fun SettingsHubChips(
-    vm: SettingsNavigationViewModel,
-    selected: SettingsSection?,
-    onOpen: (SettingsSection) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        visibleSections(vm).forEach { section ->
-            FilterChip(
-                selected = selected == section,
-                onClick = { onOpen(section) },
-                label = { Text(stringResource(section.title)) },
-                leadingIcon = { Icon(section.icon, null, modifier = Modifier.size(18.dp)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.cursorForHand(),
-            )
-        }
-    }
-}
-
-/** The hub for [layout] where a list is shown (A and B; C has no list). */
+/** The hub for [layout]: the grouped list, with or without the search box and quick toggles. */
 @Composable
 fun SettingsHubForLayout(
     layout: SettingsLayout,

@@ -14,7 +14,6 @@
     <ID>ComplexCondition:KomgaDropdownNext.kt:KomgaDropdownNext$target is HTMLElement &amp;&amp; !containerElement.contains(target) &amp;&amp; !parent.contains(target) &amp;&amp; parent != target</ID>
     <ID>ComplexCondition:LibraryScreen.kt:LibraryScreen$booksData != null &amp;&amp; (width == COMPACT || width == MEDIUM) &amp;&amp; booksData.selectedBooks.isNotEmpty()</ID>
     <ID>ComplexCondition:MangaBakaTags.kt:tag.isSpoiler &amp;&amp; !showSpoilers &amp;&amp; !isHovered &amp;&amp; !isFocused</ID>
-    <ID>ComplexCondition:MobileSettingsScreen.kt:MobileSettingsScreen$initialSection != null &amp;&amp; !initialOpened &amp;&amp; !wide &amp;&amp; layout != SettingsLayout.RAIL</ID>
     <ID>ComplexCondition:SeriesActionsMenu.kt:isAdmin &amp;&amp; !isOffline &amp;&amp; showEditOption &amp;&amp; !hideLibraryTools</ID>
     <ID>ComplexCondition:SeriesContent.kt:currentTab == SeriesTab.BOOKS &amp;&amp; (width == COMPACT || width == MEDIUM) &amp;&amp; booksData.selectedBooks.isNotEmpty()</ID>
     <ID>ComplexCondition:VipsImageActor.kt:VipsImageActor$result.interpretation == Interpretation.B_W &amp;&amp; result.bands != 1 || result.interpretation != Interpretation.sRGB &amp;&amp; result.interpretation != Interpretation.B_W</ID>
@@ -204,7 +203,6 @@
     <ID>MaxLineLength:DesktopDownloadManager.kt:DesktopDownloadManager$is DownloadEvent.BookDownloadError -&gt; logsJournalRepository.logError(it.error) { "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}" }</ID>
     <ID>MaxLineLength:DesktopOnnxRuntimeInstaller.kt:DesktopOnnxRuntimeInstaller$downloadUrl = "https://github.com/Snd-R/komelia-onnxruntime/releases/download/webgpu-1.25.0/libonnxruntime.zip"</ID>
     <ID>MaxLineLength:DesktopOnnxRuntimeInstaller.kt:DesktopOnnxRuntimeInstaller$downloadUrl = "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/onnxruntime_rocm-1.22.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"</ID>
-    <ID>MaxLineLength:DesktopSettingsScreen.kt:SettingsScreen$else</ID>
     <ID>MaxLineLength:DiscordContent.kt:supportingText = { if (isError.value) Text(stringResource(Res.string.komf_notification_discord_webhook_invalid)) }</ID>
     <ID>MaxLineLength:DiscordContent.kt:uriHandler.openUri("https://support.discord.com/hc/en-us/articles/210298617-Markdown-Text-101-Chat-Formatting-Bold-Italic-Underline")</ID>
     <ID>MaxLineLength:DownloadWorker.kt:DownloadWorker$logsJournalRepository.logError(it.error) { "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}" }</ID>
@@ -321,7 +319,6 @@
     <ID>MaxLineLength:SettingsHub.kt:QuickTile(Icons.Default.DarkMode, stringResource(Res.string.settings_quick_dark), dark, Modifier.weight(1f)) { vm.setDarkMode(!dark) }</ID>
     <ID>MaxLineLength:SettingsHub.kt:QuickTile(Icons.Default.TabletAndroid, stringResource(Res.string.settings_quick_prefer), prefer, Modifier.weight(1f)) { vm.setPreferDownloads(!prefer) }</ID>
     <ID>MaxLineLength:SettingsHub.kt:QuickTile(Icons.Default.Wifi, stringResource(Res.string.settings_quick_wifi), wifi, Modifier.weight(1f)) { vm.setWifiOnly(!wifi) }</ID>
-    <ID>MaxLineLength:SettingsHub.kt:label = { Text(stringResource(section.title), maxLines = 2, style = MaterialTheme.typography.labelSmall) }</ID>
     <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.appearance_show_deleted)</ID>
     <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_image_clear_cache)</ID>
     <ID>MaxLineLength:SettingsHub.kt:stringResource(Res.string.settings_image_volume_key_navigation)</ID>
