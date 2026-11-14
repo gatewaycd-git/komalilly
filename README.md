@@ -35,6 +35,12 @@ Changes compared to upstream:
   buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
   go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
   Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
+- **Badges** (Settings > Appearance > Style): "Badge position" puts the cover badges Split (on-device badges top
+  left, unread count and read button top right, as before), All on the left or All on the right (stacked);
+  "Badges" makes them Solid, See-through (the cover shows through) or Off. One layout (`CoverBadges`) places them on
+  every card. The Appearance preview now shows one example of every badge (on device with the read button,
+  outdated copy, series count with unread, downloading, waiting), whatever the previewed books have. App
+  migration V33; "Reset colours to default" leaves the badges alone.
 - **Interface corners** (experimental; Settings > Advanced > Experimental > "Interface corners", off by default):
   adds a second corners setting to Appearance. "Corners" becomes "Cover corners" and only changes covers;
   "Interface corners" changes cards, chips, dialogs, sheets and buttons. Off, the one Corners setting changes both.

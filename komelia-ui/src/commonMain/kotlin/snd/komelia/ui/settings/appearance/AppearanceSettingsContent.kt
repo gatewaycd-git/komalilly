@@ -109,6 +109,17 @@ import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.ui.LocalTheme
 import snd.komelia.ui.common.cards.BookImageCard
 import snd.komelia.ui.common.images.SeriesThumbnail
+import snd.komelia.ui.common.images.BookThumbnail
+import snd.komelia.ui.common.cards.CoverBadges
+import snd.komelia.ui.common.cards.DownloadedBadge
+import snd.komelia.ui.common.cards.DownloadedCountBadge
+import snd.komelia.ui.common.cards.DownloadingBadge
+import snd.komelia.ui.common.cards.QuickReadButton
+import snd.komelia.ui.common.cards.UnreadCountBadge
+import snd.komelia.settings.model.BadgeLook
+import snd.komelia.settings.model.BadgePosition
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.offset
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.theme.Oklch
@@ -379,6 +390,38 @@ private fun MainPage(
                 onPick = { onThemeChange(theme.copy(interfaceCorners = it)) },
             )
         }
+        RowDivider()
+        // where the cover badges sit, and solid / see-through / off; the preview shows every badge
+        StylePick(stringResource(Res.string.appearance_badge_position)) {
+            listOf(
+                BadgePosition.SPLIT to Res.string.appearance_badge_position_split,
+                BadgePosition.LEFT to Res.string.appearance_badge_position_left,
+                BadgePosition.RIGHT to Res.string.appearance_badge_position_right,
+            ).forEach { (position, label) ->
+                FilterChip(
+                    selected = theme.badgePosition == position,
+                    onClick = { onThemeChange(theme.copy(badgePosition = position)) },
+                    label = { Text(stringResource(label)) },
+                    enabled = theme.badgeLook != BadgeLook.OFF,
+                    modifier = Modifier.cursorForHand(),
+                )
+            }
+        }
+        RowDivider()
+        StylePick(stringResource(Res.string.appearance_badges)) {
+            listOf(
+                BadgeLook.SOLID to Res.string.appearance_badges_solid,
+                BadgeLook.SEE_THROUGH to Res.string.appearance_badges_see_through,
+                BadgeLook.OFF to Res.string.appearance_badges_off,
+            ).forEach { (look, label) ->
+                FilterChip(
+                    selected = theme.badgeLook == look,
+                    onClick = { onThemeChange(theme.copy(badgeLook = look)) },
+                    label = { Text(stringResource(label)) },
+                    modifier = Modifier.cursorForHand(),
+                )
+            }
+        }
     }
 
     SectionLabel(stringResource(Res.string.appearance_status_colours))
@@ -635,8 +678,61 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                         }
                     }
                     Spacer(Modifier.height(10.dp))
+                    BadgeExamples(preview)
+                    Spacer(Modifier.height(10.dp))
                     ReaderPreview(current, readerFollowsTheme)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * One small cover per badge the app can show, whatever the previewed books happen to have, placed and drawn the
+ * way the Badge position and Badges settings say.
+ */
+@Composable
+private fun BadgeExamples(preview: ThemePreviewContent) {
+    val covers = preview.books.ifEmpty { listOfNotNull(preview.current) }
+    if (covers.isEmpty()) return
+    data class Example(
+        val label: StringResource,
+        val device: (@Composable RowScope.() -> Unit)?,
+        val reading: (@Composable RowScope.() -> Unit)?,
+    )
+    val examples = listOf(
+        Example(
+            Res.string.appearance_badge_example_downloaded,
+            { DownloadedBadge(outdated = false) },
+            { QuickReadButton({}) },
+        ),
+        Example(Res.string.appearance_badge_example_outdated, { DownloadedBadge(outdated = true) }, null),
+        Example(Res.string.appearance_badge_example_series, { DownloadedCountBadge(4) }, { UnreadCountBadge(3) }),
+        Example(Res.string.appearance_badge_example_downloading, { DownloadingBadge(0.6f) }, { UnreadCountBadge(12) }),
+        Example(Res.string.appearance_badge_example_waiting, { DownloadingBadge(null) }, null),
+    )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+    ) {
+        examples.forEachIndexed { i, example ->
+            Column(Modifier.width(96.dp)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(0.703f).clip(coverShape(8.dp))) {
+                    BookThumbnail(
+                        covers[i % covers.size].id,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                    CoverBadges(device = example.device, reading = example.reading)
+                }
+                Text(
+                    stringResource(example.label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
             }
         }
     }

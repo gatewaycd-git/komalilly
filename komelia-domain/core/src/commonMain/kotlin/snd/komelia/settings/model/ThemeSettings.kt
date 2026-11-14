@@ -25,9 +25,18 @@ enum class HeadingFont { BRICOLAGE, SYSTEM, LITERATA, FRAUNCES }
 enum class CornerStyle { SQUARE, SOFT, ROUND, EXTRA }
 
 /**
+ * Where the cover badges sit: [SPLIT] = on-device badges top left, reading badges (unread count, read button) top
+ * right (the original layout); [LEFT] / [RIGHT] = all of them stacked in that corner.
+ */
+enum class BadgePosition { SPLIT, LEFT, RIGHT }
+
+/** How the cover badges look: [SOLID], [SEE_THROUGH] (the cover shows through) or [OFF] (no badges). */
+enum class BadgeLook { SOLID, SEE_THROUGH, OFF }
+
+/**
  * The app's colours: a [mode], a palette (one of the built-in presets by id, or [CUSTOM_PALETTE]),
  * the user's own colours for the custom palette, and two switches; plus the style picks that are not colours
- * ([headingFont], [corners]), which "Reset colours to default" leaves alone.
+ * ([headingFont], [corners], the badges), which "Reset colours to default" leaves alone.
  * Colours are stored as 0xAARRGGBB.
  */
 @Serializable
@@ -56,6 +65,8 @@ data class ThemeSettings(
     val interfaceCorners: CornerStyle = CornerStyle.ROUND,
     /** The reader's page background follows the theme too, not only its controls. */
     val readerFollowsTheme: Boolean = false,
+    val badgePosition: BadgePosition = BadgePosition.SPLIT,
+    val badgeLook: BadgeLook = BadgeLook.SOLID,
 ) {
     /** The corner style of covers. */
     val coverCornerStyle: CornerStyle get() = corners

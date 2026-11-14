@@ -14,6 +14,8 @@ import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.CornerStyle
+import snd.komelia.settings.model.BadgeLook
+import snd.komelia.settings.model.BadgePosition
 import snd.komelia.settings.model.HeadingFont
 import snd.komelia.settings.model.PaletteStrength
 import snd.komelia.settings.model.ThemeMode
@@ -56,6 +58,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeCorners] = settings.theme.corners.name
                 it[themeSeparateInterfaceCorners] = settings.theme.separateInterfaceCorners
                 it[themeInterfaceCorners] = settings.theme.interfaceCorners.name
+                it[themeBadgePosition] = settings.theme.badgePosition.name
+                it[themeBadgeLook] = settings.theme.badgeLook.name
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
@@ -107,6 +111,10 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 separateInterfaceCorners = get(AppSettingsTable.themeSeparateInterfaceCorners),
                 interfaceCorners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeInterfaceCorners)) }
                     .getOrDefault(CornerStyle.ROUND),
+                badgePosition = runCatching { BadgePosition.valueOf(get(AppSettingsTable.themeBadgePosition)) }
+                    .getOrDefault(BadgePosition.SPLIT),
+                badgeLook = runCatching { BadgeLook.valueOf(get(AppSettingsTable.themeBadgeLook)) }
+                    .getOrDefault(BadgeLook.SOLID),
                 readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
                 customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
                     .getOrDefault(OnAccentText.AUTO),

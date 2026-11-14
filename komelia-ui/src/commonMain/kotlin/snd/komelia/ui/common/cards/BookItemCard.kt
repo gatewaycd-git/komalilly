@@ -171,18 +171,17 @@ private fun BookImageOverlay(
         }
         if (showTitle)
             CardGradientOverlay()
+        // on this device, and a button to read it now (reading status is spelled out under the title instead)
+        val canQuickRead = onQuickRead != null && !book.deleted && !libraryIsDeleted && readIsSupported(book)
+        CoverBadges(
+            device = if (book.downloaded) {
+                { DownloadedBadge(outdated = book.isLocalFileOutdated || book.remoteFileUnavailable) }
+            } else null,
+            reading = if (canQuickRead && onQuickRead != null) {
+                { QuickReadButton(onQuickRead) }
+            } else null,
+        )
         Column {
-            Row {
-                if (book.downloaded) {
-                    DownloadedBadge(outdated = book.isLocalFileOutdated || book.remoteFileUnavailable)
-                }
-                Spacer(Modifier.weight(1f))
-                // top right: read it now (reading status is spelled out under the title instead)
-                if (onQuickRead != null && !book.deleted && !libraryIsDeleted && readIsSupported(book)) {
-                    QuickReadButton(onQuickRead)
-                }
-            }
-
             Spacer(modifier = Modifier.weight(1f))
             Column(Modifier.padding(10.dp)) {
                 if (showSeriesTitle && !book.oneshot) {

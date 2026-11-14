@@ -10,6 +10,15 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.alpha
+import snd.komelia.settings.model.BadgeLook
+import snd.komelia.settings.model.BadgePosition
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -38,6 +47,49 @@ import androidx.compose.ui.unit.dp
  */
 
 private val badgeBackground = Color.Black.copy(alpha = 0.8f)
+
+/** Settings > Appearance > Badge position and Badges (solid, see-through, off). */
+data class BadgeStyle(val position: BadgePosition = BadgePosition.SPLIT, val look: BadgeLook = BadgeLook.SOLID)
+
+val LocalBadgeStyle = staticCompositionLocalOf { BadgeStyle() }
+
+/**
+ * Every cover's badges, placed by [LocalBadgeStyle]: the on-device badges ([device]) and the reading ones
+ * ([reading]: unread count, read button). Split = device top left, reading top right; Left / Right = both stacked
+ * in that corner. See-through lets the cover show through; Off draws none.
+ */
+@Composable
+fun BoxScope.CoverBadges(
+    device: (@Composable RowScope.() -> Unit)?,
+    reading: (@Composable RowScope.() -> Unit)?,
+) {
+    val style = LocalBadgeStyle.current
+    if (style.look == BadgeLook.OFF || (device == null && reading == null)) return
+    val alpha = if (style.look == BadgeLook.SEE_THROUGH) 0.7f else 1f
+    Box(Modifier.matchParentSize().alpha(alpha)) {
+        when (style.position) {
+            BadgePosition.SPLIT -> {
+                if (device != null) Row(Modifier.align(Alignment.TopStart), content = device)
+                if (reading != null) Row(Modifier.align(Alignment.TopEnd), content = reading)
+            }
+
+            BadgePosition.LEFT, BadgePosition.RIGHT -> {
+                val left = style.position == BadgePosition.LEFT
+                Column(
+                    modifier = Modifier.align(if (left) Alignment.TopStart else Alignment.TopEnd),
+                    horizontalAlignment = if (left) Alignment.Start else Alignment.End,
+                ) {
+                    if (device != null) Row(content = device)
+                    // badges carry their own 6dp padding; pull the second row closer
+                    if (reading != null) Row(
+                        modifier = if (device != null) Modifier.offset(y = (-8).dp) else Modifier,
+                        content = reading,
+                    )
+                }
+            }
+        }
+    }
+}
 
 /** The one accent used by reading badges and progress bars. */
 @Composable

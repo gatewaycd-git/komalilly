@@ -40,6 +40,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V30__use_new_lookups.sql",
         "V31__interface_corners.sql",
         "V32__allow_plain_http.sql",
+        "V33__badge_position_and_look.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

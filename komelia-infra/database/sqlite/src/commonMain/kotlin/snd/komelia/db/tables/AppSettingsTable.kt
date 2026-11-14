@@ -25,6 +25,8 @@ object AppSettingsTable : Table("AppSettings") {
     val themeCorners = text("theme_corners")
     val themeSeparateInterfaceCorners = bool("theme_separate_interface_corners")
     val themeInterfaceCorners = text("theme_interface_corners")
+    val themeBadgePosition = text("theme_badge_position")
+    val themeBadgeLook = text("theme_badge_look")
     val themeReaderFollows = bool("theme_reader_follows")
     val showDeleted = bool("show_deleted")
     val showFileDetails = bool("show_file_details")

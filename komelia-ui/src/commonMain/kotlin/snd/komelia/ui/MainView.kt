@@ -8,6 +8,10 @@ import snd.komelia.ui.theme.headingFontFamily
 import snd.komelia.ui.theme.LocalCornerStyle
 import snd.komelia.ui.theme.appShapes
 import snd.komelia.settings.model.CornerStyle
+import snd.komelia.settings.model.BadgeLook
+import snd.komelia.settings.model.BadgePosition
+import snd.komelia.ui.common.cards.BadgeStyle
+import snd.komelia.ui.common.cards.LocalBadgeStyle
 import snd.komelia.settings.model.HeadingFont
 import snd.komelia.ui.settings.hub.SettingsSection
 import snd.komelia.ui.settings.MobileSettingsScreen
@@ -129,7 +133,16 @@ fun MainView(
         themeSettings?.let { ThemeBuilder.build(it, systemDark) } ?: Theme.DEFAULT
     }
 
-    CompositionLocalProvider(LocalCornerStyle provides corners, LocalCoverCornerStyle provides coverCorners) {
+    // fork: where cover badges sit and how they look (Settings > Appearance > Badges)
+    val badgeStyle = BadgeStyle(
+        themeSettings?.badgePosition ?: BadgePosition.SPLIT,
+        themeSettings?.badgeLook ?: BadgeLook.SOLID,
+    )
+    CompositionLocalProvider(
+        LocalCornerStyle provides corners,
+        LocalCoverCornerStyle provides coverCorners,
+        LocalBadgeStyle provides badgeStyle,
+    ) {
     MaterialTheme(colorScheme = theme.colorScheme, typography = typography, shapes = shapes) {
         ConfigurePlatformTheme(theme)
         val focusManager = LocalFocusManager.current

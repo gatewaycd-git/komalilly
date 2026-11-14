@@ -196,28 +196,26 @@ private fun SeriesImageOverlay(
             CardGradientOverlay()
         }
 
-        if (series.booksUnreadCount > 0) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.TopEnd
-            ) {
-                UnreadCountBadge(series.booksUnreadCount)
-            }
-        }
-        // books of this series on the device: a tablet badge with the count, top left (like on book cards)
+        // books of this series on the device: a tablet badge with the count (like on book cards)
         val downloaded = LocalDownloadedSeriesCounts.current?.collectAsState()?.value?.get(series.id) ?: 0
         // a book of this series is downloading (or waiting to): the downloading badge beside it
         val downloading = LocalDownloadingSeries.current?.collectAsState()?.value
         val isDownloading = downloading?.containsKey(series.id) == true
-        if (downloaded > 0 || isDownloading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
-                Row {
+        CoverBadges(
+            device = if (downloaded > 0 || isDownloading) {
+                {
                     if (downloaded > 0) DownloadedCountBadge(downloaded)
                     // badges carry their own 6dp padding; pull the second one closer
-                    if (isDownloading) DownloadingBadge(downloading?.get(series.id), Modifier.offset(x = if (downloaded > 0) (-8).dp else 0.dp))
+                    if (isDownloading) DownloadingBadge(
+                        downloading?.get(series.id),
+                        Modifier.offset(x = if (downloaded > 0) (-8).dp else 0.dp),
+                    )
                 }
-            }
-        }
+            } else null,
+            reading = if (series.booksUnreadCount > 0) {
+                { UnreadCountBadge(series.booksUnreadCount) }
+            } else null,
+        )
 
         Column(
             modifier = Modifier.fillMaxSize().padding(10.dp),
