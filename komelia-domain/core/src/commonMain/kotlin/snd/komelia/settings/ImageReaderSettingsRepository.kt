@@ -72,6 +72,14 @@ interface ImageReaderSettingsRepository {
     fun getPreloadDownloaded(): Flow<Boolean>
     suspend fun putPreloadDownloaded(enable: Boolean)
 
+    /** Paged and panel modes: a sideways swipe turns the page (on by default). */
+    fun getSwipeToTurnPages(): Flow<Boolean>
+    suspend fun putSwipeToTurnPages(enable: Boolean)
+
+    /** Experimental: the reader controls open by double tap or a long swipe up, not a tap in the middle. */
+    fun getControlsByDoubleTap(): Flow<Boolean>
+    suspend fun putControlsByDoubleTap(enable: Boolean)
+
     fun getUpscalerMode(): Flow<UpscaleMode>
     suspend fun putUpscalerMode(mode: UpscaleMode)
 

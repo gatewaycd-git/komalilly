@@ -53,6 +53,8 @@ class ImageReaderSettingsViewModel(
     val loadThumbnailsPreview = MutableStateFlow(false)
     val volumeKeysNavigation = MutableStateFlow(false)
     val preloadDownloaded = MutableStateFlow(true)
+    val swipeToTurnPages = MutableStateFlow(true)
+    val controlsByDoubleTap = MutableStateFlow(false)
     val availableUpsamplingModes = availableUpsamplingModes()
     val availableDownsamplingKernels = availableReduceKernels()
 
@@ -65,6 +67,8 @@ class ImageReaderSettingsViewModel(
         loadThumbnailsPreview.value = settingsRepository.getLoadThumbnailPreviews().first()
         volumeKeysNavigation.value = settingsRepository.getVolumeKeysNavigation().first()
         preloadDownloaded.value = settingsRepository.getPreloadDownloaded().first()
+        swipeToTurnPages.value = settingsRepository.getSwipeToTurnPages().first()
+        controlsByDoubleTap.value = settingsRepository.getControlsByDoubleTap().first()
         onnxRuntimeSettingsState.initialize()
     }
 
@@ -91,6 +95,16 @@ class ImageReaderSettingsViewModel(
     fun onVolumeKeysNavigationChange(enable: Boolean) {
         volumeKeysNavigation.value = enable
         screenModelScope.launch { settingsRepository.putVolumeKeysNavigation(enable) }
+    }
+
+    fun onSwipeToTurnPagesChange(enable: Boolean) {
+        swipeToTurnPages.value = enable
+        screenModelScope.launch { settingsRepository.putSwipeToTurnPages(enable) }
+    }
+
+    fun onControlsByDoubleTapChange(enable: Boolean) {
+        controlsByDoubleTap.value = enable
+        screenModelScope.launch { settingsRepository.putControlsByDoubleTap(enable) }
     }
 
     fun onPreloadDownloadedChange(enable: Boolean) {

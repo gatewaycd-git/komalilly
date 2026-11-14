@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_clear_cache
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages_desc
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.common.components.SwitchWithLabel
@@ -33,6 +35,8 @@ fun ImageReaderSettingsContent(
     onVolumeKeysNavigationChange: (Boolean) -> Unit,
     preloadDownloaded: Boolean,
     onPreloadDownloadedChange: (Boolean) -> Unit,
+    swipeToTurnPages: Boolean = true,
+    onSwipeToTurnPagesChange: (Boolean) -> Unit = {},
 
     onCacheClear: () -> Unit,
     onnxRuntimeSettingsState: OnnxRuntimeSettingsState,
@@ -46,6 +50,13 @@ fun ImageReaderSettingsContent(
             onCheckedChange = onLoadThumbnailPreviewsChange,
             label = { Text("Load small previews when dragging navigation slider") },
             supportingText = { Text("can be slow for high resolution images") },
+        )
+
+        SwitchWithLabel(
+            checked = swipeToTurnPages,
+            onCheckedChange = onSwipeToTurnPagesChange,
+            label = { Text(stringResource(Res.string.settings_image_swipe_pages)) },
+            supportingText = { Text(stringResource(Res.string.settings_image_swipe_pages_desc)) },
         )
 
         if (platform == PlatformType.MOBILE) {

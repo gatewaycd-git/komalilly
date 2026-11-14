@@ -37,6 +37,8 @@ data class ImageReaderSettings(
     val volumeKeysNavigation: Boolean = false,
     /** Preload more pages ahead for downloaded books (streamed books keep the minimal preload). */
     val preloadDownloaded: Boolean = true,
+    val swipeToTurnPages: Boolean = true,
+    val controlsByDoubleTap: Boolean = false,
 
     val ortUpscalerMode: UpscaleMode = UpscaleMode.NONE,
     val ortUpscalerUserModelPath: PlatformFile? = null,

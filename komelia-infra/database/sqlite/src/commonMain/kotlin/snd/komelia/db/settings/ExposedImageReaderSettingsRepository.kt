@@ -50,6 +50,8 @@ class ExposedImageReaderSettingsRepository(database: Database) : ExposedReposito
                         loadThumbnailPreviews = it[ImageReaderSettingsTable.loadThumbnailPreviews],
                         volumeKeysNavigation = it[ImageReaderSettingsTable.volumeKeysNavigation],
                         preloadDownloaded = it[ImageReaderSettingsTable.preloadDownloaded],
+                        swipeToTurnPages = it[ImageReaderSettingsTable.swipeToTurnPages],
+                        controlsByDoubleTap = it[ImageReaderSettingsTable.controlsByDoubleTap],
                         ortUpscalerMode = UpscaleMode.valueOf(it[ImageReaderSettingsTable.ortUpscalerMode]),
                         ortUpscalerUserModelPath = it[ImageReaderSettingsTable.ortUpscalerUserModelPath]
                             ?.let { PlatformFile(it) },
@@ -82,6 +84,8 @@ class ExposedImageReaderSettingsRepository(database: Database) : ExposedReposito
                 it[loadThumbnailPreviews] = settings.loadThumbnailPreviews
                 it[volumeKeysNavigation] = settings.volumeKeysNavigation
                 it[preloadDownloaded] = settings.preloadDownloaded
+                it[swipeToTurnPages] = settings.swipeToTurnPages
+                it[controlsByDoubleTap] = settings.controlsByDoubleTap
                 it[upsamplingMode] = settings.upsamplingMode.name
                 it[ortUpscalerMode] = settings.ortUpscalerMode.name
                 it[ortUpscalerUserModelPath] = settings.ortUpscalerUserModelPath?.path

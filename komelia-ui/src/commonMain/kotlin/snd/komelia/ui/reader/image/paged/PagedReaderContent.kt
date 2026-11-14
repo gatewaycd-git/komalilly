@@ -73,6 +73,8 @@ fun BoxScope.PagedReaderContent(
         onNexPageClick = pagedReaderState::nextPage,
         onPrevPageClick = pagedReaderState::previousPage,
         contentAreaSize = currentContainerSize,
+        // swipe sideways to turn the page, unless the zoomed page can still pan that way
+        swipePaging = { fingerMovesLeft -> screenScaleState.canPanHorizontally(fingerMovesLeft) },
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
         modifier = Modifier.onKeyEvent { event ->

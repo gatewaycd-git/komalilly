@@ -187,6 +187,8 @@ class ReadingSettingsScreen : Screen {
                 onVolumeKeysNavigationChange = imageVm::onVolumeKeysNavigationChange,
                 preloadDownloaded = imageVm.preloadDownloaded.collectAsState().value,
                 onPreloadDownloadedChange = imageVm::onPreloadDownloadedChange,
+                swipeToTurnPages = imageVm.swipeToTurnPages.collectAsState().value,
+                onSwipeToTurnPagesChange = imageVm::onSwipeToTurnPagesChange,
                 onCacheClear = imageVm::onClearImageCache,
                 onnxRuntimeSettingsState = imageVm.onnxRuntimeSettingsState,
             )
@@ -444,6 +446,9 @@ class AdvancedSettingsScreen : Screen {
         val vm = rememberSettingsVm()
         val keepNext = LocalViewModelFactory.current.getKeepNextDownloader()
         val offlineAvailable = LocalOfflineAvailable.current
+        val factory = LocalViewModelFactory.current
+        val imageVm = rememberScreenModel { factory.getImageReaderSettingsViewModel() }
+        LaunchedEffect(Unit) { imageVm.initialize() }
 
         SettingsScreenContainer(stringResource(Res.string.settings_section_advanced)) {
             GroupLabel(stringResource(Res.string.experimental_title))
@@ -483,6 +488,14 @@ class AdvancedSettingsScreen : Screen {
                     stringResource(Res.string.settings_show_search_tab_desc),
                     vm.showSearchTab.collectAsState().value,
                     { vm.setShowSearchTab(it) },
+                )
+                // comics: a tap in the middle can turn into a swipe; open the controls on purpose instead
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.experimental_reader_controls_double_tap),
+                    stringResource(Res.string.experimental_reader_controls_double_tap_desc),
+                    imageVm.controlsByDoubleTap.collectAsState().value,
+                    imageVm::onControlsByDoubleTapChange,
                 )
                 if (keepNext != null) {
                     RowDivider()

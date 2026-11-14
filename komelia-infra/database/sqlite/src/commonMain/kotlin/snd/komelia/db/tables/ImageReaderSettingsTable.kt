@@ -21,6 +21,8 @@ object ImageReaderSettingsTable : Table("ImageReaderSettings") {
     val loadThumbnailPreviews = bool("load_thumbnail_previews")
     val volumeKeysNavigation = bool("volume_keys_navigation")
     val preloadDownloaded = bool("preload_downloaded")
+    val swipeToTurnPages = bool("swipe_to_turn_pages")
+    val controlsByDoubleTap = bool("controls_by_double_tap")
 
     val flashOnPageChange = bool("flash_on_page_change")
     val flashDuration = long("flash_duration")

@@ -172,6 +172,22 @@ class ReaderSettingsRepositoryWrapper(
         wrapper.transform { it.copy(preloadDownloaded = enable) }
     }
 
+    override fun getSwipeToTurnPages(): Flow<Boolean> {
+        return wrapper.mapState { it.swipeToTurnPages }
+    }
+
+    override suspend fun putSwipeToTurnPages(enable: Boolean) {
+        wrapper.transform { it.copy(swipeToTurnPages = enable) }
+    }
+
+    override fun getControlsByDoubleTap(): Flow<Boolean> {
+        return wrapper.mapState { it.controlsByDoubleTap }
+    }
+
+    override suspend fun putControlsByDoubleTap(enable: Boolean) {
+        wrapper.transform { it.copy(controlsByDoubleTap = enable) }
+    }
+
     override fun getUpscalerMode(): Flow<UpscaleMode> {
         return wrapper.mapState { it.ortUpscalerMode }
     }

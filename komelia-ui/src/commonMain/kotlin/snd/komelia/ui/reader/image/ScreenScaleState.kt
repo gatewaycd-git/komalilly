@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image
 
 import androidx.compose.animation.core.AnimationState
@@ -176,6 +177,9 @@ class ScreenScaleState {
             addPan(delta)
         }
     }
+
+    /** Whether a drag with the finger moving left (or right) would still pan the page rather than hit its edge. */
+    fun canPanHorizontally(fingerMovesLeft: Boolean): Boolean = if (fingerMovesLeft) canPanLeft() else canPanRight()
 
     private fun canPanUp(): Boolean {
         return currentOffset.y > offsetYLimits.value.start

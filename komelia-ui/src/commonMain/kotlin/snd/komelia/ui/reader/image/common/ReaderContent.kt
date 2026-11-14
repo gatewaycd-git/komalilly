@@ -1,6 +1,15 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import kotlin.math.abs
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -101,6 +110,10 @@ fun ReaderContent(
 
     val topLevelFocus = remember { FocusRequester() }
     val volumeKeysNavigation = commonReaderState.volumeKeysNavigation.collectAsState().value
+    val readerGestures = ReaderGestures(
+        swipeToTurnPages = commonReaderState.swipeToTurnPages.collectAsState().value,
+        controlsByDoubleTap = commonReaderState.controlsByDoubleTap.collectAsState().value,
+    )
     var hasFocus by remember { mutableStateOf(false) }
 
     BackPressHandler { if (showSettingsMenu) showSettingsMenu = false else onExit() }
@@ -137,6 +150,7 @@ fun ReaderContent(
             return
         }
 
+        CompositionLocalProvider(LocalReaderGestures provides readerGestures) {
         when (commonReaderState.readerType.collectAsState().value) {
             PAGED -> {
                 PagedReaderContent(
@@ -176,6 +190,7 @@ fun ReaderContent(
             }
 
         }
+        }
 
         SettingsOverlay(
             show = showSettingsMenu,
@@ -213,15 +228,22 @@ fun ReaderControlsOverlay(
     onSettingsMenuToggle: () -> Unit,
     contentAreaSize: IntSize,
     modifier: Modifier,
+    /**
+     * Paged and panel modes: whether a sideways drag would still pan the page (finger moving left or right); a
+     * swipe turns the page only when it wouldn't. Null: no sideways swipes (continuous mode scrolls instead).
+     */
+    swipePaging: ((fingerMovesLeft: Boolean) -> Boolean)? = null,
     content: @Composable () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val gestures = LocalReaderGestures.current
     val leftAction = {
         if (isSettingsMenuOpen) onSettingsMenuToggle()
         else if (readingDirection == LayoutDirection.Ltr) coroutineScope.launch { onPrevPageClick() }
         else coroutineScope.launch { onNexPageClick() }
     }
-    val centerAction = { onSettingsMenuToggle() }
+    // with "controls by double tap" (experimental) a tap in the middle does nothing; double tap / swipe up opens them
+    val centerAction = { if (!gestures.controlsByDoubleTap || isSettingsMenuOpen) onSettingsMenuToggle() }
     val rightAction = {
         if (isSettingsMenuOpen) onSettingsMenuToggle()
         else if (readingDirection == LayoutDirection.Ltr) coroutineScope.launch { onNexPageClick() }
@@ -238,7 +260,7 @@ fun ReaderControlsOverlay(
                 onSettingsMenuToggle,
                 isSettingsMenuOpen
             ) {
-                detectTapGestures { offset ->
+                val onTap = { offset: Offset ->
                     val actionWidth = contentAreaSize.width.toFloat() / 3
                     when (offset.x) {
                         in 0f..<actionWidth -> leftAction()
@@ -246,7 +268,26 @@ fun ReaderControlsOverlay(
                         else -> rightAction()
                     }
                 }
-            },
+                if (gestures.controlsByDoubleTap) {
+                    detectTapGestures(onTap = { onTap(it) }, onDoubleTap = { onSettingsMenuToggle() })
+                } else detectTapGestures { onTap(it) }
+            }
+            .then(
+                if (swipePaging == null && !gestures.controlsByDoubleTap) Modifier
+                else Modifier.readerSwipes(
+                    areaSize = contentAreaSize,
+                    onSwipe = { fingerMovesLeft ->
+                        if (!isSettingsMenuOpen) {
+                            val forward = (readingDirection == LayoutDirection.Ltr) == fingerMovesLeft
+                            coroutineScope.launch { if (forward) onNexPageClick() else onPrevPageClick() }
+                        }
+                    },
+                    canSwipeSideways = { fingerMovesLeft ->
+                        swipePaging != null && gestures.swipeToTurnPages && !swipePaging(fingerMovesLeft)
+                    },
+                    onSwipeUp = { if (gestures.controlsByDoubleTap && !isSettingsMenuOpen) onSettingsMenuToggle() },
+                )
+            ),
         contentAlignment = Alignment.Center
     ) {
         content()
@@ -301,4 +342,57 @@ private fun ReaderTypeNotification(
 
         notifications.add(AppNotification.Normal(str))
     }
+}
+
+
+/** Settings > Reading > "Swipe to turn pages" and the experimental "Reader controls by double tap or swipe up". */
+data class ReaderGestures(val swipeToTurnPages: Boolean = true, val controlsByDoubleTap: Boolean = false)
+
+val LocalReaderGestures = staticCompositionLocalOf { ReaderGestures() }
+
+/**
+ * Watches whole swipes without consuming them (the page's own pan and zoom still get every event): a quick
+ * sideways swipe of at least an eighth of the width calls [onSwipe] when [canSwipeSideways] allows it (checked at
+ * the start, so a zoomed page pans first); a long swipe up (a quarter of the height) calls [onSwipeUp].
+ * One finger only; a pinch never counts.
+ */
+private fun Modifier.readerSwipes(
+    areaSize: IntSize,
+    onSwipe: (fingerMovesLeft: Boolean) -> Unit,
+    canSwipeSideways: (fingerMovesLeft: Boolean) -> Boolean,
+    onSwipeUp: () -> Unit,
+): Modifier = pointerInput(areaSize) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        // decided at the start: could the page pan each way, or is it at its edge
+        val allowLeft = canSwipeSideways(true)
+        val allowRight = canSwipeSideways(false)
+        val swipe = awaitSwipeEnd(down) ?: return@awaitEachGesture
+        val dx = swipe.x
+        val dy = swipe.y
+        val sideways = abs(dx) > areaSize.width / 8f && abs(dx) > abs(dy) * 1.5f && swipe.quick
+        val up = -dy > areaSize.height / 4f && abs(dy) > abs(dx) * 1.5f
+        when {
+            sideways && dx < 0 && allowLeft -> onSwipe(true)
+            sideways && dx > 0 && allowRight -> onSwipe(false)
+            up -> onSwipeUp()
+        }
+    }
+}
+
+private class SwipeEnd(val x: Float, val y: Float, val quick: Boolean)
+
+/** Follows the first finger until it lifts; null when a second finger joined (a pinch is never a swipe). */
+private suspend fun AwaitPointerEventScope.awaitSwipeEnd(down: PointerInputChange): SwipeEnd? {
+    var multiTouch = false
+    var last: PointerInputChange = down
+    do {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        if (event.changes.size > 1) multiTouch = true
+        val change = event.changes.firstOrNull { it.id == down.id }
+        if (change != null) last = change
+    } while (change != null && change.pressed)
+    if (multiTouch) return null
+    val delta = last.position - down.position
+    return SwipeEnd(delta.x, delta.y, quick = last.uptimeMillis - down.uptimeMillis < 600)
 }

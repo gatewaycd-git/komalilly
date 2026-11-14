@@ -41,6 +41,12 @@ Changes compared to upstream:
   every card. The Appearance preview now shows one example of every badge (on device with the read button,
   outdated copy, series count with unread, downloading, waiting), whatever the previewed books have. App
   migration V33; "Reset colours to default" leaves the badges alone.
+- **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
+  and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
+  first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
+  from the page's own pan and zoom. Continuous mode scrolls as before; both EPUB readers already swipe.
+  **Experimental** (Advanced > Experimental > "Reader controls by double tap or swipe up", off): a tap in the middle
+  no longer opens the reader controls; a double tap or a long swipe up does. App migration V34.
 - **Interface corners** (experimental; Settings > Advanced > Experimental > "Interface corners", off by default):
   adds a second corners setting to Appearance. "Corners" becomes "Cover corners" and only changes covers;
   "Interface corners" changes cards, chips, dialogs, sheets and buttons. Off, the one Corners setting changes both.

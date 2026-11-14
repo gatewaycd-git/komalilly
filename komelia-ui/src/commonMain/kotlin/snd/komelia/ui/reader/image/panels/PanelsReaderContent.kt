@@ -67,6 +67,8 @@ fun BoxScope.PanelsReaderContent(
         onNexPageClick = panelsReaderState::nextPanel,
         onPrevPageClick = panelsReaderState::previousPanel,
         contentAreaSize = currentContainerSize,
+        // swipe sideways to turn the page, unless the zoomed page can still pan that way
+        swipePaging = { fingerMovesLeft -> screenScaleState.canPanHorizontally(fingerMovesLeft) },
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
         modifier = Modifier.onKeyEvent { event ->

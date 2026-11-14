@@ -106,6 +106,8 @@ class ReaderState(
 
     val volumeKeysNavigation = MutableStateFlow(false)
     val preloadDownloaded = MutableStateFlow(true)
+    val swipeToTurnPages = MutableStateFlow(true)
+    val controlsByDoubleTap = MutableStateFlow(false)
 
     /**
      * How many pages (or spreads) ahead to preload: more for a book read from the device, where it costs no
@@ -127,6 +129,8 @@ class ReaderState(
         flashWith.value = readerSettingsRepository.getFlashWith().first()
         volumeKeysNavigation.value = readerSettingsRepository.getVolumeKeysNavigation().first()
         preloadDownloaded.value = readerSettingsRepository.getPreloadDownloaded().first()
+        swipeToTurnPages.value = readerSettingsRepository.getSwipeToTurnPages().first()
+        controlsByDoubleTap.value = readerSettingsRepository.getControlsByDoubleTap().first()
 
         appNotifications.runCatchingToNotifications {
             state.value = LoadState.Loading
