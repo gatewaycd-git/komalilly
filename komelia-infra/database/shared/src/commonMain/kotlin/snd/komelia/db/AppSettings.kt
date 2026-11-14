@@ -40,6 +40,8 @@ data class AppSettings(
     val libraryButtonHomeOnly: Boolean = true,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
+    /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */
+    val allowPlainHttp: Boolean = false,
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

@@ -91,6 +91,8 @@ class SettingsNavigationViewModel(
     }
     val useNewLookups = settingsRepository.getUseNewLookups().stateIn(screenModelScope, Eagerly, true)
     fun setUseNewLookups(use: Boolean) = screenModelScope.launch { settingsRepository.putUseNewLookups(use) }
+    val allowPlainHttp = settingsRepository.getAllowPlainHttp().stateIn(screenModelScope, Eagerly, false)
+    fun setAllowPlainHttp(allow: Boolean) = screenModelScope.launch { settingsRepository.putAllowPlainHttp(allow) }
     val showSearchTab = settingsRepository.getShowSearchTab().stateIn(screenModelScope, Eagerly, false)
     fun setShowSearchTab(show: Boolean) = screenModelScope.launch { settingsRepository.putShowSearchTab(show) }
     val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly().stateIn(screenModelScope, Eagerly, true)

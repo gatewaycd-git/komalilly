@@ -110,6 +110,8 @@ class LoginScreen : Screen {
                         canGoOfflineAsCurrentUser = viewModel.canGoOfflineAsCurrentUser.collectAsState(false).value,
                         goOfflineAsCurrentUser = viewModel::offlineLogin,
                         autoLoginUnreachable = viewModel.autoLoginUnreachable.collectAsState().value,
+                        allowPlainHttp = viewModel.allowPlainHttp.collectAsState().value,
+                        onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
                     )
 
                     else -> KomfLoginContent(

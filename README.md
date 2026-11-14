@@ -49,6 +49,13 @@ Changes compared to upstream:
   off if your Komga server is older than 1.26.0"; if such a server is met with the switch on, the app falls back to
   the old lookups for the session and shows a notice pointing at the switch. Tested against a stand-in Komga
   (`LookupsIntegrationTest`).
+- **Plain HTTP is off by default** ("Allow plain HTTP" under the address on the login screen, and Settings >
+  Account): unencrypted `http://` addresses are refused, so passwords, cookies and books don't cross the network
+  readable by anyone on it. The check sits on the app's HTTP clients (`PlainHttpGuard`), so it covers the server,
+  covers, pages, downloads and Komf alike; this device's own addresses (localhost, 127.x) are always allowed, and
+  the web app follows its page's scheme. Upgrading with an `http://` server or Komf already set turns the switch on
+  (app migration V32), so nobody is locked out. Turning it off while signed in to an `http://` server asks first and
+  logs out. `PlainHttpGuardTest` covers it.
 - **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
   preview), Library & browsing (card width, show unavailable books, show file details), Reading (comics and EPUB on one
   screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account

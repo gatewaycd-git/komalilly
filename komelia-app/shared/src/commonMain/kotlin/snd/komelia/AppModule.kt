@@ -8,6 +8,7 @@ import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.*
+import snd.komelia.http.PlainHttpGuard
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
@@ -89,8 +90,15 @@ abstract class AppModule {
         beforeInit()
         val appRepositories = createAppRepositories()
         val offlineRepositories = createOfflineRepositories()
-        val ktor = createKtorClient()
-        val ktorWithoutCache = createKtorClientWithoutCache()
+        // plain http:// is refused unless the "Allow plain HTTP" setting is on (installed with config so every
+        // client derived from these keeps the guard)
+        val allowPlainHttp = appRepositories.settingsRepository.getAllowPlainHttp().stateIn(initScope)
+        val guardPlainHttp: HttpClient.() -> HttpClient = {
+            if (!enforcePlainHttpSetting) this
+            else config { install(PlainHttpGuard) { isAllowed = { allowPlainHttp.value } } }
+        }
+        val ktor = createKtorClient().guardPlainHttp()
+        val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp()
 
         val updateClient = UpdateClient(
             ktor = ktor.config {
@@ -326,6 +334,8 @@ abstract class AppModule {
         return dependencies
     }
 
+    /** False where the platform decides the scheme itself (the web app runs on the server's own page). */
+    protected open val enforcePlainHttpSetting: Boolean = true
     protected open suspend fun beforeInit() = Unit
     protected open suspend fun afterInit(dependencies: DependencyContainer) = Unit
 

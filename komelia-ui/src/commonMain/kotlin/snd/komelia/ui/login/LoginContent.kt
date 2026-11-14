@@ -72,6 +72,13 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_with_anot
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.OutlinedHttpTextField
+import snd.komelia.http.needsPlainHttp
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_hint
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_desc
 import snd.komelia.ui.common.components.withTextFieldNavigation
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.AccessLocalNetworkRequestDialog
@@ -96,6 +103,8 @@ fun LoginContent(
     canGoOfflineAsCurrentUser: Boolean,
     goOfflineAsCurrentUser: () -> Unit,
     autoLoginUnreachable: Boolean = false,
+    allowPlainHttp: Boolean = false,
+    onAllowPlainHttpChange: (Boolean) -> Unit = {},
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -123,6 +132,8 @@ fun LoginContent(
                 onLogin = onLogin,
                 offlineIsAvailable = offlineIsAvailable,
                 onOfflineSelect = onOfflineSelect,
+                allowPlainHttp = allowPlainHttp,
+                onAllowPlainHttpChange = onAllowPlainHttpChange,
             )
         }
     }
@@ -140,6 +151,8 @@ fun ColumnScope.LoginForm(
     onLogin: () -> Unit,
     offlineIsAvailable: Boolean,
     onOfflineSelect: () -> Unit,
+    allowPlainHttp: Boolean = false,
+    onAllowPlainHttpChange: (Boolean) -> Unit = {},
 ) {
     val hasLanPermission = hasLanPermission()
     var showLanPermissionRequest by remember { mutableStateOf(false) }
@@ -153,8 +166,12 @@ fun ColumnScope.LoginForm(
             .withTextFieldNavigation()
             .focusRequester(first)
             .focusProperties { next = second },
-        placeholder = { Text("localhost:25600") }
+        placeholder = { Text("localhost:25600") },
+        supportingText = if (needsPlainHttp(url) && !allowPlainHttp) {
+            { Text(stringResource(Res.string.login_plain_http_hint)) }
+        } else null,
     )
+    PlainHttpSwitch(allowPlainHttp, onAllowPlainHttpChange)
 
     OutlinedTextField(
         value = user,
@@ -290,6 +307,30 @@ fun AutoLoginError(
         TextButton(onClick = onErrorDismiss) {
             Text(stringResource(Res.string.login_startup_other_account))
         }
+    }
+}
+
+/** "Allow plain HTTP" under the address: off by default; http:// addresses are refused until it's on. */
+@Composable
+fun PlainHttpSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .widthIn(max = 420.dp)
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.settings_allow_plain_http), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(Res.string.settings_allow_plain_http_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

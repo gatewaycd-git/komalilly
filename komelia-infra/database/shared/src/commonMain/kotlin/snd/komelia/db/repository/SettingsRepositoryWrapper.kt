@@ -148,6 +148,14 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(useNewLookups = use) }
     }
 
+    override fun getAllowPlainHttp(): Flow<Boolean> {
+        return wrapper.state.map { it.allowPlainHttp }.distinctUntilChanged()
+    }
+
+    override suspend fun putAllowPlainHttp(allow: Boolean) {
+        wrapper.transform { it.copy(allowPlainHttp = allow) }
+    }
+
     override fun getShowSearchTab(): Flow<Boolean> {
         return wrapper.state.map { it.showSearchTab }.distinctUntilChanged()
     }

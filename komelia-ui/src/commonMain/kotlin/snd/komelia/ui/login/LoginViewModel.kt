@@ -11,6 +11,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
 import io.ktor.client.call.*
 import io.ktor.client.plugins.*
 import io.ktor.http.HttpStatusCode.Companion.Unauthorized
@@ -20,7 +21,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
@@ -29,6 +32,8 @@ import snd.komelia.KomgaAuthenticationState
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.ApiKeyStore
+import snd.komelia.http.PlainHttpNotAllowedException
+import snd.komelia.http.needsPlainHttp
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.offline.api.OfflineLibraryApi
@@ -78,6 +83,25 @@ class LoginViewModel(
     val canGoOfflineAsCurrentUser = offlineUser.map { it != null }
 
     private val hasLanPermission = MutableStateFlow(false)
+
+    /** The "Allow plain HTTP" switch under the address (off by default). */
+    val allowPlainHttp = settingsRepository.getAllowPlainHttp()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+
+    fun setAllowPlainHttp(allow: Boolean) {
+        screenModelScope.launch {
+            settingsRepository.putAllowPlainHttp(allow)
+            if (allow && userLoginError.value == getString(Res.string.login_plain_http_off)) userLoginError.value = null
+        }
+    }
+
+    /** An http:// address while plain HTTP is off: say so instead of trying. */
+    private suspend fun refusePlainHttp(): Boolean {
+        if (!needsPlainHttp(url.value) || settingsRepository.getAllowPlainHttp().first()) return false
+        userLoginError.value = getString(Res.string.login_plain_http_off)
+        mutableState.value = LoadState.Error(PlainHttpNotAllowedException(url.value))
+        return true
+    }
 
     fun initialize(hasLanPermission: Boolean) {
         this.hasLanPermission.value = hasLanPermission
@@ -140,6 +164,7 @@ class LoginViewModel(
     fun loginWithCredentials() {
         screenModelScope.launch {
             userLoginError.value = null
+            if (refusePlainHttp()) return@launch
             settingsRepository.putServerUrl(url.value)
             settingsRepository.putCurrentUser(user.value)
             tryUserLogin(user.value, password.value)
@@ -149,6 +174,7 @@ class LoginViewModel(
     fun loginWithApiKey() {
         screenModelScope.launch {
             userLoginError.value = null
+            if (refusePlainHttp()) return@launch
             settingsRepository.putServerUrl(url.value)
             apiKeyStore.setApiKey(url.value, apiKey.value)
             tryUserLogin(null, null)
@@ -175,6 +201,7 @@ class LoginViewModel(
             autoLoginUnreachable.value = isServerUnreachable(e)
             mutableState.value = LoadState.Error(e)
             autoLoginError.value = when (e) {
+                is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url)
                 is ClientRequestException -> {
                     if (e.response.status == Unauthorized) null
@@ -220,6 +247,7 @@ class LoginViewModel(
             currentCoroutineContext().ensureActive()
             mutableState.value = LoadState.Error(e)
             userLoginError.value = when (e) {
+                is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url)
                 is ClientRequestException -> {
                     if (e.response.status == Unauthorized) getString(Res.string.login_invalid_credentials)

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs
 
+import androidx.compose.material3.contentColorFor
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -93,7 +94,11 @@ fun ConfirmationDialog(
                     enabled = confirmText == null || confirmed,
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = buttonConfirmColor,
-                        contentColor = MaterialTheme.colorScheme.primary
+                        // the default keeps its accent-coloured text; other colours (errorContainer for
+                        // Log Out and other danger actions) get the text colour made for them, not accent on red
+                        contentColor = if (buttonConfirmColor == MaterialTheme.colorScheme.secondaryContainer)
+                            MaterialTheme.colorScheme.primary
+                        else contentColorFor(buttonConfirmColor)
                     ),
                     modifier = Modifier.cursorForHand(),
                 ) {

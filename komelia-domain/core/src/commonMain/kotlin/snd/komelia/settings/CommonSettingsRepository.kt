@@ -67,6 +67,10 @@ interface CommonSettingsRepository {
     fun getUseNewLookups(): Flow<Boolean>
     suspend fun putUseNewLookups(use: Boolean)
 
+    /** Plain (unencrypted) http:// addresses may be used (off by default; this device's own addresses always may). */
+    fun getAllowPlainHttp(): Flow<Boolean>
+    suspend fun putAllowPlainHttp(allow: Boolean)
+
     fun getShowSearchTab(): Flow<Boolean>
     suspend fun putShowSearchTab(show: Boolean)
 

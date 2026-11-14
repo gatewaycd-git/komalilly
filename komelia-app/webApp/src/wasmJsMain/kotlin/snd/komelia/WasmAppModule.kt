@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import coil3.PlatformContext
@@ -46,6 +47,9 @@ class WasmAppModule(
 ) : AppModule() {
     val settingsRepository = LocalStorageSettingsRepository()
     val homeFiltersRepository = LocalStorageHomeScreenFilterRepository()
+
+    // the browser page's own scheme decides; the app's plain-HTTP switch is for the Android and desktop apps
+    override val enforcePlainHttpSetting = false
 
 
     override suspend fun afterInit(dependencies: DependencyContainer) {

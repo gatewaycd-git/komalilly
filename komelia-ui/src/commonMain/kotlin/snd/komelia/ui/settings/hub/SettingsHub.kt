@@ -299,7 +299,8 @@ private fun searchIndex(): List<SearchEntry> {
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.settings_navigation_my_account),
             stringResource(Res.string.settings_navigation_my_auth_activity), stringResource(Res.string.settings_account_offline_accounts),
             stringResource(Res.string.settings_navigation_log_out),
-            stringResource(Res.string.settings_use_new_lookups)))
+            stringResource(Res.string.settings_use_new_lookups),
+            stringResource(Res.string.settings_allow_plain_http)))
         addAll(e(SettingsSection.SERVER, stringResource(Res.string.settings_navigation_server_general),
             stringResource(Res.string.settings_navigation_server_users), stringResource(Res.string.settings_navigation_server_media_management),
             stringResource(Res.string.settings_navigation_server_auth_activity), stringResource(Res.string.settings_navigation_announcements),

@@ -1,6 +1,11 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import snd.komelia.http.needsPlainHttp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_off_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_off_body
 import androidx.compose.foundation.layout.size
 import snd.komelia.ui.common.cards.BookImageCard
 import androidx.compose.ui.text.font.FontFamily
@@ -301,6 +306,7 @@ class AccountHubScreen : Screen {
         val user = vm.user.collectAsState().value
         val offlineAvailable = LocalOfflineAvailable.current
         var confirmLogout by remember { mutableStateOf(false) }
+        var confirmPlainHttpOff by remember { mutableStateOf(false) }
 
         SettingsScreenContainer(stringResource(Res.string.settings_section_account)) {
             HubGroup {
@@ -338,7 +344,35 @@ class AccountHubScreen : Screen {
                     vm.useNewLookups.collectAsState().value,
                     { vm.setUseNewLookups(it) },
                 )
+                // plain http:// is refused unless this is on; turning it off with an http:// server logs out
+                RowDivider()
+                val serverUrl = vm.serverUrl.collectAsState().value
+                SwitchRow(
+                    stringResource(Res.string.settings_allow_plain_http),
+                    stringResource(Res.string.settings_allow_plain_http_desc),
+                    vm.allowPlainHttp.collectAsState().value,
+                    { allow ->
+                        if (!allow && needsPlainHttp(serverUrl)) confirmPlainHttpOff = true
+                        else vm.setAllowPlainHttp(allow)
+                    },
+                )
             }
+        }
+        if (confirmPlainHttpOff) {
+            ConfirmationDialog(
+                title = stringResource(Res.string.settings_allow_plain_http_off_title),
+                body = stringResource(
+                    Res.string.settings_allow_plain_http_off_body,
+                    vm.serverUrl.collectAsState().value,
+                ),
+                buttonConfirm = stringResource(Res.string.settings_navigation_log_out),
+                buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
+                onDialogConfirm = {
+                    vm.setAllowPlainHttp(false)
+                    vm.logout()
+                },
+                onDialogDismiss = { confirmPlainHttpOff = false },
+            )
         }
         if (confirmLogout) {
             ConfirmationDialog(

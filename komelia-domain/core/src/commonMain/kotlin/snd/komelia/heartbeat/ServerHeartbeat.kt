@@ -133,6 +133,7 @@ class ServerHeartbeat(
  * Any other HTTP response (3xx/4xx, including 401) means the server is up.
  */
 fun isServerUnreachable(e: Throwable): Boolean = when (e) {
+    is snd.komelia.http.PlainHttpNotAllowedException -> false // refused by the app itself, not the network
     is ServerResponseException -> true
     is HttpRequestTimeoutException -> true
     is ResponseException -> false
