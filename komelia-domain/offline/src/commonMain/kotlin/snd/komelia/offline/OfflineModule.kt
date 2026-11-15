@@ -98,6 +98,9 @@ import snd.komelia.offline.tasks.repository.OfflineTasksRepository
 import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.actions.UserKomgaImportAction
 import snd.komelia.offline.local.LocalArchiveReader
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.offline.local.LocalDevice
+import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.offline.local.LocalCoverMaker
 import snd.komelia.offline.local.LocalFolderAccess
 import snd.komelia.offline.local.LocalLibraries
@@ -212,7 +215,8 @@ abstract class OfflineModule(
             .stateIn(moduleScope, SharingStarted.Eagerly, null)
 
 
-        val komgaApi = OfflineKomgaApi(
+        fun offlineApi(offlineUserId: StateFlow<KomgaUserId>, offlineServerFlow: StateFlow<OfflineMediaServer?>) =
+            OfflineKomgaApi(
             actuatorApi = OfflineActuatorApi(),
             announcementsApi = OfflineAnnouncementsApi(),
             bookApi = OfflineBookApi(
@@ -254,6 +258,13 @@ abstract class OfflineModule(
                 userRepository = repositories.userRepository
             ),
             komgaEvents = komgaEvents,
+        )
+
+        val komgaApi = offlineApi(offlineUserId, offlineServerFlow)
+        // fork: the same data as this device's user: local libraries are read as it, whoever is signed in to Komga
+        val localKomgaApi = offlineApi(
+            MutableStateFlow(LocalDevice.USER_ID),
+            MutableStateFlow(OfflineMediaServer(LocalDevice.SERVER_ID, LocalDevice.SERVER_URL)),
         )
 
         val taskHandler = TaskHandler(
@@ -345,6 +356,7 @@ abstract class OfflineModule(
             fileService = fileService,
             komgaApi = komgaApi,
             localLibraries = localLibraries,
+            localKomgaApi = localKomgaApi,
         )
     }
 

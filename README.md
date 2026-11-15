@@ -40,6 +40,10 @@ Changes compared to upstream:
   progress and a "can't reach this folder" state. Removing a library only removes it from the app: file deletion is
   refused both when it's queued and when it runs, and the folder is forgotten last. Covers come from the app's own
   image decoder (every format the readers show), saved as small JPEGs.
+  Everything about a local library, series or book is read from the device as this device's own user, whatever
+  the app otherwise reads (the server, or the downloads while offline): the library list holds both kinds, lists
+  that name only local libraries are read locally, and local reading progress stays separate from Komga accounts.
+  With no local libraries, nothing extra is looked up.
 - **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
   default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or

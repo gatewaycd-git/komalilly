@@ -1,0 +1,159 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.runBlocking
+import snd.komelia.api.LocalLibraryLookup
+import snd.komelia.api.LocalRoutingApi
+import snd.komelia.offline.local.LocalArchiveReader
+import snd.komelia.offline.local.LocalDevice
+import snd.komelia.offline.local.LocalFolderAccess
+import snd.komelia.offline.local.LocalLibraries.AddResult
+import snd.komelia.offline.local.LocalLibraryScanner
+import snd.komelia.offline.local.model.LocalLibrary
+import snd.komelia.offline.local.model.LocalLibraryStatus
+import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.offline.server.model.OfflineMediaServerId
+import snd.komelia.offline.user.model.OfflineUser
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.search.allOfSeries
+import snd.komga.client.series.KomgaSeriesId
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.io.path.createTempDirectory
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.time.Instant
+
+/**
+ * Local libraries are always read from the device as this device's user, next to whatever else the app reads.
+ * Here the "other" side is a stand-in Komga library in the same database, read as the signed-in (root) user, so
+ * where reading progress lands shows which side served a call.
+ */
+class LocalRoutingTest {
+    private val env = OfflineTestEnvironment()
+    private val repos = env.repositories
+    private val temp: File = createTempDirectory("komalilly-routing").toFile()
+    private var lookups = 0
+
+    private val lookup = object : LocalLibraryLookup {
+        override suspend fun localLibraryIds() = repos.localLibraryRepository.findAll().map { it.libraryId }.toSet()
+        override suspend fun libraryOfSeries(seriesId: KomgaSeriesId) =
+            repos.seriesRepository.find(seriesId)?.libraryId.also { lookups++ }
+
+        override suspend fun libraryOfBook(bookId: KomgaBookId) =
+            repos.bookRepository.find(bookId)?.libraryId.also { lookups++ }
+    }
+    private val api = LocalRoutingApi(env.offline.komgaApi, env.offline.localKomgaApi!!, lookup)
+
+    @AfterTest
+    fun cleanup() {
+        env.close()
+        temp.deleteRecursively()
+    }
+
+    private fun cbz(file: File) {
+        file.parentFile.mkdirs()
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("1.png"))
+            zip.write("page".toByteArray())
+            zip.closeEntry()
+        }
+    }
+
+    private fun addLocal(): KomgaLibraryId = runBlocking {
+        val folder = temp.resolve("Comics")
+        cbz(folder.resolve("Bone/Bone 01.cbz"))
+        val id = assertIs<AddResult.Added>(env.offline.localLibraries!!.add(PlatformFile(folder), "Comics")).libraryId
+        env.eventually("scanned") {
+            repos.localLibraryRepository.find(id)?.lastScanDate != null &&
+                repos.localLibraryRepository.find(id)?.status == LocalLibraryStatus.READY
+        }
+        id
+    }
+
+    /** A stand-in for a downloaded Komga library: same tables, another server, not a local library. */
+    private fun addKomgaLike(): KomgaLibraryId = runBlocking {
+        val server = OfflineMediaServer(OfflineMediaServerId("komga"), "http://komga.example")
+        repos.mediaServerRepository.save(server)
+        val folder = temp.resolve("Downloads")
+        cbz(folder.resolve("Saga/Saga 01.cbz"))
+        val row = LocalDevice.newLibrary("Komga comics", folder.path).copy(mediaServerId = server.id)
+        repos.libraryRepository.save(row)
+        LocalLibraryScanner(
+            LocalFolderAccess(), LocalArchiveReader(), null, null, repos.seriesRepository,
+            repos.seriesMetadataRepository, repos.bookMetadataAggregationRepository, repos.bookRepository,
+            repos.bookMetadataRepository, repos.mediaRepository, repos.thumbnailBookRepository,
+            repos.readProgressRepository,
+            aggregateSeries = { env.offline.actions.get<SeriesAggregateBookMetadataAction>().execute(it) },
+        ).scan(LocalLibrary(row.id, folder.path, Instant.fromEpochMilliseconds(0)))
+        row.id
+    }
+
+    private fun bookIn(libraryId: KomgaLibraryId) = runBlocking {
+        val series = repos.seriesRepository.findAllByLibraryId(libraryId).single()
+        repos.bookRepository.findAll(series.id).single().id
+    }
+
+    @Test
+    fun theLibraryListHasBothKindsOnce() {
+        val local = addLocal()
+        val komga = addKomgaLike()
+        val libraries = runBlocking { api.libraryApi.getLibraries() }
+        assertEquals(listOf(komga, local), libraries.map { it.id })
+    }
+
+    @Test
+    fun readingALocalBookIsKeptForThisDevice() {
+        val localBook = bookIn(addLocal())
+        val komgaBook = bookIn(addKomgaLike())
+
+        runBlocking {
+            api.bookApi.markReadProgress(localBook, KomgaBookReadProgressUpdateRequest(page = 1))
+            api.bookApi.markReadProgress(komgaBook, KomgaBookReadProgressUpdateRequest(page = 1))
+        }
+
+        runBlocking {
+            assertNotNull(repos.readProgressRepository.find(localBook, LocalDevice.USER_ID))
+            assertNull(repos.readProgressRepository.find(localBook, OfflineUser.ROOT))
+            assertNotNull(repos.readProgressRepository.find(komgaBook, OfflineUser.ROOT))
+            assertNull(repos.readProgressRepository.find(komgaBook, LocalDevice.USER_ID))
+        }
+        assertEquals("page", runBlocking { api.bookApi.getPage(localBook, 1) }.decodeToString())
+        assertEquals(1, runBlocking { api.bookApi.getOne(localBook) }.readProgress?.page)
+    }
+
+    @Test
+    fun aListOfALocalLibraryIsReadLocally() {
+        val local = addLocal()
+        val komga = addKomgaLike()
+        val localSeries = runBlocking {
+            api.seriesApi.getSeriesList(allOfSeries { library { isEqualTo(local) } }, null, null)
+        }.content.map { it.name }
+        val komgaSeries = runBlocking {
+            api.seriesApi.getSeriesList(allOfSeries { library { isEqualTo(komga) } }, null, null)
+        }.content.map { it.name }
+        assertEquals(listOf("Bone"), localSeries)
+        assertEquals(listOf("Saga"), komgaSeries)
+        val onDeckOrEmpty = runBlocking { api.bookApi.getBooksOnDeck(listOf(local)) }
+        assertEquals(0, onDeckOrEmpty.content.count { it.libraryId != local })
+    }
+
+    @Test
+    fun withoutLocalLibrariesNothingIsLookedUp() {
+        val komgaBook = bookIn(addKomgaLike())
+        runBlocking {
+            api.bookApi.getPage(komgaBook, 1)
+            api.bookApi.getOne(komgaBook)
+        }
+        assertEquals(0, lookups)
+    }
+}

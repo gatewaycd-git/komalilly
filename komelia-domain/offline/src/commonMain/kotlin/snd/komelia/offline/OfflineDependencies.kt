@@ -24,4 +24,6 @@ data class OfflineDependencies(
     val komgaApi: OfflineKomgaApi,
     /** fork: adding, removing and scanning local libraries */
     val localLibraries: LocalLibraries? = null,
+    /** fork: the offline data read as this device's user, which local libraries belong to */
+    val localKomgaApi: OfflineKomgaApi? = null,
 )

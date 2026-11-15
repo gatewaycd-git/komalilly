@@ -63,6 +63,10 @@ import snd.komelia.image.processing.ImageProcessingPipeline
 import snd.komelia.komga.api.KomgaApi
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.OfflineDependencies
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.book.KomgaBookId
+import snd.komelia.api.LocalRoutingApi
+import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.offline.local.DecoderCoverMaker
 import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.OfflineRepositories
@@ -177,8 +181,20 @@ abstract class AppModule {
             )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
         }
 
+        // fork: local libraries (folders on this device) are read from the device whatever the data source
+        val localLookup = offlineRepositories?.let { repos ->
+            object : LocalLibraryLookup {
+                override suspend fun localLibraryIds() =
+                    repos.localLibraryRepository.findAll().map { it.libraryId }.toSet()
+
+                override suspend fun libraryOfSeries(seriesId: KomgaSeriesId) =
+                    repos.seriesRepository.find(seriesId)?.libraryId
+                override suspend fun libraryOfBook(bookId: KomgaBookId) = repos.bookRepository.find(bookId)?.libraryId
+            }
+        }
+
         val komgaApi = useOfflineData.map { offline ->
-            if (offline && offlineModule != null) offlineModule.komgaApi
+            if (offline && offlineModule != null) offlineModule.komgaApi.routedLocally(offlineModule, localLookup)
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactory,
                 offlineRepositories = offlineRepositories,
@@ -187,11 +203,11 @@ abstract class AppModule {
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
-            )
+            ).routedLocally(offlineModule, localLookup)
         }.stateIn(initScope)
 
         val komgaNoRemoteCacheApi = useOfflineData.map { offline ->
-            if (offline && offlineModule != null) offlineModule.komgaApi
+            if (offline && offlineModule != null) offlineModule.komgaApi.routedLocally(offlineModule, localLookup)
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactoryNoCache,
                 offlineRepositories = offlineRepositories,
@@ -200,7 +216,7 @@ abstract class AppModule {
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
-            )
+            ).routedLocally(offlineModule, localLookup)
         }.stateIn(initScope)
 
         val komgaSharedState = KomgaAuthenticationState(
@@ -461,6 +477,12 @@ abstract class AppModule {
     protected abstract fun createKtorClient(): HttpClient
     protected abstract fun createKtorClientWithoutCache(): HttpClient
 
+
+    /** fork: wraps [this] so local libraries go to the device's own data (see [LocalRoutingApi]). */
+    private fun KomgaApi.routedLocally(offline: OfflineDependencies?, lookup: LocalLibraryLookup?): KomgaApi {
+        val local = offline?.localKomgaApi ?: return this
+        return if (lookup == null) this else LocalRoutingApi(this, local, lookup)
+    }
 
     protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder
     protected abstract suspend fun createReaderImageFactory(

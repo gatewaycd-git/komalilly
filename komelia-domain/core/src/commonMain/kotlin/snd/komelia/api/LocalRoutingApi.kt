@@ -1,0 +1,332 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.api
+
+import snd.komelia.komga.api.KomgaApi
+import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaLibraryApi
+import snd.komelia.komga.api.KomgaReferentialApi
+import snd.komelia.komga.api.KomgaSeriesApi
+import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.komga.api.model.KomeliaSeries
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookMetadataUpdateRequest
+import snd.komga.client.book.KomgaBookPage
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.book.KomgaBookSearch
+import snd.komga.client.book.KomgaBookThumbnail
+import snd.komga.client.book.R2Positions
+import snd.komga.client.book.R2Progression
+import snd.komga.client.book.WPPublication
+import snd.komga.client.collection.KomgaCollectionId
+import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.KomgaThumbnailId
+import snd.komga.client.common.Page
+import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.library.KomgaLibraryUpdateRequest
+import snd.komga.client.search.BookConditionBuilder
+import snd.komga.client.search.KomgaSearchCondition
+import snd.komga.client.search.KomgaSearchOperator
+import snd.komga.client.search.SeriesConditionBuilder
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
+import snd.komga.client.series.KomgaSeriesSearch
+import snd.komga.client.series.KomgaSeriesThumbnail
+
+/** Tells which libraries, series and books are local (folders on this device). */
+interface LocalLibraryLookup {
+    suspend fun localLibraryIds(): Set<KomgaLibraryId>
+    suspend fun libraryOfSeries(seriesId: KomgaSeriesId): KomgaLibraryId?
+    suspend fun libraryOfBook(bookId: KomgaBookId): KomgaLibraryId?
+}
+
+/**
+ * Sends everything about local libraries to [local] (the offline data read as this device's user), and everything
+ * else to [current] (the server, or the downloads while offline), so local libraries work the same signed in,
+ * offline, or with no server at all. The library list holds both. A list that names only local libraries (or their
+ * series) is read locally; one that mixes both, or names none, still goes to [current] (mixing them is Part B).
+ */
+class LocalRoutingApi(
+    private val current: KomgaApi,
+    private val local: KomgaApi,
+    private val lookup: LocalLibraryLookup,
+) : KomgaApi by current {
+    private val router = Router(lookup)
+    override val bookApi: KomgaBookApi = RoutingBookApi(current.bookApi, local.bookApi, router)
+    override val seriesApi: KomgaSeriesApi = RoutingSeriesApi(current.seriesApi, local.seriesApi, router)
+    override val libraryApi: KomgaLibraryApi = RoutingLibraryApi(current.libraryApi, local.libraryApi, router)
+    override val referentialApi: KomgaReferentialApi =
+        RoutingReferentialApi(current.referentialApi, local.referentialApi, router)
+}
+
+internal class Router(private val lookup: LocalLibraryLookup) {
+    suspend fun library(id: KomgaLibraryId) = id in lookup.localLibraryIds()
+
+    // no local libraries (the usual case): no lookups at all, so Komga page requests cost nothing extra
+    suspend fun series(id: KomgaSeriesId): Boolean {
+        val local = lookup.localLibraryIds()
+        return local.isNotEmpty() && lookup.libraryOfSeries(id)?.let { it in local } == true
+    }
+
+    suspend fun book(id: KomgaBookId): Boolean {
+        val local = lookup.localLibraryIds()
+        return local.isNotEmpty() && lookup.libraryOfBook(id)?.let { it in local } == true
+    }
+
+    /** True when [libraryIds] is not empty and every one is local. */
+    suspend fun libraries(libraryIds: Collection<KomgaLibraryId>?): Boolean {
+        if (libraryIds.isNullOrEmpty()) return false
+        val local = lookup.localLibraryIds()
+        return libraryIds.all { it in local }
+    }
+
+    /** True when the (series or book) condition names libraries or series, and all of them are local. */
+    suspend fun condition(condition: Any?): Boolean {
+        val libraries = mutableSetOf<KomgaLibraryId>()
+        val series = mutableSetOf<KomgaSeriesId>()
+        condition?.let { collect(it, libraries, series) }
+        val local = if (libraries.isEmpty() && series.isEmpty()) emptySet() else lookup.localLibraryIds()
+        return local.isNotEmpty() && libraries.all { it in local } &&
+            series.all { s -> lookup.libraryOfSeries(s)?.let { it in local } == true }
+    }
+
+    private fun collect(
+        condition: Any,
+        libraries: MutableSet<KomgaLibraryId>,
+        series: MutableSet<KomgaSeriesId>,
+    ) {
+        when (condition) {
+            is KomgaSearchCondition.AllOfSeries -> condition.conditions.forEach { collect(it, libraries, series) }
+            is KomgaSearchCondition.AnyOfSeries -> condition.conditions.forEach { collect(it, libraries, series) }
+            is KomgaSearchCondition.AllOfBook -> condition.conditions.forEach { collect(it, libraries, series) }
+            is KomgaSearchCondition.AnyOfBook -> condition.conditions.forEach { collect(it, libraries, series) }
+            is KomgaSearchCondition.LibraryId -> valueOf(condition.operator)?.let { libraries += it }
+            is KomgaSearchCondition.SeriesId -> valueOf(condition.operator)?.let { series += it }
+            else -> Unit
+        }
+    }
+
+    private fun <T> valueOf(operator: KomgaSearchOperator.Equality<T>): T? = when (operator) {
+        is KomgaSearchOperator.Is -> operator.value
+        // "not in library X" doesn't pin a list to one source
+        else -> null
+    }
+}
+
+private class RoutingBookApi(
+    private val current: KomgaBookApi,
+    private val local: KomgaBookApi,
+    private val router: Router,
+) : KomgaBookApi by current {
+    private suspend fun of(bookId: KomgaBookId) = if (router.book(bookId)) local else current
+    private suspend fun search(search: KomgaBookSearch) = if (router.condition(search.condition)) local else current
+
+    override suspend fun getOne(bookId: KomgaBookId): KomeliaBook = of(bookId).getOne(bookId)
+    override suspend fun getBookList(
+        conditionBuilder: BookConditionBuilder,
+        fullTextSearch: String?,
+        pageRequest: KomgaPageRequest?,
+    ): Page<KomeliaBook> = getBookList(KomgaBookSearch(conditionBuilder.toBookCondition(), fullTextSearch), pageRequest)
+
+    override suspend fun getBookList(
+        search: KomgaBookSearch,
+        pageRequest: KomgaPageRequest?,
+    ): Page<KomeliaBook> =
+        search(search).getBookList(search, pageRequest)
+
+    override suspend fun getDownloadedBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?) =
+        search(search).getDownloadedBookList(search, pageRequest)
+
+    override suspend fun getBooksOnDeck(libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?) =
+        (if (router.libraries(libraryIds)) local else current).getBooksOnDeck(libraryIds, pageRequest)
+
+    override suspend fun getBookSiblingPrevious(bookId: KomgaBookId) = of(bookId).getBookSiblingPrevious(bookId)
+    override suspend fun getBookSiblingNext(bookId: KomgaBookId) = of(bookId).getBookSiblingNext(bookId)
+    override suspend fun updateMetadata(bookId: KomgaBookId, request: KomgaBookMetadataUpdateRequest) =
+        of(bookId).updateMetadata(bookId, request)
+
+    override suspend fun getBookPages(bookId: KomgaBookId): List<KomgaBookPage> = of(bookId).getBookPages(bookId)
+    override suspend fun analyze(bookId: KomgaBookId) = of(bookId).analyze(bookId)
+    override suspend fun refreshMetadata(bookId: KomgaBookId) = of(bookId).refreshMetadata(bookId)
+    override suspend fun markReadProgress(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) =
+        of(bookId).markReadProgress(bookId, request)
+
+    override suspend fun deleteReadProgress(bookId: KomgaBookId) = of(bookId).deleteReadProgress(bookId)
+    override suspend fun deleteBook(bookId: KomgaBookId) = of(bookId).deleteBook(bookId)
+    override suspend fun getDefaultThumbnail(bookId: KomgaBookId): ByteArray? = of(bookId).getDefaultThumbnail(bookId)
+    override suspend fun getThumbnail(bookId: KomgaBookId, thumbnailId: KomgaThumbnailId): ByteArray =
+        of(bookId).getThumbnail(bookId, thumbnailId)
+
+    override suspend fun getThumbnails(bookId: KomgaBookId): List<KomgaBookThumbnail> =
+        of(bookId).getThumbnails(bookId)
+    override suspend fun uploadThumbnail(bookId: KomgaBookId, file: ByteArray, filename: String, selected: Boolean) =
+        of(bookId).uploadThumbnail(bookId, file, filename, selected)
+
+    override suspend fun selectBookThumbnail(bookId: KomgaBookId, thumbnailId: KomgaThumbnailId) =
+        of(bookId).selectBookThumbnail(bookId, thumbnailId)
+
+    override suspend fun deleteBookThumbnail(bookId: KomgaBookId, thumbnailId: KomgaThumbnailId) =
+        of(bookId).deleteBookThumbnail(bookId, thumbnailId)
+
+    override suspend fun getAllReadListsByBook(bookId: KomgaBookId) =
+        if (router.book(bookId)) emptyList() else current.getAllReadListsByBook(bookId)
+
+    override suspend fun getPage(bookId: KomgaBookId, page: Int): ByteArray = of(bookId).getPage(bookId, page)
+    override suspend fun getPageThumbnail(bookId: KomgaBookId, page: Int): ByteArray =
+        of(bookId).getPageThumbnail(bookId, page)
+
+    override suspend fun getReadiumProgression(bookId: KomgaBookId): R2Progression? =
+        of(bookId).getReadiumProgression(bookId)
+
+    override suspend fun updateReadiumProgression(bookId: KomgaBookId, progression: R2Progression) =
+        of(bookId).updateReadiumProgression(bookId, progression)
+
+    override suspend fun getReadiumPositions(bookId: KomgaBookId): R2Positions = of(bookId).getReadiumPositions(bookId)
+    override suspend fun getWebPubManifest(bookId: KomgaBookId): WPPublication = of(bookId).getWebPubManifest(bookId)
+    override suspend fun getBookEpubResource(bookId: KomgaBookId, resourceName: String): ByteArray =
+        of(bookId).getBookEpubResource(bookId, resourceName)
+
+    override suspend fun isContentLocal(bookId: KomgaBookId): Boolean = of(bookId).isContentLocal(bookId)
+}
+
+private class RoutingSeriesApi(
+    private val current: KomgaSeriesApi,
+    private val local: KomgaSeriesApi,
+    private val router: Router,
+) : KomgaSeriesApi by current {
+    private suspend fun of(seriesId: KomgaSeriesId) = if (router.series(seriesId)) local else current
+    private suspend fun of(libraryIds: List<KomgaLibraryId>?) = if (router.libraries(libraryIds)) local else current
+
+    override suspend fun getOneSeries(seriesId: KomgaSeriesId): KomeliaSeries = of(seriesId).getOneSeries(seriesId)
+    override suspend fun getSeriesList(
+        conditionBuilder: SeriesConditionBuilder,
+        fulltextSearch: String?,
+        pageRequest: KomgaPageRequest?,
+    ): Page<KomeliaSeries> =
+        getSeriesList(KomgaSeriesSearch(conditionBuilder.toSeriesCondition(), fulltextSearch), pageRequest)
+
+    override suspend fun getSeriesList(
+        search: KomgaSeriesSearch,
+        pageRequest: KomgaPageRequest?,
+    ): Page<KomeliaSeries> =
+        (if (router.condition(search.condition)) local else current).getSeriesList(search, pageRequest)
+
+    override suspend fun getNewSeries(
+        libraryIds: List<KomgaLibraryId>?,
+        oneshot: Boolean?,
+        deleted: Boolean?,
+        pageRequest: KomgaPageRequest?,
+    ) = of(libraryIds).getNewSeries(libraryIds, oneshot, deleted, pageRequest)
+
+    override suspend fun getUpdatedSeries(
+        libraryIds: List<KomgaLibraryId>?,
+        oneshot: Boolean?,
+        deleted: Boolean?,
+        pageRequest: KomgaPageRequest?,
+    ) = of(libraryIds).getUpdatedSeries(libraryIds, oneshot, deleted, pageRequest)
+
+    override suspend fun analyze(seriesId: KomgaSeriesId) = of(seriesId).analyze(seriesId)
+    override suspend fun refreshMetadata(seriesId: KomgaSeriesId) = of(seriesId).refreshMetadata(seriesId)
+    override suspend fun markAsRead(seriesId: KomgaSeriesId) = of(seriesId).markAsRead(seriesId)
+    override suspend fun markAsUnread(seriesId: KomgaSeriesId) = of(seriesId).markAsUnread(seriesId)
+    override suspend fun delete(seriesId: KomgaSeriesId) = of(seriesId).delete(seriesId)
+    override suspend fun update(seriesId: KomgaSeriesId, request: KomgaSeriesMetadataUpdateRequest) =
+        of(seriesId).update(seriesId, request)
+
+    override suspend fun getDefaultThumbnail(seriesId: KomgaSeriesId): ByteArray? =
+        of(seriesId).getDefaultThumbnail(seriesId)
+
+    override suspend fun getThumbnail(seriesId: KomgaSeriesId, thumbnailId: KomgaThumbnailId): ByteArray =
+        of(seriesId).getThumbnail(seriesId, thumbnailId)
+
+    override suspend fun getThumbnails(seriesId: KomgaSeriesId): List<KomgaSeriesThumbnail> =
+        of(seriesId).getThumbnails(seriesId)
+
+    override suspend fun uploadThumbnail(
+        seriesId: KomgaSeriesId,
+        file: ByteArray,
+        filename: String,
+        selected: Boolean,
+    ) =
+        of(seriesId).uploadThumbnail(seriesId, file, filename, selected)
+
+    override suspend fun selectThumbnail(seriesId: KomgaSeriesId, thumbnailId: KomgaThumbnailId) =
+        of(seriesId).selectThumbnail(seriesId, thumbnailId)
+
+    override suspend fun deleteThumbnail(seriesId: KomgaSeriesId, thumbnailId: KomgaThumbnailId) =
+        of(seriesId).deleteThumbnail(seriesId, thumbnailId)
+
+    override suspend fun getAllCollectionsBySeries(seriesId: KomgaSeriesId) =
+        if (router.series(seriesId)) emptyList() else current.getAllCollectionsBySeries(seriesId)
+}
+
+private class RoutingLibraryApi(
+    private val current: KomgaLibraryApi,
+    private val local: KomgaLibraryApi,
+    private val router: Router,
+) : KomgaLibraryApi by current {
+    private suspend fun of(libraryId: KomgaLibraryId) = if (router.library(libraryId)) local else current
+
+    /** Komga's (or the downloads') libraries, then this device's; never the same library twice. */
+    override suspend fun getLibraries(): List<KomgaLibrary> {
+        val locals = local.getLibraries()
+        val localIds = locals.map { it.id }.toSet()
+        // a server that can't be reached doesn't hide this device's libraries
+        val others = runCatching { current.getLibraries() }
+            .getOrElse { if (locals.isEmpty()) throw it else emptyList() }
+        return others.filterNot { it.id in localIds } + locals
+    }
+
+    override suspend fun getLibrary(libraryId: KomgaLibraryId): KomgaLibrary = of(libraryId).getLibrary(libraryId)
+    override suspend fun patchOne(libraryId: KomgaLibraryId, request: KomgaLibraryUpdateRequest) =
+        of(libraryId).patchOne(libraryId, request)
+
+    override suspend fun deleteOne(libraryId: KomgaLibraryId) = of(libraryId).deleteOne(libraryId)
+    override suspend fun scan(libraryId: KomgaLibraryId, deep: Boolean) = of(libraryId).scan(libraryId, deep)
+    override suspend fun analyze(libraryId: KomgaLibraryId) = of(libraryId).analyze(libraryId)
+    override suspend fun refreshMetadata(libraryId: KomgaLibraryId) = of(libraryId).refreshMetadata(libraryId)
+    override suspend fun emptyTrash(libraryId: KomgaLibraryId) = of(libraryId).emptyTrash(libraryId)
+}
+
+private class RoutingReferentialApi(
+    private val current: KomgaReferentialApi,
+    private val local: KomgaReferentialApi,
+    private val router: Router,
+) : KomgaReferentialApi by current {
+    private suspend fun of(libraryIds: List<KomgaLibraryId>) = if (router.libraries(libraryIds)) local else current
+
+    override suspend fun getGenres(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+    ) =
+        of(libraryIds).getGenres(libraryIds, collectionId)
+
+    override suspend fun getTags(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+    ) =
+        of(libraryIds).getTags(libraryIds, collectionId)
+
+    override suspend fun getLanguages(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+    ) =
+        of(libraryIds).getLanguages(libraryIds, collectionId)
+
+    override suspend fun getPublishers(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+    ) =
+        of(libraryIds).getPublishers(libraryIds, collectionId)
+
+    override suspend fun getAgeRatings(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+    ) =
+        of(libraryIds).getAgeRatings(libraryIds, collectionId)
+
+    override suspend fun getSeriesReleaseDates(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+    ) = of(libraryIds).getSeriesReleaseDates(libraryIds, collectionId)
+}
