@@ -1,0 +1,413 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.offline.local
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import snd.komelia.offline.book.model.OfflineBook
+import snd.komelia.offline.book.model.OfflineBookMetadata
+import snd.komelia.offline.book.model.OfflineThumbnailBook
+import snd.komelia.offline.book.repository.OfflineBookMetadataRepository
+import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komelia.offline.book.repository.OfflineThumbnailBookRepository
+import snd.komelia.offline.local.model.LocalLibrary
+import snd.komelia.offline.media.model.OfflineBookPage
+import snd.komelia.offline.media.model.OfflineMedia
+import snd.komelia.offline.media.repository.OfflineMediaRepository
+import snd.komelia.offline.mediacontainer.PdfExtractor
+import snd.komelia.offline.series.model.OfflineBookMetadataAggregation
+import snd.komelia.offline.series.model.OfflineSeries
+import snd.komelia.offline.series.model.OfflineSeriesMetadata
+import snd.komelia.offline.series.repository.OfflineSeriesMetadataRepository
+import snd.komelia.offline.series.repository.OfflineSeriesRepository
+import snd.komelia.offline.book.repository.OfflineBookMetadataAggregationRepository
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaMediaStatus
+import snd.komga.client.book.MediaProfile
+import snd.komga.client.common.KomgaThumbnailId
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.series.KomgaSeriesStatus
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+private val logger = KotlinLogging.logger { }
+
+/**
+ * Reads a local library folder into the offline database. The layout is fixed: each folder directly inside the
+ * library is a series, each book file directly inside a series folder is a book. Files lying in the library folder
+ * itself, deeper folders and hidden entries are ignored.
+ *
+ * Rescans are incremental: a book whose file has the same size and last-modified time is left alone, a changed file
+ * is read again (keeping fields the user edited), a file that is gone marks its book deleted ("unavailable"), and a
+ * file that comes back is restored. Series and books are matched by their location key, so ids never change.
+ * Nothing on disk is ever written by the scanner.
+ */
+class LocalLibraryScanner(
+    private val access: LocalFolderAccess,
+    private val archives: LocalArchiveReader,
+    private val pdf: PdfExtractor?,
+    private val covers: LocalCoverMaker?,
+    private val seriesRepository: OfflineSeriesRepository,
+    private val seriesMetadataRepository: OfflineSeriesMetadataRepository,
+    private val aggregationRepository: OfflineBookMetadataAggregationRepository,
+    private val bookRepository: OfflineBookRepository,
+    private val bookMetadataRepository: OfflineBookMetadataRepository,
+    private val mediaRepository: OfflineMediaRepository,
+    private val thumbnailRepository: OfflineThumbnailBookRepository,
+    /** Recomputes a series' authors, tags and summary from its books (the offline task does this for downloads). */
+    private val aggregateSeries: suspend (KomgaSeriesId) -> Unit,
+    private val clock: Clock = Clock.System,
+) {
+    data class Result(
+        val series: Int = 0,
+        val booksAdded: Int = 0,
+        val booksUpdated: Int = 0,
+        val booksUnchanged: Int = 0,
+        val booksMissing: Int = 0,
+        val booksFailed: Int = 0,
+    )
+
+    suspend fun scan(library: LocalLibrary): Result {
+        val now = clock.now()
+        val existingSeries = seriesRepository.findAllByLibraryId(library.libraryId).associateBy { it.url }
+        val seriesFolders = access.list(library.folder)
+            .filter { it.isDirectory && !LocalNames.isHidden(it.name) }
+            .sortedWith(compareBy(NaturalOrder) { it.name })
+
+        var result = Result(series = seriesFolders.size)
+        val seen = mutableSetOf<String>()
+        for (folder in seriesFolders) {
+            seen += folder.key
+            val series = existingSeries[folder.key]
+            result = result + scanSeries(library, folder, series, now)
+        }
+        // series folders that are gone: their books become unavailable, nothing is deleted
+        for (gone in existingSeries.values.filter { it.url !in seen && !it.deleted }) {
+            val books = bookRepository.findAll(gone.id).filterNot { it.deleted }
+            books.forEach { bookRepository.save(it.copy(deleted = true, lastModified = now)) }
+            seriesRepository.save(gone.copy(deleted = true, lastModified = now))
+            result = result.copy(booksMissing = result.booksMissing + books.size)
+        }
+        return result
+    }
+
+    private suspend fun scanSeries(
+        library: LocalLibrary,
+        folder: LocalEntry,
+        existing: OfflineSeries?,
+        now: Instant,
+    ): Result {
+        val files = access.list(folder.key)
+            .filter { !it.isDirectory && !LocalNames.isHidden(it.name) && LocalNames.bookKind(it.name) != null }
+            .sortedWith(compareBy(NaturalOrder) { it.name })
+
+        val seriesId = existing?.id ?: KomgaSeriesId(newId())
+        val series = OfflineSeries(
+            id = seriesId,
+            libraryId = library.libraryId,
+            name = LocalNames.seriesName(folder.name),
+            url = folder.key,
+            oneshot = false,
+            bookCount = files.size,
+            deleted = false,
+            created = existing?.created ?: now,
+            lastModified = now,
+            fileLastModified = folder.lastModified.toInstantOr(now),
+        )
+        seriesRepository.save(series)
+        if (seriesMetadataRepository.find(seriesId) == null) {
+            seriesMetadataRepository.save(newSeriesMetadata(seriesId, series.name))
+            aggregationRepository.save(OfflineBookMetadataAggregation(seriesId = seriesId))
+        }
+
+        val existingBooks = bookRepository.findAll(seriesId).associateBy { it.url }
+        var result = Result()
+        files.forEachIndexed { index, file ->
+            result = result + scanBook(library, series, file, index + 1, existingBooks[file.key], now)
+        }
+        val keys = files.map { it.key }.toSet()
+        for (gone in existingBooks.values.filter { it.url !in keys && !it.deleted }) {
+            bookRepository.save(gone.copy(deleted = true, lastModified = now))
+            result = result.copy(booksMissing = result.booksMissing + 1)
+        }
+        if (result.booksAdded + result.booksUpdated + result.booksMissing > 0) aggregateSeries(seriesId)
+        return result
+    }
+
+    private suspend fun scanBook(
+        library: LocalLibrary,
+        series: OfflineSeries,
+        file: LocalEntry,
+        number: Int,
+        existing: OfflineBook?,
+        now: Instant,
+    ): Result {
+        val modified = file.lastModified.toInstantOr(now)
+        // the database keeps file times to the second
+        val unchanged = existing != null && !existing.deleted && existing.sizeBytes == file.size &&
+            existing.localFileLastModified.epochSeconds == modified.epochSeconds
+        if (unchanged) {
+            if (existing.number != number) bookRepository.save(existing.copy(number = number))
+            return Result(booksUnchanged = 1)
+        }
+
+        val bookId = existing?.id ?: KomgaBookId(newId())
+        val analysis = runCatching { analyze(bookId, file) }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Can't read local book ${file.name}" }
+            Analysis(failedMedia(bookId, file, e.message ?: e.toString()), null, null)
+        }
+
+        val book = OfflineBook(
+            id = bookId,
+            seriesId = series.id,
+            libraryId = library.libraryId,
+            name = LocalNames.bookTitle(file.name),
+            number = number,
+            deleted = false,
+            fileHash = "",
+            oneshot = false,
+            url = file.key,
+            size = humanSize(file.size),
+            sizeBytes = file.size,
+            created = existing?.created ?: now,
+            lastModified = now,
+            remoteFileLastModified = modified,
+            localFileLastModified = modified,
+            remoteUnavailable = false,
+            fileDownloadPath = access.fileOf(file.key),
+            fileDownloaded = true,
+        )
+        bookRepository.save(book)
+        mediaRepository.save(analysis.media)
+        bookMetadataRepository.save(bookMetadata(book, analysis.comicInfo, bookMetadataRepository.find(bookId), now))
+        analysis.cover?.let { saveCover(bookId, it) }
+        return resultOf(analysis.media, isNew = existing == null)
+    }
+
+    private fun resultOf(media: OfflineMedia, isNew: Boolean): Result = when {
+        media.status != KomgaMediaStatus.READY && media.mediaProfile != MediaProfile.EPUB -> Result(booksFailed = 1)
+        isNew -> Result(booksAdded = 1)
+        else -> Result(booksUpdated = 1)
+    }
+
+    private suspend fun saveCover(bookId: KomgaBookId, cover: LocalCover) {
+        thumbnailRepository.deleteByBookIdAndType(bookId, OfflineThumbnailBook.Type.GENERATED)
+        thumbnailRepository.save(
+            OfflineThumbnailBook(
+                id = KomgaThumbnailId(newId()),
+                bookId = bookId,
+                type = OfflineThumbnailBook.Type.GENERATED,
+                selected = thumbnailRepository.findSelectedByBookId(bookId) == null,
+                mediaType = cover.mediaType,
+                fileSize = cover.bytes.size.toLong(),
+                width = cover.width,
+                height = cover.height,
+                url = null,
+                thumbnail = cover.bytes,
+            )
+        )
+    }
+
+    private class Analysis(val media: OfflineMedia, val comicInfo: ComicInfo?, val cover: LocalCover?)
+
+    private suspend fun analyze(bookId: KomgaBookId, file: LocalEntry): Analysis =
+        when (LocalNames.bookKind(file.name)) {
+            LocalBookKind.ZIP -> analyzeZip(bookId, file)
+            LocalBookKind.PDF -> analyzePdf(bookId, file)
+            LocalBookKind.EPUB -> Analysis(epubMedia(bookId), null, null)
+            null -> error("Not a book file: ${file.name}")
+        }
+
+    private suspend fun analyzeZip(bookId: KomgaBookId, file: LocalEntry): Analysis {
+        val platformFile = access.fileOf(file.key)
+        val entries = archives.entries(platformFile)
+        val pages = entries
+            .filter { !LocalNames.isHidden(it.name.substringAfterLast('/')) && !it.name.startsWith("__MACOSX/") }
+            .mapNotNull { entry -> LocalNames.imageMediaType(entry.name)?.let { entry to it } }
+            .sortedWith(compareBy(NaturalOrder) { it.first.name })
+        if (pages.isEmpty()) return Analysis(failedMedia(bookId, file, "No images in this file"), null, null)
+
+        val comicInfo = entries.firstOrNull { it.name.equals("ComicInfo.xml", ignoreCase = true) }
+            ?.let { archives.read(platformFile, it.name) }
+            ?.let { runCatching { ComicInfo.parse(it.decodeToString()) }.getOrNull() }
+        val cover = covers?.let { maker ->
+            archives.read(platformFile, pages.first().first.name)?.let { coverOf(maker, it) }
+        }
+        val media = OfflineMedia(
+            bookId = bookId,
+            status = KomgaMediaStatus.READY,
+            mediaType = LocalBookKind.ZIP.mediaType,
+            mediaProfile = MediaProfile.DIVINA,
+            comment = "",
+            epubDivinaCompatible = false,
+            pageCount = pages.size,
+            pages = pages.map { (entry, type) ->
+                OfflineBookPage(bookId, entry.name, type, width = null, height = null, fileSize = entry.size)
+            },
+        )
+        return Analysis(media, comicInfo, cover)
+    }
+
+    private suspend fun analyzePdf(bookId: KomgaBookId, file: LocalEntry): Analysis {
+        val platformFile = access.fileOf(file.key)
+        val count = pdf?.pageCount(platformFile) ?: 0
+        if (pdf == null || count <= 0) return Analysis(failedMedia(bookId, file, "Can't read this PDF"), null, null)
+        val cover = covers?.let { coverOf(it, pdf.renderPage(platformFile, 0)) }
+        val media = OfflineMedia(
+            bookId = bookId,
+            status = KomgaMediaStatus.READY,
+            mediaType = LocalBookKind.PDF.mediaType,
+            mediaProfile = MediaProfile.PDF,
+            comment = "",
+            epubDivinaCompatible = false,
+            pageCount = count,
+            pages = (1..count).map { OfflineBookPage(bookId, "$it", "image/jpeg", null, null, null) },
+        )
+        return Analysis(media, null, cover)
+    }
+
+    // reading a local EPUB needs its own reading map, which a later step builds
+    private fun epubMedia(bookId: KomgaBookId) = OfflineMedia(
+        bookId = bookId,
+        status = KomgaMediaStatus.UNSUPPORTED,
+        mediaType = LocalBookKind.EPUB.mediaType,
+        mediaProfile = MediaProfile.EPUB,
+        comment = "EPUB books in local libraries can't be opened yet",
+        epubDivinaCompatible = false,
+        pageCount = 0,
+        pages = emptyList(),
+    )
+
+    private suspend fun coverOf(maker: LocalCoverMaker, page: ByteArray): LocalCover? =
+        runCatching { maker.make(page) }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Can't make a cover" }
+            null
+        }
+
+    private fun failedMedia(bookId: KomgaBookId, file: LocalEntry, reason: String) = OfflineMedia(
+        bookId = bookId,
+        status = KomgaMediaStatus.ERROR,
+        mediaType = LocalNames.bookKind(file.name)?.mediaType,
+        mediaProfile = null,
+        comment = reason,
+        epubDivinaCompatible = false,
+        pageCount = 0,
+        pages = emptyList(),
+    )
+
+    /** Fields the user locked (edited) keep their values; the rest follow the file. */
+    private fun bookMetadata(
+        book: OfflineBook,
+        info: ComicInfo?,
+        existing: OfflineBookMetadata?,
+        now: Instant,
+    ): OfflineBookMetadata {
+        val number = info?.number ?: book.number.toString()
+        val fresh = OfflineBookMetadata(
+            bookId = book.id,
+            title = info?.title ?: book.name,
+            summary = info?.summary.orEmpty(),
+            number = number,
+            numberSort = number.toFloatOrNull() ?: book.number.toFloat(),
+            releaseDate = info?.releaseDate,
+            authors = info?.authors.orEmpty(),
+            tags = info?.tags.orEmpty(),
+            isbn = info?.isbn.orEmpty(),
+            links = emptyList(),
+            titleLock = false,
+            summaryLock = false,
+            numberLock = false,
+            numberSortLock = false,
+            releaseDateLock = false,
+            authorsLock = false,
+            tagsLock = false,
+            isbnLock = false,
+            linksLock = false,
+            created = existing?.created ?: now,
+            lastModified = now,
+        )
+        if (existing == null) return fresh
+        return fresh.copy(
+            title = if (existing.titleLock) existing.title else fresh.title,
+            titleLock = existing.titleLock,
+            summary = if (existing.summaryLock) existing.summary else fresh.summary,
+            summaryLock = existing.summaryLock,
+            number = if (existing.numberLock) existing.number else fresh.number,
+            numberLock = existing.numberLock,
+            numberSort = if (existing.numberSortLock) existing.numberSort else fresh.numberSort,
+            numberSortLock = existing.numberSortLock,
+            releaseDate = if (existing.releaseDateLock) existing.releaseDate else fresh.releaseDate,
+            releaseDateLock = existing.releaseDateLock,
+            authors = if (existing.authorsLock) existing.authors else fresh.authors,
+            authorsLock = existing.authorsLock,
+            tags = if (existing.tagsLock) existing.tags else fresh.tags,
+            tagsLock = existing.tagsLock,
+            isbn = if (existing.isbnLock) existing.isbn else fresh.isbn,
+            isbnLock = existing.isbnLock,
+            links = existing.links,
+            linksLock = existing.linksLock,
+        )
+    }
+
+    private fun newSeriesMetadata(seriesId: KomgaSeriesId, title: String) = OfflineSeriesMetadata(
+        seriesId = seriesId,
+        status = KomgaSeriesStatus.ONGOING,
+        statusLock = false,
+        title = title,
+        alternateTitles = emptyList(),
+        alternateTitlesLock = false,
+        titleLock = false,
+        titleSort = title,
+        titleSortLock = false,
+        summary = "",
+        summaryLock = false,
+        readingDirection = null,
+        readingDirectionLock = false,
+        publisher = "",
+        publisherLock = false,
+        ageRating = null,
+        ageRatingLock = false,
+        language = "",
+        languageLock = false,
+        genres = emptyList(),
+        genresLock = false,
+        tags = emptyList(),
+        tagsLock = false,
+        totalBookCount = null,
+        totalBookCountLock = false,
+        sharingLabels = emptyList(),
+        sharingLabelsLock = false,
+        links = emptyList(),
+        linksLock = false,
+    )
+
+    private operator fun Result.plus(o: Result) = Result(
+        series = series + o.series,
+        booksAdded = booksAdded + o.booksAdded,
+        booksUpdated = booksUpdated + o.booksUpdated,
+        booksUnchanged = booksUnchanged + o.booksUnchanged,
+        booksMissing = booksMissing + o.booksMissing,
+        booksFailed = booksFailed + o.booksFailed,
+    )
+
+    private fun Long.toInstantOr(fallback: Instant): Instant =
+        if (this > 0) Instant.fromEpochMilliseconds(this) else fallback
+
+    @OptIn(ExperimentalUuidApi::class)
+    private fun newId(): String = Uuid.random().toHexDashString()
+
+    private fun humanSize(bytes: Long): String {
+        val units = listOf("B", "KiB", "MiB", "GiB", "TiB")
+        var value = bytes.toDouble()
+        var unit = 0
+        while (value >= 1024 && unit < units.lastIndex) {
+            value /= 1024
+            unit++
+        }
+        val rounded = kotlin.math.round(value * 10) / 10
+        return if (unit == 0) "$bytes B" else "$rounded ${units[unit]}"
+    }
+}

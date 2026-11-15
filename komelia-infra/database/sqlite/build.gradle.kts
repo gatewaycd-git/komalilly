@@ -56,6 +56,7 @@ kotlin {
             implementation(libs.komga.client)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.pdfbox) // builds test PDFs for the local library scanner
         }
     }
 }

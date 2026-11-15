@@ -1,0 +1,271 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.runBlocking
+import snd.komelia.offline.book.model.OfflineThumbnailBook
+import snd.komelia.offline.local.LocalArchiveReader
+import snd.komelia.offline.local.LocalCover
+import snd.komelia.offline.local.LocalCoverMaker
+import snd.komelia.offline.local.LocalDevice
+import snd.komelia.offline.local.LocalFolderAccess
+import snd.komelia.offline.local.LocalLibraryScanner
+import snd.komelia.offline.local.model.LocalLibrary
+import snd.komelia.offline.mediacontainer.PdfBoxExtractor
+import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDPage
+import snd.komga.client.book.KomgaMediaStatus
+import snd.komga.client.book.MediaProfile
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.io.path.createTempDirectory
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Instant
+
+/**
+ * Scanning a local library folder into the real offline database, then reading it back the way the app does:
+ * Library\Series\Book layout, page order, ComicInfo.xml, covers, incremental rescans, files going and coming back.
+ */
+class LocalLibraryScannerTest {
+    private val env = OfflineTestEnvironment()
+    private val repos = env.repositories
+    private val temp: File = createTempDirectory("komalilly-scan").toFile()
+    private val root = temp.resolve("Comics").apply { mkdirs() }
+    private val access = LocalFolderAccess()
+    private var coversMade = 0
+
+    private val scanner = LocalLibraryScanner(
+        access = access,
+        archives = LocalArchiveReader(),
+        pdf = PdfBoxExtractor(),
+        covers = LocalCoverMaker { page ->
+            coversMade++
+            LocalCover(page.copyOf(minOf(8, page.size)), "image/png", 2, 3)
+        },
+        seriesRepository = repos.seriesRepository,
+        seriesMetadataRepository = repos.seriesMetadataRepository,
+        aggregationRepository = repos.bookMetadataAggregationRepository,
+        bookRepository = repos.bookRepository,
+        bookMetadataRepository = repos.bookMetadataRepository,
+        mediaRepository = repos.mediaRepository,
+        thumbnailRepository = repos.thumbnailBookRepository,
+        aggregateSeries = { env.offline.actions.get<SeriesAggregateBookMetadataAction>().execute(it) },
+    )
+
+    private lateinit var library: LocalLibrary
+
+    @AfterTest
+    fun cleanup() {
+        env.close()
+        temp.deleteRecursively()
+    }
+
+    private fun addLibrary() = runBlocking {
+        val key = checkNotNull(access.keyOf(PlatformFile(root)))
+        val row = LocalDevice.newLibrary("Comics", key)
+        repos.libraryRepository.save(row)
+        library = LocalLibrary(row.id, key, Instant.fromEpochMilliseconds(0))
+        repos.localLibraryRepository.save(library)
+    }
+
+    private fun cbz(file: File, pages: List<String>, comicInfo: String? = null) {
+        file.parentFile.mkdirs()
+        ZipOutputStream(file.outputStream()).use { zip ->
+            for (page in pages) {
+                zip.putNextEntry(ZipEntry(page))
+                zip.write("image $page".toByteArray())
+                zip.closeEntry()
+            }
+            comicInfo?.let {
+                zip.putNextEntry(ZipEntry("ComicInfo.xml"))
+                zip.write(it.toByteArray())
+                zip.closeEntry()
+            }
+        }
+    }
+
+    private fun scan() = runBlocking { scanner.scan(library) }
+
+    private fun seriesNamed(name: String) = runBlocking {
+        repos.seriesRepository.findAllByLibraryId(library.libraryId).single { it.name == name }
+    }
+
+    private fun books(seriesName: String) = runBlocking {
+        repos.bookRepository.findAll(seriesNamed(seriesName).id).sortedBy { it.number }
+    }
+
+    @Test
+    fun foldersBecomeSeriesAndFilesBecomeBooks() {
+        cbz(root.resolve("Bone/Bone 10.cbz"), listOf("1.png"))
+        cbz(root.resolve("Bone/Bone 2.cbz"), listOf("1.png"))
+        cbz(root.resolve("Saga [0JX7Q3G4FQ1QW]/Saga 01.cbz"), listOf("1.png"))
+        cbz(root.resolve("loose book.cbz"), listOf("1.png")) // not in a series folder: ignored
+        cbz(root.resolve("Bone/extras/deeper.cbz"), listOf("1.png")) // deeper than Series\Book: ignored
+        cbz(root.resolve(".komalilly/hidden.cbz"), listOf("1.png")) // hidden: ignored
+        root.resolve("Bone/notes.txt").writeText("not a book")
+        addLibrary()
+
+        val result = scan()
+
+        assertEquals(2, result.series)
+        assertEquals(3, result.booksAdded)
+        val names = runBlocking { repos.seriesRepository.findAllByLibraryId(library.libraryId).map { it.name }.toSet() }
+        assertEquals(setOf("Bone", "Saga"), names)
+        assertEquals(listOf("Bone 2" to 1, "Bone 10" to 2), books("Bone").map { it.name to it.number })
+        val bone = seriesNamed("Bone")
+        assertEquals(2, bone.bookCount)
+        assertEquals("Bone", runBlocking { repos.seriesMetadataRepository.find(bone.id) }?.title)
+    }
+
+    @Test
+    fun pagesAreInNaturalOrderAndTheReaderGetsThem() {
+        val pages = listOf("p/10.png", "p/2.png", "p/1.png", "p/Thumbs.db", "__MACOSX/p/._1.png")
+        cbz(root.resolve("Bone/Bone 01.cbz"), pages)
+        addLibrary()
+        scan()
+
+        val book = books("Bone").single()
+        val media = runBlocking { repos.mediaRepository.get(book.id) }
+        assertEquals(KomgaMediaStatus.READY, media.status)
+        assertEquals(MediaProfile.DIVINA, media.mediaProfile)
+        assertEquals(listOf("p/1.png", "p/2.png", "p/10.png"), media.pages.map { it.fileName })
+        assertEquals(3, media.pageCount)
+
+        // the same path the reader takes for a downloaded book
+        val page2 = runBlocking { env.offline.komgaApi.bookApi.getPage(book.id, 2) }
+        assertContentEquals("image p/2.png".toByteArray(), page2)
+    }
+
+    @Test
+    fun comicInfoFillsTheBookAndTheFirstPageIsTheCover() {
+        val info = "<ComicInfo><Title>The Great Cow Race</Title><Number>2</Number><Summary>Race day.</Summary>" +
+            "<Writer>Jeff Smith</Writer></ComicInfo>"
+        cbz(root.resolve("Bone/Bone 02.cbz"), listOf("b.png", "a.png"), info)
+        addLibrary()
+        scan()
+
+        val book = books("Bone").single()
+        val metadata = runBlocking { repos.bookMetadataRepository.get(book.id) }
+        assertEquals("The Great Cow Race", metadata.title)
+        assertEquals("2", metadata.number)
+        assertEquals(2f, metadata.numberSort)
+        assertEquals("Race day.", metadata.summary)
+        assertEquals(listOf("Jeff Smith"), metadata.authors.map { it.name })
+
+        val cover = assertNotNull(runBlocking { repos.thumbnailBookRepository.findSelectedByBookId(book.id) })
+        assertEquals(OfflineThumbnailBook.Type.GENERATED, cover.type)
+        assertContentEquals("image a.".toByteArray(), cover.thumbnail)
+        // the series cover comes from its first book
+        assertNotNull(runBlocking { env.offline.komgaApi.seriesApi.getDefaultThumbnail(seriesNamed("Bone").id) })
+    }
+
+    @Test
+    fun pdfAndEpubAreRecognised() {
+        root.resolve("Docs").mkdirs()
+        PDDocument().use { doc ->
+            repeat(4) { doc.addPage(PDPage()) }
+            doc.save(root.resolve("Docs/Manual.pdf"))
+        }
+        cbz(root.resolve("Docs/Novel.epub"), listOf("OEBPS/a.xhtml"))
+        addLibrary()
+        scan()
+
+        val (manual, novel) = books("Docs")
+        val pdfMedia = runBlocking { repos.mediaRepository.get(manual.id) }
+        assertEquals(MediaProfile.PDF, pdfMedia.mediaProfile)
+        assertEquals(4, pdfMedia.pageCount)
+        assertEquals(KomgaMediaStatus.READY, pdfMedia.status)
+        val epubMedia = runBlocking { repos.mediaRepository.get(novel.id) }
+        assertEquals(MediaProfile.EPUB, epubMedia.mediaProfile)
+        assertEquals(KomgaMediaStatus.UNSUPPORTED, epubMedia.status) // until local EPUBs get their reading map
+    }
+
+    @Test
+    fun aBrokenFileIsListedAsAnErrorAndTheRestStillScan() {
+        root.resolve("Bone").mkdirs()
+        root.resolve("Bone/Broken.cbz").writeText("this is not a zip")
+        cbz(root.resolve("Bone/Bone 01.cbz"), listOf("1.png"))
+        addLibrary()
+
+        val result = scan()
+
+        assertEquals(1, result.booksAdded)
+        assertEquals(1, result.booksFailed)
+        val broken = books("Bone").single { it.name == "Broken" }
+        assertEquals(KomgaMediaStatus.ERROR, runBlocking { repos.mediaRepository.get(broken.id) }.status)
+    }
+
+    @Test
+    fun rescansOnlyReadWhatChangedAndKeepEdits() {
+        val file = root.resolve("Bone/Bone 01.cbz")
+        cbz(file, listOf("1.png"))
+        cbz(root.resolve("Bone/Bone 02.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        val before = books("Bone")
+        val coversAfterFirstScan = coversMade
+
+        val again = scan()
+        assertEquals(2, again.booksUnchanged)
+        assertEquals(0, again.booksAdded + again.booksUpdated)
+        assertEquals(coversAfterFirstScan, coversMade, "unchanged files are not read again")
+
+        // the user renames book 1, then the file changes
+        runBlocking {
+            val metadata = repos.bookMetadataRepository.get(before[0].id)
+            repos.bookMetadataRepository.save(metadata.copy(title = "My title", titleLock = true))
+        }
+        cbz(file, listOf("1.png", "2.png"))
+        file.setLastModified(file.lastModified() + 60_000)
+
+        val changed = scan()
+        assertEquals(1, changed.booksUpdated)
+        val after = books("Bone")
+        assertEquals(before.map { it.id }, after.map { it.id }, "ids stay the same")
+        assertEquals(2, runBlocking { repos.mediaRepository.get(after[0].id) }.pageCount)
+        assertEquals("My title", runBlocking { repos.bookMetadataRepository.get(after[0].id) }.title)
+    }
+
+    @Test
+    fun missingFilesBecomeUnavailableAndComeBack() {
+        val file = root.resolve("Bone/Bone 01.cbz")
+        cbz(file, listOf("1.png"))
+        cbz(root.resolve("Saga/Saga 01.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        val bookId = books("Bone").single().id
+
+        val moved = temp.resolve("elsewhere.cbz")
+        assertTrue(file.renameTo(moved))
+        assertTrue(root.resolve("Saga").deleteRecursively())
+        val gone = scan()
+        assertEquals(2, gone.booksMissing)
+        assertTrue(runBlocking { repos.bookRepository.get(bookId) }.deleted)
+        assertTrue(seriesNamed("Saga").deleted)
+
+        assertTrue(moved.renameTo(file))
+        val back = scan()
+        assertEquals(1, back.booksUpdated)
+        assertFalse(runBlocking { repos.bookRepository.get(bookId) }.deleted)
+        assertTrue(file.exists(), "the scanner never touches the files")
+    }
+
+    @Test
+    fun theLocalSeriesIsListedThroughTheOfflineApi() {
+        cbz(root.resolve("Bone/Bone 01.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+
+        val series = runBlocking { env.offline.komgaApi.seriesApi.getOneSeries(seriesNamed("Bone").id) }
+        assertEquals("Bone", series.metadata.title)
+        assertEquals(1, series.booksCount)
+    }
+}

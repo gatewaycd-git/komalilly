@@ -10,4 +10,7 @@ interface PdfExtractor {
      * @return encoded image bytes (any format the reader's image decoder accepts)
      */
     fun renderPage(file: PlatformFile, pageIndex: Int): ByteArray
+
+    /** The number of pages, used when a local library adds a PDF. */
+    fun pageCount(file: PlatformFile): Int
 }

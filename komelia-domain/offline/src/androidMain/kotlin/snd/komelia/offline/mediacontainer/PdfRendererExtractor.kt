@@ -45,6 +45,8 @@ class PdfRendererExtractor(private val context: Context) : PdfExtractor {
         }
     }
 
+    override fun pageCount(file: PlatformFile): Int = synchronized(lock) { rendererFor(file).pageCount }
+
     private fun rendererFor(file: PlatformFile): PdfRenderer {
         val androidFile = file.androidFile
         val key = when (androidFile) {

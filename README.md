@@ -18,7 +18,11 @@ Changes compared to upstream:
   the offline sign-in list, and the app refuses to delete any file inside a local library folder (deleting a download
   also prunes its emptied folders, so this check sits where files are deleted). A file layer reads library folders in
   place (plain files on desktop; on Android the picked folder, one query per folder listing), and the folder picker
-  can open anywhere instead of Documents.
+  can open anywhere instead of Documents. A scanner turns a library folder into series and books (each folder
+  directly inside is a series, each CBZ/ZIP, PDF or EPUB file in it a book; loose files, deeper folders and hidden
+  ones are ignored): pages in natural order (2 before 10), ComicInfo.xml read when present, a cover from the first
+  page, rescans that only read changed files and keep edited fields, and missing files shown as unavailable until
+  they come back. It never writes to the folder. Local EPUBs are listed but can't be opened yet.
 - **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
   default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or

@@ -44,6 +44,8 @@ class PdfBoxExtractor : PdfExtractor {
         encodeJpeg(image)
     }
 
+    override fun pageCount(file: PlatformFile): Int = synchronized(lock) { documentFor(file.file).first.numberOfPages }
+
     private fun documentFor(file: File): Pair<PDDocument, PDFRenderer> {
         val path = file.absolutePath
         val document = openDocument
