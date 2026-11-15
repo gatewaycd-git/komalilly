@@ -48,6 +48,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.komga.client)
+            implementation(libs.ksoup) // reads local EPUBs' package and navigation files
             implementation(libs.komf.client)
             implementation(libs.ktor.client.core)
         }

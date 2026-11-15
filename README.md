@@ -22,7 +22,9 @@ Changes compared to upstream:
   directly inside is a series, each CBZ/ZIP, PDF or EPUB file in it a book; loose files, deeper folders and hidden
   ones are ignored): pages in natural order (2 before 10), ComicInfo.xml read when present, a cover from the first
   page, rescans that only read changed files and keep edited fields, and missing files shown as unavailable until
-  they come back. It never writes to the folder. Local EPUBs are listed but can't be opened yet. A folder of images
+  they come back. It never writes to the folder. Local EPUBs get the reading map Komga normally builds on the server
+  (manifest, contents from the EPUB 3 nav or EPUB 2 NCX, positions every 1024 bytes or one per fixed-layout page),
+  made from the book's own files; their links use the reader's internal host, so no server is needed. A folder of images
   inside a series folder is a book too (Series/Book/001.jpg; JPEG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF): its
   page list stores each image's own location, so pages open directly, and the readers are unchanged (one more page
   source next to the CBZ one, which refuses any page outside its book's folder).

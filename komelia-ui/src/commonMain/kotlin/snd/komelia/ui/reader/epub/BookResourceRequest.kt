@@ -1,6 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.epub
 
 import kotlinx.coroutines.flow.Flow
+import snd.komelia.offline.local.LocalEpubMap
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import snd.komelia.komga.api.KomgaBookApi
@@ -17,7 +19,10 @@ suspend fun proxyResourceRequest(
     urlString: String,
     serverUrl: Flow<String>
 ): ResourceLoadResult {
-    check(urlString.startsWith(serverUrl.first())) { "Requests to external hosts are not allowed $urlString" }
+    // fork: local EPUBs (no server) link to the reader's own internal host
+    check(urlString.startsWith(serverUrl.first()) || urlString.startsWith("${LocalEpubMap.BASE}/")) {
+        "Requests to external hosts are not allowed $urlString"
+    }
     val resourceMatch = bookResourceRegex.find(urlString)?.groups
     if (resourceMatch != null) {
         val bookId = resourceMatch["bookId"]?.value ?: error("Failed to find bookId $urlString")

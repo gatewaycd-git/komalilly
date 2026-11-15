@@ -2,6 +2,7 @@
 package snd.komelia.ui.reader.epub
 
 import cafe.adriel.voyager.navigator.Navigator
+import snd.komelia.offline.local.LocalEpubMap
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.parser.Parser.Companion.xmlParser
@@ -163,9 +164,7 @@ class KomgaEpubReaderState(
 
         webview.bind<Unit, Unit>("closeBook") { closeWebview() }
 
-        webview.bind<Unit, String>("getServerUrl") {
-            settingsRepository.getServerUrl().first()
-        }
+        webview.bind<Unit, String>("getServerUrl") { baseUrlFor(bookId.value) }
 
         webview.bind<Unit, JsonObject>("getSettings") {
             epubSettingsRepository.getKomgaReaderSettings()
@@ -200,8 +199,18 @@ class KomgaEpubReaderState(
         webview.start()
     }
 
+    private val localEpubs = mutableMapOf<KomgaBookId, Boolean>()
+
+    /** fork: a local library's EPUB has no server, so the reader addresses it on its own internal host. */
+    private suspend fun baseUrlFor(id: KomgaBookId): String {
+        val local = localEpubs.getOrPut(id) {
+            runCatching { LocalEpubMap.isLocal(bookApi.getWebPubManifest(id)) }.getOrDefault(false)
+        }
+        return if (local) LocalEpubMap.BASE else settingsRepository.getServerUrl().first()
+    }
+
     private suspend fun progressionToWebview(progress: R2Progression): R2Progression {
-        val baseUrl = settingsRepository.getServerUrl().first()
+        val baseUrl = baseUrlFor(bookId.value)
         return progress.copy(
             locator = progress.locator.copy(
                 href = "$baseUrl/api/v1/books/${bookId.value}/resource/${progress.locator.href}"

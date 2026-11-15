@@ -174,7 +174,7 @@ class LocalLibraryScannerTest {
             repeat(4) { doc.addPage(PDPage()) }
             doc.save(root.resolve("Docs/Manual.pdf"))
         }
-        cbz(root.resolve("Docs/Novel.epub"), listOf("OEBPS/a.xhtml"))
+        epub(root.resolve("Docs/Novel.epub"))
         addLibrary()
         scan()
 
@@ -183,9 +183,45 @@ class LocalLibraryScannerTest {
         assertEquals(MediaProfile.PDF, pdfMedia.mediaProfile)
         assertEquals(4, pdfMedia.pageCount)
         assertEquals(KomgaMediaStatus.READY, pdfMedia.status)
+
         val epubMedia = runBlocking { repos.mediaRepository.get(novel.id) }
         assertEquals(MediaProfile.EPUB, epubMedia.mediaProfile)
-        assertEquals(KomgaMediaStatus.UNSUPPORTED, epubMedia.status) // until local EPUBs get their reading map
+        assertEquals(KomgaMediaStatus.READY, epubMedia.status)
+        assertEquals("Earthsea", runBlocking { repos.bookMetadataRepository.get(novel.id) }.title)
+        val cover = runBlocking { repos.thumbnailBookRepository.findSelectedByBookId(novel.id) }
+        assertContentEquals("cover".toByteArray(), cover?.thumbnail?.copyOf(5))
+
+        // what the EPUB readers ask for, through the same offline API as for a downloaded book
+        val api = env.offline.komgaApi.bookApi
+        val manifest = runBlocking { api.getWebPubManifest(novel.id) }
+        val chapter = manifest.readingOrder.single().href!!
+        assertEquals("http://komelia/api/v1/books/${novel.id.value}/resource/OEBPS/ch1.xhtml", chapter)
+        val text = runBlocking { api.getBookEpubResource(novel.id, "OEBPS/ch1.xhtml") }.decodeToString()
+        assertEquals("<p>Ged</p>", text)
+        assertEquals(1, runBlocking { api.getReadiumPositions(novel.id) }.total)
+    }
+
+    private fun epub(file: File) {
+        file.parentFile.mkdirs()
+        val files = mapOf(
+            "META-INF/container.xml" to
+                """<container><rootfiles><rootfile full-path="OEBPS/book.opf"/></rootfiles></container>""",
+            "OEBPS/book.opf" to """<package xmlns="http://www.idpf.org/2007/opf">""" +
+                """<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">""" +
+                """<dc:title>Earthsea</dc:title></metadata><manifest>""" +
+                """<item id="c" href="ch1.xhtml" media-type="application/xhtml+xml"/>""" +
+                """<item id="i" href="cover.png" media-type="image/png" properties="cover-image"/>""" +
+                """</manifest><spine><itemref idref="c"/></spine></package>""",
+            "OEBPS/ch1.xhtml" to "<p>Ged</p>",
+            "OEBPS/cover.png" to "cover image",
+        )
+        ZipOutputStream(file.outputStream()).use { zip ->
+            files.forEach { (name, text) ->
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(text.toByteArray())
+                zip.closeEntry()
+            }
+        }
     }
 
     @Test

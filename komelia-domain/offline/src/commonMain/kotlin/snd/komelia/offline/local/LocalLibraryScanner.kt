@@ -23,6 +23,7 @@ import snd.komelia.offline.book.repository.OfflineBookMetadataAggregationReposit
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.book.MediaProfile
+import snd.komga.client.common.KomgaAuthor
 import snd.komga.client.common.KomgaThumbnailId
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesStatus
@@ -210,7 +211,7 @@ class LocalLibraryScanner(
     }
 
     private fun resultOf(media: OfflineMedia, isNew: Boolean): Result = when {
-        media.status != KomgaMediaStatus.READY && media.mediaProfile != MediaProfile.EPUB -> Result(booksFailed = 1)
+        media.status != KomgaMediaStatus.READY -> Result(booksFailed = 1)
         isNew -> Result(booksAdded = 1)
         else -> Result(booksUpdated = 1)
     }
@@ -239,7 +240,7 @@ class LocalLibraryScanner(
         when (candidate.kind) {
             LocalBookKind.ZIP -> analyzeZip(bookId, candidate.entry)
             LocalBookKind.PDF -> analyzePdf(bookId, candidate.entry)
-            LocalBookKind.EPUB -> Analysis(epubMedia(bookId), null, null)
+            LocalBookKind.EPUB -> analyzeEpub(bookId, candidate.entry)
             LocalBookKind.IMAGE_FOLDER -> analyzeFolder(bookId, candidate.images)
         }
 
@@ -314,17 +315,34 @@ class LocalLibraryScanner(
         return Analysis(media, null, cover)
     }
 
-    // reading a local EPUB needs its own reading map, which a later step builds
-    private fun epubMedia(bookId: KomgaBookId) = OfflineMedia(
-        bookId = bookId,
-        status = KomgaMediaStatus.UNSUPPORTED,
-        mediaType = LocalBookKind.EPUB.mediaType,
-        mediaProfile = MediaProfile.EPUB,
-        comment = "EPUB books in local libraries can't be opened yet",
-        epubDivinaCompatible = false,
-        pageCount = 0,
-        pages = emptyList(),
-    )
+    /** EPUBs get the reading map Komga would build on the server (contents, positions), made from their own files. */
+    private suspend fun analyzeEpub(bookId: KomgaBookId, file: LocalEntry): Analysis {
+        val platformFile = access.fileOf(file.key)
+        val entries = archives.entries(platformFile)
+        val map = LocalEpubMap.build(bookId, entries) { archives.read(platformFile, it) }
+        val metadata = map.manifest.metadata
+        val info = ComicInfo(
+            title = metadata.title.ifBlank { null },
+            summary = metadata.description,
+            authors = metadata.author.map { KomgaAuthor(it, "writer") },
+            tags = metadata.subject,
+        )
+        val coverPath = map.manifest.resources.firstOrNull { it.rel == "cover" }?.href?.substringAfter("/resource/")
+        val coverImage = coverPath?.let { archives.read(platformFile, it) }
+        val cover = covers?.let { maker -> coverImage?.let { coverOf(maker, it) } }
+        val media = OfflineMedia(
+            bookId = bookId,
+            status = KomgaMediaStatus.READY,
+            mediaType = LocalBookKind.EPUB.mediaType,
+            mediaProfile = MediaProfile.EPUB,
+            comment = "",
+            epubDivinaCompatible = false,
+            pageCount = map.positions.size,
+            pages = emptyList(),
+            extension = map,
+        )
+        return Analysis(media, info, cover)
+    }
 
     private suspend fun coverOf(maker: LocalCoverMaker, page: ByteArray): LocalCover? =
         runCatching { maker.make(page) }.getOrElse { e ->
