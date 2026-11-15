@@ -13,8 +13,11 @@ class LocalFolderPages(private val access: LocalFolderAccess) : DivinaExtractor 
     override fun mediaTypes(): List<String> = listOf(MEDIA_TYPE)
 
     override fun getEntryBytes(file: PlatformFile, entryName: String): ByteArray {
-        val folder = access.locationKey(file)
-        check(LocalFolderGuard.isInside(entryName, folder) && entryName != folder) { "Page is outside its book" }
+        // compared as plain paths: through a picked folder (Android) the keys are document URIs whose own slashes
+        // are encoded, so a page's key isn't its folder's key followed by "/"
+        val folder = access.comparablePath(access.locationKey(file))
+        val page = access.comparablePath(entryName)
+        check(LocalFolderGuard.isInside(page, folder) && page != folder) { "Page is outside its book" }
         return access.readBytes(entryName)
     }
 
