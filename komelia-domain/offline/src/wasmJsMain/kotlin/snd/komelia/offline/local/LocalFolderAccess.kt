@@ -1,0 +1,14 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.offline.local
+
+import io.github.vinceglb.filekit.PlatformFile
+
+/** The web app has no offline storage, so no local libraries. */
+actual class LocalFolderAccess actual constructor() {
+    actual fun keyOf(folder: PlatformFile): String? = null
+    actual suspend fun displayName(folderKey: String): String? = null
+    actual suspend fun isReachable(folderKey: String): Boolean = false
+    actual suspend fun list(folderKey: String): List<LocalEntry> = emptyList()
+    actual fun fileOf(key: String): PlatformFile = error("Local libraries aren't available in the web app")
+    actual suspend fun readBytes(key: String): ByteArray = error("Local libraries aren't available in the web app")
+}

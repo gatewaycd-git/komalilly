@@ -28,7 +28,10 @@ actual fun DownloadNotificationRequestDialog(onComplete: (granted: Boolean) -> U
 }
 
 @Composable
-actual fun StoragePermissionRequestDialog(onComplete: (directory: PlatformFile?) -> Unit) {
+actual fun StoragePermissionRequestDialog(
+    startInDocuments: Boolean,
+    onComplete: (directory: PlatformFile?) -> Unit,
+) {
     val context = LocalContext.current
 
     val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -45,7 +48,7 @@ actual fun StoragePermissionRequestDialog(onComplete: (directory: PlatformFile?)
     LaunchedEffect(Unit) {
         // fork: start in Documents; Android doesn't let apps use the top level of storage, Download or Android
         val documents = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
-        runCatching { launcher.launch(documents) }.onFailure { onComplete(null) }
+        runCatching { launcher.launch(if (startInDocuments) documents else null) }.onFailure { onComplete(null) }
     }
 }
 

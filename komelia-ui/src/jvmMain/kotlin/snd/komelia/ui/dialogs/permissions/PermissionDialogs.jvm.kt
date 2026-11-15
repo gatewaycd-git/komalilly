@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.permissions
 
 import androidx.compose.runtime.Composable
@@ -11,7 +12,10 @@ actual fun DownloadNotificationRequestDialog(onComplete: (granted: Boolean) -> U
 }
 
 @Composable
-actual fun StoragePermissionRequestDialog(onComplete: (directory: PlatformFile?) -> Unit) {
+actual fun StoragePermissionRequestDialog(
+    startInDocuments: Boolean,
+    onComplete: (directory: PlatformFile?) -> Unit,
+) {
     val launcher = rememberDirectoryPickerLauncher { directory -> onComplete(directory) }
     LaunchedEffect(Unit) {
         launcher.launch()
