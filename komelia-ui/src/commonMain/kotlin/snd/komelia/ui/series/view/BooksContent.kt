@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.common.components.filterFieldPadding
 import androidx.compose.foundation.layout.size
 import snd.komelia.ui.series.SeriesFilterState
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_filter_oneshot
@@ -673,7 +674,7 @@ private fun TagsFilter(
 
         label = if (withLabel) stringResource(Res.string.series_book_filter_tags) else null,
         placeholder = if (withLabel) null else stringResource(Res.string.series_book_filter_tags),
-        contentPadding = PaddingValues(5.dp),
+        contentPadding = filterFieldPadding,
         modifier = modifier.clip(cornerShape(5.dp)),
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
         inputFieldModifier = Modifier.fillMaxWidth()

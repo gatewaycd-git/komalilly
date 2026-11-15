@@ -1,6 +1,24 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_back
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_heading
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_read_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_address
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_subtitle
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Refresh
@@ -106,6 +124,7 @@ fun LoginContent(
     autoLoginUnreachable: Boolean = false,
     allowPlainHttp: Boolean = false,
     onAllowPlainHttpChange: (Boolean) -> Unit = {},
+    onBack: (() -> Unit)? = null,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -120,8 +139,11 @@ fun LoginContent(
             serverUrl = url,
         )
     } else {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.login_title))
+        LoginLayout(
+            onBack = onBack,
+            offlineIsAvailable = offlineIsAvailable,
+            onOfflineSelect = onOfflineSelect,
+        ) {
             LoginForm(
                 url = url,
                 onUrlChange = onUrlChange,
@@ -131,11 +153,107 @@ fun LoginContent(
                 onPasswordChange = onPasswordChange,
                 errorMessage = userLoginError,
                 onLogin = onLogin,
-                offlineIsAvailable = offlineIsAvailable,
-                onOfflineSelect = onOfflineSelect,
                 allowPlainHttp = allowPlainHttp,
                 onAllowPlainHttpChange = onAllowPlainHttpChange,
             )
+        }
+    }
+}
+
+/**
+ * The login page, in the welcome page's style: the mark, a heading and a line of explanation, then the form in a
+ * rounded card, with Back and offline reading as links under it. On wide screens the heading sits beside the card.
+ */
+@Composable
+private fun LoginLayout(
+    onBack: (() -> Unit)?,
+    offlineIsAvailable: Boolean,
+    onOfflineSelect: () -> Unit,
+    form: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val wide = maxWidth >= 840.dp
+        val scroll = rememberScrollState()
+        if (wide) {
+            Row(
+                modifier = Modifier.verticalScroll(scroll).padding(24.dp).imePadding(),
+                horizontalArrangement = Arrangement.spacedBy(48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.width(340.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LoginHeading(centered = false)
+                    LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
+                }
+                LoginCard(Modifier.width(440.dp), form)
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 460.dp)
+                    .fillMaxWidth()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+                    .imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                LoginHeading(centered = true)
+                LoginCard(Modifier.fillMaxWidth(), form)
+                LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoginHeading(centered: Boolean) {
+    val align = if (centered) TextAlign.Center else TextAlign.Start
+    Column(
+        horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // the Komalilly mark, as on the welcome page
+        Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)) {
+            Icon(
+                painterResource(Res.drawable.komalilly_mark),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.background,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Text(
+            stringResource(Res.string.login_heading),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = align,
+        )
+        Text(
+            stringResource(Res.string.login_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = align,
+        )
+    }
+}
+
+@Composable
+private fun LoginCard(modifier: Modifier, form: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = form)
+    }
+}
+
+@Composable
+private fun LoginLinks(onBack: (() -> Unit)?, offlineIsAvailable: Boolean, onOfflineSelect: () -> Unit) {
+    if (onBack == null && !offlineIsAvailable) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) TextButton(onClick = onBack) { Text(stringResource(Res.string.login_back)) }
+        if (offlineIsAvailable) {
+            TextButton(onClick = onOfflineSelect) { Text(stringResource(Res.string.login_read_offline)) }
         }
     }
 }
@@ -150,20 +268,24 @@ fun ColumnScope.LoginForm(
     onPasswordChange: (String) -> Unit,
     errorMessage: String?,
     onLogin: () -> Unit,
-    offlineIsAvailable: Boolean,
-    onOfflineSelect: () -> Unit,
     allowPlainHttp: Boolean = false,
     onAllowPlainHttpChange: (Boolean) -> Unit = {},
 ) {
     val hasLanPermission = hasLanPermission()
     var showLanPermissionRequest by remember { mutableStateOf(false) }
     val (first, second, third) = remember { FocusRequester.createRefs() }
+    val fieldShape = MaterialTheme.shapes.large
+    val login = {
+        if (hasLanPermission) onLogin()
+        else showLanPermissionRequest = true
+    }
 
     OutlinedHttpTextField(
         value = url,
         onValueChange = onUrlChange,
-        label = { Text(stringResource(Res.string.login_url)) },
+        label = { Text(stringResource(Res.string.login_server_address)) },
         modifier = Modifier
+            .fillMaxWidth()
             .withTextFieldNavigation()
             .focusRequester(first)
             .focusProperties { next = second },
@@ -171,14 +293,19 @@ fun ColumnScope.LoginForm(
         supportingText = if (needsPlainHttp(url) && !allowPlainHttp) {
             { Text(stringResource(Res.string.login_plain_http_hint)) }
         } else null,
+        shape = fieldShape,
     )
     PlainHttpSwitch(allowPlainHttp, onAllowPlainHttpChange)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     OutlinedTextField(
         value = user,
         onValueChange = onUserChange,
         label = { Text(stringResource(Res.string.login_username)) },
+        shape = fieldShape,
+        singleLine = true,
         modifier = Modifier
+            .fillMaxWidth()
             .withTextFieldNavigation()
             .focusRequester(second)
             .focusProperties { next = third }
@@ -190,6 +317,8 @@ fun ColumnScope.LoginForm(
         onValueChange = onPasswordChange,
         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         label = { Text(stringResource(Res.string.login_password)) },
+        shape = fieldShape,
+        singleLine = true,
         trailingIcon = {
             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                 Icon(
@@ -201,12 +330,8 @@ fun ColumnScope.LoginForm(
             }
         },
         modifier = Modifier
-            .withTextFieldNavigation(
-                onEnterPress = {
-                    if (hasLanPermission) onLogin()
-                    else showLanPermissionRequest = true
-                }
-            )
+            .fillMaxWidth()
+            .withTextFieldNavigation(onEnterPress = login)
             .focusRequester(third),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
     )
@@ -214,19 +339,13 @@ fun ColumnScope.LoginForm(
     if (errorMessage != null) {
         Text(
             errorMessage,
-            style = TextStyle(color = MaterialTheme.colorScheme.error),
-            modifier = Modifier.width(TextFieldDefaults.MinWidth).padding(vertical = 4.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
         )
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(50.dp)) {
-        if (offlineIsAvailable) {
-            TextButton(onClick = onOfflineSelect) { Text(stringResource(Res.string.login_offline_mode)) }
-        }
-        Button(onClick = {
-            if (hasLanPermission) onLogin()
-            else showLanPermissionRequest = true
-        }) { Text(stringResource(Res.string.login_login)) }
+    Button(onClick = login, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Text(stringResource(Res.string.login_login))
     }
 
     if (showLanPermissionRequest) {
@@ -235,7 +354,6 @@ fun ColumnScope.LoginForm(
             onLogin()
         }
     }
-    Spacer(Modifier.imePadding())
 }
 
 /**
@@ -315,15 +433,19 @@ fun AutoLoginError(
     }
 }
 
-/** "Allow plain HTTP" under the address: off by default; http:// addresses are refused until it's on. */
+/**
+ * "Allow plain HTTP" under the address, in a tinted box: off by default; http:// addresses are refused until
+ * it's on.
+ */
 @Composable
 fun PlainHttpSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
-        // as wide as the text fields above and below it
         modifier = Modifier
-            .width(TextFieldDefaults.MinWidth)
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

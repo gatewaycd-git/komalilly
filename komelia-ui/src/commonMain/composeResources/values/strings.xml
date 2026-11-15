@@ -1252,6 +1252,11 @@
     <string name="login_retry">Retry</string>
     <string name="login_go_offline">Go offline</string>
     <string name="login_url">Server URL</string>
+    <string name="login_heading">Sign in to Komga</string>
+    <string name="login_subtitle">Your server's address and your Komga account.</string>
+    <string name="login_server_address">Server address</string>
+    <string name="login_back">Back</string>
+    <string name="login_read_offline">Read downloads offline</string>
     <string name="login_plain_http_hint">Plain HTTP is off. Use https://, or turn on Allow plain HTTP below.</string>
     <string name="login_plain_http_off">This address uses plain HTTP, which is turned off. Use an https:// address, or turn on Allow plain HTTP.</string>
     <string name="settings_allow_plain_http">Allow plain HTTP</string>
@@ -1265,7 +1270,7 @@
     <string name="login_password_hide">Hide password</string>
     <string name="login_apikey">API Key</string>
     <string name="login_offline_mode">Offline mode</string>
-    <string name="login_login">Login</string>
+    <string name="login_login">Log in</string>
     <string name="login_cancel">Cancel login attempt</string>
     <string name="login_komf_title">Full-featured web client for Komga</string>
     <string name="login_komf_desc">Requires adding this host and port to Komga CORS configuration</string>

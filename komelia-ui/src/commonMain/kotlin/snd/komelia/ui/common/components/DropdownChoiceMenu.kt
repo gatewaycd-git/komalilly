@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import androidx.compose.foundation.background
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BasicTooltipBox
@@ -106,7 +113,6 @@ fun <T> DropdownChoiceMenu(
             value = selectedOption?.label ?: "",
             modifier = Modifier
                 .menuAnchor(PrimaryNotEditable)
-                .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
                 .then(inputFieldModifier),
             label = label,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
@@ -119,16 +125,20 @@ fun <T> DropdownChoiceMenu(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
             scrollState = scrollState,
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.scrollbar(scrollState, Orientation.Vertical)
         ) {
 
             options.forEach {
-                DropdownMenuItem(
-                    text = { Text(it.label) },
+                DropdownSingleChoiceItem(
+                    label = it.label,
+                    selected = it.value == selectedOption?.value,
                     onClick = {
                         onOptionChange(it)
                         isExpanded = false
-                    }, modifier = Modifier.cursorForHand()
+                    },
                 )
             }
         }
@@ -155,12 +165,11 @@ fun <T> DropdownMultiChoiceMenu(
         onExpandedChange = { isExpanded = it },
     ) {
         InputField(
-            value = selectedOptions.joinToString { it.label }.ifBlank {
-                placeholder ?: stringResource(Res.string.filter_any_value)
-            },
+            value = placeholder ?: stringResource(Res.string.filter_any_value),
+            isPlaceholder = selectedOptions.isEmpty(),
+            chips = selectedOptions.map { FieldChip(it.label) },
             modifier = Modifier
                 .menuAnchor(PrimaryNotEditable)
-                .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
                 .then(inputFieldModifier),
             label = label,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
@@ -173,6 +182,9 @@ fun <T> DropdownMultiChoiceMenu(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
             scrollState = scrollState,
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.scrollbar(scrollState, Orientation.Vertical)
         ) {
 
@@ -188,6 +200,17 @@ fun <T> DropdownMultiChoiceMenu(
     }
 }
 
+internal val filterFieldPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+
+/** A choice shown inside a closed dropdown field; [excluded] ones (tags left out) are struck through in red. */
+private data class FieldChip(val label: String, val excluded: Boolean = false)
+
+private const val MAX_FIELD_CHIPS = 2
+
+/**
+ * The closed dropdown field: rounded (follows the Corners setting), outlined, with its label on top. Several
+ * choices show as small chips with "+N" for the rest; a field with something chosen gets the accent outline.
+ */
 @Composable
 private fun InputField(
     value: String,
@@ -195,13 +218,20 @@ private fun InputField(
     label: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit),
     color: Color,
-    contentPadding: PaddingValues = PaddingValues(10.dp)
+    contentPadding: PaddingValues = PaddingValues(10.dp),
+    chips: List<FieldChip> = emptyList(),
+    isPlaceholder: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val shape = MaterialTheme.shapes.medium
+    val active = chips.isNotEmpty()
     Surface(
-        shadowElevation = 1.dp,
+        shape = shape,
         color = color,
+        border = if (active) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier
+            .clip(shape)
             .cursorForHand()
             .indication(interactionSource, LocalIndication.current)
             .hoverable(interactionSource)
@@ -209,24 +239,87 @@ private fun InputField(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.horizontalScroll(rememberScrollState())
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(
-                modifier = Modifier.padding(contentPadding),
-                horizontalAlignment = Alignment.Start
+                modifier = Modifier.weight(1f, fill = false).padding(contentPadding),
+                horizontalAlignment = Alignment.Start,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-
-                CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.labelMedium) {
+                CompositionLocalProvider(
+                    LocalTextStyle provides MaterialTheme.typography.labelMedium,
+                    LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
+                ) {
                     label?.let { it() }
                 }
-                Text(value, maxLines = 1)
+                if (chips.isNotEmpty()) FieldChips(chips)
+                else Text(
+                    value,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = if (isPlaceholder) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                )
             }
-
-            Spacer(Modifier.weight(1f))
             trailingIcon()
         }
     }
 }
+
+@Composable
+private fun FieldChips(chips: List<FieldChip>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        chips.take(MAX_FIELD_CHIPS).forEach { chip ->
+            Surface(
+                shape = cornerShape(12.dp),
+                color = if (chip.excluded) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = if (chip.excluded) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSecondaryContainer,
+                border = if (chip.excluded) BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = .5f))
+                else null,
+                modifier = Modifier.widthIn(max = 130.dp),
+            ) {
+                Text(
+                    chip.label,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        textDecoration = if (chip.excluded) TextDecoration.LineThrough else null
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
+        }
+        if (chips.size > MAX_FIELD_CHIPS) {
+            Text(
+                "+${chips.size - MAX_FIELD_CHIPS}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** A row of a one-choice menu: the current choice is highlighted, in bold, with a tick. */
+@Composable
+private fun DropdownSingleChoiceItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label, fontWeight = if (selected) FontWeight.Medium else null) },
+        onClick = onClick,
+        modifier = Modifier.choiceRow(selected),
+        trailingIcon = if (selected) {
+            { Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) }
+        } else null,
+    )
+}
+
+/** Rounded highlight behind a chosen menu row, inset from the menu's edges. */
+@Composable
+private fun Modifier.choiceRow(selected: Boolean): Modifier = this
+    .padding(horizontal = 6.dp)
+    .clip(MaterialTheme.shapes.medium)
+    .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+    .cursorForHand()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -254,9 +347,9 @@ fun <T> DropdownChoiceMenuWithSearch(
         onExpandedChange = { isExpanded = it },
     ) {
         InputField(
-            value = selectedOptions.joinToString { it.label }.ifBlank {
-                placeholder ?: stringResource(Res.string.filter_any_value)
-            },
+            value = placeholder ?: stringResource(Res.string.filter_any_value),
+            isPlaceholder = selectedOptions.isEmpty(),
+            chips = selectedOptions.map { FieldChip(it.label) },
             modifier = Modifier
                 .menuAnchor(PrimaryNotEditable)
                 .then(textFieldModifier),
@@ -270,6 +363,9 @@ fun <T> DropdownChoiceMenuWithSearch(
         DropdownMenu(
             modifier = modifier.scrollbar(scrollState, Orientation.Vertical),
             scrollState = scrollState,
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false }
         ) {
@@ -328,10 +424,10 @@ fun <T> FilterDropdownChoice(
         selectedOption = selectedOption,
         options = options,
         onOptionChange = onOptionChange,
-        contentPadding = PaddingValues(5.dp),
+        contentPadding = filterFieldPadding,
         label = label?.let { { Text(it) } },
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier.clip(cornerShape(5.dp)),
+        modifier = modifier,
         inputFieldModifier = Modifier.fillMaxWidth()
     )
 }
@@ -349,11 +445,11 @@ fun <T> FilterDropdownMultiChoice(
         selectedOptions = selectedOptions,
         options = options,
         onOptionSelect = onOptionSelect,
-        contentPadding = PaddingValues(5.dp),
+        contentPadding = filterFieldPadding,
         label = label?.let { { FilterLabelAndCount(label, selectedOptions.size) } },
         placeholder = placeholder,
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier.clip(cornerShape(5.dp)),
+        modifier = modifier,
         inputFieldModifier = Modifier.fillMaxWidth()
     )
 }
@@ -373,11 +469,11 @@ fun <T> FilterDropdownMultiChoiceWithSearch(
         options = options,
         onOptionSelect = onOptionSelect,
         onSearch = onSearch,
-        contentPadding = PaddingValues(5.dp),
+        contentPadding = filterFieldPadding,
         label = label?.let { { FilterLabelAndCount(label, selectedOptions.size) } },
         placeholder = placeholder,
         inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier.clip(cornerShape(5.dp)),
+        modifier = modifier,
         textFieldModifier = Modifier.fillMaxWidth()
     )
 }
@@ -458,7 +554,11 @@ fun TagFiltersDropdownMenu(
             onExpandedChange = { isExpanded = it },
         ) {
             InputField(
-                value = inputValue,
+                value = placeholder ?: anyValueString,
+                isPlaceholder = includeGenres.isEmpty() && includeTags.isEmpty() &&
+                    excludeGenres.isEmpty() && excludeTags.isEmpty(),
+                chips = (includeGenres + includeTags).map { FieldChip(it) } +
+                    (excludeGenres + excludeTags).map { FieldChip(it, excluded = true) },
                 modifier = Modifier
                     .menuAnchor(PrimaryNotEditable)
                     .then(inputFieldModifier),
@@ -480,6 +580,9 @@ fun TagFiltersDropdownMenu(
                 expanded = isExpanded,
                 onDismissRequest = { isExpanded = false },
                 scrollState = scrollState,
+                shape = MaterialTheme.shapes.large,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier
                     .widthIn(min = 400.dp, max = 800.dp)
                     .fillMaxWidth()
@@ -703,14 +806,13 @@ private fun <T> DropdownMultiChoiceItem(
     onOptionSelect: (LabeledEntry<T>) -> Unit,
     selected: Boolean,
 ) {
-    val color = if (selected) MaterialTheme.colorScheme.tertiary else Color.Unspecified
     DropdownMenuItem(
-        text = { Text(text = option.label, color = color) },
+        text = { Text(text = option.label, fontWeight = if (selected) FontWeight.Medium else null) },
         onClick = { onOptionSelect(option) },
-        modifier = Modifier.cursorForHand(),
+        modifier = Modifier.choiceRow(selected),
         leadingIcon = {
-            if (selected) Icon(Icons.Default.RadioButtonChecked, null, tint = color)
-            else Icon(Icons.Default.RadioButtonUnchecked, null)
+            if (selected) Icon(Icons.Default.CheckBox, null, tint = MaterialTheme.colorScheme.primary)
+            else Icon(Icons.Default.CheckBoxOutlineBlank, null)
         }
     )
 }

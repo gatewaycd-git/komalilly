@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.common.components.filterFieldPadding
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -190,7 +191,7 @@ fun SeriesFilterContent(
                 exclusionMode = currentFilter.exclusionMode,
                 onExclusionModeChange = filterState::onExclusionModeChange,
 
-                contentPadding = PaddingValues(5.dp),
+                contentPadding = filterFieldPadding,
                 label = stringResource(Res.string.series_filter_filter_tags_label),
                 inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier

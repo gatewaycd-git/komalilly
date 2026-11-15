@@ -278,6 +278,14 @@ Changes compared to upstream:
   actions menu uses the same names. Also shown under the MangaBaka-style series header. A **Download unread**
   button next to Download series fetches only the books you haven't finished (unread or in progress).
 - **Show/hide password** toggle (eye icon) on the Komga login screen.
+- **Login screen in the welcome page's style**: the Komalilly mark, a "Sign in to Komga" heading and a line of
+  explanation, then the form in one rounded card (server address with the plain HTTP hint right under it, the
+  "Allow plain HTTP" switch in a tinted box, username, password, a full-width "Log in" button). "Back" (to the
+  welcome page) and "Read downloads offline" are links under the card; on wide screens the heading sits beside it.
+- **Nicer dropdowns everywhere** (filters, Settings, library and user editing): fields are rounded (following the
+  Corners setting) and outlined; menus are rounded cards and the current choice is highlighted with a tick. Filter
+  fields show their choices as small chips with "+N" for the rest (excluded tags struck through in red) instead of
+  a cut-off comma list, and a filter that is in use gets the accent outline.
 - **Next up card**: the end-of-book page in the paged and panel readers shows the next book's cover, whether it's
   on the device (tablet icon) or streamed (cloud), and a one-tap **Continue** button.
 - **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on

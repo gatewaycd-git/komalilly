@@ -209,6 +209,7 @@ fun HttpTextField(
     isError: Boolean = false,
     supportingText: @Composable (() -> Unit)? = null,
     singleLine: Boolean = false,
+    shape: Shape = OutlinedTextFieldDefaults.shape,
 ) {
     val strippedValue by remember(value) { mutableStateOf(value.replace(httpRegex, "")) }
     var isHttps by remember(value) { mutableStateOf(value.startsWith("https://")) }
@@ -249,6 +250,7 @@ fun OutlinedHttpTextField(
     placeholder: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     singleLine: Boolean = false,
+    shape: Shape = OutlinedTextFieldDefaults.shape,
 ) {
     val strippedValue by remember(value) { mutableStateOf(value.replace(httpRegex, "")) }
     var isHttps by remember(value) { mutableStateOf(value.startsWith("https://")) }
@@ -276,6 +278,7 @@ fun OutlinedHttpTextField(
         placeholder = placeholder,
         supportingText = supportingText,
         singleLine = singleLine,
+        shape = shape,
     )
 }
 

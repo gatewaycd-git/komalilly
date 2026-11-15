@@ -112,6 +112,9 @@ class LoginScreen : Screen {
                         autoLoginUnreachable = viewModel.autoLoginUnreachable.collectAsState().value,
                         allowPlainHttp = viewModel.allowPlainHttp.collectAsState().value,
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
+                        onBack = if (platform != WEB_KOMF) {
+                            { showWelcome = true }
+                        } else null,
                     )
 
                     else -> KomfLoginContent(
