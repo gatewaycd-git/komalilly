@@ -1,0 +1,317 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.offline.local
+
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import snd.komelia.offline.book.model.OfflineBookMetadata
+import snd.komelia.offline.readprogress.OfflineReadProgress
+import snd.komelia.offline.series.model.OfflineSeriesMetadata
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.R2Locator
+import snd.komga.client.common.KomgaAuthor
+import snd.komga.client.common.KomgaReadingDirection
+import snd.komga.client.common.KomgaWebLink
+import snd.komga.client.series.KomgaAlternativeTitle
+import snd.komga.client.series.KomgaSeriesStatus
+import kotlin.time.Instant
+
+/**
+ * The metadata files that keep a local library's edits and reading progress next to the books, so they survive an
+ * uninstall and can be read (or ignored) by other programs:
+ *
+ * - `Series/.komalilly/series.json`: the series' edited fields.
+ * - `Series/.komalilly/<book file or folder name>.json`: a book's edited fields and its reading progress.
+ * - `Series/series.json`: Mylar's series format, which Komga also reads. Used when there's no Komalilly series file.
+ *
+ * Only fields the user edited ("locked", as in Komga) are taken from a file; the rest keep following the books.
+ */
+object LocalSidecars {
+    const val FOLDER = ".komalilly"
+    const val SERIES_FILE = "series.json"
+    const val MYLAR_FILE = "series.json"
+
+    fun bookFileName(bookEntryName: String) = "$bookEntryName.json"
+
+    val json = Json {
+        ignoreUnknownKeys = true
+        prettyPrint = true
+        encodeDefaults = true // "format" and "version" always go into the file
+        explicitNulls = false
+    }
+
+    fun parseBook(text: String): BookSidecar? =
+        if (hasFormat(text, BookSidecar.FORMAT)) runCatching { json.decodeFromString<BookSidecar>(text) }.getOrNull()
+        else null
+
+    fun parseSeries(text: String): SeriesSidecar? =
+        if (!hasFormat(text, SeriesSidecar.FORMAT)) null
+        else runCatching { json.decodeFromString<SeriesSidecar>(text) }.getOrNull()
+
+    /** Our files say what they are; anything without that "format" (a Mylar series.json, say) isn't ours. */
+    private fun hasFormat(text: String, format: String): Boolean = runCatching {
+        json.parseToJsonElement(text).jsonObject["format"]?.jsonPrimitive?.contentOrNull == format
+    }.getOrDefault(false)
+
+    /** A Mylar series.json ({"metadata": {"name", "description_text", "publisher", "status", ...}}). */
+    fun parseMylar(text: String): SeriesSidecarMetadata? = runCatching {
+        val metadata = json.parseToJsonElement(text).jsonObject["metadata"]?.jsonObject ?: return null
+        fun field(name: String) = metadata[name]?.jsonPrimitive?.contentOrNull?.trim()?.ifBlank { null }
+        SeriesSidecarMetadata(
+            title = field("name"),
+            summary = field("description_text") ?: field("description_formatted"),
+            publisher = field("publisher"),
+            status = when (field("status")?.lowercase()) {
+                "ended" -> KomgaSeriesStatus.ENDED.name
+                "continuing" -> KomgaSeriesStatus.ONGOING.name
+                else -> null
+            },
+            totalBookCount = metadata["total_issues"]?.jsonPrimitive?.intOrNull,
+            // Mylar's fields fill in a series but aren't edits: nothing is locked
+            locked = emptyList(),
+        )
+    }.getOrNull()
+
+    fun toJson(sidecar: BookSidecar): String = json.encodeToString(BookSidecar.serializer(), sidecar)
+    fun toJson(sidecar: SeriesSidecar): String = json.encodeToString(SeriesSidecar.serializer(), sidecar)
+}
+
+@Serializable
+data class BookSidecar(
+    val format: String = FORMAT,
+    val version: Int = 1,
+    val metadata: BookSidecarMetadata? = null,
+    val progress: SidecarProgress? = null,
+) {
+    companion object {
+        const val FORMAT = "komalilly-book"
+    }
+}
+
+@Serializable
+data class BookSidecarMetadata(
+    val title: String? = null,
+    val summary: String? = null,
+    val number: String? = null,
+    val numberSort: Float? = null,
+    val releaseDate: String? = null,
+    val authors: List<SidecarAuthor>? = null,
+    val tags: List<String>? = null,
+    val isbn: String? = null,
+    val links: List<SidecarLink>? = null,
+    /** The fields the user edited: title, summary, number, numberSort, releaseDate, authors, tags, isbn, links. */
+    val locked: List<String> = emptyList(),
+)
+
+@Serializable
+data class SidecarAuthor(val name: String, val role: String)
+
+@Serializable
+data class SidecarLink(val label: String, val url: String)
+
+@Serializable
+data class SidecarProgress(
+    val page: Int,
+    val completed: Boolean,
+    val readDate: String? = null,
+    val modified: String? = null,
+    /** Where an EPUB was left (Readium locator). */
+    val locator: JsonObject? = null,
+)
+
+@Serializable
+data class SeriesSidecar(
+    val format: String = FORMAT,
+    val version: Int = 1,
+    val metadata: SeriesSidecarMetadata = SeriesSidecarMetadata(),
+) {
+    companion object {
+        const val FORMAT = "komalilly-series"
+    }
+}
+
+@Serializable
+data class SeriesSidecarMetadata(
+    val title: String? = null,
+    val titleSort: String? = null,
+    val summary: String? = null,
+    val status: String? = null,
+    val readingDirection: String? = null,
+    val publisher: String? = null,
+    val ageRating: Int? = null,
+    val language: String? = null,
+    val genres: List<String>? = null,
+    val tags: List<String>? = null,
+    val totalBookCount: Int? = null,
+    val alternateTitles: List<SidecarAlternateTitle>? = null,
+    val links: List<SidecarLink>? = null,
+    /** The fields the user edited; for a Mylar file, empty (its values fill in unlocked fields). */
+    val locked: List<String> = emptyList(),
+)
+
+@Serializable
+data class SidecarAlternateTitle(val label: String, val title: String)
+
+/** Applies a book file: edited fields win and stay locked; everything else keeps the scanned values. */
+fun OfflineBookMetadata.withSidecar(sidecar: BookSidecarMetadata): OfflineBookMetadata {
+    val edits = Edits(sidecar.locked.toSet())
+    val date = sidecar.releaseDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    return copy(
+        title = edits.take("title", sidecar.title, title),
+        titleLock = edits.lock("title", titleLock),
+        summary = edits.take("summary", sidecar.summary, summary),
+        summaryLock = edits.lock("summary", summaryLock),
+        number = edits.take("number", sidecar.number, number),
+        numberLock = edits.lock("number", numberLock),
+        numberSort = edits.take("numberSort", sidecar.numberSort, numberSort),
+        numberSortLock = edits.lock("numberSort", numberSortLock),
+        releaseDate = edits.takeNullable("releaseDate", date, releaseDate),
+        releaseDateLock = edits.lock("releaseDate", releaseDateLock),
+        authors = edits.take("authors", sidecar.authors?.map { KomgaAuthor(it.name, it.role) }, authors),
+        authorsLock = edits.lock("authors", authorsLock),
+        tags = edits.take("tags", sidecar.tags, tags),
+        tagsLock = edits.lock("tags", tagsLock),
+        isbn = edits.take("isbn", sidecar.isbn, isbn),
+        isbnLock = edits.lock("isbn", isbnLock),
+        links = edits.take("links", sidecar.links?.map { KomgaWebLink(it.label, it.url) }, links),
+        linksLock = edits.lock("links", linksLock),
+    )
+}
+
+/** Which fields a file says the user edited. */
+private class Edits(private val locked: Set<String>) {
+    val isMylar get() = locked.isEmpty()
+
+    fun <T> take(field: String, value: T?, current: T): T = if (field in locked && value != null) value else current
+    fun <T> takeNullable(field: String, value: T?, current: T?): T? = if (field in locked) value else current
+    fun lock(field: String, current: Boolean): Boolean = current || field in locked
+
+    /** A series field: an edit is taken; an unlocked value (Mylar) only where the user hasn't edited the field. */
+    fun <T> fill(field: String, value: T?, current: T, currentLock: Boolean): T = when {
+        value == null -> current
+        field in locked -> value
+        isMylar && !currentLock -> value
+        else -> current
+    }
+}
+
+/** The edited (locked) fields of a book, as written to its file. */
+fun OfflineBookMetadata.toSidecar(): BookSidecarMetadata {
+    val locked = buildList {
+        if (titleLock) add("title")
+        if (summaryLock) add("summary")
+        if (numberLock) add("number")
+        if (numberSortLock) add("numberSort")
+        if (releaseDateLock) add("releaseDate")
+        if (authorsLock) add("authors")
+        if (tagsLock) add("tags")
+        if (isbnLock) add("isbn")
+        if (linksLock) add("links")
+    }
+    return BookSidecarMetadata(
+        title = title.takeIf { titleLock },
+        summary = summary.takeIf { summaryLock },
+        number = number.takeIf { numberLock },
+        numberSort = numberSort.takeIf { numberSortLock },
+        releaseDate = releaseDate?.toString()?.takeIf { releaseDateLock },
+        authors = authors.map { SidecarAuthor(it.name, it.role) }.takeIf { authorsLock },
+        tags = tags.takeIf { tagsLock },
+        isbn = isbn.takeIf { isbnLock },
+        links = links.map { SidecarLink(it.label, it.url) }.takeIf { linksLock },
+        locked = locked,
+    )
+}
+
+/** Applies a series file. A Mylar file (nothing locked) only fills fields the user hasn't edited. */
+fun OfflineSeriesMetadata.withSidecar(sidecar: SeriesSidecarMetadata): OfflineSeriesMetadata {
+    val e = Edits(sidecar.locked.toSet())
+    val newStatus = sidecar.status?.let { s -> KomgaSeriesStatus.entries.firstOrNull { it.name == s } }
+    val newDirection = sidecar.readingDirection?.let { d -> KomgaReadingDirection.entries.firstOrNull { it.name == d } }
+    val newTitles = sidecar.alternateTitles?.map { KomgaAlternativeTitle(it.label, it.title) }
+    return copy(
+        title = e.fill("title", sidecar.title, title, titleLock),
+        titleLock = e.lock("title", titleLock),
+        titleSort = e.fill("titleSort", sidecar.titleSort, titleSort, titleSortLock),
+        titleSortLock = e.lock("titleSort", titleSortLock),
+        summary = e.fill("summary", sidecar.summary, summary, summaryLock),
+        summaryLock = e.lock("summary", summaryLock),
+        status = e.fill("status", newStatus, status, statusLock),
+        statusLock = e.lock("status", statusLock),
+        readingDirection = e.fill("readingDirection", newDirection, readingDirection, readingDirectionLock),
+        readingDirectionLock = e.lock("readingDirection", readingDirectionLock),
+        publisher = e.fill("publisher", sidecar.publisher, publisher, publisherLock),
+        publisherLock = e.lock("publisher", publisherLock),
+        ageRating = e.fill("ageRating", sidecar.ageRating, ageRating, ageRatingLock),
+        ageRatingLock = e.lock("ageRating", ageRatingLock),
+        language = e.fill("language", sidecar.language, language, languageLock),
+        languageLock = e.lock("language", languageLock),
+        genres = e.fill("genres", sidecar.genres, genres, genresLock),
+        genresLock = e.lock("genres", genresLock),
+        tags = e.fill("tags", sidecar.tags, tags, tagsLock),
+        tagsLock = e.lock("tags", tagsLock),
+        totalBookCount = e.fill("totalBookCount", sidecar.totalBookCount, totalBookCount, totalBookCountLock),
+        totalBookCountLock = e.lock("totalBookCount", totalBookCountLock),
+        alternateTitles = e.fill("alternateTitles", newTitles, alternateTitles, alternateTitlesLock),
+        alternateTitlesLock = e.lock("alternateTitles", alternateTitlesLock),
+        links = e.fill("links", sidecar.links?.map { KomgaWebLink(it.label, it.url) }, links, linksLock),
+        linksLock = e.lock("links", linksLock),
+    )
+}
+
+/** The edited (locked) fields of a series, as written to its file. */
+fun OfflineSeriesMetadata.toSidecar(): SeriesSidecarMetadata {
+    val locks = listOf(
+        "title" to titleLock, "titleSort" to titleSortLock, "summary" to summaryLock, "status" to statusLock,
+        "readingDirection" to readingDirectionLock, "publisher" to publisherLock, "ageRating" to ageRatingLock,
+        "language" to languageLock, "genres" to genresLock, "tags" to tagsLock,
+        "totalBookCount" to totalBookCountLock, "alternateTitles" to alternateTitlesLock, "links" to linksLock,
+    ).filter { it.second }.map { it.first }.toSet()
+    return SeriesSidecarMetadata(
+        title = title.takeIf { "title" in locks },
+        titleSort = titleSort.takeIf { "titleSort" in locks },
+        summary = summary.takeIf { "summary" in locks },
+        status = status.name.takeIf { "status" in locks },
+        readingDirection = readingDirection?.name?.takeIf { "readingDirection" in locks },
+        publisher = publisher.takeIf { "publisher" in locks },
+        ageRating = ageRating.takeIf { "ageRating" in locks },
+        language = language.takeIf { "language" in locks },
+        genres = genres.takeIf { "genres" in locks },
+        tags = tags.takeIf { "tags" in locks },
+        totalBookCount = totalBookCount.takeIf { "totalBookCount" in locks },
+        alternateTitles = alternateTitles.map { SidecarAlternateTitle(it.label, it.title) }
+            .takeIf { "alternateTitles" in locks },
+        links = links.map { SidecarLink(it.label, it.url) }.takeIf { "links" in locks },
+        locked = locks.toList(),
+    )
+}
+
+fun SidecarProgress.toReadProgress(bookId: KomgaBookId, fallback: Instant): OfflineReadProgress {
+    val modifiedAt = modified?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: fallback
+    return OfflineReadProgress(
+        bookId = bookId,
+        userId = LocalDevice.USER_ID,
+        page = page,
+        completed = completed,
+        readDate = readDate?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: modifiedAt,
+        deviceId = "",
+        deviceName = "",
+        locator = locator?.let { element ->
+            runCatching { LocalSidecars.json.decodeFromJsonElement(R2Locator.serializer(), element) }.getOrNull()
+        },
+        createdDate = modifiedAt,
+        lastModifiedDate = modifiedAt,
+    )
+}
+
+fun OfflineReadProgress.toSidecar() = SidecarProgress(
+    page = page,
+    completed = completed,
+    readDate = readDate.toString(),
+    modified = lastModifiedDate.toString(),
+    locator = locator?.let { LocalSidecars.json.encodeToJsonElement(R2Locator.serializer(), it) as? JsonObject },
+)

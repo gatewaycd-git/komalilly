@@ -14,6 +14,8 @@ import snd.komelia.offline.media.model.OfflineBookPage
 import snd.komelia.offline.media.model.OfflineMedia
 import snd.komelia.offline.media.repository.OfflineMediaRepository
 import snd.komelia.offline.mediacontainer.PdfExtractor
+import snd.komelia.offline.readprogress.OfflineReadProgress
+import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.series.model.OfflineBookMetadataAggregation
 import snd.komelia.offline.series.model.OfflineSeries
 import snd.komelia.offline.series.model.OfflineSeriesMetadata
@@ -56,6 +58,8 @@ class LocalLibraryScanner(
     private val bookMetadataRepository: OfflineBookMetadataRepository,
     private val mediaRepository: OfflineMediaRepository,
     private val thumbnailRepository: OfflineThumbnailBookRepository,
+    /** Reading progress restored from metadata files is saved for [LocalDevice.USER_ID]. */
+    private val readProgressRepository: OfflineReadProgressRepository,
     /** Recomputes a series' authors, tags and summary from its books (the offline task does this for downloads). */
     private val aggregateSeries: suspend (KomgaSeriesId) -> Unit,
     private val clock: Clock = Clock.System,
@@ -99,7 +103,8 @@ class LocalLibraryScanner(
         existing: OfflineSeries?,
         now: Instant,
     ): Result {
-        val files = bookCandidates(folder)
+        val children = access.list(folder.key)
+        val files = bookCandidates(children.filterNot { LocalNames.isHidden(it.name) })
 
         val seriesId = existing?.id ?: KomgaSeriesId(newId())
         val series = OfflineSeries(
@@ -130,15 +135,80 @@ class LocalLibraryScanner(
             bookRepository.save(gone.copy(deleted = true, lastModified = now))
             result = result.copy(booksMissing = result.booksMissing + 1)
         }
+        applySidecars(seriesId, existing, existingBooks, children, files)
         if (result.booksAdded + result.booksUpdated + result.booksMissing > 0) aggregateSeries(seriesId)
         return result
     }
 
+    /**
+     * Applies the series' metadata files (see [LocalSidecars]) when they're new to this scan or changed since the
+     * last one: edited fields and reading progress come back after a reinstall or from another program.
+     */
+    private suspend fun applySidecars(
+        seriesId: KomgaSeriesId,
+        existingSeries: OfflineSeries?,
+        booksBefore: Map<String, OfflineBook>,
+        children: List<LocalEntry>,
+        candidates: List<Candidate>,
+    ) {
+        val sidecarFolder = children.firstOrNull { it.isDirectory && it.name == LocalSidecars.FOLDER }
+        val sidecars = sidecarFolder?.let { access.list(it.key) }.orEmpty().associateBy { it.name }
+        applySeriesSidecar(seriesId, existingSeries, children, sidecars)
+        if (sidecars.isEmpty()) return
+
+        val booksNow = bookRepository.findAll(seriesId).associateBy { it.url }
+        candidates
+            .mapNotNull { c -> sidecars[LocalSidecars.bookFileName(c.entry.name)]?.let { c.entry.key to it } }
+            .forEach { (key, file) -> booksNow[key]?.let { applyBookSidecar(it, booksBefore[key], file) } }
+    }
+
+    private suspend fun applySeriesSidecar(
+        seriesId: KomgaSeriesId,
+        existingSeries: OfflineSeries?,
+        children: List<LocalEntry>,
+        sidecars: Map<String, LocalEntry>,
+    ) {
+        val ours = sidecars[LocalSidecars.SERIES_FILE]
+            ?.let { file -> readText(file)?.let { LocalSidecars.parseSeries(it)?.metadata }?.let { file to it } }
+        val found = ours ?: children.firstOrNull { !it.isDirectory && it.name == LocalSidecars.MYLAR_FILE }
+            ?.let { file -> readText(file)?.let { LocalSidecars.parseMylar(it) }?.let { file to it } }
+        if (found == null || !isNewer(found.first, existingSeries?.lastModified)) return
+        seriesMetadataRepository.find(seriesId)?.let { seriesMetadataRepository.save(it.withSidecar(found.second)) }
+    }
+
+    /** Applied when the book was (re)read in this scan or its file changed since the last scan. */
+    private suspend fun applyBookSidecar(book: OfflineBook, before: OfflineBook?, file: LocalEntry) {
+        val rescanned = before == null || book.lastModified != before.lastModified
+        val sidecar = if (rescanned || isNewer(file, before?.lastModified)) {
+            readText(file)?.let { LocalSidecars.parseBook(it) }
+        } else null
+        sidecar?.metadata?.let { edits ->
+            bookMetadataRepository.find(book.id)?.let { bookMetadataRepository.save(it.withSidecar(edits)) }
+        }
+        val fileTime = file.lastModified.toInstantOr(clock.now())
+        sidecar?.progress?.let { restoreProgress(book, it.toReadProgress(book.id, fileTime)) }
+    }
+
+    /** The newer of the file's progress and the database's wins. */
+    private suspend fun restoreProgress(book: OfflineBook, restored: OfflineReadProgress) {
+        val current = readProgressRepository.find(book.id, LocalDevice.USER_ID)
+        if (current == null || current.lastModifiedDate < restored.lastModifiedDate) {
+            readProgressRepository.save(restored)
+        }
+    }
+
+    private fun isNewer(file: LocalEntry, than: Instant?): Boolean =
+        than == null || file.lastModified > than.toEpochMilliseconds()
+
+    private fun readText(file: LocalEntry): String? =
+        runCatching { access.readBytes(file.key).decodeToString() }
+            .onFailure { logger.warn(it) { "Can't read ${file.name}" } }
+            .getOrNull()
+
     /** A book found in a series folder: a book file, or a folder with images directly in it. */
     private class Candidate(val entry: LocalEntry, val kind: LocalBookKind, val images: List<LocalEntry> = emptyList())
 
-    private suspend fun bookCandidates(seriesFolder: LocalEntry): List<Candidate> {
-        val children = access.list(seriesFolder.key).filterNot { LocalNames.isHidden(it.name) }
+    private suspend fun bookCandidates(children: List<LocalEntry>): List<Candidate> {
         val files = children.filter { !it.isDirectory }
             .mapNotNull { entry -> LocalNames.bookKind(entry.name)?.let { Candidate(entry, it) } }
         val folders = children.filter { it.isDirectory }.mapNotNull { dir ->

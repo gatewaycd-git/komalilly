@@ -28,6 +28,10 @@ Changes compared to upstream:
   inside a series folder is a book too (Series/Book/001.jpg; JPEG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF): its
   page list stores each image's own location, so pages open directly, and the readers are unchanged (one more page
   source next to the CBZ one, which refuses any page outside its book's folder).
+  Edits and reading progress are kept in metadata files beside the books, so they survive an uninstall:
+  `Series/.komalilly/<book>.json` (a book's edited fields and progress), `Series/.komalilly/series.json` (the series'
+  edited fields), and Mylar's `Series/series.json`, which Komga also reads and which fills in a series that has no
+  Komalilly file. Only edited ("locked") fields are taken from a file; scans apply files that are new or changed.
 - **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
   default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or

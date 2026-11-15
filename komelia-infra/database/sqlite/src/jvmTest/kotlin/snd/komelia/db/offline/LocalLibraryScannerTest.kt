@@ -57,6 +57,7 @@ class LocalLibraryScannerTest {
         bookMetadataRepository = repos.bookMetadataRepository,
         mediaRepository = repos.mediaRepository,
         thumbnailRepository = repos.thumbnailBookRepository,
+        readProgressRepository = repos.readProgressRepository,
         aggregateSeries = { env.offline.actions.get<SeriesAggregateBookMetadataAction>().execute(it) },
     )
 
@@ -355,6 +356,63 @@ class LocalLibraryScannerTest {
 
         val read = runCatching { runBlocking { env.offline.komgaApi.bookApi.getPage(book.id, 1) } }
         assertTrue(read.isFailure)
+    }
+
+    @Test
+    fun editsAndProgressComeBackFromTheMetadataFiles() {
+        cbz(root.resolve("Bone/Bone 01.cbz"), listOf("1.png", "2.png"))
+        root.resolve("Bone/.komalilly").mkdirs()
+        root.resolve("Bone/.komalilly/Bone 01.cbz.json").writeText(
+            """{"format":"komalilly-book","version":1,
+               "metadata":{"title":"Out from Boneville","locked":["title"]},
+               "progress":{"page":2,"completed":false,"modified":"2026-11-15T10:00:00Z"}}"""
+        )
+        root.resolve("Bone/.komalilly/series.json").writeText(
+            """{"format":"komalilly-series","version":1,"metadata":{"title":"Bone: One Volume","locked":["title"]}}"""
+        )
+        root.resolve("Bone/series.json").writeText("""{"metadata":{"name":"ignored","publisher":"Cartoon Books"}}""")
+        addLibrary()
+
+        scan()
+
+        val book = books("Bone").single()
+        val metadata = runBlocking { repos.bookMetadataRepository.get(book.id) }
+        assertEquals("Out from Boneville", metadata.title)
+        assertTrue(metadata.titleLock)
+        val progress = assertNotNull(runBlocking { repos.readProgressRepository.find(book.id, LocalDevice.USER_ID) })
+        assertEquals(2, progress.page)
+        val series = runBlocking { repos.seriesMetadataRepository.find(seriesNamed("Bone").id) }!!
+        assertEquals("Bone: One Volume", series.title)
+        assertEquals("", series.publisher, "Komalilly's series file wins; Mylar's is only used without one")
+    }
+
+    @Test
+    fun aMylarSeriesFileFillsTheSeries() {
+        cbz(root.resolve("Bone/Bone 01.cbz"), listOf("1.png"))
+        root.resolve("Bone/series.json").writeText(
+            """{"metadata":{"name":"Bone","publisher":"Cartoon Books","description_text":"Three cousins."}}"""
+        )
+        addLibrary()
+        scan()
+        val series = runBlocking { repos.seriesMetadataRepository.find(seriesNamed("Bone").id) }!!
+        assertEquals("Cartoon Books", series.publisher)
+        assertEquals("Three cousins.", series.summary)
+    }
+
+    @Test
+    fun aChangedMetadataFileIsPickedUpOnTheNextScan() {
+        cbz(root.resolve("Bone/Bone 01.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        val file = root.resolve("Bone/.komalilly/Bone 01.cbz.json")
+        file.parentFile.mkdirs()
+        file.writeText("""{"format":"komalilly-book","progress":{"page":1,"completed":true}}""")
+        file.setLastModified(System.currentTimeMillis() + 60_000)
+
+        scan()
+
+        val progress = runBlocking { repos.readProgressRepository.find(books("Bone").single().id, LocalDevice.USER_ID) }
+        assertEquals(true, progress?.completed)
     }
 
     @Test
