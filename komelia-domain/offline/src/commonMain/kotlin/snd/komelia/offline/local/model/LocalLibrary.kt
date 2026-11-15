@@ -24,6 +24,9 @@ enum class LocalLibraryStatus {
     READY,
     SCANNING,
 
-    /** The folder can't be read (drive unplugged, access removed): its books stay listed but can't be opened until it's back. */
+    /**
+     * The folder can't be read (drive unplugged, access removed): its books stay listed but can't be opened until
+     * it's back.
+     */
     UNREACHABLE,
 }

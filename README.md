@@ -19,8 +19,9 @@ Changes compared to upstream:
   also prunes its emptied folders, so this check sits where files are deleted). A file layer reads library folders in
   place (plain files on desktop; on Android the picked folder, one query per folder listing), and the folder picker
   can open anywhere instead of Documents. A scanner turns a library folder into series and books (each folder
-  directly inside is a series, each CBZ/ZIP, PDF or EPUB file in it a book; loose files, deeper folders and hidden
-  ones are ignored): pages in natural order (2 before 10), ComicInfo.xml read when present, a cover from the first
+  directly inside is a series, each CBZ/ZIP, PDF or EPUB file in it a book; book files lying in the library folder
+  itself make one more series named after the library, as in Komga, which follows a rename; images there, deeper
+  folders and hidden ones are ignored): pages in natural order (2 before 10), ComicInfo.xml read when present, a cover from the first
   page, rescans that only read changed files and keep edited fields, and missing files shown as unavailable until
   they come back. It never writes to the folder. Local EPUBs get the reading map Komga normally builds on the server
   (manifest, contents from the EPUB 3 nav or EPUB 2 NCX, positions every 1024 bytes or one per fixed-layout page),

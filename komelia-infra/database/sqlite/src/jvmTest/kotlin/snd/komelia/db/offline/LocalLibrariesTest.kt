@@ -57,7 +57,7 @@ class LocalLibrariesTest {
         cbz(comics.resolve("Saga/Saga 01.cbz"))
         comics.resolve("Empty").mkdirs()
         assertEquals("Comics", runBlocking { local.suggestedName(PlatformFile(comics)) })
-        assertEquals(3, runBlocking { local.countSeriesFolders(PlatformFile(comics)) })
+        assertEquals(3, runBlocking { local.countSeries(PlatformFile(comics)) })
 
         val added = assertIs<AddResult.Added>(add(comics, "My comics"))
 

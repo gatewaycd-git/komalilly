@@ -1412,9 +1412,9 @@
     <string name="local_libraries_name">Library name</string>
     <string name="local_libraries_add_title">Add local library</string>
     <string name="local_libraries_change_folder">Change</string>
-    <string name="local_libraries_found">%1$d series folders found.</string>
-    <string name="local_libraries_found_desc">Each folder directly inside %1$s becomes a series.</string>
-    <string name="local_libraries_none_found">No series folders found. Books need to be in a folder inside the library folder.</string>
+    <string name="local_libraries_found">%1$d series found.</string>
+    <string name="local_libraries_found_desc">Each folder directly inside %1$s becomes a series, and books lying in it directly make one more, named after the library.</string>
+    <string name="local_libraries_none_found">No books found. Books go in folders inside the library folder (one folder per series) or directly in it.</string>
     <string name="local_libraries_never_changed">Your books stay where they are and are never changed. Edits and reading progress are saved in a series.json and a hidden .komalilly folder inside each series folder.</string>
     <string name="local_libraries_add_and_scan">Add and scan</string>
     <string name="local_libraries_overlaps">This folder is already part of the library %1$s.</string>

@@ -133,10 +133,15 @@ class LocalLibraries(
     /** The picked folder's own name, to start the library name with. */
     suspend fun suggestedName(folder: PlatformFile): String? = access.keyOf(folder)?.let { access.displayName(it) }
 
-    /** How many series folders a picked folder has (the add sheet shows it before you confirm). */
-    suspend fun countSeriesFolders(folder: PlatformFile): Int {
+    /**
+     * How many series a picked folder has (the add sheet shows it before you confirm): its folders, plus one when
+     * book files lie in it directly.
+     */
+    suspend fun countSeries(folder: PlatformFile): Int {
         val key = access.keyOf(folder) ?: return 0
-        return access.list(key).count { it.isDirectory && !LocalNames.isHidden(it.name) }
+        val children = access.list(key).filterNot { LocalNames.isHidden(it.name) }
+        val rootBooks = children.any { !it.isDirectory && LocalNames.bookKind(it.name) != null }
+        return children.count { it.isDirectory } + if (rootBooks) 1 else 0
     }
 
     suspend fun add(folder: PlatformFile, name: String): AddResult {
@@ -176,6 +181,7 @@ class LocalLibraries(
         if (localLibraries.find(libraryId) == null || name.isBlank()) return
         libraries.save(library.copy(name = name.trim()))
         events.emit(KomgaEvent.LibraryChanged(libraryId))
+        rescan(libraryId) // books lying in the library folder make a series named after the library
     }
 
     /**
@@ -209,7 +215,7 @@ class LocalLibraries(
         }
         localLibraries.save(local.copy(status = LocalLibraryStatus.SCANNING))
         runCatching {
-            scanner.scan(local) { done, total ->
+            scanner.scan(local, libraries.find(libraryId)?.name) { done, total ->
                 mutableScans.update { it + (libraryId to ScanProgress(done, total)) }
             }
         }.onSuccess { result ->

@@ -38,8 +38,9 @@ private val logger = KotlinLogging.logger { }
 
 /**
  * Reads a local library folder into the offline database. The layout is fixed: each folder directly inside the
- * library is a series, each book file directly inside a series folder is a book. Files lying in the library folder
- * itself, deeper folders and hidden entries are ignored.
+ * library is a series, each book file directly inside a series folder is a book. Book files lying in the library
+ * folder itself make one more series named after the library (as Komga does); images there, deeper folders and hidden
+ * entries are ignored.
  *
  * Rescans are incremental: a book whose file has the same size and last-modified time is left alone, a changed file
  * is read again (keeping fields the user edited), a file that is gone marks its book deleted ("unavailable"), and a
@@ -73,21 +74,30 @@ class LocalLibraryScanner(
         val booksFailed: Int = 0,
     )
 
-    /** [onProgress] gets (series done, series total) as the scan goes. */
-    suspend fun scan(library: LocalLibrary, onProgress: suspend (Int, Int) -> Unit = { _, _ -> }): Result {
+    /**
+     * [libraryName] names the series of book files lying in the library folder itself (the folder's own name when
+     * not given). [onProgress] gets (series done, series total) as the scan goes.
+     */
+    suspend fun scan(
+        library: LocalLibrary,
+        libraryName: String? = null,
+        onProgress: suspend (Int, Int) -> Unit = { _, _ -> },
+    ): Result {
         val now = clock.now()
         val existingSeries = seriesRepository.findAllByLibraryId(library.libraryId).associateBy { it.url }
-        val seriesFolders = access.list(library.folder)
-            .filter { it.isDirectory && !LocalNames.isHidden(it.name) }
-            .sortedWith(compareBy(NaturalOrder) { it.name })
+        val children = access.list(library.folder).filterNot { LocalNames.isHidden(it.name) }
+        val seriesFolders = children.filter { it.isDirectory }.sortedWith(compareBy(NaturalOrder) { it.name })
+        val rootSeries = rootSeriesEntry(library, libraryName, children)
+        val all = listOfNotNull(rootSeries) + seriesFolders
 
-        var result = Result(series = seriesFolders.size)
+        var result = Result(series = all.size)
         val seen = mutableSetOf<String>()
-        onProgress(0, seriesFolders.size)
-        seriesFolders.forEachIndexed { index, folder ->
+        onProgress(0, all.size)
+        all.forEachIndexed { index, folder ->
             seen += folder.key
-            result = result + scanSeries(library, folder, existingSeries[folder.key], now)
-            onProgress(index + 1, seriesFolders.size)
+            val isRoot = folder === rootSeries
+            result = result + scanSeries(library, folder, existingSeries[folder.key], now, isRoot)
+            onProgress(index + 1, all.size)
         }
         // series folders that are gone: their books become unavailable, nothing is deleted
         for (gone in existingSeries.values.filter { it.url !in seen && !it.deleted }) {
@@ -99,20 +109,33 @@ class LocalLibraryScanner(
         return result
     }
 
+    /** The library folder as a series when book files lie in it directly; its name is the library's. */
+    private suspend fun rootSeriesEntry(
+        library: LocalLibrary,
+        libraryName: String?,
+        children: List<LocalEntry>,
+    ): LocalEntry? {
+        val hasBooks = children.any { !it.isDirectory && LocalNames.bookKind(it.name) != null }
+        val name = if (hasBooks) libraryName?.ifBlank { null } ?: access.displayName(library.folder) else null
+        return name?.let { LocalEntry(library.folder, it, isDirectory = true, size = 0, lastModified = 0) }
+    }
+
+    /** [isRoot]: the library folder itself, whose folders are series of their own rather than image books. */
     private suspend fun scanSeries(
         library: LocalLibrary,
         folder: LocalEntry,
         existing: OfflineSeries?,
         now: Instant,
+        isRoot: Boolean = false,
     ): Result {
         val children = access.list(folder.key)
-        val files = bookCandidates(children.filterNot { LocalNames.isHidden(it.name) })
+        val files = bookCandidates(children.filterNot { LocalNames.isHidden(it.name) || (isRoot && it.isDirectory) })
 
         val seriesId = existing?.id ?: KomgaSeriesId(newId())
         val series = OfflineSeries(
             id = seriesId,
             libraryId = library.libraryId,
-            name = LocalNames.seriesName(folder.name),
+            name = if (isRoot) folder.name else LocalNames.seriesName(folder.name),
             url = folder.key,
             oneshot = false,
             bookCount = files.size,
@@ -122,9 +145,13 @@ class LocalLibraryScanner(
             fileLastModified = folder.lastModified.toInstantOr(now),
         )
         seriesRepository.save(series)
-        if (seriesMetadataRepository.find(seriesId) == null) {
+        val metadata = seriesMetadataRepository.find(seriesId)
+        if (metadata == null) {
             seriesMetadataRepository.save(newSeriesMetadata(seriesId, series.name))
             aggregationRepository.save(OfflineBookMetadataAggregation(seriesId = seriesId))
+        } else if (isRoot && !metadata.titleLock && metadata.title != series.name) {
+            // the library was renamed
+            seriesMetadataRepository.save(metadata.copy(title = series.name, titleSort = series.name))
         }
 
         val existingBooks = bookRepository.findAll(seriesId).associateBy { it.url }

@@ -107,7 +107,7 @@ private fun AddLocalLibrarySheet(
     LaunchedEffect(folder) {
         folderName = libraries.suggestedName(folder) ?: ""
         name = folderName
-        seriesFound = runCatching { libraries.countSeriesFolders(folder) }.getOrDefault(0)
+        seriesFound = runCatching { libraries.countSeries(folder) }.getOrDefault(0)
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

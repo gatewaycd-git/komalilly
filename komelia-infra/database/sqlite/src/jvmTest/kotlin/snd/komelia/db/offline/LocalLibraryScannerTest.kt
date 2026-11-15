@@ -108,7 +108,6 @@ class LocalLibraryScannerTest {
         cbz(root.resolve("Bone/Bone 10.cbz"), listOf("1.png"))
         cbz(root.resolve("Bone/Bone 2.cbz"), listOf("1.png"))
         cbz(root.resolve("Saga [0JX7Q3G4FQ1QW]/Saga 01.cbz"), listOf("1.png"))
-        cbz(root.resolve("loose book.cbz"), listOf("1.png")) // not in a series folder: ignored
         cbz(root.resolve("Bone/extras/deeper.cbz"), listOf("1.png")) // deeper than Series\Book: ignored
         cbz(root.resolve(".komalilly/hidden.cbz"), listOf("1.png")) // hidden: ignored
         root.resolve("Bone/notes.txt").writeText("not a book")
@@ -124,6 +123,37 @@ class LocalLibraryScannerTest {
         val bone = seriesNamed("Bone")
         assertEquals(2, bone.bookCount)
         assertEquals("Bone", runBlocking { repos.seriesMetadataRepository.find(bone.id) }?.title)
+    }
+
+    @Test
+    fun bookFilesInTheLibraryFolderMakeASeriesNamedAfterTheLibrary() {
+        cbz(root.resolve("Bone/Bone 01.cbz"), listOf("1.png"))
+        cbz(root.resolve("One shot 2.cbz"), listOf("1.png"))
+        cbz(root.resolve("One shot 10.cbz"), listOf("1.png"))
+        root.resolve("cover.png").writeText("an image, not a book: ignored")
+        root.resolve("readme.txt").writeText("not a book")
+        addLibrary()
+
+        val result = runBlocking { scanner.scan(library, "My comics") }
+
+        assertEquals(2, result.series)
+        assertEquals(3, result.booksAdded)
+        assertEquals(listOf("One shot 2", "One shot 10"), books("My comics").map { it.name })
+        assertEquals(listOf("Bone 01"), books("Bone").map { it.name }, "the series folder stays its own series")
+        val rootSeries = seriesNamed("My comics")
+        assertEquals("My comics", runBlocking { repos.seriesMetadataRepository.find(rootSeries.id) }?.title)
+
+        // renaming the library renames the series on the next scan, keeping its id
+        runBlocking { scanner.scan(library, "Comics shelf") }
+        assertEquals(rootSeries.id, seriesNamed("Comics shelf").id)
+        assertEquals("Comics shelf", runBlocking { repos.seriesMetadataRepository.find(rootSeries.id) }?.title)
+
+        // when the files leave the library folder, the series' books become unavailable
+        root.resolve("One shot 2.cbz").delete()
+        root.resolve("One shot 10.cbz").delete()
+        val rescan = runBlocking { scanner.scan(library, "Comics shelf") }
+        assertEquals(2, rescan.booksMissing)
+        assertTrue(seriesNamed("Comics shelf").deleted)
     }
 
     @Test
