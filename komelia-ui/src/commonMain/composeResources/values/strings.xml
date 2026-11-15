@@ -1399,7 +1399,7 @@
     <string name="local_libraries_never_scanned">%1$s · not scanned yet</string>
     <string name="local_libraries_scanning">Scanning… %1$d of %2$d series</string>
     <string name="local_libraries_scanning_start">Scanning…</string>
-    <string name="local_libraries_unreachable">Can't reach this folder. The drive may be unplugged, or access was removed. Its books are hidden until it's back.</string>
+    <string name="local_libraries_unreachable">Can't reach this folder. The drive may be unplugged, or access was removed. Its books stay listed, but can't be opened until it's back.</string>
     <string name="local_libraries_choose_again">Choose folder again</string>
     <string name="local_libraries_rescan">Rescan</string>
     <string name="local_libraries_rename">Rename</string>
