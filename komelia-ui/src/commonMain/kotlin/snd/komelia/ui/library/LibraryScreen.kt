@@ -167,8 +167,8 @@ class LibraryScreen(
         }
         if (showFilters) {
             when (vm.currentTab) {
-                SERIES -> SeriesFiltersSheet(vm.seriesTabState, seriesFilters.isNotEmpty()) { showFilters = false }
-                BOOKS -> BooksFiltersSheet(vm.booksTabState, booksFilters.isNotEmpty()) { showFilters = false }
+                SERIES -> SeriesFiltersSheet(vm.seriesTabState, seriesFilters.size) { showFilters = false }
+                BOOKS -> BooksFiltersSheet(vm.booksTabState, booksFilters.size) { showFilters = false }
                 else -> showFilters = false
             }
         }
@@ -438,12 +438,12 @@ class BrowseHeaderSearch(
 )
 
 @Composable
-private fun SeriesFiltersSheet(state: LibrarySeriesTabState, anyApplied: Boolean, onDismiss: () -> Unit) {
+private fun SeriesFiltersSheet(state: LibrarySeriesTabState, appliedCount: Int, onDismiss: () -> Unit) {
     val total = state.totalSeriesCount
     val endless = LocalEndlessScroll.current
     BrowseFiltersSheet(
         resultLabel = pluralStringResource(Res.plurals.browse_show_series, total, total),
-        resetEnabled = anyApplied,
+        appliedCount = appliedCount,
         onReset = state.filterState::clearFilters,
         onDismiss = onDismiss,
     ) { fieldWidth ->
@@ -460,13 +460,13 @@ private fun SeriesFiltersSheet(state: LibrarySeriesTabState, anyApplied: Boolean
 }
 
 @Composable
-private fun BooksFiltersSheet(state: SeriesBooksState, anyApplied: Boolean, onDismiss: () -> Unit) {
+private fun BooksFiltersSheet(state: SeriesBooksState, appliedCount: Int, onDismiss: () -> Unit) {
     val data = (state.state.collectAsState().value as? LoadState.Success<SeriesBooksState.BooksData>)?.value
     val total = data?.totalBooks ?: 0
     val endless = LocalEndlessScroll.current
     BrowseFiltersSheet(
         resultLabel = pluralStringResource(Res.plurals.browse_show_books, total, total),
-        resetEnabled = anyApplied,
+        appliedCount = appliedCount,
         onReset = state.filterState::clearFilters,
         onDismiss = onDismiss,
     ) { _ ->

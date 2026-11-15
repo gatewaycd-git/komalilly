@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_done
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_clear
 import androidx.compose.foundation.background
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.filled.Check
@@ -167,7 +169,7 @@ fun <T> DropdownMultiChoiceMenu(
         InputField(
             value = placeholder ?: stringResource(Res.string.filter_any_value),
             isPlaceholder = selectedOptions.isEmpty(),
-            chips = selectedOptions.map { FieldChip(it.label) },
+            chips = chipsFor(selectedOptions.map { it.label }),
             modifier = Modifier
                 .menuAnchor(PrimaryNotEditable)
                 .then(inputFieldModifier),
@@ -196,6 +198,12 @@ fun <T> DropdownMultiChoiceMenu(
                     selected = isSelected
                 )
             }
+            MenuFooter(
+                onClear = if (selectedOptions.isNotEmpty()) {
+                    { selectedOptions.toList().forEach(onOptionSelect) }
+                } else null,
+                onDone = { isExpanded = false },
+            )
         }
     }
 }
@@ -300,9 +308,37 @@ private fun FieldChips(chips: List<FieldChip>) {
     }
 }
 
+/**
+ * Choices shown in a field: a run of three or more consecutive whole numbers (release years) becomes one
+ * "2019 – 2023" chip; numbers are listed in order.
+ */
+private fun chipsFor(labels: List<String>): List<FieldChip> {
+    val numbers = labels.map { it.toIntOrNull() ?: return labels.map(::FieldChip) }.distinct().sorted()
+    val isRun = numbers.size >= 3 && numbers.last() - numbers.first() == numbers.size - 1
+    return if (isRun) listOf(FieldChip("${numbers.first()} – ${numbers.last()}"))
+    else numbers.map { FieldChip(it.toString()) }
+}
+
+/** The bottom of a menu where several things can be picked: Clear (when something is picked) and Done. */
+@Composable
+private fun MenuFooter(onClear: (() -> Unit)?, onDone: () -> Unit) {
+    HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        TextButton(onClick = { onClear?.invoke() }, enabled = onClear != null, modifier = Modifier.cursorForHand()) {
+            Text(stringResource(Res.string.filter_clear))
+        }
+        TextButton(onClick = onDone, modifier = Modifier.cursorForHand()) {
+            Text(stringResource(Res.string.filter_done), fontWeight = FontWeight.Medium)
+        }
+    }
+}
+
 /** A row of a one-choice menu: the current choice is highlighted, in bold, with a tick. */
 @Composable
-private fun DropdownSingleChoiceItem(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun DropdownSingleChoiceItem(label: String, selected: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label, fontWeight = if (selected) FontWeight.Medium else null) },
         onClick = onClick,
@@ -349,7 +385,7 @@ fun <T> DropdownChoiceMenuWithSearch(
         InputField(
             value = placeholder ?: stringResource(Res.string.filter_any_value),
             isPlaceholder = selectedOptions.isEmpty(),
-            chips = selectedOptions.map { FieldChip(it.label) },
+            chips = chipsFor(selectedOptions.map { it.label }),
             modifier = Modifier
                 .menuAnchor(PrimaryNotEditable)
                 .then(textFieldModifier),
@@ -408,6 +444,12 @@ fun <T> DropdownChoiceMenuWithSearch(
                     )
                 }
             }
+            MenuFooter(
+                onClear = if (selectedOptions.isNotEmpty()) {
+                    { selectedOptions.toList().forEach(onOptionSelect) }
+                } else null,
+                onDone = { isExpanded = false },
+            )
         }
     }
 }
@@ -603,6 +645,7 @@ fun TagFiltersDropdownMenu(
                     exclusionMode = exclusionMode,
                     onExclusionModeChange = onExclusionModeChange
                 )
+                MenuFooter(onClear = null, onDone = { isExpanded = false })
 
             }
         }

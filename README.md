@@ -285,7 +285,10 @@ Changes compared to upstream:
 - **Nicer dropdowns everywhere** (filters, Settings, library and user editing): fields are rounded (following the
   Corners setting) and outlined; menus are rounded cards and the current choice is highlighted with a tick. Filter
   fields show their choices as small chips with "+N" for the rest (excluded tags struck through in red) instead of
-  a cut-off comma list, and a filter that is in use gets the accent outline.
+  a cut-off comma list, and a filter that is in use gets the accent outline. Three or more years in a row show as
+  one range ("2012 – 2014"). Menus where several things can be picked end with Clear and Done, and the Filters
+  sheet's heading has "Reset all (N)" while filters are on (it replaces the Reset button at the bottom). The sort
+  menu above Browse uses the same highlighted rows.
 - **Next up card**: the end-of-book page in the paged and panel readers shows the next book's cover, whether it's
   on the device (tablet icon) or streamed (cloud), and a one-tap **Continue** button.
 - **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on

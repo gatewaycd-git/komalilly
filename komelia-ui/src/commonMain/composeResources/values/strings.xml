@@ -380,6 +380,8 @@
 
     <string name="filter_any_value">Any</string>
     <string name="filter_search">Search</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_done">Done</string>
     <string name="filter_tags_search">Search tags</string>
     <string name="filter_tags_reset">Reset</string>
     <string name="filter_tags_genre_label">Genre</string>
@@ -667,7 +669,7 @@
     <string name="browse_search_books">Search books</string>
     <string name="browse_clear_search">Clear search</string>
     <string name="browse_filters">Filters</string>
-    <string name="browse_filters_reset">Reset</string>
+    <string name="browse_filters_reset_all">Reset all (%1$d)</string>
     <string name="browse_clear_all">Clear all</string>
     <string name="browse_no_results">Nothing matches. Remove a filter or change the search.</string>
     <string name="browse_remove_filter">Remove filter %1$s</string>

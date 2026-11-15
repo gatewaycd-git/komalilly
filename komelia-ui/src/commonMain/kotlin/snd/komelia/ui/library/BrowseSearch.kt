@@ -31,7 +31,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,7 +60,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_clear_all
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_clear_search
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_filters
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_filters_reset
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_filters_reset_all
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_remove_filter
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_search
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_no_results
@@ -69,8 +69,8 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.Button
 import snd.komelia.ui.common.components.FilledTonalButton
-import snd.komelia.ui.common.components.OutlinedButton
 import snd.komelia.ui.common.components.TextButton
+import snd.komelia.ui.common.components.DropdownSingleChoiceItem
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.theme.pillShape
 
@@ -331,16 +331,17 @@ private fun SortChip(choices: List<SortChoice>) {
             )
             Icon(Icons.Default.ArrowDropDown, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            shape = MaterialTheme.shapes.large,
+            containerColor = colors.surfaceContainerLow,
+            border = BorderStroke(1.dp, colors.outlineVariant),
+        ) {
             choices.forEach { choice ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            choice.label,
-                            fontWeight = if (choice.selected) FontWeight.Medium else FontWeight.Normal,
-                            color = if (choice.selected) colors.primary else colors.onSurface,
-                        )
-                    },
+                DropdownSingleChoiceItem(
+                    label = choice.label,
+                    selected = choice.selected,
                     onClick = {
                         open = false
                         choice.onSelect()
@@ -352,14 +353,15 @@ private fun SortChip(choices: List<SortChoice>) {
 }
 
 /**
- * The Filters sheet: the filter fields ([content], given the width each field should take), then Reset and a
- * button that closes the sheet and says how many results there are. Centred and narrower on wide screens.
+ * The Filters sheet: a heading with "Reset all (N)" while [appliedCount] filters are on, the filter fields
+ * ([content], given the width each field should take), then a button that closes the sheet and says how many
+ * results there are. Centred and narrower on wide screens.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowseFiltersSheet(
     resultLabel: String,
-    resetEnabled: Boolean,
+    appliedCount: Int,
     onReset: () -> Unit,
     onDismiss: () -> Unit,
     content: @Composable (fieldWidth: Dp) -> Unit,
@@ -371,11 +373,21 @@ fun BrowseFiltersSheet(
         sheetMaxWidth = 600.dp,
     ) {
         Column(Modifier.padding(horizontal = 18.dp).navigationBarsPadding()) {
-            Text(
-                stringResource(Res.string.browse_filters),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 12.dp),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 40.dp),
+            ) {
+                Text(
+                    stringResource(Res.string.browse_filters),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                if (appliedCount > 0) {
+                    TextButton(onClick = onReset, modifier = Modifier.cursorForHand()) {
+                        Text(stringResource(Res.string.browse_filters_reset_all, appliedCount))
+                    }
+                }
+            }
             BoxWithConstraints(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 // two fields side by side when there's room, otherwise one per row
                 val fieldWidth = if (maxWidth >= 480.dp) (maxWidth - 10.dp) / 2 else maxWidth
@@ -385,9 +397,6 @@ fun BrowseFiltersSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp),
             ) {
-                OutlinedButton(onClick = onReset, enabled = resetEnabled, modifier = Modifier.cursorForHand()) {
-                    Text(stringResource(Res.string.browse_filters_reset))
-                }
                 Button(onClick = onDismiss, modifier = Modifier.cursorForHand()) { Text(resultLabel) }
             }
         }
