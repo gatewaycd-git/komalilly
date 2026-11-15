@@ -864,7 +864,7 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
     override suspend fun putPreferLocalContent(prefer: Boolean) {
     }
 
-    override fun getServerUnreachableTimeout(): Flow<Int> = flowOf(30)
+    override fun getServerUnreachableTimeout(): Flow<Int> = flowOf(15)
 
     override suspend fun putServerUnreachableTimeout(seconds: Int) {
     }

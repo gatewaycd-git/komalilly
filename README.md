@@ -142,6 +142,9 @@ Changes compared to upstream:
 - **Calmer error pages**: an icon, a short title ("Can't reach the server" / "Something went wrong"), the details,
   and Try again / Go back buttons, matching the "Waiting for the server" page. The offline timeout setting says
   what happens at the timeout: "Switch to downloads after..." or "Ask about going offline after...".
+- **Server unreachable timer defaults to 15 seconds** (was 30): the app switches to downloads (or asks) sooner when
+  the server stops answering. Installs still on 30 move to 15 once (offline migration V11); 30 s and longer can
+  still be picked in Settings > Downloads & offline.
 - **One "Sort & filter" button** on series pages: the book list shows the count plus a single Sort & filter button
   (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
   and Grid/List moved into the filter sheet.

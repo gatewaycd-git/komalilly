@@ -18,7 +18,7 @@ data class OfflineSettings(
     val dataSyncDate: Instant? = null,
     /** Read downloaded books from the device even when online. On by default. */
     val preferLocalContent: Boolean = true,
-    val serverUnreachableTimeoutSeconds: Int = 30,
+    val serverUnreachableTimeoutSeconds: Int = 15,
     val autoOfflineOnStartup: Boolean = true,
     val checkOutdatedDownloads: Boolean = false,
     /** Android: downloads wait for Wi-Fi (an unmetered network). */

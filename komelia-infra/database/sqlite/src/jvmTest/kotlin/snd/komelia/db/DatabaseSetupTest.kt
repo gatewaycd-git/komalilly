@@ -80,7 +80,7 @@ class DatabaseSetupTest {
         assertTrue(settings.getMoveDownloadsOnLocationChange().first(), "move downloads on location change")
         assertFalse(settings.getCheckOutdatedDownloads().first())
         assertFalse(settings.getKeepNextEnabled().first())
-        assertEquals(30, settings.getServerUnreachableTimeout().first())
+        assertEquals(15, settings.getServerUnreachableTimeout().first(), "server unreachable timer")
     }
 
     @Test
