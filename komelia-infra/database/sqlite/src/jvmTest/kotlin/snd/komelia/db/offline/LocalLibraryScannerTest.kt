@@ -258,6 +258,69 @@ class LocalLibraryScannerTest {
         assertTrue(file.exists(), "the scanner never touches the files")
     }
 
+    private fun imageFolder(folder: File, pages: List<String>) {
+        folder.mkdirs()
+        pages.forEach { folder.resolve(it).writeText("image $it") }
+    }
+
+    @Test
+    fun aFolderOfImagesIsABookWithItsPagesInOrder() {
+        imageFolder(root.resolve("Bone/Bone 03"), listOf("10.jpg", "2.webp", "1.png", "notes.txt"))
+        cbz(root.resolve("Bone/Bone 02.cbz"), listOf("1.png"))
+        root.resolve("Bone/empty").mkdirs() // no images directly inside: not a book
+        imageFolder(root.resolve("Bone/.komalilly"), listOf("x.jpg")) // hidden: not a book
+        imageFolder(root.resolve("Bone/Bone 04/extras"), listOf("1.jpg")) // images one level too deep: not a book
+        addLibrary()
+
+        val result = scan()
+
+        assertEquals(2, result.booksAdded)
+        val (cbzBook, folderBook) = books("Bone")
+        assertEquals("Bone 02", cbzBook.name)
+        assertEquals("Bone 03", folderBook.name)
+        val media = runBlocking { repos.mediaRepository.get(folderBook.id) }
+        assertEquals(KomgaMediaStatus.READY, media.status)
+        assertEquals(listOf("1.png", "2.webp", "10.jpg"), media.pages.map { File(it.fileName).name })
+        assertEquals(listOf("image/png", "image/webp", "image/jpeg"), media.pages.map { it.mediaType })
+        val expectedSize = listOf("image 1.png", "image 2.webp", "image 10.jpg").sumOf { it.length.toLong() }
+        assertEquals(expectedSize, folderBook.sizeBytes)
+
+        val page3 = runBlocking { env.offline.komgaApi.bookApi.getPage(folderBook.id, 3) }
+        assertContentEquals("image 10.jpg".toByteArray(), page3)
+        val cover = runBlocking { repos.thumbnailBookRepository.findSelectedByBookId(folderBook.id) }
+        assertContentEquals("image 1.".toByteArray(), cover?.thumbnail)
+    }
+
+    @Test
+    fun addingAnImageToAFolderBookIsNoticed() {
+        val folder = root.resolve("Bone/Bone 03")
+        imageFolder(folder, listOf("1.png", "2.png"))
+        addLibrary()
+        scan()
+
+        folder.resolve("3.png").writeText("image 3.png")
+        folder.resolve("3.png").setLastModified(System.currentTimeMillis() + 60_000)
+        val again = scan()
+
+        assertEquals(1, again.booksUpdated)
+        assertEquals(3, runBlocking { repos.mediaRepository.get(books("Bone").single().id) }.pageCount)
+    }
+
+    @Test
+    fun aPageEntryOutsideItsBookIsRefused() {
+        imageFolder(root.resolve("Bone/Bone 03"), listOf("1.png"))
+        root.resolve("secret.txt").writeText("not a page")
+        addLibrary()
+        scan()
+        val book = books("Bone").single()
+        val media = runBlocking { repos.mediaRepository.get(book.id) }
+        val outside = media.pages.single().copy(fileName = root.resolve("secret.txt").path)
+        runBlocking { repos.mediaRepository.save(media.copy(pages = listOf(outside))) }
+
+        val read = runCatching { runBlocking { env.offline.komgaApi.bookApi.getPage(book.id, 1) } }
+        assertTrue(read.isFailure)
+    }
+
     @Test
     fun theLocalSeriesIsListedThroughTheOfflineApi() {
         cbz(root.resolve("Bone/Bone 01.cbz"), listOf("1.png"))

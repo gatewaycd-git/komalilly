@@ -33,8 +33,12 @@ expect class LocalFolderAccess() {
     /** The folder's direct children, files and folders, unsorted. */
     suspend fun list(folderKey: String): List<LocalEntry>
 
+    /** The location key of any file or folder, the same form [list] gives. */
+    fun locationKey(file: PlatformFile): String
+
     /** A file the book readers and extractors can open. */
     fun fileOf(key: String): PlatformFile
 
-    suspend fun readBytes(key: String): ByteArray
+    /** Blocking: call it off the main thread. Page reads use it from the readers' IO threads. */
+    fun readBytes(key: String): ByteArray
 }

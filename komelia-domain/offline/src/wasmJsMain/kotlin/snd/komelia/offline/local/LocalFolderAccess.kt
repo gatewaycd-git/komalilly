@@ -9,6 +9,7 @@ actual class LocalFolderAccess actual constructor() {
     actual suspend fun displayName(folderKey: String): String? = null
     actual suspend fun isReachable(folderKey: String): Boolean = false
     actual suspend fun list(folderKey: String): List<LocalEntry> = emptyList()
+    actual fun locationKey(file: PlatformFile): String = file.toString()
     actual fun fileOf(key: String): PlatformFile = error("Local libraries aren't available in the web app")
-    actual suspend fun readBytes(key: String): ByteArray = error("Local libraries aren't available in the web app")
+    actual fun readBytes(key: String): ByteArray = error("Local libraries aren't available in the web app")
 }

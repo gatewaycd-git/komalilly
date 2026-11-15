@@ -75,13 +75,18 @@ actual class LocalFolderAccess actual constructor() {
         }
     }
 
+    actual fun locationKey(file: PlatformFile): String = when (val f = file.androidFile) {
+        is AndroidFile.FileWrapper -> f.file.absoluteFile.normalize().path
+        is AndroidFile.UriWrapper -> f.uri.toString()
+    }
+
     actual fun fileOf(key: String): PlatformFile =
         if (isContent(key)) PlatformFile(Uri.parse(key)) else PlatformFile(File(key))
 
-    actual suspend fun readBytes(key: String): ByteArray = withContext(Dispatchers.IO) {
-        if (!isContent(key)) return@withContext File(key).readBytes()
+    actual fun readBytes(key: String): ByteArray {
+        if (!isContent(key)) return File(key).readBytes()
         val stream = resolver.openInputStream(Uri.parse(key)) ?: error("Can't open $key")
-        stream.use { it.readBytes() }
+        return stream.use { it.readBytes() }
     }
 
     private fun listFiles(folderKey: String): List<LocalEntry> {

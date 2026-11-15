@@ -98,9 +98,7 @@ class LocalLibraryScanner(
         existing: OfflineSeries?,
         now: Instant,
     ): Result {
-        val files = access.list(folder.key)
-            .filter { !it.isDirectory && !LocalNames.isHidden(it.name) && LocalNames.bookKind(it.name) != null }
-            .sortedWith(compareBy(NaturalOrder) { it.name })
+        val files = bookCandidates(folder)
 
         val seriesId = existing?.id ?: KomgaSeriesId(newId())
         val series = OfflineSeries(
@@ -124,9 +122,9 @@ class LocalLibraryScanner(
         val existingBooks = bookRepository.findAll(seriesId).associateBy { it.url }
         var result = Result()
         files.forEachIndexed { index, file ->
-            result = result + scanBook(library, series, file, index + 1, existingBooks[file.key], now)
+            result = result + scanBook(library, series, file, index + 1, existingBooks[file.entry.key], now)
         }
-        val keys = files.map { it.key }.toSet()
+        val keys = files.map { it.entry.key }.toSet()
         for (gone in existingBooks.values.filter { it.url !in keys && !it.deleted }) {
             bookRepository.save(gone.copy(deleted = true, lastModified = now))
             result = result.copy(booksMissing = result.booksMissing + 1)
@@ -135,14 +133,38 @@ class LocalLibraryScanner(
         return result
     }
 
+    /** A book found in a series folder: a book file, or a folder with images directly in it. */
+    private class Candidate(val entry: LocalEntry, val kind: LocalBookKind, val images: List<LocalEntry> = emptyList())
+
+    private suspend fun bookCandidates(seriesFolder: LocalEntry): List<Candidate> {
+        val children = access.list(seriesFolder.key).filterNot { LocalNames.isHidden(it.name) }
+        val files = children.filter { !it.isDirectory }
+            .mapNotNull { entry -> LocalNames.bookKind(entry.name)?.let { Candidate(entry, it) } }
+        val folders = children.filter { it.isDirectory }.mapNotNull { dir ->
+            val images = access.list(dir.key)
+                .filter { !it.isDirectory && !LocalNames.isHidden(it.name) }
+                .filter { LocalNames.imageMediaType(it.name) != null }
+                .sortedWith(compareBy(NaturalOrder) { it.name })
+            // size and newest image time stand in for a file's size and time, so changes inside are noticed
+            if (images.isEmpty()) null
+            else Candidate(
+                dir.copy(size = images.sumOf { it.size }, lastModified = images.maxOf { it.lastModified }),
+                LocalBookKind.IMAGE_FOLDER,
+                images,
+            )
+        }
+        return (files + folders).sortedWith(compareBy(NaturalOrder) { it.entry.name })
+    }
+
     private suspend fun scanBook(
         library: LocalLibrary,
         series: OfflineSeries,
-        file: LocalEntry,
+        candidate: Candidate,
         number: Int,
         existing: OfflineBook?,
         now: Instant,
     ): Result {
+        val file = candidate.entry
         val modified = file.lastModified.toInstantOr(now)
         // the database keeps file times to the second
         val unchanged = existing != null && !existing.deleted && existing.sizeBytes == file.size &&
@@ -153,17 +175,18 @@ class LocalLibraryScanner(
         }
 
         val bookId = existing?.id ?: KomgaBookId(newId())
-        val analysis = runCatching { analyze(bookId, file) }.getOrElse { e ->
+        val analysis = runCatching { analyze(bookId, candidate) }.getOrElse { e ->
             if (e is CancellationException) throw e
             logger.warn(e) { "Can't read local book ${file.name}" }
-            Analysis(failedMedia(bookId, file, e.message ?: e.toString()), null, null)
+            Analysis(failedMedia(bookId, candidate.kind, e.message ?: e.toString()), null, null)
         }
 
         val book = OfflineBook(
             id = bookId,
             seriesId = series.id,
             libraryId = library.libraryId,
-            name = LocalNames.bookTitle(file.name),
+            name = if (candidate.kind == LocalBookKind.IMAGE_FOLDER) LocalNames.seriesName(file.name)
+            else LocalNames.bookTitle(file.name),
             number = number,
             deleted = false,
             fileHash = "",
@@ -212,13 +235,32 @@ class LocalLibraryScanner(
 
     private class Analysis(val media: OfflineMedia, val comicInfo: ComicInfo?, val cover: LocalCover?)
 
-    private suspend fun analyze(bookId: KomgaBookId, file: LocalEntry): Analysis =
-        when (LocalNames.bookKind(file.name)) {
-            LocalBookKind.ZIP -> analyzeZip(bookId, file)
-            LocalBookKind.PDF -> analyzePdf(bookId, file)
+    private suspend fun analyze(bookId: KomgaBookId, candidate: Candidate): Analysis =
+        when (candidate.kind) {
+            LocalBookKind.ZIP -> analyzeZip(bookId, candidate.entry)
+            LocalBookKind.PDF -> analyzePdf(bookId, candidate.entry)
             LocalBookKind.EPUB -> Analysis(epubMedia(bookId), null, null)
-            null -> error("Not a book file: ${file.name}")
+            LocalBookKind.IMAGE_FOLDER -> analyzeFolder(bookId, candidate.images)
         }
+
+    /** Each page's file name is the image's own key, so a page opens directly, without searching the folder. */
+    private suspend fun analyzeFolder(bookId: KomgaBookId, images: List<LocalEntry>): Analysis {
+        val cover = covers?.let { maker -> coverOf(maker, access.readBytes(images.first().key)) }
+        val media = OfflineMedia(
+            bookId = bookId,
+            status = KomgaMediaStatus.READY,
+            mediaType = LocalFolderPages.MEDIA_TYPE,
+            mediaProfile = MediaProfile.DIVINA,
+            comment = "",
+            epubDivinaCompatible = false,
+            pageCount = images.size,
+            pages = images.map { image ->
+                val type = checkNotNull(LocalNames.imageMediaType(image.name))
+                OfflineBookPage(bookId, image.key, type, width = null, height = null, fileSize = image.size)
+            },
+        )
+        return Analysis(media, null, cover)
+    }
 
     private suspend fun analyzeZip(bookId: KomgaBookId, file: LocalEntry): Analysis {
         val platformFile = access.fileOf(file.key)
@@ -227,7 +269,9 @@ class LocalLibraryScanner(
             .filter { !LocalNames.isHidden(it.name.substringAfterLast('/')) && !it.name.startsWith("__MACOSX/") }
             .mapNotNull { entry -> LocalNames.imageMediaType(entry.name)?.let { entry to it } }
             .sortedWith(compareBy(NaturalOrder) { it.first.name })
-        if (pages.isEmpty()) return Analysis(failedMedia(bookId, file, "No images in this file"), null, null)
+        if (pages.isEmpty()) {
+            return Analysis(failedMedia(bookId, LocalBookKind.ZIP, "No images in this file"), null, null)
+        }
 
         val comicInfo = entries.firstOrNull { it.name.equals("ComicInfo.xml", ignoreCase = true) }
             ?.let { archives.read(platformFile, it.name) }
@@ -253,7 +297,9 @@ class LocalLibraryScanner(
     private suspend fun analyzePdf(bookId: KomgaBookId, file: LocalEntry): Analysis {
         val platformFile = access.fileOf(file.key)
         val count = pdf?.pageCount(platformFile) ?: 0
-        if (pdf == null || count <= 0) return Analysis(failedMedia(bookId, file, "Can't read this PDF"), null, null)
+        if (pdf == null || count <= 0) {
+            return Analysis(failedMedia(bookId, LocalBookKind.PDF, "Can't read this PDF"), null, null)
+        }
         val cover = covers?.let { coverOf(it, pdf.renderPage(platformFile, 0)) }
         val media = OfflineMedia(
             bookId = bookId,
@@ -287,10 +333,10 @@ class LocalLibraryScanner(
             null
         }
 
-    private fun failedMedia(bookId: KomgaBookId, file: LocalEntry, reason: String) = OfflineMedia(
+    private fun failedMedia(bookId: KomgaBookId, kind: LocalBookKind, reason: String) = OfflineMedia(
         bookId = bookId,
         status = KomgaMediaStatus.ERROR,
-        mediaType = LocalNames.bookKind(file.name)?.mediaType,
+        mediaType = kind.mediaType,
         mediaProfile = null,
         comment = reason,
         epubDivinaCompatible = false,

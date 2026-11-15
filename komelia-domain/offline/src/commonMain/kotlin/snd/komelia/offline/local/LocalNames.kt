@@ -6,6 +6,9 @@ enum class LocalBookKind(val mediaType: String) {
     ZIP("application/zip"),
     PDF("application/pdf"),
     EPUB("application/epub+zip"),
+
+    /** A folder of images inside a series folder (Series/Book/001.jpg …); its pages are read straight from it. */
+    IMAGE_FOLDER(LocalFolderPages.MEDIA_TYPE),
 }
 
 /** Naming rules for local libraries: names come from folders and files, nothing is guessed beyond that. */

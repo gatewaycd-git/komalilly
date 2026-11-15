@@ -97,6 +97,8 @@ import snd.komelia.offline.tasks.model.TaskAddedEvent
 import snd.komelia.offline.tasks.repository.OfflineTasksRepository
 import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.actions.UserKomgaImportAction
+import snd.komelia.offline.local.LocalFolderAccess
+import snd.komelia.offline.local.LocalFolderPages
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
@@ -187,7 +189,12 @@ abstract class OfflineModule(
             logJournalRepository = repositories.logJournalRepository,
             events = bookDownloadEvents
         )
-        val fileService = BookContentExtractors(createDivinaExtractors(), createEpubExtractor(), createPdfExtractor())
+        // fork: image-folder books in local libraries read their pages straight from the folder
+        val fileService = BookContentExtractors(
+            createDivinaExtractors() + LocalFolderPages(LocalFolderAccess()),
+            createEpubExtractor(),
+            createPdfExtractor(),
+        )
 
         val offlineServerFlow = offlineUserId
             .map { repositories.mediaServerRepository.findByUserId(it) }

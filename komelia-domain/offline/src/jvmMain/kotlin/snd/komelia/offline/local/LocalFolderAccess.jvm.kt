@@ -33,7 +33,9 @@ actual class LocalFolderAccess actual constructor() {
         }
     }
 
+    actual fun locationKey(file: PlatformFile): String = file.file.absoluteFile.normalize().path
+
     actual fun fileOf(key: String): PlatformFile = PlatformFile(File(key))
 
-    actual suspend fun readBytes(key: String): ByteArray = withContext(Dispatchers.IO) { File(key).readBytes() }
+    actual fun readBytes(key: String): ByteArray = File(key).readBytes()
 }
