@@ -68,6 +68,19 @@ class DownloadIntegrationTest {
     }
 
     @Test
+    fun downloadingASeriesSkipsItsUnavailableBooks() = runBlocking {
+        // a book Komga marks deleted has no file: the series download must not try it (it can only fail).
+        // The fake answers the book search with every book, so this also covers a server ignoring the condition.
+        volume2.deleted = true
+        env.offline.taskEmitter.downloadSeries(KomgaSeriesId(saga.id))
+
+        env.eventually("the available books are downloaded") { env.downloadedFiles().size == 2 }
+        assertEquals(listOf("$sagaFolder/Volume 01.cbz", "$sagaFolder/Volume 03.cbz"), env.downloadedFiles())
+        val fileRequest = "GET /api/v1/books/${volume2.id}/file"
+        assertTrue(komga.requests.none { it == fileRequest }, "the unavailable book was requested")
+    }
+
+    @Test
     fun otherBooksOfTheSeriesAreListedWithoutFiles() = runBlocking {
         download(volume1)
 

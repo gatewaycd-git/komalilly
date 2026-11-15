@@ -25,6 +25,8 @@ class FakeKomga : AutoCloseable {
         val pages: List<String>,
         @Volatile var file: ByteArray,
         @Volatile var title: String,
+        /** Komga keeps a book whose file is gone, marked deleted ("Unavailable"), until the trash is emptied. */
+        @Volatile var deleted: Boolean = false,
     )
 
     val libraries = ConcurrentHashMap<String, Library>()
@@ -207,7 +209,7 @@ class FakeKomga : AutoCloseable {
             "number":"${book.number}","numberLock":false,"numberSort":${book.number}.0,"numberSortLock":false,
             "releaseDate":null,"releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,
             "isbn":"","isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
-            "readProgress":null,"deleted":false,"fileHash":"","oneshot":false}
+            "readProgress":null,"deleted":${book.deleted},"fileHash":"","oneshot":false}
         """.trimIndent()
     }
 

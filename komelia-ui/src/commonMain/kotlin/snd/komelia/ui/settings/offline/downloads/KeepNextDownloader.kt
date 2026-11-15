@@ -117,7 +117,8 @@ class KeepNextDownloader(
             val targets = books.drop(firstOpen)
                 .filter { it.readProgress?.completed != true }
                 .take(count)
-                .filter { !it.downloaded }
+                // unavailable (deleted on the server) books have no file to download
+                .filter { !it.downloaded && !it.deleted }
             for (book in targets) {
                 val queue = mutex.withLock { requested.add(book.id) }
                 if (queue) {

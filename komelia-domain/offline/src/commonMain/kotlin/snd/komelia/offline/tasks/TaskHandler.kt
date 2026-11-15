@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.tasks
 
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -26,7 +27,7 @@ import snd.komelia.offline.tasks.model.TaskData.ScanLibrary
 import snd.komelia.offline.tasks.model.TaskEntry
 import snd.komga.client.book.KomgaBookClient
 import snd.komga.client.common.KomgaPageRequest
-import snd.komga.client.search.anyOfBooks
+import snd.komga.client.search.allOfBooks
 
 private val logger = KotlinLogging.logger { }
 
@@ -79,12 +80,17 @@ class TaskHandler(
             }
 
             is DownloadSeries -> {
+                // fork: not the books Komga marks deleted ("Unavailable"): their files are gone, so their
+                // download can only fail
                 val books = komgaBookClient.getBookList(
-                    conditionBuilder = anyOfBooks { seriesId { isEqualTo(task.seriesId) } },
+                    conditionBuilder = allOfBooks {
+                        seriesId { isEqualTo(task.seriesId) }
+                        isNotDeleted()
+                    },
                     pageRequest = KomgaPageRequest(unpaged = true)
                 ).content
 
-                books.forEach { taskEmitter.downloadBook(it.id) }
+                books.filterNot { it.deleted }.forEach { taskEmitter.downloadBook(it.id) }
             }
 
             is TaskData.DownloadBookCancel -> downloadManager.cancelBookDownload(task.bookId)

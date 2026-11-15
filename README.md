@@ -159,6 +159,10 @@ Changes compared to upstream:
   (genres, publisher, language, age rating, publication status, complete) stay on Series: Komga's book search
   doesn't know them. Also fixed: Browse > Books listed unavailable (deleted) books even with "Show unavailable
   books" off; `HideDeletedTest` now covers that list too.
+- **Downloads skip unavailable books**: downloading a whole series no longer queues the books Komga marks deleted
+  ("Unavailable": their files are gone, so the download could only fail). The same goes for "Keep next books
+  downloaded" and for Download on a multi-book selection. `DownloadIntegrationTest` downloads a series with one
+  unavailable book against the stand-in Komga and checks that book's file is never requested.
 - **Up next on series pages**: the book the Continue button opens gets an orange outline, labelled "Reading" (in progress) or "Up next"
   (first unread),
   so you can see where you are at a glance (finished books keep their ✓; covers are never faded for being read,

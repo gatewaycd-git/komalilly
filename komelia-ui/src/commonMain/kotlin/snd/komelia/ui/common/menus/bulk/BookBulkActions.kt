@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus.bulk
 
 import androidx.compose.material.icons.Icons
@@ -230,7 +231,8 @@ data class BookBulkActions(
             }
         },
         download = { books ->
-            books.forEach { book ->
+            // fork: unavailable (deleted on the server) books in the selection are skipped: no file to download
+            books.filterNot { it.deleted }.forEach { book ->
                 checkNotNull(taskEmitter).downloadBook(book.id)
             }
         },
