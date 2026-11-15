@@ -2,6 +2,7 @@
 package snd.komelia.offline.local
 
 import android.content.ContentResolver
+import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
@@ -118,6 +119,19 @@ actual class LocalFolderAccess actual constructor() {
                 }
             }
         }
+    }
+
+    actual fun comparablePath(key: String): String {
+        if (!isContent(key)) return File(key).absoluteFile.normalize().path
+        val uri = Uri.parse(key)
+        // external storage document ids are "volume:path/inside"
+        return "${uri.authority}/${documentIdOf(uri).replace(':', '/')}"
+    }
+
+    actual fun release(folderKey: String) {
+        if (!isContent(folderKey)) return
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        runCatching { resolver.releasePersistableUriPermission(Uri.parse(folderKey), flags) }
     }
 
     actual fun locationKey(file: PlatformFile): String = when (val f = file.androidFile) {

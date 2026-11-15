@@ -1,6 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.tasks
 
 import io.github.vinceglb.filekit.PlatformFile
+import snd.komelia.offline.local.LocalFolderGuard
+import snd.komelia.offline.local.repository.LocalLibraryRepository
+import snd.komelia.offline.sync.locationKey
 import kotlinx.coroutines.flow.MutableSharedFlow
 import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.model.BookMetadataPatchCapability
@@ -22,7 +26,9 @@ import snd.komga.client.series.KomgaSeriesId
 
 class OfflineTaskEmitter(
     private val tasksRepository: OfflineTasksRepository,
-    private val tasksFlow: MutableSharedFlow<TaskAddedEvent>
+    private val tasksFlow: MutableSharedFlow<TaskAddedEvent>,
+    /** fork: local library folders, whose files are never deleted (also checked when the task runs). */
+    private val localLibraryRepository: LocalLibraryRepository? = null,
 ) {
 
     suspend fun scanLibrary(
@@ -116,6 +122,9 @@ class OfflineTaskEmitter(
         file: PlatformFile,
         priority: Int = DEFAULT_PRIORITY,
     ) {
+        // fork: checked here too, while the library is still known (removing a local library forgets its folder)
+        val localFolders = localLibraryRepository?.findAll()?.map { it.folder }.orEmpty()
+        if (LocalFolderGuard.isInside(file.locationKey(), localFolders)) return
         submitTask(
             TaskEntry(
                 priority = priority,

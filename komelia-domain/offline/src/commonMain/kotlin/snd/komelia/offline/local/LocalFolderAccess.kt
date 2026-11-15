@@ -33,6 +33,15 @@ expect class LocalFolderAccess() {
     /** The folder's direct children, files and folders, unsorted. */
     suspend fun list(folderKey: String): List<LocalEntry>
 
+    /**
+     * A plain path for comparing folders (is one inside another?). On Android two picked folders have unrelated
+     * URIs even when one contains the other; this gives "storage:path/inside" for both.
+     */
+    fun comparablePath(key: String): String
+
+    /** Gives up the app's access to a folder the user picked (when its library is removed). */
+    fun release(folderKey: String)
+
     /** The location key of any file or folder, the same form [list] gives. */
     fun locationKey(file: PlatformFile): String
 

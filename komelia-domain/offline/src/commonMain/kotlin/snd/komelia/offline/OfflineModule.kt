@@ -97,7 +97,11 @@ import snd.komelia.offline.tasks.model.TaskAddedEvent
 import snd.komelia.offline.tasks.repository.OfflineTasksRepository
 import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.actions.UserKomgaImportAction
+import snd.komelia.offline.local.LocalArchiveReader
+import snd.komelia.offline.local.LocalCoverMaker
 import snd.komelia.offline.local.LocalFolderAccess
+import snd.komelia.offline.local.LocalLibraries
+import snd.komelia.offline.local.LocalLibraryScanner
 import snd.komelia.offline.local.LocalFolderPages
 import snd.komelia.offline.local.LocalSidecarSync
 import snd.komelia.offline.local.LocalSidecarWriter
@@ -142,6 +146,9 @@ abstract class OfflineModule(
 ) {
     private val moduleScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
+    /** fork: makes local books' covers; set by the app (it owns the image decoder) before [initDependencies]. */
+    var localCoverMaker: LocalCoverMaker? = null
+
     fun initDependencies(): OfflineDependencies {
 
         val komgaEvents = MutableSharedFlow<KomgaEvent>(
@@ -157,7 +164,8 @@ abstract class OfflineModule(
         val taskAddedEventFlow = MutableSharedFlow<TaskAddedEvent>(0, Int.MAX_VALUE, BufferOverflow.SUSPEND)
         val taskEmitter = OfflineTaskEmitter(
             tasksRepository = repositories.tasksRepository,
-            tasksFlow = taskAddedEventFlow
+            tasksFlow = taskAddedEventFlow,
+            localLibraryRepository = repositories.localLibraryRepository,
         )
         val actions = createActions(
             isOffline = isOffline,
@@ -297,6 +305,36 @@ abstract class OfflineModule(
         ).start(komgaEvents)
         taskProcessor.initialize()
 
+        // fork: local libraries: folders on this device read in place, scanned when the app starts
+        val localAccess = LocalFolderAccess()
+        val localLibraries = LocalLibraries(
+            access = localAccess,
+            localLibraries = repositories.localLibraryRepository,
+            libraries = repositories.libraryRepository,
+            series = repositories.seriesRepository,
+            scanner = LocalLibraryScanner(
+                access = localAccess,
+                archives = LocalArchiveReader(),
+                // its own instance: the readers' one keeps the open PDF to themselves
+                pdf = createPdfExtractor(),
+                covers = localCoverMaker,
+                seriesRepository = repositories.seriesRepository,
+                seriesMetadataRepository = repositories.seriesMetadataRepository,
+                aggregationRepository = repositories.bookMetadataAggregationRepository,
+                bookRepository = repositories.bookRepository,
+                bookMetadataRepository = repositories.bookMetadataRepository,
+                mediaRepository = repositories.mediaRepository,
+                thumbnailRepository = repositories.thumbnailBookRepository,
+                readProgressRepository = repositories.readProgressRepository,
+                aggregateSeries = { actions.get<SeriesAggregateBookMetadataAction>().execute(it) },
+            ),
+            libraryDelete = actions.get(),
+            downloadsDirectory = repositories.offlineSettingsRepository.getDownloadDirectory(),
+            events = komgaEvents,
+            scope = moduleScope,
+        )
+        localLibraries.rescanAll()
+
         return OfflineDependencies(
             actions = actions,
             taskEmitter = taskEmitter,
@@ -305,7 +343,8 @@ abstract class OfflineModule(
             downloadService = downloadService,
             repositories = repositories,
             fileService = fileService,
-            komgaApi = komgaApi
+            komgaApi = komgaApi,
+            localLibraries = localLibraries,
         )
     }
 

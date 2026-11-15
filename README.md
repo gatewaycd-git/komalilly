@@ -35,6 +35,11 @@ Changes compared to upstream:
   The app writes these files itself when a local book or series is edited or its reading progress changes (progress
   at most every 2 seconds per book, the last change always kept), as a temporary file swapped in, and merges series
   edits into Mylar's series.json keeping its other fields. It only ever writes in `.komalilly` and that series.json.
+  Libraries are added, renamed, rescanned and removed through one service (folders that overlap another library or
+  the download folder are refused); scans run in the background when the app starts and on request, with live
+  progress and a "can't reach this folder" state. Removing a library only removes it from the app: file deletion is
+  refused both when it's queued and when it runs, and the folder is forgotten last. Covers come from the app's own
+  image decoder (every format the readers show), saved as small JPEGs.
 - **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
   default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or

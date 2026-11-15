@@ -63,6 +63,7 @@ import snd.komelia.image.processing.ImageProcessingPipeline
 import snd.komelia.komga.api.KomgaApi
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.OfflineDependencies
+import snd.komelia.offline.local.DecoderCoverMaker
 import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.OfflineRepositories
 import snd.komelia.onnxruntime.OnnxRuntime
@@ -173,7 +174,7 @@ abstract class AppModule {
                     .stateIn(initScope),
                 onlineServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope),
                 isOffline = isOffline,
-            )?.initDependencies()
+            )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
         }
 
         val komgaApi = useOfflineData.map { offline ->

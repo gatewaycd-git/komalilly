@@ -73,7 +73,8 @@ class LocalLibraryScanner(
         val booksFailed: Int = 0,
     )
 
-    suspend fun scan(library: LocalLibrary): Result {
+    /** [onProgress] gets (series done, series total) as the scan goes. */
+    suspend fun scan(library: LocalLibrary, onProgress: suspend (Int, Int) -> Unit = { _, _ -> }): Result {
         val now = clock.now()
         val existingSeries = seriesRepository.findAllByLibraryId(library.libraryId).associateBy { it.url }
         val seriesFolders = access.list(library.folder)
@@ -82,10 +83,11 @@ class LocalLibraryScanner(
 
         var result = Result(series = seriesFolders.size)
         val seen = mutableSetOf<String>()
-        for (folder in seriesFolders) {
+        onProgress(0, seriesFolders.size)
+        seriesFolders.forEachIndexed { index, folder ->
             seen += folder.key
-            val series = existingSeries[folder.key]
-            result = result + scanSeries(library, folder, series, now)
+            result = result + scanSeries(library, folder, existingSeries[folder.key], now)
+            onProgress(index + 1, seriesFolders.size)
         }
         // series folders that are gone: their books become unavailable, nothing is deleted
         for (gone in existingSeries.values.filter { it.url !in seen && !it.deleted }) {

@@ -55,11 +55,19 @@ class LocalSidecarWriter(
             progress = progress.find(bookId, LocalDevice.USER_ID)?.toSidecar(),
         )
         val name = access.displayName(book.url) ?: return@withLock
+        val fileName = LocalSidecars.bookFileName(name)
+        val hasContent = sidecar.metadata != null || sidecar.progress != null
         withContext(io) {
+            // nothing edited and nothing read: no file, unless one is there to bring up to date
+            if (!hasContent && !exists(seriesFolder, fileName)) return@withContext
             val folder = access.childFolder(seriesFolder, LocalSidecars.FOLDER, create = true) ?: return@withContext
-            val bytes = LocalSidecars.toJson(sidecar).encodeToByteArray()
-            access.writeFile(folder, LocalSidecars.bookFileName(name), bytes)
+            access.writeFile(folder, fileName, LocalSidecars.toJson(sidecar).encodeToByteArray())
         }
+    }
+
+    private suspend fun exists(seriesFolder: String, fileName: String): Boolean {
+        val folder = access.childFolder(seriesFolder, LocalSidecars.FOLDER, create = false) ?: return false
+        return access.list(folder).any { !it.isDirectory && it.name == fileName }
     }
 
     /** A series' edited fields, to `Series/.komalilly/series.json`, and what Mylar can hold to `Series/series.json`. */
@@ -68,6 +76,7 @@ class LocalSidecarWriter(
         if (localLibraries.find(found.libraryId) == null) return@withLock
         val edits = seriesMetadata.find(seriesId)?.toSidecar() ?: return@withLock
         withContext(io) {
+            if (edits.locked.isEmpty() && !exists(found.url, LocalSidecars.SERIES_FILE)) return@withContext
             val folder = access.childFolder(found.url, LocalSidecars.FOLDER, create = true) ?: return@withContext
             val text = LocalSidecars.toJson(SeriesSidecar(metadata = edits))
             access.writeFile(folder, LocalSidecars.SERIES_FILE, text.encodeToByteArray())

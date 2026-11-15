@@ -55,6 +55,10 @@ actual class LocalFolderAccess actual constructor() {
         }
     }
 
+    actual fun comparablePath(key: String): String = File(key).absoluteFile.normalize().path
+
+    actual fun release(folderKey: String) = Unit
+
     actual fun locationKey(file: PlatformFile): String = file.file.absoluteFile.normalize().path
 
     actual fun fileOf(key: String): PlatformFile = PlatformFile(File(key))

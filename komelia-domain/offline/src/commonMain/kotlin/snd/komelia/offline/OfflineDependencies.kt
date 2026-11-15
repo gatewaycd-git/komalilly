@@ -1,6 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
 import kotlinx.coroutines.flow.MutableSharedFlow
+import snd.komelia.offline.local.LocalLibraries
 import kotlinx.coroutines.flow.SharedFlow
 import snd.komelia.offline.action.OfflineActions
 import snd.komelia.offline.api.OfflineKomgaApi
@@ -20,4 +22,6 @@ data class OfflineDependencies(
     val repositories: OfflineRepositories,
     val fileService: BookContentExtractors,
     val komgaApi: OfflineKomgaApi,
+    /** fork: adding, removing and scanning local libraries */
+    val localLibraries: LocalLibraries? = null,
 )
