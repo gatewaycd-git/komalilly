@@ -20,6 +20,7 @@ class OfflineMigrations : MigrationResourcesProvider() {
         "V10__move_downloads_on_location_change.sql",
         "V11__unreachable_timeout_15s.sql",
         "V12__local_libraries.sql",
+        "V13__komga_copy.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

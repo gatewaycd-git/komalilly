@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import snd.komelia.offline.local.LocalArchiveReader
 import snd.komelia.offline.local.LocalDevice
@@ -172,7 +173,8 @@ class LocalSidecarWriterTest {
         val file = root.resolve("Bone/.komalilly/Bone 01.cbz.json")
 
         runBlocking {
-            kotlinx.coroutines.delay(100) // let the collector start
+            // emitted events are lost until the collector listens (a fixed wait failed under load)
+            events.subscriptionCount.first { it > 0 }
             for (page in 1..5) {
                 install.saveProgress(page, Instant.fromEpochMilliseconds(1_000L * page))
                 events.emit(KomgaEvent.ReadProgressChanged(install.theBook().id, LocalDevice.USER_ID))

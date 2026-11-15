@@ -73,6 +73,7 @@ import snd.komelia.ui.settings.komf.processing.KomfProcessingSettingsScreen
 import snd.komelia.ui.settings.komf.providers.KomfProvidersSettingsScreen
 import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
 import snd.komelia.ui.settings.offline.downloads.DownloadsScreen
+import snd.komelia.ui.settings.offline.downloads.KomgaCopySwitch
 import snd.komelia.ui.settings.offline.downloads.OfflineDownloadsContent
 import snd.komelia.ui.settings.offline.logs.OfflineLogsContent
 import snd.komelia.ui.settings.offline.storage.StorageScreen
@@ -260,6 +261,7 @@ class DownloadsOfflineSettingsScreen : Screen {
                 onMoveDownloadsChange = state::onMoveDownloadsOnLocationChange,
                 moveProgress = state.moveProgress.collectAsState().value
             )
+            KomgaCopySwitch(vm.komgaCopyEnabled.collectAsState().value, vm::onKomgaCopyChange)
         }
     }
 }

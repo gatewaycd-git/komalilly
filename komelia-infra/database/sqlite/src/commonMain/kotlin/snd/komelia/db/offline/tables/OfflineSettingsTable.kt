@@ -20,6 +20,7 @@ object OfflineSettingsTable : Table("SETTINGS") {
     /** Comma-separated "seriesId:count" entries. */
     val keepNextSeries = text("keep_next_series")
     val keepNextEnabled = bool("keep_next_enabled")
+    val komgaCopyEnabled = bool("komga_copy_enabled")
 
     override val primaryKey = PrimaryKey(version)
 }

@@ -893,6 +893,11 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
     override suspend fun putKeepNextEnabled(enabled: Boolean) {
     }
 
+    override fun getKomgaCopyEnabled(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun putKomgaCopyEnabled(enabled: Boolean) {
+    }
+
     override suspend fun putWifiOnlyDownloads(enabled: Boolean) {
     }
 }

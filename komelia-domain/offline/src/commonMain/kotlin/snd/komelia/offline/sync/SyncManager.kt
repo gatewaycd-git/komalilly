@@ -156,6 +156,9 @@ class SyncManager(
     private suspend fun syncSeriesData(library: KomgaLibrary, userId: KomgaUserId) {
         val series = seriesRepository.findAllByLibraryId(library.id)
         for (offlineSeries in series) {
+            // fork: series with nothing downloaded are the Komga copy, which keeps itself current; asking Komga about
+            // each of them here would cost a request per series and book every 6 hours
+            if (bookRepository.findAll(offlineSeries.id).none { it.fileDownloaded }) continue
             try {
                 val remoteSeries = seriesClient.getOneSeries(offlineSeries.id)
                 seriesImportAction.execute(remoteSeries)

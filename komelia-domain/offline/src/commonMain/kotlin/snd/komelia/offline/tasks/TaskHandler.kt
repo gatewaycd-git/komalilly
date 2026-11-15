@@ -7,6 +7,7 @@ import snd.komelia.offline.book.actions.BookDeleteAction
 import snd.komelia.offline.book.actions.BookDeleteFilesAction
 import snd.komelia.offline.book.actions.BookMetadataRefreshAction
 import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.library.actions.LibraryDeleteAction
 import snd.komelia.offline.local.LocalFolderGuard
 import snd.komelia.offline.local.repository.LocalLibraryRepository
@@ -42,27 +43,36 @@ class TaskHandler(
     private val komgaBookClient: KomgaBookClient,
     private val localLibraryRepository: LocalLibraryRepository,
 ) {
+    // fork: with the Komga copy kept, deleted downloads stay listed and only their files go
+    private suspend fun deleteBook(task: DeleteBook) {
+        val book = bookRepository.find(task.bookId) ?: return
+        val removal = actions.get<DownloadRemoveAction>()
+        when {
+            removal.keepsListing(book.libraryId) -> removal.removeBook(book.id)
+            book.oneshot -> actions.get<SeriesDeleteAction>().execute(book.seriesId)
+            else -> actions.get<BookDeleteAction>().execute(book.id)
+        }
+    }
+
+    private suspend fun deleteSeries(task: DeleteSeries) {
+        val removal = actions.get<DownloadRemoveAction>()
+        if (removal.keepsListingSeries(task.seriesId)) removal.removeSeries(task.seriesId)
+        else actions.get<SeriesDeleteAction>().execute(task.seriesId)
+    }
+
+    private suspend fun deleteLibrary(task: DeleteLibrary) {
+        val removal = actions.get<DownloadRemoveAction>()
+        if (removal.keepsListing(task.libraryId)) removal.removeLibrary(task.libraryId)
+        else actions.get<LibraryDeleteAction>().execute(task.libraryId)
+    }
+
     suspend fun handleTask(entry: TaskEntry) {
         logger.info { "handling task ${entry.task}" }
         when (val task = entry.task) {
             is AggregateSeriesMetadata -> actions.get<SeriesAggregateBookMetadataAction>().execute(task.seriesId)
-            is DeleteBook -> {
-                bookRepository.find(task.bookId)?.let { book ->
-                    if (book.oneshot) {
-                        actions.get<SeriesDeleteAction>().execute(book.seriesId)
-                    } else {
-                        actions.get<BookDeleteAction>().execute(book.id)
-                    }
-                }
-            }
-
-            is DeleteSeries -> {
-                actions.get<SeriesDeleteAction>().execute(task.seriesId)
-            }
-
-            is DeleteLibrary -> {
-                actions.get<LibraryDeleteAction>().execute(task.libraryId)
-            }
+            is DeleteBook -> deleteBook(task)
+            is DeleteSeries -> deleteSeries(task)
+            is DeleteLibrary -> deleteLibrary(task)
 
             is EmptyTrash -> actions.get<LibraryEmptyTrashAction>().execute(task.libraryId)
             is RefreshBookMetadata -> {

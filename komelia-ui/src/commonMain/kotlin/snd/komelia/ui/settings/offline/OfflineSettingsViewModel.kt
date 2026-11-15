@@ -2,6 +2,9 @@
 package snd.komelia.ui.settings.offline
 
 import snd.komelia.offline.sync.DownloadsMover
+import snd.komelia.offline.komgacopy.KomgaCopyDropAction
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
@@ -35,7 +38,18 @@ class OfflineSettingsViewModel(
     private val taskEmitter: OfflineTaskEmitter,
     private val downloadEvents: SharedFlow<DownloadEvent>,
     private val downloadsMover: DownloadsMover,
+    private val komgaCopyDropAction: KomgaCopyDropAction,
 ) : ScreenModel {
+
+    /** fork: "Keep a copy of the Komga library list" (on by default) */
+    val komgaCopyEnabled = offlineSettingsRepository.getKomgaCopyEnabled()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, true)
+
+    /** Turning the copy off drops it at once (downloads stay). */
+    fun onKomgaCopyChange(enabled: Boolean) = appNotifications.runCatchingToNotifications(screenModelScope) {
+        offlineSettingsRepository.putKomgaCopyEnabled(enabled)
+        if (!enabled) komgaCopyDropAction.execute()
+    }
 
     val usersState = OfflineUsersState(
         authState = authState,

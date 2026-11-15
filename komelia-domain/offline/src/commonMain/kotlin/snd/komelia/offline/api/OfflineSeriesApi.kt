@@ -13,6 +13,7 @@ import snd.komelia.offline.readprogress.actions.ProgressCompleteForSeriesAction
 import snd.komelia.offline.readprogress.actions.ProgressDeleteForSeriesAction
 import snd.komelia.offline.series.actions.SeriesAddThumbnailAction
 import snd.komelia.offline.series.actions.SeriesAnalyzeAction
+import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.series.actions.SeriesDeleteAction
 import snd.komelia.offline.series.actions.SeriesDeleteThumbnailAction
 import snd.komelia.offline.series.actions.SeriesRefreshMetadataAction
@@ -144,9 +145,10 @@ class OfflineSeriesApi(
     }
 
     override suspend fun delete(seriesId: KomgaSeriesId) {
-        actions.get<SeriesDeleteAction>().execute(
-            seriesId = seriesId,
-        )
+        // fork: with the Komga copy kept, deleting a series' downloads keeps it listed
+        val removal = actions.get<DownloadRemoveAction>()
+        if (removal.keepsListingSeries(seriesId)) removal.removeSeries(seriesId)
+        else actions.get<SeriesDeleteAction>().execute(seriesId = seriesId)
     }
 
     override suspend fun update(

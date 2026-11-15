@@ -116,4 +116,12 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putKeepNextEnabled(enabled: Boolean) {
         wrapper.transform { it.copy(keepNextEnabled = enabled) }
     }
+
+    override fun getKomgaCopyEnabled(): Flow<Boolean> {
+        return wrapper.mapState { it.komgaCopyEnabled }
+    }
+
+    override suspend fun putKomgaCopyEnabled(enabled: Boolean) {
+        wrapper.transform { it.copy(komgaCopyEnabled = enabled) }
+    }
 }

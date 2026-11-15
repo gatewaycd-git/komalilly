@@ -52,4 +52,8 @@ interface OfflineSettingsRepository {
     /** Experimental feature switch for "keep next books downloaded"; off by default. */
     fun getKeepNextEnabled(): Flow<Boolean>
     suspend fun putKeepNextEnabled(enabled: Boolean)
+
+    /** fork: keep a details-only copy of the Komga libraries on the device (on by default) */
+    fun getKomgaCopyEnabled(): Flow<Boolean>
+    suspend fun putKomgaCopyEnabled(enabled: Boolean)
 }

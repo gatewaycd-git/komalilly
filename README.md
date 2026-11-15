@@ -12,6 +12,15 @@ verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
+- **Komga copy for "All libraries" (in progress)**: the app will keep a details-only copy of every Komga series and
+  book on the device (no covers, no page lists), in the same offline tables as downloads, so "All libraries" can
+  sort, search and page across Komga and local libraries together, and offline every series is listed with books
+  that aren't downloaded greyed out. Groundwork so far (offline migration V13): the switch "Keep a copy of the Komga
+  library list" in Settings > Downloads & offline (on by default) and a table for the copy's sync dates. While the
+  copy is kept, deleting downloads (a book, a series or a library, online or offline) removes only the files and
+  page lists and keeps the books listed with their details and progress; turning the switch off drops every series
+  with nothing downloaded (and libraries left empty), never a download. The 6-hourly refresh of downloaded series no
+  longer asks Komga about series with nothing downloaded.
 - **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
   place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
   table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and

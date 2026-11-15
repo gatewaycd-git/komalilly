@@ -899,6 +899,7 @@ class ViewModelFactory(
             taskEmitter = offlineDependencies.taskEmitter,
             downloadEvents = offlineDependencies.bookDownloadEvents,
             downloadsMover = checkNotNull(sharedDownloadsMover),
+            komgaCopyDropAction = offlineDependencies.actions.get(),
         )
     }
 

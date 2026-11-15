@@ -41,6 +41,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
                 it[OfflineSettingsTable.wifiOnlyDownloads] = settings.wifiOnlyDownloads
                 it[OfflineSettingsTable.moveDownloadsOnLocationChange] = settings.moveDownloadsOnLocationChange
                 it[OfflineSettingsTable.keepNextEnabled] = settings.keepNextEnabled
+                it[OfflineSettingsTable.komgaCopyEnabled] = settings.komgaCopyEnabled
                 it[OfflineSettingsTable.keepNextSeries] =
                     settings.keepNextSeries.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }
             }
@@ -62,6 +63,7 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             wifiOnlyDownloads = this[OfflineSettingsTable.wifiOnlyDownloads],
             moveDownloadsOnLocationChange = this[OfflineSettingsTable.moveDownloadsOnLocationChange],
             keepNextEnabled = this[OfflineSettingsTable.keepNextEnabled],
+            komgaCopyEnabled = this[OfflineSettingsTable.komgaCopyEnabled],
             keepNextSeries = this[OfflineSettingsTable.keepNextSeries].split(",")
                 .mapNotNull { entry ->
                     val parts = entry.split(":")

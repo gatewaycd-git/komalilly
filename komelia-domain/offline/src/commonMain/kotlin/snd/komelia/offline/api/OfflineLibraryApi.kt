@@ -6,6 +6,7 @@ import snd.komelia.offline.local.LocalDevice
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.offline.action.OfflineActions
 import snd.komelia.offline.library.actions.LibraryAnalyzeAction
+import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.library.actions.LibraryDeleteAction
 import snd.komelia.offline.library.actions.LibraryEmptyTrashAction
 import snd.komelia.offline.library.actions.LibraryPatchAction
@@ -65,8 +66,10 @@ class OfflineLibraryApi(
     }
 
     override suspend fun deleteOne(libraryId: KomgaLibraryId) {
-        actions.get<LibraryDeleteAction>()
-            .execute(libraryId)
+        // fork: with the Komga copy kept, deleting a library's downloads keeps it listed
+        val removal = actions.get<DownloadRemoveAction>()
+        if (removal.keepsListing(libraryId)) removal.removeLibrary(libraryId)
+        else actions.get<LibraryDeleteAction>().execute(libraryId)
     }
 
     override suspend fun scan(libraryId: KomgaLibraryId, deep: Boolean) {

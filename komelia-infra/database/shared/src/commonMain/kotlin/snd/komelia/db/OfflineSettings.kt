@@ -28,4 +28,6 @@ data class OfflineSettings(
     val keepNextSeries: Map<String, Int> = emptyMap(),
     /** Experimental: "keep next books downloaded" is switched on in Settings > Experimental. */
     val keepNextEnabled: Boolean = false,
+    /** Keep a details-only copy of the Komga libraries on the device (for "All libraries"). On by default. */
+    val komgaCopyEnabled: Boolean = true,
 )

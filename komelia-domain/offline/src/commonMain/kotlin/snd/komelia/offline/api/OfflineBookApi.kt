@@ -8,6 +8,7 @@ import snd.komelia.offline.action.OfflineActions
 import snd.komelia.offline.api.repository.OfflineBookDtoRepository
 import snd.komelia.offline.book.actions.BookAnalyzeAction
 import snd.komelia.offline.book.actions.BookDeleteAction
+import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.book.actions.BookMetadataRefreshAction
 import snd.komelia.offline.book.actions.BookMetadataUpdateAction
 import snd.komelia.offline.book.actions.BookThumbnailDeleteAction
@@ -212,8 +213,11 @@ class OfflineBookApi(
     }
 
     override suspend fun deleteBook(bookId: KomgaBookId) {
-        actions.get<BookDeleteAction>()
-            .execute(bookId = bookId)
+        // fork: with the Komga copy kept, deleting a download keeps the book listed
+        val removal = actions.get<DownloadRemoveAction>()
+        val book = bookRepository.find(bookId)
+        if (book != null && removal.keepsListing(book.libraryId)) removal.removeBook(bookId)
+        else actions.get<BookDeleteAction>().execute(bookId = bookId)
     }
 
     override suspend fun regenerateThumbnails(forBiggerResultOnly: Boolean) {

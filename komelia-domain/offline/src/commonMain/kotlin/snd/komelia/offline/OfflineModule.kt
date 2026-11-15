@@ -109,6 +109,9 @@ import snd.komelia.offline.local.LocalFolderPages
 import snd.komelia.offline.local.LocalSidecarSync
 import snd.komelia.offline.local.LocalSidecarWriter
 import snd.komelia.offline.local.repository.LocalLibraryRepository
+import snd.komelia.offline.komgacopy.DownloadRemoveAction
+import snd.komelia.offline.komgacopy.KomgaCopyDropAction
+import snd.komelia.offline.komgacopy.KomgaCopyStateRepository
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komga.client.KomgaClientFactory
@@ -138,6 +141,8 @@ data class OfflineRepositories(
     val tasksRepository: OfflineTasksRepository,
     val offlineSettingsRepository: OfflineSettingsRepository,
     val localLibraryRepository: LocalLibraryRepository,
+    /** fork: how current the Komga copy is, per server */
+    val komgaCopyStateRepository: KomgaCopyStateRepository,
 )
 
 abstract class OfflineModule(
@@ -429,6 +434,23 @@ abstract class OfflineModule(
                 userDeleteAction,
                 libraryDeleteAction,
                 mediaServerDeleteAction,
+                DownloadRemoveAction(
+                    libraryRepository = repositories.libraryRepository,
+                    seriesRepository = repositories.seriesRepository,
+                    bookRepository = repositories.bookRepository,
+                    mediaRepository = repositories.mediaRepository,
+                    settingsRepository = repositories.offlineSettingsRepository,
+                    komgaEvents = komgaEvents,
+                    taskEmitter = taskEmitter,
+                ),
+                KomgaCopyDropAction(
+                    libraryRepository = repositories.libraryRepository,
+                    seriesRepository = repositories.seriesRepository,
+                    bookRepository = repositories.bookRepository,
+                    seriesDeleteAction = seriesDeleteAction,
+                    libraryDeleteAction = libraryDeleteAction,
+                    copyStateRepository = repositories.komgaCopyStateRepository,
+                ),
 
                 BookAnalyzeAction(),
                 BookDeleteAction(
