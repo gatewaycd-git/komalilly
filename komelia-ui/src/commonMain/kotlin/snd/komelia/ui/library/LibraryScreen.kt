@@ -344,7 +344,8 @@ class LibraryScreen(
                         sortChoices = booksSortChoices(booksState.filterState),
                         applied = applied,
                         onClearAll = booksState.filterState::clearFilters,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        // the Series grid puts its row spacing (15dp) under the chips; the books grid doesn't
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp + 15.dp),
                         noResults = total == 0,
                     )
                 },
