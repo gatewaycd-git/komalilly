@@ -71,6 +71,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[browseLibrary] = settings.browseLibrary
                 it[libraryButtonHomeOnly] = settings.libraryButtonHomeOnly
                 it[addLocalLibraryInMenu] = settings.addLocalLibraryInMenu
+                it[hideLocalEditTools] = settings.hideLocalEditTools
                 it[useNewLookups] = settings.useNewLookups
                 it[allowPlainHttp] = settings.allowPlainHttp
                 it[textSize] = settings.textSize.name
@@ -132,13 +133,12 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             browseLibrary = get(AppSettingsTable.browseLibrary),
             libraryButtonHomeOnly = get(AppSettingsTable.libraryButtonHomeOnly),
             addLocalLibraryInMenu = get(AppSettingsTable.addLocalLibraryInMenu),
+            hideLocalEditTools = get(AppSettingsTable.hideLocalEditTools),
             useNewLookups = get(AppSettingsTable.useNewLookups),
             allowPlainHttp = get(AppSettingsTable.allowPlainHttp),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
-            updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let {
-                runCatching { Instant.parse(it) }.getOrNull()
-            },
+            updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let(::instantOrNull),
             updateLastCheckedReleaseVersion = get(AppSettingsTable.updateLastCheckedReleaseVersion)
                 ?.let { AppVersion.fromString(it) },
             updateDismissedVersion = get(AppSettingsTable.updateDismissedVersion)
@@ -147,3 +147,5 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
     }
 
 }
+
+private fun instantOrNull(text: String): Instant? = runCatching { Instant.parse(text) }.getOrNull()

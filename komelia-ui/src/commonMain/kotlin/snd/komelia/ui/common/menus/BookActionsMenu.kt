@@ -2,6 +2,8 @@
 package snd.komelia.ui.common.menus
 
 import snd.komelia.ui.LocalHideLibraryTools
+import snd.komelia.ui.common.isLocalLibrary
+import snd.komelia.ui.common.canEdit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,6 +60,7 @@ fun BookActionsMenu(
 ) {
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val hideLibraryTools = LocalHideLibraryTools.current
+    val local = isLocalLibrary(book.libraryId)
     val isOffline = LocalOfflineMode.current.collectAsState().value
     var showDeleteDownloadedDialog by remember { mutableStateOf(false) }
 
@@ -113,7 +116,8 @@ fun BookActionsMenu(
         expanded = showDropdown.value,
         onDismissRequest = onDismissRequest
     ) {
-        if (isAdmin && !isOffline) {
+        // fork: Komga's own tools (analyze, refresh, read lists) aren't for local books
+        if (isAdmin && !isOffline && !local) {
             // fork: library maintenance tools, hidden unless Settings > Library & browsing says otherwise
             if (!hideLibraryTools) {
                 DropdownMenuItem(
@@ -162,21 +166,22 @@ fun BookActionsMenu(
             )
         }
 
-        if (isAdmin && !isOffline && showEditOption && !hideLibraryTools) {
+        if (showEditOption && canEdit(book.libraryId)) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.book_edit)) },
                 onClick = { showEditDialog = true },
             )
         }
         val offlineAvailable = LocalOfflineAvailable.current
-        if (!isOffline && showDownloadOption && offlineAvailable) {
+        val downloadable = offlineAvailable && !local
+        if (!isOffline && showDownloadOption && downloadable) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.book_download)) },
                 onClick = { showDownloadDialog = true },
             )
         }
 
-        if (book.downloaded) {
+        if (book.downloaded && !local) {
             val deleteInteractionSource = remember { MutableInteractionSource() }
             val deleteIsHovered = deleteInteractionSource.collectIsHoveredAsState()
             val deleteColor =

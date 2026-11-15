@@ -63,6 +63,8 @@ interface CommonSettingsRepository {
     suspend fun putLibraryButtonHomeOnly(homeOnly: Boolean)
     fun getAddLocalLibraryInMenu(): Flow<Boolean>
     suspend fun putAddLocalLibraryInMenu(add: Boolean)
+    fun getHideLocalEditTools(): Flow<Boolean>
+    suspend fun putHideLocalEditTools(hide: Boolean)
 
     /** Search button on the bottom bar (off by default: Browse already has search). */
     /** Filter and suggestion lookups use Komga's /api/v2 endpoints (Komga 1.26.0+); off = the ones removed in 2.0. */

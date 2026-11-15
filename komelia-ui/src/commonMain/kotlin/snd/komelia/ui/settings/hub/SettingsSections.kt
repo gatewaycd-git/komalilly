@@ -2,6 +2,8 @@
 package snd.komelia.ui.settings.hub
 
 import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
@@ -150,6 +152,15 @@ class LibrarySettingsScreen : Screen {
                     vm.hideLibraryTools.collectAsState().value,
                     { vm.setHideLibraryTools(it) },
                 )
+                if (LocalOfflineAvailable.current) {
+                    RowDivider()
+                    SwitchRow(
+                        stringResource(Res.string.settings_hide_local_edit_tools),
+                        stringResource(Res.string.settings_hide_local_edit_tools_desc),
+                        vm.hideLocalEditTools.collectAsState().value,
+                        { vm.setHideLocalEditTools(it) },
+                    )
+                }
                 RowDivider()
                 SwitchRow(
                     stringResource(Res.string.appearance_show_deleted),

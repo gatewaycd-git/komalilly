@@ -147,6 +147,13 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(addLocalLibraryInMenu = add) }
     }
 
+    override fun getHideLocalEditTools(): Flow<Boolean> =
+        wrapper.state.map { it.hideLocalEditTools }.distinctUntilChanged()
+
+    override suspend fun putHideLocalEditTools(hide: Boolean) {
+        wrapper.transform { it.copy(hideLocalEditTools = hide) }
+    }
+
     override fun getUseNewLookups(): Flow<Boolean> {
         return wrapper.state.map { it.useNewLookups }.distinctUntilChanged()
     }

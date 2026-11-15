@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.edit
 
 import androidx.compose.runtime.getValue
@@ -26,6 +27,8 @@ class SeriesEditDialogViewModel(
     private val referentialApi: KomgaReferentialApi,
     private val notifications: AppNotifications,
     private val cardWidth: Flow<Dp>,
+    /** fork: a local library's series: no Covers or Sharing tab (no covers to pick yet, no Komga users) */
+    private val local: Boolean = false,
 ) {
     private val allTags = MutableStateFlow<List<String>>(emptyList())
     private val allGenres = MutableStateFlow<List<String>>(emptyList())
@@ -41,18 +44,18 @@ class SeriesEditDialogViewModel(
 
     var currentTab by mutableStateOf<DialogTab>(generalTab)
 
-    val tabs: List<DialogTab> = listOf(
+    val tabs: List<DialogTab> = listOfNotNull(
         generalTab,
         alternativeTitlesTab,
         tagsTab,
         linksTab,
-        posterTab,
-        sharingTab
+        posterTab.takeUnless { local },
+        sharingTab.takeUnless { local },
     )
 
     suspend fun initialize() {
         notifications.runCatchingToNotifications {
-            posterState.thumbnails = seriesApi.getThumbnails(series.id).map { SeriesThumbnail(it) }
+            if (!local) posterState.thumbnails = seriesApi.getThumbnails(series.id).map { SeriesThumbnail(it) }
             allTags.value = referentialApi.getTags()
             allGenres.value = referentialApi.getGenres()
 
@@ -62,7 +65,7 @@ class SeriesEditDialogViewModel(
     suspend fun saveChanges() {
         notifications.runCatchingToNotifications {
             metadataState.saveMetadataChanges()
-            saveThumbnailChanges()
+            if (!local) saveThumbnailChanges()
             onDialogDismiss()
         }
     }

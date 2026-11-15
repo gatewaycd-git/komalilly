@@ -457,7 +457,12 @@ class ViewModelFactory(
             referentialApi = komgaApi.referentialApi,
             notifications = dependencies.appNotifications,
             cardWidth = getGridCardWidth(),
+            local = isLocal(series.libraryId),
         )
+
+    /** fork: whether a library is local (a folder on this device) */
+    private fun isLocal(libraryId: KomgaLibraryId): Boolean =
+        libraryId in (dependencies.offlineDependencies?.localLibraries?.libraryIds?.value ?: emptySet())
 
     fun getSeriesBulkEditDialogViewModel(series: List<KomeliaSeries>, onDismissRequest: () -> Unit) =
         SeriesBulkEditDialogViewModel(
@@ -476,6 +481,7 @@ class ViewModelFactory(
             referentialApi = komgaApi.referentialApi,
             notifications = dependencies.appNotifications,
             cardWidth = getGridCardWidth(),
+            local = isLocal(book.libraryId),
         )
 
     fun getOneshotEditDialogViewModel(

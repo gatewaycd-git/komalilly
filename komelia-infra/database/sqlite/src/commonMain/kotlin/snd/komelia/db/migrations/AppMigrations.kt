@@ -43,6 +43,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V33__badge_position_and_look.sql",
         "V34__reader_swipe.sql",
         "V35__add_local_library_in_menu.sql",
+        "V36__hide_local_edit_tools.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

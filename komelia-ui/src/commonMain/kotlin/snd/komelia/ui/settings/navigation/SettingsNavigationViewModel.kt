@@ -2,6 +2,9 @@
 package snd.komelia.ui.settings.navigation
 
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.offline.local.LocalLibraries
 import kotlinx.coroutines.flow.flowOf
@@ -64,11 +67,14 @@ class SettingsNavigationViewModel(
     val localLibraryCounts = MutableStateFlow<Pair<Int, Int>?>(null)
 
     init {
+        // kept current: a library added or removed, or a scan finishing, changes the counts
         localLibraries?.let { local ->
-            screenModelScope.launch {
-                val overview = runCatching { local.overview() }.getOrDefault(emptyList())
-                localLibraryCounts.value = overview.size to overview.sumOf { it.books }
-            }
+            combine(local.libraryIds, local.scans) { _, _ -> }
+                .onEach {
+                    val overview = runCatching { local.overview() }.getOrDefault(emptyList())
+                    localLibraryCounts.value = overview.size to overview.sumOf { it.books }
+                }
+                .launchIn(screenModelScope)
         }
     }
 
@@ -110,6 +116,9 @@ class SettingsNavigationViewModel(
     fun setShowSearchTab(show: Boolean) = screenModelScope.launch { settingsRepository.putShowSearchTab(show) }
     val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly().stateIn(screenModelScope, Eagerly, true)
     val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu().stateIn(screenModelScope, Eagerly, false)
+    val hideLocalEditTools = settingsRepository.getHideLocalEditTools().stateIn(screenModelScope, Eagerly, false)
+    fun setHideLocalEditTools(hide: Boolean) =
+        screenModelScope.launch { settingsRepository.putHideLocalEditTools(hide) }
     fun setAddLocalLibraryInMenu(add: Boolean) =
         screenModelScope.launch { settingsRepository.putAddLocalLibraryInMenu(add) }
     fun setLibraryButtonHomeOnly(homeOnly: Boolean) = screenModelScope.launch { settingsRepository.putLibraryButtonHomeOnly(homeOnly) }

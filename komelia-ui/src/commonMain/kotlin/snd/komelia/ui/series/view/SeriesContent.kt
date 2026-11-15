@@ -2,6 +2,7 @@
 package snd.komelia.ui.series.view
 
 import androidx.compose.ui.unit.Dp
+import snd.komelia.ui.common.canEdit
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.clip
@@ -396,7 +397,7 @@ fun SeriesEditDialogButton(series: KomeliaSeries) {
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val isOffline = LocalOfflineMode.current.collectAsState().value
     var showEditDialog by remember { mutableStateOf(false) }
-    if (isAdmin && !isOffline && !LocalHideLibraryTools.current) {
+    if (canEdit(series.libraryId)) {
         TooltipBox(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             state = rememberTooltipState(),

@@ -2,6 +2,8 @@
 package snd.komelia.ui.common.menus
 
 import snd.komelia.ui.LocalHideLibraryTools
+import snd.komelia.ui.common.isLocalLibrary
+import snd.komelia.ui.common.canEdit
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.book.KomgaReadStatus
 import snd.komga.client.search.allOfBooks
@@ -61,6 +63,7 @@ fun SeriesActionsMenu(
 ) {
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val hideLibraryTools = LocalHideLibraryTools.current
+    val local = isLocalLibrary(series.libraryId)
     val isOffline = LocalOfflineMode.current.collectAsState().value
 
     var showDeleteDownloadedDialog by remember { mutableStateOf(false) }
@@ -121,7 +124,8 @@ fun SeriesActionsMenu(
         expanded = showDropdown.value,
         onDismissRequest = onDismissRequest
     ) {
-        if (isAdmin && !isOffline) {
+        // fork: Komga's own tools (analyze, refresh, collections) aren't for local series
+        if (isAdmin && !isOffline && !local) {
             // fork: library maintenance tools, hidden unless Settings > Library & browsing says otherwise
             if (!hideLibraryTools) {
                 DropdownMenuItem(
@@ -169,7 +173,7 @@ fun SeriesActionsMenu(
             )
         }
 
-        if (isAdmin && !isOffline && showEditOption && !hideLibraryTools) {
+        if (showEditOption && canEdit(series.libraryId)) {
             DropdownMenuItem(
                 text = { Text("Edit") },
                 onClick = { showEditDialog = true },
@@ -177,14 +181,15 @@ fun SeriesActionsMenu(
         }
 
         val offlineAvailable = LocalOfflineAvailable.current
-        if (!isOffline && showDownloadOption && offlineAvailable) {
+        val downloadable = offlineAvailable && !local
+        if (!isOffline && showDownloadOption && downloadable) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.series_download)) },
                 onClick = { showDownloadDialog = true },
             )
         }
 
-        if (isOffline) {
+        if (isOffline && !local) {
             val deleteInteractionSource = remember { MutableInteractionSource() }
             val deleteIsHovered = deleteInteractionSource.collectIsHoveredAsState()
             val deleteColor =

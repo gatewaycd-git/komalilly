@@ -2,6 +2,8 @@
 package snd.komelia.ui.book
 
 import androidx.compose.ui.layout.ContentScale
+import snd.komelia.ui.common.isLocalLibrary
+import snd.komelia.ui.common.canEdit
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -265,7 +267,7 @@ private fun ToolbarBookActions(
         val isOffline = LocalOfflineMode.current.collectAsState().value
         var showEditDialog by remember { mutableStateOf(false) }
 
-        if (isAdmin && !isOffline && !LocalHideLibraryTools.current) {
+        if (canEdit(book.libraryId)) {
             IconButton(onClick = { showEditDialog = true }) {
                 Icon(Icons.Default.Edit, null)
             }
@@ -313,11 +315,15 @@ private fun BookMainInfo(
                 }
                 // downloading needs the server
                 val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
-                if (offlineAvailable && !serverUnreachable && (!book.downloaded || book.isLocalFileOutdated)) {
+                // fork: a local book is its own file: nothing to download or delete
+                val local = isLocalLibrary(book.libraryId)
+                val needsDownload = !book.downloaded || book.isLocalFileOutdated
+                val canDownload = offlineAvailable && !local && !serverUnreachable
+                if (canDownload && needsDownload) {
                     DownloadButton(book, onDownload)
                 }
             }
-            if (offlineAvailable && book.downloaded) {
+            if (offlineAvailable && book.downloaded && !isLocalLibrary(book.libraryId)) {
                 ElevatedButton(
                     onClick = onDownloadDelete,
                     border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
@@ -328,9 +334,9 @@ private fun BookMainInfo(
         }
         // large books stream slowly and load the server: suggest downloading first (online, not downloaded)
         val isOffline = LocalOfflineMode.current.collectAsState().value
-        if (LocalOfflineAvailable.current && !isOffline && !book.downloaded && !book.deleted &&
-            book.sizeBytes >= LARGE_BOOK_BYTES
-        ) {
+        val streamed = LocalOfflineAvailable.current && !isOffline && !book.downloaded
+        val remoteBook = !book.deleted && !isLocalLibrary(book.libraryId)
+        if (streamed && remoteBook && book.sizeBytes >= LARGE_BOOK_BYTES) {
             Text(
                 stringResource(Res.string.book_large_file_hint, book.size),
                 style = MaterialTheme.typography.bodySmall,

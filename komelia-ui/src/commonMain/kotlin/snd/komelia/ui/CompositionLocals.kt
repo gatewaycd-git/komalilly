@@ -40,6 +40,9 @@ val LocalShowSearchTab = compositionLocalOf { false }
 /** Settings > Library & browsing > Hide edit and library tools: edit buttons, Analyze and Refresh metadata. */
 val LocalHideLibraryTools = compositionLocalOf { true }
 
+/** fork: Settings > Library & browsing > "Hide edit tools for local libraries" (off by default). */
+val LocalHideLocalEditTools = compositionLocalOf { false }
+
 /** Downloaded books per series (series cards show a badge); null where there are no downloads (web). */
 /** Series with a book downloading (its progress, 0..1) or waiting to (null), for the badge on series cards. */
 val LocalDownloadingSeries = staticCompositionLocalOf<kotlinx.coroutines.flow.StateFlow<Map<snd.komga.client.series.KomgaSeriesId, Float?>>?> { null }

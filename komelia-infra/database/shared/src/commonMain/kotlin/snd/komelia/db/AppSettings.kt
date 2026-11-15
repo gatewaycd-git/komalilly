@@ -40,6 +40,8 @@ data class AppSettings(
     val libraryButtonHomeOnly: Boolean = true,
     /** Experimental: the library menu ends with "+ Add local library". */
     val addLocalLibraryInMenu: Boolean = false,
+    /** Hides the edit buttons on local libraries' series and books (Komga's have their own switch). */
+    val hideLocalEditTools: Boolean = false,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */

@@ -2,6 +2,7 @@
 package snd.komelia.ui.series.view
 
 import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.common.isLocalLibrary
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu_done
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu
 import androidx.compose.material3.DropdownMenuItem
@@ -70,7 +71,8 @@ fun SeriesDownloadControls(
     unavailable: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    if (!LocalOfflineAvailable.current || downloadedBooksCount == null) return
+    // fork: a local series is its own files: nothing to download or delete
+    if (!LocalOfflineAvailable.current || downloadedBooksCount == null || isLocalLibrary(series.libraryId)) return
     val isOffline = LocalOfflineMode.current.collectAsState().value
     // downloading needs the server
     val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false

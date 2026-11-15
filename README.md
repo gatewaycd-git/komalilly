@@ -53,6 +53,12 @@ Changes compared to upstream:
   kinds (no headings with only one), and Komga's library actions (scan, analyze...) aren't offered for a local
   library. Experimental (Settings > Advanced, off by default): "Add local library in the library menu" ends the
   menu with "+ Add local library", which adds the library and switches to it.
+  **Editing local series and books** uses the same Edit dialogs as Komga (Covers, and Sharing for series, are left
+  out for now): the offline edit actions, empty upstream, now apply each field and lock like Komga does, and the
+  edits go to the metadata files. Local items have their own switch, Settings > Library & browsing > "Hide edit
+  tools for local libraries" (off by default, no admin role or server needed); Komga's is now called "Hide Komga
+  edit and library tools" (on by default). Download actions (download, delete downloaded, keep next) aren't offered
+  for local books and series, nor are Komga's analyze, refresh, read lists and collections.
 - **Offline library filters fixed (upstream bug)**: offline, "any of" conditions started from TRUE (`TRUE OR x`),
   and the recently added/updated series lists built their library filter as a separate condition that was dropped,
   so Home's series shelves ignored the chosen library. Both fixed (books and series).

@@ -98,6 +98,7 @@ fun MainView(
     var showFileDetails by remember { mutableStateOf(false) }
     var endlessScroll by remember { mutableStateOf(true) }
     var hideLibraryTools by remember { mutableStateOf(true) }
+    var hideLocalEditTools by remember { mutableStateOf(false) }
     var showSearchTab by remember { mutableStateOf(false) }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getShowSearchTab()?.collect { showSearchTab = it }
@@ -118,6 +119,9 @@ fun MainView(
     val pageLayout = remember(platformType, windowWidth) { pageLayout(platformType, windowWidth) }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getHideLibraryTools()?.collect { hideLibraryTools = it }
+    }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getHideLocalEditTools()?.collect { hideLocalEditTools = it }
     }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getEndlessScroll()?.collect { endlessScroll = it }
@@ -180,6 +184,7 @@ fun MainView(
                 LocalShowFileDetails provides showFileDetails,
                 LocalEndlessScroll provides endlessScroll,
                 LocalHideLibraryTools provides hideLibraryTools,
+                LocalHideLocalEditTools provides hideLocalEditTools,
                 LocalShowSearchTab provides showSearchTab,
                 LocalPageLayout provides pageLayout,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,

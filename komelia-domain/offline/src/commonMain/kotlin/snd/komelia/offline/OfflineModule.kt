@@ -449,7 +449,17 @@ abstract class OfflineModule(
                     transactionTemplate = repositories.transactionTemplate
                 ),
                 BookMetadataRefreshAction(),
-                BookMetadataUpdateAction(),
+                BookMetadataUpdateAction(
+                    bookRepository = repositories.bookRepository,
+                    bookMetadataRepository = repositories.bookMetadataRepository,
+                    aggregateSeries = SeriesAggregateBookMetadataAction(
+                        bookRepository = repositories.bookRepository,
+                        bookMetadataRepository = repositories.bookMetadataRepository,
+                        bookMetadataAggregationRepository = repositories.bookMetadataAggregationRepository,
+                        transactionTemplate = repositories.transactionTemplate
+                    ),
+                    komgaEvents = komgaEvents,
+                ),
                 BookThumbnailDeleteAction(),
                 BookThumbnailSelectAction(),
                 BookThumbnailUploadAction(),
@@ -535,7 +545,11 @@ abstract class OfflineModule(
                 ),
                 SeriesRefreshMetadataAction(),
                 SeriesSelectThumbnailAction(),
-                SeriesUpdateMetadataAction(),
+                SeriesUpdateMetadataAction(
+                    seriesRepository = repositories.seriesRepository,
+                    seriesMetadataRepository = repositories.seriesMetadataRepository,
+                    komgaEvents = komgaEvents,
+                ),
 
                 SyncEntrySaveAction(repositories.logJournalRepository),
                 SyncReadProgressAction(

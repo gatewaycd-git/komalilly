@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.book.edit
 
 import androidx.compose.runtime.getValue
@@ -23,6 +24,8 @@ class BookEditDialogViewModel(
     private val referentialApi: KomgaReferentialApi,
     private val notifications: AppNotifications,
     cardWidth: Flow<Dp>,
+    /** fork: a local library's book: no Covers tab (choosing covers isn't built for local books yet) */
+    private val local: Boolean = false,
 ) {
     private val allTags = MutableStateFlow<List<String>>(emptyList())
     private val metadataState = BookEditMetadataState(book, allTags, bookApi)
@@ -37,23 +40,23 @@ class BookEditDialogViewModel(
 
     suspend fun initialize() {
         notifications.runCatchingToNotifications {
-            posterState.thumbnails = bookApi.getThumbnails(book.id).map { BookThumbnail(it) }
+            if (!local) posterState.thumbnails = bookApi.getThumbnails(book.id).map { BookThumbnail(it) }
             allTags.value = referentialApi.getTags()
         }
     }
 
-    val tabs: List<DialogTab> = listOf(
+    val tabs: List<DialogTab> = listOfNotNull(
         generalTab,
         authorsTab,
         tagsTab,
         linksTab,
-        posterTab
+        posterTab.takeUnless { local },
     )
 
     suspend fun saveChanges() {
         notifications.runCatchingToNotifications {
             metadataState.saveMetadataChanges()
-            saveThumbnailChanges()
+            if (!local) saveThumbnailChanges()
             onDialogDismiss()
         }
     }

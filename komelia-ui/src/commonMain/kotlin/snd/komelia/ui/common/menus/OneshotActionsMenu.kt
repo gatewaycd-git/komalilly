@@ -2,6 +2,7 @@
 package snd.komelia.ui.common.menus
 
 import snd.komelia.ui.LocalHideLibraryTools
+import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -120,7 +121,7 @@ fun OneshotActionsMenu(
         expanded = showDropdown.value,
         onDismissRequest = onDismissRequest
     ) {
-        if (isAdmin && !isOffline) {
+        if (isAdmin && !isOffline && !isLocalLibrary(book.libraryId)) {
             // fork: library maintenance tools, hidden unless Settings > Library & browsing says otherwise
             if (!LocalHideLibraryTools.current) {
                 DropdownMenuItem(

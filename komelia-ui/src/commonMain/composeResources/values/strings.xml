@@ -698,8 +698,10 @@
     <string name="settings_use_new_lookups_desc">Only turn off if your Komga server is older than 1.26.0.</string>
     <string name="settings_show_search_tab">Search button on the bottom bar</string>
     <string name="settings_show_search_tab_desc">Adds Search next to Browse and Home. Browse already has a search box, so this is off.</string>
-    <string name="settings_hide_library_tools">Hide edit and library tools</string>
-    <string name="settings_hide_library_tools_desc">Hides the edit buttons and Analyze / Refresh metadata on series and book pages. Turn off to manage your library from here (admins).</string>
+    <string name="settings_hide_library_tools">Hide Komga edit and library tools</string>
+    <string name="settings_hide_library_tools_desc">Hides the edit buttons, Analyze / Refresh metadata and library actions for Komga libraries. Turn off to manage your Komga server from here (admins).</string>
+    <string name="settings_hide_local_edit_tools">Hide edit tools for local libraries</string>
+    <string name="settings_hide_local_edit_tools_desc">Hides the edit buttons on series and books in local libraries.</string>
     <string name="settings_endless_scroll_desc">Browse loads more as you scroll. Off: page numbers and a page size choice.</string>
     <string name="settings_quick_dark">Dark mode</string>
     <string name="settings_quick_wifi">Wi-Fi only</string>
