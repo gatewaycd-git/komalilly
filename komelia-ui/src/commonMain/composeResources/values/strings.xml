@@ -825,6 +825,7 @@
     <string name="settings_epub_reader_type_ttsu_github">Project on Github</string>
     <string name="settings_image_title">Image Reader</string>
     <string name="settings_image_volume_key_navigation">Volume keys navigation</string>
+    <string name="settings_image_volume_key_navigation_desc">Volume down turns to the next page (or scrolls on), volume up to the previous one. While reading comics the buttons then don't change the volume.</string>
     <string name="settings_image_clear_cache">Clear image cache</string>
     <string name="settings_image_onnxruntime">ONNX Runtime</string>
     <string name="settings_image_onnxruntime_download">Download ONNX Runtime</string>

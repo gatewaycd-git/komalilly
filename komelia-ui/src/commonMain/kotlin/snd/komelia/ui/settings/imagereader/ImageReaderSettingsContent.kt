@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_clear_cache
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages_desc
 import org.jetbrains.compose.resources.stringResource
@@ -64,6 +65,7 @@ fun ImageReaderSettingsContent(
                 checked = volumeKeysNavigation,
                 onCheckedChange = onVolumeKeysNavigationChange,
                 label = { Text(stringResource(Res.string.settings_image_volume_key_navigation)) },
+                supportingText = { Text(stringResource(Res.string.settings_image_volume_key_navigation_desc)) },
             )
         }
 
