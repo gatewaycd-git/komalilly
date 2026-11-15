@@ -49,6 +49,10 @@ Changes compared to upstream:
   system folder picker (anywhere), then a sheet with the folder, its name, how many series folders it has and what
   the app does with it. The welcome screen has "Add a local library" and the sign-in screen a "No server?" strip:
   both open the app on this device's libraries without any server.
+  The library menu on Home and Browse groups the libraries under **Local** and **Komga** headings when there are both
+  kinds (no headings with only one), and Komga's library actions (scan, analyze...) aren't offered for a local
+  library. Experimental (Settings > Advanced, off by default): "Add local library in the library menu" ends the
+  menu with "+ Add local library", which adds the library and switches to it.
 - **Offline library filters fixed (upstream bug)**: offline, "any of" conditions started from TRUE (`TRUE OR x`),
   and the recently added/updated series lists built their library filter as a separate condition that was dropped,
   so Home's series shelves ignored the chosen library. Both fixed (books and series).

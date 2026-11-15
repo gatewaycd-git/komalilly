@@ -140,6 +140,13 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(libraryButtonHomeOnly = homeOnly) }
     }
 
+    override fun getAddLocalLibraryInMenu(): Flow<Boolean> =
+        wrapper.state.map { it.addLocalLibraryInMenu }.distinctUntilChanged()
+
+    override suspend fun putAddLocalLibraryInMenu(add: Boolean) {
+        wrapper.transform { it.copy(addLocalLibraryInMenu = add) }
+    }
+
     override fun getUseNewLookups(): Flow<Boolean> {
         return wrapper.state.map { it.useNewLookups }.distinctUntilChanged()
     }

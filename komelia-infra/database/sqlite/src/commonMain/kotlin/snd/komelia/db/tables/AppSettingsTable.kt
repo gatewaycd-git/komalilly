@@ -37,6 +37,7 @@ object AppSettingsTable : Table("AppSettings") {
     val homeLibrary = text("home_library").nullable()
     val browseLibrary = text("browse_library").nullable()
     val libraryButtonHomeOnly = bool("library_button_home_only")
+    val addLocalLibraryInMenu = bool("add_local_library_in_menu")
     val useNewLookups = bool("use_new_lookups")
     val allowPlainHttp = bool("allow_plain_http")
     val textSize = text("text_size")

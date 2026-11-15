@@ -6,6 +6,7 @@ import snd.komelia.ui.settings.local.LocalLibrariesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary_none
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary_one
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_title
 import androidx.compose.material.icons.filled.Folder
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
@@ -175,6 +176,7 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
         SettingsSection.LOCAL_LIBRARIES -> {
             val counts = vm.localLibraryCounts.collectAsState().value
             if (counts == null || counts.first == 0) stringResource(Res.string.local_libraries_summary_none)
+            else if (counts.first == 1) stringResource(Res.string.local_libraries_summary_one, counts.second)
             else stringResource(Res.string.local_libraries_summary, counts.first, counts.second)
         }
     }

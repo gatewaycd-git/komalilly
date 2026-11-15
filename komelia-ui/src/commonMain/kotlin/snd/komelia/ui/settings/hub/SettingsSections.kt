@@ -2,6 +2,8 @@
 package snd.komelia.ui.settings.hub
 
 import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_row_desc
 import snd.komelia.http.needsPlainHttp
@@ -476,6 +478,15 @@ class AdvancedSettingsScreen : Screen {
                     !vm.libraryButtonHomeOnly.collectAsState().value,
                     { vm.setLibraryButtonHomeOnly(!it) },
                 )
+                if (LocalOfflineAvailable.current) {
+                    RowDivider()
+                    SwitchRow(
+                        stringResource(Res.string.experimental_add_local_library_in_menu),
+                        stringResource(Res.string.experimental_add_local_library_in_menu_desc),
+                        vm.addLocalLibraryInMenu.collectAsState().value,
+                        { vm.setAddLocalLibraryInMenu(it) },
+                    )
+                }
                 RowDivider()
                 SwitchRow(
                     stringResource(Res.string.experimental_interface_corners),

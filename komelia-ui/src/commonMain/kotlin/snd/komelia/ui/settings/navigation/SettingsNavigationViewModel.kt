@@ -109,6 +109,9 @@ class SettingsNavigationViewModel(
     val showSearchTab = settingsRepository.getShowSearchTab().stateIn(screenModelScope, Eagerly, false)
     fun setShowSearchTab(show: Boolean) = screenModelScope.launch { settingsRepository.putShowSearchTab(show) }
     val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly().stateIn(screenModelScope, Eagerly, true)
+    val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu().stateIn(screenModelScope, Eagerly, false)
+    fun setAddLocalLibraryInMenu(add: Boolean) =
+        screenModelScope.launch { settingsRepository.putAddLocalLibraryInMenu(add) }
     fun setLibraryButtonHomeOnly(homeOnly: Boolean) = screenModelScope.launch { settingsRepository.putLibraryButtonHomeOnly(homeOnly) }
     fun setEndlessScroll(enabled: Boolean) = screenModelScope.launch { settingsRepository.putEndlessScroll(enabled) }
     fun setCardWidth(width: Int) = screenModelScope.launch { settingsRepository.putCardWidth(width) }

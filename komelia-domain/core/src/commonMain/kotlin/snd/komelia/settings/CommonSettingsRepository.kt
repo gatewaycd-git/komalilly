@@ -61,6 +61,8 @@ interface CommonSettingsRepository {
     /** The library button is only on Home and its choice applies to Browse too (default); off = separate selectors. */
     fun getLibraryButtonHomeOnly(): Flow<Boolean>
     suspend fun putLibraryButtonHomeOnly(homeOnly: Boolean)
+    fun getAddLocalLibraryInMenu(): Flow<Boolean>
+    suspend fun putAddLocalLibraryInMenu(add: Boolean)
 
     /** Search button on the bottom bar (off by default: Browse already has search). */
     /** Filter and suggestion lookups use Komga's /api/v2 endpoints (Komga 1.26.0+); off = the ones removed in 2.0. */

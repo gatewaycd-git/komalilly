@@ -38,6 +38,8 @@ data class AppSettings(
     val browseLibrary: String? = null,
     /** The library button is only on Home and its choice applies to Browse too. On by default; off = separate selectors. */
     val libraryButtonHomeOnly: Boolean = true,
+    /** Experimental: the library menu ends with "+ Add local library". */
+    val addLocalLibraryInMenu: Boolean = false,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */

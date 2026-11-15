@@ -2,6 +2,7 @@
 package snd.komelia.ui
 
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_back_online
+import snd.komelia.offline.local.LocalLibraries
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.combine
 import androidx.compose.material3.DrawerState
@@ -70,7 +71,13 @@ class MainScreenViewModel(
     val notificationsState: NotificationsState,
     val libraries: StateFlow<List<KomgaLibrary>>,
     private val settingsRepository: CommonSettingsRepository,
+    /** fork: local libraries, for the library menu's Local/Komga headings and "+ Add local library" */
+    val localLibraries: LocalLibraries? = null,
 ) : ScreenModel {
+    val localLibraryIds: StateFlow<Set<KomgaLibraryId>> = localLibraries?.libraryIds ?: MutableStateFlow(emptySet())
+    val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+
 
     val isOffline = offlineSettingsRepository?.getOfflineMode()
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)

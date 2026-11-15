@@ -2,6 +2,8 @@
 package snd.komelia.ui
 
 import snd.komelia.ui.library.LocalSelectLibrary
+import snd.komelia.ui.library.LibraryKinds
+import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komelia.ui.topbar.ReconnectingBanner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +120,11 @@ class MainScreen(
                 LocalHomeLibrary provides homeLibraryId,
                 LocalSelectHomeLibrary provides { id -> vm.selectHomeLibrary(id) },
                 LocalLibraryButtonHomeOnly provides homeOnly,
+                LocalLibraryKinds provides LibraryKinds(
+                    localIds = vm.localLibraryIds.collectAsState().value,
+                    service = vm.localLibraries,
+                    addInMenu = vm.addLocalLibraryInMenu.collectAsState().value,
+                ),
             ) {
                 // the stored library choices are read first, so Home loads once and for the right library
                 if (vm.libraryChoiceLoaded.collectAsState().value) {

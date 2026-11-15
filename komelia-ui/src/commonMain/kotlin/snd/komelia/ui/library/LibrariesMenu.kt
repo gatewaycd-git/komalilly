@@ -2,6 +2,11 @@
 package snd.komelia.ui.library
 
 import snd.komelia.ui.LocalHideLibraryTools
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_heading_komga
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_heading_local
+import snd.komelia.ui.settings.local.AddLocalLibraryFlow
+import snd.komelia.offline.local.LocalLibraries as LocalLibrariesService
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -74,6 +79,18 @@ val LocalSelectHomeLibrary = staticCompositionLocalOf<((KomgaLibraryId?) -> Unit
 /** The library button is only on Home and Browse follows it (off with "Separate library selectors"); provided by MainScreen. */
 val LocalLibraryButtonHomeOnly = compositionLocalOf { true }
 
+/**
+ * fork: which libraries are local (folders on this device), the service that adds them, and whether the
+ * experimental "+ Add local library" ends the library menu; provided by MainScreen.
+ */
+data class LibraryKinds(
+    val localIds: Set<KomgaLibraryId> = emptySet(),
+    val service: LocalLibrariesService? = null,
+    val addInMenu: Boolean = false,
+)
+
+val LocalLibraryKinds = compositionLocalOf { LibraryKinds() }
+
 /** Hamburger that opens the libraries drawer (desktop). */
 @Composable
 fun LibrariesMenuButton() {
@@ -101,14 +118,32 @@ fun LibraryPill(
     // fork: library maintenance (scan, analyze, refresh, empty trash) and adding libraries follow
     // Settings > Library & browsing > Hide edit and library tools; offline the menu only manages downloads
     val hideTools = LocalHideLibraryTools.current
-    val showActions = actions != null && library != null && ((isAdmin && !hideTools) || isOffline)
+    val kinds = LocalLibraryKinds.current
+    val selectedIsLocal = library != null && library.id in kinds.localIds
+    // Komga's library actions (scan, analyze...) aren't for local libraries: those rescan from Settings
+    val showActions = actions != null && library != null && !selectedIsLocal &&
+        ((isAdmin && !hideTools) || isOffline)
     val showAdd = actions != null && isAdmin && !isOffline && !hideTools
-    if (libraries.size < 2 && !showActions && !showAdd) return
+    val showAddLocal = kinds.addInMenu && kinds.service != null
+    val hasMenuItems = showActions || showAdd || showAddLocal
+    if (libraries.size < 2 && !hasMenuItems) return
+    val localLibraries = libraries.filter { it.id in kinds.localIds }
+    val komgaLibraries = libraries.filterNot { it.id in kinds.localIds }
+    // headings only when both kinds are in the list
+    val grouped = localLibraries.isNotEmpty() && komgaLibraries.isNotEmpty()
 
     var expanded by remember { mutableStateOf(false) }
     var actionsOpen by remember { mutableStateOf(false) }
     var showAddLibrary by remember { mutableStateOf(false) }
     if (showAddLibrary) LibraryEditDialogs(library = null, onDismissRequest = { showAddLibrary = false })
+    var addingLocal by remember { mutableStateOf(false) }
+    if (addingLocal && kinds.service != null) {
+        AddLocalLibraryFlow(
+            libraries = kinds.service,
+            onAdded = { id -> addingLocal = false; onSelect(id) },
+            onCancel = { addingLocal = false },
+        )
+    }
 
     val pick = stringResource(Res.string.library_pick)
     Box(modifier) {
@@ -136,11 +171,40 @@ fun LibraryPill(
                     onClick = { expanded = false; if (libraryId != null) onSelect(null) },
                 )
             }
-            libraries.forEach { lib ->
+            val groups = if (grouped) {
+                listOf(
+                    Res.string.library_heading_local to localLibraries,
+                    Res.string.library_heading_komga to komgaLibraries,
+                )
+            } else {
+                listOf(null to libraries)
+            }
+            groups.forEachIndexed { index, (heading, group) ->
+                if (heading != null) {
+                    if (index > 0) HorizontalDivider()
+                    Text(
+                        stringResource(heading),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
+                    )
+                }
+                group.forEach { lib ->
+                    DropdownMenuItem(
+                        text = { Text(lib.name) },
+                        trailingIcon = { if (lib.id == library?.id) Icon(Icons.Default.Check, null) },
+                        onClick = { expanded = false; if (lib.id != library?.id) onSelect(lib.id) },
+                    )
+                }
+            }
+            if (showAddLocal) {
+                HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text(lib.name) },
-                    trailingIcon = { if (lib.id == library?.id) Icon(Icons.Default.Check, null) },
-                    onClick = { expanded = false; if (lib.id != library?.id) onSelect(lib.id) },
+                    text = {
+                        Text(stringResource(Res.string.local_libraries_add), color = MaterialTheme.colorScheme.primary)
+                    },
+                    leadingIcon = { Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary) },
+                    onClick = { expanded = false; addingLocal = true },
                 )
             }
             if (showActions || showAdd) HorizontalDivider()

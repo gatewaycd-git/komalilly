@@ -59,6 +59,19 @@ class LocalLibraries(
         data object Downloads : AddResult
     }
 
+    private val mutableIds = MutableStateFlow<Set<KomgaLibraryId>>(emptySet())
+
+    /** Which libraries are local (the library menu groups them under "Local"). */
+    val libraryIds: StateFlow<Set<KomgaLibraryId>> = mutableIds.asStateFlow()
+
+    init {
+        scope.launch { refreshIds() }
+    }
+
+    private suspend fun refreshIds() {
+        mutableIds.value = localLibraries.findAll().map { it.libraryId }.toSet()
+    }
+
     private val mutableScans = MutableStateFlow<Map<KomgaLibraryId, ScanProgress>>(emptyMap())
     val scans: StateFlow<Map<KomgaLibraryId, ScanProgress>> = mutableScans.asStateFlow()
 
@@ -145,6 +158,7 @@ class LocalLibraries(
         val library = LocalDevice.newLibrary(name.trim().ifBlank { access.displayName(key) ?: "Local library" }, key)
         libraries.save(library)
         localLibraries.save(LocalLibrary(library.id, key, clock.now()))
+        refreshIds()
         events.emit(KomgaEvent.LibraryAdded(library.id))
         rescan(library.id)
         return AddResult.Added(library.id)
@@ -172,6 +186,7 @@ class LocalLibraries(
         val local = localLibraries.find(libraryId) ?: return@withLock
         libraryDelete.execute(libraryId)
         localLibraries.delete(libraryId)
+        refreshIds()
         withContext(localIoDispatcher) { access.release(local.folder) }
     }
 

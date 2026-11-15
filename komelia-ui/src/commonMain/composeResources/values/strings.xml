@@ -1391,6 +1391,7 @@
     <string name="local_libraries_intro">Folders on this device, shown in the library menu next to your Komga libraries. Each folder inside a library is a series.</string>
     <string name="local_libraries_summary_none">Folders on this device</string>
     <string name="local_libraries_summary">%1$d libraries · %2$d books</string>
+    <string name="local_libraries_summary_one">1 library · %1$d books</string>
     <string name="local_libraries_counts">%1$d series · %2$d books</string>
     <string name="local_libraries_scanned">%1$s · scanned %2$s</string>
     <string name="local_libraries_never_scanned">%1$s · not scanned yet</string>
@@ -1420,5 +1421,9 @@
     <string name="welcome_add_local_library">Add a local library</string>
     <string name="welcome_intro_local">Read the comics and books on your Komga server or in folders on this device, and download from Komga to read anywhere, even without a connection.</string>
     <string name="login_no_server">No server?</string>
+    <string name="experimental_add_local_library_in_menu">Add local library in the library menu</string>
+    <string name="experimental_add_local_library_in_menu_desc">Adds "+ Add local library" to the end of the library menu on Home and Browse.</string>
+    <string name="library_heading_local">Local</string>
+    <string name="library_heading_komga">Komga</string>
     <string name="login_no_server_desc">Read comics and books from a folder on this device.</string>
 </resources>

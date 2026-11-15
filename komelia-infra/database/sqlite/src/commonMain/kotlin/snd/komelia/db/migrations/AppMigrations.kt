@@ -42,6 +42,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V32__allow_plain_http.sql",
         "V33__badge_position_and_look.sql",
         "V34__reader_swipe.sql",
+        "V35__add_local_library_in_menu.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {
