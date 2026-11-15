@@ -2,6 +2,7 @@
 package snd.komelia.offline.sync
 
 import kotlinx.coroutines.flow.StateFlow
+import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
@@ -69,6 +70,8 @@ class DownloadsMover(
         // everything downloaded that isn't in the new place yet
         val work = buildList {
             for (library in libraryRepository.findAll()) {
+                // local libraries are read in place: their files are never moved
+                if (LocalDevice.isLocal(library.mediaServerId)) continue
                 val server = mediaServerRepository.find(library.mediaServerId) ?: continue
                 for (series in seriesRepository.findAllByLibraryId(library.id)) {
                     for (book in bookRepository.findAll(series.id)) {

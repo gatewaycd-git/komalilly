@@ -30,6 +30,7 @@ import snd.komelia.db.color.ExposedColorCurvesPresetRepository
 import snd.komelia.db.color.ExposedColorLevelsPresetRepository
 import snd.komelia.db.fonts.ExposedUserFontsRepository
 import snd.komelia.db.homescreen.ExposedHomeScreenFilterRepository
+import snd.komelia.db.offline.ExposedLocalLibraryRepository
 import snd.komelia.db.offline.ExposedLogJournalRepository
 import snd.komelia.db.offline.ExposedMediaRepository
 import snd.komelia.db.offline.ExposedOfflineBookMetadataAggregationRepository
@@ -219,6 +220,7 @@ class AndroidAppModule(
 
 
             transactionTemplate = ExposedTransactionTemplate(databases.offline),
+            localLibraryRepository = ExposedLocalLibraryRepository(databases.offline),
         )
     }
 

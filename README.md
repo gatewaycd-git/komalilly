@@ -12,6 +12,11 @@ verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
+- **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
+  place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
+  table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and
+  the offline sign-in list, and the app refuses to delete any file inside a local library folder (deleting a download
+  also prunes its emptied folders, so this check sits where files are deleted).
 - **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
   default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or

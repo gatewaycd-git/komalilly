@@ -2,6 +2,7 @@
 package snd.komelia.ui.settings.offline.storage
 
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.storage_explanation
+import snd.komelia.offline.local.LocalDevice
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,6 +78,7 @@ class StorageViewModel(
             notifications.runCatchingToNotifications {
                 val result = mutableListOf<SeriesStorage>()
                 for (library in libraryRepository.findAll()) {
+                    if (LocalDevice.isLocal(library.mediaServerId)) continue // local libraries aren't downloads
                     for (s in seriesRepository.findAllByLibraryId(library.id)) {
                         val downloaded = bookRepository.findAll(s.id).filter { it.fileDownloaded && !it.deleted }
                         if (downloaded.isEmpty()) continue

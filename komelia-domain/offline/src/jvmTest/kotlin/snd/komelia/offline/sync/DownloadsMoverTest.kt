@@ -23,6 +23,7 @@ import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.user.KomgaUserId
 import java.io.File
 import kotlin.io.path.createTempDirectory
+import snd.komelia.offline.local.LocalDevice
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -115,6 +116,21 @@ class DownloadsMoverTest {
         assertEquals(metadataOnly, books.items[metadataOnly.id])
         assertEquals(deleted, books.items[deleted.id])
         assertTrue(deleted.fileDownloadPath.file.exists())
+    }
+
+    @Test
+    fun localLibraryBooksAreNeverMoved() {
+        val folder = temp.resolve("My Comics").apply { mkdirs() }
+        val local = LocalDevice.newLibrary("My Comics", folder.path).also { libraries.items[it.id] = it }
+        val localSeries = series("Bone", "ser9", local.id).also { series.items[it.id] = it }
+        val file = folder.resolve("Bone").resolve("Bone 01.cbz")
+        file.parentFile.mkdirs()
+        file.writeText("my own file")
+        val book = book("b9", "Bone 01.cbz", PlatformFile(file), localSeries.id).also { books.items[it.id] = it }
+
+        assertEquals(DownloadsMover.Result(moved = 0, failed = 0), move())
+        assertEquals("my own file", file.readText())
+        assertEquals(book, books.items[book.id])
     }
 
     @Test

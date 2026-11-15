@@ -1,6 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login.offline
 
 import cafe.adriel.voyager.core.model.ScreenModel
+import snd.komelia.offline.local.LocalDevice
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +41,7 @@ class OfflineLoginViewModel(
     }
 
     private suspend fun loadServers() {
-        val servers = serverRepository.findAll()
+        val servers = serverRepository.findAll().filterNot { LocalDevice.isLocal(it.id) } // not a server to sign in to
         val users = servers.associateWith { userRepository.findAllByServer(it.id) }
         offlineUsers.value = users
     }

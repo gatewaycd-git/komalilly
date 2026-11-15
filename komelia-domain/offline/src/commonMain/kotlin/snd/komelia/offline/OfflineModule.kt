@@ -97,6 +97,7 @@ import snd.komelia.offline.tasks.model.TaskAddedEvent
 import snd.komelia.offline.tasks.repository.OfflineTasksRepository
 import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.actions.UserKomgaImportAction
+import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komga.client.KomgaClientFactory
@@ -125,6 +126,7 @@ data class OfflineRepositories(
 
     val tasksRepository: OfflineTasksRepository,
     val offlineSettingsRepository: OfflineSettingsRepository,
+    val localLibraryRepository: LocalLibraryRepository,
 )
 
 abstract class OfflineModule(
@@ -243,6 +245,7 @@ abstract class OfflineModule(
             taskEmitter = taskEmitter,
             downloadManager = downloadManager,
             komgaBookClient = komgaClientFactory.bookClient(),
+            localLibraryRepository = repositories.localLibraryRepository,
         )
         val taskProcessor = TaskProcessor(
             tasksRepository = repositories.tasksRepository,

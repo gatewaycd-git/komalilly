@@ -2,6 +2,7 @@
 package snd.komelia.ui.settings.offline.downloads
 
 import kotlinx.coroutines.CoroutineScope
+import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -56,6 +57,7 @@ class DownloadedSeriesCounts(
         runCatching {
             val result = HashMap<KomgaSeriesId, Int>()
             for (library in libraryRepository.findAll()) {
+                if (LocalDevice.isLocal(library.mediaServerId)) continue // local libraries aren't downloads
                 for (series in seriesRepository.findAllByLibraryId(library.id)) {
                     val downloaded = bookRepository.findAll(series.id).count { it.fileDownloaded && !it.deleted }
                     if (downloaded > 0) result[series.id] = downloaded

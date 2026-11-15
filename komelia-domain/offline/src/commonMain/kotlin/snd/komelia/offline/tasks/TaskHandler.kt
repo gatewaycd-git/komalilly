@@ -8,6 +8,9 @@ import snd.komelia.offline.book.actions.BookDeleteFilesAction
 import snd.komelia.offline.book.actions.BookMetadataRefreshAction
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.actions.LibraryDeleteAction
+import snd.komelia.offline.local.LocalFolderGuard
+import snd.komelia.offline.local.repository.LocalLibraryRepository
+import snd.komelia.offline.sync.locationKey
 import snd.komelia.offline.library.actions.LibraryEmptyTrashAction
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
 import snd.komelia.offline.series.actions.SeriesDeleteAction
@@ -37,6 +40,7 @@ class TaskHandler(
     private val taskEmitter: OfflineTaskEmitter,
     private val downloadManager: PlatformDownloadManager,
     private val komgaBookClient: KomgaBookClient,
+    private val localLibraryRepository: LocalLibraryRepository,
 ) {
     suspend fun handleTask(entry: TaskEntry) {
         logger.info { "handling task ${entry.task}" }
@@ -94,7 +98,15 @@ class TaskHandler(
             }
 
             is TaskData.DownloadBookCancel -> downloadManager.cancelBookDownload(task.bookId)
-            is TaskData.DeleteBookFiles -> actions.get<BookDeleteFilesAction>().execute(task.file)
+            is TaskData.DeleteBookFiles -> {
+                // never delete anything inside a local library folder (deleting also prunes emptied parent folders)
+                val localFolders = localLibraryRepository.findAll().map { it.folder }
+                if (LocalFolderGuard.isInside(task.file.locationKey(), localFolders)) {
+                    logger.warn { "Refusing to delete ${task.file}: it is inside a local library folder" }
+                } else {
+                    actions.get<BookDeleteFilesAction>().execute(task.file)
+                }
+            }
         }
     }
 }

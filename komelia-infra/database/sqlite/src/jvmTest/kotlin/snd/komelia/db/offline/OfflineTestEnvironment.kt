@@ -72,6 +72,7 @@ class OfflineTestEnvironment : AutoCloseable {
             )
         },
         transactionTemplate = ExposedTransactionTemplate(database.offline),
+        localLibraryRepository = ExposedLocalLibraryRepository(database.offline),
         bookDtoRepository = ExposedOfflineBookDtoRepository(database.offlineReadOnly),
         seriesDtoRepository = ExposedSeriesDtoRepository(database.offlineReadOnly),
         referentialRepository = ExposedOfflineReferentialRepository(database.offlineReadOnly),
