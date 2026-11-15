@@ -1429,5 +1429,8 @@
     <string name="library_heading_komga">Komga</string>
     <string name="login_no_server_desc">Read comics and books from a folder on this device.</string>
     <string name="settings_offline_komga_copy">Keep a copy of the Komga library list</string>
+    <string name="settings_offline_komga_copy_progress">Copying the Komga library list: %1$s</string>
+    <string name="settings_offline_komga_copy_series">%1$d of %2$d series</string>
+    <string name="settings_offline_komga_copy_books">%1$d of %2$d books</string>
     <string name="settings_offline_komga_copy_description">Keeps the details of every Komga series and book on this device (no covers or pages), so All libraries can show Komga and local libraries together, and offline you can see everything, with books you haven't downloaded greyed out. Turning it off removes the copy; your downloads stay.</string>
 </resources>

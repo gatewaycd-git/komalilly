@@ -123,6 +123,32 @@ class BookKomgaImportAction(
         event?.let { komgaEvents.emit(it) }
     }
 
+    /**
+     * fork: books for the Komga copy, as details only: no cover, no page list and no extra request per book (an
+     * EPUB's progress is kept without its position in the text). Downloaded books are left alone, and so is
+     * reading progress newer than Komga's (made offline, not sent yet). No events: the copy's sync announces the
+     * whole change once.
+     */
+    suspend fun importCopy(books: List<KomgaBook>, userId: KomgaUserId) {
+        transactionTemplate.execute {
+            for (book in books) {
+                if (bookRepository.find(book.id)?.fileDownloaded == true) continue
+                val copied = book.toOfflineBook(OfflineBook.metadataOnlyPath(), book.fileLastModified)
+                bookRepository.save(copied.toMetadataOnly())
+                bookMetadataRepository.save(book.metadata.toOfflineBookMetadata(book.id))
+                mediaRepository.save(getOfflineMediaSummary(book))
+                book.readProgress?.let { copyProgress(book.id, it, userId) }
+            }
+        }
+    }
+
+    private suspend fun copyProgress(bookId: KomgaBookId, remote: ReadProgress, userId: KomgaUserId) {
+        val local = readProgressRepository.find(bookId, userId)
+        if (local == null || local.lastModifiedDate <= remote.lastModified) {
+            readProgressRepository.save(remote.toOfflineReadProgress(bookId, userId))
+        }
+    }
+
     private suspend fun doImport(
         book: KomgaBook,
         offlinePath: PlatformFile,

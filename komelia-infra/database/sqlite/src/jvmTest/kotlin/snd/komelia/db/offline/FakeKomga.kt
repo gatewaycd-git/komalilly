@@ -27,6 +27,8 @@ class FakeKomga : AutoCloseable {
         @Volatile var title: String,
         /** Komga keeps a book whose file is gone, marked deleted ("Unavailable"), until the trash is emptied. */
         @Volatile var deleted: Boolean = false,
+        /** The user's reading progress: the page reached, or null when unread. */
+        @Volatile var pageRead: Int? = null,
     )
 
     val libraries = ConcurrentHashMap<String, Library>()
@@ -105,6 +107,15 @@ class FakeKomga : AutoCloseable {
                 if (hasOldLookups) exchange.respond(200, "[${OLD_LOOKUPS.getValue(path).joinToString(",")}]")
                 else exchange.notHandled()
 
+            path == "/api/v1/libraries" -> {
+                val all = libraries.values.sortedBy { it.id }
+                exchange.respond(200, all.joinToString(",", "[", "]") { libraryJson(it) })
+            }
+
+            // the whole library, a page at a time (the Komga copy's first sync)
+            method == "POST" && path == "/api/v1/series/list" ->
+                exchange.respondPaged(series.values.sortedBy { it.id }.map(::seriesJson))
+
             segments.take(3) == listOf("api", "v1", "libraries") && id != null && tail.isEmpty() ->
                 exchange.respondOrNotFound(libraries[id]?.let(::libraryJson))
 
@@ -117,7 +128,12 @@ class FakeKomga : AutoCloseable {
             method == "POST" && path == "/api/v1/books/list" -> {
                 val body = exchange.requestBody.readBytes().decodeToString()
                 val wanted = books.values.filter { "\"${it.seriesId}\"" in body }.sortedBy { it.number }
-                exchange.respond(200, pageJson(wanted.map(::bookJson)))
+                // no series named: every book, a page at a time
+                if (wanted.isEmpty() && "seriesId" !in body) {
+                    exchange.respondPaged(books.values.sortedBy { it.id }.map(::bookJson))
+                } else {
+                    exchange.respond(200, pageJson(wanted.map(::bookJson)))
+                }
             }
 
             segments.take(3) == listOf("api", "v1", "books") && id != null -> {
@@ -133,6 +149,26 @@ class FakeKomga : AutoCloseable {
 
             else -> exchange.notHandled()
         }
+    }
+
+    private fun HttpExchange.respondPaged(all: List<String>) {
+        val query = requestURI.rawQuery.orEmpty().split('&')
+            .associate { it.substringBefore('=') to it.substringAfter('=') }
+        val size = query["size"]?.toIntOrNull() ?: 20
+        val page = query["page"]?.toIntOrNull() ?: 0
+        val content = all.drop(page * size).take(size)
+        val pages = (all.size + size - 1) / size
+        respond(
+            200,
+            """
+            {"content":[${content.joinToString(",")}],
+            "pageable":{"sort":{"sorted":false,"unsorted":true,"empty":true},"offset":${page * size},
+            "pageNumber":$page,"pageSize":$size,"paged":true,"unpaged":false},
+            "sort":{"sorted":false,"unsorted":true,"empty":true},"totalElements":${all.size},"totalPages":$pages,
+            "last":${page >= pages - 1},"number":$page,"first":${page == 0},"numberOfElements":${content.size},
+            "size":$size,"empty":${content.isEmpty()}}
+            """.trimIndent(),
+        )
     }
 
     private fun HttpExchange.notHandled() {
@@ -195,6 +231,11 @@ class FakeKomga : AutoCloseable {
         """.trimIndent()
     }
 
+    private fun progressJson(page: Int) = """
+        {"page":$page,"completed":false,"readDate":"$DATE","created":"$DATE","lastModified":"$DATE",
+        "deviceId":"","deviceName":""}
+    """.trimIndent()
+
     private fun bookJson(book: Book): String {
         val series = series.getValue(book.seriesId)
         return """
@@ -209,7 +250,7 @@ class FakeKomga : AutoCloseable {
             "number":"${book.number}","numberLock":false,"numberSort":${book.number}.0,"numberSortLock":false,
             "releaseDate":null,"releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,
             "isbn":"","isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
-            "readProgress":null,"deleted":${book.deleted},"fileHash":"","oneshot":false}
+            "readProgress":${book.pageRead?.let(::progressJson) ?: "null"},"deleted":${book.deleted},"fileHash":"","oneshot":false}
         """.trimIndent()
     }
 

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.series.actions
 
 import snd.komelia.db.TransactionTemplate
@@ -28,10 +29,11 @@ class SeriesKomgaImportAction(
     private val transactionTemplate: TransactionTemplate,
 ) : OfflineAction {
 
-    suspend fun execute(series: KomgaSeries) {
+    /** fork: [withThumbnail] false for the Komga copy, which keeps no covers (and makes no request per series). */
+    suspend fun execute(series: KomgaSeries, withThumbnail: Boolean = true) {
         try {
             transactionTemplate.execute {
-                doImport(series)
+                doImport(series, withThumbnail)
                 logJournalRepository.logInfo { "Series updated '${series.metadata.title}'" }
             }
         } catch (e: Exception) {
@@ -41,11 +43,11 @@ class SeriesKomgaImportAction(
 
     }
 
-    private suspend fun doImport(series: KomgaSeries) {
+    private suspend fun doImport(series: KomgaSeries, withThumbnail: Boolean) {
         val offlineSeries = series.toOfflineSeries()
         val offlineSeriesMetadata = series.metadata.toOfflineMetadata(series.id)
 
-        val offlineSeriesThumbnail = seriesClient.getThumbnails(series.id)
+        val offlineSeriesThumbnail = if (!withThumbnail) null else seriesClient.getThumbnails(series.id)
             .firstOrNull { it.selected }
             ?.let { thumb ->
                 val thumbnailBytes = seriesClient.getThumbnail(thumb.seriesId, thumb.id)

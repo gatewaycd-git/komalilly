@@ -112,6 +112,7 @@ import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
 import snd.komelia.offline.komgacopy.KomgaCopyStateRepository
+import snd.komelia.offline.komgacopy.KomgaCopySync
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komga.client.KomgaClientFactory
@@ -287,6 +288,22 @@ abstract class OfflineModule(
             logJournalRepository = repositories.logJournalRepository,
         )
 
+        // fork: the Komga copy (details of every Komga series and book), made on the first sync
+        val komgaCopySync = KomgaCopySync(
+            libraryClient = komgaClientFactory.libraryClient(),
+            seriesClient = komgaClientFactory.seriesClient(),
+            bookClient = komgaClientFactory.bookClient(),
+            serverSave = actions.get(),
+            userImport = actions.get(),
+            libraryImport = actions.get(),
+            seriesImport = actions.get(),
+            bookImport = actions.get(),
+            aggregate = actions.get(),
+            copyStates = repositories.komgaCopyStateRepository,
+            settings = repositories.offlineSettingsRepository,
+            komgaEvents = komgaEvents,
+            serverUrl = onlineServerUrl,
+        )
         val syncManager = SyncManager(
             onlineUser = authenticatedUser,
             bookClient = komgaClientFactory.bookClient(),
@@ -305,6 +322,7 @@ abstract class OfflineModule(
             bookMarkDeletedAction = actions.get(),
             syncReadProgressAction = actions.get(),
             seriesDeleteAction = actions.get(),
+            komgaCopySync = komgaCopySync,
         )
         // fork: keep local libraries' metadata files (edits, reading progress) current
         LocalSidecarSync(
@@ -362,6 +380,7 @@ abstract class OfflineModule(
             komgaApi = komgaApi,
             localLibraries = localLibraries,
             localKomgaApi = localKomgaApi,
+            komgaCopySync = komgaCopySync,
         )
     }
 

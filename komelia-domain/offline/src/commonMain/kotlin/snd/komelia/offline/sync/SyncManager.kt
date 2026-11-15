@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.komgacopy.KomgaCopySync
 import snd.komelia.offline.series.actions.SeriesDeleteAction
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
@@ -62,6 +63,8 @@ class SyncManager(
     private val bookMarkDeletedAction: BookMarkRemoteDeletedAction,
     private val syncReadProgressAction: SyncReadProgressAction,
     private val seriesDeleteAction: SeriesDeleteAction,
+    /** fork: makes the Komga copy after the usual sync, the first time */
+    private val komgaCopySync: KomgaCopySync? = null,
 ) {
     private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
@@ -86,6 +89,8 @@ class SyncManager(
         syncReadProgressAction.execute(onlineUser)
         catchUpSeriesSiblings(onlineUser)
         syncDataToLocal(onlineUser)
+        // after the progress made offline went up, so the copy brings back what Komga has now
+        komgaCopySync?.syncIfNeeded(onlineUser)
 
     }
 

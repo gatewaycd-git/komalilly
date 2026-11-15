@@ -261,7 +261,11 @@ class DownloadsOfflineSettingsScreen : Screen {
                 onMoveDownloadsChange = state::onMoveDownloadsOnLocationChange,
                 moveProgress = state.moveProgress.collectAsState().value
             )
-            KomgaCopySwitch(vm.komgaCopyEnabled.collectAsState().value, vm::onKomgaCopyChange)
+            KomgaCopySwitch(
+                enabled = vm.komgaCopyEnabled.collectAsState().value,
+                onChange = vm::onKomgaCopyChange,
+                progress = vm.komgaCopyProgress?.collectAsState()?.value,
+            )
         }
     }
 }
