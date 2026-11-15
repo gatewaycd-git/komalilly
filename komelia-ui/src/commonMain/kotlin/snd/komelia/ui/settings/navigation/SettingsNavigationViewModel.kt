@@ -2,6 +2,8 @@
 package snd.komelia.ui.settings.navigation
 
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import snd.komelia.offline.local.LocalLibraries
 import kotlinx.coroutines.flow.flowOf
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.ThemeMode
@@ -56,7 +58,20 @@ class SettingsNavigationViewModel(
     val user: StateFlow<KomgaUser?>,
     komfEnabled: Flow<Boolean>,
     private val settingsRepository: CommonSettingsRepository,
+    private val localLibraries: LocalLibraries? = null,
 ) : ScreenModel {
+    /** fork: (libraries, books) for the Local libraries row; null while loading or without local libraries. */
+    val localLibraryCounts = MutableStateFlow<Pair<Int, Int>?>(null)
+
+    init {
+        localLibraries?.let { local ->
+            screenModelScope.launch {
+                val overview = runCatching { local.overview() }.getOrDefault(emptyList())
+                localLibraryCounts.value = overview.size to overview.sumOf { it.books }
+            }
+        }
+    }
+
     // what the Settings hub shows next to each section, and its quick toggles
     val theme = settingsRepository.getThemeSettings().stateIn(screenModelScope, Eagerly, ThemeSettings())
     val cardWidth = settingsRepository.getCardWidth().stateIn(screenModelScope, Eagerly, 170)

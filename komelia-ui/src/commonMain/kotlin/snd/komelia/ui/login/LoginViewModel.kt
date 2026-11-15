@@ -2,6 +2,7 @@
 package snd.komelia.ui.login
 
 import cafe.adriel.voyager.core.model.StateScreenModel
+import snd.komelia.offline.local.LocalLibraries
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
@@ -67,6 +68,8 @@ class LoginViewModel(
     private val offlineSettingsRepository: OfflineSettingsRepository?,
     private val offlineLibraryApi: OfflineLibraryApi?,
     private val serverHeartbeat: ServerHeartbeat?,
+    /** fork: for adding a local library from the welcome and sign-in screens */
+    val localLibraries: LocalLibraries? = null,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     var url = MutableStateFlow("")
@@ -188,6 +191,17 @@ class LoginViewModel(
             checkNotNull(offlineSettingsRepository).putOfflineMode(true)
             offlineSettingsRepository.putUserId(user.id)
             komgaAuthState.setStateValues(user.toKomgaUser(), checkNotNull(offlineLibraryApi).getLibraries())
+            mutableState.value = LoadState.Success(Unit)
+        }
+    }
+
+    /** fork: opens the app on this device's libraries, with no server (the offline data's root user). */
+    fun useThisDevice() {
+        notifications.runCatchingToNotifications(screenModelScope) {
+            val root = checkNotNull(offlineUserRepository).get(OfflineUser.ROOT)
+            checkNotNull(offlineSettingsRepository).putUserId(root.id)
+            offlineSettingsRepository.putOfflineMode(true)
+            komgaAuthState.setStateValues(root.toKomgaUser(), checkNotNull(offlineLibraryApi).getLibraries())
             mutableState.value = LoadState.Success(Unit)
         }
     }

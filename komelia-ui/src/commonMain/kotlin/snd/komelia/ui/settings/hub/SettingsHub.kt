@@ -2,6 +2,12 @@
 package snd.komelia.ui.settings.hub
 
 import snd.komelia.ui.theme.cornerShape
+import snd.komelia.ui.settings.local.LocalLibrariesScreen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary_none
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_title
+import androidx.compose.material.icons.filled.Folder
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
@@ -79,6 +85,7 @@ import snd.webview.webviewIsAvailable
 enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
     APPEARANCE(Icons.Default.Palette, Res.string.settings_navigation_appearance),
     LIBRARY(Icons.Default.GridView, Res.string.settings_section_library),
+    LOCAL_LIBRARIES(Icons.Default.Folder, Res.string.local_libraries_title),
     READING(Icons.AutoMirrored.Filled.MenuBook, Res.string.settings_section_reading),
     OFFLINE(Icons.Default.Download, Res.string.settings_section_offline),
     ACCOUNT(Icons.Default.Person, Res.string.settings_section_account),
@@ -88,6 +95,7 @@ enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
     fun screen(): Screen = when (this) {
         APPEARANCE -> AppSettingsScreen()
         LIBRARY -> LibrarySettingsScreen()
+        LOCAL_LIBRARIES -> LocalLibrariesScreen()
         READING -> ReadingSettingsScreen()
         OFFLINE -> DownloadsOfflineSettingsScreen()
         ACCOUNT -> AccountHubScreen()
@@ -113,6 +121,7 @@ fun visibleSections(vm: SettingsNavigationViewModel): List<SettingsSection> {
         when (it) {
             SettingsSection.SERVER -> isAdmin && !offline
             SettingsSection.OFFLINE -> offlineAvailable
+            SettingsSection.LOCAL_LIBRARIES -> offlineAvailable
             else -> true
         }
     }
@@ -163,6 +172,11 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
 
         SettingsSection.SERVER -> stringResource(Res.string.settings_sum_server)
         SettingsSection.ADVANCED -> stringResource(Res.string.settings_sum_advanced)
+        SettingsSection.LOCAL_LIBRARIES -> {
+            val counts = vm.localLibraryCounts.collectAsState().value
+            if (counts == null || counts.first == 0) stringResource(Res.string.local_libraries_summary_none)
+            else stringResource(Res.string.local_libraries_summary, counts.first, counts.second)
+        }
     }
 }
 
@@ -180,7 +194,8 @@ fun SettingsHubList(
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp)) {
         val groups = listOf(
             Res.string.settings_group_app to listOf(
-                SettingsSection.APPEARANCE, SettingsSection.LIBRARY, SettingsSection.READING, SettingsSection.OFFLINE
+                SettingsSection.APPEARANCE, SettingsSection.LIBRARY, SettingsSection.LOCAL_LIBRARIES,
+                SettingsSection.READING, SettingsSection.OFFLINE
             ),
             Res.string.settings_group_you to listOf(SettingsSection.ACCOUNT),
             Res.string.settings_group_server to listOf(SettingsSection.SERVER),
@@ -285,6 +300,8 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.appearance_custom_colours), stringResource(Res.string.appearance_second_accent),
             stringResource(Res.string.appearance_reader_follows), stringResource(Res.string.appearance_text_on_accent),
             stringResource(Res.string.appearance_text_size)))
+        addAll(e(SettingsSection.LOCAL_LIBRARIES, stringResource(Res.string.local_libraries_title),
+            stringResource(Res.string.local_libraries_add)))
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.appearance_card_width),
             stringResource(Res.string.settings_endless_scroll),
             stringResource(Res.string.settings_hide_library_tools),

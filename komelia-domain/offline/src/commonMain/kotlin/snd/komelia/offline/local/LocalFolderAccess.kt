@@ -39,6 +39,9 @@ expect class LocalFolderAccess() {
      */
     fun comparablePath(key: String): String
 
+    /** Where a folder is, for people: "Internal storage › Books › Comics" on Android, the path on desktop. */
+    fun displayPath(key: String): String
+
     /** Gives up the app's access to a folder the user picked (when its library is removed). */
     fun release(folderKey: String)
 

@@ -44,6 +44,14 @@ Changes compared to upstream:
   the app otherwise reads (the server, or the downloads while offline): the library list holds both kinds, lists
   that name only local libraries are read locally, and local reading progress stays separate from Komga accounts.
   With no local libraries, nothing extra is looked up.
+  **Settings > Local libraries** lists them (where they are, series and books, last scan, live scan progress,
+  "can't reach this folder" with Choose folder again), with Rescan, Rename, Remove and "+ Add local library": the
+  system folder picker (anywhere), then a sheet with the folder, its name, how many series folders it has and what
+  the app does with it. The welcome screen has "Add a local library" and the sign-in screen a "No server?" strip:
+  both open the app on this device's libraries without any server.
+- **Offline library filters fixed (upstream bug)**: offline, "any of" conditions started from TRUE (`TRUE OR x`),
+  and the recently added/updated series lists built their library filter as a separate condition that was dropped,
+  so Home's series shelves ignored the chosen library. Both fixed (books and series).
 - **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
   default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or

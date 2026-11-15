@@ -2,6 +2,8 @@
 package snd.komelia.ui.login
 
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import snd.komelia.ui.settings.local.AddLocalLibraryFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,6 +82,18 @@ class LoginScreen : Screen {
         val platform = LocalPlatform.current
         // no saved login (first launch, or logged out of the last account): welcome page before the login form
         var showWelcome by rememberSaveable { mutableStateOf(true) }
+        // fork: adding a local library from here opens the app on this device's libraries
+        var addingLocal by remember { mutableStateOf(false) }
+        val addLocal: (() -> Unit)? = viewModel.localLibraries?.let { { addingLocal = true } }
+        viewModel.localLibraries?.let { libraries ->
+            if (addingLocal) {
+                AddLocalLibraryFlow(
+                    libraries = libraries,
+                    onAdded = { addingLocal = false; viewModel.useThisDevice() },
+                    onCancel = { addingLocal = false },
+                )
+            }
+        }
 
         when (state.value) {
             Uninitialized, Loading -> LoginLoadingContent(viewModel::cancel)
@@ -92,6 +106,7 @@ class LoginScreen : Screen {
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                         onConnect = { showWelcome = false },
                         onUseOffline = { rootNavigator.replaceAll(OfflineLoginScreen()) },
+                        onAddLocalLibrary = addLocal,
                     )
 
                     platform == MOBILE || platform == DESKTOP -> LoginContent(
@@ -115,6 +130,7 @@ class LoginScreen : Screen {
                         onBack = if (platform != WEB_KOMF) {
                             { showWelcome = true }
                         } else null,
+                        onAddLocalLibrary = addLocal,
                     )
 
                     else -> KomfLoginContent(

@@ -14,6 +14,7 @@ actual class LocalFolderAccess actual constructor() {
         error("Local libraries aren't available in the web app")
     actual fun comparablePath(key: String): String = key
     actual fun release(folderKey: String) = Unit
+    actual fun displayPath(key: String): String = key
     actual fun locationKey(file: PlatformFile): String = file.toString()
     actual fun fileOf(key: String): PlatformFile = error("Local libraries aren't available in the web app")
     actual fun readBytes(key: String): ByteArray = error("Local libraries aren't available in the web app")

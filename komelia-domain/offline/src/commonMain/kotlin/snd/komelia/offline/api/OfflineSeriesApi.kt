@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api
 
 import kotlinx.coroutines.flow.StateFlow
@@ -83,7 +84,9 @@ class OfflineSeriesApi(
         val pageable = (pageRequest ?: KomgaPageRequest()).copy(sort = sort)
 
         val condition = allOfSeries {
-            if (!libraryIds.isNullOrEmpty()) anyOfSeries { libraryIds.forEach { library { isEqualTo(it) } } }
+            // fork: anyOf, the builder's own; the top-level anyOfSeries made a separate condition that was dropped,
+            // so these lists ignored the library filter
+            if (!libraryIds.isNullOrEmpty()) anyOf { libraryIds.forEach { library { isEqualTo(it) } } }
             deleted?.let { if (it) isDeleted() else isNotDeleted() }
             oneshot?.let { if (it) isOneshot() else isNotOneshot() }
         }.toSeriesCondition()
@@ -102,7 +105,9 @@ class OfflineSeriesApi(
         pageRequest: KomgaPageRequest?
     ): Page<KomeliaSeries> {
         val condition = allOfSeries {
-            if (!libraryIds.isNullOrEmpty()) anyOfSeries { libraryIds.forEach { library { isEqualTo(it) } } }
+            // fork: anyOf, the builder's own; the top-level anyOfSeries made a separate condition that was dropped,
+            // so these lists ignored the library filter
+            if (!libraryIds.isNullOrEmpty()) anyOf { libraryIds.forEach { library { isEqualTo(it) } } }
             deleted?.let { if (it) isDeleted() else isNotDeleted() }
             oneshot?.let { if (it) isOneshot() else isNotOneshot() }
         }.toSeriesCondition()

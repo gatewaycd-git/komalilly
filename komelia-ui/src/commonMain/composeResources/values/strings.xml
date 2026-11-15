@@ -1386,4 +1386,39 @@
     <string name="error_restart">Restart</string>
     <string name="error_exit">Exit</string>
 
+    <!-- fork: local libraries -->
+    <string name="local_libraries_title">Local libraries</string>
+    <string name="local_libraries_intro">Folders on this device, shown in the library menu next to your Komga libraries. Each folder inside a library is a series.</string>
+    <string name="local_libraries_summary_none">Folders on this device</string>
+    <string name="local_libraries_summary">%1$d libraries · %2$d books</string>
+    <string name="local_libraries_counts">%1$d series · %2$d books</string>
+    <string name="local_libraries_scanned">%1$s · scanned %2$s</string>
+    <string name="local_libraries_never_scanned">%1$s · not scanned yet</string>
+    <string name="local_libraries_scanning">Scanning… %1$d of %2$d series</string>
+    <string name="local_libraries_scanning_start">Scanning…</string>
+    <string name="local_libraries_unreachable">Can't reach this folder. The drive may be unplugged, or access was removed. Its books are hidden until it's back.</string>
+    <string name="local_libraries_choose_again">Choose folder again</string>
+    <string name="local_libraries_rescan">Rescan</string>
+    <string name="local_libraries_rename">Rename</string>
+    <string name="local_libraries_remove">Remove</string>
+    <string name="local_libraries_add">Add local library</string>
+    <string name="local_libraries_footer">Removing a library only removes it from Komalilly. Files on your device are never deleted.</string>
+    <string name="local_libraries_remove_title">Remove %1$s?</string>
+    <string name="local_libraries_remove_body">Its series, books and reading progress leave Komalilly. Nothing in the folder is deleted, and your edits and progress stay in its .komalilly folders, so adding the folder again brings them back.</string>
+    <string name="local_libraries_rename_title">Rename library</string>
+    <string name="local_libraries_name">Library name</string>
+    <string name="local_libraries_add_title">Add local library</string>
+    <string name="local_libraries_change_folder">Change</string>
+    <string name="local_libraries_found">%1$d series folders found.</string>
+    <string name="local_libraries_found_desc">Each folder directly inside %1$s becomes a series.</string>
+    <string name="local_libraries_none_found">No series folders found. Books need to be in a folder inside the library folder.</string>
+    <string name="local_libraries_never_changed">Your books stay where they are and are never changed. Edits and reading progress are saved in a series.json and a hidden .komalilly folder inside each series folder.</string>
+    <string name="local_libraries_add_and_scan">Add and scan</string>
+    <string name="local_libraries_overlaps">This folder is already part of the library %1$s.</string>
+    <string name="local_libraries_is_downloads">This is where downloads are kept, so its books would be listed twice. Pick another folder.</string>
+    <string name="local_libraries_not_a_folder">That can't be used as a folder. Pick another one.</string>
+    <string name="welcome_add_local_library">Add a local library</string>
+    <string name="welcome_intro_local">Read the comics and books on your Komga server or in folders on this device, and download from Komga to read anywhere, even without a connection.</string>
+    <string name="login_no_server">No server?</string>
+    <string name="login_no_server_desc">Read comics and books from a folder on this device.</string>
 </resources>

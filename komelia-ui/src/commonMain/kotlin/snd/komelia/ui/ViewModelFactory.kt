@@ -2,6 +2,7 @@
 package snd.komelia.ui
 
 import snd.komelia.offline.sync.model.DownloadEvent
+import snd.komelia.ui.settings.local.LocalLibrariesViewModel
 import kotlinx.coroutines.flow.SharedFlow
 import snd.komelia.offline.sync.DownloadsMover
 import snd.komelia.ui.settings.offline.downloads.DownloadedSeriesCounts
@@ -318,6 +319,7 @@ class ViewModelFactory(
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             offlineLibraryApi = dependencies.offlineDependencies?.komgaApi?.libraryApi,
             serverHeartbeat = dependencies.serverHeartbeat,
+            localLibraries = dependencies.offlineDependencies?.localLibraries,
         )
     }
 
@@ -607,6 +609,15 @@ class ViewModelFactory(
         return AnnouncementsViewModel(dependencies.appNotifications, komgaApi.announcementsApi)
     }
 
+    fun getLocalLibrariesViewModel(): LocalLibrariesViewModel {
+        val offline = checkNotNull(dependencies.offlineDependencies) { "Local libraries need offline storage" }
+        return LocalLibrariesViewModel(
+            libraries = checkNotNull(offline.localLibraries),
+            events = offline.komgaEvents,
+            notifications = dependencies.appNotifications,
+        )
+    }
+
     fun getSettingsNavigationViewModel(rootNavigator: Navigator): SettingsNavigationViewModel {
         return SettingsNavigationViewModel(
             rootNavigator = rootNavigator,
@@ -624,6 +635,7 @@ class ViewModelFactory(
             platformType = platformType,
             user = dependencies.komgaSharedState.authenticatedUser,
             settingsRepository = appRepositories.settingsRepository,
+            localLibraries = dependencies.offlineDependencies?.localLibraries,
         )
     }
 

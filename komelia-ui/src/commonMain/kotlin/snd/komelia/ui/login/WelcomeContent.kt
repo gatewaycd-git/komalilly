@@ -2,6 +2,10 @@
 package snd.komelia.ui.login
 
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_intro_local
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_add_local_library
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.CreateNewFolder
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
@@ -48,6 +52,8 @@ fun WelcomeContent(
     offlineIsAvailable: Boolean,
     onConnect: () -> Unit,
     onUseOffline: () -> Unit,
+    /** fork: adds a local library (a folder on this device) and opens the app without a server */
+    onAddLocalLibrary: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     Column(
@@ -72,7 +78,7 @@ fun WelcomeContent(
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(Res.string.welcome_intro),
+            stringResource(if (onAddLocalLibrary != null) Res.string.welcome_intro_local else Res.string.welcome_intro),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -80,6 +86,13 @@ fun WelcomeContent(
         Spacer(Modifier.height(12.dp))
         Button(onClick = onConnect, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.welcome_connect))
+        }
+        onAddLocalLibrary?.let { add ->
+            OutlinedButton(onClick = add, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.CreateNewFolder, null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.welcome_add_local_library))
+            }
         }
         if (offlineIsAvailable) {
             OutlinedButton(onClick = onUseOffline, modifier = Modifier.fillMaxWidth()) {

@@ -65,6 +65,58 @@ class LocalLibraries(
     private val scanLocks = mutableMapOf<KomgaLibraryId, Mutex>()
     private val locksGuard = Mutex()
 
+    /** One library as Settings lists it. */
+    data class Overview(
+        val libraryId: KomgaLibraryId,
+        val name: String,
+        val place: String,
+        val series: Int,
+        val books: Int,
+        val status: LocalLibraryStatus,
+        val lastScan: kotlin.time.Instant?,
+    )
+
+    suspend fun overview(): List<Overview> = localLibraries.findAll().mapNotNull { local ->
+        val library = libraries.find(local.libraryId) ?: return@mapNotNull null
+        val seriesHere = series.findAllByLibraryId(local.libraryId).filterNot { it.deleted }
+        Overview(
+            libraryId = local.libraryId,
+            name = library.name,
+            place = access.displayPath(local.folder),
+            series = seriesHere.size,
+            books = seriesHere.sumOf { it.bookCount },
+            status = local.status,
+            lastScan = local.lastScanDate,
+        )
+    }.sortedBy { it.name.lowercase() }
+
+    /** A display path for a folder the user just picked (the add sheet shows it). */
+    fun placeOf(folder: PlatformFile): String? = access.keyOf(folder)?.let { access.displayPath(it) }
+
+    /**
+     * Points an unreachable library at a folder picked again (Android can lose access, a drive can get a new
+     * name). The books are matched by location again, so a different folder shows up as new books.
+     */
+    suspend fun relocate(libraryId: KomgaLibraryId, folder: PlatformFile): AddResult {
+        val local = localLibraries.find(libraryId)
+        val key = access.keyOf(folder)
+        if (local == null || key == null) return AddResult.NotAFolder
+        val path = access.comparablePath(key)
+        val clash = localLibraries.findAll().filter { it.libraryId != libraryId }
+            .map { access.comparablePath(it.folder) }
+            .firstOrNull { LocalFolderGuard.isInside(path, it) || LocalFolderGuard.isInside(it, path) }
+        return clash?.let { AddResult.Overlaps(it) } ?: moveTo(local, key)
+    }
+
+    private suspend fun moveTo(local: LocalLibrary, key: String): AddResult {
+        val libraryId = local.libraryId
+        if (local.folder != key) withContext(localIoDispatcher) { access.release(local.folder) }
+        localLibraries.save(local.copy(folder = key, status = LocalLibraryStatus.READY))
+        libraries.find(libraryId)?.let { libraries.save(it.copy(root = key)) }
+        rescan(libraryId)
+        return AddResult.Added(libraryId)
+    }
+
     /** The picked folder's own name, to start the library name with. */
     suspend fun suggestedName(folder: PlatformFile): String? = access.keyOf(folder)?.let { access.displayName(it) }
 

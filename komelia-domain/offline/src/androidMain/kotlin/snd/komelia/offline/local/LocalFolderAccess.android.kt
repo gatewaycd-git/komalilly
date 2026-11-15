@@ -128,6 +128,15 @@ actual class LocalFolderAccess actual constructor() {
         return "${uri.authority}/${documentIdOf(uri).replace(':', '/')}"
     }
 
+    actual fun displayPath(key: String): String {
+        if (!isContent(key)) return File(key).absolutePath
+        val id = documentIdOf(Uri.parse(key))
+        val volume = id.substringBefore(':')
+        val parts = id.substringAfter(':', "").split('/').filter { it.isNotEmpty() }
+        val place = if (volume == "primary") "Internal storage" else "SD card or USB drive"
+        return (listOf(place) + parts).joinToString(" › ")
+    }
+
     actual fun release(folderKey: String) {
         if (!isContent(folderKey)) return
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION

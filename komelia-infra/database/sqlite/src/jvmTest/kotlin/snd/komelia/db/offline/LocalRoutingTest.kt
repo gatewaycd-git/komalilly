@@ -148,6 +148,17 @@ class LocalRoutingTest {
     }
 
     @Test
+    fun homeShelvesOfALocalLibraryHoldOnlyItsSeries() {
+        val local = addLocal()
+        addKomgaLike()
+        val added = runBlocking { api.seriesApi.getNewSeries(listOf(local), false, null, null) }
+        val updated = runBlocking { api.seriesApi.getUpdatedSeries(listOf(local), false, null, null) }
+        assertEquals(listOf("Bone"), added.content.map { it.name })
+        // a series only counts as updated once it changes after being added (as in Komga); never the other library's
+        assertEquals(emptyList(), updated.content.map { it.name })
+    }
+
+    @Test
     fun withoutLocalLibrariesNothingIsLookedUp() {
         val komgaBook = bookIn(addKomgaLike())
         runBlocking {

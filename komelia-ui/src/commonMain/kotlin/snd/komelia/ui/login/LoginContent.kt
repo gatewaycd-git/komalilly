@@ -2,6 +2,11 @@
 package snd.komelia.ui.login
 
 import androidx.compose.foundation.BorderStroke
+import snd.komelia.ui.theme.cornerShape
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_add_local_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_no_server_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_no_server
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -125,6 +130,8 @@ fun LoginContent(
     allowPlainHttp: Boolean = false,
     onAllowPlainHttpChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
+    /** fork: "No server? Add a local library"; null where local libraries aren't available. */
+    onAddLocalLibrary: (() -> Unit)? = null,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -143,6 +150,7 @@ fun LoginContent(
             onBack = onBack,
             offlineIsAvailable = offlineIsAvailable,
             onOfflineSelect = onOfflineSelect,
+            onAddLocalLibrary = onAddLocalLibrary,
         ) {
             LoginForm(
                 url = url,
@@ -169,6 +177,7 @@ private fun LoginLayout(
     onBack: (() -> Unit)?,
     offlineIsAvailable: Boolean,
     onOfflineSelect: () -> Unit,
+    onAddLocalLibrary: (() -> Unit)?,
     form: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -183,6 +192,7 @@ private fun LoginLayout(
                 Column(Modifier.width(340.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     LoginHeading(centered = false)
                     LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
+                    onAddLocalLibrary?.let { NoServerStrip(it) }
                 }
                 LoginCard(Modifier.width(440.dp), form)
             }
@@ -200,8 +210,32 @@ private fun LoginLayout(
                 LoginHeading(centered = true)
                 LoginCard(Modifier.fillMaxWidth(), form)
                 LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
+                onAddLocalLibrary?.let { NoServerStrip(it) }
             }
         }
+    }
+}
+
+/** fork: for reading without a server: a strip that adds a local library (a folder on this device). */
+@Composable
+private fun NoServerStrip(onAddLocalLibrary: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.secondaryContainer, cornerShape(16.dp))
+            .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+    ) {
+        Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.login_no_server), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(Res.string.login_no_server_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onAddLocalLibrary) { Text(stringResource(Res.string.welcome_add_local_library)) }
     }
 }
 

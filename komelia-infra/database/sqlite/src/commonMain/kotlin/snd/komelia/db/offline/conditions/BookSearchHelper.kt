@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.conditions
 
 import org.jetbrains.exposed.v1.core.Op
@@ -61,7 +62,9 @@ class BookSearchHelper(
     }
 
     private fun KomgaSearchCondition.AnyOfBook.toBookCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
-        return this.conditions.fold(Op.TRUE to emptySet()) { (accOp, accJoins), cond ->
+        // fork: OR-ing onto TRUE matched everything, so "any of these libraries" filtered nothing; start from FALSE
+        if (this.conditions.isEmpty()) return Op.TRUE to emptySet()
+        return this.conditions.fold(Op.FALSE as Op<Boolean> to emptySet()) { (accOp, accJoins), cond ->
             val (op, joins) = toConditionInternal(cond)
             accOp.or(op) to (accJoins + joins)
         }
