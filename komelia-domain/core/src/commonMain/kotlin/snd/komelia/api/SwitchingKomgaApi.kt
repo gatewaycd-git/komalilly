@@ -225,8 +225,12 @@ private class SwitchingKomgaBookApi(
     override suspend fun isContentLocal(bookId: KomgaBookId): Boolean =
         current().isContentLocal(bookId)
 
+    // Browse > Books goes through here: the same "show unavailable books" rule as the other lists
     override suspend fun getDownloadedBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        current().getDownloadedBookList(search, pageRequest)
+        if (hideDeleted()) {
+            val visible = KomgaBookSearch(withoutDeleted(search.condition), search.fullTextSearch)
+            current().getDownloadedBookList(visible, pageRequest)
+        } else current().getDownloadedBookList(search, pageRequest)
 }
 
 private class SwitchingKomgaCollectionsApi(

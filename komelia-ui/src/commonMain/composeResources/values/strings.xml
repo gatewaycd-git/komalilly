@@ -400,6 +400,7 @@
     <string name="series_filter_hide_filters">Hide filters</string>
     <string name="series_filter_any_value">Any</string>
     <string name="series_filter_sort">Sort by</string>
+    <string name="book_filter_sort_read_date_desc">Recently Read</string>
     <string name="series_filter_sort_title_asc">Title Ascending</string>
     <string name="series_filter_sort_title_desc">Title Descending</string>
     <string name="series_filter_sort_date_added_asc">Oldest Added</string>

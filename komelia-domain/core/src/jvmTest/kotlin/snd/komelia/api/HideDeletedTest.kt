@@ -86,6 +86,15 @@ class HideDeletedTest {
     }
 
     @Test
+    fun browseBooksAsksForNonDeletedOnly() {
+        // Browse > Books uses getDownloadedBookList; it used to skip the rule and list unavailable books
+        val sent = capture { api(hide = true).bookApi.getDownloadedBookList(KomgaBookSearch(null, "x"), null) }
+        val search = sent.args[0] as KomgaBookSearch
+        assertEquals(notDeletedBook, search.condition)
+        assertEquals("x", search.fullTextSearch)
+    }
+
+    @Test
     fun collectionsAndReadListsAskForNonDeletedOnly() {
         val c = capture { api(hide = true).collectionsApi.getSeriesForCollection(KomgaCollectionId("c"), null, null) }
         assertEquals(false, (c.args[1] as KomgaCollectionQuery).deleted)

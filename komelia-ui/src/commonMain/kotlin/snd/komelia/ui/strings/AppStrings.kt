@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.strings
 
 import androidx.compose.runtime.Composable
@@ -7,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_filter_sort_read_date_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_exclude_if_all_match
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_exclude_if_any_match
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_include_If_any_match
@@ -224,6 +226,13 @@ data object AppStrings {
         return when (sort) {
             BooksSort.NUMBER_ASC -> Res.string.series_book_filter_sort_numbers_asc
             BooksSort.NUMBER_DESC -> Res.string.series_book_filter_sort_numbers_desc
+            BooksSort.TITLE_ASC -> Res.string.series_filter_sort_title_asc
+            BooksSort.TITLE_DESC -> Res.string.series_filter_sort_title_desc
+            BooksSort.DATE_ADDED_DESC -> Res.string.series_filter_sort_date_added_desc
+            BooksSort.DATE_ADDED_ASC -> Res.string.series_filter_sort_date_added_asc
+            BooksSort.RELEASE_DATE_DESC -> Res.string.series_filter_sort_release_date_desc
+            BooksSort.RELEASE_DATE_ASC -> Res.string.series_filter_sort_release_date_asc
+            BooksSort.READ_DATE_DESC -> Res.string.book_filter_sort_read_date_desc
         }
 
     }

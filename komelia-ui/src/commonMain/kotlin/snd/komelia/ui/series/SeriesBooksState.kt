@@ -165,10 +165,11 @@ class SeriesBooksState(
             val pageRequest = KomgaPageRequest(
                 pageIndex = if (refreshLoaded) 0 else page - 1,
                 size = if (refreshLoaded) maxOf(pageLoadSize, loadedCount) else pageLoadSize,
-                // across series (Browse > Books), keep each series together: series title first, then number.
-                // One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`), because the
-                // client joins several orders into one broken sort parameter.
-                sort = if (library != null) KomgaSort.KomgaBooksSort(
+                // across series (Browse > Books), sorting by number keeps each series together: series title
+                // first, then number. One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`),
+                // because the client joins several orders into one broken sort parameter. The other orders (title,
+                // dates) are one flat list across series.
+                sort = if (library != null && filter.sortOrder.groupsBySeries) KomgaSort.KomgaBooksSort(
                     filter.sortOrder.komgaSort.orders.map { order ->
                         KomgaSort.Order("series,${order.property}", order.direction)
                     }
@@ -178,7 +179,7 @@ class SeriesBooksState(
             // (series pages still show the greyed-out rest of the series)
             val pageResponse = if (library != null) bookApi.getDownloadedBookList(
                 search = KomgaBookSearch(
-                    condition = condition.toBookCondition(),
+                    condition = filter.withExtraConditions(condition.toBookCondition()),
                     fullTextSearch = filter.searchTerm.ifBlank { null },
                 ),
                 pageRequest = pageRequest,

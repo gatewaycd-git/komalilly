@@ -108,6 +108,18 @@ fun booksAppliedFilters(state: BooksFilterState): List<AppliedFilter> {
                 state.update { it.copy(excludeTags = it.excludeTags - v) }
             })
         }
+        f.releaseDates.forEach { v ->
+            add(AppliedFilter(v) { state.update { it.copy(releaseDates = it.releaseDates - v) } })
+        }
+        when (f.oneshot) {
+            Format.ANY -> {}
+            Format.ONESHOT -> add(AppliedFilter(stringResource(Res.string.browse_chip_oneshot)) {
+                state.update { it.copy(oneshot = Format.ANY) }
+            })
+            Format.NOT_ONESHOT -> add(AppliedFilter(stringResource(Res.string.browse_chip_not_oneshot)) {
+                state.update { it.copy(oneshot = Format.ANY) }
+            })
+        }
     }
 }
 

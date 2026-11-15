@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import androidx.compose.foundation.layout.size
+import snd.komelia.ui.series.SeriesFilterState
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_filter_oneshot
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_filter_release_date
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.material3.TriStateCheckbox
 import snd.komelia.ui.common.cards.CoverShape
 import snd.komelia.ui.theme.cornerShape
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_reading_now
@@ -535,6 +541,34 @@ fun BookFilterFields(
                 modifier = Modifier.fillMaxWidth(),
                 withLabel = true
             )
+
+        // Browse > Books: the release years and one-shots, as Series has them
+        if (filterState.isBrowse) {
+            if (filterState.releaseDateOptions.isNotEmpty()) FilterDropdownMultiChoice(
+                selectedOptions = currentFilter.releaseDates.map { LabeledEntry.stringEntry(it) },
+                options = filterState.releaseDateOptions.map { LabeledEntry.stringEntry(it) },
+                onOptionSelect = { filterState.onReleaseDateSelect(it.value) },
+                label = stringResource(Res.string.series_filter_release_date),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().height(40.dp).clip(cornerShape(5.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { filterState.onFormatToggle() }.cursorForHand(),
+            ) {
+                TriStateCheckbox(
+                    state = when (currentFilter.oneshot) {
+                        SeriesFilterState.Format.ANY -> ToggleableState.Off
+                        SeriesFilterState.Format.ONESHOT -> ToggleableState.On
+                        SeriesFilterState.Format.NOT_ONESHOT -> ToggleableState.Indeterminate
+                    },
+                    onClick = filterState::onFormatToggle,
+                    modifier = Modifier.size(30.dp),
+                )
+                Text(stringResource(Res.string.series_filter_oneshot), style = MaterialTheme.typography.labelLarge)
+            }
+        }
 
         // view options live here too, so the toolbar needs only one button
         if (pageSize != null || layout != null) {

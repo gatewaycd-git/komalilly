@@ -151,6 +151,14 @@ Changes compared to upstream:
   header: the result count, a Sort chip, one removable chip per applied filter and "Clear all". The search follows
   you between Series and Books; Books can now be searched at all (it had no search). Also fixes an upstream bug:
   the books filter compared itself with the series filter's defaults, so it always counted as changed.
+- **Books sorts and filters closer to Series**: Browse > Books (and the book list on series pages) can sort by
+  number, title, date added, release date or most recently read, like Series' title/date orders. Only the number
+  orders keep each series together on Browse > Books; the others are one list across series. Browse > Books also
+  gets the Release year and One-shots filters (Komga's book search and the offline database both support them; the
+  year list comes from the library's series, since Komga has no book release-year lookup). Series-only filters
+  (genres, publisher, language, age rating, publication status, complete) stay on Series: Komga's book search
+  doesn't know them. Also fixed: Browse > Books listed unavailable (deleted) books even with "Show unavailable
+  books" off; `HideDeletedTest` now covers that list too.
 - **Up next on series pages**: the book the Continue button opens gets an orange outline, labelled "Reading" (in progress) or "Up next"
   (first unread),
   so you can see where you are at a glance (finished books keep their ✓; covers are never faded for being read,
