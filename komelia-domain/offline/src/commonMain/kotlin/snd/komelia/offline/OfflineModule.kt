@@ -99,6 +99,8 @@ import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.actions.UserKomgaImportAction
 import snd.komelia.offline.local.LocalFolderAccess
 import snd.komelia.offline.local.LocalFolderPages
+import snd.komelia.offline.local.LocalSidecarSync
+import snd.komelia.offline.local.LocalSidecarWriter
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
@@ -280,6 +282,19 @@ abstract class OfflineModule(
             syncReadProgressAction = actions.get(),
             seriesDeleteAction = actions.get(),
         )
+        // fork: keep local libraries' metadata files (edits, reading progress) current
+        LocalSidecarSync(
+            writer = LocalSidecarWriter(
+                access = LocalFolderAccess(),
+                localLibraries = repositories.localLibraryRepository,
+                books = repositories.bookRepository,
+                bookMetadata = repositories.bookMetadataRepository,
+                series = repositories.seriesRepository,
+                seriesMetadata = repositories.seriesMetadataRepository,
+                progress = repositories.readProgressRepository,
+            ),
+            scope = moduleScope,
+        ).start(komgaEvents)
         taskProcessor.initialize()
 
         return OfflineDependencies(

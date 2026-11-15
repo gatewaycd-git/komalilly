@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
@@ -76,6 +77,29 @@ object LocalSidecars {
             locked = emptyList(),
         )
     }.getOrNull()
+
+    /**
+     * The series' edits that Mylar's format can hold, merged into an existing Mylar series.json (its other fields
+     * kept), so Komga sees them too. Null when no such field was edited: then the file isn't touched.
+     */
+    fun mergeMylar(existing: String?, series: SeriesSidecarMetadata): String? {
+        val edits = buildMap {
+            series.title?.let { put("name", JsonPrimitive(it)) }
+            series.summary?.let { put("description_text", JsonPrimitive(it)) }
+            series.publisher?.let { put("publisher", JsonPrimitive(it)) }
+            series.status?.let { status ->
+                put("status", JsonPrimitive(if (status == KomgaSeriesStatus.ENDED.name) "Ended" else "Continuing"))
+            }
+            series.totalBookCount?.let { put("total_issues", JsonPrimitive(it)) }
+        }
+        if (edits.isEmpty()) return null
+        val root = existing?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
+            ?: JsonObject(emptyMap())
+        val metadata = root["metadata"]?.let { runCatching { it.jsonObject }.getOrNull() }
+            ?: JsonObject(mapOf("type" to JsonPrimitive("comicSeries")))
+        val merged = JsonObject(root + ("metadata" to JsonObject(metadata + edits)))
+        return json.encodeToString(JsonObject.serializer(), merged)
+    }
 
     fun toJson(sidecar: BookSidecar): String = json.encodeToString(BookSidecar.serializer(), sidecar)
     fun toJson(sidecar: SeriesSidecar): String = json.encodeToString(SeriesSidecar.serializer(), sidecar)

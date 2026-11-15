@@ -39,6 +39,19 @@ expect class LocalFolderAccess() {
     /** A file the book readers and extractors can open. */
     fun fileOf(key: String): PlatformFile
 
+    /**
+     * The key of the folder [name] inside [parentKey], creating it when [create] is set; null when it isn't there.
+     * Only used for the metadata folder (.komalilly). Blocking: call it off the main thread.
+     */
+    fun childFolder(parentKey: String, name: String, create: Boolean): String?
+
+    /**
+     * Writes [bytes] as [name] in [folderKey], replacing an existing file: written to a temporary file first, then
+     * swapped in, so a crash or a full disk never leaves a half-written file. Only used for metadata files.
+     * Blocking: call it off the main thread.
+     */
+    fun writeFile(folderKey: String, name: String, bytes: ByteArray)
+
     /** Blocking: call it off the main thread. Page reads use it from the readers' IO threads. */
     fun readBytes(key: String): ByteArray
 }

@@ -1,0 +1,138 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.offline.local
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import snd.komelia.offline.book.repository.OfflineBookMetadataRepository
+import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komelia.offline.local.repository.LocalLibraryRepository
+import snd.komelia.offline.readprogress.OfflineReadProgressRepository
+import snd.komelia.offline.series.repository.OfflineSeriesMetadataRepository
+import snd.komelia.offline.series.repository.OfflineSeriesRepository
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.sse.KomgaEvent
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+private val logger = KotlinLogging.logger { }
+
+/**
+ * Writes a local library's metadata files (see [LocalSidecars]) when its books and series change. Only ever writes
+ * inside a series' `.komalilly` folder and Mylar's `series.json`; book files are never touched.
+ */
+class LocalSidecarWriter(
+    private val access: LocalFolderAccess,
+    private val localLibraries: LocalLibraryRepository,
+    private val books: OfflineBookRepository,
+    private val bookMetadata: OfflineBookMetadataRepository,
+    private val series: OfflineSeriesRepository,
+    private val seriesMetadata: OfflineSeriesMetadataRepository,
+    private val progress: OfflineReadProgressRepository,
+    private val io: CoroutineDispatcher = localIoDispatcher,
+) {
+    private val mutex = Mutex()
+
+    /**
+     * A book's edited fields and reading progress, to `Series/.komalilly/<book>.json`. Local books are always read as
+     * this device's user ([LocalDevice.USER_ID]), whoever is signed in to Komga.
+     */
+    suspend fun writeBook(bookId: KomgaBookId) = mutex.withLock {
+        val book = books.find(bookId) ?: return@withLock
+        if (localLibraries.find(book.libraryId) == null) return@withLock
+        val seriesFolder = series.find(book.seriesId)?.url ?: return@withLock
+        val sidecar = BookSidecar(
+            metadata = bookMetadata.find(bookId)?.toSidecar()?.takeIf { it.locked.isNotEmpty() },
+            progress = progress.find(bookId, LocalDevice.USER_ID)?.toSidecar(),
+        )
+        val name = access.displayName(book.url) ?: return@withLock
+        withContext(io) {
+            val folder = access.childFolder(seriesFolder, LocalSidecars.FOLDER, create = true) ?: return@withContext
+            val bytes = LocalSidecars.toJson(sidecar).encodeToByteArray()
+            access.writeFile(folder, LocalSidecars.bookFileName(name), bytes)
+        }
+    }
+
+    /** A series' edited fields, to `Series/.komalilly/series.json`, and what Mylar can hold to `Series/series.json`. */
+    suspend fun writeSeries(seriesId: KomgaSeriesId) = mutex.withLock {
+        val found = series.find(seriesId) ?: return@withLock
+        if (localLibraries.find(found.libraryId) == null) return@withLock
+        val edits = seriesMetadata.find(seriesId)?.toSidecar() ?: return@withLock
+        withContext(io) {
+            val folder = access.childFolder(found.url, LocalSidecars.FOLDER, create = true) ?: return@withContext
+            val text = LocalSidecars.toJson(SeriesSidecar(metadata = edits))
+            access.writeFile(folder, LocalSidecars.SERIES_FILE, text.encodeToByteArray())
+
+            val mylar = access.list(found.url).firstOrNull { !it.isDirectory && it.name == LocalSidecars.MYLAR_FILE }
+            val existing = mylar?.let { runCatching { access.readBytes(it.key).decodeToString() }.getOrNull() }
+            LocalSidecars.mergeMylar(existing, edits)?.let { merged ->
+                access.writeFile(found.url, LocalSidecars.MYLAR_FILE, merged.encodeToByteArray())
+            }
+        }
+    }
+}
+
+/**
+ * Follows the app's change events and keeps the metadata files current. Edits are written straight away; reading
+ * progress at most once per [progressInterval] per book (the last change in a burst is always written), so turning
+ * pages quickly doesn't write a file per page.
+ */
+class LocalSidecarSync(
+    private val writer: LocalSidecarWriter,
+    private val scope: CoroutineScope,
+    private val progressInterval: Duration = 2.seconds,
+) {
+    private val pending = mutableSetOf<KomgaBookId>()
+    private val cooling = mutableMapOf<KomgaBookId, Job>()
+    private val lock = Mutex()
+
+    fun start(events: Flow<KomgaEvent>): Job = scope.launch {
+        events.collect { event ->
+            when (event) {
+                is KomgaEvent.ReadProgressChanged -> progressChanged(event.bookId)
+                is KomgaEvent.ReadProgressDeleted -> progressChanged(event.bookId)
+                is KomgaEvent.BookChanged -> safely { writer.writeBook(event.bookId) }
+                is KomgaEvent.SeriesChanged -> safely { writer.writeSeries(event.seriesId) }
+                else -> Unit
+            }
+        }
+    }
+
+    private suspend fun progressChanged(bookId: KomgaBookId) {
+        val writeNow = lock.withLock {
+            if (cooling.containsKey(bookId)) {
+                pending += bookId
+                false
+            } else {
+                cooling[bookId] = scope.launch { coolDown(bookId) }
+                true
+            }
+        }
+        if (writeNow) safely { writer.writeBook(bookId) }
+    }
+
+    private suspend fun coolDown(bookId: KomgaBookId) {
+        delay(progressInterval)
+        val again = lock.withLock {
+            cooling.remove(bookId)
+            pending.remove(bookId)
+        }
+        if (again) progressChanged(bookId)
+    }
+
+    private suspend fun safely(write: suspend () -> Unit) {
+        runCatching { write() }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Can't write a local library metadata file" }
+        }
+    }
+}

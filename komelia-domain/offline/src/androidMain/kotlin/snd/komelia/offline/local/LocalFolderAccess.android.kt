@@ -49,14 +49,59 @@ actual class LocalFolderAccess actual constructor() {
         }.getOrDefault(false)
     }
 
-    actual suspend fun list(folderKey: String): List<LocalEntry> = withContext(Dispatchers.IO) {
-        if (!isContent(folderKey)) return@withContext listFiles(folderKey)
+    actual suspend fun list(folderKey: String): List<LocalEntry> = withContext(Dispatchers.IO) { listNow(folderKey) }
+
+    actual fun childFolder(parentKey: String, name: String, create: Boolean): String? {
+        if (!isContent(parentKey)) {
+            val folder = File(parentKey, name)
+            if (create && !folder.exists()) folder.mkdirs()
+            return folder.takeIf { it.isDirectory }?.absoluteFile?.normalize()?.path
+        }
+        val existing = listNow(parentKey).firstOrNull { it.isDirectory && it.name == name }?.key
+        return existing ?: if (create) {
+            val parent = documentUri(Uri.parse(parentKey))
+            DocumentsContract.createDocument(resolver, parent, Document.MIME_TYPE_DIR, name)?.toString()
+        } else null
+    }
+
+    /** Only ever used on the metadata folder's own files (a stale temporary file, the file being replaced). */
+    private fun delete(entry: LocalEntry) = DocumentsContract.deleteDocument(resolver, Uri.parse(entry.key))
+
+    /**
+     * Through the picked folder there's no atomic replace, so: write a temporary document, delete the old file,
+     * rename the temporary one. A crash can at worst leave the temporary file, which the next write cleans up.
+     */
+    actual fun writeFile(folderKey: String, name: String, bytes: ByteArray) {
+        if (!isContent(folderKey)) {
+            val target = File(folderKey, name)
+            val temp = File(folderKey, "$name.tmp")
+            temp.writeBytes(bytes)
+            if (!temp.renameTo(target)) {
+                target.delete()
+                check(temp.renameTo(target)) { "Can't replace $target" }
+            }
+            return
+        }
+        val tempName = "$name.tmp"
+        val children = listNow(folderKey)
+        children.filter { it.name == tempName }.forEach { delete(it) }
+        val parent = documentUri(Uri.parse(folderKey))
+        // a neutral type, so the provider doesn't add an extension to the name
+        val temp = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", tempName)
+            ?: error("Can't create $tempName")
+        checkNotNull(resolver.openOutputStream(temp, "wt")) { "Can't write $tempName" }.use { it.write(bytes) }
+        children.filter { it.name == name }.forEach { delete(it) }
+        checkNotNull(DocumentsContract.renameDocument(resolver, temp, name)) { "Can't rename $tempName" }
+    }
+
+    private fun listNow(folderKey: String): List<LocalEntry> {
+        if (!isContent(folderKey)) return listFiles(folderKey)
         val uri = Uri.parse(folderKey)
         val tree = treeOf(uri)
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, documentIdOf(uri))
         val cursor = resolver.query(children, CHILD_COLUMNS, null, null, null)
             ?: error("Can't read folder $folderKey")
-        cursor.use { c ->
+        return cursor.use { c ->
             buildList {
                 while (c.moveToNext()) {
                     val name = c.getString(1) ?: continue

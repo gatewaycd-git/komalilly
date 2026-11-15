@@ -5,6 +5,9 @@ import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 actual class LocalFolderAccess actual constructor() {
 
@@ -30,6 +33,25 @@ actual class LocalFolderAccess actual constructor() {
                 size = if (file.isDirectory) 0 else file.length(),
                 lastModified = file.lastModified(),
             )
+        }
+    }
+
+    actual fun childFolder(parentKey: String, name: String, create: Boolean): String? {
+        val folder = File(parentKey, name)
+        if (create && !folder.exists()) folder.mkdirs()
+        return folder.takeIf { it.isDirectory }?.absoluteFile?.normalize()?.path
+    }
+
+    actual fun writeFile(folderKey: String, name: String, bytes: ByteArray) {
+        val target = File(folderKey, name)
+        val temp = File(folderKey, "$name.tmp")
+        temp.writeBytes(bytes)
+        try {
+            Files.move(
+                temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING,
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
 
