@@ -101,6 +101,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -320,7 +321,9 @@ class LibraryScreen(
             state = scrollState,
             columns = GridCells.Adaptive(cardWidth),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
-            modifier = Modifier.padding(horizontal = 10.dp),
+            contentPadding = PaddingValues(bottom = 50.dp),
+            // the same page margin as the Series tab, so both tabs line up
+            modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin),
         ) {
             SeriesBooksContent(
                 series = null,
