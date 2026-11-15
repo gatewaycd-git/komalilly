@@ -101,6 +101,27 @@ class LocalEditingTest {
     }
 
     @Test
+    fun anEditWithoutATappedPadlockIsStillKept() {
+        // the Edit dialog only sends a lock when its padlock is tapped; changing a field locks it, as in Komga
+        val book = theBook(addLibrary())
+        runBlocking {
+            // the dialog also sends unchanged lists; they must not get locked
+            api.bookApi.updateMetadata(
+                book.id,
+                KomgaBookMetadataUpdateRequest(
+                    summary = PatchValue.Some("Race day."),
+                    tags = PatchValue.Some(emptyList()),
+                ),
+            )
+        }
+        val metadata = runBlocking { repos.bookMetadataRepository.get(book.id) }
+        assertTrue(metadata.summaryLock)
+        assertEquals(false, metadata.tagsLock)
+        val file = folder.resolve("Bone/.komalilly/Bone 01.cbz.json")
+        runBlocking { env.eventually("the edit is in the file") { file.exists() && "Race day." in file.readText() } }
+    }
+
+    @Test
     fun aSeriesEditIsSavedAndReachesTheSeriesFiles() {
         val library = addLibrary()
         val seriesId = runBlocking { repos.seriesRepository.findAllByLibraryId(library).single().id }

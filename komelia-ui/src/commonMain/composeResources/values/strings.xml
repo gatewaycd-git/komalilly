@@ -43,7 +43,7 @@
     <string name="home_book_number">Book %1$d of %2$s</string>
     <string name="home_page_of">Page %1$d of %2$d</string>
     <string name="home_not_started">Not started</string>
-    <string name="home_percent_read">%1$d%% read</string>
+    <string name="home_percent_read">%1$d% read</string>
     <string name="home_filter_edit_done">Done</string>
     <string name="home_filter_delete">Delete</string>
     <string name="home_filter_delete_confirm">Delete %1$s?</string>

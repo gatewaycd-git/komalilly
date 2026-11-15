@@ -30,29 +30,54 @@ class BookMetadataUpdateAction(
         val current = bookMetadataRepository.get(bookId)
         val updated = current.copy(
             title = request.title.or(current.title),
-            titleLock = request.titleLock.or(current.titleLock),
+            titleLock = lockFor(request.title, current.title, request.titleLock, current.titleLock),
             summary = request.summary.or(current.summary, cleared = ""),
-            summaryLock = request.summaryLock.or(current.summaryLock),
+            summaryLock = lockFor(request.summary, current.summary, request.summaryLock, current.summaryLock),
             number = request.number.or(current.number),
-            numberLock = request.numberLock.or(current.numberLock),
+            numberLock = lockFor(request.number, current.number, request.numberLock, current.numberLock),
             numberSort = request.numberSort.or(current.numberSort),
-            numberSortLock = request.numberSortLock.or(current.numberSortLock),
+            numberSortLock =
+                lockFor(request.numberSort, current.numberSort, request.numberSortLock, current.numberSortLock),
             releaseDate = request.releaseDate.orNullable(current.releaseDate),
-            releaseDateLock = request.releaseDateLock.or(current.releaseDateLock),
+            releaseDateLock =
+                lockFor(request.releaseDate, current.releaseDate, request.releaseDateLock, current.releaseDateLock),
             authors = request.authors.or(current.authors, cleared = emptyList()),
-            authorsLock = request.authorsLock.or(current.authorsLock),
+            authorsLock = lockFor(request.authors, current.authors, request.authorsLock, current.authorsLock),
             tags = request.tags.or(current.tags, cleared = emptyList()),
-            tagsLock = request.tagsLock.or(current.tagsLock),
+            tagsLock = lockFor(request.tags, current.tags, request.tagsLock, current.tagsLock),
             isbn = request.isbn.or(current.isbn, cleared = ""),
-            isbnLock = request.isbnLock.or(current.isbnLock),
+            isbnLock = lockFor(request.isbn, current.isbn, request.isbnLock, current.isbnLock),
             links = request.links.or(current.links, cleared = emptyList()),
-            linksLock = request.linksLock.or(current.linksLock),
+            linksLock = lockFor(request.links, current.links, request.linksLock, current.linksLock),
             lastModified = clock.now(),
         )
         bookMetadataRepository.save(updated)
         aggregateSeries.execute(book.seriesId)
         komgaEvents.emit(KomgaEvent.BookChanged(book.id, book.seriesId, book.libraryId))
     }
+}
+
+/**
+ * A field the edit changes gets locked, as Komga's own web app does when you edit a field (the Edit dialog only sends
+ * a lock when its padlock is tapped, which still wins). Locked fields are what local libraries keep in their
+ * metadata files, so an unlocked edit would be lost on the next reinstall.
+ */
+internal fun <T> lockFor(value: PatchValue<T>, currentValue: T, lock: PatchValue<Boolean>, current: Boolean): Boolean =
+    when {
+        lock is PatchValue.Some -> lock.value
+        value.changes(currentValue) -> true
+        else -> current
+    }
+
+/** Whether applying this patch changes [current] (the dialog also sends lists that stay the same). */
+private fun <T> PatchValue<T>.changes(current: T): Boolean = when (this) {
+    // compare lists by their items: the dialog sends Compose state lists, which don't equal plain lists
+    is PatchValue.Some -> {
+        val new: Any? = value
+        if (new is List<*> && current is List<*>) new.toList() != current.toList() else new != current
+    }
+    PatchValue.None -> current != null && current != "" && current != emptyList<Any>()
+    PatchValue.Unset -> false
 }
 
 /** The new value when one is given, [cleared] when the field is cleared, otherwise [current]. */

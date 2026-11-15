@@ -3,6 +3,7 @@ package snd.komelia.offline.series.actions
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import snd.komelia.offline.action.OfflineAction
+import snd.komelia.offline.book.actions.lockFor
 import snd.komelia.offline.book.actions.or
 import snd.komelia.offline.book.actions.orNullable
 import snd.komelia.offline.series.repository.OfflineSeriesMetadataRepository
@@ -26,33 +27,39 @@ class SeriesUpdateMetadataAction(
         val m = checkNotNull(seriesMetadataRepository.find(seriesId)) { "Series $seriesId has no details" }
         val updated = m.copy(
             status = request.status.or(m.status),
-            statusLock = request.statusLock.or(m.statusLock),
+            statusLock = lockFor(request.status, m.status, request.statusLock, m.statusLock),
             title = request.title.or(m.title),
-            titleLock = request.titleLock.or(m.titleLock),
+            titleLock = lockFor(request.title, m.title, request.titleLock, m.titleLock),
             titleSort = request.titleSort.or(m.titleSort),
-            titleSortLock = request.titleSortLock.or(m.titleSortLock),
+            titleSortLock = lockFor(request.titleSort, m.titleSort, request.titleSortLock, m.titleSortLock),
             summary = request.summary.or(m.summary, cleared = ""),
-            summaryLock = request.summaryLock.or(m.summaryLock),
+            summaryLock = lockFor(request.summary, m.summary, request.summaryLock, m.summaryLock),
             publisher = request.publisher.or(m.publisher, cleared = ""),
-            publisherLock = request.publisherLock.or(m.publisherLock),
+            publisherLock = lockFor(request.publisher, m.publisher, request.publisherLock, m.publisherLock),
             readingDirection = request.readingDirection.orNullable(m.readingDirection),
-            readingDirectionLock = request.readingDirectionLock.or(m.readingDirectionLock),
+            readingDirectionLock =
+                lockFor(
+                    request.readingDirection, m.readingDirection, request.readingDirectionLock, m.readingDirectionLock,
+                ),
             ageRating = request.ageRating.orNullable(m.ageRating),
-            ageRatingLock = request.ageRatingLock.or(m.ageRatingLock),
+            ageRatingLock = lockFor(request.ageRating, m.ageRating, request.ageRatingLock, m.ageRatingLock),
             language = request.language.or(m.language, cleared = ""),
-            languageLock = request.languageLock.or(m.languageLock),
+            languageLock = lockFor(request.language, m.language, request.languageLock, m.languageLock),
             genres = request.genres.or(m.genres, cleared = emptyList()),
-            genresLock = request.genresLock.or(m.genresLock),
+            genresLock = lockFor(request.genres, m.genres, request.genresLock, m.genresLock),
             tags = request.tags.or(m.tags, cleared = emptyList()),
-            tagsLock = request.tagsLock.or(m.tagsLock),
+            tagsLock = lockFor(request.tags, m.tags, request.tagsLock, m.tagsLock),
             totalBookCount = request.totalBookCount.orNullable(m.totalBookCount),
-            totalBookCountLock = request.totalBookCountLock.or(m.totalBookCountLock),
+            totalBookCountLock =
+                lockFor(request.totalBookCount, m.totalBookCount, request.totalBookCountLock, m.totalBookCountLock),
             sharingLabels = request.sharingLabels.or(m.sharingLabels, cleared = emptyList()),
-            sharingLabelsLock = request.sharingLabelsLock.or(m.sharingLabelsLock),
+            sharingLabelsLock =
+                lockFor(request.sharingLabels, m.sharingLabels, request.sharingLabelsLock, m.sharingLabelsLock),
             links = request.links.or(m.links, cleared = emptyList()),
-            linksLock = request.linksLock.or(m.linksLock),
+            linksLock = lockFor(request.links, m.links, request.linksLock, m.linksLock),
             alternateTitles = request.alternateTitles.or(m.alternateTitles, cleared = emptyList()),
-            alternateTitlesLock = request.alternateTitlesLock.or(m.alternateTitlesLock),
+            alternateTitlesLock =
+                lockFor(request.alternateTitles, m.alternateTitles, request.alternateTitlesLock, m.alternateTitlesLock),
         )
         seriesMetadataRepository.save(updated)
         komgaEvents.emit(KomgaEvent.SeriesChanged(series.id, series.libraryId))
