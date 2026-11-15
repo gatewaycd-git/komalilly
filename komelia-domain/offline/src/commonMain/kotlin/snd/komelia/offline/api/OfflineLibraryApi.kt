@@ -1,6 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api
 
 import kotlinx.coroutines.flow.StateFlow
+import snd.komelia.offline.local.LocalDevice
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.offline.action.OfflineActions
 import snd.komelia.offline.library.actions.LibraryAnalyzeAction
@@ -33,7 +35,11 @@ class OfflineLibraryApi(
             if (userId == OfflineUser.ROOT || currentMediaServer == null) {
                 libraryRepository.findAll().map { it.toKomgaLibrary() }
             } else {
-                libraryRepository.findAllByMediaServer(currentMediaServer.id).map { it.toKomgaLibrary() }
+                // fork: this device's local libraries are listed whoever is signed in
+                (libraryRepository.findAllByMediaServer(currentMediaServer.id) +
+                    libraryRepository.findAllByMediaServer(LocalDevice.SERVER_ID))
+                    .distinctBy { it.id }
+                    .map { it.toKomgaLibrary() }
             }
 
         return libraries
