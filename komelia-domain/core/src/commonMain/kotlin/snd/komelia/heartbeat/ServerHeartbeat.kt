@@ -6,7 +6,8 @@ import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.ServerResponseException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,10 @@ import kotlin.time.Duration.Companion.seconds
 private val logger = KotlinLogging.logger { }
 private val DEFAULT_INTERVAL = 10.seconds
 private val MIN_INTERVAL = 3.seconds
+
+/** After [ServerHeartbeat.wake] (the app is back in front): ping this often for [FAST_PERIOD], Wi-Fi reconnecting. */
+private val FAST_INTERVAL = 3.seconds
+private val FAST_PERIOD = 30.seconds
 private val PING_TIMEOUT = 8.seconds
 private val OFFLINE_INTERVAL = 30.seconds
 
@@ -53,11 +58,22 @@ class ServerHeartbeat(
 ) {
     private val tracker = HeartbeatTracker(nowMs())
     private val autoOffline = MutableStateFlow(false)
+    private val returnOnline = MutableStateFlow(false)
+    private val wakeups =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private var fastUntilMs = 0L
     private val _state = MutableStateFlow(HeartbeatState())
     val state: StateFlow<HeartbeatState> = _state.asStateFlow()
 
     /** Whether the current offline session was entered automatically because the server was unreachable. */
     val isAutoOffline: StateFlow<Boolean> = autoOffline.asStateFlow()
+
+    /**
+     * The app went offline by itself (the server didn't answer at start-up, e.g. Wi-Fi still reconnecting after the
+     * device woke up): it goes back online by itself as soon as the server answers. Offline mode the user chose
+     * stays until they go back online.
+     */
+    val returnsOnlineByItself: StateFlow<Boolean> = returnOnline.asStateFlow()
 
     fun start() {
         scope.launch {
@@ -70,6 +86,7 @@ class ServerHeartbeat(
                     // the auto-offline session ends when going back online. Only clear on an actual
                     // offline -> online transition: markAutoOffline() may run before the offline flag is stored
                     if (previousOffline == true && !offline && auto) autoOffline.value = false
+                    if (previousOffline == true && !offline) returnOnline.value = false
                     previousOffline = offline
                     if (!loggedIn) return@collectLatest
                     runLoop(offline)
@@ -80,6 +97,21 @@ class ServerHeartbeat(
     /** Call when switching to offline mode because the server could not be reached. */
     fun markAutoOffline() {
         autoOffline.value = true
+    }
+
+    /** The app went offline at start-up because the server didn't answer; see [returnsOnlineByItself]. */
+    fun markStartupOffline() {
+        autoOffline.value = true
+        returnOnline.value = true
+    }
+
+    /**
+     * The app is back in front (the device woke up, or the user switched back to it): ping now, then every few
+     * seconds for a while, instead of waiting for the next regular ping (up to 30 seconds while offline).
+     */
+    fun wake() {
+        fastUntilMs = nowMs() + FAST_PERIOD.inWholeMilliseconds
+        wakeups.tryEmit(Unit)
     }
 
     fun dismissUnreachable() {
@@ -110,7 +142,13 @@ class ServerHeartbeat(
                 isOffline = offline,
                 timeoutMs = timeout.inWholeMilliseconds,
             )
-            delay(if (offline) OFFLINE_INTERVAL else intervalFor(timeout))
+            val interval = when {
+                nowMs() < fastUntilMs -> FAST_INTERVAL
+                offline -> OFFLINE_INTERVAL
+                else -> intervalFor(timeout)
+            }
+            // a wake-up cuts the wait short
+            withTimeoutOrNull(interval) { wakeups.first() }
         }
     }
 

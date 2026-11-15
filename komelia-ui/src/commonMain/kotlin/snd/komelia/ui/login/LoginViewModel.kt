@@ -227,7 +227,7 @@ class LoginViewModel(
         return try {
             settings.putOfflineMode(true)
             settings.putUserId(user.id)
-            serverHeartbeat?.markAutoOffline()
+            serverHeartbeat?.markStartupOffline()
             komgaAuthState.setStateValues(user.toKomgaUser(), libraryApi.getLibraries())
             notifications.add(AppNotification.Normal(getString(Res.string.heartbeat_startup_offline)))
             mutableState.value = LoadState.Success(Unit)

@@ -119,6 +119,12 @@ Changes compared to upstream:
 - **Go online button**: while offline, a one-tap "Go online" button (top bar on desktop, a slim bar above the bottom
   navigation on phones and tablets) checks the server first and stays offline with a notice if it still isn't
   answering. It also shows when the server is reachable again.
+- **Quick return after waking up**: when the app went offline by itself because the server didn't answer at start-up
+  (typically Android restarted it while Wi-Fi was still reconnecting after the device woke), it now goes back online
+  by itself as soon as the server answers, with a short "The server is back" notice. Offline mode you chose yourself
+  (Go offline, offline accounts) still stays until you go back online. And whenever the app comes back in front, it
+  checks the server at once and then every 3 seconds for half a minute, instead of waiting up to 30 seconds. On the
+  tablet emulator (offline over a minute, screen off, network back, screen on) it was online again within 2 seconds.
 - **Browse**: the bottom bar's Libraries button is now Browse, which opens the server's first library (or
   the one last picked this session), with a fixed
   Series | Books switch at the top (Books lists the books of the library, or of all libraries, with a book counter

@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_back_online
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.combine
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import cafe.adriel.voyager.core.model.ScreenModel
@@ -175,6 +178,14 @@ class MainScreenViewModel(
         screenModelScope.launch {
             dataSource.distinctUntilChanged().drop(1).collect { onScreenReload() }
         }
+        // fork: the app went offline by itself at start-up (no network yet, e.g. right after the device woke up):
+        // go back online as soon as the server answers. Offline mode the user chose stays.
+        val heartbeat = serverHeartbeat
+        if (heartbeat != null) screenModelScope.launch {
+            combine(isOffline, heartbeat.returnsOnlineByItself, serverReachable) { offline, returns, reachable ->
+                offline && returns && reachable == true
+            }.distinctUntilChanged().filter { it }.collect { goOnline(automatic = true) }
+        }
     }
 
     val komgaTaskQueueStatus = MutableStateFlow<TaskQueueStatus?>(null)
@@ -198,16 +209,21 @@ class MainScreenViewModel(
      * Manual "Go online": pings the server once first and stays offline (with a notice) if it doesn't answer,
      * so a failed attempt never bounces the user to the login screen. Ignored while a check is running.
      */
-    fun goOnline() {
+    fun goOnline(automatic: Boolean = false) {
         if (isCheckingServer.value) return
         isCheckingServer.value = true
         screenModelScope.launch {
             try {
                 if (serverHeartbeat != null && !serverHeartbeat.checkNow()) {
-                    appNotifications.add(AppNotification.Normal(getString(Res.string.offline_server_still_unreachable)))
+                    // the automatic return just tries again on the next ping, without a notice
+                    if (!automatic) {
+                        val message = getString(Res.string.offline_server_still_unreachable)
+                        appNotifications.add(AppNotification.Normal(message))
+                    }
                     return@launch
                 }
                 requireNotNull(offlineSettingsRepository).putOfflineMode(false)
+                if (automatic) appNotifications.add(AppNotification.Normal(getString(Res.string.offline_back_online)))
 
                 val rootNavigator = navigator.parent ?: return@launch
                 rootNavigator.replaceAll(LoginScreen())

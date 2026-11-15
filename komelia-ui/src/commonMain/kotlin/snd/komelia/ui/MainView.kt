@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import androidx.compose.ui.platform.LocalWindowInfo
 import snd.komelia.ui.theme.LocalCoverCornerStyle
 import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.theme.pageLayout
@@ -201,6 +202,9 @@ fun MainView(
                 MainContent(platformType, dependencies.komgaSharedState)
 
                 AppNotifications(dependencies.appNotifications, theme)
+                // fork: back in front (woken up, unlocked, switched back to): check the server right away
+                val windowFocused = LocalWindowInfo.current.isWindowFocused
+                LaunchedEffect(windowFocused) { if (windowFocused) dependencies.serverHeartbeat?.wake() }
             }
 
             BackPressHandler {}

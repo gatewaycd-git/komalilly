@@ -216,6 +216,61 @@ class ServerHeartbeatTest {
     }
 
     @Test
+    fun startupOfflineReturnsOnlineByItselfUntilOnlineAgain() = runTest {
+        val heartbeat = started()
+        heartbeat.markStartupOffline()
+        offline.value = true
+        runCurrent()
+        assertTrue(heartbeat.returnsOnlineByItself.value)
+
+        offline.value = false
+        runCurrent()
+        assertFalse(heartbeat.returnsOnlineByItself.value)
+    }
+
+    @Test
+    fun goingOfflineFromTheDialogDoesNotReturnByItself() = runTest {
+        val heartbeat = started()
+        heartbeat.markAutoOffline()
+        offline.value = true
+        runCurrent()
+        assertFalse(heartbeat.returnsOnlineByItself.value)
+    }
+
+    @Test
+    fun wakingUpPingsAtOnceThenEveryFewSecondsForAWhile() = runTest {
+        offline.value = true
+        val heartbeat = started()
+        val afterStart = pings
+        wait(10)
+        assertEquals(afterStart, pings, "offline pings only every 30 seconds")
+
+        heartbeat.wake()
+        runCurrent()
+        assertEquals(afterStart + 1, pings, "a wake-up pings right away")
+        wait(3)
+        assertEquals(afterStart + 2, pings, "then every 3 seconds")
+        wait(30)
+        val afterFast = pings
+        wait(10)
+        assertEquals(afterFast, pings, "back to the slow pace after half a minute")
+    }
+
+    @Test
+    fun aServerBackAfterWakingUpIsSeenWithinSeconds() = runTest {
+        offline.value = true
+        pingFailure = IOException("no network yet")
+        val heartbeat = started()
+        heartbeat.wake()
+        runCurrent()
+        assertEquals(false, heartbeat.state.value.serverReachable)
+
+        pingFailure = null // Wi-Fi reconnected
+        wait(3)
+        assertEquals(true, heartbeat.state.value.serverReachable)
+    }
+
+    @Test
     fun goingOfflineByHandIsNotAutoOffline() = runTest {
         val heartbeat = started()
         offline.value = true

@@ -1350,6 +1350,7 @@
     <string name="reader_unavailable_message_offline">This book isn't downloaded and the server can't be reached. Go offline to read the books you have downloaded, or try again when the server is back.</string>
     <string name="error_server_unreachable">Can't reach the server. This page needs the server and isn't available offline.</string>
     <string name="offline_server_reachable">server reachable</string>
+    <string name="offline_back_online">The server is back: online again.</string>
     <string name="offline_server_still_unreachable">Server still unreachable, staying offline</string>
     <string name="topbar_downloads_recent">Recent downloads</string>
     <string name="topbar_downloads_clear">Clear all</string>
