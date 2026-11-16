@@ -14,16 +14,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import snd.komelia.offline.book.actions.BookDeleteAction
 import snd.komelia.offline.book.actions.BookKomgaImportAction
-import snd.komelia.offline.book.actions.BookMarkRemoteDeletedAction
-import snd.komelia.offline.book.repository.OfflineBookRepository
-import snd.komelia.offline.library.actions.LibraryDeleteAction
 import snd.komelia.offline.library.actions.LibraryKomgaImportAction
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
-import snd.komelia.offline.series.actions.SeriesDeleteAction
 import snd.komelia.offline.series.actions.SeriesKomgaImportAction
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
 import snd.komelia.offline.server.model.OfflineMediaServerId
@@ -57,16 +52,12 @@ class KomgaCopyLiveUpdates(
     private val bookClient: KomgaBookClient,
     private val libraryRepository: OfflineLibraryRepository,
     private val seriesRepository: OfflineSeriesRepository,
-    private val bookRepository: OfflineBookRepository,
     private val readProgressRepository: OfflineReadProgressRepository,
     private val libraryImport: LibraryKomgaImportAction,
     private val seriesImport: SeriesKomgaImportAction,
     private val bookImport: BookKomgaImportAction,
     private val aggregate: SeriesAggregateBookMetadataAction,
-    private val bookDelete: BookDeleteAction,
-    private val bookMarkDeleted: BookMarkRemoteDeletedAction,
-    private val seriesDelete: SeriesDeleteAction,
-    private val libraryDelete: LibraryDeleteAction,
+    private val removal: KomgaCopyRemoval,
     /** The signed-in Komga user; null while offline. */
     private val onlineUser: StateFlow<KomgaUser?>,
     private val window: Duration = 1.seconds,
@@ -145,9 +136,9 @@ class KomgaCopyLiveUpdates(
             // marked unread on Komga (or by this app online): offline progress was sent before going online
             ownProgressDeleted.filter { it !in batch.books }.forEach { readProgressRepository.delete(it, user.id) }
 
-            (batch.deletedBooks + gone.books).forEach { removeBook(it) }
-            (batch.deletedSeries + gone.series).forEach { removeSeries(it) }
-            batch.deletedLibraries.forEach { removeLibrary(it, server) }
+            (batch.deletedBooks + gone.books).forEach { removal.removeBook(it) }
+            (batch.deletedSeries + gone.series).forEach { removal.removeSeries(it) }
+            batch.deletedLibraries.forEach { removal.removeLibrary(it, server) }
             touched.filter { seriesRepository.find(it) != null }.forEach { aggregate.execute(it) }
             logger.info {
                 "Komga copy updated live: ${batch.books.size} books, ${batch.series.size} series, " +
@@ -204,28 +195,6 @@ class KomgaCopyLiveUpdates(
         }
         bookImport.importCopy(books, user.id, updateDownloadedProgress = true)
         touched += books.map { it.seriesId }
-    }
-
-    /** A book gone from Komga: out of the copy, or, if downloaded, kept and marked as gone from the server. */
-    private suspend fun removeBook(id: KomgaBookId) {
-        val book = bookRepository.find(id) ?: return
-        if (book.fileDownloaded) bookMarkDeleted.execute(id) else bookDelete.execute(id)
-    }
-
-    private suspend fun removeSeries(id: KomgaSeriesId) {
-        val books = bookRepository.findAll(id)
-        if (books.none { it.fileDownloaded }) {
-            if (seriesRepository.find(id) != null) seriesDelete.execute(id)
-            return
-        }
-        books.forEach { removeBook(it.id) }
-    }
-
-    private suspend fun removeLibrary(id: KomgaLibraryId, server: OfflineMediaServerId) {
-        val library = libraryRepository.find(id) ?: return
-        if (library.mediaServerId != server) return
-        seriesRepository.findAllByLibraryId(id).forEach { removeSeries(it.id) }
-        if (seriesRepository.findAllByLibraryId(id).isEmpty()) libraryDelete.execute(id)
     }
 
     /** [fetch]'s answer, or null when Komga no longer has the item (deleted since the event). */

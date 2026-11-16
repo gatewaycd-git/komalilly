@@ -113,6 +113,7 @@ import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
 import snd.komelia.offline.komgacopy.KomgaCopyStateRepository
 import snd.komelia.offline.komgacopy.KomgaCopyLiveUpdates
+import snd.komelia.offline.komgacopy.KomgaCopyRemoval
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
@@ -290,6 +291,15 @@ abstract class OfflineModule(
         )
 
         // fork: the Komga copy (details of every Komga series and book), made on the first sync
+        val komgaCopyRemoval = KomgaCopyRemoval(
+            libraryRepository = repositories.libraryRepository,
+            seriesRepository = repositories.seriesRepository,
+            bookRepository = repositories.bookRepository,
+            bookDelete = actions.get(),
+            bookMarkDeleted = actions.get(),
+            seriesDelete = actions.get(),
+            libraryDelete = actions.get(),
+        )
         val komgaCopySync = KomgaCopySync(
             libraryClient = komgaClientFactory.libraryClient(),
             seriesClient = komgaClientFactory.seriesClient(),
@@ -301,6 +311,9 @@ abstract class OfflineModule(
             bookImport = actions.get(),
             aggregate = actions.get(),
             seriesRepository = repositories.seriesRepository,
+            libraryRepository = repositories.libraryRepository,
+            bookRepository = repositories.bookRepository,
+            removal = komgaCopyRemoval,
             copyStates = repositories.komgaCopyStateRepository,
             settings = repositories.offlineSettingsRepository,
             komgaEvents = komgaEvents,
@@ -315,16 +328,12 @@ abstract class OfflineModule(
             bookClient = komgaClientFactory.bookClient(),
             libraryRepository = repositories.libraryRepository,
             seriesRepository = repositories.seriesRepository,
-            bookRepository = repositories.bookRepository,
             readProgressRepository = repositories.readProgressRepository,
             libraryImport = actions.get(),
             seriesImport = actions.get(),
             bookImport = actions.get(),
             aggregate = actions.get(),
-            bookDelete = actions.get(),
-            bookMarkDeleted = actions.get(),
-            seriesDelete = actions.get(),
-            libraryDelete = actions.get(),
+            removal = komgaCopyRemoval,
             onlineUser = authenticatedUser,
         ).start(komgaServerEvents)
         val syncManager = SyncManager(

@@ -128,9 +128,16 @@ class BookKomgaImportAction(
      * EPUB's progress is kept without its position in the text). Downloaded books are left alone, and so is
      * reading progress newer than Komga's (made offline, not sent yet). With [updateDownloadedProgress] (the
      * catch-up), a downloaded book still gets Komga's newer progress, an EPUB's with its position in the text.
+     * With [clearMissingProgress] (the daily check), a book Komga has no progress for loses the copy's (it was
+     * marked unread there); a downloaded book's progress is the read-progress sync's business and is left alone.
      * No events: the copy's sync announces the whole change once.
      */
-    suspend fun importCopy(books: List<KomgaBook>, userId: KomgaUserId, updateDownloadedProgress: Boolean = false) {
+    suspend fun importCopy(
+        books: List<KomgaBook>,
+        userId: KomgaUserId,
+        updateDownloadedProgress: Boolean = false,
+        clearMissingProgress: Boolean = false,
+    ) {
         transactionTemplate.execute {
             for (book in books) {
                 if (bookRepository.find(book.id)?.fileDownloaded == true) {
@@ -141,7 +148,9 @@ class BookKomgaImportAction(
                 bookRepository.save(copied.toMetadataOnly())
                 bookMetadataRepository.save(book.metadata.toOfflineBookMetadata(book.id))
                 mediaRepository.save(getOfflineMediaSummary(book))
-                book.readProgress?.let { copyProgress(book.id, it, userId) }
+                val remote = book.readProgress
+                if (remote != null) copyProgress(book.id, remote, userId)
+                else if (clearMissingProgress) readProgressRepository.delete(book.id, userId)
             }
         }
     }

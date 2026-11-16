@@ -36,6 +36,11 @@ Changes compared to upstream:
   included) or deleted, and reading progress made or cleared elsewhere. Events are gathered for a second and each
   item is fetched once; more than 50 changed books or series at once (a scan) becomes one catch-up instead. A
   deletion on Komga never deletes a download: downloaded books stay, marked as gone from the server.
+  Once a day (on the first sync after 24 hours) the whole list is read again, as the first copy was: every detail is
+  refreshed (edits made while the app was closed, progress marked unread on Komga) and libraries, series and books
+  Komga no longer has leave the copy, by the same rules as live deletions. Nothing is removed unless the whole list
+  was read and added up (a scan running meanwhile shifts the pages); the check then runs again at the next sync.
+  Local libraries are never touched. Your library took about 10 seconds on the emulator.
 - **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
   place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
   table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and

@@ -22,6 +22,9 @@ import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
 import snd.komelia.offline.series.actions.SeriesKomgaImportAction
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
+import snd.komelia.offline.library.repository.OfflineLibraryRepository
+import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komga.client.book.KomgaBookId
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.actions.UserKomgaImportAction
 import snd.komga.client.book.KomgaBookClient
@@ -35,6 +38,7 @@ import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryClient
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesClient
+import snd.komga.client.series.KomgaSeries
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesSearch
 import snd.komga.client.sse.KomgaEvent
@@ -49,7 +53,8 @@ private val logger = KotlinLogging.logger { }
 /**
  * Fills the Komga copy: every library, series and book the signed-in user can see, as details only (no covers, no
  * page lists), a page of [pageSize] at a time. Runs once per server when the copy is switched on and has never been
- * made. After that, each sync is a [catchUp]: only what Komga changed since the last one. Downloads and their
+ * made. After that, each sync is a [catchUp] (only what Komga changed since the last one), and once a day an
+ * [existenceCheck] (the whole list again, and what Komga deleted). Downloads and their
  * details are left as they are.
  */
 class KomgaCopySync(
@@ -63,6 +68,9 @@ class KomgaCopySync(
     private val bookImport: BookKomgaImportAction,
     private val aggregate: SeriesAggregateBookMetadataAction,
     private val seriesRepository: OfflineSeriesRepository,
+    private val libraryRepository: OfflineLibraryRepository,
+    private val bookRepository: OfflineBookRepository,
+    private val removal: KomgaCopyRemoval,
     private val copyStates: KomgaCopyStateRepository,
     private val settings: OfflineSettingsRepository,
     private val komgaEvents: MutableSharedFlow<KomgaEvent>,
@@ -76,6 +84,8 @@ class KomgaCopySync(
      * the last catch-up's from the device's, which can differ; looking again at a few items costs nothing.
      */
     private val catchUpOverlap: Duration = 1.hours,
+    /** How often the whole list is read again, refreshing every detail and finding what Komga deleted. */
+    private val existenceCheckEvery: Duration = 24.hours,
     private val clock: Clock = Clock.System,
 ) {
     /** A copy being made: what is being read, and how far along. */
@@ -108,7 +118,9 @@ class KomgaCopySync(
         val state = copyStates.find(server.id)
         userImport.execute(user, server.id)
         if (state?.fullSyncDate != null) {
-            catchUp(state, user)
+            val checked = state.existenceCheckDate
+            if (checked == null || clock.now() - checked >= existenceCheckEvery) existenceCheck(state, user)
+            else catchUp(state, user)
             return@withLock
         }
         try {
@@ -213,41 +225,114 @@ class KomgaCopySync(
     private suspend fun fullSync(serverId: OfflineMediaServerId, user: KomgaUser) {
         val started = clock.now()
         logger.info { "Making the Komga copy for $serverId" }
-        val libraries = libraryClient.getLibraries()
-        libraries.forEach { libraryImport.execute(it, serverId) }
+        val seen = readAll(serverId, user, showProgress = true, clearMissingProgress = false)
+        copyStates.save(
+            KomgaCopyState(serverId, fullSyncDate = started, catchUpDate = started, existenceCheckDate = started)
+        )
+        logger.info {
+            "Komga copy made: ${seen.libraries.size} libraries, ${seen.series.size} series, ${seen.books.size} books"
+        }
+        seen.libraries.forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
+    }
 
-        var seriesDone = 0
-        forEachPage({ page -> seriesClient.getSeriesList(KomgaSeriesSearch(null, null), page) }) { content, total ->
+    /**
+     * The daily check: reads the whole list again, as the first copy did (every detail refreshed, metadata edits
+     * made while the app was closed included), then takes out what Komga no longer has: deletions never show up as
+     * changes. Nothing is taken out unless the whole list was read and added up (a scan running meanwhile shifts
+     * the pages); the check then runs again at the next sync.
+     */
+    private suspend fun existenceCheck(state: KomgaCopyState, user: KomgaUser) {
+        val started = clock.now()
+        val seen = readAll(state.serverId, user, showProgress = false, clearMissingProgress = true)
+        if (!seen.complete) {
+            logger.warn { "Komga copy check: Komga's lists changed while being read; nothing removed this time" }
+            copyStates.save(state.copy(catchUpDate = started))
+            return
+        }
+        var removed = 0
+        for (library in libraryRepository.findAllByMediaServer(state.serverId)) {
+            if (library.id !in seen.libraries) {
+                removal.removeLibrary(library.id, state.serverId)
+                removed++
+                continue
+            }
+            for (series in seriesRepository.findAllByLibraryId(library.id)) {
+                if (series.id in seen.series) continue
+                removal.removeSeries(series.id)
+                removed++
+            }
+            for (book in bookRepository.findAllIdsByLibraryId(library.id)) {
+                if (book in seen.books) continue
+                removal.removeBook(book)
+                removed++
+            }
+        }
+        copyStates.save(state.copy(catchUpDate = started, existenceCheckDate = started))
+        logger.info { "Komga copy checked: ${seen.series.size} series, ${seen.books.size} books, $removed removed" }
+        (seen.libraries + libraryRepository.findAllByMediaServer(state.serverId).map { it.id }).toSet()
+            .forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
+    }
+
+    /** What a full read of Komga's lists found, and whether every page added up. */
+    private class Seen {
+        val libraries = mutableSetOf<KomgaLibraryId>()
+        val series = mutableSetOf<KomgaSeriesId>()
+        val books = mutableSetOf<KomgaBookId>()
+        var complete = true
+    }
+
+    /** Every library, series and book the user can see, copied as details only, a page at a time. */
+    private suspend fun readAll(
+        serverId: OfflineMediaServerId,
+        user: KomgaUser,
+        showProgress: Boolean,
+        clearMissingProgress: Boolean,
+    ): Seen {
+        val seen = Seen()
+        libraryClient.getLibraries().forEach {
+            libraryImport.execute(it, serverId)
+            seen.libraries += it.id
+        }
+
+        val allSeries: suspend (KomgaPageRequest) -> Page<KomgaSeries> = { page ->
+            seriesClient.getSeriesList(KomgaSeriesSearch(null, null), page)
+        }
+        val seriesTotal = forEachPage(allSeries) { content, total ->
             content.forEach { seriesImport.execute(it, withThumbnail = false) }
-            seriesDone += content.size
-            mutableProgress.value = Progress(Step.SERIES, seriesDone, total)
+            seen.series += content.map { it.id }
+            if (showProgress) mutableProgress.value = Progress(Step.SERIES, seen.series.size, total)
         }
 
         val touched = mutableSetOf<KomgaSeriesId>()
-        var booksDone = 0
-        forEachPage({ page -> bookClient.getBookList(KomgaBookSearch(null, null), page) }) { content, total ->
-            bookImport.importCopy(content, user.id)
+        val allBooks: suspend (KomgaPageRequest) -> Page<KomgaBook> = { page ->
+            bookClient.getBookList(KomgaBookSearch(null, null), page)
+        }
+        val booksTotal = forEachPage(allBooks) { content, total ->
+            bookImport.importCopy(content, user.id, clearMissingProgress = clearMissingProgress)
             touched += content.map { it.seriesId }
-            booksDone += content.size
-            mutableProgress.value = Progress(Step.BOOKS, booksDone, total)
+            seen.books += content.map { it.id }
+            if (showProgress) mutableProgress.value = Progress(Step.BOOKS, seen.books.size, total)
         }
         // authors, tags and release dates of each series, from its books (filters and sorting use them)
         touched.forEach { aggregate.execute(it) }
-
-        copyStates.save(KomgaCopyState(serverId, fullSyncDate = started, catchUpDate = started))
-        logger.info { "Komga copy made: ${libraries.size} libraries, $seriesDone series, $booksDone books" }
-        libraries.forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it.id)) }
+        seen.complete = seriesTotal == seen.series.size && booksTotal == seen.books.size
+        return seen
     }
 
+    /** Reads every page; returns the total reported, or -1 when the pages disagreed on it. */
     private suspend fun <T> forEachPage(
         fetch: suspend (KomgaPageRequest) -> Page<T>,
         onPage: suspend (List<T>, Int) -> Unit,
-    ) {
+    ): Int {
         var index = 0
+        var total: Int? = null
         do {
             val page = fetch(KomgaPageRequest(pageIndex = index, size = pageSize))
+            if (total != null && total != page.totalElements) total = -1
+            if (total == null) total = page.totalElements
             onPage(page.content, page.totalElements)
             index++
         } while (!page.last && page.content.isNotEmpty())
+        return total ?: 0
     }
 }

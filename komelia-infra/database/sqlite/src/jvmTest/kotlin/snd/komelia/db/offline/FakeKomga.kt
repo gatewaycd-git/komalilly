@@ -65,6 +65,10 @@ class FakeKomga : AutoCloseable {
     @Volatile
     var failWith: (path: String) -> Int? = { null }
 
+    /** Called before a page of a paged list is answered (e.g. to change the list while it is being read). */
+    @Volatile
+    var beforeListPage: (path: String, page: Int) -> Unit = { _, _ -> }
+
     /** When set, book files end after this many bytes although the full length was announced. */
     @Volatile
     var cutFilesAfter: Int? = null
@@ -121,7 +125,7 @@ class FakeKomga : AutoCloseable {
 
             // the whole library, a page at a time (the Komga copy's first sync)
             method == "POST" && path == "/api/v1/series/list" ->
-                exchange.respondPaged(sortedSeries(exchange.sort).map(::seriesJson))
+                exchange.respondPaged { sortedSeries(exchange.sort).map(::seriesJson) }
 
             segments.take(3) == listOf("api", "v1", "libraries") && id != null && tail.isEmpty() ->
                 exchange.respondOrNotFound(libraries[id]?.let(::libraryJson))
@@ -137,7 +141,7 @@ class FakeKomga : AutoCloseable {
                 val wanted = books.values.filter { "\"${it.seriesId}\"" in body }.sortedBy { it.number }
                 // no series named: every book, a page at a time
                 if (wanted.isEmpty() && "seriesId" !in body) {
-                    exchange.respondPaged(sortedBooks(exchange.sort).map(::bookJson))
+                    exchange.respondPaged { sortedBooks(exchange.sort).map(::bookJson) }
                 } else {
                     exchange.respond(200, pageJson(wanted.map(::bookJson)))
                 }
@@ -158,11 +162,13 @@ class FakeKomga : AutoCloseable {
         }
     }
 
-    private fun HttpExchange.respondPaged(all: List<String>) {
+    private fun HttpExchange.respondPaged(list: () -> List<String>) {
         val query = requestURI.rawQuery.orEmpty().split('&')
             .associate { it.substringBefore('=') to it.substringAfter('=') }
         val size = query["size"]?.toIntOrNull() ?: 20
         val page = query["page"]?.toIntOrNull() ?: 0
+        beforeListPage(requestURI.path, page)
+        val all = list()
         val content = all.drop(page * size).take(size)
         val pages = (all.size + size - 1) / size
         respond(
