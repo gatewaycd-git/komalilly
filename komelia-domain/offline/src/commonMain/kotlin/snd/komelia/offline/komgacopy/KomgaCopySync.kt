@@ -119,6 +119,19 @@ class KomgaCopySync(
     }
 
     /**
+     * The server whose copy is kept, when the switch is on and the copy has been made (live updates apply to it
+     * only then: before that, the first sync brings everything in).
+     */
+    internal suspend fun keptCopyServer(): OfflineMediaServerId? {
+        if (!settings.getKomgaCopyEnabled().first()) return null
+        val server = serverSave.execute(serverUrl.value)
+        return server.id.takeIf { copyStates.find(it)?.fullSyncDate != null }
+    }
+
+    /** Runs [block] while no sync or catch-up is writing to the copy. */
+    internal suspend fun <T> exclusive(block: suspend () -> T): T = mutex.withLock { block() }
+
+    /**
      * Fetches what Komga changed since [state]'s last catch-up, newest first, stopping at the first older item:
      * the libraries (one small request), series and books Komga changed (added, rescanned, marked deleted), and
      * books whose reading progress changed. Komga's book and series dates don't move when only their metadata is

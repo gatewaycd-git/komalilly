@@ -31,6 +31,11 @@ Changes compared to upstream:
   catch-up (an hour of overlap for clock differences), newest first, stopping at the first older one, so an
   unchanged library costs four small requests. Downloaded books get Komga's newer progress too. Komga doesn't date
   metadata-only edits or deletions; live events and a daily check will cover those.
+  While the app is open and online, Komga's own live events (passed on by the app's existing connection, apart from
+  the app's offline events) keep the copy current: books, series and libraries added, changed (metadata edits
+  included) or deleted, and reading progress made or cleared elsewhere. Events are gathered for a second and each
+  item is fetched once; more than 50 changed books or series at once (a scan) becomes one catch-up instead. A
+  deletion on Komga never deletes a download: downloaded books stay, marked as gone from the server.
 - **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
   place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
   table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and

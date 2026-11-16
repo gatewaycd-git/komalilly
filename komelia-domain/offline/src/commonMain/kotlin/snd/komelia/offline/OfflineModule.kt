@@ -112,6 +112,7 @@ import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
 import snd.komelia.offline.komgacopy.KomgaCopyStateRepository
+import snd.komelia.offline.komgacopy.KomgaCopyLiveUpdates
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
@@ -305,6 +306,27 @@ abstract class OfflineModule(
             komgaEvents = komgaEvents,
             serverUrl = onlineServerUrl,
         )
+        // fork: Komga's live events, passed on by the app's connection to the server, keep the copy current
+        val komgaServerEvents = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 1024)
+        KomgaCopyLiveUpdates(
+            copySync = komgaCopySync,
+            libraryClient = komgaClientFactory.libraryClient(),
+            seriesClient = komgaClientFactory.seriesClient(),
+            bookClient = komgaClientFactory.bookClient(),
+            libraryRepository = repositories.libraryRepository,
+            seriesRepository = repositories.seriesRepository,
+            bookRepository = repositories.bookRepository,
+            readProgressRepository = repositories.readProgressRepository,
+            libraryImport = actions.get(),
+            seriesImport = actions.get(),
+            bookImport = actions.get(),
+            aggregate = actions.get(),
+            bookDelete = actions.get(),
+            bookMarkDeleted = actions.get(),
+            seriesDelete = actions.get(),
+            libraryDelete = actions.get(),
+            onlineUser = authenticatedUser,
+        ).start(komgaServerEvents)
         val syncManager = SyncManager(
             onlineUser = authenticatedUser,
             bookClient = komgaClientFactory.bookClient(),
@@ -382,6 +404,7 @@ abstract class OfflineModule(
             localLibraries = localLibraries,
             localKomgaApi = localKomgaApi,
             komgaCopySync = komgaCopySync,
+            komgaServerEvents = komgaServerEvents,
         )
     }
 

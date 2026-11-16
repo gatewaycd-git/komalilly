@@ -29,4 +29,9 @@ data class OfflineDependencies(
     val localKomgaApi: OfflineKomgaApi? = null,
     /** fork: makes the Komga copy (details of every Komga series and book) */
     val komgaCopySync: KomgaCopySync? = null,
+    /**
+     * fork: where the app passes on Komga's own live events (not the app's), which keep the Komga copy current
+     * while online
+     */
+    val komgaServerEvents: MutableSharedFlow<KomgaEvent>? = null,
 )

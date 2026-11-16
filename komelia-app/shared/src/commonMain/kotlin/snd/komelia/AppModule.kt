@@ -199,6 +199,7 @@ abstract class AppModule {
                 komgaClientFactory = komgaClientFactory,
                 offlineRepositories = offlineRepositories,
                 offlineEvents = offlineModule?.komgaEvents,
+                serverEvents = offlineModule?.komgaServerEvents,
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
@@ -212,6 +213,7 @@ abstract class AppModule {
                 komgaClientFactory = komgaClientFactoryNoCache,
                 offlineRepositories = offlineRepositories,
                 offlineEvents = offlineModule?.komgaEvents,
+                serverEvents = offlineModule?.komgaServerEvents,
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
@@ -358,6 +360,7 @@ abstract class AppModule {
         komgaClientFactory: KomgaClientFactory,
         offlineRepositories: OfflineRepositories?,
         offlineEvents: SharedFlow<KomgaEvent>?,
+        serverEvents: MutableSharedFlow<KomgaEvent>?,
         komfMangaBaka: Flow<KomfMangaBakaClient?>,
         localBookApi: KomgaBookApi?,
         preferLocalContent: StateFlow<Boolean>,
@@ -407,7 +410,8 @@ abstract class AppModule {
         tasksApi = RemoteTaskApi(komgaClientFactory.taskClient()),
         userApi = RemoteUserApi(komgaClientFactory.userClient()),
         komgaClientFactory = komgaClientFactory,
-        offlineEvents = offlineEvents ?: MutableSharedFlow()
+        offlineEvents = offlineEvents ?: MutableSharedFlow(),
+        serverEvents = serverEvents,
     )
 
     protected fun createCoil(

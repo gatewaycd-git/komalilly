@@ -36,15 +36,18 @@ data class RemoteApi(
     override val tasksApi: RemoteTaskApi,
     override val userApi: RemoteUserApi,
     private val komgaClientFactory: KomgaClientFactory,
-    private val offlineEvents: SharedFlow<KomgaEvent>
+    private val offlineEvents: SharedFlow<KomgaEvent>,
+    /** fork: also receives the server's own events (the Komga copy's live updates) */
+    private val serverEvents: MutableSharedFlow<KomgaEvent>? = null,
 ) : KomgaApi {
     override suspend fun createSSESession(): KomgaSSESession {
-        return CombinedSSESession(komgaClientFactory, offlineEvents)
+        return CombinedSSESession(komgaClientFactory, offlineEvents, serverEvents)
     }
 
     private class CombinedSSESession(
         private val komgaClientFactory: KomgaClientFactory,
         offlineEvents: SharedFlow<KomgaEvent>,
+        private val serverEvents: MutableSharedFlow<KomgaEvent>?,
     ) : KomgaSSESession {
         override val incoming: MutableSharedFlow<KomgaEvent> = MutableSharedFlow()
         private val logger = KotlinLogging.logger { }
@@ -72,7 +75,10 @@ data class RemoteApi(
                 currentCoroutineContext().ensureActive()
                 if (session == null) return@launch
 
-                session.incoming.collect { incoming.emit(it) }
+                session.incoming.collect {
+                    serverEvents?.emit(it)
+                    incoming.emit(it)
+                }
             }
 
             coroutineScope.launch {
