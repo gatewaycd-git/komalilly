@@ -27,6 +27,11 @@ data class OfflineDependencies(
     val localLibraries: LocalLibraries? = null,
     /** fork: the offline data read as this device's user, which local libraries belong to */
     val localKomgaApi: OfflineKomgaApi? = null,
+    /**
+     * fork: the Komga copy and local libraries read as the signed-in user, every book listed: what online
+     * "All libraries" reads when there are local libraries
+     */
+    val copyKomgaApi: OfflineKomgaApi? = null,
     /** fork: makes the Komga copy (details of every Komga series and book) */
     val komgaCopySync: KomgaCopySync? = null,
     /**

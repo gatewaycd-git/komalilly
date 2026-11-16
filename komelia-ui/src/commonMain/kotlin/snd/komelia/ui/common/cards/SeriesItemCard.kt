@@ -46,6 +46,10 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_unavaila
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalLibraries
+import snd.komelia.ui.LocalOfflineMode
+import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.common.isLocalLibrary
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.offset
 import snd.komelia.ui.LocalDownloadingSeries
 import snd.komelia.ui.common.components.NoPaddingChip
@@ -192,12 +196,18 @@ private fun SeriesImageOverlay(
         contentAlignment = Alignment.TopStart,
     ) {
         content()
+        // books of this series on the device: a tablet badge with the count (like on book cards)
+        val downloadedCounts = LocalDownloadedSeriesCounts.current?.collectAsState()?.value
+        val downloaded = downloadedCounts?.get(series.id) ?: 0
+        // fork: a Komga series listed from the device's copy with nothing downloaded can't be read offline
+        val unavailableOffline = downloadedCounts != null && downloaded == 0 && isUnavailableOffline(series)
+        if (unavailableOffline) {
+            Box(Modifier.matchParentSize().background(Color.DarkGray.copy(alpha = 0.7f)))
+        }
         if (showTitle) {
             CardGradientOverlay()
         }
 
-        // books of this series on the device: a tablet badge with the count (like on book cards)
-        val downloaded = LocalDownloadedSeriesCounts.current?.collectAsState()?.value?.get(series.id) ?: 0
         // a book of this series is downloading (or waiting to): the downloading badge beside it
         val downloading = LocalDownloadingSeries.current?.collectAsState()?.value
         val isDownloading = downloading?.containsKey(series.id) == true
@@ -234,6 +244,8 @@ private fun SeriesImageOverlay(
                         stringResource(Res.string.series_unavailable),
                         textColor = MaterialTheme.colorScheme.error
                     )
+                } else if (unavailableOffline) {
+                    CardOutlinedText(text = unavailableCaption())
                 }
             }
         }
@@ -286,4 +298,15 @@ private fun SeriesDetails(series: KomeliaSeries) {
         Text(series.metadata.summary, maxLines = 4, style = MaterialTheme.typography.bodyMedium)
 
     }
+}
+
+/**
+ * fork: whether [series] (with nothing downloaded) can't be read right now: offline, or the server is down, and
+ * it isn't in a local library (those are always on the device).
+ */
+@Composable
+private fun isUnavailableOffline(series: KomeliaSeries): Boolean {
+    val isOffline = LocalOfflineMode.current.collectAsState().value
+    val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+    return (isOffline || serverUnreachable) && !isLocalLibrary(series.libraryId)
 }

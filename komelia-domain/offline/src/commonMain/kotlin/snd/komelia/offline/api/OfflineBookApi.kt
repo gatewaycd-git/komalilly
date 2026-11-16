@@ -57,6 +57,11 @@ class OfflineBookApi(
     private val fileContentExtractors: BookContentExtractors,
 
     private val offlineUserId: StateFlow<KomgaUserId>,
+    /**
+     * fork: book lists and on deck show downloaded books only (offline); off for the API that serves online
+     * "All libraries" from the Komga copy, where every book can be read from Komga
+     */
+    private val downloadedOnly: Boolean = true,
 ) : KomgaBookApi {
 
     private val userId
@@ -89,6 +94,7 @@ class OfflineBookApi(
             userId = userId,
             search = search,
             pageRequest = pageRequest ?: KomgaPageRequest(unpaged = true),
+            downloadedOnly = downloadedOnly,
         )
     }
 
@@ -117,7 +123,8 @@ class OfflineBookApi(
         return komeliaBookRepository.findAllOnDeck(
             userId = userId,
             filterOnLibraryIds = libraryIds,
-            pageRequest = pageRequest ?: KomgaPageRequest()
+            pageRequest = pageRequest ?: KomgaPageRequest(),
+            downloadedOnly = downloadedOnly,
         )
     }
 

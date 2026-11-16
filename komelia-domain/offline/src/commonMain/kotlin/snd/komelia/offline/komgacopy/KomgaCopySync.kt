@@ -18,7 +18,9 @@ import kotlinx.coroutines.sync.withLock
 import snd.komelia.offline.book.actions.BookKomgaImportAction
 import snd.komelia.offline.library.actions.LibraryKomgaImportAction
 import snd.komelia.offline.server.actions.MediaServerSaveAction
+import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.server.model.OfflineMediaServerId
+import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
 import snd.komelia.offline.series.actions.SeriesKomgaImportAction
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
@@ -50,6 +52,9 @@ import kotlin.time.Instant
 
 private val logger = KotlinLogging.logger { }
 
+/** Up to this many changed series are announced one by one; more, one per library. */
+private const val ANNOUNCE_EACH_UP_TO = 50
+
 /**
  * Fills the Komga copy: every library, series and book the signed-in user can see, as details only (no covers, no
  * page lists), a page of [pageSize] at a time. Runs once per server when the copy is switched on and has never been
@@ -71,6 +76,7 @@ class KomgaCopySync(
     private val libraryRepository: OfflineLibraryRepository,
     private val bookRepository: OfflineBookRepository,
     private val removal: KomgaCopyRemoval,
+    private val servers: OfflineMediaServerRepository,
     private val copyStates: KomgaCopyStateRepository,
     private val settings: OfflineSettingsRepository,
     private val komgaEvents: MutableSharedFlow<KomgaEvent>,
@@ -140,6 +146,28 @@ class KomgaCopySync(
         return server.id.takeIf { copyStates.find(it)?.fullSyncDate != null }
     }
 
+    /**
+     * Whether the copy of the signed-in server is kept and made, so "All libraries" can be read from it (asked on
+     * every such list: reads only, a few small queries).
+     */
+    suspend fun hasCopy(): Boolean {
+        val server = if (settings.getKomgaCopyEnabled().first()) servers.findByUrl(serverUrl.value) else null
+        return server != null && copyStates.find(server.id)?.fullSyncDate != null
+    }
+
+    /**
+     * Tells the screens the copy changed, so they reload: [libraries] changed, and, when "All libraries" is read
+     * from the copy (there are local libraries), a series event for each of [series] (one per library when there
+     * are many), which Home and Browse reload on.
+     */
+    internal suspend fun announce(series: Collection<KomgaSeriesId>, libraries: Collection<KomgaLibraryId>) {
+        libraries.toSet().forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
+        if (libraryRepository.findAllByMediaServer(LocalDevice.SERVER_ID).isEmpty()) return
+        val changed = series.toSet().mapNotNull { id -> seriesRepository.find(id)?.let { id to it.libraryId } }
+        val events = if (changed.size <= ANNOUNCE_EACH_UP_TO) changed else changed.distinctBy { it.second }
+        events.forEach { (id, library) -> komgaEvents.emit(KomgaEvent.SeriesChanged(id, library)) }
+    }
+
     /** Runs [block] while no sync or catch-up is writing to the copy. */
     internal suspend fun <T> exclusive(block: suspend () -> T): T = mutex.withLock { block() }
 
@@ -198,7 +226,7 @@ class KomgaCopySync(
 
         copyStates.save(state.copy(catchUpDate = started))
         logger.info { "Komga copy caught up: ${touched.size} series changed since $since" }
-        changedLibraries.forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
+        announce(touched, changedLibraries)
     }
 
     /**
@@ -232,7 +260,7 @@ class KomgaCopySync(
         logger.info {
             "Komga copy made: ${seen.libraries.size} libraries, ${seen.series.size} series, ${seen.books.size} books"
         }
-        seen.libraries.forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
+        announce(seen.series, seen.libraries)
     }
 
     /**
@@ -269,8 +297,7 @@ class KomgaCopySync(
         }
         copyStates.save(state.copy(catchUpDate = started, existenceCheckDate = started))
         logger.info { "Komga copy checked: ${seen.series.size} series, ${seen.books.size} books, $removed removed" }
-        (seen.libraries + libraryRepository.findAllByMediaServer(state.serverId).map { it.id }).toSet()
-            .forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
+        announce(seen.series, seen.libraries + libraryRepository.findAllByMediaServer(state.serverId).map { it.id })
     }
 
     /** What a full read of Komga's lists found, and whether every page added up. */

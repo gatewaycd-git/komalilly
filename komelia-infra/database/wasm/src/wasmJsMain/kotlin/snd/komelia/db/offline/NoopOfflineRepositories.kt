@@ -490,7 +490,8 @@ class NoopOfflineBookDtoRepository : OfflineBookDtoRepository {
     override suspend fun findAll(
         userId: KomgaUserId,
         search: KomgaBookSearch,
-        pageRequest: KomgaPageRequest
+        pageRequest: KomgaPageRequest,
+        downloadedOnly: Boolean,
     ): Page<KomeliaBook> {
         TODO("Not yet implemented")
     }
@@ -526,7 +527,8 @@ class NoopOfflineBookDtoRepository : OfflineBookDtoRepository {
     override suspend fun findAllOnDeck(
         userId: KomgaUserId,
         filterOnLibraryIds: Collection<KomgaLibraryId>?,
-        pageRequest: KomgaPageRequest
+        pageRequest: KomgaPageRequest,
+        downloadedOnly: Boolean,
     ): Page<KomeliaBook> {
         TODO("Not yet implemented")
     }

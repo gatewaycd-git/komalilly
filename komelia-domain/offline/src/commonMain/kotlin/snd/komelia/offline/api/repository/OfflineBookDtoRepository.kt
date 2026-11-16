@@ -15,10 +15,12 @@ interface OfflineBookDtoRepository {
         pageRequest: KomgaPageRequest,
     ): Page<KomeliaBook>
 
+    /** fork: [downloadedOnly] off lists the Komga copy's books that aren't downloaded too (online "All libraries"). */
     suspend fun findAll(
         userId: KomgaUserId,
         search: KomgaBookSearch,
         pageRequest: KomgaPageRequest,
+        downloadedOnly: Boolean = true,
     ): Page<KomeliaBook>
 
     /** [findAll] limited to books whose file is downloaded. */
@@ -68,6 +70,7 @@ interface OfflineBookDtoRepository {
         userId: KomgaUserId,
         filterOnLibraryIds: Collection<KomgaLibraryId>?,
         pageRequest: KomgaPageRequest,
+        downloadedOnly: Boolean = true,
 //        restrictions: ContentRestrictions = ContentRestrictions(),
     ): Page<KomeliaBook>
 

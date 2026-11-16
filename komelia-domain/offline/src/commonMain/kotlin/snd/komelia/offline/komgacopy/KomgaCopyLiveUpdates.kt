@@ -140,6 +140,7 @@ class KomgaCopyLiveUpdates(
             (batch.deletedSeries + gone.series).forEach { removal.removeSeries(it) }
             batch.deletedLibraries.forEach { removal.removeLibrary(it, server) }
             touched.filter { seriesRepository.find(it) != null }.forEach { aggregate.execute(it) }
+            copySync.announce(touched, emptyList())
             logger.info {
                 "Komga copy updated live: ${batch.books.size} books, ${batch.series.size} series, " +
                     "${batch.deletedBooks.size + batch.deletedSeries.size + batch.deletedLibraries.size} deletions" +

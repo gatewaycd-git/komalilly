@@ -169,7 +169,7 @@ class ExposedOfflineBookRepository(database: Database) : OfflineBookRepository, 
                     joinType = JoinType.LEFT,
                     onColumn = bookTable.id,
                     otherColumn = readProgressTable.bookId,
-                    additionalConstraint = { readProgressTable.userId.eq(userId.value) }
+                    additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) }
                 )
                 .select(bookTable.id)
                 .where { bookTable.seriesId.eq(seriesId.value) }

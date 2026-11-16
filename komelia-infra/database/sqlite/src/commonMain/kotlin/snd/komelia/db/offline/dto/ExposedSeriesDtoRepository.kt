@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.dto
 
+import snd.komelia.db.offline.progressOwners
+import org.jetbrains.exposed.v1.core.lowerCase
+import snd.komelia.db.offline.visibleLibraryIds
+import snd.komelia.offline.user.model.OfflineUser
+import org.jetbrains.exposed.v1.core.inSubQuery
 import kotlinx.datetime.LocalDate
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.ExpressionWithColumnType
@@ -71,7 +76,8 @@ class ExposedSeriesDtoRepository(
 
     private val sorts: Map<String, ExpressionWithColumnType<out Any?>> =
         mapOf(
-            "metadata.titleSort" to seriesMetaTable.titleSort,
+            // fork: titles sort ignoring case, as on Komga ("Above" before "AD")
+            "metadata.titleSort" to seriesMetaTable.titleSort.lowerCase(),
             "createdDate" to seriesTable.createdDate,
             "created" to seriesTable.createdDate,
             "lastModifiedDate" to seriesTable.lastModifiedDate,
@@ -79,7 +85,7 @@ class ExposedSeriesDtoRepository(
             "booksMetadata.releaseDate" to bookMetaAggregation.releaseDate,
             "readDate" to OfflineReadProgressSeriesTable.mostRecentReadDate,
 //            "collection.number" to cs.NUMBER,
-            "name" to seriesTable.name,
+            "name" to seriesTable.name.lowerCase(),
             "booksCount" to seriesTable.booksCount,
             "random" to Random(),
         )
@@ -124,7 +130,7 @@ class ExposedSeriesDtoRepository(
     ): Page<KomgaSeries> {
         val (conditions, joins) = SeriesSearchHelper(userId).toCondition(search.condition)
         return findAll(
-            conditions = conditions,
+            conditions = scoped(conditions, userId),
             joins = joins,
             searchTerm = search.fullTextSearch,
             userId = userId,
@@ -142,7 +148,7 @@ class ExposedSeriesDtoRepository(
         val conditionsRefined = conditions.and(seriesTable.createdDate.neq(seriesTable.lastModifiedDate))
 
         return findAll(
-            conditions = conditionsRefined,
+            conditions = scoped(conditionsRefined, userId),
             joins = joins,
             searchTerm = search.fullTextSearch,
             userId = userId,
@@ -177,7 +183,7 @@ class ExposedSeriesDtoRepository(
                     joinType = JoinType.LEFT,
                     onColumn = seriesTable.id,
                     otherColumn = seriesProgressTable.seriesId,
-                    additionalConstraint = { seriesProgressTable.userId.eq(userId.value) }
+                    additionalConstraint = { seriesProgressTable.userId.inList(progressOwners(userId)) }
                 )
                 .apply {
                     joins.forEach { join ->
@@ -224,6 +230,12 @@ class ExposedSeriesDtoRepository(
         }
     }
 
+    /** fork: the user's server and this device's local libraries, as book lists already were (not other
+     * servers' downloads) */
+    private fun scoped(conditions: Op<Boolean>, userId: KomgaUserId): Op<Boolean> =
+        if (userId == OfflineUser.ROOT) conditions
+        else conditions and (seriesTable.libraryId inSubQuery visibleLibraryIds(userId))
+
     private fun selectBase(
         userId: KomgaUserId,
         joins: Set<RequiredJoin> = emptySet(),
@@ -246,7 +258,7 @@ class ExposedSeriesDtoRepository(
                 joinType = JoinType.LEFT,
                 onColumn = seriesTable.id,
                 otherColumn = seriesProgressTable.seriesId,
-                additionalConstraint = { seriesProgressTable.userId.eq(userId.value) }
+                additionalConstraint = { seriesProgressTable.userId.inList(progressOwners(userId)) }
             )
             .apply {
                 joins.forEach { join ->

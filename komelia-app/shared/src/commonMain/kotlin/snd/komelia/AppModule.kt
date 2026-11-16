@@ -190,6 +190,7 @@ abstract class AppModule {
                 override suspend fun libraryOfSeries(seriesId: KomgaSeriesId) =
                     repos.seriesRepository.find(seriesId)?.libraryId
                 override suspend fun libraryOfBook(bookId: KomgaBookId) = repos.bookRepository.find(bookId)?.libraryId
+                override suspend fun allLibrariesFromDevice() = offlineModule?.komgaCopySync?.hasCopy() == true
             }
         }
 
@@ -204,7 +205,7 @@ abstract class AppModule {
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
-            ).routedLocally(offlineModule, localLookup)
+            ).routedLocally(offlineModule, localLookup, online = true)
         }.stateIn(initScope)
 
         val komgaNoRemoteCacheApi = useOfflineData.map { offline ->
@@ -218,7 +219,7 @@ abstract class AppModule {
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
-            ).routedLocally(offlineModule, localLookup)
+            ).routedLocally(offlineModule, localLookup, online = true)
         }.stateIn(initScope)
 
         val komgaSharedState = KomgaAuthenticationState(
@@ -483,9 +484,18 @@ abstract class AppModule {
 
 
     /** fork: wraps [this] so local libraries go to the device's own data (see [LocalRoutingApi]). */
-    private fun KomgaApi.routedLocally(offline: OfflineDependencies?, lookup: LocalLibraryLookup?): KomgaApi {
+    /**
+     * fork: local libraries read from the device; online, "All libraries" too (with the Komga copy) when there are
+     * local libraries. Offline, lists keep to the downloads.
+     */
+    private fun KomgaApi.routedLocally(
+        offline: OfflineDependencies?,
+        lookup: LocalLibraryLookup?,
+        online: Boolean = false,
+    ): KomgaApi {
         val local = offline?.localKomgaApi ?: return this
-        return if (lookup == null) this else LocalRoutingApi(this, local, lookup)
+        val device = if (online) offline.copyKomgaApi else null
+        return if (lookup == null) this else LocalRoutingApi(this, local, lookup, device)
     }
 
     protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder

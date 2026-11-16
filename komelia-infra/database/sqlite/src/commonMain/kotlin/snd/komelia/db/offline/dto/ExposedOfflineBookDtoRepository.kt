@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.dto
 
+import snd.komelia.db.offline.progressOwners
+import org.jetbrains.exposed.v1.core.lowerCase
+import snd.komelia.db.offline.visibleLibraryIds
 import kotlinx.datetime.LocalDate
 import org.jetbrains.exposed.v1.core.IntegerColumnType
 import org.jetbrains.exposed.v1.core.JoinType
@@ -82,8 +85,9 @@ class ExposedOfflineBookDtoRepository(
     private val userTable = OfflineUserTable
 
     private val sorts = mapOf(
-        "name" to bookTable.name,
-        "series" to seriesMetaTable.titleSort,
+        // fork: titles sort ignoring case, as on Komga
+        "name" to bookTable.name.lowerCase(),
+        "series" to seriesMetaTable.titleSort.lowerCase(),
         "created" to bookTable.createdDate,
         "createdDate" to bookTable.createdDate,
         "lastModified" to bookTable.lastModifiedDate,
@@ -96,7 +100,7 @@ class ExposedOfflineBookDtoRepository(
         "media.comment" to mediaTable.comment,
         "media.mediaType" to mediaTable.mediaType,
         "media.pagesCount" to mediaTable.pageCount,
-        "metadata.title" to bookMetaTable.title,
+        "metadata.title" to bookMetaTable.title.lowerCase(),
         "metadata.numberSort" to bookMetaTable.numberSort,
         "metadata.releaseDate" to bookMetaTable.releaseDate,
         "readProgress.lastModified" to readProgressTable.lastModifiedDate,
@@ -104,25 +108,8 @@ class ExposedOfflineBookDtoRepository(
 //            "readList.number" to rlb.NUMBER,
     )
 
-    private fun serverLibrariesCondition(userId: KomgaUserId): Query {
-        return serverTable
-            .join(
-                otherTable = userTable,
-                joinType = JoinType.LEFT,
-                onColumn = serverTable.id,
-                otherColumn = userTable.serverId,
-            )
-            .join(
-                otherTable = libraryTable,
-                joinType = JoinType.LEFT,
-                onColumn = serverTable.id,
-                otherColumn = libraryTable.mediaServerId,
-            )
-            .select(libraryTable.id)
-            .where { userTable.id.eq(userId.value) }
-
-
-    }
+    // fork: the user's server and this device's local libraries (see visibleLibraryIds)
+    private fun serverLibrariesCondition(userId: KomgaUserId): Query = visibleLibraryIds(userId)
 
     override suspend fun findAll(
         userId: KomgaUserId,
@@ -134,14 +121,16 @@ class ExposedOfflineBookDtoRepository(
     override suspend fun findAll(
         userId: KomgaUserId,
         search: KomgaBookSearch,
-        pageRequest: KomgaPageRequest
+        pageRequest: KomgaPageRequest,
+        downloadedOnly: Boolean,
     ): Page<KomeliaBook> {
         return transaction {
             val (conditions, joins) = BookSearchHelper(userId).toCondition(search.condition)
             findAll(
                 // offline lists show only books that can be read here: the not-downloaded siblings stay in the
-                // database (for "x of y downloaded" and syncing) but never appear as greyed covers (user, 2026-11-10)
-                conditions = conditions and (bookTable.fileDownloaded eq true),
+                // database (for "x of y downloaded" and syncing) but never appear as greyed covers (user, 2026-11-10).
+                // fork: online, "All libraries" read from here lists every book of the Komga copy (downloadedOnly off)
+                conditions = if (downloadedOnly) conditions and (bookTable.fileDownloaded eq true) else conditions,
                 userId = userId,
                 pageRequest = pageRequest,
                 searchTerm = search.fullTextSearch,
@@ -195,7 +184,7 @@ class ExposedOfflineBookDtoRepository(
                 joinType = JoinType.LEFT,
                 onColumn = bookTable.id,
                 otherColumn = readProgressTable.bookId,
-                additionalConstraint = { readProgressTable.userId.eq(userId.value) }
+                additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) }
             )
             .join(
                 otherTable = seriesMetaTable,
@@ -294,8 +283,10 @@ class ExposedOfflineBookDtoRepository(
     override suspend fun findAllOnDeck(
         userId: KomgaUserId,
         filterOnLibraryIds: Collection<KomgaLibraryId>?,
-        pageRequest: KomgaPageRequest
+        pageRequest: KomgaPageRequest,
+        downloadedOnly: Boolean,
     ): Page<KomeliaBook> {
+        val downloaded: Op<Boolean> = if (downloadedOnly) bookTable.fileDownloaded eq true else Op.TRUE
         return transaction {
 
             val librariesCondition = serverLibrariesCondition(userId)
@@ -330,7 +321,7 @@ class ExposedOfflineBookDtoRepository(
                     joinType = JoinType.LEFT,
                     onColumn = bookTable.id,
                     otherColumn = readProgressTable.bookId,
-                    additionalConstraint = { readProgressTable.userId.eq(userId.value) }
+                    additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) }
                 )
                 .join(
                     otherTable = seriesMetaTable,
@@ -340,8 +331,11 @@ class ExposedOfflineBookDtoRepository(
                 )
                 .select(seriesTable.id)
                 // on deck only from downloaded books (offline lists never show the not-downloaded siblings)
-                .where { bookTable.fileDownloaded eq true }
+                .where { downloaded }
                 .apply {
+                    filterOnLibraryIds?.takeIf { it.isNotEmpty() }?.let { ids ->
+                        andWhere { seriesTable.libraryId.inList(ids.map { it.value }) }
+                    }
                     if (userId != OfflineUser.ROOT) {
                         andWhere { seriesTable.libraryId.inSubQuery(librariesCondition) }
                     }
@@ -366,7 +360,7 @@ class ExposedOfflineBookDtoRepository(
                         .where {
                             bookTable.seriesId.eq(seriesId)
                                 .and { readProgressTable.completed.isNull() }
-                                .and { bookTable.fileDownloaded eq true }
+                                .and { downloaded }
                         }
                         .orderBy(bookMetaTable.numberSort, SortOrder.ASC)
                         .limit(1)
@@ -411,7 +405,7 @@ class ExposedOfflineBookDtoRepository(
                 joinType = JoinType.LEFT,
                 onColumn = bookTable.id,
                 otherColumn = readProgressTable.bookId,
-                additionalConstraint = { readProgressTable.userId.eq(userId.value) }
+                additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) }
             )
             .join(
                 otherTable = seriesMetaTable,

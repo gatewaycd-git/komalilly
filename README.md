@@ -12,7 +12,7 @@ verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
-- **Komga copy for "All libraries" (in progress)**: the app will keep a details-only copy of every Komga series and
+- **Komga copy for "All libraries"**: the app keeps a details-only copy of every Komga series and
   book on the device (no covers, no page lists), in the same offline tables as downloads, so "All libraries" can
   sort, search and page across Komga and local libraries together, and offline every series is listed with books
   that aren't downloaded greyed out. Groundwork so far (offline migration V13): the switch "Keep a copy of the Komga
@@ -41,6 +41,15 @@ Changes compared to upstream:
   Komga no longer has leave the copy, by the same rules as live deletions. Nothing is removed unless the whole list
   was read and added up (a scan running meanwhile shifts the pages); the check then runs again at the next sync.
   Local libraries are never touched. Your library took about 10 seconds on the emulator.
+  **"All libraries" reads from the device** (online) when there are local libraries and the copy is kept: Home
+  shelves, Browse Series and Books, counts, filters, search, sorting and paging cover Komga's series and books (every
+  one, downloaded or not) and local ones in one list, each with its own reading progress (local libraries keep theirs
+  under the device's user). Lists naming only Komga libraries or series, collections and read lists still read Komga;
+  without local libraries, or with the copy off, everything reads Komga as before. Covers and opening a Komga series
+  or book still go to Komga. Changes to the copy (catch-up, live events, the daily check) tell Home and Browse to
+  reload. On-device lists now sort titles ignoring case, as Komga does, cover only the signed-in server and this
+  device (not other servers' downloads), and On deck honours the library filter. Offline, a Komga series with nothing
+  downloaded is greyed out ("Not available offline"); local series never are.
 - **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
   place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
   table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and

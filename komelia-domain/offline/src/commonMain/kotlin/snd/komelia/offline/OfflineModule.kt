@@ -223,7 +223,11 @@ abstract class OfflineModule(
             .stateIn(moduleScope, SharingStarted.Eagerly, null)
 
 
-        fun offlineApi(offlineUserId: StateFlow<KomgaUserId>, offlineServerFlow: StateFlow<OfflineMediaServer?>) =
+        fun offlineApi(
+            offlineUserId: StateFlow<KomgaUserId>,
+            offlineServerFlow: StateFlow<OfflineMediaServer?>,
+            downloadedOnly: Boolean = true,
+        ) =
             OfflineKomgaApi(
             actuatorApi = OfflineActuatorApi(),
             announcementsApi = OfflineAnnouncementsApi(),
@@ -236,6 +240,7 @@ abstract class OfflineModule(
                 actions = actions,
                 fileContentExtractors = fileService,
                 offlineUserId = offlineUserId,
+                downloadedOnly = downloadedOnly,
             ),
             collectionsApi = OfflineCollectionsApi(),
             fileSystemApi = OfflineFileSystemApi(),
@@ -269,6 +274,9 @@ abstract class OfflineModule(
         )
 
         val komgaApi = offlineApi(offlineUserId, offlineServerFlow)
+        // fork: online "All libraries" with local libraries: the Komga copy and local libraries in one list, every
+        // book included (all can be read: from Komga or from this device)
+        val copyKomgaApi = offlineApi(offlineUserId, offlineServerFlow, downloadedOnly = false)
         // fork: the same data as this device's user: local libraries are read as it, whoever is signed in to Komga
         val localKomgaApi = offlineApi(
             MutableStateFlow(LocalDevice.USER_ID),
@@ -314,6 +322,7 @@ abstract class OfflineModule(
             libraryRepository = repositories.libraryRepository,
             bookRepository = repositories.bookRepository,
             removal = komgaCopyRemoval,
+            servers = repositories.mediaServerRepository,
             copyStates = repositories.komgaCopyStateRepository,
             settings = repositories.offlineSettingsRepository,
             komgaEvents = komgaEvents,
@@ -412,6 +421,7 @@ abstract class OfflineModule(
             komgaApi = komgaApi,
             localLibraries = localLibraries,
             localKomgaApi = localKomgaApi,
+            copyKomgaApi = copyKomgaApi,
             komgaCopySync = komgaCopySync,
             komgaServerEvents = komgaServerEvents,
         )
