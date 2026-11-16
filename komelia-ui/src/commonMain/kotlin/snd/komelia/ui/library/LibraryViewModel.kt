@@ -64,6 +64,8 @@ class LibraryViewModel(
     private val komgaEvents: SharedFlow<KomgaEvent>,
     libraryFlow: Flow<KomgaLibrary?>,
     private val settingsRepository: CommonSettingsRepository,
+    /** fork: pull-to-refresh also brings the device's copy of the Komga library up to date */
+    private val refreshKomgaCopy: () -> Unit = {},
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     val library = libraryFlow.stateIn(screenModelScope, SharingStarted.Eagerly, null)
     val cardWidth = settingsRepository.getCardWidth().map { Dp(it.toFloat()) }
@@ -135,6 +137,12 @@ class LibraryViewModel(
             loadItemCounts()
             delay(1000)
         }.launchIn(screenModelScope)
+    }
+
+    /** fork: pull-to-refresh: reload, and catch the device's copy of the Komga library up in the background */
+    fun pullToRefresh() {
+        refreshKomgaCopy()
+        reload()
     }
 
     fun reload() {

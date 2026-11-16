@@ -21,26 +21,36 @@ import snd.komelia.offline.server.actions.MediaServerSaveAction
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
 import snd.komelia.offline.series.actions.SeriesKomgaImportAction
+import snd.komelia.offline.series.repository.OfflineSeriesRepository
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.actions.UserKomgaImportAction
 import snd.komga.client.book.KomgaBookClient
 import snd.komga.client.book.KomgaBookSearch
+import snd.komga.client.book.KomgaBook
 import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.KomgaSort
+import snd.komga.client.common.KomgaSort.KomgaBooksSort
+import snd.komga.client.common.KomgaSort.KomgaSeriesSort
 import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryClient
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesClient
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesSearch
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.user.KomgaUser
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 private val logger = KotlinLogging.logger { }
 
 /**
  * Fills the Komga copy: every library, series and book the signed-in user can see, as details only (no covers, no
  * page lists), a page of [pageSize] at a time. Runs once per server when the copy is switched on and has never been
- * made (keeping it current afterwards is a cheaper catch-up). Downloads and their details are left as they are.
+ * made. After that, each sync is a [catchUp]: only what Komga changed since the last one. Downloads and their
+ * details are left as they are.
  */
 class KomgaCopySync(
     private val libraryClient: KomgaLibraryClient,
@@ -52,12 +62,20 @@ class KomgaCopySync(
     private val seriesImport: SeriesKomgaImportAction,
     private val bookImport: BookKomgaImportAction,
     private val aggregate: SeriesAggregateBookMetadataAction,
+    private val seriesRepository: OfflineSeriesRepository,
     private val copyStates: KomgaCopyStateRepository,
     private val settings: OfflineSettingsRepository,
     private val komgaEvents: MutableSharedFlow<KomgaEvent>,
     /** The signed-in server's address (the copy belongs to that server). */
     private val serverUrl: StateFlow<String>,
     private val pageSize: Int = 500,
+    /** Pages of a catch-up, which usually finds a handful of changes. */
+    private val catchUpPageSize: Int = 100,
+    /**
+     * How far before the last catch-up the next one starts looking. Komga's dates come from the server's clock and
+     * the last catch-up's from the device's, which can differ; looking again at a few items costs nothing.
+     */
+    private val catchUpOverlap: Duration = 1.hours,
     private val clock: Clock = Clock.System,
 ) {
     /** A copy being made: what is being read, and how far along. */
@@ -69,7 +87,10 @@ class KomgaCopySync(
     private val mutex = Mutex()
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
-    /** [syncIfNeeded] in the background, outliving the screen that asked (the switch was just turned on). */
+    /**
+     * [syncIfNeeded] in the background, outliving the screen that asked (the switch was just turned on, or
+     * pull-to-refresh); failures are only logged.
+     */
     fun startIfNeeded(user: KomgaUser): Job = scope.launch {
         runCatching { syncIfNeeded(user) }.onFailure { e ->
             if (e is CancellationException) throw e
@@ -77,16 +98,102 @@ class KomgaCopySync(
         }
     }
 
-    /** Makes the copy of [user]'s server if the switch is on and it hasn't been made yet. */
+    /**
+     * Brings the copy of [user]'s server up to date if the switch is on: makes it the first time, afterwards
+     * catches up with what changed. Runs on start-up and on going online (SyncManager) and on pull-to-refresh.
+     */
     suspend fun syncIfNeeded(user: KomgaUser) = mutex.withLock {
         if (!settings.getKomgaCopyEnabled().first()) return@withLock
         val server = serverSave.execute(serverUrl.value)
-        if (copyStates.find(server.id)?.fullSyncDate != null) return@withLock
+        val state = copyStates.find(server.id)
         userImport.execute(user, server.id)
+        if (state?.fullSyncDate != null) {
+            catchUp(state, user)
+            return@withLock
+        }
         try {
             fullSync(server.id, user)
         } finally {
             mutableProgress.value = null
+        }
+    }
+
+    /**
+     * Fetches what Komga changed since [state]'s last catch-up, newest first, stopping at the first older item:
+     * the libraries (one small request), series and books Komga changed (added, rescanned, marked deleted), and
+     * books whose reading progress changed. Komga's book and series dates don't move when only their metadata is
+     * edited; live events while the app is open and the daily full check bring those in. Deletions are left to
+     * that check too.
+     */
+    private suspend fun catchUp(state: KomgaCopyState, user: KomgaUser) {
+        val started = clock.now()
+        val since = (state.catchUpDate ?: state.fullSyncDate ?: started) - catchUpOverlap
+        val libraries = libraryClient.getLibraries()
+        libraries.forEach { libraryImport.execute(it, state.serverId) }
+
+        val changedLibraries = mutableSetOf<KomgaLibraryId>()
+        val touched = mutableSetOf<KomgaSeriesId>()
+        forEachNewer(
+            fetch = { page -> seriesClient.getSeriesList(KomgaSeriesSearch(null, null), page) },
+            sort = KomgaSeriesSort.byLastModifiedDateDesc(),
+            modified = { it.lastModified },
+            since = since,
+        ) { changed ->
+            changed.forEach { seriesImport.execute(it, withThumbnail = false) }
+            touched += changed.map { it.id }
+            changedLibraries += changed.map { it.libraryId }
+        }
+
+        suspend fun importBooks(changed: List<KomgaBook>) {
+            // a book of a series that changed after the series pass (Komga scanning right now)
+            for (seriesId in changed.map { it.seriesId }.toSet() - touched) {
+                if (seriesRepository.find(seriesId) == null) {
+                    seriesImport.execute(seriesClient.getOneSeries(seriesId), withThumbnail = false)
+                }
+            }
+            bookImport.importCopy(changed, user.id, updateDownloadedProgress = true)
+            touched += changed.map { it.seriesId }
+            changedLibraries += changed.map { it.libraryId }
+        }
+        forEachNewer(
+            fetch = { page -> bookClient.getBookList(KomgaBookSearch(null, null), page) },
+            sort = KomgaBooksSort.byLastModifiedDateDesc(),
+            modified = { it.lastModified },
+            since = since,
+            onChanged = { importBooks(it) },
+        )
+        forEachNewer(
+            fetch = { page -> bookClient.getBookList(KomgaBookSearch(null, null), page) },
+            sort = KomgaBooksSort(listOf(KomgaSort.Order("readProgress.lastModified", KomgaSort.Direction.DESC))),
+            modified = { it.readProgress?.lastModified },
+            since = since,
+            onChanged = { importBooks(it) },
+        )
+        touched.forEach { aggregate.execute(it) }
+
+        copyStates.save(state.copy(catchUpDate = started))
+        logger.info { "Komga copy caught up: ${touched.size} series changed since $since" }
+        changedLibraries.forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
+    }
+
+    /**
+     * Reads [fetch]'s pages sorted newest first by [sort] and hands over the items [modified] since [since], until
+     * the first older (or never modified) item.
+     */
+    private suspend fun <T> forEachNewer(
+        fetch: suspend (KomgaPageRequest) -> Page<T>,
+        sort: KomgaSort,
+        modified: (T) -> Instant?,
+        since: Instant,
+        onChanged: suspend (List<T>) -> Unit,
+    ) {
+        var index = 0
+        while (true) {
+            val page = fetch(KomgaPageRequest(pageIndex = index, size = catchUpPageSize, sort = sort))
+            val changed = page.content.takeWhile { item -> modified(item)?.let { it >= since } == true }
+            if (changed.isNotEmpty()) onChanged(changed)
+            if (changed.size < page.content.size || page.last || page.content.isEmpty()) return
+            index++
         }
     }
 

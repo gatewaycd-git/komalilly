@@ -156,6 +156,7 @@ class ViewModelFactory(
             libraryFlow = getLibraryFlow(libraryId),
             settingsRepository = appRepositories.settingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
+            refreshKomgaCopy = ::refreshKomgaCopy,
         )
     }
 
@@ -170,7 +171,14 @@ class ViewModelFactory(
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             downloadedSeries = getDownloadedSeriesCounts()?.counts,
             cardWidthFlow = getGridCardWidth(),
+            refreshKomgaCopy = ::refreshKomgaCopy,
         )
+    }
+
+    /** fork: catches the Komga copy up in the background (pull-to-refresh); nothing when offline */
+    private fun refreshKomgaCopy() {
+        val user = dependencies.komgaSharedState.authenticatedUser.value ?: return
+        dependencies.offlineDependencies?.komgaCopySync?.startIfNeeded(user)
     }
 
     fun getFilterEditViewModel(homeFilters: List<HomeFilterData>?): FilterEditViewModel {

@@ -65,6 +65,8 @@ class HomeViewModel(
     /** fork: downloaded books per series (null where there are no downloads), for On this device */
     private val downloadedSeries: StateFlow<Map<KomgaSeriesId, Int>>?,
     cardWidthFlow: Flow<Dp>,
+    /** fork: pull-to-refresh also brings the device's copy of the Komga library up to date */
+    private val refreshKomgaCopy: () -> Unit = {},
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, defaultCardWidth.dp)
 
@@ -114,6 +116,12 @@ class HomeViewModel(
 
     fun reload() {
         screenModelScope.launch { load() }
+    }
+
+    /** fork: pull-to-refresh: reload, and catch the device's copy of the Komga library up in the background */
+    fun pullToRefresh() {
+        refreshKomgaCopy()
+        reload()
     }
 
     private suspend fun load() {

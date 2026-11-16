@@ -88,11 +88,19 @@ class KomgaCopySyncTest {
     @Test
     fun theCopyIsMadeOnce() = runBlocking<Unit> {
         sync.syncIfNeeded(user())
-        val requests = komga.requests.size
+        val user = user()
+        val before = komga.requests.size
 
-        sync.syncIfNeeded(user())
+        sync.syncIfNeeded(user)
 
-        assertEquals(requests + 1, komga.requests.size, "only this test's own user lookup")
+        // nothing changed: a catch-up, one page of each list, not the whole library again
+        assertEquals(
+            listOf(
+                "GET /api/v1/libraries", "POST /api/v1/series/list",
+                "POST /api/v1/books/list", "POST /api/v1/books/list",
+            ),
+            komga.requests.drop(before),
+        )
     }
 
     @Test

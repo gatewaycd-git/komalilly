@@ -299,6 +299,7 @@ abstract class OfflineModule(
             seriesImport = actions.get(),
             bookImport = actions.get(),
             aggregate = actions.get(),
+            seriesRepository = repositories.seriesRepository,
             copyStates = repositories.komgaCopyStateRepository,
             settings = repositories.offlineSettingsRepository,
             komgaEvents = komgaEvents,

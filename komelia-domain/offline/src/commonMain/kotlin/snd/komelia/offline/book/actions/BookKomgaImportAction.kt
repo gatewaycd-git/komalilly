@@ -126,13 +126,17 @@ class BookKomgaImportAction(
     /**
      * fork: books for the Komga copy, as details only: no cover, no page list and no extra request per book (an
      * EPUB's progress is kept without its position in the text). Downloaded books are left alone, and so is
-     * reading progress newer than Komga's (made offline, not sent yet). No events: the copy's sync announces the
-     * whole change once.
+     * reading progress newer than Komga's (made offline, not sent yet). With [updateDownloadedProgress] (the
+     * catch-up), a downloaded book still gets Komga's newer progress, an EPUB's with its position in the text.
+     * No events: the copy's sync announces the whole change once.
      */
-    suspend fun importCopy(books: List<KomgaBook>, userId: KomgaUserId) {
+    suspend fun importCopy(books: List<KomgaBook>, userId: KomgaUserId, updateDownloadedProgress: Boolean = false) {
         transactionTemplate.execute {
             for (book in books) {
-                if (bookRepository.find(book.id)?.fileDownloaded == true) continue
+                if (bookRepository.find(book.id)?.fileDownloaded == true) {
+                    if (updateDownloadedProgress) copyDownloadedProgress(book, userId)
+                    continue
+                }
                 val copied = book.toOfflineBook(OfflineBook.metadataOnlyPath(), book.fileLastModified)
                 bookRepository.save(copied.toMetadataOnly())
                 bookMetadataRepository.save(book.metadata.toOfflineBookMetadata(book.id))
@@ -140,6 +144,14 @@ class BookKomgaImportAction(
                 book.readProgress?.let { copyProgress(book.id, it, userId) }
             }
         }
+    }
+
+    private suspend fun copyDownloadedProgress(book: KomgaBook, userId: KomgaUserId) {
+        val remote = book.readProgress ?: return
+        val local = readProgressRepository.find(book.id, userId)
+        if (local != null && local.lastModifiedDate >= remote.lastModified) return
+        val progress = getReadProgress(book, userId) ?: remote.toOfflineReadProgress(book.id, userId)
+        readProgressRepository.save(progress)
     }
 
     private suspend fun copyProgress(bookId: KomgaBookId, remote: ReadProgress, userId: KomgaUserId) {

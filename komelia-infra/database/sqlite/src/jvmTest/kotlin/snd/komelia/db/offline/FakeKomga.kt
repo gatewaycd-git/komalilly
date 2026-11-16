@@ -16,7 +16,10 @@ import java.util.zip.ZipOutputStream
  */
 class FakeKomga : AutoCloseable {
     class Library(val id: String, val name: String)
-    class Series(val id: String, val libraryId: String, val name: String)
+    class Series(val id: String, val libraryId: String, val name: String) {
+        /** When Komga last changed the series (a rescan, a book added), as an ISO date. */
+        @Volatile var lastModified: String = DATE
+    }
     class Book(
         val id: String,
         val seriesId: String,
@@ -29,6 +32,10 @@ class FakeKomga : AutoCloseable {
         @Volatile var deleted: Boolean = false,
         /** The user's reading progress: the page reached, or null when unread. */
         @Volatile var pageRead: Int? = null,
+        /** When Komga last changed the book itself (metadata edits don't count, as in Komga). */
+        @Volatile var lastModified: String = DATE,
+        /** When the reading progress last changed. */
+        @Volatile var progressModified: String = DATE,
     )
 
     val libraries = ConcurrentHashMap<String, Library>()
@@ -114,7 +121,7 @@ class FakeKomga : AutoCloseable {
 
             // the whole library, a page at a time (the Komga copy's first sync)
             method == "POST" && path == "/api/v1/series/list" ->
-                exchange.respondPaged(series.values.sortedBy { it.id }.map(::seriesJson))
+                exchange.respondPaged(sortedSeries(exchange.sort).map(::seriesJson))
 
             segments.take(3) == listOf("api", "v1", "libraries") && id != null && tail.isEmpty() ->
                 exchange.respondOrNotFound(libraries[id]?.let(::libraryJson))
@@ -130,7 +137,7 @@ class FakeKomga : AutoCloseable {
                 val wanted = books.values.filter { "\"${it.seriesId}\"" in body }.sortedBy { it.number }
                 // no series named: every book, a page at a time
                 if (wanted.isEmpty() && "seriesId" !in body) {
-                    exchange.respondPaged(books.values.sortedBy { it.id }.map(::bookJson))
+                    exchange.respondPaged(sortedBooks(exchange.sort).map(::bookJson))
                 } else {
                     exchange.respond(200, pageJson(wanted.map(::bookJson)))
                 }
@@ -170,6 +177,28 @@ class FakeKomga : AutoCloseable {
             """.trimIndent(),
         )
     }
+
+    private fun sortedSeries(sort: String): List<Series> {
+        val all = series.values.sortedBy { it.id }
+        return if ("lastModified" in sort) all.sortedByDescending { it.lastModified } else all
+    }
+
+    private fun sortedBooks(sort: String): List<Book> {
+        val all = books.values.sortedBy { it.id }
+        return when {
+            // never-read books last, as Komga's descending sort puts them
+            "readProgress.lastModified" in sort ->
+                all.sortedByDescending { book -> book.pageRead?.let { book.progressModified } ?: "" }
+
+            "lastModified" in sort -> all.sortedByDescending { it.lastModified }
+            else -> all
+        }
+    }
+
+    /** The request's sort, e.g. "lastModified,desc" (empty when unsorted). */
+    private val HttpExchange.sort: String
+        get() = requestURI.rawQuery.orEmpty().split('&').filter { it.startsWith("sort=") }
+            .joinToString(";") { java.net.URLDecoder.decode(it.substringAfter('='), Charsets.UTF_8) }
 
     private fun HttpExchange.notHandled() {
         unhandled += "$requestMethod ${requestURI.path}"
@@ -216,7 +245,7 @@ class FakeKomga : AutoCloseable {
         val count = books.values.count { it.seriesId == series.id }
         return """
             {"id":"${series.id}","libraryId":"${series.libraryId}","name":"${series.name}",
-            "url":"/comics/${series.name}","created":"$DATE","lastModified":"$DATE","fileLastModified":"$DATE",
+            "url":"/comics/${series.name}","created":"$DATE","lastModified":"${series.lastModified}","fileLastModified":"$DATE",
             "booksCount":$count,"booksReadCount":0,"booksUnreadCount":$count,"booksInProgressCount":0,
             "metadata":{"status":"ONGOING","statusLock":false,"title":"${series.name}","titleLock":false,
             "titleSort":"${series.name}","titleSortLock":false,"summary":"","summaryLock":false,
@@ -231,8 +260,8 @@ class FakeKomga : AutoCloseable {
         """.trimIndent()
     }
 
-    private fun progressJson(page: Int) = """
-        {"page":$page,"completed":false,"readDate":"$DATE","created":"$DATE","lastModified":"$DATE",
+    private fun progressJson(page: Int, modified: String) = """
+        {"page":$page,"completed":false,"readDate":"$modified","created":"$DATE","lastModified":"$modified",
         "deviceId":"","deviceName":""}
     """.trimIndent()
 
@@ -242,7 +271,7 @@ class FakeKomga : AutoCloseable {
             {"id":"${book.id}","seriesId":"${series.id}","seriesTitle":"${series.name}",
             "libraryId":"${series.libraryId}","name":"${book.title}",
             "url":"/comics/${series.name}/${book.fileName}","number":${book.number},
-            "created":"$DATE","lastModified":"$DATE","fileLastModified":"$DATE",
+            "created":"$DATE","lastModified":"${book.lastModified}","fileLastModified":"$DATE",
             "sizeBytes":${book.file.size},"size":"1 KiB",
             "media":{"status":"READY","mediaType":"application/zip","pagesCount":${book.pages.size},"comment":"",
             "epubDivinaCompatible":false,"epubIsKepub":false,"mediaProfile":"DIVINA"},
@@ -250,7 +279,7 @@ class FakeKomga : AutoCloseable {
             "number":"${book.number}","numberLock":false,"numberSort":${book.number}.0,"numberSortLock":false,
             "releaseDate":null,"releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,
             "isbn":"","isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
-            "readProgress":${book.pageRead?.let(::progressJson) ?: "null"},"deleted":${book.deleted},"fileHash":"","oneshot":false}
+            "readProgress":${book.pageRead?.let { progressJson(it, book.progressModified) } ?: "null"},"deleted":${book.deleted},"fileHash":"","oneshot":false}
         """.trimIndent()
     }
 
@@ -298,7 +327,7 @@ class FakeKomga : AutoCloseable {
         )
 
         const val USER_ID = "user1"
-        private const val DATE = "2026-01-01T00:00:00Z"
+        const val DATE = "2026-01-01T00:00:00Z"
         private const val USER = """{"id":"$USER_ID","email":"reader@example.com","roles":["USER"],
             "sharedAllLibraries":true,"sharedLibrariesIds":[],"labelsAllow":[],"labelsExclude":[],
             "ageRestriction":null}"""

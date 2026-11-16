@@ -173,7 +173,7 @@ class LibraryScreen(
             }
         }
 
-        ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
+        ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::pullToRefresh) {
             when (val state = vm.state.collectAsState().value) {
                 is Error -> ErrorContent(message = errorMessage(state.exception, "Unknown Error"), onReload = vm::reload)
                 Uninitialized, Loading, is Success -> {

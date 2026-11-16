@@ -26,6 +26,11 @@ Changes compared to upstream:
   progress is kept without its place in the text), with progress shown under the switch. Downloads are left alone,
   and reading progress newer than Komga's isn't overwritten. Your library (307 series, 830 books) copied in about
   10 seconds on the emulator.
+  After that it is caught up on every start-up and on going online, and by pull-to-refresh on Home and Browse: the
+  libraries, then the series and books Komga changed and the books whose reading progress changed since the last
+  catch-up (an hour of overlap for clock differences), newest first, stopping at the first older one, so an
+  unchanged library costs four small requests. Downloaded books get Komga's newer progress too. Komga doesn't date
+  metadata-only edits or deletions; live events and a daily check will cover those.
 - **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
   place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
   table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and

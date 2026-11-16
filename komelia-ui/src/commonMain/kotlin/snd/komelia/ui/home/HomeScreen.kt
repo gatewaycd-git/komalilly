@@ -77,7 +77,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                 },
             )
         }
-        ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::reload) {
+        ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::pullToRefresh) {
             when (val state = vm.state.collectAsState().value) {
                 is LoadState.Error -> ErrorContent(
                     message = errorMessage(state.exception, "Unknown Error"),
