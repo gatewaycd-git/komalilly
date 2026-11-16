@@ -7,6 +7,9 @@ import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -73,8 +76,23 @@ class FakeKomga : AutoCloseable {
     @Volatile
     var cutFilesAfter: Int? = null
 
+    /** Open live-event connections (Komga's /sse/v1/events), each with its queue of events to send. */
+    private val eventStreams = CopyOnWriteArrayList<LinkedBlockingQueue<String>>()
+
+    @Volatile
+    private var closed = false
+
+    /** How many clients are listening to live events. */
+    val eventListeners: Int get() = eventStreams.size
+
+    /** Sends a live event to every listening client, as Komga does (e.g. "BookAdded" with its JSON). */
+    fun pushEvent(name: String, json: String) = eventStreams.forEach { it.put("event:$name\ndata:$json\n\n") }
+
+    private val executor = Executors.newCachedThreadPool()
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/") { exchange -> exchange.use { handle(it) } }
+        // a live-event connection stays open: other requests are answered on other threads
+        executor = this@FakeKomga.executor
         start()
     }
     val url: String = "http://127.0.0.1:${server.address.port}"
@@ -96,7 +114,11 @@ class FakeKomga : AutoCloseable {
         ).also { books[id] = it }
     }
 
-    override fun close() = server.stop(0)
+    override fun close() {
+        closed = true
+        server.stop(0)
+        executor.shutdownNow()
+    }
 
     private fun handle(exchange: HttpExchange) {
         val path = exchange.requestURI.path
@@ -110,6 +132,7 @@ class FakeKomga : AutoCloseable {
         val tail = segments.drop(4).joinToString("/")
         when {
             path == "/api/v2/users/me" -> exchange.respond(200, USER)
+            path == "/sse/v1/events" -> exchange.streamEvents()
             path in NEW_LOOKUPS ->
                 if (hasNewLookups) exchange.respond(200, pageJson(NEW_LOOKUPS.getValue(path)))
                 else exchange.notHandled()
@@ -205,6 +228,27 @@ class FakeKomga : AutoCloseable {
     private val HttpExchange.sort: String
         get() = requestURI.rawQuery.orEmpty().split('&').filter { it.startsWith("sort=") }
             .joinToString(";") { java.net.URLDecoder.decode(it.substringAfter('='), Charsets.UTF_8) }
+
+    private fun HttpExchange.streamEvents() {
+        responseHeaders.add("Content-Type", "text/event-stream")
+        sendResponseHeaders(200, 0)
+        val queue = LinkedBlockingQueue<String>()
+        eventStreams += queue
+        try {
+            // something at once, so the client's session opens
+            responseBody.write(":connected\n\n".encodeToByteArray())
+            responseBody.flush()
+            while (!closed) {
+                val event = queue.poll(100, TimeUnit.MILLISECONDS) ?: continue
+                responseBody.write(event.encodeToByteArray())
+                responseBody.flush()
+            }
+        } catch (_: java.io.IOException) {
+            // the client went away
+        } finally {
+            eventStreams -= queue
+        }
+    }
 
     private fun HttpExchange.notHandled() {
         unhandled += "$requestMethod ${requestURI.path}"

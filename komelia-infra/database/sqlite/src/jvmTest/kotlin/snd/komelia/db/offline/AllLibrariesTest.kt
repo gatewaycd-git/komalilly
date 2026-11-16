@@ -137,6 +137,18 @@ class AllLibrariesTest {
     }
 
     @Test
+    fun booksAreFoundByTheirOwnTitleOrTheirSeries() = runBlocking<Unit> {
+        saga2.title = "The War for Phang"
+        copyMade()
+        addLocal()
+
+        val byBook = allBooks(KomgaBookSearch(null, "phang")).map { it.metadata.title }
+        assertEquals(listOf("The War for Phang"), byBook, "by the book's title, ignoring case")
+        val bySeries = allBooks(KomgaBookSearch(null, "akira")).map { it.metadata.title }
+        assertEquals(listOf("Akira 01"), bySeries, "by its series' title")
+    }
+
+    @Test
     fun aListIsPagedAcrossBoth() = runBlocking<Unit> {
         copyMade()
         addLocal()

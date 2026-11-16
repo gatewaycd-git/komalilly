@@ -50,6 +50,11 @@ Changes compared to upstream:
   reload. On-device lists now sort titles ignoring case, as Komga does, cover only the signed-in server and this
   device (not other servers' downloads), and On deck honours the library filter. Offline, a Komga series with nothing
   downloaded is greyed out ("Not available offline"); local series never are.
+  Searching books on the device matches a book's own title as well as its series' (before, only the series').
+  Tested end to end against the fake Komga server, which now also streams Komga's live events over HTTP: an event
+  travels through the app's own connection (RemoteApi, as the app builds it) to the copy, the app's own offline
+  events never do, and the whole story (copy made, local library added, an edit arriving live, "All libraries"
+  showing both, offline listing every Komga series) runs in one test.
 - **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
   place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
   table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and

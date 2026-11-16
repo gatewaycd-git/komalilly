@@ -2,6 +2,7 @@
 package snd.komelia.db.offline.dto
 
 import snd.komelia.db.offline.progressOwners
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.lowerCase
 import snd.komelia.db.offline.visibleLibraryIds
 import kotlinx.datetime.LocalDate
@@ -108,6 +109,13 @@ class ExposedOfflineBookDtoRepository(
 //            "readList.number" to rlb.NUMBER,
     )
 
+    /**
+     * fork: a book matches a search by its own title or its series' (only the series' before, which was enough
+     * offline; "All libraries" read from the device online needs books findable by title, as on Komga)
+     */
+    private fun matchesSearch(term: String): Op<Boolean> =
+        bookMetaTable.title.like("%$term%") or OfflineSeriesMetadataTable.title.like("%$term%")
+
     // fork: the user's server and this device's local libraries (see visibleLibraryIds)
     private fun serverLibrariesCondition(userId: KomgaUserId): Query = visibleLibraryIds(userId)
 
@@ -211,9 +219,7 @@ class ExposedOfflineBookDtoRepository(
             .select(bookTable.id.countDistinct())
             .where { conditions }
             .apply {
-                if (searchTerm != null) andWhere {
-                    OfflineSeriesMetadataTable.title.like("%${searchTerm}%")
-                }
+                if (searchTerm != null) andWhere { matchesSearch(searchTerm) }
                 if (userId != OfflineUser.ROOT) {
                     andWhere { bookTable.libraryId.inSubQuery(librariesCondition) }
                 }
@@ -228,9 +234,7 @@ class ExposedOfflineBookDtoRepository(
         val result = selectBase(userId, joins)
             .where { conditions }
             .apply {
-                if (searchTerm != null) andWhere {
-                    OfflineSeriesMetadataTable.title.like("%${searchTerm}%")
-                }
+                if (searchTerm != null) andWhere { matchesSearch(searchTerm) }
                 if (userId != OfflineUser.ROOT) {
                     andWhere { bookTable.libraryId.inSubQuery(librariesCondition) }
                 }
