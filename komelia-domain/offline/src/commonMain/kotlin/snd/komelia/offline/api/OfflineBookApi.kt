@@ -102,6 +102,8 @@ class OfflineBookApi(
         search: KomgaBookSearch,
         pageRequest: KomgaPageRequest?
     ): Page<KomeliaBook> {
+        // fork: online (the Komga copy) every book can be read: from Komga or from this device
+        if (!downloadedOnly) return getBookList(search, pageRequest)
         return komeliaBookRepository.findAllDownloaded(
             userId = userId,
             search = search,

@@ -86,16 +86,6 @@ internal class Router(private val lookup: LocalLibraryLookup, private val hasDev
         return local.isNotEmpty() && lookup.libraryOfBook(id)?.let { it in local } == true
     }
 
-    /** True when [libraryIds] is not empty and every one is local. */
-    suspend fun libraries(libraryIds: Collection<KomgaLibraryId>?): Boolean {
-        if (libraryIds.isNullOrEmpty()) return false
-        val local = lookup.localLibraryIds()
-        return libraryIds.all { it in local }
-    }
-
-    /** True when the (series or book) condition names libraries or series, and all of them are local. */
-    suspend fun condition(condition: Any?): Boolean = sourceOf(condition) == Source.LOCAL
-
     /** Where a list with this (series or book) [condition] is read. */
     suspend fun sourceOf(condition: Any?): Source {
         val named = Named()
@@ -164,7 +154,6 @@ private class RoutingBookApi(
     private val router: Router,
 ) : KomgaBookApi by current {
     private suspend fun of(bookId: KomgaBookId) = if (router.book(bookId)) local else current
-    private suspend fun search(search: KomgaBookSearch) = if (router.condition(search.condition)) local else current
     private fun api(source: Source) = when (source) {
         Source.LOCAL -> local
         Source.DEVICE -> device ?: current
@@ -184,8 +173,9 @@ private class RoutingBookApi(
     ): Page<KomeliaBook> =
         api(router.sourceOf(search.condition)).getBookList(search, pageRequest)
 
+    // Browse > Books ("books that can be read here"): mixed like the other lists
     override suspend fun getDownloadedBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?) =
-        search(search).getDownloadedBookList(search, pageRequest)
+        api(router.sourceOf(search.condition)).getDownloadedBookList(search, pageRequest)
 
     override suspend fun getBooksOnDeck(libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?) =
         api(router.sourceOf(libraryIds)).getBooksOnDeck(libraryIds, pageRequest)

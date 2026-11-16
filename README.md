@@ -50,7 +50,10 @@ Changes compared to upstream:
   reload. On-device lists now sort titles ignoring case, as Komga does, cover only the signed-in server and this
   device (not other servers' downloads), and On deck honours the library filter. Offline, a Komga series with nothing
   downloaded is greyed out ("Not available offline"); local series never are.
-  Searching books on the device matches a book's own title as well as its series' (before, only the series').
+  Searching books on the device matches a book's own title as well as its series' (before, only the series'), and
+  Browse > Books (which asks for "books that can be read here") is mixed like the other lists. Searches read from the
+  device match text anywhere in a title ("Vol 3" finds "Ascender Vol 3" but not "Volume 3"), not Komga's
+  word-by-word full-text search.
   Tested end to end against the fake Komga server, which now also streams Komga's live events over HTTP: an event
   travels through the app's own connection (RemoteApi, as the app builds it) to the copy, the app's own offline
   events never do, and the whole story (copy made, local library added, an edit arriving live, "All libraries"

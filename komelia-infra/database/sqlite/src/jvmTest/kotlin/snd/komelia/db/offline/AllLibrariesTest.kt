@@ -149,6 +149,17 @@ class AllLibrariesTest {
     }
 
     @Test
+    fun browseBooksListsBothToo() = runBlocking<Unit> {
+        copyMade()
+        addLocal()
+
+        // Browse > Books asks for the books that can be read here: online, every one
+        val books = api.bookApi.getDownloadedBookList(KomgaBookSearch(null, null), KomgaPageRequest(unpaged = true))
+        assertEquals(4, books.content.size)
+        assertTrue(books.content.any { it.metadata.title == "Akira 01" })
+    }
+
+    @Test
     fun aListIsPagedAcrossBoth() = runBlocking<Unit> {
         copyMade()
         addLocal()
