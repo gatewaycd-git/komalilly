@@ -116,6 +116,10 @@ class SettingsNavigationViewModel(
     fun setShowSearchTab(show: Boolean) = screenModelScope.launch { settingsRepository.putShowSearchTab(show) }
     val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly().stateIn(screenModelScope, Eagerly, true)
     val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu().stateIn(screenModelScope, Eagerly, false)
+    val seriesCountTotal = settingsRepository.getSeriesCountTotal().stateIn(screenModelScope, Eagerly, false)
+    fun setSeriesCountTotal(total: Boolean) = screenModelScope.launch { settingsRepository.putSeriesCountTotal(total) }
+    val alphabetStrip = settingsRepository.getAlphabetStrip().stateIn(screenModelScope, Eagerly, true)
+    fun setAlphabetStrip(show: Boolean) = screenModelScope.launch { settingsRepository.putAlphabetStrip(show) }
     val hideLocalEditTools = settingsRepository.getHideLocalEditTools().stateIn(screenModelScope, Eagerly, false)
     fun setHideLocalEditTools(hide: Boolean) =
         screenModelScope.launch { settingsRepository.putHideLocalEditTools(hide) }

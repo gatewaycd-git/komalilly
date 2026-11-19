@@ -154,6 +154,18 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(hideLocalEditTools = hide) }
     }
 
+    override fun getSeriesCountTotal(): Flow<Boolean> = wrapper.state.map { it.seriesCountTotal }.distinctUntilChanged()
+
+    override suspend fun putSeriesCountTotal(total: Boolean) {
+        wrapper.transform { it.copy(seriesCountTotal = total) }
+    }
+
+    override fun getAlphabetStrip(): Flow<Boolean> = wrapper.state.map { it.alphabetStrip }.distinctUntilChanged()
+
+    override suspend fun putAlphabetStrip(show: Boolean) {
+        wrapper.transform { it.copy(alphabetStrip = show) }
+    }
+
     override fun getHiddenLibraries(): Flow<Set<String>> =
         wrapper.state.map { it.hiddenLibraries }.distinctUntilChanged()
 

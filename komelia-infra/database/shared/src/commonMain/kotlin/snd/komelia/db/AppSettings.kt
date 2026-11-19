@@ -44,6 +44,9 @@ data class AppSettings(
     val hideLocalEditTools: Boolean = false,
     // fork: Komga libraries switched off in Accounts & libraries (hidden in this app only)
     val hiddenLibraries: Set<String> = emptySet(),
+    // fork: Experimental "Count shows total books"; Library & browsing "A-Z strip in Browse"
+    val seriesCountTotal: Boolean = false,
+    val alphabetStrip: Boolean = true,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */

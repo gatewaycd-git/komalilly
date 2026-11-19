@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komga.client.search.SeriesConditionBuilder
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import androidx.compose.runtime.getValue
@@ -109,6 +114,7 @@ class LibrarySeriesTabState(
     }
 
     fun reload() {
+        lettersFor = null
         screenModelScope.launch {
             loadSeriesPage(1)
         }
@@ -147,6 +153,7 @@ class LibrarySeriesTabState(
 
     /** Server changes: reload everything loaded so far in one request, keeping the scroll position. */
     private suspend fun refreshLoaded() {
+        lettersFor = null // the counts may have changed too
         val loaded = series.size
         if (loaded <= pageLoadSize.value) return loadSeriesPage(1)
         notifications.runCatchingToNotifications {
@@ -162,6 +169,7 @@ class LibrarySeriesTabState(
             )
             series = all.content
             totalSeriesCount = all.totalElements
+            refreshLetters(force = true)
         }
     }
 
@@ -186,6 +194,90 @@ class LibrarySeriesTabState(
         if (selectedSeries.isNotEmpty() && !isInEditMode.value) onEditModeChange(true)
     }
 
+    // ---------------------------------------------------------------- fork: A-Z strip
+
+    /**
+     * The A-Z strip: each letter ('#' for anything else) in list order, with the index of its first series in the
+     * current list, or null when no series starts with it. Empty unless the list is sorted by title.
+     */
+    val letters = MutableStateFlow<List<Pair<Char, Int?>>>(emptyList())
+    private var lettersJob: Job? = null
+    private var lettersFor: Any? = null
+
+    /** Counts the series per first letter of their sort title, with the same library, filters and search. */
+    private fun refreshLetters(force: Boolean = false) {
+        val filter = filterState.state.value
+        val key = library.value?.id to filter
+        if (!force && key == lettersFor) return
+        lettersFor = key
+        lettersJob?.cancel()
+        val sort = filter.sortOrder
+        if (sort != SeriesSort.TITLE_ASC && sort != SeriesSort.TITLE_DESC) {
+            letters.value = emptyList()
+            return
+        }
+        lettersJob = screenModelScope.launch {
+            runCatching {
+                suspend fun count(extra: SeriesConditionBuilder.() -> Unit = {}) = seriesApi.getSeriesList(
+                    conditionBuilder = allOfSeries {
+                        library.value?.let { library { isEqualTo(it.id) } }
+                        filter.addConditionTo(this)
+                        extra()
+                    },
+                    fulltextSearch = filter.searchTerm.ifBlank { null },
+                    pageRequest = KomgaPageRequest(size = 1),
+                ).totalElements
+                val alphabet = ('A'..'Z').toList()
+                val counts = coroutineScope {
+                    alphabet.map { letter ->
+                        async { count { titleSort { beginsWith(letter.toString()) } } }
+                    }.awaitAll()
+                }
+                val other = (count() - counts.sum()).coerceAtLeast(0)
+                // digits and signs sort before letters
+                val entries = listOf('#' to other) + alphabet.zip(counts)
+                var offset = 0
+                letters.value = (if (sort == SeriesSort.TITLE_ASC) entries else entries.reversed()).map { (letter, n) ->
+                    (letter to offset.takeIf { n > 0 }).also { offset += n }
+                }
+            }.onFailure { if (it is CancellationException) throw it }
+        }
+    }
+
+    /**
+     * Brings the series at [index] of the whole list into the loaded ones and returns where it is among them:
+     * scrolling endlessly, everything up to it is loaded in one request; with page numbers, its page is opened.
+     */
+    suspend fun loadUpTo(index: Int): Int {
+        val size = pageLoadSize.value
+        if (!endlessScroll.value) {
+            val page = index / size + 1
+            if (page != currentSeriesPage) loadSeriesPage(page)
+            return index % size
+        }
+        if (index >= series.size) loadAllUpTo(index, size)
+        return index.coerceAtMost(series.lastIndex.coerceAtLeast(0))
+    }
+
+    private suspend fun loadAllUpTo(index: Int, size: Int) {
+        notifications.runCatchingToNotifications {
+            val filter = filterState.state.value
+            val all = seriesApi.getSeriesList(
+                conditionBuilder = allOfSeries {
+                    library.value?.let { library { isEqualTo(it.id) } }
+                    filter.addConditionTo(this)
+                },
+                fulltextSearch = filter.searchTerm.ifBlank { null },
+                pageRequest = KomgaPageRequest(size = index + size, pageIndex = 0, sort = filter.sortOrder.komgaSort)
+            )
+            series = all.content
+            totalSeriesCount = all.totalElements
+            // the next page asked for overlaps what's loaded rather than leaving a gap
+            currentSeriesPage = series.size / size
+            totalSeriesPages = (all.totalElements + size - 1) / size
+        }
+    }
+
     private suspend fun loadSeriesPage(page: Int) {
         notifications.runCatchingToNotifications {
             val loadStateDelay = delayLoadState()
@@ -199,6 +291,7 @@ class LibrarySeriesTabState(
             totalSeriesCount = seriesPage.totalElements
             series = seriesPage.content
             mutableState.value = LoadState.Success(Unit)
+            refreshLetters()
         }.onFailure { mutableState.value = LoadState.Error(it) }
     }
 

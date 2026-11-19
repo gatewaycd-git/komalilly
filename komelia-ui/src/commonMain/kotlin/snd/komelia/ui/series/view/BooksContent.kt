@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import androidx.compose.ui.graphics.Color
 import snd.komelia.ui.common.components.filterFieldPadding
 import androidx.compose.foundation.layout.size
 import snd.komelia.ui.series.SeriesFilterState
@@ -708,11 +709,13 @@ private fun LazyGridScope.BooksGrid(
                 // the outline hugs the cover, so it follows Cover corners (not Interface corners)
                 modifier = if (upNext) Modifier.border(3.dp, cardAccent(), CoverShape) else Modifier,
             )
-            if (upNext) {
+            // every card keeps the label's line while one book has it, so all rows stay evenly spaced
+            if (upNextBookId != null) {
                 Text(
                     stringResource(if (upNextReading) Res.string.series_reading_now else Res.string.series_up_next),
                     style = MaterialTheme.typography.labelLarge,
-                    color = cardAccent(),
+                    color = if (upNext) cardAccent() else Color.Transparent,
+                    maxLines = 1,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }

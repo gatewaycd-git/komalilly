@@ -12,6 +12,16 @@ verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
+- **A–Z strip in Browse** (Settings > Library & browsing > "A–Z strip in Browse", on by default): while Browse >
+  Series is sorted by title, letters down the right edge jump to the first series starting with that letter (tap, or
+  drag along the strip); letters with nothing are dimmed, "#" holds digits and signs. Positions come from counting
+  series per first letter of their sort title with the same library, filters and search; a jump loads everything up
+  to that point in one request (endless scroll) or opens its page.
+- **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
+  only never-opened books). Settings > Advanced > Experimental > "Count shows total books" (off) makes it count all
+  of the series' books instead (app V39, with the A–Z switch).
+- **Even rows on series pages**: while one book carries the "Up next" / "Reading" label, every card keeps that
+  line's space, so the rows of book covers stay evenly spaced.
 - **Metadata files next to downloads**: every downloaded Komga book gets the same files local libraries use, in its
   series folder: `.komalilly/<book file>.json` (all of Komga's details for the book, your reading progress, and the
   Komga server and ids) and `.komalilly/series.json` (the series' details). Every field is marked as set, so a download

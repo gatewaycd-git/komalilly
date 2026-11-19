@@ -43,6 +43,12 @@ val LocalHideLibraryTools = compositionLocalOf { true }
 /** fork: Settings > Library & browsing > "Hide edit tools for local libraries" (off by default). */
 val LocalHideLocalEditTools = compositionLocalOf { false }
 
+/** fork: Experimental "Count shows total books": the series Count badge counts all books, not those left to read. */
+val LocalSeriesCountTotal = compositionLocalOf { false }
+
+/** fork: Library & browsing "A-Z strip in Browse" (on by default). */
+val LocalAlphabetStrip = compositionLocalOf { true }
+
 /** Downloaded books per series (series cards show a badge); null where there are no downloads (web). */
 /** Series with a book downloading (its progress, 0..1) or waiting to (null), for the badge on series cards. */
 val LocalDownloadingSeries = staticCompositionLocalOf<kotlinx.coroutines.flow.StateFlow<Map<snd.komga.client.series.KomgaSeriesId, Float?>>?> { null }

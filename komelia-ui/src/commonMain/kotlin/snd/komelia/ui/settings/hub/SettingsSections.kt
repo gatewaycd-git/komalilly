@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total
 import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools
@@ -162,6 +166,13 @@ class LibrarySettingsScreen : Screen {
                         { vm.setHideLocalEditTools(it) },
                     )
                 }
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.settings_alphabet_strip),
+                    stringResource(Res.string.settings_alphabet_strip_desc),
+                    vm.alphabetStrip.collectAsState().value,
+                    { vm.setAlphabetStrip(it) },
+                )
                 RowDivider()
                 SwitchRow(
                     stringResource(Res.string.appearance_show_deleted),
@@ -504,6 +515,13 @@ class AdvancedSettingsScreen : Screen {
                         { vm.setAddLocalLibraryInMenu(it) },
                     )
                 }
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.experimental_series_count_total),
+                    stringResource(Res.string.experimental_series_count_total_desc),
+                    vm.seriesCountTotal.collectAsState().value,
+                    { vm.setSeriesCountTotal(it) },
+                )
                 RowDivider()
                 SwitchRow(
                     stringResource(Res.string.experimental_interface_corners),

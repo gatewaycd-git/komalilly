@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.LocalAlphabetStrip
+import snd.komelia.ui.common.itemlist.AlphabetJump
 import snd.komelia.ui.LocalEndlessScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -254,6 +256,9 @@ class LibraryScreen(
 
                     minSize = seriesTabState.cardWidth.collectAsState().value,
                     onLoadMore = if (LocalEndlessScroll.current) seriesTabState::loadMore else null,
+                    alphabet = seriesTabState.letters.collectAsState().value
+                        .takeIf { LocalAlphabetStrip.current && it.isNotEmpty() }
+                        ?.let { AlphabetJump(it, seriesTabState::loadUpTo) },
                     browseChips = {
                         val total = seriesTabState.totalSeriesCount
                         val searching = seriesTabState.filterState.state.collectAsState().value.searchTerm.isNotBlank()

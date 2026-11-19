@@ -46,6 +46,8 @@ object AppSettingsTable : Table("AppSettings") {
     val hideLocalEditTools = bool("hide_local_edit_tools")
     // library ids separated by commas (Komga ids have none)
     val hiddenLibraries = text("hidden_libraries").nullable()
+    val seriesCountTotal = bool("series_count_total")
+    val alphabetStrip = bool("alphabet_strip")
     val useNewLookups = bool("use_new_lookups")
     val allowPlainHttp = bool("allow_plain_http")
     val textSize = text("text_size")

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.list
 
+import snd.komelia.ui.common.itemlist.AlphabetJump
 import snd.komelia.ui.common.components.SortFilterButton
 import androidx.compose.foundation.layout.width
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_per_page
@@ -79,6 +80,8 @@ fun SeriesListContent(
     onLoadMore: (() -> Unit)? = null,
     /** Browse: the count / Sort / applied-filter chips replace the toolbar (filters open from the header). */
     browseChips: (@Composable () -> Unit)? = null,
+    /** fork: Browse's A-Z strip, when on and sorted by title. */
+    alphabet: AlphabetJump? = null,
 ) {
     Column {
         if (editMode) {
@@ -129,6 +132,7 @@ fun SeriesListContent(
             },
             minSize = minSize,
             onLoadMore = onLoadMore,
+            alphabet = if (editMode) null else alphabet,
         )
         val width = LocalWindowWidth.current
         if ((width == COMPACT || width == MEDIUM) && selectedSeries.isNotEmpty()) {

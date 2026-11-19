@@ -64,6 +64,8 @@ fun SeriesLazyCardGrid(
     gridState: LazyGridState = rememberLazyGridState(),
     /** When set, the grid loads more as it's scrolled instead of showing page numbers. */
     onLoadMore: (() -> Unit)? = null,
+    /** fork: the A-Z strip at the right edge (Browse, sorted by title). */
+    alphabet: AlphabetJump? = null,
 
     modifier: Modifier = Modifier,
 
@@ -87,7 +89,10 @@ fun SeriesLazyCardGrid(
             verticalArrangement = Arrangement.spacedBy(15.dp),
             contentPadding = PaddingValues(bottom = 50.dp),
             // fork: the screen's page margin (16 / 24 / 32dp)
-            modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin)
+            modifier = Modifier.padding(
+                start = LocalPageLayout.current.margin,
+                end = LocalPageLayout.current.margin + if (alphabet != null) AlphabetStripWidth / 2 else 0.dp,
+            )
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 beforeContent()
@@ -126,6 +131,8 @@ fun SeriesLazyCardGrid(
         }
 
         VerticalScrollbarWithFullSpans(gridState, Modifier.align(Alignment.TopEnd), 2)
+        // the header row (beforeContent) comes before the first series
+        if (alphabet != null && alphabet.letters.isNotEmpty()) AlphabetStrip(alphabet, gridState, itemsBefore = 1)
     }
     if (onLoadMore != null) LoadMoreOnScroll(gridState, onLoadMore)
 }

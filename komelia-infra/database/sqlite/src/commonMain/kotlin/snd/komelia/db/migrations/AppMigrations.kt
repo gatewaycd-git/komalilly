@@ -46,6 +46,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V36__hide_local_edit_tools.sql",
         "V37__hidden_libraries.sql",
         "V38__badge_looks_and_orders.sql",
+        "V39__series_count_total_and_alphabet_strip.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

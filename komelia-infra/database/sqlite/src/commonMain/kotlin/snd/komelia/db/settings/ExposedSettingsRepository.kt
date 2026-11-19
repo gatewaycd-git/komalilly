@@ -76,6 +76,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[libraryButtonHomeOnly] = settings.libraryButtonHomeOnly
                 it[addLocalLibraryInMenu] = settings.addLocalLibraryInMenu
                 it[hideLocalEditTools] = settings.hideLocalEditTools
+                it[seriesCountTotal] = settings.seriesCountTotal
+                it[alphabetStrip] = settings.alphabetStrip
                 it[hiddenLibraries] = settings.hiddenLibraries.sorted().joinToString(",").ifEmpty { null }
                 it[useNewLookups] = settings.useNewLookups
                 it[allowPlainHttp] = settings.allowPlainHttp
@@ -115,6 +117,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             addLocalLibraryInMenu = get(AppSettingsTable.addLocalLibraryInMenu),
             hideLocalEditTools = get(AppSettingsTable.hideLocalEditTools),
             hiddenLibraries = idSet(get(AppSettingsTable.hiddenLibraries)),
+            seriesCountTotal = get(AppSettingsTable.seriesCountTotal),
+            alphabetStrip = get(AppSettingsTable.alphabetStrip),
             useNewLookups = get(AppSettingsTable.useNewLookups),
             allowPlainHttp = get(AppSettingsTable.allowPlainHttp),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.ui.LocalSeriesCountTotal
 import snd.komelia.settings.model.BadgeKind
 import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalDownloadedSeriesCounts
@@ -216,7 +217,10 @@ private fun SeriesImageOverlay(
             buildMap {
                 if (downloaded > 0) put(BadgeKind.DOWNLOADED) { DownloadedCountBadge(downloaded) }
                 if (isDownloading) put(BadgeKind.DOWNLOADING) { DownloadingBadge(downloading?.get(series.id)) }
-                if (series.booksUnreadCount > 0) put(BadgeKind.COUNT) { UnreadCountBadge(series.booksUnreadCount) }
+                // books left to read (never opened or in progress), or with the Experimental switch all its books
+                val count = if (LocalSeriesCountTotal.current) series.booksCount
+                else series.booksUnreadCount + series.booksInProgressCount
+                if (count > 0) put(BadgeKind.COUNT) { UnreadCountBadge(count) }
             }
         )
 

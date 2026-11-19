@@ -1473,4 +1473,8 @@
     <string name="accounts_sum_local">%1$d local libraries</string>
     <string name="accounts_libraries_intro_short">Komga and folders on this device</string>
     <string name="accounts_footer">Files in local libraries are read where they are: never copied, moved or deleted.</string>
+    <string name="experimental_series_count_total">Count shows total books</string>
+    <string name="experimental_series_count_total_desc">The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).</string>
+    <string name="settings_alphabet_strip">A–Z strip in Browse</string>
+    <string name="settings_alphabet_strip_desc">Letters beside the Browse list, sorted by title, to jump straight to a letter.</string>
 </resources>

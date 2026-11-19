@@ -65,6 +65,14 @@ interface CommonSettingsRepository {
     suspend fun putAddLocalLibraryInMenu(add: Boolean)
     fun getHideLocalEditTools(): Flow<Boolean>
 
+    /** Experimental: the series Count badge shows all the series' books instead of the books left to read. */
+    fun getSeriesCountTotal(): Flow<Boolean>
+    suspend fun putSeriesCountTotal(total: Boolean)
+
+    /** Browse: the A-Z strip beside the list for jumping to a letter. */
+    fun getAlphabetStrip(): Flow<Boolean>
+    suspend fun putAlphabetStrip(show: Boolean)
+
     /** Komga libraries switched off in Settings > Accounts & libraries: hidden in this app only. */
     fun getHiddenLibraries(): Flow<Set<String>>
     suspend fun putHiddenLibraries(libraryIds: Set<String>)

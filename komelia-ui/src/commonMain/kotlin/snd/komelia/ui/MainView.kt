@@ -97,6 +97,14 @@ fun MainView(
     var endlessScroll by remember { mutableStateOf(true) }
     var hideLibraryTools by remember { mutableStateOf(true) }
     var hideLocalEditTools by remember { mutableStateOf(false) }
+    var seriesCountTotal by remember { mutableStateOf(false) }
+    var alphabetStrip by remember { mutableStateOf(true) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getSeriesCountTotal()?.collect { seriesCountTotal = it }
+    }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getAlphabetStrip()?.collect { alphabetStrip = it }
+    }
     var showSearchTab by remember { mutableStateOf(false) }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getShowSearchTab()?.collect { showSearchTab = it }
@@ -180,6 +188,8 @@ fun MainView(
                 LocalEndlessScroll provides endlessScroll,
                 LocalHideLibraryTools provides hideLibraryTools,
                 LocalHideLocalEditTools provides hideLocalEditTools,
+                LocalSeriesCountTotal provides seriesCountTotal,
+                LocalAlphabetStrip provides alphabetStrip,
                 LocalShowSearchTab provides showSearchTab,
                 LocalPageLayout provides pageLayout,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,
