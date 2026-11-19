@@ -52,6 +52,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
@@ -268,13 +270,14 @@ private fun DisplayContent(
         columns = GridCells.Adaptive(cardWidth),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
-        contentPadding = PaddingValues(bottom = 50.dp)
+        contentPadding = PaddingValues(top = 8.dp, bottom = 50.dp)
     ) {
         for (data in filters) {
             if (activeFilterNumber == 0 || data.filter.order == activeFilterNumber) {
                 when (data) {
                     is BookFilterData -> BookFilterEntry(
                         label = data.filter.label,
+                        showLabel = activeFilterNumber == 0,
                         books = data.books,
                         bookMenuActions = bookMenuActions,
                         onBookClick = onBookClick,
@@ -283,6 +286,7 @@ private fun DisplayContent(
 
                     is SeriesFilterData -> SeriesFilterEntries(
                         label = data.filter.label,
+                        showLabel = activeFilterNumber == 0,
                         series = data.series,
                         onSeriesClick = onSeriesClick,
                         seriesMenuActions = seriesMenuActions,
@@ -296,6 +300,7 @@ private fun DisplayContent(
 
 private fun LazyGridScope.BookFilterEntry(
     label: String,
+    showLabel: Boolean,
     books: List<KomeliaBook>,
     bookMenuActions: BookMenuActions,
     onBookClick: (KomeliaBook) -> Unit,
@@ -303,8 +308,8 @@ private fun LazyGridScope.BookFilterEntry(
 ) {
     if (books.isEmpty()) return
 
-    item(span = { GridItemSpan(maxLineSpan) }) {
-
+    // the header above already names the shelf
+    if (showLabel) item(span = { GridItemSpan(maxLineSpan) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(10.dp))
@@ -325,12 +330,13 @@ private fun LazyGridScope.BookFilterEntry(
 
 private fun LazyGridScope.SeriesFilterEntries(
     label: String,
+    showLabel: Boolean,
     series: List<KomeliaSeries>,
     onSeriesClick: (KomeliaSeries) -> Unit,
     seriesMenuActions: SeriesMenuActions,
 ) {
     if (series.isEmpty()) return
-    item(span = { GridItemSpan(maxLineSpan) }) {
+    if (showLabel) item(span = { GridItemSpan(maxLineSpan) }) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -365,8 +371,12 @@ private fun HomeTopBar(
     onLibrarySelect: ((KomgaLibraryId?) -> Unit)?,
 ) {
     val page = LocalPageLayout.current
-    val compact = LocalWindowWidth.current == WindowSizeClass.COMPACT
-    val heading: @Composable () -> Unit = {
+    val windowWidth = LocalWindowWidth.current
+    // a shelf opened with See all has a long name: on medium widths (tablet portrait) use the two-row layout too
+    val compact = windowWidth == WindowSizeClass.COMPACT || (title != null && windowWidth == WindowSizeClass.MEDIUM)
+    // the title gives way (ellipsis) so the chips, pill and Customize keep their size; a long filter name
+    // ("Recently read books") used to squeeze Customize into a column one letter wide
+    val heading: @Composable RowScope.(fill: Boolean) -> Unit = { fill ->
         if (title != null) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title)) }
         } else {
@@ -376,6 +386,8 @@ private fun HomeTopBar(
             title ?: stringResource(Res.string.home_title),
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = fill),
         )
     }
     val chips: @Composable () -> Unit = {
@@ -411,8 +423,7 @@ private fun HomeTopBar(
     if (compact) {
         Column(padding) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                heading()
-                Spacer(Modifier.weight(1f))
+                heading(true)
                 pill()
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp)) {
@@ -423,10 +434,12 @@ private fun HomeTopBar(
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = padding) {
-            heading()
-            Spacer(Modifier.width(16.dp))
-            chips()
-            Spacer(Modifier.weight(1f))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                heading(false)
+                Spacer(Modifier.width(16.dp))
+                chips()
+            }
+            Spacer(Modifier.width(8.dp))
             pill()
             Spacer(Modifier.width(8.dp))
             customize()
