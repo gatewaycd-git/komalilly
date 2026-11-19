@@ -1,0 +1,183 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.offline.local
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.io.files.Path
+import snd.komelia.offline.book.model.OfflineBook
+import snd.komelia.offline.book.repository.OfflineBookMetadataRepository
+import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komelia.offline.library.repository.OfflineLibraryRepository
+import snd.komelia.offline.readprogress.OfflineReadProgressRepository
+import snd.komelia.offline.series.repository.OfflineSeriesMetadataRepository
+import snd.komelia.offline.series.repository.OfflineSeriesRepository
+import snd.komelia.offline.server.repository.OfflineMediaServerRepository
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.sse.KomgaEvent
+import snd.komga.client.user.KomgaUserId
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+private val logger = KotlinLogging.logger { }
+
+/**
+ * Writes the same metadata files local libraries use ([LocalSidecars]) next to downloaded Komga books, so a download
+ * folder added as a local library (after a reinstall, say) gets Komga's titles, summaries, authors and the reading
+ * progress back instead of names made from file names. Every field is written and marked as set, so the files win
+ * over the file names; the Komga ids are noted too. Files are only rewritten when their content changes.
+ */
+class DownloadSidecarWriter(
+    private val access: LocalFolderAccess,
+    private val libraries: OfflineLibraryRepository,
+    private val servers: OfflineMediaServerRepository,
+    private val books: OfflineBookRepository,
+    private val bookMetadata: OfflineBookMetadataRepository,
+    private val series: OfflineSeriesRepository,
+    private val seriesMetadata: OfflineSeriesMetadataRepository,
+    private val progress: OfflineReadProgressRepository,
+    /** whose reading progress goes into the files: the signed-in (or offline) Komga user */
+    private val userId: suspend () -> KomgaUserId,
+    private val io: CoroutineDispatcher = localIoDispatcher,
+) {
+    private val mutex = Mutex()
+
+    /** A downloaded book's file, and its series' file. Nothing for local library books or books not downloaded. */
+    suspend fun writeBook(bookId: KomgaBookId) = mutex.withLock {
+        val book = books.find(bookId) ?: return@withLock
+        writeBookUnlocked(book)
+    }
+
+    /** The series' file, next to its downloaded books. */
+    suspend fun writeSeries(seriesId: KomgaSeriesId) = mutex.withLock {
+        val downloaded = books.findAll(seriesId).firstOrNull { it.fileDownloaded } ?: return@withLock
+        val folder = seriesFolderOf(downloaded) ?: return@withLock
+        writeSeriesUnlocked(seriesId, folder)
+    }
+
+    /** Every downloaded book: catches up on changes made while the app wasn't watching, and on older downloads. */
+    suspend fun writeAll() = mutex.withLock {
+        for (library in libraries.findAll()) {
+            if (LocalDevice.isLocal(library.mediaServerId)) continue
+            for (found in series.findAllByLibraryId(library.id)) {
+                books.findAll(found.id).filter { it.fileDownloaded }.forEach { book ->
+                    runCatching { writeBookUnlocked(book) }.onFailure { e ->
+                        if (e is CancellationException) throw e
+                        logger.warn(e) { "Can't write the metadata file of ${book.url}" }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun writeBookUnlocked(book: OfflineBook) {
+        val source = sourceOf(book.libraryId, book.seriesId.value, book.id.value)
+        val folder = seriesFolderOf(book)
+        if (!book.fileDownloaded || source == null || folder == null) return
+        val sidecar = BookSidecar(
+            metadata = bookMetadata.find(book.id)?.toSidecar(everything = true),
+            progress = progress.find(book.id, userId())?.toSidecar(),
+            komga = source,
+        )
+        write(folder, LocalSidecars.bookFileName(Path(book.url).name), LocalSidecars.toJson(sidecar))
+        writeSeriesUnlocked(book.seriesId, folder)
+    }
+
+    private suspend fun writeSeriesUnlocked(seriesId: KomgaSeriesId, seriesFolder: String) {
+        val found = series.find(seriesId) ?: return
+        val source = sourceOf(found.libraryId, seriesId.value, null)
+        val metadata = seriesMetadata.find(seriesId)?.toSidecar(everything = true)
+        if (source == null || metadata == null) return
+        val text = LocalSidecars.toJson(SeriesSidecar(metadata = metadata, komga = source))
+        write(seriesFolder, LocalSidecars.SERIES_FILE, text)
+    }
+
+    /** Where a Komga library's item came from; null for local libraries (they keep their own files). */
+    private suspend fun sourceOf(
+        libraryId: KomgaLibraryId,
+        seriesId: String,
+        bookId: String?,
+    ): SidecarKomgaSource? {
+        val library = libraries.find(libraryId)?.takeUnless { LocalDevice.isLocal(it.mediaServerId) }
+        val server = library?.let { servers.find(it.mediaServerId) }
+        return server?.let { SidecarKomgaSource(it.url, libraryId.value, seriesId, bookId) }
+    }
+
+    private fun seriesFolderOf(book: OfflineBook): String? =
+        runCatching { access.parentOf(access.locationKey(book.fileDownloadPath)) }.getOrNull()
+
+    /** Into the series' .komalilly folder, only when the content differs from what's there. */
+    private suspend fun write(seriesFolder: String, name: String, text: String) = withContext(io) {
+        val bytes = text.encodeToByteArray()
+        val folder = access.childFolder(seriesFolder, LocalSidecars.FOLDER, create = true) ?: return@withContext
+        val existing = access.list(folder).firstOrNull { !it.isDirectory && it.name == name }
+        val current = existing?.let { runCatching { access.readBytes(it.key) }.getOrNull() }
+        val same = current?.contentEquals(bytes) == true
+        if (!same) access.writeFile(folder, name, bytes)
+    }
+}
+
+/**
+ * Keeps downloaded books' metadata files current: after a download, when the app's data or Komga's live events
+ * report a change (a few seconds later, so the change has reached the device's copy first, and once per burst),
+ * and with a full pass [startupDelay] after start-up for anything changed while the app was closed.
+ */
+class DownloadSidecarSync(
+    private val writer: DownloadSidecarWriter,
+    private val scope: CoroutineScope,
+    private val settle: Duration = 5.seconds,
+    private val startupDelay: Duration = 30.seconds,
+) {
+    private val waiting = mutableMapOf<Any, Job>()
+    private val lock = Mutex()
+
+    fun start(events: List<Flow<KomgaEvent>>, downloaded: Flow<KomgaBookId>) {
+        events.forEach { flow ->
+            scope.launch {
+                flow.collect { event ->
+                    when (event) {
+                        is KomgaEvent.BookChanged -> later(event.bookId) { writer.writeBook(event.bookId) }
+                        is KomgaEvent.ReadProgressChanged -> later(event.bookId) { writer.writeBook(event.bookId) }
+                        is KomgaEvent.ReadProgressDeleted -> later(event.bookId) { writer.writeBook(event.bookId) }
+                        is KomgaEvent.SeriesChanged -> later(event.seriesId) { writer.writeSeries(event.seriesId) }
+                        else -> Unit
+                    }
+                }
+            }
+        }
+        scope.launch { downloaded.collect { bookId -> safely { writer.writeBook(bookId) } } }
+        scope.launch {
+            delay(startupDelay)
+            safely { writer.writeAll() }
+        }
+    }
+
+    /** One write per item per burst of changes, [settle] after the last one. */
+    private suspend fun later(key: Any, write: suspend () -> Unit) {
+        lock.withLock {
+            waiting.remove(key)?.cancel()
+            waiting[key] = scope.launch {
+                delay(settle)
+                lock.withLock { waiting.remove(key) }
+                safely(write)
+            }
+        }
+    }
+
+    private suspend fun safely(write: suspend () -> Unit) {
+        runCatching { write() }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Can't write a downloaded book's metadata file" }
+        }
+    }
+}

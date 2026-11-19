@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.local.DownloadSidecarWriter
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import kotlinx.coroutines.flow.MutableSharedFlow
 import snd.komelia.offline.local.LocalLibraries
@@ -39,4 +40,6 @@ data class OfflineDependencies(
      * while online
      */
     val komgaServerEvents: MutableSharedFlow<KomgaEvent>? = null,
+    /** fork: writes downloaded books' metadata files (see [DownloadSidecarWriter]) */
+    val downloadSidecars: DownloadSidecarWriter? = null,
 )

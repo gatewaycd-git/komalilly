@@ -12,6 +12,14 @@ verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
+- **Metadata files next to downloads**: every downloaded Komga book gets the same files local libraries use, in its
+  series folder: `.komalilly/<book file>.json` (all of Komga's details for the book, your reading progress, and the
+  Komga server and ids) and `.komalilly/series.json` (the series' details). Every field is marked as set, so a download
+  folder added as a local library later (after a reinstall, say) shows Komga's titles, numbers, authors and summaries
+  and picks up where you were, instead of names made from file names. The files are written after each download,
+  kept current from the app's own changes and Komga's live events (a few seconds later, once per burst), caught up
+  30 seconds after start-up (older downloads too), only rewritten when their content changes, written in the new
+  place when downloads are moved, and removed with their books (the folder with the series' last book).
 - **Accounts & libraries** (Settings, under You; replaces Account and Local libraries): one page with the Komga
   account as a card (server, email, a "Komga" tag) listing each of the server's libraries with its series and book
   counts and a **switch**: switched off, a library is hidden in this app only (library menu, Home, Browse, Search, On

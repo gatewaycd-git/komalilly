@@ -148,6 +148,15 @@ actual class LocalFolderAccess actual constructor() {
         is AndroidFile.UriWrapper -> f.uri.toString()
     }
 
+    actual fun parentOf(key: String): String? {
+        if (!isContent(key)) return File(key).absoluteFile.normalize().parentFile?.path
+        // storage document ids are "volume:path/inside": the parent is the id up to the last slash, in the same tree
+        val uri = Uri.parse(key)
+        val id = documentIdOf(uri)
+        return if (!id.contains('/')) null
+        else DocumentsContract.buildDocumentUriUsingTree(treeOf(uri), id.substringBeforeLast('/')).toString()
+    }
+
     actual fun fileOf(key: String): PlatformFile =
         if (isContent(key)) PlatformFile(Uri.parse(key)) else PlatformFile(File(key))
 

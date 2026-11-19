@@ -63,6 +63,8 @@ actual class LocalFolderAccess actual constructor() {
 
     actual fun locationKey(file: PlatformFile): String = file.file.absoluteFile.normalize().path
 
+    actual fun parentOf(key: String): String? = File(key).absoluteFile.normalize().parentFile?.path
+
     actual fun fileOf(key: String): PlatformFile = PlatformFile(File(key))
 
     actual fun readBytes(key: String): ByteArray = File(key).readBytes()

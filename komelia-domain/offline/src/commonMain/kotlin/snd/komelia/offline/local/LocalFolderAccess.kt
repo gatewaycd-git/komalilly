@@ -48,6 +48,12 @@ expect class LocalFolderAccess() {
     /** The location key of any file or folder, the same form [list] gives. */
     fun locationKey(file: PlatformFile): String
 
+    /**
+     * The key of the folder holding the file or folder [key], or null when it can't be told (a document provider
+     * whose ids aren't paths). Used to find a downloaded book's series folder.
+     */
+    fun parentOf(key: String): String?
+
     /** A file the book readers and extractors can open. */
     fun fileOf(key: String): PlatformFile
 

@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komga.client.book.KomgaBookId
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +34,8 @@ class DownloadsMover(
     private val mediaServerRepository: OfflineMediaServerRepository,
     /** app-wide: a move keeps going when the settings page is left */
     private val scope: CoroutineScope,
+    /** fork: after each book is moved (writes its metadata files in the new place) */
+    private val onMoved: suspend (KomgaBookId) -> Unit = {},
 ) {
     data class Result(val moved: Int, val failed: Int)
 
@@ -104,6 +107,8 @@ class DownloadsMover(
                 bookRepository.save(book.copy(fileDownloadPath = newFile))
                 runCatching { oldFiles.execute(book.fileDownloadPath) }
                     .onFailure { logger.warn(it) { "Moved ${book.url}, but the old copy couldn't be removed" } }
+                runCatching { onMoved(book.id) }
+                    .onFailure { logger.warn(it) { "Moved ${book.url}, but its metadata file couldn't be written" } }
                 moved++
             } catch (e: Exception) {
                 logger.warn(e) { "Can't move ${book.url}" }

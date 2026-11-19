@@ -41,6 +41,7 @@ actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<P
         for (serverDir in root.listFiles()) {
             for (libraryDir in serverDir.listFiles()) {
                 for (seriesDir in libraryDir.listFiles()) {
+                    pruneSafSidecars(seriesDir)
                     if (seriesDir.listFiles().isEmpty()) {
                         seriesDir.delete()
                     }
@@ -57,6 +58,20 @@ actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<P
         }
     }
 
+    /** As [pruneDownloadSidecars], through the picked folder. */
+    private fun pruneSafSidecars(seriesDir: DocumentFile) {
+        val children = seriesDir.listFiles()
+        val meta = children.firstOrNull { it.isDirectory && it.name == ".komalilly" } ?: return
+        val names = children.filter { it != meta }.mapNotNull { it.name }.toSet()
+        if (names.isEmpty()) {
+            meta.delete()
+            return
+        }
+        meta.listFiles()
+            .filter { it.isFile && isOrphanSidecar(it.name, names) }
+            .forEach { it.delete() }
+    }
+
     private fun deleteFile(file: File) {
         val seriesDir: File? = file.parentFile
         val libraryDir = seriesDir?.parentFile
@@ -65,6 +80,7 @@ actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<P
         if (file.exists()) {
             file.delete()
         }
+        seriesDir?.let { pruneDownloadSidecars(it) }
         seriesDir?.deleteDirectoryIfEmpty()
         libraryDir?.deleteDirectoryIfEmpty()
         serverDir?.deleteDirectoryIfEmpty()
@@ -85,3 +101,21 @@ actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<P
         }
     }
 }
+
+/**
+ * fork: the metadata files next to downloads (.komalilly, see DownloadSidecarWriter) go with their books: a deleted
+ * book's file is removed, and the whole folder once the series folder has no books left (so it can be removed too).
+ */
+internal fun pruneDownloadSidecars(seriesDir: File) {
+    val meta = File(seriesDir, ".komalilly")
+    if (!meta.isDirectory) return
+    val names = seriesDir.listFiles()?.filter { it.name != meta.name }?.map { it.name }?.toSet() ?: return
+    meta.listFiles()?.forEach { file ->
+        if (names.isEmpty() || (file.isFile && isOrphanSidecar(file.name, names))) file.delete()
+    }
+    if (names.isEmpty()) meta.delete()
+}
+
+/** A book's metadata file whose book (named [name] without ".json") is no longer among [names]. */
+private fun isOrphanSidecar(name: String?, names: Set<String>): Boolean =
+    name != null && name.endsWith(".json") && name != "series.json" && name.removeSuffix(".json") !in names

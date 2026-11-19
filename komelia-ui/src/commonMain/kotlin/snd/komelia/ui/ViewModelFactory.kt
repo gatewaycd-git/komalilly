@@ -416,6 +416,7 @@ class ViewModelFactory(
                 bookRepository = offline.repositories.bookRepository,
                 mediaServerRepository = offline.repositories.mediaServerRepository,
                 scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+                onMoved = { bookId -> offline.downloadSidecars?.writeBook(bookId) },
             )
         }
     }

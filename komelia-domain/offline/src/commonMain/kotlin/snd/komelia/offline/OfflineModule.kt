@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -107,6 +109,8 @@ import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.local.LocalLibraryScanner
 import snd.komelia.offline.local.LocalFolderPages
 import snd.komelia.offline.local.LocalSidecarSync
+import snd.komelia.offline.local.DownloadSidecarSync
+import snd.komelia.offline.local.DownloadSidecarWriter
 import snd.komelia.offline.local.LocalSidecarWriter
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.komgacopy.DownloadRemoveAction
@@ -378,6 +382,22 @@ abstract class OfflineModule(
             ),
             scope = moduleScope,
         ).start(komgaEvents)
+        // fork: downloaded Komga books get the same metadata files, so a download folder can become a local library
+        val downloadSidecars = DownloadSidecarWriter(
+            access = LocalFolderAccess(),
+            libraries = repositories.libraryRepository,
+            servers = repositories.mediaServerRepository,
+            books = repositories.bookRepository,
+            bookMetadata = repositories.bookMetadataRepository,
+            series = repositories.seriesRepository,
+            seriesMetadata = repositories.seriesMetadataRepository,
+            progress = repositories.readProgressRepository,
+            userId = { repositories.offlineSettingsRepository.getUserId().first() },
+        )
+        DownloadSidecarSync(writer = downloadSidecars, scope = moduleScope).start(
+            events = listOf(komgaEvents, komgaServerEvents),
+            downloaded = bookDownloadEvents.filterIsInstance<DownloadEvent.BookDownloadCompleted>().map { it.bookId },
+        )
         taskProcessor.initialize()
 
         // fork: local libraries: folders on this device read in place, scanned when the app starts
@@ -424,6 +444,7 @@ abstract class OfflineModule(
             copyKomgaApi = copyKomgaApi,
             komgaCopySync = komgaCopySync,
             komgaServerEvents = komgaServerEvents,
+            downloadSidecars = downloadSidecars,
         )
     }
 

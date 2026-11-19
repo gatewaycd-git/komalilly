@@ -111,6 +111,8 @@ data class BookSidecar(
     val version: Int = 1,
     val metadata: BookSidecarMetadata? = null,
     val progress: SidecarProgress? = null,
+    /** Where a downloaded book came from; absent for local library books. */
+    val komga: SidecarKomgaSource? = null,
 ) {
     companion object {
         const val FORMAT = "komalilly-book"
@@ -153,6 +155,8 @@ data class SeriesSidecar(
     val format: String = FORMAT,
     val version: Int = 1,
     val metadata: SeriesSidecarMetadata = SeriesSidecarMetadata(),
+    /** Where a downloaded series came from; absent for local library series. */
+    val komga: SidecarKomgaSource? = null,
 ) {
     companion object {
         const val FORMAT = "komalilly-series"
@@ -176,6 +180,15 @@ data class SeriesSidecarMetadata(
     val links: List<SidecarLink>? = null,
     /** The fields the user edited; for a Mylar file, empty (its values fill in unlocked fields). */
     val locked: List<String> = emptyList(),
+)
+
+/** A Komga download's origin: the server and the ids there (bookId absent in a series file). */
+@Serializable
+data class SidecarKomgaSource(
+    val server: String,
+    val libraryId: String,
+    val seriesId: String,
+    val bookId: String? = null,
 )
 
 @Serializable
@@ -224,30 +237,28 @@ private class Edits(private val locked: Set<String>) {
     }
 }
 
-/** The edited (locked) fields of a book, as written to its file. */
-fun OfflineBookMetadata.toSidecar(): BookSidecarMetadata {
-    val locked = buildList {
-        if (titleLock) add("title")
-        if (summaryLock) add("summary")
-        if (numberLock) add("number")
-        if (numberSortLock) add("numberSort")
-        if (releaseDateLock) add("releaseDate")
-        if (authorsLock) add("authors")
-        if (tagsLock) add("tags")
-        if (isbnLock) add("isbn")
-        if (linksLock) add("links")
-    }
+/**
+ * The edited (locked) fields of a book, as written to its file. [everything]: all fields, each marked as set
+ * (a Komga download's file, so its details win over the file name when the folder becomes a local library).
+ */
+fun OfflineBookMetadata.toSidecar(everything: Boolean = false): BookSidecarMetadata {
+    val locks = listOf(
+        "title" to titleLock, "summary" to summaryLock, "number" to numberLock, "numberSort" to numberSortLock,
+        "releaseDate" to releaseDateLock, "authors" to authorsLock, "tags" to tagsLock, "isbn" to isbnLock,
+        "links" to linksLock,
+    ).filter { everything || it.second }.map { it.first }
+    val set = locks.toSet()
     return BookSidecarMetadata(
-        title = title.takeIf { titleLock },
-        summary = summary.takeIf { summaryLock },
-        number = number.takeIf { numberLock },
-        numberSort = numberSort.takeIf { numberSortLock },
-        releaseDate = releaseDate?.toString()?.takeIf { releaseDateLock },
-        authors = authors.map { SidecarAuthor(it.name, it.role) }.takeIf { authorsLock },
-        tags = tags.takeIf { tagsLock },
-        isbn = isbn.takeIf { isbnLock },
-        links = links.map { SidecarLink(it.label, it.url) }.takeIf { linksLock },
-        locked = locked,
+        title = title.takeIf { "title" in set },
+        summary = summary.takeIf { "summary" in set },
+        number = number.takeIf { "number" in set },
+        numberSort = numberSort.takeIf { "numberSort" in set },
+        releaseDate = releaseDate?.toString()?.takeIf { "releaseDate" in set },
+        authors = authors.map { SidecarAuthor(it.name, it.role) }.takeIf { "authors" in set },
+        tags = tags.takeIf { "tags" in set },
+        isbn = isbn.takeIf { "isbn" in set },
+        links = links.map { SidecarLink(it.label, it.url) }.takeIf { "links" in set },
+        locked = locks,
     )
 }
 
@@ -287,14 +298,14 @@ fun OfflineSeriesMetadata.withSidecar(sidecar: SeriesSidecarMetadata): OfflineSe
     )
 }
 
-/** The edited (locked) fields of a series, as written to its file. */
-fun OfflineSeriesMetadata.toSidecar(): SeriesSidecarMetadata {
+/** The edited (locked) fields of a series, as written to its file; [everything] as for books. */
+fun OfflineSeriesMetadata.toSidecar(everything: Boolean = false): SeriesSidecarMetadata {
     val locks = listOf(
         "title" to titleLock, "titleSort" to titleSortLock, "summary" to summaryLock, "status" to statusLock,
         "readingDirection" to readingDirectionLock, "publisher" to publisherLock, "ageRating" to ageRatingLock,
         "language" to languageLock, "genres" to genresLock, "tags" to tagsLock,
         "totalBookCount" to totalBookCountLock, "alternateTitles" to alternateTitlesLock, "links" to linksLock,
-    ).filter { it.second }.map { it.first }.toSet()
+    ).filter { everything || it.second }.map { it.first }.toSet()
     return SeriesSidecarMetadata(
         title = title.takeIf { "title" in locks },
         titleSort = titleSort.takeIf { "titleSort" in locks },
