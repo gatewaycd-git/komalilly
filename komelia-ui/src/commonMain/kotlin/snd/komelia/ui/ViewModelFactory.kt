@@ -14,6 +14,8 @@ import snd.komelia.offline.book.actions.BookKomgaImportAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import snd.komelia.api.HiddenLibrariesKomgaApi
+import snd.komelia.ui.settings.accounts.AccountsLibrariesViewModel
 import snd.komelia.api.SwitchingKomgaApi
 import snd.komelia.komga.api.KomgaApi
 import snd.komelia.ui.heartbeat.ServerAvailability
@@ -125,7 +127,11 @@ class ViewModelFactory(
                 if (changed) screenReloadEvents.tryEmit(Unit)
             }
         }
-        SwitchingKomgaApi(dependencies.komgaApi) { !showDeleted.value }
+        HiddenLibrariesKomgaApi(
+            inner = SwitchingKomgaApi(dependencies.komgaApi) { !showDeleted.value },
+            hidden = { dependencies.komgaSharedState.hiddenLibraries.value },
+            shown = { dependencies.komgaSharedState.libraries.value.map { it.id } },
+        )
     }
 
     private val imageReaderCurrentBook = MutableStateFlow<KomgaBookId?>(null)
@@ -139,6 +145,18 @@ class ViewModelFactory(
     )
 
     val screenReloadEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = DROP_OLDEST)
+
+    init {
+        settingsScope.launch {
+            // Komga libraries switched off in Settings > Accounts & libraries: out of the menu and every list
+            appRepositories.settingsRepository.getHiddenLibraries().collect { ids ->
+                val hidden = ids.map { KomgaLibraryId(it) }.toSet()
+                val changed = dependencies.komgaSharedState.hiddenLibraries.value != hidden
+                dependencies.komgaSharedState.setHiddenLibraries(hidden)
+                if (changed) screenReloadEvents.tryEmit(Unit)
+            }
+        }
+    }
 
     fun getLibraryViewModel(
         libraryId: KomgaLibraryId?,
@@ -231,7 +249,7 @@ class ViewModelFactory(
     ) = SeriesViewModel(
         seriesId = seriesId,
         series = series,
-        libraries = dependencies.komgaSharedState.libraries,
+        libraries = dependencies.komgaSharedState.allLibraries,
         seriesApi = komgaApi.seriesApi,
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
         offlineBookRepository = dependencies.offlineDependencies?.repositories?.bookRepository,
@@ -262,7 +280,7 @@ class ViewModelFactory(
             bookApi = komgaApi.bookApi,
             notifications = dependencies.appNotifications,
             komgaEvents = dependencies.komgaEvents.events,
-            libraries = dependencies.komgaSharedState.libraries,
+            libraries = dependencies.komgaSharedState.allLibraries,
             settingsRepository = appRepositories.settingsRepository,
             readListApi = komgaApi.readListApi,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
@@ -281,7 +299,7 @@ class ViewModelFactory(
         bookApi = komgaApi.bookApi,
         events = dependencies.komgaEvents.events,
         notifications = dependencies.appNotifications,
-        libraries = dependencies.komgaSharedState.libraries,
+        libraries = dependencies.komgaSharedState.allLibraries,
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
         settingsRepository = appRepositories.settingsRepository,
         readListApi = komgaApi.readListApi,
@@ -599,7 +617,7 @@ class ViewModelFactory(
     }
 
     fun getUserEditDialogViewModel(user: KomgaUser): UserEditDialogViewModel {
-        val libraries = requireNotNull(dependencies.komgaSharedState.libraries.value)
+        val libraries = requireNotNull(dependencies.komgaSharedState.allLibraries.value)
         return UserEditDialogViewModel(
             dependencies.appNotifications,
             user,
@@ -614,7 +632,7 @@ class ViewModelFactory(
             settingsApi = komgaApi.settingsApi,
             bookApi = komgaApi.bookApi,
             libraryApi = komgaApi.libraryApi,
-            libraries = dependencies.komgaSharedState.libraries,
+            libraries = dependencies.komgaSharedState.allLibraries,
             taskApi = komgaApi.tasksApi,
             actuatorApi = komgaApi.actuatorApi
         )
@@ -623,6 +641,17 @@ class ViewModelFactory(
     fun getAnnouncementsViewModel(): AnnouncementsViewModel {
         return AnnouncementsViewModel(dependencies.appNotifications, komgaApi.announcementsApi)
     }
+
+    fun getAccountsLibrariesViewModel() = AccountsLibrariesViewModel(
+        allLibraries = dependencies.komgaSharedState.allLibraries,
+        localLibraryIds = dependencies.offlineDependencies?.localLibraries?.libraryIds,
+        settingsRepository = appRepositories.settingsRepository,
+        libraryApi = komgaApi.libraryApi,
+        seriesApi = komgaApi.seriesApi,
+        bookApi = komgaApi.bookApi,
+        notifications = dependencies.appNotifications,
+        taskEmitter = dependencies.offlineDependencies?.taskEmitter,
+    )
 
     fun getLocalLibrariesViewModel(): LocalLibrariesViewModel {
         val offline = checkNotNull(dependencies.offlineDependencies) { "Local libraries need offline storage" }

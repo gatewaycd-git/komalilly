@@ -87,7 +87,7 @@ import kotlin.math.roundToInt
 
 /** The Settings view model for a section screen: pushed on phones, so it can't rely on the hub's instance. */
 @Composable
-private fun Screen.rememberSettingsVm(): SettingsNavigationViewModel {
+internal fun Screen.rememberSettingsVm(): SettingsNavigationViewModel {
     val navigator = LocalNavigator.currentOrThrow
     val root = remember(navigator) { generateSequence(navigator) { it.parent }.last() }
     val factory = LocalViewModelFactory.current

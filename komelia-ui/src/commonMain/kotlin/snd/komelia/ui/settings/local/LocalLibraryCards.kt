@@ -7,6 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,16 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.model.rememberScreenModel
-import cafe.adriel.voyager.core.screen.Screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_confirm
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_choose_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_counts
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_footer
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_name
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_never_scanned
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove
@@ -53,74 +51,53 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_scanned
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_scanning
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_scanning_start
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_unreachable
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.local.model.LocalLibraryStatus
-import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.Button
 import snd.komelia.ui.common.components.OutlinedButton
 import snd.komelia.ui.common.components.dashedBorder
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.StoragePermissionRequestDialog
-import snd.komelia.ui.settings.SettingsScreenContainer
 import snd.komelia.ui.theme.cornerShape
 import snd.komga.client.library.KomgaLibraryId
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Settings › Local libraries: folders on this device used as libraries. */
-class LocalLibrariesScreen : Screen {
-    @Composable
-    override fun Content() {
-        val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel { viewModelFactory.getLocalLibrariesViewModel() }
-        LocalLibrariesContent(vm)
-    }
-}
-
+/**
+ * The local library cards of Settings › Accounts & libraries, with their rescan / rename / remove / choose-again
+ * dialogs. [tag] is drawn in each card's top right corner (the "This device" mark).
+ */
 @Composable
-private fun LocalLibrariesContent(vm: LocalLibrariesViewModel) {
+internal fun LocalLibraryCards(vm: LocalLibrariesViewModel, columns: Int = 1, tag: @Composable () -> Unit) {
     val rows = vm.rows.collectAsState().value
     val scans = vm.scans.collectAsState().value
     val relocateProblem = vm.relocateProblem.collectAsState().value
-    var adding by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
     var removing by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
     var relocating by remember { mutableStateOf<KomgaLibraryId?>(null) }
 
-    SettingsScreenContainer(stringResource(Res.string.local_libraries_title)) {
-        Text(
-            stringResource(Res.string.local_libraries_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        rows.orEmpty().forEach { library ->
-            LibraryCard(
-                library = library,
-                scan = scans[library.libraryId],
-                problem = relocateProblem?.takeIf { it.first == library.libraryId }?.second,
-                onRescan = { vm.rescan(library.libraryId) },
-                onRename = { renaming = library },
-                onRemove = { removing = library },
-                onChooseAgain = { relocating = library.libraryId },
-            )
-            Spacer(Modifier.height(12.dp))
+    // several to a row on wide screens; a row's cards share its height
+    rows.orEmpty().chunked(columns).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+            row.forEach { library ->
+                LibraryCard(
+                    library = library,
+                    scan = scans[library.libraryId],
+                    problem = relocateProblem?.takeIf { it.first == library.libraryId }?.second,
+                    tag = tag,
+                    onRescan = { vm.rescan(library.libraryId) },
+                    onRename = { renaming = library },
+                    onRemove = { removing = library },
+                    onChooseAgain = { relocating = library.libraryId },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
         }
-        AddButton(onClick = { adding = true })
-        Spacer(Modifier.height(10.dp))
-        Text(
-            stringResource(Res.string.local_libraries_footer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
     }
 
-    if (adding) AddLocalLibraryFlow(vm.libraries, onAdded = { adding = false }, onCancel = { adding = false })
     renaming?.let { library ->
         RenameDialog(library.name, onRename = { vm.rename(library.libraryId, it); renaming = null }) { renaming = null }
     }
@@ -146,10 +123,12 @@ private fun LibraryCard(
     library: LocalLibraries.Overview,
     scan: LocalLibraries.ScanProgress?,
     problem: LocalLibraries.AddResult?,
+    tag: @Composable () -> Unit,
     onRescan: () -> Unit,
     onRename: () -> Unit,
     onRemove: () -> Unit,
     onChooseAgain: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val unreachable = library.status == LocalLibraryStatus.UNREACHABLE
     Surface(
@@ -160,16 +139,19 @@ private fun LibraryCard(
             if (unreachable) MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
             else MaterialTheme.colorScheme.outlineVariant,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(library.name, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    library.place,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(library.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        library.place,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                tag()
             }
             when {
                 unreachable -> {
@@ -226,7 +208,7 @@ private fun LibraryCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onRescan) { Text(stringResource(Res.string.local_libraries_rescan)) }
                         OutlinedButton(onClick = onRename) { Text(stringResource(Res.string.local_libraries_rename)) }
                         OutlinedButton(onClick = onRemove) { Text(stringResource(Res.string.local_libraries_remove)) }
@@ -237,8 +219,9 @@ private fun LibraryCard(
     }
 }
 
+/** The dashed full-width "+ Add" button. */
 @Composable
-private fun AddButton(onClick: () -> Unit) {
+internal fun AddButton(label: String, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -247,7 +230,7 @@ private fun AddButton(onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary)
-            Text(stringResource(Res.string.local_libraries_add), color = MaterialTheme.colorScheme.primary)
+            Text(label, color = MaterialTheme.colorScheme.primary)
         }
     }
 }

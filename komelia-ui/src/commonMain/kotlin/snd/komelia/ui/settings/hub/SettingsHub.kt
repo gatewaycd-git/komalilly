@@ -2,13 +2,14 @@
 package snd.komelia.ui.settings.hub
 
 import snd.komelia.ui.theme.cornerShape
-import snd.komelia.ui.settings.local.LocalLibrariesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary_none
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_summary_one
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_title
-import androidx.compose.material.icons.filled.Folder
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_intro_short
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local_one
+import snd.komelia.offline.user.model.OfflineUser
+import snd.komelia.ui.settings.accounts.AccountsLibrariesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
@@ -86,20 +87,19 @@ import snd.webview.webviewIsAvailable
 enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
     APPEARANCE(Icons.Default.Palette, Res.string.settings_navigation_appearance),
     LIBRARY(Icons.Default.GridView, Res.string.settings_section_library),
-    LOCAL_LIBRARIES(Icons.Default.Folder, Res.string.local_libraries_title),
     READING(Icons.AutoMirrored.Filled.MenuBook, Res.string.settings_section_reading),
     OFFLINE(Icons.Default.Download, Res.string.settings_section_offline),
-    ACCOUNT(Icons.Default.Person, Res.string.settings_section_account),
+    // fork: Account and Local libraries in one (Accounts & libraries); the Account page is a button on the Komga card
+    ACCOUNT(Icons.Default.Person, Res.string.accounts_libraries_title),
     SERVER(Icons.Default.Dns, Res.string.settings_section_server),
     ADVANCED(Icons.Default.Science, Res.string.settings_section_advanced);
 
     fun screen(): Screen = when (this) {
         APPEARANCE -> AppSettingsScreen()
         LIBRARY -> LibrarySettingsScreen()
-        LOCAL_LIBRARIES -> LocalLibrariesScreen()
         READING -> ReadingSettingsScreen()
         OFFLINE -> DownloadsOfflineSettingsScreen()
-        ACCOUNT -> AccountHubScreen()
+        ACCOUNT -> AccountsLibrariesScreen()
         SERVER -> ServerHubScreen()
         ADVANCED -> AdvancedSettingsScreen()
     }
@@ -122,7 +122,6 @@ fun visibleSections(vm: SettingsNavigationViewModel): List<SettingsSection> {
         when (it) {
             SettingsSection.SERVER -> isAdmin && !offline
             SettingsSection.OFFLINE -> offlineAvailable
-            SettingsSection.LOCAL_LIBRARIES -> offlineAvailable
             else -> true
         }
     }
@@ -163,22 +162,25 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
         )
 
         SettingsSection.ACCOUNT -> {
-            if (vm.offline.collectAsState().value) stringResource(Res.string.settings_sum_account_offline)
-            else {
-                val user = vm.user.collectAsState().value
-                val host = vm.serverUrl.collectAsState().value.substringAfter("://").substringBefore("/")
-                listOfNotNull(user?.email, host.ifBlank { null }).joinToString(" · ")
+            // the server (or Offline), then how many local libraries
+            val user = vm.user.collectAsState().value
+            val komga = when {
+                user == null || user.id == OfflineUser.ROOT -> null
+                vm.offline.collectAsState().value -> stringResource(Res.string.settings_sum_account_offline)
+                else -> vm.serverUrl.collectAsState().value.substringAfter("://").substringBefore("/").ifBlank { null }
             }
+            val localCount = vm.localLibraryCounts.collectAsState().value?.first ?: 0
+            val local = when (localCount) {
+                0 -> null
+                1 -> stringResource(Res.string.accounts_sum_local_one)
+                else -> stringResource(Res.string.accounts_sum_local, localCount)
+            }
+            val fallback = stringResource(Res.string.accounts_libraries_intro_short)
+            listOfNotNull(komga, local).joinToString(" · ").ifEmpty { fallback }
         }
 
         SettingsSection.SERVER -> stringResource(Res.string.settings_sum_server)
         SettingsSection.ADVANCED -> stringResource(Res.string.settings_sum_advanced)
-        SettingsSection.LOCAL_LIBRARIES -> {
-            val counts = vm.localLibraryCounts.collectAsState().value
-            if (counts == null || counts.first == 0) stringResource(Res.string.local_libraries_summary_none)
-            else if (counts.first == 1) stringResource(Res.string.local_libraries_summary_one, counts.second)
-            else stringResource(Res.string.local_libraries_summary, counts.first, counts.second)
-        }
     }
 }
 
@@ -196,7 +198,7 @@ fun SettingsHubList(
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp)) {
         val groups = listOf(
             Res.string.settings_group_app to listOf(
-                SettingsSection.APPEARANCE, SettingsSection.LIBRARY, SettingsSection.LOCAL_LIBRARIES,
+                SettingsSection.APPEARANCE, SettingsSection.LIBRARY,
                 SettingsSection.READING, SettingsSection.OFFLINE
             ),
             Res.string.settings_group_you to listOf(SettingsSection.ACCOUNT),
@@ -302,8 +304,8 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.appearance_custom_colours), stringResource(Res.string.appearance_second_accent),
             stringResource(Res.string.appearance_reader_follows), stringResource(Res.string.appearance_text_on_accent),
             stringResource(Res.string.appearance_text_size)))
-        addAll(e(SettingsSection.LOCAL_LIBRARIES, stringResource(Res.string.local_libraries_title),
-            stringResource(Res.string.local_libraries_add)))
+        addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.accounts_libraries_title),
+            stringResource(Res.string.local_libraries_title), stringResource(Res.string.local_libraries_add)))
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.appearance_card_width),
             stringResource(Res.string.settings_endless_scroll),
             stringResource(Res.string.settings_hide_library_tools),

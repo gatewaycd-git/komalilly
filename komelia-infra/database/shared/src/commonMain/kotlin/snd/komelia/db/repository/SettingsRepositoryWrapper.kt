@@ -154,6 +154,13 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(hideLocalEditTools = hide) }
     }
 
+    override fun getHiddenLibraries(): Flow<Set<String>> =
+        wrapper.state.map { it.hiddenLibraries }.distinctUntilChanged()
+
+    override suspend fun putHiddenLibraries(libraryIds: Set<String>) {
+        wrapper.transform { it.copy(hiddenLibraries = libraryIds) }
+    }
+
     override fun getUseNewLookups(): Flow<Boolean> {
         return wrapper.state.map { it.useNewLookups }.distinctUntilChanged()
     }

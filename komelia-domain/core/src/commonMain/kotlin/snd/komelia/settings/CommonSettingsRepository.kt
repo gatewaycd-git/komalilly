@@ -64,6 +64,10 @@ interface CommonSettingsRepository {
     fun getAddLocalLibraryInMenu(): Flow<Boolean>
     suspend fun putAddLocalLibraryInMenu(add: Boolean)
     fun getHideLocalEditTools(): Flow<Boolean>
+
+    /** Komga libraries switched off in Settings > Accounts & libraries: hidden in this app only. */
+    fun getHiddenLibraries(): Flow<Set<String>>
+    suspend fun putHiddenLibraries(libraryIds: Set<String>)
     suspend fun putHideLocalEditTools(hide: Boolean)
 
     /** Search button on the bottom bar (off by default: Browse already has search). */

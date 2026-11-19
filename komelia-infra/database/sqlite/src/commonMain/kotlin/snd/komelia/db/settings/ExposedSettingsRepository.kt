@@ -72,6 +72,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[libraryButtonHomeOnly] = settings.libraryButtonHomeOnly
                 it[addLocalLibraryInMenu] = settings.addLocalLibraryInMenu
                 it[hideLocalEditTools] = settings.hideLocalEditTools
+                it[hiddenLibraries] = settings.hiddenLibraries.sorted().joinToString(",").ifEmpty { null }
                 it[useNewLookups] = settings.useNewLookups
                 it[allowPlainHttp] = settings.allowPlainHttp
                 it[textSize] = settings.textSize.name
@@ -134,6 +135,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             libraryButtonHomeOnly = get(AppSettingsTable.libraryButtonHomeOnly),
             addLocalLibraryInMenu = get(AppSettingsTable.addLocalLibraryInMenu),
             hideLocalEditTools = get(AppSettingsTable.hideLocalEditTools),
+            hiddenLibraries = idSet(get(AppSettingsTable.hiddenLibraries)),
             useNewLookups = get(AppSettingsTable.useNewLookups),
             allowPlainHttp = get(AppSettingsTable.allowPlainHttp),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),
@@ -149,3 +151,6 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
 }
 
 private fun instantOrNull(text: String): Instant? = runCatching { Instant.parse(text) }.getOrNull()
+
+/** fork: library ids stored separated by commas. */
+private fun idSet(stored: String?): Set<String> = stored?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()

@@ -12,6 +12,14 @@ verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
+- **Accounts & libraries** (Settings, under You; replaces Account and Local libraries): one page with the Komga
+  account as a card (server, email, a "Komga" tag) listing each of the server's libraries with its series and book
+  counts and a **switch**: switched off, a library is hidden in this app only (library menu, Home, Browse, Search, On
+  deck and the new and updated shelves; downloads from it stay, nothing changes on the server). Admins get Komga's own
+  library menu per library and "Scan library files". "Account" opens the old account page (password, sign-in activity,
+  offline accounts, plain HTTP, lookups) and "Log out" signs out. Local libraries follow as cards with a "This device"
+  tag, two to a row on wide screens. "+ Add" opens a sheet: Komga account (one server at a time, so with one signed in
+  it reads "Switch to another server" and signs out first) or Local library (the same add flow as before).
 - **Komga copy for "All libraries"**: the app keeps a details-only copy of every Komga series and
   book on the device (no covers, no page lists), in the same offline tables as downloads, so "All libraries" can
   sort, search and page across Komga and local libraries together, and offline every series is listed with books
@@ -91,7 +99,7 @@ Changes compared to upstream:
   the app otherwise reads (the server, or the downloads while offline): the library list holds both kinds, lists
   that name only local libraries are read locally, and local reading progress stays separate from Komga accounts.
   With no local libraries, nothing extra is looked up.
-  **Settings > Local libraries** lists them (where they are, series and books, last scan, live scan progress,
+  **Settings > Accounts & libraries** lists them (where they are, series and books, last scan, live scan progress,
   "can't reach this folder" with Choose folder again), with Rescan, Rename, Remove and "+ Add local library": the
   system folder picker (anywhere), then a sheet with the folder, its name, how many series folders it has and what
   the app does with it. The welcome screen has "Add a local library" and the sign-in screen a "No server?" strip:

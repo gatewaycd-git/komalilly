@@ -1433,4 +1433,30 @@
     <string name="settings_offline_komga_copy_series">%1$d of %2$d series</string>
     <string name="settings_offline_komga_copy_books">%1$d of %2$d books</string>
     <string name="settings_offline_komga_copy_description">Keeps the details of every Komga series and book on this device (no covers or pages), so All libraries can show Komga and local libraries together, and offline you can see everything, with books you haven't downloaded greyed out. Turning it off removes the copy; your downloads stay.</string>
+    <!-- fork: Settings > Accounts & libraries -->
+    <string name="accounts_libraries_title">Accounts &amp; libraries</string>
+    <string name="accounts_libraries_intro">Your Komga server and the folders on this device. Everything here shows up in the library menu.</string>
+    <string name="accounts_add">Add</string>
+    <string name="accounts_add_komga">Komga account</string>
+    <string name="accounts_add_komga_desc">Sign in to a Komga server to read and download its libraries</string>
+    <string name="accounts_switch_server">Switch to another server</string>
+    <string name="accounts_switch_server_desc">Signs out of %1$s first</string>
+    <string name="accounts_switch_server_body">This signs you out of %1$s and opens the sign-in screen. Your downloads and local libraries stay on this device.</string>
+    <string name="accounts_add_local">Local library</string>
+    <string name="accounts_add_local_desc">Pick a folder on this device</string>
+    <string name="accounts_tag_komga">Komga</string>
+    <string name="accounts_tag_device">This device</string>
+    <string name="accounts_library_counts">%1$d series, %2$d books</string>
+    <string name="accounts_library_counts_one_book">%1$d series, 1 book</string>
+    <string name="accounts_library_hidden">Hidden in this app</string>
+    <string name="accounts_hidden_note">Switched off: hidden in this app only, and downloads from it stay. Nothing changes on the server.</string>
+    <string name="accounts_account">Account</string>
+    <string name="accounts_log_out">Log out</string>
+    <string name="accounts_admin">Admin</string>
+    <string name="accounts_show_library">Show %1$s in the app</string>
+    <string name="accounts_library_more">More for %1$s</string>
+    <string name="accounts_sum_local_one">1 local library</string>
+    <string name="accounts_sum_local">%1$d local libraries</string>
+    <string name="accounts_libraries_intro_short">Komga and folders on this device</string>
+    <string name="accounts_footer">Files in local libraries are read where they are: never copied, moved or deleted.</string>
 </resources>

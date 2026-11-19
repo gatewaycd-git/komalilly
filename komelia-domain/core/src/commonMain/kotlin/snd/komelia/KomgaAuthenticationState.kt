@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -7,6 +8,7 @@ import kotlinx.coroutines.withTimeout
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.user.KomgaUser
 
 class KomgaAuthenticationState(
@@ -15,25 +17,48 @@ class KomgaAuthenticationState(
     private val currentUserFlow: MutableStateFlow<KomgaUser?>,
     val serverUrl: StateFlow<String>
 ) {
+    private val _allLibraries = MutableStateFlow<List<KomgaLibrary>>(emptyList())
+    private val _hiddenLibraries = MutableStateFlow<Set<KomgaLibraryId>>(emptySet())
     private val _libraries = MutableStateFlow<List<KomgaLibrary>>(emptyList())
     private val _authenticationState = MutableStateFlow<DataState>(DataState.AuthenticationRequired)
 
     val authenticatedUser = currentUserFlow.asStateFlow()
     val authenticationState = _authenticationState.asStateFlow()
+
+    /**
+     * fork: the libraries shown in the app (library menu, Home, Browse): every library except the Komga ones switched
+     * off in Settings > Accounts & libraries. [allLibraries] still holds those, for that screen and for looking up
+     * the library of a series reached some other way.
+     */
     val libraries = _libraries.asStateFlow()
+    val allLibraries = _allLibraries.asStateFlow()
+    val hiddenLibraries = _hiddenLibraries.asStateFlow()
+
+    fun setHiddenLibraries(ids: Set<KomgaLibraryId>) {
+        _hiddenLibraries.value = ids
+        publishLibraries()
+    }
+
+    private fun publishLibraries() {
+        val hidden = _hiddenLibraries.value
+        _libraries.value = _allLibraries.value.filterNot { it.id in hidden }
+    }
 
     fun setStateValues(user: KomgaUser, libraries: List<KomgaLibrary>) {
         currentUserFlow.value = user
-        _libraries.value = libraries
+        _allLibraries.value = libraries
+        publishLibraries()
         _authenticationState.value = DataState.Loaded
     }
 
     fun updateLibraries(libraries: List<KomgaLibrary>) {
-        _libraries.value = libraries
+        _allLibraries.value = libraries
+        publishLibraries()
     }
 
     fun reset() {
         currentUserFlow.value = null
+        _allLibraries.value = emptyList()
         _libraries.value = emptyList()
         _authenticationState.value = DataState.AuthenticationRequired
     }

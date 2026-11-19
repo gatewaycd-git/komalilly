@@ -44,6 +44,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V34__reader_swipe.sql",
         "V35__add_local_library_in_menu.sql",
         "V36__hide_local_edit_tools.sql",
+        "V37__hidden_libraries.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {
