@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.settings.model.BadgeKind
 import snd.komelia.ui.common.cards.CoverBadges
 import snd.komelia.ui.theme.coverShape
 import snd.komelia.ui.theme.cornerShape
@@ -247,7 +248,9 @@ private fun ContinueReadingCard(
 private fun HeroCover(book: KomeliaBook, modifier: Modifier) {
     Box(modifier.aspectRatio(0.703f).clip(coverShape(10.dp))) {
         BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-        CoverBadges(device = if (book.downloaded) ({ DownloadedBadge(outdated = false) }) else null, reading = null)
+        CoverBadges(
+            if (book.downloaded) mapOf(BadgeKind.DOWNLOADED to { DownloadedBadge(outdated = false) }) else emptyMap()
+        )
     }
 }
 

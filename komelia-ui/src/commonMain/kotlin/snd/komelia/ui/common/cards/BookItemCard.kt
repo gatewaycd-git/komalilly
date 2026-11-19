@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.settings.model.BadgeKind
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_new
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_read
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_title
@@ -174,12 +175,12 @@ private fun BookImageOverlay(
         // on this device, and a button to read it now (reading status is spelled out under the title instead)
         val canQuickRead = onQuickRead != null && !book.deleted && !libraryIsDeleted && readIsSupported(book)
         CoverBadges(
-            device = if (book.downloaded) {
-                { DownloadedBadge(outdated = book.isLocalFileOutdated || book.remoteFileUnavailable) }
-            } else null,
-            reading = if (canQuickRead && onQuickRead != null) {
-                { QuickReadButton(onQuickRead) }
-            } else null,
+            buildMap {
+                if (book.downloaded) put(BadgeKind.DOWNLOADED) {
+                    DownloadedBadge(outdated = book.isLocalFileOutdated || book.remoteFileUnavailable)
+                }
+                if (canQuickRead && onQuickRead != null) put(BadgeKind.READ) { QuickReadButton(onQuickRead) }
+            }
         )
         Column {
             Spacer(modifier = Modifier.weight(1f))

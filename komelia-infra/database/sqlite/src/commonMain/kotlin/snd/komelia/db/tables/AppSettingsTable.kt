@@ -26,7 +26,12 @@ object AppSettingsTable : Table("AppSettings") {
     val themeSeparateInterfaceCorners = bool("theme_separate_interface_corners")
     val themeInterfaceCorners = text("theme_interface_corners")
     val themeBadgePosition = text("theme_badge_position")
+    // the looks of all badges before each badge got its own (read when theme_badge_looks is empty)
     val themeBadgeLook = text("theme_badge_look")
+    // "READ=SOLID,COUNT=OFF,..." and comma-separated orders; empty = defaults
+    val themeBadgeLooks = text("theme_badge_looks").nullable()
+    val themeBadgeOrderSplit = text("theme_badge_order_split").nullable()
+    val themeBadgeOrderSide = text("theme_badge_order_side").nullable()
     val themeReaderFollows = bool("theme_reader_follows")
     val showDeleted = bool("show_deleted")
     val showFileDetails = bool("show_file_details")

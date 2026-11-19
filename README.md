@@ -151,12 +151,13 @@ Changes compared to upstream:
   buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
   go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
   Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
-- **Badges** (Settings > Appearance > Style): "Badge position" puts the cover badges Split (on-device badges top
-  left, unread count and read button top right, as before), All on the left or All on the right (stacked);
-  "Badges" makes them Solid, See-through (the cover shows through) or Off. One layout (`CoverBadges`) places them on
-  every card. The Appearance preview now shows one example of every badge (on device with the read button,
-  outdated copy, series count with unread, downloading, waiting), whatever the previewed books have. App
-  migration V33; "Reset colours to default" leaves the badges alone.
+- **Badges** (Settings > Appearance > Style > "Badge position"): Split, All on the left or All on the right, then the
+  four cover badges (Read: the open-book button on books; Count: unread books on series; Downloaded; Downloading) as
+  one list to drag, handle on the left as in Customize Home, each with its own Solid / See-through / Off and a line
+  saying where it lands. In one corner the list is the stack, top first; with Split it alternates left, right, left,
+  right, and a badge keeps its corner when a cover lacks one before it. Split and one corner remember their own
+  orders (defaults: Downloaded, Read, Downloading, Count; and Read, Count, Downloaded, Downloading). The pinned
+  preview's badge examples follow every change. The earlier single "Badges" look carries over to all four (app V38).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

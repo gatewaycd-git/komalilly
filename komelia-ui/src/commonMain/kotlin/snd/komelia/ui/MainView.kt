@@ -9,8 +9,6 @@ import snd.komelia.ui.theme.headingFontFamily
 import snd.komelia.ui.theme.LocalCornerStyle
 import snd.komelia.ui.theme.appShapes
 import snd.komelia.settings.model.CornerStyle
-import snd.komelia.settings.model.BadgeLook
-import snd.komelia.settings.model.BadgePosition
 import snd.komelia.ui.common.cards.BadgeStyle
 import snd.komelia.ui.common.cards.LocalBadgeStyle
 import snd.komelia.settings.model.HeadingFont
@@ -135,10 +133,7 @@ fun MainView(
     }
 
     // fork: where cover badges sit and how they look (Settings > Appearance > Badges)
-    val badgeStyle = BadgeStyle(
-        themeSettings?.badgePosition ?: BadgePosition.SPLIT,
-        themeSettings?.badgeLook ?: BadgeLook.SOLID,
-    )
+    val badgeStyle = themeSettings?.let { BadgeStyle(it) } ?: BadgeStyle()
     CompositionLocalProvider(
         LocalCornerStyle provides corners,
         LocalCoverCornerStyle provides coverCorners,

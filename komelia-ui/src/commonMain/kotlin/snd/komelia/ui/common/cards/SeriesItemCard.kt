@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.settings.model.BadgeKind
 import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalDownloadedSeriesCounts
 import snd.komelia.ui.heartbeat.guardSeriesClick
@@ -212,19 +213,11 @@ private fun SeriesImageOverlay(
         val downloading = LocalDownloadingSeries.current?.collectAsState()?.value
         val isDownloading = downloading?.containsKey(series.id) == true
         CoverBadges(
-            device = if (downloaded > 0 || isDownloading) {
-                {
-                    if (downloaded > 0) DownloadedCountBadge(downloaded)
-                    // badges carry their own 6dp padding; pull the second one closer
-                    if (isDownloading) DownloadingBadge(
-                        downloading?.get(series.id),
-                        Modifier.offset(x = if (downloaded > 0) (-8).dp else 0.dp),
-                    )
-                }
-            } else null,
-            reading = if (series.booksUnreadCount > 0) {
-                { UnreadCountBadge(series.booksUnreadCount) }
-            } else null,
+            buildMap {
+                if (downloaded > 0) put(BadgeKind.DOWNLOADED) { DownloadedCountBadge(downloaded) }
+                if (isDownloading) put(BadgeKind.DOWNLOADING) { DownloadingBadge(downloading?.get(series.id)) }
+                if (series.booksUnreadCount > 0) put(BadgeKind.COUNT) { UnreadCountBadge(series.booksUnreadCount) }
+            }
         )
 
         Column(

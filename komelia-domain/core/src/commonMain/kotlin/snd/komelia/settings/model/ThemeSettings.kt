@@ -25,13 +25,20 @@ enum class HeadingFont { BRICOLAGE, SYSTEM, LITERATA, FRAUNCES }
 enum class CornerStyle { SQUARE, SOFT, ROUND, EXTRA }
 
 /**
- * Where the cover badges sit: [SPLIT] = on-device badges top left, reading badges (unread count, read button) top
- * right (the original layout); [LEFT] / [RIGHT] = all of them stacked in that corner.
+ * Where the cover badges sit: [SPLIT] = the badge order alternates top left, top right, left, right
+ * ([ThemeSettings.badgeOrderSplit]); [LEFT] / [RIGHT] = all of them stacked in that corner, in
+ * [ThemeSettings.badgeOrderSide].
  */
 enum class BadgePosition { SPLIT, LEFT, RIGHT }
 
-/** How the cover badges look: [SOLID], [SEE_THROUGH] (the cover shows through) or [OFF] (no badges). */
+/** How a cover badge looks: [SOLID], [SEE_THROUGH] (the cover shows through) or [OFF] (not shown). */
 enum class BadgeLook { SOLID, SEE_THROUGH, OFF }
+
+/**
+ * The cover badges: [READ] the open-book button on books, [COUNT] the unread count on series, [DOWNLOADED] the
+ * on-device badge (with a count on series), [DOWNLOADING] the download ring on series.
+ */
+enum class BadgeKind { READ, COUNT, DOWNLOADED, DOWNLOADING }
 
 /**
  * The app's colours: a [mode], a palette (one of the built-in presets by id, or [CUSTOM_PALETTE]),
@@ -66,8 +73,22 @@ data class ThemeSettings(
     /** The reader's page background follows the theme too, not only its controls. */
     val readerFollowsTheme: Boolean = false,
     val badgePosition: BadgePosition = BadgePosition.SPLIT,
-    val badgeLook: BadgeLook = BadgeLook.SOLID,
+    /** Each badge's look; a badge missing here is [BadgeLook.SOLID]. */
+    val badgeLooks: Map<BadgeKind, BadgeLook> = emptyMap(),
+    /** The badges' order with [BadgePosition.SPLIT]: alternating left, right, left, right from the top. */
+    val badgeOrderSplit: List<BadgeKind> = DEFAULT_BADGE_ORDER_SPLIT,
+    /** The badges' order in one corner ([BadgePosition.LEFT] / [BadgePosition.RIGHT]), top to bottom. */
+    val badgeOrderSide: List<BadgeKind> = DEFAULT_BADGE_ORDER_SIDE,
 ) {
+    fun badgeLook(kind: BadgeKind): BadgeLook = badgeLooks[kind] ?: BadgeLook.SOLID
+
+    /** The order in use for [badgePosition], every badge exactly once (missing ones appended). */
+    val badgeOrder: List<BadgeKind>
+        get() {
+            val order = if (badgePosition == BadgePosition.SPLIT) badgeOrderSplit else badgeOrderSide
+            return order.distinct() + BadgeKind.entries.filterNot { it in order }
+        }
+
     /** The corner style of covers. */
     val coverCornerStyle: CornerStyle get() = corners
 
@@ -78,5 +99,11 @@ data class ThemeSettings(
         const val DEFAULT_PALETTE = "amber"
         const val CUSTOM_PALETTE = "custom"
         const val OWN_SECOND_ACCENT = ""
+
+        /** Split: Downloaded top left, Read top right, Downloading under Downloaded, Count under Read. */
+        val DEFAULT_BADGE_ORDER_SPLIT =
+            listOf(BadgeKind.DOWNLOADED, BadgeKind.READ, BadgeKind.DOWNLOADING, BadgeKind.COUNT)
+        val DEFAULT_BADGE_ORDER_SIDE =
+            listOf(BadgeKind.READ, BadgeKind.COUNT, BadgeKind.DOWNLOADED, BadgeKind.DOWNLOADING)
     }
 }

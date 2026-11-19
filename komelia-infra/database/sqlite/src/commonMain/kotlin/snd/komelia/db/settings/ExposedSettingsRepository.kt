@@ -15,6 +15,7 @@ import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.CornerStyle
 import snd.komelia.settings.model.BadgeLook
+import snd.komelia.settings.model.BadgeKind
 import snd.komelia.settings.model.BadgePosition
 import snd.komelia.settings.model.HeadingFont
 import snd.komelia.settings.model.PaletteStrength
@@ -59,7 +60,10 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[themeSeparateInterfaceCorners] = settings.theme.separateInterfaceCorners
                 it[themeInterfaceCorners] = settings.theme.interfaceCorners.name
                 it[themeBadgePosition] = settings.theme.badgePosition.name
-                it[themeBadgeLook] = settings.theme.badgeLook.name
+                it[themeBadgeLooks] = settings.theme.badgeLooks.entries.sortedBy { e -> e.key.ordinal }
+                    .joinToString(",") { (kind, look) -> "${kind.name}=${look.name}" }
+                it[themeBadgeOrderSplit] = settings.theme.badgeOrderSplit.joinToString(",") { kind -> kind.name }
+                it[themeBadgeOrderSide] = settings.theme.badgeOrderSide.joinToString(",") { kind -> kind.name }
                 it[themeReaderFollows] = settings.theme.readerFollowsTheme
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
@@ -96,32 +100,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             bookPageLoadSize = get(AppSettingsTable.bookPageLoadSize),
             bookListLayout = BooksLayout.valueOf(get(AppSettingsTable.bookListLayout)),
             appTheme = AppTheme.valueOf(get(AppSettingsTable.appTheme)),
-            theme = ThemeSettings(
-                mode = runCatching { ThemeMode.valueOf(get(AppSettingsTable.themeMode)) }.getOrDefault(ThemeMode.LIGHT),
-                palette = get(AppSettingsTable.themePalette),
-                customAccent = get(AppSettingsTable.themeCustomAccent),
-                customBackground = runCatching { ThemeBackground.valueOf(get(AppSettingsTable.themeCustomBackground)) }
-                    .getOrDefault(ThemeBackground.NEUTRAL),
-                customSecondAccent = get(AppSettingsTable.themeCustomSecondAccent),
-                secondAccent = get(AppSettingsTable.themeSecondAccent),
-                secondAccentChoice = get(AppSettingsTable.themeSecondAccentChoice),
-                paletteStrength = runCatching { PaletteStrength.valueOf(get(AppSettingsTable.themePaletteStrength)) }
-                    .getOrDefault(PaletteStrength.SUBTLE),
-                headingFont = runCatching { HeadingFont.valueOf(get(AppSettingsTable.themeHeadingFont)) }
-                    .getOrDefault(HeadingFont.BRICOLAGE),
-                corners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeCorners)) }
-                    .getOrDefault(CornerStyle.ROUND),
-                separateInterfaceCorners = get(AppSettingsTable.themeSeparateInterfaceCorners),
-                interfaceCorners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeInterfaceCorners)) }
-                    .getOrDefault(CornerStyle.ROUND),
-                badgePosition = runCatching { BadgePosition.valueOf(get(AppSettingsTable.themeBadgePosition)) }
-                    .getOrDefault(BadgePosition.SPLIT),
-                badgeLook = runCatching { BadgeLook.valueOf(get(AppSettingsTable.themeBadgeLook)) }
-                    .getOrDefault(BadgeLook.SOLID),
-                readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
-                customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
-                    .getOrDefault(OnAccentText.AUTO),
-            ),
+            theme = toThemeSettings(),
             browseShowsBooks = get(AppSettingsTable.browseShowsBooks),
             showDeleted = get(AppSettingsTable.showDeleted),
             showFileDetails = get(AppSettingsTable.showFileDetails),
@@ -148,9 +127,56 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
         )
     }
 
+    // fork: the theme columns, apart so toAppSettings stays readable
+    private fun ResultRow.toThemeSettings() = ThemeSettings(
+            mode = runCatching { ThemeMode.valueOf(get(AppSettingsTable.themeMode)) }.getOrDefault(ThemeMode.LIGHT),
+            palette = get(AppSettingsTable.themePalette),
+            customAccent = get(AppSettingsTable.themeCustomAccent),
+            customBackground = runCatching { ThemeBackground.valueOf(get(AppSettingsTable.themeCustomBackground)) }
+                .getOrDefault(ThemeBackground.NEUTRAL),
+            customSecondAccent = get(AppSettingsTable.themeCustomSecondAccent),
+            secondAccent = get(AppSettingsTable.themeSecondAccent),
+            secondAccentChoice = get(AppSettingsTable.themeSecondAccentChoice),
+            paletteStrength = runCatching { PaletteStrength.valueOf(get(AppSettingsTable.themePaletteStrength)) }
+                .getOrDefault(PaletteStrength.SUBTLE),
+            headingFont = runCatching { HeadingFont.valueOf(get(AppSettingsTable.themeHeadingFont)) }
+                .getOrDefault(HeadingFont.BRICOLAGE),
+            corners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeCorners)) }
+                .getOrDefault(CornerStyle.ROUND),
+            separateInterfaceCorners = get(AppSettingsTable.themeSeparateInterfaceCorners),
+            interfaceCorners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeInterfaceCorners)) }
+                .getOrDefault(CornerStyle.ROUND),
+            badgePosition = runCatching { BadgePosition.valueOf(get(AppSettingsTable.themeBadgePosition)) }
+                .getOrDefault(BadgePosition.SPLIT),
+            badgeLooks = badgeLooks(get(AppSettingsTable.themeBadgeLooks), get(AppSettingsTable.themeBadgeLook)),
+            badgeOrderSplit = badgeOrder(get(AppSettingsTable.themeBadgeOrderSplit), split = true),
+            badgeOrderSide = badgeOrder(get(AppSettingsTable.themeBadgeOrderSide), split = false),
+            readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
+            customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
+                .getOrDefault(OnAccentText.AUTO),
+    )
+
 }
 
 private fun instantOrNull(text: String): Instant? = runCatching { Instant.parse(text) }.getOrNull()
 
 /** fork: library ids stored separated by commas. */
 private fun idSet(stored: String?): Set<String> = stored?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
+
+/** fork: each badge's look; before V38 one look applied to all badges, so that one is given to each. */
+private fun badgeLooks(stored: String?, before: String): Map<BadgeKind, BadgeLook> {
+    if (stored == null) {
+        val all = runCatching { BadgeLook.valueOf(before) }.getOrDefault(BadgeLook.SOLID)
+        return if (all == BadgeLook.SOLID) emptyMap() else BadgeKind.entries.associateWith { all }
+    }
+    return stored.split(",").mapNotNull { pair ->
+        val kind = runCatching { BadgeKind.valueOf(pair.substringBefore("=")) }.getOrNull()
+        val look = runCatching { BadgeLook.valueOf(pair.substringAfter("=")) }.getOrNull()
+        if (kind != null && look != null) kind to look else null
+    }.toMap()
+}
+
+/** fork: a stored badge order, or the default for Split / one corner; unknown names are skipped. */
+private fun badgeOrder(stored: String?, split: Boolean): List<BadgeKind> =
+    stored?.split(",")?.mapNotNull { runCatching { BadgeKind.valueOf(it) }.getOrNull() }?.takeIf { it.isNotEmpty() }
+        ?: if (split) ThemeSettings.DEFAULT_BADGE_ORDER_SPLIT else ThemeSettings.DEFAULT_BADGE_ORDER_SIDE

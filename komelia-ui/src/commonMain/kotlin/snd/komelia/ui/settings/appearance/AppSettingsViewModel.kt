@@ -78,7 +78,8 @@ class AppSettingsViewModel(
         ThemeSettings(
             headingFont = theme.headingFont, corners = theme.corners,
             separateInterfaceCorners = theme.separateInterfaceCorners, interfaceCorners = theme.interfaceCorners,
-            badgePosition = theme.badgePosition, badgeLook = theme.badgeLook,
+            badgePosition = theme.badgePosition, badgeLooks = theme.badgeLooks,
+            badgeOrderSplit = theme.badgeOrderSplit, badgeOrderSide = theme.badgeOrderSide,
         )
     )
 

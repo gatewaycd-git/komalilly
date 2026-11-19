@@ -1,6 +1,26 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_reorder
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_side
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_split
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_place_4
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_place_3
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_place_2
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_place_1
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_right
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_left
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_where
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_downloading
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_read
+import snd.komelia.ui.platform.cursorForMove
+import androidx.compose.ui.draw.alpha
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.runtime.key
+import snd.komelia.settings.model.BadgeKind
+import sh.calvin.reorderable.ReorderableColumn
 import snd.komelia.ui.common.cards.CoverShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
@@ -394,37 +414,8 @@ private fun MainPage(
             )
         }
         RowDivider()
-        // where the cover badges sit, and solid / see-through / off; the preview shows every badge
-        StylePick(stringResource(Res.string.appearance_badge_position)) {
-            listOf(
-                BadgePosition.SPLIT to Res.string.appearance_badge_position_split,
-                BadgePosition.LEFT to Res.string.appearance_badge_position_left,
-                BadgePosition.RIGHT to Res.string.appearance_badge_position_right,
-            ).forEach { (position, label) ->
-                FilterChip(
-                    selected = theme.badgePosition == position,
-                    onClick = { onThemeChange(theme.copy(badgePosition = position)) },
-                    label = { Text(stringResource(label)) },
-                    enabled = theme.badgeLook != BadgeLook.OFF,
-                    modifier = Modifier.cursorForHand(),
-                )
-            }
-        }
-        RowDivider()
-        StylePick(stringResource(Res.string.appearance_badges)) {
-            listOf(
-                BadgeLook.SOLID to Res.string.appearance_badges_solid,
-                BadgeLook.SEE_THROUGH to Res.string.appearance_badges_see_through,
-                BadgeLook.OFF to Res.string.appearance_badges_off,
-            ).forEach { (look, label) ->
-                FilterChip(
-                    selected = theme.badgeLook == look,
-                    onClick = { onThemeChange(theme.copy(badgeLook = look)) },
-                    label = { Text(stringResource(label)) },
-                    modifier = Modifier.cursorForHand(),
-                )
-            }
-        }
+        // where the cover badges sit (Split / left / right), their order (drag) and each one's look
+        BadgeSettings(theme, onThemeChange)
     }
 
     SectionLabel(stringResource(Res.string.appearance_status_colours))
@@ -709,21 +700,35 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
 private fun BadgeExamples(preview: ThemePreviewContent) {
     val covers = preview.books.ifEmpty { listOfNotNull(preview.current) }
     if (covers.isEmpty()) return
-    data class Example(
-        val label: StringResource,
-        val device: (@Composable RowScope.() -> Unit)?,
-        val reading: (@Composable RowScope.() -> Unit)?,
-    )
+    data class Example(val label: StringResource, val badges: Map<BadgeKind, @Composable () -> Unit>)
     val examples = listOf(
         Example(
             Res.string.appearance_badge_example_downloaded,
-            { DownloadedBadge(outdated = false) },
-            { QuickReadButton({}) },
+            mapOf(
+                BadgeKind.DOWNLOADED to { DownloadedBadge(outdated = false) },
+                BadgeKind.READ to { QuickReadButton({}) },
+            ),
         ),
-        Example(Res.string.appearance_badge_example_outdated, { DownloadedBadge(outdated = true) }, null),
-        Example(Res.string.appearance_badge_example_series, { DownloadedCountBadge(4) }, { UnreadCountBadge(3) }),
-        Example(Res.string.appearance_badge_example_downloading, { DownloadingBadge(0.6f) }, { UnreadCountBadge(12) }),
-        Example(Res.string.appearance_badge_example_waiting, { DownloadingBadge(null) }, null),
+        Example(
+            Res.string.appearance_badge_example_outdated,
+            mapOf(BadgeKind.DOWNLOADED to { DownloadedBadge(outdated = true) }),
+        ),
+        Example(
+            Res.string.appearance_badge_example_series,
+            mapOf(BadgeKind.DOWNLOADED to { DownloadedCountBadge(4) }, BadgeKind.COUNT to { UnreadCountBadge(3) }),
+        ),
+        Example(
+            Res.string.appearance_badge_example_downloading,
+            mapOf(
+                BadgeKind.DOWNLOADED to { DownloadedCountBadge(2) },
+                BadgeKind.DOWNLOADING to { DownloadingBadge(0.6f) },
+                BadgeKind.COUNT to { UnreadCountBadge(12) },
+            ),
+        ),
+        Example(
+            Res.string.appearance_badge_example_waiting,
+            mapOf(BadgeKind.DOWNLOADING to { DownloadingBadge(null) }),
+        ),
     )
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -737,7 +742,7 @@ private fun BadgeExamples(preview: ThemePreviewContent) {
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.matchParentSize(),
                     )
-                    CoverBadges(device = example.device, reading = example.reading)
+                    CoverBadges(example.badges)
                 }
                 Text(
                     stringResource(example.label),
@@ -1150,4 +1155,165 @@ private fun backgroundLabel(background: ThemeBackground): StringResource = when 
     ThemeBackground.WARM -> Res.string.appearance_background_warm
     ThemeBackground.COOL -> Res.string.appearance_background_cool
     ThemeBackground.TINTED -> Res.string.appearance_background_tinted
+}
+
+/**
+ * Appearance > Style > Badge position: Split / All on the left / All on the right, then the badges as one list to
+ * drag (handle on the left, as in Customize Home), each with its own Solid / See-through / Off. One corner: the list
+ * is the stack, top first. Split: the list alternates left, right, left, right. Split and one corner each keep
+ * their own order.
+ */
+@Composable
+private fun BadgeSettings(theme: ThemeSettings, onThemeChange: (ThemeSettings) -> Unit) {
+    val split = theme.badgePosition == BadgePosition.SPLIT
+    StylePick(stringResource(Res.string.appearance_badge_position)) {
+        listOf(
+            BadgePosition.SPLIT to Res.string.appearance_badge_position_split,
+            BadgePosition.LEFT to Res.string.appearance_badge_position_left,
+            BadgePosition.RIGHT to Res.string.appearance_badge_position_right,
+        ).forEach { (position, label) ->
+            FilterChip(
+                selected = theme.badgePosition == position,
+                onClick = { onThemeChange(theme.copy(badgePosition = position)) },
+                label = { Text(stringResource(label)) },
+                modifier = Modifier.cursorForHand(),
+            )
+        }
+    }
+    Text(
+        stringResource(if (split) Res.string.appearance_badge_hint_split else Res.string.appearance_badge_hint_side),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp),
+    )
+    val order = theme.badgeOrder
+    // the order being dragged, so the rows follow the finger before the setting is saved
+    var dragged by remember(order) { mutableStateOf(order) }
+    ReorderableColumn(
+        list = dragged,
+        onSettle = { from, to ->
+            val moved = dragged.toMutableList().apply { add(to, removeAt(from)) }
+            dragged = moved
+            onThemeChange(if (split) theme.copy(badgeOrderSplit = moved) else theme.copy(badgeOrderSide = moved))
+        },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+    ) { index, kind, isDragging ->
+        key(kind) {
+            ReorderableItem {
+                Surface(
+                    color = if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
+                    shape = cornerShape(12.dp),
+                ) {
+                    BadgeRow(
+                        kind = kind,
+                        where = badgeWhere(theme.badgePosition, index),
+                        look = theme.badgeLook(kind),
+                        onLook = { look -> onThemeChange(theme.copy(badgeLooks = theme.badgeLooks + (kind to look))) },
+                        handle = Modifier.draggableHandle(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun badgeWhere(position: BadgePosition, index: Int): String {
+    val left = when (position) {
+        BadgePosition.SPLIT -> index % 2 == 0
+        BadgePosition.LEFT -> true
+        BadgePosition.RIGHT -> false
+    }
+    val place = if (position == BadgePosition.SPLIT) index / 2 else index
+    val places = listOf(
+        Res.string.appearance_badge_place_1, Res.string.appearance_badge_place_2,
+        Res.string.appearance_badge_place_3, Res.string.appearance_badge_place_4,
+    )
+    return stringResource(
+        Res.string.appearance_badge_where,
+        stringResource(if (left) Res.string.appearance_badge_left else Res.string.appearance_badge_right),
+        stringResource(places[place.coerceIn(0, places.lastIndex)]),
+    )
+}
+
+@Composable
+private fun BadgeRow(
+    kind: BadgeKind,
+    where: String,
+    look: BadgeLook,
+    onLook: (BadgeLook) -> Unit,
+    handle: Modifier,
+) {
+    val name = stringResource(
+        when (kind) {
+            BadgeKind.READ -> Res.string.appearance_badge_read
+            BadgeKind.COUNT -> Res.string.appearance_badge_count
+            BadgeKind.DOWNLOADED -> Res.string.appearance_badge_downloaded
+            BadgeKind.DOWNLOADING -> Res.string.appearance_badge_downloading
+        }
+    )
+    val looks: @Composable () -> Unit = {
+        listOf(
+            BadgeLook.SOLID to Res.string.appearance_badges_solid,
+            BadgeLook.SEE_THROUGH to Res.string.appearance_badges_see_through,
+            BadgeLook.OFF to Res.string.appearance_badges_off,
+        ).forEach { (option, label) ->
+            FilterChip(
+                selected = look == option,
+                onClick = { onLook(option) },
+                label = { Text(stringResource(label)) },
+                modifier = Modifier.cursorForHand(),
+            )
+        }
+    }
+    BoxWithConstraints {
+        // narrow screens: the three choices go under the name
+        val narrow = maxWidth < 460.dp
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                Icon(
+                    Icons.Filled.DragHandle,
+                    contentDescription = stringResource(Res.string.appearance_badge_reorder, name),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = handle.cursorForMove().padding(4.dp).size(24.dp),
+                )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.width(44.dp).alpha(
+                        when (look) {
+                            BadgeLook.SOLID -> 1f
+                            BadgeLook.SEE_THROUGH -> 0.7f
+                            BadgeLook.OFF -> 0.3f
+                        }
+                    ),
+                ) { BadgeSample(kind) }
+                Column(Modifier.weight(1f)) {
+                    Text(name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        where,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (!narrow) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { looks() }
+            }
+            if (narrow) Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(start = 92.dp, bottom = 6.dp),
+            ) { looks() }
+        }
+    }
+}
+
+/** The badge itself, as it looks on a cover. */
+@Composable
+private fun BadgeSample(kind: BadgeKind) = when (kind) {
+    BadgeKind.READ -> QuickReadButton({})
+    BadgeKind.COUNT -> UnreadCountBadge(3)
+    BadgeKind.DOWNLOADED -> DownloadedBadge(outdated = false)
+    BadgeKind.DOWNLOADING -> DownloadingBadge(0.6f)
 }

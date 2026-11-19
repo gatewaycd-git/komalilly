@@ -13,12 +13,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.draw.alpha
 import snd.komelia.settings.model.BadgeLook
 import snd.komelia.settings.model.BadgePosition
+import snd.komelia.settings.model.BadgeKind
+import snd.komelia.settings.model.ThemeSettings
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -48,45 +49,62 @@ import androidx.compose.ui.unit.dp
 
 private val badgeBackground = Color.Black.copy(alpha = 0.8f)
 
-/** Settings > Appearance > Badge position and Badges (solid, see-through, off). */
-data class BadgeStyle(val position: BadgePosition = BadgePosition.SPLIT, val look: BadgeLook = BadgeLook.SOLID)
+/**
+ * Settings > Appearance > Badge position: Split / left / right, the badges in the order in use, and each one's look.
+ */
+data class BadgeStyle(
+    val position: BadgePosition = BadgePosition.SPLIT,
+    val order: List<BadgeKind> = ThemeSettings.DEFAULT_BADGE_ORDER_SPLIT,
+    val looks: Map<BadgeKind, BadgeLook> = emptyMap(),
+) {
+    constructor(theme: ThemeSettings) : this(theme.badgePosition, theme.badgeOrder, theme.badgeLooks)
+
+    fun look(kind: BadgeKind) = looks[kind] ?: BadgeLook.SOLID
+
+    /** Which corner the badge at [index] of [order] goes to: alternating with Split, else the one corner. */
+    fun isLeft(index: Int) = when (position) {
+        BadgePosition.SPLIT -> index % 2 == 0
+        BadgePosition.LEFT -> true
+        BadgePosition.RIGHT -> false
+    }
+}
 
 val LocalBadgeStyle = staticCompositionLocalOf { BadgeStyle() }
 
 /**
- * Every cover's badges, placed by [LocalBadgeStyle]: the on-device badges ([device]) and the reading ones
- * ([reading]: unread count, read button). Split = device top left, reading top right; Left / Right = both stacked
- * in that corner. See-through lets the cover show through; Off draws none.
+ * A cover's badges ([badges]: the ones this cover has), placed by [LocalBadgeStyle]: in the badge order, each in its
+ * corner from the top. With Split the order alternates left, right, left, right, and a badge keeps its corner even
+ * when the cover lacks one before it. See-through badges let the cover show through; Off ones aren't drawn.
  */
 @Composable
-fun BoxScope.CoverBadges(
-    device: (@Composable RowScope.() -> Unit)?,
-    reading: (@Composable RowScope.() -> Unit)?,
-) {
+fun BoxScope.CoverBadges(badges: Map<BadgeKind, @Composable () -> Unit>) {
+    if (badges.isEmpty()) return
     val style = LocalBadgeStyle.current
-    if (style.look == BadgeLook.OFF || (device == null && reading == null)) return
-    val alpha = if (style.look == BadgeLook.SEE_THROUGH) 0.7f else 1f
-    Box(Modifier.matchParentSize().alpha(alpha)) {
-        when (style.position) {
-            BadgePosition.SPLIT -> {
-                if (device != null) Row(Modifier.align(Alignment.TopStart), content = device)
-                if (reading != null) Row(Modifier.align(Alignment.TopEnd), content = reading)
-            }
+    val placed = style.order.withIndex()
+        .filter { (_, kind) -> kind in badges && style.look(kind) != BadgeLook.OFF }
+    if (placed.isEmpty()) return
+    Box(Modifier.matchParentSize()) {
+        BadgeStack(placed.filter { style.isLeft(it.index) }.map { it.value }, badges, style, left = true)
+        BadgeStack(placed.filterNot { style.isLeft(it.index) }.map { it.value }, badges, style, left = false)
+    }
+}
 
-            BadgePosition.LEFT, BadgePosition.RIGHT -> {
-                val left = style.position == BadgePosition.LEFT
-                Column(
-                    modifier = Modifier.align(if (left) Alignment.TopStart else Alignment.TopEnd),
-                    horizontalAlignment = if (left) Alignment.Start else Alignment.End,
-                ) {
-                    if (device != null) Row(content = device)
-                    // badges carry their own 6dp padding; pull the second row closer
-                    if (reading != null) Row(
-                        modifier = if (device != null) Modifier.offset(y = (-8).dp) else Modifier,
-                        content = reading,
-                    )
-                }
-            }
+@Composable
+private fun BoxScope.BadgeStack(
+    kinds: List<BadgeKind>,
+    badges: Map<BadgeKind, @Composable () -> Unit>,
+    style: BadgeStyle,
+    left: Boolean,
+) {
+    if (kinds.isEmpty()) return
+    Column(
+        modifier = Modifier.align(if (left) Alignment.TopStart else Alignment.TopEnd),
+        horizontalAlignment = if (left) Alignment.Start else Alignment.End,
+    ) {
+        kinds.forEachIndexed { i, kind ->
+            val alpha = if (style.look(kind) == BadgeLook.SEE_THROUGH) 0.7f else 1f
+            // badges carry their own 6dp padding; pull each one after the first closer
+            Box(Modifier.offset(y = (-8 * i).dp).alpha(alpha)) { badges.getValue(kind)() }
         }
     }
 }
