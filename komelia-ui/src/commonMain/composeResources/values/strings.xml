@@ -1374,6 +1374,8 @@
     <string name="unavailable_title">Not available right now</string>
     <string name="unavailable_book_message">This book isn't downloaded and the server can't be reached.</string>
     <string name="unavailable_series_message">Nothing in this series is downloaded and the server can't be reached.</string>
+    <string name="unavailable_book_message_offline">This book isn't downloaded. Go online to open it.</string>
+    <string name="unavailable_series_message_offline">Nothing in this series is downloaded. Go online to open it.</string>
     <string name="unavailable_go_offline_hint">Go offline to read the books you have downloaded.</string>
     <string name="reader_unavailable_title">Can't open this book</string>
     <string name="reader_unavailable_message">This book isn't downloaded and the server can't be reached. Try again when the server is back.</string>

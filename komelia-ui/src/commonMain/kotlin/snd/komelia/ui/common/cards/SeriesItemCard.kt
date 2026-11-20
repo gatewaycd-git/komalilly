@@ -76,7 +76,7 @@ fun SeriesImageCard(
     }
     ItemCard(
         modifier = modifier,
-        onClick = guardSeriesClick(series.id, onSeriesClick),
+        onClick = guardSeriesClick(series.id, series.libraryId, onSeriesClick),
         onLongClick = onSeriesSelect,
         image = {
             SeriesCardHoverOverlay(
@@ -105,7 +105,7 @@ fun SeriesSimpleImageCard(
 ) {
     ItemCard(
         modifier = modifier,
-        onClick = guardSeriesClick(series.id, onSeriesClick),
+        onClick = guardSeriesClick(series.id, series.libraryId, onSeriesClick),
         image = {
             SeriesImageOverlay(
                 series = series,
@@ -255,7 +255,7 @@ fun SeriesDetailedListCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val guardedClick = guardSeriesClick(series.id, onClick)
+    val guardedClick = guardSeriesClick(series.id, series.libraryId, onClick)
     Card(
         modifier
             .cursorForHand()

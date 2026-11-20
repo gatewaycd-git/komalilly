@@ -1,6 +1,12 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.heartbeat
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_series_message_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_book_message_offline
+import snd.komga.client.library.KomgaLibraryId
+import snd.komelia.ui.common.isLocalLibrary
+import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
@@ -48,9 +54,15 @@ enum class UnavailableItem { BOOK, SERIES }
  */
 class ServerAvailability(
     heartbeat: ServerHeartbeat?,
-    isOffline: StateFlow<Boolean>,
+    private val isOffline: StateFlow<Boolean>,
     private val bookRepository: OfflineBookRepository?,
     scope: CoroutineScope,
+    /**
+     * The server has been down past the timeout and the app already shows the device's copy and downloads: books and
+     * series that aren't downloaded still can't be opened (user, 2026-11-19), but the message no longer offers
+     * "Go offline".
+     */
+    val showingDownloads: StateFlow<Boolean> = MutableStateFlow(false),
 ) {
     /**
      * Online and the server isn't answering: from the first failed check (the amber "retrying" bar) on, not only
@@ -76,16 +88,22 @@ class ServerAvailability(
      */
     val readingBookId = MutableStateFlow<KomgaBookId?>(null)
 
+    /** Offline mode (the dialog's wording differs: go online rather than wait for the server). */
+    val offline: StateFlow<Boolean> get() = isOffline
+
     var blocked by mutableStateOf<UnavailableItem?>(null)
         private set
 
+    /** Server down or offline: only what's on this device opens (user, 2026-11-19). */
+    private val serverOutOfReach get() = unreachable.value || isOffline.value
+
     fun openBook(book: KomeliaBook, open: () -> Unit) {
-        if (unreachable.value && !book.downloaded) blocked = UnavailableItem.BOOK
+        if (serverOutOfReach && !book.downloaded) blocked = UnavailableItem.BOOK
         else open()
     }
 
     suspend fun openSeries(seriesId: KomgaSeriesId, open: () -> Unit) {
-        if (unreachable.value && !hasDownloads(seriesId)) blocked = UnavailableItem.SERIES
+        if (serverOutOfReach && !hasDownloads(seriesId)) blocked = UnavailableItem.SERIES
         else open()
     }
 
@@ -108,19 +126,25 @@ class ServerAvailability(
 
 val LocalServerAvailability = staticCompositionLocalOf<ServerAvailability?> { null }
 
-/** Wraps a book card's click so it can't open a page that needs the unreachable server. */
+/**
+ * Wraps a book card's click so it can't open a page that needs the unreachable server: a Komga book that isn't
+ * downloaded (user, 2026-11-19). Books in a local library are on this device and always open.
+ */
 @Composable
 fun guardBookClick(book: KomeliaBook, onClick: (() -> Unit)?): (() -> Unit)? {
     val availability = LocalServerAvailability.current ?: return onClick
-    if (onClick == null) return null
+    if (onClick == null || isLocalLibrary(book.libraryId)) return onClick
     return { availability.openBook(book, onClick) }
 }
 
-/** Wraps a series card's click so it can't open a series with nothing downloaded while the server is down. */
+/**
+ * Wraps a series card's click so it can't open a Komga series with nothing downloaded while the server is down.
+ * Series in a local library are on this device and always open.
+ */
 @Composable
-fun guardSeriesClick(seriesId: KomgaSeriesId, onClick: (() -> Unit)?): (() -> Unit)? {
+fun guardSeriesClick(seriesId: KomgaSeriesId, libraryId: KomgaLibraryId, onClick: (() -> Unit)?): (() -> Unit)? {
     val availability = LocalServerAvailability.current ?: return onClick
-    if (onClick == null) return null
+    if (onClick == null || isLocalLibrary(libraryId)) return onClick
     val coroutineScope = rememberCoroutineScope()
     return { coroutineScope.launch { availability.openSeries(seriesId, onClick) } }
 }
@@ -135,18 +159,27 @@ fun ServerAvailabilityDialog(
     val item = availability.blocked ?: return
     val coroutineScope = rememberCoroutineScope()
     var canGoOffline by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { canGoOffline = heartbeatState?.findOfflineUser() != null }
+    // already showing downloads: there's nothing to switch to, so no "Go offline"
+    val showingDownloads = availability.showingDownloads.collectAsState().value
+    val offline = availability.offline.collectAsState().value
+    LaunchedEffect(showingDownloads, offline) {
+        canGoOffline = !showingDownloads && !offline && heartbeatState?.findOfflineUser() != null
+    }
 
     val message = stringResource(
         when (item) {
-            UnavailableItem.BOOK -> Res.string.unavailable_book_message
-            UnavailableItem.SERIES -> Res.string.unavailable_series_message
+            UnavailableItem.BOOK ->
+                if (offline) Res.string.unavailable_book_message_offline else Res.string.unavailable_book_message
+            UnavailableItem.SERIES ->
+                if (offline) Res.string.unavailable_series_message_offline else Res.string.unavailable_series_message
         }
     )
     val hint = stringResource(Res.string.unavailable_go_offline_hint)
     AlertDialog(
         onDismissRequest = availability::dismiss,
-        title = { Text(stringResource(Res.string.unavailable_title)) },
+        title = {
+            Text(stringResource(if (offline) Res.string.book_unavailable_offline else Res.string.unavailable_title))
+        },
         text = { Text(if (canGoOffline) "$message $hint" else message) },
         confirmButton = {
             TextButton(onClick = availability::dismiss) { Text(stringResource(Res.string.heartbeat_ok)) }

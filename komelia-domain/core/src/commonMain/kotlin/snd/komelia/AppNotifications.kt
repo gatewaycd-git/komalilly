@@ -23,6 +23,13 @@ class AppNotifications {
      * connection errors then don't also pop up as raw "Failed to connect to ..." messages.
      */
     var serverTroubleShown: () -> Boolean = { false }
+
+    /**
+     * A request just failed to reach the server, possibly before the app's own server check noticed (it pings
+     * every few seconds): ask it to check now. While this is set, connection errors don't pop up as raw messages;
+     * the "Server not responding" bar appears as soon as that check fails instead.
+     */
+    var onServerUnreachableError: (() -> Unit)? = null
     private val notifications: MutableStateFlow<Map<Long, AppNotification>> = MutableStateFlow(emptyMap())
 
     fun getNotifications(): Flow<Collection<AppNotification>> {
@@ -68,7 +75,10 @@ class AppNotifications {
 
     suspend fun addErrorNotification(exception: Throwable) {
         KotlinLogging.logger {}.catching(exception)
-        if (serverTroubleShown() && snd.komelia.heartbeat.isServerUnreachable(exception)) return
+        if (snd.komelia.heartbeat.isServerUnreachable(exception)) {
+            if (serverTroubleShown()) return
+            onServerUnreachableError?.let { checkNow -> checkNow(); return }
+        }
         when (exception) {
             is CancellationException -> {}
             is ResponseException -> toErrorNotification(exception)

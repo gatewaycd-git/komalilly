@@ -367,7 +367,13 @@ Changes compared to upstream:
   when it can't connect at startup). Book and
   series cards go further: while the server is unreachable, books that aren't downloaded are greyed out like in
   offline mode, and tapping one (or a series with nothing downloaded) shows "Not available right now" and stays
-  on the current page instead of opening a page that can't load.
+  on the current page instead of opening a page that can't load. The same holds while the app shows downloads
+  because the server is down (the message then no longer offers "Go offline") and in offline mode ("Not available
+  offline · Go online to open it"): only what's on this device opens, downloaded books and series with downloads,
+  and everything in a local library.
+- **No raw connection errors**: a page load that can't reach the server wakes the app's server check at once, so
+  the amber "Server not responding" bar appears instead of "Failed to connect to …" messages piling up before the
+  next regular check. Other errors still show.
 - **Smarter preloading** (on by default; Settings > Image Reader): downloaded books preload 4 pages ahead for
   instant page turns, while streamed books keep the minimal 1 page ahead to go easy on the server.
 - **Large-file hint**: the book page of a streamed book of 500 MiB or more suggests downloading it first for

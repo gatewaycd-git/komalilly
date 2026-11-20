@@ -245,6 +245,8 @@ abstract class AppModule {
                 val state = heartbeat.state.value
                 !isOffline.value && (state.serverDown || state.reconnecting)
             }
+            // fork: a failed page load wakes the server check at once, instead of a raw "Failed to connect" message
+            appNotifications.onServerUnreachableError = { if (!isOffline.value) heartbeat.wake() }
         }
         if (serverHeartbeat != null && offlineRepositories != null) {
             // only with "Go offline automatically" on; with it off the user is offered "Go offline" instead
