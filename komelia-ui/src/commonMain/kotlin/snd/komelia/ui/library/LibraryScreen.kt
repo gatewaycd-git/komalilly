@@ -3,6 +3,8 @@ package snd.komelia.ui.library
 
 import snd.komelia.ui.LocalAlphabetStrip
 import snd.komelia.ui.common.itemlist.AlphabetJump
+import snd.komelia.ui.common.itemlist.AlphabetStrip
+import snd.komelia.ui.common.itemlist.AlphabetStripWidth
 import snd.komelia.ui.LocalEndlessScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -322,13 +324,21 @@ class LibraryScreen(
             }
         }
         val endlessScroll = LocalEndlessScroll.current
+        // the A-Z strip, as on the Series tab: on, sorted by title, and not while selecting books
+        val alphabet = booksState.letters.collectAsState().value
+            .takeIf { LocalAlphabetStrip.current && it.isNotEmpty() && booksData?.selectionMode != true }
+            ?.let { AlphabetJump(it, booksState::loadUpTo) }
+        Box {
         LazyVerticalGrid(
             state = scrollState,
             columns = GridCells.Adaptive(cardWidth),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             contentPadding = PaddingValues(bottom = 50.dp),
             // the same page margin as the Series tab, so both tabs line up
-            modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin),
+            modifier = Modifier.padding(
+                start = LocalPageLayout.current.margin,
+                end = LocalPageLayout.current.margin + if (alphabet != null) AlphabetStripWidth / 2 else 0.dp,
+            ),
         ) {
             SeriesBooksContent(
                 series = null,
@@ -355,6 +365,9 @@ class LibraryScreen(
                     )
                 },
             )
+        }
+        // the chips row comes before the first book
+        if (alphabet != null) AlphabetStrip(alphabet, scrollState, itemsBefore = 1)
         }
         if (endlessScroll) LoadMoreOnScroll(scrollState, booksState::loadMore)
     }

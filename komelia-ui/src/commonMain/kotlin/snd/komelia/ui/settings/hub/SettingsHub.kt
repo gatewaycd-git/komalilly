@@ -144,7 +144,10 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
 
         SettingsSection.LIBRARY -> stringResource(
             Res.string.settings_sum_two,
-            stringResource(Res.string.settings_sum_cards, vm.cardWidth.collectAsState().value),
+            stringResource(
+                if (vm.endlessScroll.collectAsState().value) Res.string.settings_sum_endless
+                else Res.string.settings_sum_page_numbers
+            ),
             stringResource(
                 if (vm.showDeleted.collectAsState().value) Res.string.settings_sum_unavailable_shown
                 else Res.string.settings_sum_unavailable_hidden
@@ -303,11 +306,10 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.appearance_mode), stringResource(Res.string.appearance_palette),
             stringResource(Res.string.appearance_custom_colours), stringResource(Res.string.appearance_second_accent),
             stringResource(Res.string.appearance_reader_follows), stringResource(Res.string.appearance_text_on_accent),
-            stringResource(Res.string.appearance_text_size)))
+            stringResource(Res.string.appearance_text_size), stringResource(Res.string.appearance_card_width)))
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.accounts_libraries_title),
             stringResource(Res.string.local_libraries_title), stringResource(Res.string.local_libraries_add)))
-        addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.appearance_card_width),
-            stringResource(Res.string.settings_endless_scroll),
+        addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.settings_endless_scroll),
             stringResource(Res.string.settings_hide_library_tools),
             stringResource(Res.string.appearance_show_deleted), stringResource(Res.string.appearance_show_file_details)))
         addAll(e(SettingsSection.READING, stringResource(Res.string.settings_search_page_previews),

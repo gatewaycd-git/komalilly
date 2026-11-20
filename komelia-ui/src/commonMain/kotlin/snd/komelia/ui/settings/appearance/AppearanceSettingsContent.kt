@@ -155,7 +155,7 @@ import snd.komelia.ui.theme.toArgbLong
 import kotlin.math.roundToInt
 
 private enum class AppearancePage { MAIN, CUSTOM }
-private enum class AppearanceSheet { SECOND_COLOUR, CARD_WIDTH }
+private enum class AppearanceSheet { SECOND_COLOUR }
 
 /**
  * Settings > Appearance: a live preview made from your own library (the series you're reading, its books as real
@@ -200,6 +200,10 @@ fun AppearanceSettingsContent(
     if (page != AppearancePage.MAIN) BackPressHandler { go(AppearancePage.MAIN) }
 
     val pin = remember { PreviewPin() }
+    // the card size slider's value while dragging: the preview follows it, the setting is saved on release
+    var draggedWidth by remember { mutableStateOf<Dp?>(null) }
+    val shownWidth = draggedWidth ?: cardWidth
+    val onCardWidthDrag: (Dp?) -> Unit = { draggedWidth = it }
     BoxWithConstraints {
     // where the page's content starts: the preview stays pinned here once the page scrolls past it
     Spacer(Modifier.onGloballyPositioned { pin.anchorY = it.positionInRoot().y })
@@ -213,11 +217,11 @@ fun AppearanceSettingsContent(
             AppearancePage.MAIN -> if (twoColumns) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionLabel(stringResource(Res.string.appearance_preview))
-                    PinnedPreview(pin, floats = false) { ThemePreview(preview, cardWidth, theme.readerFollowsTheme) }
+                    PinnedPreview(pin, floats = false) { ThemePreview(preview, shownWidth, theme.readerFollowsTheme) }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MainPage(
-                        theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
+                        theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange, onCardWidthDrag, preview,
                         showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
                         onOpen = { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
                         pin = pin,
@@ -225,13 +229,13 @@ fun AppearanceSettingsContent(
                 }
             } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MainPage(
-                    theme, onThemeChange, onThemeReset, cardWidth, onCardWidthChange, preview,
+                    theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange, onCardWidthDrag, preview,
                     showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
                     onOpen = { go(it) }, textSize = textSize, onTextSizeChange = onTextSizeChange, pin = pin,
                 )
             }
 
-            AppearancePage.CUSTOM -> CustomPage(theme, onThemeChange, cardWidth, preview, pin,
+            AppearancePage.CUSTOM -> CustomPage(theme, onThemeChange, shownWidth, preview, pin,
                 onBack = { go(AppearancePage.MAIN) })
         }
     }
@@ -246,6 +250,7 @@ private fun MainPage(
     onThemeReset: () -> Unit,
     cardWidth: Dp,
     onCardWidthChange: (Dp) -> Unit,
+    onCardWidthDrag: (Dp?) -> Unit,
     preview: ThemePreviewContent?,
     showDeleted: Boolean,
     onShowDeletedChange: (Boolean) -> Unit,
@@ -354,7 +359,7 @@ private fun MainPage(
         )
     }
 
-    // card width and the Display switches moved to Settings > Library & browsing
+    // the Display switches live in Settings > Library & browsing; card size is here, under Style
 
     SectionLabel(stringResource(Res.string.appearance_style))
     Group {
@@ -372,6 +377,19 @@ private fun MainPage(
                     modifier = Modifier.cursorForHand(),
                 )
             }
+        }
+        RowDivider()
+        // a left-right slider; the preview's cards follow it while dragging, saved on release
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 2.dp)) {
+            Text("${stringResource(Res.string.appearance_card_width)}  ${cardWidth.value.roundToInt()}")
+            Slider(
+                value = cardWidth.value,
+                onValueChange = { onCardWidthDrag(it.roundToInt().dp) },
+                onValueChangeFinished = { onCardWidthChange(cardWidth); onCardWidthDrag(null) },
+                steps = 19,
+                valueRange = 150f..350f,
+                modifier = Modifier.cursorForHand(),
+            )
         }
         RowDivider()
         // each typeface's chip is drawn in that typeface
@@ -450,31 +468,6 @@ private fun MainPage(
             }
         }
 
-        AppearanceSheet.CARD_WIDTH -> ModalBottomSheet(onDismissRequest = { sheet = null }) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-                Text(
-                    "${stringResource(Res.string.appearance_card_width)}  ${cardWidth.value.roundToInt()}",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Slider(
-                    value = cardWidth.value,
-                    onValueChange = { onCardWidthChange(it.roundToInt().dp) },
-                    steps = 19,
-                    valueRange = 150f..350f,
-                    modifier = Modifier.cursorForHand(),
-                )
-                val book = preview?.current
-                if (book != null) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        BookImageCard(book = book, modifier = Modifier.width(cardWidth))
-                    }
-                }
-                Button(
-                    onClick = { sheet = null },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).cursorForHand(),
-                ) { Text(stringResource(Res.string.appearance_done)) }
-            }
-        }
 
         null -> {}
     }

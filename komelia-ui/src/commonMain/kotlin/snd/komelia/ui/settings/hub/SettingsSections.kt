@@ -117,33 +117,13 @@ private fun SwitchRow(title: String, description: String?, checked: Boolean, onC
 
 // ---------------------------------------------------------------- Library & browsing
 
-/** Card width and what lists and book pages show (moved out of Appearance). */
+/** What lists and book pages show (card size is in Appearance > Style). */
 class LibrarySettingsScreen : Screen {
     @Composable
     override fun Content() {
         val vm = rememberSettingsVm()
         SettingsScreenContainer(stringResource(Res.string.settings_section_library)) {
-            val width = vm.cardWidth.collectAsState().value
-            var dragging by remember { mutableStateOf<Float?>(null) }
             HubGroup {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Text("${stringResource(Res.string.appearance_card_width)}  ${(dragging ?: width.toFloat()).roundToInt()}")
-                    Slider(
-                        value = dragging ?: width.toFloat(),
-                        onValueChange = { dragging = it },
-                        onValueChangeFinished = { dragging?.let { vm.setCardWidth(it.roundToInt()) }; dragging = null },
-                        steps = 19,
-                        valueRange = 150f..350f,
-                        modifier = Modifier.cursorForHand(),
-                    )
-                    // the same cover as Appearance's reading example (last book read, else first A-Z)
-                    LaunchedEffect(Unit) { vm.loadPreviewBook() }
-                    val book = vm.previewBook
-                    val cardModifier = Modifier.width((dragging ?: width.toFloat()).dp).align(Alignment.CenterHorizontally)
-                    if (book != null) BookImageCard(book = book, modifier = cardModifier)
-                    else Card(cardModifier.aspectRatio(0.703f)) {}
-                }
-                RowDivider()
                 SwitchRow(
                     stringResource(Res.string.settings_endless_scroll),
                     stringResource(Res.string.settings_endless_scroll_desc),

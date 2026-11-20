@@ -15,6 +15,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_reading_
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.common.components.SortFilterButton
+import snd.komelia.ui.library.BrowseFiltersSheet
+import snd.komelia.ui.library.booksAppliedFilters
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_show_books
 import androidx.compose.material3.FilterChip
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_per_page
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_filter_grid
@@ -49,7 +52,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material3.Icon
@@ -75,7 +77,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_fil
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_filter_read_status
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_filter_sort
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_filter_tags
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_filters
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_selection_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_books_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_no_books
@@ -104,7 +105,6 @@ import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.menus.bulk.BookBulkActions
 import snd.komelia.ui.common.menus.bulk.BooksBulkActionsContent
 import snd.komelia.ui.common.menus.bulk.BulkActionsContainer
-import snd.komelia.ui.dialogs.AppDialog
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import snd.komelia.ui.platform.WindowSizeClass.EXPANDED
 import snd.komelia.ui.platform.WindowSizeClass.FULL
@@ -353,14 +353,21 @@ private fun BooksToolBar(
             }
         }
         if (showFilters) {
-            BookFilterDialog(
-                filterState = booksFilterState,
+            // a sheet from the bottom, the same as Browse's Filters (was a centred dialog)
+            BrowseFiltersSheet(
+                resultLabel = pluralStringResource(Res.plurals.browse_show_books, totalBooks, totalBooks),
+                appliedCount = booksAppliedFilters(booksFilterState).size,
+                onReset = booksFilterState::clearFilters,
                 onDismiss = { showFilters = false },
-                pageSize = if (endlessScroll) null else booksPageSize,
-                onPageSizeChange = onBooksPageSizeChange,
-                layout = booksLayout,
-                onLayoutChange = onBooksLayoutChange,
-            )
+            ) { _ ->
+                BookFilterFields(
+                    filterState = booksFilterState,
+                    pageSize = if (endlessScroll) null else booksPageSize,
+                    onPageSizeChange = onBooksPageSizeChange,
+                    layout = booksLayout,
+                    onLayoutChange = onBooksLayoutChange,
+                )
+            }
         }
 
         AnimatedVisibility(!selectionMode && !endlessScroll) {
@@ -467,41 +474,7 @@ fun ExpandableBookFiltersRow(filterState: BooksFilterState) {
     }
 }
 
-@Composable
-fun BookFilterDialog(
-    filterState: BooksFilterState,
-    onDismiss: () -> Unit,
-    pageSize: Int? = null,
-    onPageSizeChange: (Int) -> Unit = {},
-    layout: BooksLayout? = null,
-    onLayoutChange: (BooksLayout) -> Unit = {},
-) {
-    AppDialog(
-        modifier = Modifier.fillMaxWidth(.8f),
-        content = {
-            Column(
-                modifier = Modifier.padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                BookFilterFields(filterState, pageSize, onPageSizeChange, layout, onLayoutChange)
-            }
-        },
-        header = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(Res.string.series_book_filters), modifier = Modifier.padding(start = 10.dp))
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, null) }
-            }
-        },
-        onDismissRequest = onDismiss
-    )
-
-}
-
-/** The book filters (sort, read status, authors, tags) and view options; in a dialog or Browse's Filters sheet. */
+/** The book filters (sort, read status, authors, tags) and view options, in the Filters sheet. */
 @Composable
 fun BookFilterFields(
     filterState: BooksFilterState,

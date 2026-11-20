@@ -28,8 +28,6 @@ import snd.komelia.KomgaAuthenticationState
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
-import snd.komelia.komga.api.model.KomeliaBook
-import snd.komelia.ui.settings.appearance.loadPreviewBook
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.settings.SecretsRepository
@@ -80,7 +78,6 @@ class SettingsNavigationViewModel(
 
     // what the Settings hub shows next to each section, and its quick toggles
     val theme = settingsRepository.getThemeSettings().stateIn(screenModelScope, Eagerly, ThemeSettings())
-    val cardWidth = settingsRepository.getCardWidth().stateIn(screenModelScope, Eagerly, 170)
     val showDeleted = settingsRepository.getShowDeleted().stateIn(screenModelScope, Eagerly, false)
     val layout = settingsRepository.getSettingsLayout().stateIn(screenModelScope, Eagerly, SettingsLayout.LIST)
     val wifiOnly = (offlineSettingsRepository?.getWifiOnlyDownloads() ?: flowOf(true))
@@ -127,17 +124,6 @@ class SettingsNavigationViewModel(
         screenModelScope.launch { settingsRepository.putAddLocalLibraryInMenu(add) }
     fun setLibraryButtonHomeOnly(homeOnly: Boolean) = screenModelScope.launch { settingsRepository.putLibraryButtonHomeOnly(homeOnly) }
     fun setEndlessScroll(enabled: Boolean) = screenModelScope.launch { settingsRepository.putEndlessScroll(enabled) }
-    fun setCardWidth(width: Int) = screenModelScope.launch { settingsRepository.putCardWidth(width) }
-
-    /** The cover under the card width slider: the same book as Appearance's reading example. */
-    var previewBook by mutableStateOf<KomeliaBook?>(null)
-        private set
-    private var previewBookLoaded = false
-    fun loadPreviewBook() {
-        if (previewBookLoaded) return
-        previewBookLoaded = true
-        screenModelScope.launch { previewBook = loadPreviewBook(bookApi, seriesApi) }
-    }
     fun setShowDeleted(show: Boolean) = screenModelScope.launch { settingsRepository.putShowDeleted(show) }
     fun setShowFileDetails(show: Boolean) = screenModelScope.launch { settingsRepository.putShowFileDetails(show) }
 

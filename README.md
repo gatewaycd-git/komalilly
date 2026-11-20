@@ -13,10 +13,11 @@ verbatim copies of other projects' licence texts carry no notice.
 Changes compared to upstream:
 
 - **A–Z strip in Browse** (Settings > Library & browsing > "A–Z strip in Browse", on by default): while Browse >
-  Series is sorted by title, letters down the right edge jump to the first series starting with that letter (tap, or
-  drag along the strip); letters with nothing are dimmed, "#" holds digits and signs. Positions come from counting
-  series per first letter of their sort title with the same library, filters and search; a jump loads everything up
-  to that point in one request (endless scroll) or opens its page.
+  Series or Browse > Books is sorted by title, letters down the right edge jump to the first series or book starting
+  with that letter (tap, or drag along the strip); letters with nothing are dimmed, "#" holds digits and signs.
+  Positions come from counting per first letter (series: sort title; books: title) with the same library, filters and
+  search (Books: only books listed, so offline only downloaded ones); a jump loads everything up to that point in one
+  request (endless scroll) or opens its page. Hidden while selecting books.
 - **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
   only never-opened books). Settings > Advanced > Experimental > "Count shows total books" (off) makes it count all
   of the series' books instead (app V39, with the A–Z switch).
@@ -150,7 +151,8 @@ Changes compared to upstream:
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as real cards at your card width,
   and the page you're on in the reader. The preview book is the last one you read (else the first book of the
-  alphabetically first series), and the card width slider in Library & browsing shows that same book's cover.
+  alphabetically first series). The Card width slider is in Appearance > Style (under Text size): the preview's
+  cards follow it while you drag, and it's saved when you let go.
 - **Palette strength** (Settings > Appearance): Subtle (the default, as before), Stronger or Strongest sets how far
   a palette colours the backgrounds and cards, not only the accent. Stronger doubles the lean and tints Marigold
   and Bluebell; Strongest also leans every palette toward its own colour (Moss greenish, Rose pinkish). Black
@@ -198,7 +200,7 @@ Changes compared to upstream:
   (app migration V32), so nobody is locked out. Turning it off while signed in to an `http://` server asks first and
   logs out. `PlainHttpGuardTest` covers it.
 - **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
-  preview), Library & browsing (card width, show unavailable books, show file details), Reading (comics and EPUB on one
+  preview), Library & browsing (show unavailable books, show file details), Reading (comics and EPUB on one
   screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account
   (including offline accounts and log out), Server (admins only, with Komf) and Advanced (experimental features, logs,
   about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
@@ -273,7 +275,8 @@ Changes compared to upstream:
   still be picked in Settings > Downloads & offline.
 - **One "Sort & filter" button** on series pages: the book list shows the count plus a single Sort & filter button
   (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
-  and Grid/List moved into the filter sheet.
+  and Grid/List moved into the filter sheet, which slides up from the bottom like Browse's Filters sheet (it was a
+  dialog in the middle of the screen).
 - **Browse: search in the open, filters behind one button**: Browse's header has a search box (on phones a
   magnifier that opens a search row) and a "Filters" button, in the same style as Home's Customize, with the
   number of filters applied. Filters opens a sheet (Reset, and "Show 12 series" with a live count). Under the

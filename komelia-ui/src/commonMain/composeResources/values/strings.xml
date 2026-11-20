@@ -618,7 +618,8 @@
     <string name="settings_group_server">Server</string>
     <string name="settings_badge_admin">Admin</string>
     <string name="settings_sum_two">%1$s · %2$s</string>
-    <string name="settings_sum_cards">Cards %1$s</string>
+    <string name="settings_sum_endless">Endless scroll</string>
+    <string name="settings_sum_page_numbers">Page numbers</string>
     <string name="settings_sum_unavailable_hidden">unavailable hidden</string>
     <string name="settings_sum_unavailable_shown">unavailable shown</string>
     <string name="settings_sum_reading">Comics &amp; images, EPUB</string>

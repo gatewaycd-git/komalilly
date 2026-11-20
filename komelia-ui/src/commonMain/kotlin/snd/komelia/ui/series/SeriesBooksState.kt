@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import snd.komga.client.search.BookConditionBuilder
+import snd.komelia.ui.book.BooksFilterState.BooksSort
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import androidx.compose.ui.unit.Dp
@@ -108,6 +115,7 @@ class SeriesBooksState(
     }
 
     suspend fun reload() {
+        lettersFor = null
         when (val currentState = state.value) {
             // Browse > Books scrolling endlessly: reload everything loaded so far in one go
             is LoadState.Success<BooksData> ->
@@ -133,7 +141,13 @@ class SeriesBooksState(
         }
     }
 
-    private suspend fun loadBookData(page: Int, append: Boolean = false, refreshLoaded: Boolean = false) {
+    private suspend fun loadBookData(
+        page: Int,
+        append: Boolean = false,
+        refreshLoaded: Boolean = false,
+        /** with [refreshLoaded]: load at least this many from the start (an A-Z jump further down). */
+        atLeast: Int = 0,
+    ) {
         notifications.runCatchingToNotifications {
             val currentState = state.value
             val pageLoadSize = when (currentState) {
@@ -164,7 +178,7 @@ class SeriesBooksState(
             val loadedCount = (currentState as? LoadState.Success<BooksData>)?.value?.books?.size ?: 0
             val pageRequest = KomgaPageRequest(
                 pageIndex = if (refreshLoaded) 0 else page - 1,
-                size = if (refreshLoaded) maxOf(pageLoadSize, loadedCount) else pageLoadSize,
+                size = if (refreshLoaded) maxOf(pageLoadSize, loadedCount, atLeast) else pageLoadSize,
                 // across series (Browse > Books), sorting by number keeps each series together: series title
                 // first, then number. One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`),
                 // because the client joins several orders into one broken sort parameter. The other orders (title,
@@ -217,7 +231,84 @@ class SeriesBooksState(
                 )
             }
             mutableState.value = LoadState.Success(newState)
+            if (library != null) refreshLetters(force = refreshLoaded && atLeast == 0)
         }.onFailure { mutableState.value = LoadState.Error(it) }
+    }
+
+    // ---------------------------------------------------------------- fork: A-Z strip (Browse > Books)
+
+    /**
+     * The A-Z strip: each letter ('#' for anything else) in list order, with the index of its first book in the
+     * current list, or null when no book starts with it. Empty unless the list is sorted by title.
+     */
+    val letters = MutableStateFlow<List<Pair<Char, Int?>>>(emptyList())
+    private var lettersJob: Job? = null
+    private var lettersFor: Any? = null
+
+    /** Counts the books per first letter of their title, with the same library, filters and search. */
+    private fun refreshLetters(force: Boolean = false) {
+        val filter = filterState.state.value
+        val key = library?.value?.id to filter
+        if (!force && key == lettersFor) return
+        lettersFor = key
+        lettersJob?.cancel()
+        val sort = filter.sortOrder
+        if (sort != BooksSort.TITLE_ASC && sort != BooksSort.TITLE_DESC) {
+            letters.value = emptyList()
+            return
+        }
+        lettersJob = screenModelScope.launch {
+            runCatching {
+                // the same downloaded-books search as the list itself, so offline counts only what's listed
+                suspend fun count(extra: BookConditionBuilder.() -> Unit = {}) = bookApi.getDownloadedBookList(
+                    search = KomgaBookSearch(
+                        condition = filter.withExtraConditions(
+                            allOfBooks {
+                                library?.value?.let { library { isEqualTo(it.id) } }
+                                filter.addConditionTo(this)
+                                extra()
+                            }.toBookCondition()
+                        ),
+                        fullTextSearch = filter.searchTerm.ifBlank { null },
+                    ),
+                    pageRequest = KomgaPageRequest(size = 1),
+                ).totalElements
+                val alphabet = ('A'..'Z').toList()
+                val counts = coroutineScope {
+                    alphabet.map { letter -> async { count { title { beginsWith(letter.toString()) } } } }.awaitAll()
+                }
+                val other = (count() - counts.sum()).coerceAtLeast(0)
+                // digits and signs sort before letters
+                val entries = listOf('#' to other) + alphabet.zip(counts)
+                var offset = 0
+                letters.value = (if (sort == BooksSort.TITLE_ASC) entries else entries.reversed()).map { (letter, n) ->
+                    (letter to offset.takeIf { n > 0 }).also { offset += n }
+                }
+            }.onFailure { if (it is CancellationException) throw it }
+        }
+    }
+
+    /**
+     * Brings the book at [index] of the whole list into the loaded ones and returns where it is among them:
+     * scrolling endlessly, everything up to it is loaded in one request; with page numbers, its page is opened.
+     */
+    suspend fun loadUpTo(index: Int): Int {
+        val current = (state.value as? LoadState.Success<BooksData>)?.value
+        val size = current?.pageSize ?: 1
+        return when {
+            current == null -> 0
+            !endlessScroll.value -> {
+                val page = index / size + 1
+                if (page != current.currentPage) loadBookData(page)
+                index % size
+            }
+
+            else -> {
+                if (index >= current.books.size) loadBookData(1, refreshLoaded = true, atLeast = index + size)
+                val loaded = (state.value as? LoadState.Success<BooksData>)?.value?.books?.size ?: 0
+                index.coerceAtMost((loaded - 1).coerceAtLeast(0))
+            }
+        }
     }
 
     fun onBookPageSizeChange(pageSize: Int) {
