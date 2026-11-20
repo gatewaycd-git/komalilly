@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.settings.model.AlphabetStripStyle
 import androidx.compose.ui.platform.LocalWindowInfo
 import snd.komelia.ui.theme.LocalCoverCornerStyle
 import snd.komelia.ui.theme.LocalPageLayout
@@ -105,6 +106,10 @@ fun MainView(
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getAlphabetStrip()?.collect { alphabetStrip = it }
     }
+    var alphabetStripStyle by remember { mutableStateOf(AlphabetStripStyle.PILL) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getAlphabetStripStyle()?.collect { alphabetStripStyle = it }
+    }
     var showSearchTab by remember { mutableStateOf(false) }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getShowSearchTab()?.collect { showSearchTab = it }
@@ -190,6 +195,7 @@ fun MainView(
                 LocalHideLocalEditTools provides hideLocalEditTools,
                 LocalSeriesCountTotal provides seriesCountTotal,
                 LocalAlphabetStrip provides alphabetStrip,
+                LocalAlphabetStripStyle provides alphabetStripStyle,
                 LocalShowSearchTab provides showSearchTab,
                 LocalPageLayout provides pageLayout,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,

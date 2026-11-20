@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.settings.model.AlphabetStripStyle
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.input.key.KeyEvent
@@ -48,6 +49,9 @@ val LocalSeriesCountTotal = compositionLocalOf { false }
 
 /** fork: Library & browsing "A-Z strip in Browse" (on by default). */
 val LocalAlphabetStrip = compositionLocalOf { true }
+
+/** fork: how the A-Z strip looks (Library & browsing > Strip style; Pill by default). */
+val LocalAlphabetStripStyle = compositionLocalOf { AlphabetStripStyle.PILL }
 
 /** Downloaded books per series (series cards show a badge); null where there are no downloads (web). */
 /** Series with a book downloading (its progress, 0..1) or waiting to (null), for the badge on series cards. */

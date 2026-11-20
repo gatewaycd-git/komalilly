@@ -2,6 +2,7 @@
 package snd.komelia.db
 
 import snd.komelia.settings.model.TextSize
+import snd.komelia.settings.model.AlphabetStripStyle
 import kotlinx.serialization.Serializable
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.BooksLayout
@@ -47,6 +48,10 @@ data class AppSettings(
     // fork: Experimental "Count shows total books"; Library & browsing "A-Z strip in Browse"
     val seriesCountTotal: Boolean = false,
     val alphabetStrip: Boolean = true,
+    // fork: the A-Z strip's look and Browse's "Split by letter" per tab (V40)
+    val alphabetStripStyle: AlphabetStripStyle = AlphabetStripStyle.PILL,
+    val splitSeriesByLetter: Boolean = false,
+    val splitBooksByLetter: Boolean = false,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */

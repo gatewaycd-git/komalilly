@@ -30,6 +30,7 @@ import kotlinx.coroutines.sync.withLock
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
+import snd.komelia.ui.common.itemlist.letterOf
 import snd.komga.client.search.allOfSeries
 import kotlinx.coroutines.flow.drop
 import snd.komelia.komga.api.KomgaReferentialApi
@@ -257,6 +258,9 @@ class SeriesBooksState(
      * (books grouped by series): their series' first letters. Empty for other orders.
      */
     val letters = MutableStateFlow<List<Pair<Char, Int?>>>(emptyList())
+
+    /** The number order's letter for each series (its sort title's first letter), for "Split by letter". */
+    val seriesLetters = MutableStateFlow<Map<KomgaSeriesId, Char>>(emptyMap())
     private var lettersJob: Job? = null
     private var lettersFor: Any? = null
 
@@ -322,9 +326,8 @@ class SeriesBooksState(
             fulltextSearch = null,
             pageRequest = KomgaPageRequest(unpaged = true),
         ).content
-        val groups = series.groupBy { s ->
-            s.metadata.titleSort.firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: '#'
-        }
+        val groups = series.groupBy { s -> letterOf(s.metadata.titleSort) }
+        seriesLetters.value = series.associate { it.id to letterOf(it.metadata.titleSort) }
         val keys = listOf('#') + ('A'..'Z')
         val counts = coroutineScope {
             keys.map { key ->

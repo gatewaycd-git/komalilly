@@ -2,6 +2,7 @@
 package snd.komelia.db.settings
 
 import snd.komelia.settings.model.TextSize
+import snd.komelia.settings.model.AlphabetStripStyle
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -78,6 +79,9 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[hideLocalEditTools] = settings.hideLocalEditTools
                 it[seriesCountTotal] = settings.seriesCountTotal
                 it[alphabetStrip] = settings.alphabetStrip
+                it[alphabetStripStyle] = settings.alphabetStripStyle.name
+                it[splitSeriesByLetter] = settings.splitSeriesByLetter
+                it[splitBooksByLetter] = settings.splitBooksByLetter
                 it[hiddenLibraries] = settings.hiddenLibraries.sorted().joinToString(",").ifEmpty { null }
                 it[useNewLookups] = settings.useNewLookups
                 it[allowPlainHttp] = settings.allowPlainHttp
@@ -119,6 +123,10 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             hiddenLibraries = idSet(get(AppSettingsTable.hiddenLibraries)),
             seriesCountTotal = get(AppSettingsTable.seriesCountTotal),
             alphabetStrip = get(AppSettingsTable.alphabetStrip),
+            alphabetStripStyle = runCatching { AlphabetStripStyle.valueOf(get(AppSettingsTable.alphabetStripStyle)) }
+                .getOrDefault(AlphabetStripStyle.PILL),
+            splitSeriesByLetter = get(AppSettingsTable.splitSeriesByLetter),
+            splitBooksByLetter = get(AppSettingsTable.splitBooksByLetter),
             useNewLookups = get(AppSettingsTable.useNewLookups),
             allowPlainHttp = get(AppSettingsTable.allowPlainHttp),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),

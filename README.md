@@ -22,6 +22,13 @@ Changes compared to upstream:
   sort title; books: title, or their series' sort title for the number order) with the same library, filters and
   search (Books: only books listed, so offline only downloaded ones); a jump loads everything up to that point in one
   request (endless scroll) or opens its page. Hidden while selecting books.
+  - **Strip style** (under the switch, only while it's on): **Pill** (default): the letters bunched in the middle on
+    a rounded track, grey, the touched one in an accent circle; or **Letter thumb**: one tab on the edge showing the
+    letter on screen, the letters appearing while it's dragged. Both show a big letter bubble beside the finger
+    (app V40).
+  - **Split by letter**: a chip beside the sort chip on both tabs (remembered per tab, off by default; only while the
+    strip shows). On, each letter (or, in Books' number order, each series' letter) gets a heading that stays pinned
+    while scrolling, and each letter starts a new row; jumps land on the heading. Off, one continuous grid.
 - **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
   only never-opened books). Settings > Advanced > Experimental > "Count shows total books" (off) makes it count all
   of the series' books instead (app V39, with the A–Z switch).

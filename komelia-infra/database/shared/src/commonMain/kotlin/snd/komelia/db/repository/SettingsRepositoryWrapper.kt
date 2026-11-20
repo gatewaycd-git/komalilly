@@ -2,6 +2,7 @@
 package snd.komelia.db.repository
 
 import snd.komelia.settings.model.TextSize
+import snd.komelia.settings.model.AlphabetStripStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -164,6 +165,27 @@ class SettingsRepositoryWrapper(
 
     override suspend fun putAlphabetStrip(show: Boolean) {
         wrapper.transform { it.copy(alphabetStrip = show) }
+    }
+
+    override fun getAlphabetStripStyle(): Flow<AlphabetStripStyle> =
+        wrapper.state.map { it.alphabetStripStyle }.distinctUntilChanged()
+
+    override suspend fun putAlphabetStripStyle(style: AlphabetStripStyle) {
+        wrapper.transform { it.copy(alphabetStripStyle = style) }
+    }
+
+    override fun getSplitSeriesByLetter(): Flow<Boolean> =
+        wrapper.state.map { it.splitSeriesByLetter }.distinctUntilChanged()
+
+    override suspend fun putSplitSeriesByLetter(split: Boolean) {
+        wrapper.transform { it.copy(splitSeriesByLetter = split) }
+    }
+
+    override fun getSplitBooksByLetter(): Flow<Boolean> =
+        wrapper.state.map { it.splitBooksByLetter }.distinctUntilChanged()
+
+    override suspend fun putSplitBooksByLetter(split: Boolean) {
+        wrapper.transform { it.copy(splitBooksByLetter = split) }
     }
 
     override fun getHiddenLibraries(): Flow<Set<String>> =

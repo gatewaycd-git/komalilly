@@ -71,6 +71,13 @@ class LibraryViewModel(
     val cardWidth = settingsRepository.getCardWidth().map { Dp(it.toFloat()) }
         .stateIn(screenModelScope, SharingStarted.Eagerly, defaultCardWidth.dp)
 
+    /** fork: "Split by letter" on Browse > Series and Books (each remembered). */
+    val splitSeries = settingsRepository.getSplitSeriesByLetter()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+    fun setSplitSeries(split: Boolean) = screenModelScope.launch { settingsRepository.putSplitSeriesByLetter(split) }
+    val splitBooks = settingsRepository.getSplitBooksByLetter().stateIn(screenModelScope, SharingStarted.Eagerly, false)
+    fun setSplitBooks(split: Boolean) = screenModelScope.launch { settingsRepository.putSplitBooksByLetter(split) }
+
     var currentTab by mutableStateOf(SERIES)
     var collectionsCount by mutableStateOf(0)
         private set

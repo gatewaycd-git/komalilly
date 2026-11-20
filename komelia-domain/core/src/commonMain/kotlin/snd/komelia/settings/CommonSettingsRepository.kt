@@ -2,6 +2,7 @@
 package snd.komelia.settings
 
 import snd.komelia.settings.model.TextSize
+import snd.komelia.settings.model.AlphabetStripStyle
 import kotlinx.coroutines.flow.Flow
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.SettingsLayout
@@ -72,6 +73,16 @@ interface CommonSettingsRepository {
     /** Browse: the A-Z strip beside the list for jumping to a letter. */
     fun getAlphabetStrip(): Flow<Boolean>
     suspend fun putAlphabetStrip(show: Boolean)
+
+    /** Browse: how the A-Z strip looks (Pill or Letter thumb). */
+    fun getAlphabetStripStyle(): Flow<AlphabetStripStyle>
+    suspend fun putAlphabetStripStyle(style: AlphabetStripStyle)
+
+    /** Browse > Series / Books: "Split by letter" (a heading per letter, each starting a new row). */
+    fun getSplitSeriesByLetter(): Flow<Boolean>
+    suspend fun putSplitSeriesByLetter(split: Boolean)
+    fun getSplitBooksByLetter(): Flow<Boolean>
+    suspend fun putSplitBooksByLetter(split: Boolean)
 
     /** Komga libraries switched off in Settings > Accounts & libraries: hidden in this app only. */
     fun getHiddenLibraries(): Flow<Set<String>>

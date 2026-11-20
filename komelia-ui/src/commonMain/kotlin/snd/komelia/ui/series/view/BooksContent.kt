@@ -15,6 +15,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_reading_
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.common.components.SortFilterButton
+import snd.komelia.ui.common.itemlist.LetterHeading
 import snd.komelia.ui.library.BrowseFiltersSheet
 import snd.komelia.ui.library.booksAppliedFilters
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_show_books
@@ -139,6 +140,8 @@ fun LazyGridScope.SeriesBooksContent(
     endlessScroll: Boolean = false,
     /** Browse > Books: the count / Sort / applied-filter chips replace the toolbar's own count and button. */
     browseChips: (@Composable (totalBooks: Int) -> Unit)? = null,
+    /** Browse > Books' "Split by letter": each book's letter; a pinned heading starts each letter. */
+    letterOf: ((KomeliaBook) -> Char)? = null,
 ) {
     if (booksLoadState is LoadState.Success<BooksData>) {
         val booksState = booksLoadState.value
@@ -174,6 +177,7 @@ fun LazyGridScope.SeriesBooksContent(
             dimRead = series != null,
             // Browse says "nothing matches" under its chips instead
             showEmptyText = browseChips == null,
+            letterOf = if (booksState.selectionMode) null else letterOf,
         )
 
         if (!booksState.selectionMode && !endlessScroll) {
@@ -234,6 +238,7 @@ private fun LazyGridScope.BooksContent(
     upNextReading: Boolean,
     dimRead: Boolean,
     showEmptyText: Boolean = true,
+    letterOf: ((KomeliaBook) -> Char)? = null,
 ) {
     if (books.isEmpty()) {
         if (showEmptyText) item(span = { GridItemSpan(maxLineSpan) }) {
@@ -253,6 +258,7 @@ private fun LazyGridScope.BooksContent(
                     upNextBookId = if (selectionMode) null else upNextBookId,
                     upNextReading = upNextReading,
                     dimRead = dimRead && !selectionMode,
+                    letterOf = letterOf,
                 )
             }
 
@@ -263,6 +269,7 @@ private fun LazyGridScope.BooksContent(
                 bookMenuActions = if (selectionMode) null else bookMenuActions,
                 selectedBooks = selectedBooks,
                 onBookSelect = onBookSelect,
+                letterOf = letterOf,
             )
         }
 
@@ -670,8 +677,14 @@ private fun LazyGridScope.BooksGrid(
     upNextBookId: KomgaBookId? = null,
     upNextReading: Boolean = false,
     dimRead: Boolean = false,
+    letterOf: ((KomeliaBook) -> Char)? = null,
 ) {
-    items(books) { book ->
+    books.forEachIndexed { i, book ->
+        if (letterOf != null && (i == 0 || letterOf(book) != letterOf(books[i - 1]))) {
+            val letter = letterOf(book)
+            stickyHeader(key = "letter-$i-$letter") { LetterHeading(letter) }
+        }
+        item {
         Column {
             val upNext = book.id == upNextBookId
             BookImageCard(
@@ -698,6 +711,7 @@ private fun LazyGridScope.BooksGrid(
             }
             Spacer(Modifier.height(15.dp))
         }
+        }
 
     }
 }
@@ -710,8 +724,13 @@ fun LazyGridScope.BooksList(
 
     selectedBooks: List<KomeliaBook> = emptyList(),
     onBookSelect: ((KomeliaBook) -> Unit)? = null,
+    letterOf: ((KomeliaBook) -> Char)? = null,
 ) {
-    books.forEach { book ->
+    books.forEachIndexed { i, book ->
+        if (letterOf != null && (i == 0 || letterOf(book) != letterOf(books[i - 1]))) {
+            val letter = letterOf(book)
+            stickyHeader(key = "letter-$i-$letter") { LetterHeading(letter) }
+        }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 BookDetailedListCard(

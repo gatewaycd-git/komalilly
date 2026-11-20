@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import snd.komelia.settings.model.AlphabetStripStyle
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total_desc
@@ -153,6 +154,37 @@ class LibrarySettingsScreen : Screen {
                     vm.alphabetStrip.collectAsState().value,
                     { vm.setAlphabetStrip(it) },
                 )
+                // its look, only while it's on
+                if (vm.alphabetStrip.collectAsState().value) {
+                    val style = vm.alphabetStripStyle.collectAsState().value
+                    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
+                        Text(stringResource(Res.string.settings_alphabet_strip_style))
+                        Text(
+                            stringResource(
+                                if (style == AlphabetStripStyle.PILL) Res.string.settings_alphabet_strip_style_pill_desc
+                                else Res.string.settings_alphabet_strip_style_thumb_desc
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(top = 4.dp),
+                        ) {
+                            listOf(
+                                AlphabetStripStyle.PILL to Res.string.settings_alphabet_strip_style_pill,
+                                AlphabetStripStyle.THUMB to Res.string.settings_alphabet_strip_style_thumb,
+                            ).forEach { (option, label) ->
+                                FilterChip(
+                                    selected = style == option,
+                                    onClick = { vm.setAlphabetStripStyle(option) },
+                                    label = { Text(stringResource(label)) },
+                                    modifier = Modifier.cursorForHand(),
+                                )
+                            }
+                        }
+                    }
+                }
                 RowDivider()
                 SwitchRow(
                     stringResource(Res.string.appearance_show_deleted),

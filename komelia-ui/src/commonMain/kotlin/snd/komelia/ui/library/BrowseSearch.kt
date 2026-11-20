@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.draw.clip
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_split_by_letter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -239,9 +243,12 @@ fun BrowseFilterChipsRow(
     modifier: Modifier = Modifier,
     /** Nothing matches the search and filters: say so under the chips instead of leaving the page blank. */
     noResults: Boolean = false,
+    /** "Split by letter" (null: not offered, i.e. the A-Z strip isn't showing). */
+    split: Boolean? = null,
+    onSplitChange: (Boolean) -> Unit = {},
 ) {
     Column(modifier) {
-        ChipsRow(countLabel, sortChoices, applied, onClearAll)
+        ChipsRow(countLabel, sortChoices, applied, onClearAll, split, onSplitChange)
         if (noResults) {
             Text(
                 stringResource(Res.string.browse_no_results),
@@ -260,6 +267,8 @@ private fun ChipsRow(
     sortChoices: List<SortChoice>,
     applied: List<AppliedFilter>,
     onClearAll: () -> Unit,
+    split: Boolean?,
+    onSplitChange: (Boolean) -> Unit,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -279,6 +288,7 @@ private fun ChipsRow(
             )
         }
         SortChip(sortChoices)
+        if (split != null) SplitChip(split, onSplitChange)
         applied.forEach { filter ->
             val remove = stringResource(Res.string.browse_remove_filter, filter.label)
             Row(
@@ -306,6 +316,34 @@ private fun ChipsRow(
                 Text(stringResource(Res.string.browse_clear_all), fontWeight = FontWeight.Medium)
             }
         }
+    }
+}
+
+/** "Split by letter": an outlined chip, filled with a tick while on. */
+@Composable
+private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .then(
+                if (split) Modifier.background(colors.secondaryContainer, pillShape())
+                else Modifier.border(1.dp, colors.outlineVariant, pillShape())
+            )
+            .clip(pillShape())
+            .toggleable(value = split, role = Role.Switch, onValueChange = onSplitChange)
+            .cursorForHand()
+            .padding(horizontal = 11.dp, vertical = 6.dp),
+    ) {
+        if (split) {
+            Icon(Icons.Default.Check, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(
+            stringResource(Res.string.browse_split_by_letter),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (split) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        )
     }
 }
 

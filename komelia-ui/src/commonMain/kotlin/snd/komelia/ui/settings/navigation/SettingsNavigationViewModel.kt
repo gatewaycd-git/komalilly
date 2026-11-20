@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
+import snd.komelia.settings.model.AlphabetStripStyle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -117,6 +118,10 @@ class SettingsNavigationViewModel(
     fun setSeriesCountTotal(total: Boolean) = screenModelScope.launch { settingsRepository.putSeriesCountTotal(total) }
     val alphabetStrip = settingsRepository.getAlphabetStrip().stateIn(screenModelScope, Eagerly, true)
     fun setAlphabetStrip(show: Boolean) = screenModelScope.launch { settingsRepository.putAlphabetStrip(show) }
+    val alphabetStripStyle = settingsRepository.getAlphabetStripStyle()
+        .stateIn(screenModelScope, Eagerly, AlphabetStripStyle.PILL)
+    fun setAlphabetStripStyle(style: AlphabetStripStyle) =
+        screenModelScope.launch { settingsRepository.putAlphabetStripStyle(style) }
     val hideLocalEditTools = settingsRepository.getHideLocalEditTools().stateIn(screenModelScope, Eagerly, false)
     fun setHideLocalEditTools(hide: Boolean) =
         screenModelScope.launch { settingsRepository.putHideLocalEditTools(hide) }

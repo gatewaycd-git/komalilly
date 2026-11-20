@@ -3,6 +3,9 @@ package snd.komelia.ui.library
 
 import snd.komelia.ui.LocalAlphabetStrip
 import snd.komelia.ui.common.itemlist.AlphabetJump
+import snd.komelia.ui.common.itemlist.letterOf
+import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.ui.common.itemlist.letterHeadings
 import snd.komelia.ui.common.itemlist.AlphabetStrip
 import snd.komelia.ui.common.itemlist.AlphabetStripWidth
 import snd.komelia.ui.LocalEndlessScroll
@@ -199,11 +202,18 @@ class LibraryScreen(
 
                         when (vm.currentTab) {
                             // the library's actions (scan, refresh metadata, ...) live only in the libraries drawer
-                            SERIES -> BrowseTab(seriesTabState = vm.seriesTabState, applied = seriesFilters)
+                            SERIES -> BrowseTab(
+                                seriesTabState = vm.seriesTabState,
+                                applied = seriesFilters,
+                                split = vm.splitSeries.collectAsState().value,
+                                onSplitChange = { vm.setSplitSeries(it) },
+                            )
                             BOOKS -> BooksTab(
                                 booksState = vm.booksTabState,
                                 cardWidth = vm.cardWidth.collectAsState().value,
                                 applied = booksFilters,
+                                split = vm.splitBooks.collectAsState().value,
+                                onSplitChange = { vm.setSplitBooks(it) },
                             )
 
                             COLLECTIONS -> CollectionsTab(vm.collectionsTabState)
@@ -220,6 +230,8 @@ class LibraryScreen(
     private fun BrowseTab(
         seriesTabState: LibrarySeriesTabState,
         applied: List<AppliedFilter>,
+        split: Boolean,
+        onSplitChange: (Boolean) -> Unit,
     ) {
         val navigator = LocalNavigator.currentOrThrow
         LaunchedEffect(seriesTabState) { seriesTabState.initialize(seriesFilter) }
@@ -236,6 +248,14 @@ class LibraryScreen(
 
             else -> {
                 val loading = state is Loading || state is Uninitialized
+                val endless = LocalEndlessScroll.current
+                val alphabet = seriesTabState.letters.collectAsState().value
+                    .takeIf { LocalAlphabetStrip.current && it.isNotEmpty() }
+                    ?.let {
+                        val offset = if (endless) 0
+                        else (seriesTabState.currentSeriesPage - 1) * seriesTabState.pageLoadSize.collectAsState().value
+                        AlphabetJump(it, seriesTabState::loadUpTo, listOffset = offset)
+                    }
                 SeriesListContent(
                     series = seriesTabState.series,
                     seriesActions = seriesTabState.seriesMenuActions(),
@@ -258,9 +278,9 @@ class LibraryScreen(
 
                     minSize = seriesTabState.cardWidth.collectAsState().value,
                     onLoadMore = if (LocalEndlessScroll.current) seriesTabState::loadMore else null,
-                    alphabet = seriesTabState.letters.collectAsState().value
-                        .takeIf { LocalAlphabetStrip.current && it.isNotEmpty() }
-                        ?.let { AlphabetJump(it, seriesTabState::loadUpTo) },
+                    alphabet = alphabet,
+                    // "Split by letter": a pinned heading per letter of the sort title
+                    letterOf = if (alphabet != null && split) { s -> letterOf(s.metadata.titleSort) } else null,
                     browseChips = {
                         val total = seriesTabState.totalSeriesCount
                         val searching = seriesTabState.filterState.state.collectAsState().value.searchTerm.isNotBlank()
@@ -273,6 +293,8 @@ class LibraryScreen(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             noResults = !loading && total == 0 &&
                                 (applied.isNotEmpty() || searching),
+                            split = if (alphabet != null) split else null,
+                            onSplitChange = onSplitChange,
                         )
                     },
                 )
@@ -285,6 +307,8 @@ class LibraryScreen(
         booksState: SeriesBooksState,
         cardWidth: Dp,
         applied: List<AppliedFilter>,
+        split: Boolean,
+        onSplitChange: (Boolean) -> Unit,
     ) {
         val navigator = LocalNavigator.currentOrThrow
         val coroutineScope = rememberCoroutineScope()
@@ -327,7 +351,23 @@ class LibraryScreen(
         // the A-Z strip, as on the Series tab: on, sorted by title, and not while selecting books
         val alphabet = booksState.letters.collectAsState().value
             .takeIf { LocalAlphabetStrip.current && it.isNotEmpty() && booksData?.selectionMode != true }
-            ?.let { AlphabetJump(it, booksState::loadUpTo) }
+            ?.let {
+                val offset = if (endlessScroll || booksData == null) 0
+                else (booksData.currentPage - 1) * booksData.pageSize
+                AlphabetJump(it, booksState::loadUpTo, listOffset = offset)
+            }
+        // "Split by letter": by title, or by series name in the number order
+        val sort = booksState.filterState.state.collectAsState().value.sortOrder
+        val seriesLetters = booksState.seriesLetters.collectAsState().value
+        val bookLetter: ((KomeliaBook) -> Char)? = when {
+            alphabet == null || !split -> null
+            sort.groupsBySeries -> { book -> seriesLetters[book.seriesId] ?: '#' }
+            else -> { book -> letterOf(book.metadata.title) }
+        }
+        val headings = remember(booksData?.books, bookLetter) {
+            val books = booksData?.books.orEmpty()
+            bookLetter?.let { f -> letterHeadings(books.size) { f(books[it]) } }.orEmpty()
+        }
         Box {
         LazyVerticalGrid(
             state = scrollState,
@@ -362,12 +402,18 @@ class LibraryScreen(
                         // the Series grid puts its row spacing (15dp) under the chips; the books grid doesn't
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp + 15.dp),
                         noResults = total == 0,
+                        split = if (alphabet != null) split else null,
+                        onSplitChange = onSplitChange,
                     )
                 },
+                letterOf = bookLetter,
             )
         }
         // the chips row comes before the first book
-        if (alphabet != null) AlphabetStrip(alphabet, scrollState, itemsBefore = 1)
+        if (alphabet != null) AlphabetStrip(
+            alphabet, scrollState, itemsBefore = 1, headings = headings,
+            loadedCount = booksData?.books?.size ?: 0,
+        )
         }
         if (endlessScroll) LoadMoreOnScroll(scrollState, booksState::loadMore)
     }

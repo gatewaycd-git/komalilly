@@ -66,6 +66,8 @@ fun SeriesLazyCardGrid(
     onLoadMore: (() -> Unit)? = null,
     /** fork: the A-Z strip at the right edge (Browse, sorted by title). */
     alphabet: AlphabetJump? = null,
+    /** fork: "Split by letter": each series' letter; a pinned heading starts each letter. */
+    letterOf: ((KomeliaSeries) -> Char)? = null,
 
     modifier: Modifier = Modifier,
 
@@ -98,7 +100,13 @@ fun SeriesLazyCardGrid(
                 beforeContent()
             }
 
-            items(items = series, key = { it.id.value }) { series ->
+            val all = series
+            all.forEachIndexed { i, series ->
+                if (letterOf != null && (i == 0 || letterOf(series) != letterOf(all[i - 1]))) {
+                    val letter = letterOf(series)
+                    stickyHeader(key = "letter-$i-$letter") { LetterHeading(letter) }
+                }
+                item(key = series.id.value) {
                 val isSelected = remember(selectedSeries) { selectedSeries.any { it.id == series.id } }
                 DraggableImageCard(
                     key = series.id.value,
@@ -113,6 +121,7 @@ fun SeriesLazyCardGrid(
                         onSeriesSelect = onSeriesSelect?.let { { onSeriesSelect(series) } },
                         modifier = Modifier.fillMaxSize()
                     )
+                }
                 }
             }
 
@@ -132,7 +141,12 @@ fun SeriesLazyCardGrid(
 
         VerticalScrollbarWithFullSpans(gridState, Modifier.align(Alignment.TopEnd), 2)
         // the header row (beforeContent) comes before the first series
-        if (alphabet != null && alphabet.letters.isNotEmpty()) AlphabetStrip(alphabet, gridState, itemsBefore = 1)
+        if (alphabet != null && alphabet.letters.isNotEmpty()) {
+            val headings = remember(series, letterOf) {
+                letterOf?.let { f -> letterHeadings(series.size) { f(series[it]) } }.orEmpty()
+            }
+            AlphabetStrip(alphabet, gridState, itemsBefore = 1, headings = headings, loadedCount = series.size)
+        }
     }
     if (onLoadMore != null) LoadMoreOnScroll(gridState, onLoadMore)
 }

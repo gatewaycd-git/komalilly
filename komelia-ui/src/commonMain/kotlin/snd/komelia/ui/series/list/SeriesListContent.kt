@@ -82,6 +82,8 @@ fun SeriesListContent(
     browseChips: (@Composable () -> Unit)? = null,
     /** fork: Browse's A-Z strip, when on and sorted by title. */
     alphabet: AlphabetJump? = null,
+    /** fork: Browse's "Split by letter": each series' letter for the pinned headings. */
+    letterOf: ((KomeliaSeries) -> Char)? = null,
 ) {
     Column {
         if (editMode) {
@@ -133,6 +135,7 @@ fun SeriesListContent(
             minSize = minSize,
             onLoadMore = onLoadMore,
             alphabet = if (editMode) null else alphabet,
+            letterOf = letterOf,
         )
         val width = LocalWindowWidth.current
         if ((width == COMPACT || width == MEDIUM) && selectedSeries.isNotEmpty()) {
