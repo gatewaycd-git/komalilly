@@ -735,6 +735,10 @@
     <string name="appearance_reader_follows_off">Pages keep a black background</string>
     <string name="appearance_cards">Display</string>
     <string name="appearance_card_width">Card width</string>
+    <plurals name="appearance_covers_per_row">
+        <item quantity="one">%1$d cover per row in Browse on this screen</item>
+        <item quantity="other">%1$d covers per row in Browse on this screen</item>
+    </plurals>
     <string name="appearance_status_colours">Status colours</string>
     <string name="appearance_status_colours_desc">These stay the same with every palette.</string>
     <string name="appearance_status_warning">Server not responding</string>
@@ -1477,5 +1481,5 @@
     <string name="experimental_series_count_total">Count shows total books</string>
     <string name="experimental_series_count_total_desc">The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).</string>
     <string name="settings_alphabet_strip">A–Z strip in Browse</string>
-    <string name="settings_alphabet_strip_desc">Letters beside the Browse list, sorted by title, to jump straight to a letter.</string>
+    <string name="settings_alphabet_strip_desc">Letters beside Browse's Series and Books lists, while sorted by title, to jump straight to a letter.</string>
 </resources>

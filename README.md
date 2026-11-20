@@ -17,7 +17,7 @@ Changes compared to upstream:
   with that letter (tap, or drag along the strip); letters with nothing are dimmed, "#" holds digits and signs.
   Positions come from counting per first letter (series: sort title; books: title) with the same library, filters and
   search (Books: only books listed, so offline only downloaded ones); a jump loads everything up to that point in one
-  request (endless scroll) or opens its page. Hidden while selecting books.
+  request (endless scroll) or opens its page. Hidden while selecting books. One switch covers both tabs.
 - **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
   only never-opened books). Settings > Advanced > Experimental > "Count shows total books" (off) makes it count all
   of the series' books instead (app V39, with the A–Z switch).
@@ -149,10 +149,13 @@ Changes compared to upstream:
   second colour first, then any other palette's colour, then a rainbow swatch for a colour of your own, on any
   palette. The descriptions under these rows are gone.
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
-  live preview made from your own library: the series you're reading, its books as real cards at your card width,
+  live preview made from your own library: the series you're reading, its books as a shrunk copy of Browse's grid,
   and the page you're on in the reader. The preview book is the last one you read (else the first book of the
   alphabetically first series). The Card width slider is in Appearance > Style (under Text size): the preview's
-  cards follow it while you drag, and it's saved when you let go.
+  cover row is Browse's grid at that width, as many covers per row as fit this screen ("N covers per row in Browse
+  on this screen"), shrunk to the preview's width in a box of fixed height, so dragging changes the number and size
+  of the covers without moving the rest of the preview; it's saved when you let go. In two columns (landscape
+  tablets) the preview may take nearly the whole height, so the reader strip is no longer squeezed out.
 - **Palette strength** (Settings > Appearance): Subtle (the default, as before), Stronger or Strongest sets how far
   a palette colours the backgrounds and cards, not only the accent. Stronger doubles the lean and tints Marigold
   and Bluebell; Strongest also leans every palette toward its own colour (Moss greenish, Rose pinkish). Black

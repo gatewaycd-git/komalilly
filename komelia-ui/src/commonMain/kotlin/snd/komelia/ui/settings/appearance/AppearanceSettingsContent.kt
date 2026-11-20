@@ -24,6 +24,13 @@ import sh.calvin.reorderable.ReorderableColumn
 import snd.komelia.ui.common.cards.CoverShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
+import snd.komga.client.book.KomgaBookId
+import snd.komelia.ui.theme.LocalPageLayout
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalWindowInfo
 import snd.komelia.ui.theme.coverShape
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.core.animateDpAsState
@@ -574,23 +581,27 @@ private class PreviewPin {
  * Keeps the preview in view: once the page scrolls past it, it stays at the top and the settings scroll under it, so
  * a change shows in the preview as it is made. While pinned it floats: it lifts on a shadow and the settings stay
  * visible around its corners as they pass beneath. Only when the preview leaves room for the settings (at most 65%
- * of the visible height); otherwise it scrolls away as before. [floats] is false where nothing passes under it (the
- * two-column layout).
+ * of the visible height, nearly all of it in two columns); otherwise it scrolls away as before. [floats] is false
+ * where nothing passes under it (the two-column layout).
  */
 @Composable
 private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Composable () -> Unit) {
     val scroll = LocalSettingsScroll.current
+    // settings scroll under a floating preview, so it may take 65% of the height; in two columns nothing passes
+    // under it and it may take nearly all of it (landscape tablets would otherwise squeeze out the reader strip)
+    val limit = if (floats) 0.65f else 0.97f
     // how far below the top of the page the preview sits, and how tall it is
     var gap by remember { mutableIntStateOf(0) }
     var height by remember { mutableIntStateOf(0) }
     val pinned by remember(scroll) {
-        derivedStateOf { scroll != null && height <= scroll.viewportSize * 0.65f && scroll.value > gap }
+        derivedStateOf { scroll != null && height <= scroll.viewportSize * limit && scroll.value > gap }
     }
     val lift by animateDpAsState(if (pinned && floats) 12.dp else 0.dp)
     // the most the preview may take: just under the pinning limit, so a preview that can shrink (the reader strip)
     // does, and still pins on shorter screens; generous while the page's height isn't known yet
     val density = LocalDensity.current
-    val maxHeight = scroll?.viewportSize?.takeIf { it > 0 }?.let { with(density) { (it * 0.64f).toDp() } } ?: 2000.dp
+    val maxHeight = scroll?.viewportSize?.takeIf { it > 0 }
+        ?.let { with(density) { (it * (limit - 0.01f)).toDp() } } ?: 2000.dp
     Box(
         Modifier
             .heightIn(max = maxHeight)
@@ -642,33 +653,7 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                         Button(onClick = {}) { Text(readLabel(current), maxLines = 1) }
                     }
                     Spacer(Modifier.height(10.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    ) {
-                        preview.books.forEach { book ->
-                            val reading = book.id == current.id
-                            Column {
-                                BookImageCard(
-                                    book = book,
-                                    modifier = Modifier
-                                        .width(cardWidth)
-                                        .then(
-                                            if (reading) Modifier.border(
-                                                3.dp, MaterialTheme.colorScheme.tertiary, CoverShape
-                                            ) else Modifier
-                                        ),
-                                )
-                                if (reading) Text(
-                                    stringResource(Res.string.appearance_reading_label),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.padding(top = 2.dp),
-                                )
-                            }
-                        }
-                    }
+                    MiniatureBrowseRow(preview.books.ifEmpty { listOf(current) }, current.id, cardWidth)
                     Spacer(Modifier.height(10.dp))
                     BadgeExamples(preview)
                     Spacer(Modifier.height(10.dp))
@@ -682,6 +667,84 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                 }
             }
         }
+    }
+}
+
+/**
+ * The cover row of the preview: Browse's grid at your card width, as many covers per row as fit this screen, shrunk
+ * to the preview's width. The box keeps one height whatever the card width, so changing it never moves the rest of
+ * the preview: wider cards mean fewer, bigger covers (cut off at the bottom like a grid that goes on), narrower
+ * ones more and smaller.
+ */
+@Composable
+private fun MiniatureBrowseRow(books: List<KomeliaBook>, currentId: KomgaBookId, cardWidth: Dp) {
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current.containerSize
+    val margin = LocalPageLayout.current.margin
+    val gap = 15.dp
+    // the width Browse's grid gets (the window less its page margins), and how GridCells.Adaptive fills it
+    val gridWidth = with(density) { window.width.toDp() } - margin * 2
+    val columns = ((gridWidth + gap) / (cardWidth + gap)).toInt().coerceAtLeast(1)
+    val cell = (gridWidth - gap * (columns - 1)) / columns
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val scale = (maxWidth / gridWidth).coerceAtMost(1f)
+        // fixed height: one row of 250dp-wide covers (the middle of the slider), shrunk the same way, but no more
+        // than a fifth of the window's height so short (landscape) screens keep room for the rest of the preview
+        val windowHeight = with(density) { window.height.toDp() }
+        val boxHeight = (250.dp / 0.703f * scale * 1.1f).coerceAtMost(windowHeight / 5)
+        Box(Modifier.fillMaxWidth().height(boxHeight).clipToBounds()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(gap),
+                modifier = Modifier
+                    .layout { measurable, constraints ->
+                        // laid out at full size, drawn shrunk from the top left corner; it reports no more than the
+                        // box's size (a larger one would be centred, cutting off the top) and the box clips the rest
+                        val placeable = measurable.measure(Constraints.fixedWidth(gridWidth.roundToPx()))
+                        layout(
+                            (placeable.width * scale).roundToInt().coerceAtMost(constraints.maxWidth),
+                            (placeable.height * scale).roundToInt().coerceAtMost(constraints.maxHeight),
+                        ) {
+                            placeable.placeWithLayer(0, 0) {
+                                scaleX = scale
+                                scaleY = scale
+                                transformOrigin = TransformOrigin(0f, 0f)
+                            }
+                        }
+                    },
+            ) {
+                // two rows, the books repeated as needed, so small cards still fill the box like a real grid
+                repeat(2) { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        repeat(columns) { col ->
+                            val book = books[(row * columns + col) % books.size]
+                            val reading = book.id == currentId && row == 0 && col < books.size
+                            BookImageCard(
+                                book = book,
+                                modifier = Modifier
+                                    .width(cell)
+                                    .then(
+                                        if (reading) Modifier.border(
+                                            3.dp, MaterialTheme.colorScheme.tertiary, CoverShape
+                                        ) else Modifier
+                                    ),
+                            )
+                        }
+                    }
+                }
+            }
+            // a soft edge where the grid is cut off
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(24.dp).background(
+                    Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.surfaceContainerLow))
+                )
+            )
+        }
+        Text(
+            pluralStringResource(Res.plurals.appearance_covers_per_row, columns, columns),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = boxHeight + 4.dp),
+        )
     }
 }
 
