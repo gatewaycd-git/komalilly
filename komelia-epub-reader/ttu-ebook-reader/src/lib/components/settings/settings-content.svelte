@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
   import { faPlus, faSpinner} from '@fortawesome/free-solid-svg-icons';
   import ButtonToggleGroup from '$lib/components/button-toggle-group/button-toggle-group.svelte';
@@ -168,7 +169,7 @@
           }}
       >
         <button
-            class="m-1 rounded-md border-2 border-gray-400 p-2 text-lg"
+            class="m-1 rounded-md border-2 border-app-outline p-2 text-lg"
             onclick={() =>
                   dialogManager.dialogs$.next([
                     {

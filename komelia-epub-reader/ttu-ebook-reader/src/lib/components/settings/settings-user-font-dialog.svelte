@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
   import DialogTemplate from '$lib/components/dialog-template.svelte';
   import SvelteUserFontAdd from '$lib/components/settings/settings-user-font-add.svelte';
@@ -59,14 +60,14 @@
         {#each tabs as tab (tab)}
           <li class="flex-1">
             <button
-                class="relative flex items-center justify-center gap-2 px-1 py-3 hover:text-blue-700"
-                class:text-blue-700={currentTab === tab}
+                class="relative flex items-center justify-center gap-2 px-1 py-3 hover:text-app-primary"
+                class:text-app-primary={currentTab === tab}
                 class:after:absolute={currentTab === tab}
                 class:after:left-0={currentTab === tab}
                 class:after:bottom-0={currentTab === tab}
                 class:after:h-0.5={currentTab === tab}
                 class:after:w-full={currentTab === tab}
-                class:after:bg-blue-700={currentTab === tab}
+                class:after:bg-app-primary={currentTab === tab}
                 class:text-gray-500={currentTab !== tab}
                 onclick={() => (currentTab = tab)}
             >
@@ -87,7 +88,7 @@
                   tabindex="0"
                   role="button"
                   title="Click to select Font"
-                  class="hover:text-blue-700"
+                  class="hover:text-app-primary"
                   onclick={() => selectFont(userFont)}
                   onkeyup={dummyFn}
               >
@@ -97,7 +98,7 @@
                   tabindex="0"
                   role="button"
                   title="Remove Font"
-                  class="hover:text-blue-700"
+                  class="hover:text-app-primary"
                   onclick={() => removeFont(userFont)}
                   onkeyup={dummyFn}
               >

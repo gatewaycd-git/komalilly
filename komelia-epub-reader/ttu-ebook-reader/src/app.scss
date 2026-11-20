@@ -1,3 +1,4 @@
+/* Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. */
 /* Write your global styles here, in SCSS syntax. Variables and mixins from the src/variables.scss file are available here without importing */
 /* Write your global styles here, in PostCSS syntax */
 @tailwind base;
@@ -8,6 +9,17 @@
   --font-color: rgba(0, 0, 0, 0.87);
   --background-color: #eceff1;
   scrollbar-color: #c1c1c1 #c1c1c100;
+  /* fork: the reader's controls (header, menus, settings, dialogs) in the app's colours; set from
+     getAppTheme() in main.ts. These defaults are the reader's own colours. */
+  --app-bar: #374151;
+  --app-on-bar: #ffffff;
+  --app-primary: #374151;
+  --app-on-primary: #ffffff;
+  --app-surface: #ffffff;
+  --app-on-surface: rgba(0, 0, 0, 0.87);
+  --app-outline: #9ca3af;
+  --app-tooltip: #333333;
+  --app-on-tooltip: #ffffff;
 }
 
 .book-cover {

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme.
 /**
  * @license BSD-3-Clause
  * Copyright (c) 2024, ッツ Reader Authors
@@ -42,6 +43,21 @@ export interface ExternalFunctionsWindow extends Window {
   setFullscreen(enabled: boolean): Promise<CallbackResponse<undefined>>
 
   completeBook(): Promise<CallbackResponse<undefined>>
+
+  // fork: the app's colours for the reader's controls (absent in older app versions)
+  getAppTheme?(): Promise<CallbackResponse<AppTheme | null>>
+}
+
+/** fork: the app's colours (hex), as the app sends them; see applyAppTheme in main.ts. */
+export interface AppTheme {
+  dark: boolean;
+  primary: string;
+  onPrimary: string;
+  background: string;
+  surface: string;
+  onSurface: string;
+  surfaceVariant: string;
+  onSurfaceVariant: string;
 }
 
 interface CallbackResponse<T> {
@@ -118,6 +134,11 @@ export class ExternalFunctions {
 
   async isFullscreenAvailable(): Promise<boolean> {
     return this.windowFunctions.isFullscreenAvailable().then((result) => result.result)
+  }
+
+  async getAppTheme(): Promise<AppTheme | null> {
+    if (!this.windowFunctions.getAppTheme) return null
+    return this.windowFunctions.getAppTheme().then((result) => result.result).catch(() => null)
   }
 
   async completeBook(): Promise<undefined> {

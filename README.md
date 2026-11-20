@@ -240,9 +240,13 @@ Changes compared to upstream:
   details" (off by default); ISBN and the rest of the metadata stay.
 - **Text size** (Settings > Appearance): Automatic makes text a little bigger on tablets (about 8% on medium widths,
   12% on wide ones; phones and desktop unchanged), or pick Small, Medium or Large.
-- **EPUB reader follows the theme**: the Komga EPUB reader's toolbars and menus use the app's light/dark mode and
-  accent. Its own reading themes for the page itself are unchanged. (The reader bundles are built with
-  `./gradlew buildEpubReaders`, which now keeps the bundled license file.)
+- **EPUB readers follow the theme**: the Komga EPUB reader's toolbars and menus, and the ッツ (ttsu) reader's header
+  bar, menus, settings page, dialogs, option buttons and tooltips, use the app's light/dark mode, accent and surfaces
+  (both readers ask the app through `getAppTheme`; ttsu waits up to half a second for it before showing, and keeps
+  its own colours with an older app). Their own reading themes for the page itself are unchanged. The ttsu changes
+  are in its Svelte/Tailwind sources (BSD 3-Clause; each changed file says so at the top). (The reader bundles are
+  built with `./gradlew buildEpubReaders`, which now keeps the bundled license file; build the APK in a separate
+  Gradle run afterwards, or it can package the previous bundle.)
 - **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the
   server's trash is emptied) are left out of every list by default; Settings > Library & browsing > "Show unavailable books"
   brings them back.

@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
   import {dummyFn} from '$lib/functions/utils';
   import {availableSystemFonts$} from "$lib/data/store";
@@ -35,13 +36,13 @@
 >
   <div class="w-full">
     <button type="button"
-            class="inline-flex w-full rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+            class="inline-flex w-full rounded-md bg-app-surface px-3 py-2 text-sm font-semibold text-app-on-surface shadow-sm ring-1 ring-inset ring-app-outline hover:brightness-95"
             aria-expanded="true"
             aria-haspopup="true"
             onclick={() =>showOptions=true}
     >
       {textValue}
-      <svg class="-mr-1 size-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+      <svg class="-mr-1 size-5 text-app-outline" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
         <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
       </svg>
     </button>
@@ -49,7 +50,7 @@
 
   {#if showOptions}
     <div
-        class="max-h-80 max-w-60vw absolute inset-x-0 top-10 z-10 rounded bg-[#333] text-sm font-bold text-white md:max-w-lg overflow-auto"
+        class="max-h-80 max-w-60vw absolute inset-x-0 top-10 z-10 rounded bg-app-tooltip text-sm font-bold text-app-on-tooltip md:max-w-lg overflow-auto"
         onfocusout={() =>  {
             showOptions=false
         }}
@@ -59,7 +60,7 @@
             data-popover
             tabindex="0"
             role="button"
-            class="px-4 py-2 text-sm hover:bg-gray-700"
+            class="px-4 py-2 text-sm hover:bg-app-primary hover:text-app-on-primary"
             onclick={() => {
                 textValue= font
                 showOptions = false

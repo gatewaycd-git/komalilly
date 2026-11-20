@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
   import type { CustomThemeValue, ThemeOption } from '$lib/data/theme-option';
   import { createEventDispatcher } from 'svelte';
@@ -34,7 +35,7 @@
 <span>{label}</span>
 <input
   type="color"
-  class="border border-black"
+  class="border border-app-outline"
   value={values.hexExpression}
   on:change={handleColorChange}
 />

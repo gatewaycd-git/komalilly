@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
   import {popovers} from '$lib/components/popover/popover';
   import {CLOSE_POPOVER} from '$lib/data/events';
@@ -153,7 +154,7 @@
 {#if isOpen}
   <div
       data-popover
-      class="max-w-60vw absolute z-10 rounded bg-[#333] text-sm font-bold text-white md:max-w-lg"
+      class="max-w-60vw absolute z-10 rounded bg-app-tooltip text-sm font-bold text-app-on-tooltip md:max-w-lg"
       class:whitespace-pre-wrap={contentText}
       bind:this={popoverElement}
   >

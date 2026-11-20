@@ -1,4 +1,5 @@
-<section class=" mdc-elevation--z24 rounded bg-white p-6">
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
+<section class=" mdc-elevation--z24 rounded bg-app-surface text-app-on-surface p-6">
   <h2 class="weight-medium mb-5 text-xl"><slot name="header" /></h2>
   <slot name="content" />
   <footer class="flex flex-wrap items-center justify-end pt-5">

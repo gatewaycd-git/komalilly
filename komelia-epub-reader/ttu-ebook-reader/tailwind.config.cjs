@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme.
 /* eslint-disable global-require */
 const plugin = require('tailwindcss/plugin');
 
@@ -10,7 +11,17 @@ const config = {
         serif: ['Noto Serif JP', 'serif']
       },
       colors: {
-        'background-color': 'var(--background-color)'
+        'background-color': 'var(--background-color)',
+        // fork: the app's colours for the reader's controls (see app.scss)
+        'app-bar': 'var(--app-bar)',
+        'app-on-bar': 'var(--app-on-bar)',
+        'app-primary': 'var(--app-primary)',
+        'app-on-primary': 'var(--app-on-primary)',
+        'app-surface': 'var(--app-surface)',
+        'app-on-surface': 'var(--app-on-surface)',
+        'app-outline': 'var(--app-outline)',
+        'app-tooltip': 'var(--app-tooltip)',
+        'app-on-tooltip': 'var(--app-on-tooltip)'
       },
       spacing: {
         21: '5.25rem'

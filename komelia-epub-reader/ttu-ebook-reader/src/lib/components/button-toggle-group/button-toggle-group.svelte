@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
   import {faPen, faTrash} from '@fortawesome/free-solid-svg-icons';
   import type {ToggleOption} from '$lib/components/button-toggle-group/toggle-option';
@@ -28,12 +29,14 @@
     <div class="flex">
       <button
           title={option.id}
-          class="m-1 rounded-md border-2 border-gray-400 p-2 text-black text-lg"
+          class="m-1 rounded-md border-2 p-2 text-lg"
           class:border-4={option.thickBorders && option.id === selectedOptionId}
-          class:border-blue-300={option.id === selectedOptionId}
-          class:bg-gray-700={option.id === selectedOptionId}
-          class:text-white={(option.id === selectedOptionId)}
-          class:bg-white={(option.id !== selectedOptionId )}
+          class:border-app-primary={option.id === selectedOptionId}
+          class:border-app-outline={option.id !== selectedOptionId}
+          class:bg-app-primary={option.id === selectedOptionId}
+          class:text-app-on-primary={(option.id === selectedOptionId)}
+          class:bg-app-surface={(option.id !== selectedOptionId )}
+          class:text-app-on-surface={(option.id !== selectedOptionId )}
           style={mapToStyleString(option.style)}
           on:click={() => (selectedOptionId = option.id)}
       >
