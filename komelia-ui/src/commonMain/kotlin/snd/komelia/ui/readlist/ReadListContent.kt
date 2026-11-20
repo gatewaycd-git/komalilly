@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.readlist
 
+import androidx.compose.foundation.layout.widthIn
+import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,9 +98,15 @@ fun ReadListContent(
         }
 
         if (readList.summary.isNotBlank()) {
-            Text(readList.summary)
+            // fork: the summary keeps the page margin and a readable line length
+            Text(
+                readList.summary,
+                modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin)
+                    .widthIn(max = LocalPageLayout.current.readingWidth),
+            )
             Spacer(Modifier.height(5.dp))
-            HorizontalDivider()
+            HorizontalDivider(Modifier.padding(horizontal = LocalPageLayout.current.margin))
+            Spacer(Modifier.height(10.dp))
         }
         BookLazyCardGrid(
             books = books,
@@ -138,7 +146,11 @@ private fun ReadListToolbar(
     onPageSizeChange: (Int) -> Unit,
 ) {
     Row(
-        modifier = Modifier.padding(start = 10.dp),
+        // fork: the back arrow lines up with the page margin (16 / 24 / 32dp)
+        modifier = Modifier.padding(
+            start = (LocalPageLayout.current.margin - 12.dp).coerceAtLeast(0.dp),
+            end = LocalPageLayout.current.margin,
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ScreenBackButton()

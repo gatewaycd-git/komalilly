@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
+import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -91,7 +92,8 @@ fun SearchContent(
                 columns = GridCells.Adaptive(cardWidth),
                 horizontalArrangement = Arrangement.spacedBy(15.dp),
                 verticalArrangement = Arrangement.spacedBy(15.dp),
-                modifier = widthModifier.padding(horizontal = 10.dp),
+                // the page margin (16 / 24 / 32dp), as in Browse
+                modifier = widthModifier.padding(horizontal = LocalPageLayout.current.margin),
             ) {
                 when (searchType) {
                     SearchResultsTab.SERIES -> {
@@ -162,9 +164,9 @@ fun SearchToolBar(
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
+        // fork: the chips start at the page margin, lined up with the results
+        modifier = modifier.padding(horizontal = LocalPageLayout.current.margin)
     ) {
-        Spacer(Modifier.width(20.dp))
 
 
         val chipColors = FilterChipDefaults.filterChipColors(

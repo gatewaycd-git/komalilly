@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library.view
 
+import androidx.compose.ui.Alignment
+import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,7 +46,9 @@ fun LibraryReadListsContent(
 
         Row(
             horizontalArrangement = Arrangement.End,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            // fork: the page margin (16 / 24 / 32dp), lined up with the grid below
+            modifier = Modifier.fillMaxWidth().padding(horizontal = LocalPageLayout.current.margin)
         ) {
             SuggestionChip(
                 onClick = {},

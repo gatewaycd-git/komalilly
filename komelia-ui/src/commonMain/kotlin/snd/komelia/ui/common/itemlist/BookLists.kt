@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.itemlist
 
+import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,10 +65,11 @@ fun BookLazyCardGrid(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize),
             state = gridState,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            // fork: Browse's gaps (15dp) and the screen's page margin (16 / 24 / 32dp)
+            horizontalArrangement = Arrangement.spacedBy(15.dp),
+            verticalArrangement = Arrangement.spacedBy(15.dp),
             contentPadding = PaddingValues(bottom = 30.dp),
-            modifier = Modifier.padding(horizontal = 10.dp)
+            modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin)
         ) {
 
             items(books, key = { it.id.value }) { book ->
@@ -83,9 +86,7 @@ fun BookLazyCardGrid(
                         onBookReadClick = onBookReadClick?.let { { onBookReadClick(book, it) } },
                         isSelected = isSelected,
                         onSelect = onBookSelect?.let { { onBookSelect(book) } },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(5.dp),
+                        modifier = Modifier.fillMaxSize(),
                     )
 
                 }

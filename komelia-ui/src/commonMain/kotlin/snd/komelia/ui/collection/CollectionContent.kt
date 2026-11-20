@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
+import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -138,7 +139,11 @@ private fun CollectionToolbar(
 
     ) {
     Row(
-        modifier = Modifier.padding(start = 10.dp),
+        // fork: the back arrow lines up with the page margin (16 / 24 / 32dp)
+        modifier = Modifier.padding(
+            start = (LocalPageLayout.current.margin - 12.dp).coerceAtLeast(0.dp),
+            end = LocalPageLayout.current.margin,
+        ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ScreenBackButton()

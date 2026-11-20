@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -95,7 +98,9 @@ class SearchScreen(
             onQueryChange = vm::query::set,
             onDone = { focusManager.clearFocus() },
             onDismiss = { vm.query = "" },
-            modifier = Modifier.focusRequester(focusRequester)
+            // fork: inside the page margin (16 / 24 / 32dp), lined up with the chips and results
+            modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin, vertical = 8.dp)
+                .focusRequester(focusRequester)
         )
         LaunchedEffect(Unit) {
             // only on a fresh search; coming back to existing results shouldn't pop up the keyboard
