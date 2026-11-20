@@ -12,12 +12,16 @@ verbatim copies of other projects' licence texts carry no notice.
 
 Changes compared to upstream:
 
-- **A–Z strip in Browse** (Settings > Library & browsing > "A–Z strip in Browse", on by default): while Browse >
-  Series or Browse > Books is sorted by title, letters down the right edge jump to the first series or book starting
-  with that letter (tap, or drag along the strip); letters with nothing are dimmed, "#" holds digits and signs.
-  Positions come from counting per first letter (series: sort title; books: title) with the same library, filters and
+- **A–Z strip in Browse** (Settings > Library & browsing > "A–Z strip in Browse", on by default): letters down the
+  right edge of Browse > Series and Browse > Books jump to the first series or book starting with that letter (tap, or
+  drag along the strip); letters with nothing are dimmed, "#" holds digits and signs, and "#" goes back to the very
+  top. While it's on, Browse only offers orders letters fit: Series by title (A–Z / Z–A), Books by title or by number
+  (books grouped by series name; the letters then jump by series). Switching it on moves any other order to Title
+  A–Z; date orders stay on Home's shelves, and series pages and Home's Customize keep every order. Switching it off
+  brings all orders back and hides the strip on both tabs. Positions come from counting per first letter (series:
+  sort title; books: title, or their series' sort title for the number order) with the same library, filters and
   search (Books: only books listed, so offline only downloaded ones); a jump loads everything up to that point in one
-  request (endless scroll) or opens its page. Hidden while selecting books. One switch covers both tabs.
+  request (endless scroll) or opens its page. Hidden while selecting books.
 - **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
   only never-opened books). Settings > Advanced > Experimental > "Count shows total books" (off) makes it count all
   of the series' books instead (app V39, with the A–Z switch).

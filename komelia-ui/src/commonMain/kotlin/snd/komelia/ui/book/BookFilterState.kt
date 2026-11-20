@@ -291,5 +291,14 @@ class BooksFilterState(
 //        FILENAME_DESC(KomgaBooksSort.byFileNameDesc()),
 //        RELEASE_DATE_ASC(KomgaBooksSort.byReleaseDateAsc()),
 //        RELEASE_DATE_DESC(KomgaBooksSort.byReleaseDateDesc()),
+        ;
+
+        companion object {
+            /**
+             * fork: Browse > Books' orders while the A-Z strip is on: number (series by name, each in order) and title;
+             * date orders are on Home's shelves. Series pages keep every order.
+             */
+            val STRIP = listOf(NUMBER_ASC, NUMBER_DESC, TITLE_ASC, TITLE_DESC)
+        }
     }
 }

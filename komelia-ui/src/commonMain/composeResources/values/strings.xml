@@ -1481,5 +1481,5 @@
     <string name="experimental_series_count_total">Count shows total books</string>
     <string name="experimental_series_count_total_desc">The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).</string>
     <string name="settings_alphabet_strip">A–Z strip in Browse</string>
-    <string name="settings_alphabet_strip_desc">Letters beside Browse's Series and Books lists, while sorted by title, to jump straight to a letter.</string>
+    <string name="settings_alphabet_strip_desc">Letters beside Browse's Series and Books lists to jump straight to a letter. Browse then sorts by title (and Books also by number); date orders are on Home.</string>
 </resources>

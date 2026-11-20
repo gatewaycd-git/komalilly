@@ -64,7 +64,8 @@ fun BoxScope.AlphabetStrip(jump: AlphabetJump, gridState: LazyGridState, itemsBe
         active = letter
         job?.cancel()
         job = scope.launch {
-            val target = jump.loadUpTo(index) + itemsBefore
+            // the first item: back to the very top, so the header row (count, sort chip) shows too
+            val target = jump.loadUpTo(index).let { if (it == 0) 0 else it + itemsBefore }
             // newly loaded items reach the grid on its next layout: wait for them, or the scroll stops short
             withTimeoutOrNull(3000) {
                 snapshotFlow { gridState.layoutInfo.totalItemsCount }.first { it > target }

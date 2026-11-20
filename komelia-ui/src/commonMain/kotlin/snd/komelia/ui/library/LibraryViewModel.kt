@@ -102,6 +102,7 @@ class LibraryViewModel(
         cardWidth = cardWidth,
         referentialApi = referentialApi,
         library = library,
+        seriesApi = seriesApi,
     )
     val collectionsTabState = LibraryCollectionsTabState(
         collectionApi = collectionApi,

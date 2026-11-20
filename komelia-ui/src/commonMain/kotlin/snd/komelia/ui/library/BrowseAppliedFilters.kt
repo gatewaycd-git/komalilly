@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.LocalAlphabetStrip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
@@ -123,11 +124,21 @@ fun booksAppliedFilters(state: BooksFilterState): List<AppliedFilter> {
     }
 }
 
+/** Browse's series orders: title only while the A-Z strip is on. */
+@Composable
+fun browseSeriesSorts(): List<LibrarySeriesTabState.SeriesSort> =
+    if (LocalAlphabetStrip.current) LibrarySeriesTabState.SeriesSort.STRIP else LibrarySeriesTabState.SeriesSort.entries
+
+/** Browse > Books' orders: number and title only while the A-Z strip is on. */
+@Composable
+fun browseBookSorts(): List<BooksFilterState.BooksSort> =
+    if (LocalAlphabetStrip.current) BooksFilterState.BooksSort.STRIP else BooksFilterState.BooksSort.entries
+
 /** The Sort chip's choices for series. */
 @Composable
 fun seriesSortChoices(state: SeriesFilterState): List<SortChoice> {
     val current = state.state.collectAsState().value.sortOrder
-    return LibrarySeriesTabState.SeriesSort.entries.map { sort ->
+    return browseSeriesSorts().map { sort ->
         SortChoice(stringResource(AppStrings.forSeriesSort(sort)), sort == current) { state.onSortOrderChange(sort) }
     }
 }
@@ -136,7 +147,7 @@ fun seriesSortChoices(state: SeriesFilterState): List<SortChoice> {
 @Composable
 fun booksSortChoices(state: BooksFilterState): List<SortChoice> {
     val current = state.state.collectAsState().value.sortOrder
-    return BooksFilterState.BooksSort.entries.map { sort ->
+    return browseBookSorts().map { sort ->
         SortChoice(stringResource(AppStrings.forBookSort(sort)), sort == current) { state.onSortOrderChange(sort) }
     }
 }

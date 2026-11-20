@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -30,6 +29,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaSeriesApi
+import snd.komga.client.search.allOfSeries
+import kotlinx.coroutines.flow.drop
 import snd.komelia.komga.api.KomgaReferentialApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
@@ -37,6 +39,7 @@ import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.model.BooksLayout
 import snd.komelia.ui.LoadState
+import snd.komelia.ui.book.BookFilter
 import snd.komelia.ui.book.BooksFilterState
 import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.menus.bulk.BookBulkActions
@@ -62,6 +65,8 @@ class SeriesBooksState(
     referentialApi: KomgaReferentialApi,
     /** Non-null: lists the books of this library (null value = all libraries) instead of [series]'s. */
     private val library: StateFlow<KomgaLibrary?>? = null,
+    /** Browse > Books: the A-Z strip's letters while sorted by number (books grouped by series name). */
+    private val seriesApi: KomgaSeriesApi? = null,
 ) {
     data class BooksData(
         val books: List<KomeliaBook> = emptyList(),
@@ -94,6 +99,15 @@ class SeriesBooksState(
         if (state.value != LoadState.Uninitialized) return
 
         filterState.initialize()
+        // Browse > Books with the A-Z strip on: number and title orders only; others move to Title A-Z
+        if (library != null) {
+            fun keepStripSort(strip: Boolean) {
+                if (strip && filterState.state.value.sortOrder !in BooksSort.STRIP)
+                    filterState.onSortOrderChange(BooksSort.TITLE_ASC)
+            }
+            keepStripSort(settingsRepository.getAlphabetStrip().first())
+            settingsRepository.getAlphabetStrip().drop(1).onEach { keepStripSort(it) }.launchIn(screenModelScope)
+        }
         loadBookData(1)
 
         screenModelScope.launch { startKomgaEventListener() }
@@ -239,13 +253,14 @@ class SeriesBooksState(
 
     /**
      * The A-Z strip: each letter ('#' for anything else) in list order, with the index of its first book in the
-     * current list, or null when no book starts with it. Empty unless the list is sorted by title.
+     * current list, or null when no book starts with it. Sorted by title: the books' first letters; sorted by number
+     * (books grouped by series): their series' first letters. Empty for other orders.
      */
     val letters = MutableStateFlow<List<Pair<Char, Int?>>>(emptyList())
     private var lettersJob: Job? = null
     private var lettersFor: Any? = null
 
-    /** Counts the books per first letter of their title, with the same library, filters and search. */
+    /** Counts the books per first letter (title or series), with the same library, filters and search. */
     private fun refreshLetters(force: Boolean = false) {
         val filter = filterState.state.value
         val key = library?.value?.id to filter
@@ -253,39 +268,74 @@ class SeriesBooksState(
         lettersFor = key
         lettersJob?.cancel()
         val sort = filter.sortOrder
-        if (sort != BooksSort.TITLE_ASC && sort != BooksSort.TITLE_DESC) {
+        val bySeries = sort in listOf(BooksSort.NUMBER_ASC, BooksSort.NUMBER_DESC) && seriesApi != null
+        if (!bySeries && sort !in listOf(BooksSort.TITLE_ASC, BooksSort.TITLE_DESC)) {
             letters.value = emptyList()
             return
         }
         lettersJob = screenModelScope.launch {
             runCatching {
-                // the same downloaded-books search as the list itself, so offline counts only what's listed
-                suspend fun count(extra: BookConditionBuilder.() -> Unit = {}) = bookApi.getDownloadedBookList(
-                    search = KomgaBookSearch(
-                        condition = filter.withExtraConditions(
-                            allOfBooks {
-                                library?.value?.let { library { isEqualTo(it.id) } }
-                                filter.addConditionTo(this)
-                                extra()
-                            }.toBookCondition()
-                        ),
-                        fullTextSearch = filter.searchTerm.ifBlank { null },
-                    ),
-                    pageRequest = KomgaPageRequest(size = 1),
-                ).totalElements
-                val alphabet = ('A'..'Z').toList()
-                val counts = coroutineScope {
-                    alphabet.map { letter -> async { count { title { beginsWith(letter.toString()) } } } }.awaitAll()
-                }
-                val other = (count() - counts.sum()).coerceAtLeast(0)
-                // digits and signs sort before letters
-                val entries = listOf('#' to other) + alphabet.zip(counts)
+                val entries = if (bySeries) countsBySeries(filter) else countsByTitle(filter)
+                val ascending = sort == BooksSort.TITLE_ASC || sort == BooksSort.NUMBER_ASC
                 var offset = 0
-                letters.value = (if (sort == BooksSort.TITLE_ASC) entries else entries.reversed()).map { (letter, n) ->
+                letters.value = (if (ascending) entries else entries.reversed()).map { (letter, n) ->
                     (letter to offset.takeIf { n > 0 }).also { offset += n }
                 }
             }.onFailure { if (it is CancellationException) throw it }
         }
+    }
+
+    /** Books matching the list (the same downloaded-books search, so offline counts only what's listed) and [extra]. */
+    private suspend fun countBooks(filter: BookFilter, extra: BookConditionBuilder.() -> Unit = {}) =
+        bookApi.getDownloadedBookList(
+            search = KomgaBookSearch(
+                condition = filter.withExtraConditions(
+                    allOfBooks {
+                        library?.value?.let { library { isEqualTo(it.id) } }
+                        filter.addConditionTo(this)
+                        extra()
+                    }.toBookCondition()
+                ),
+                fullTextSearch = filter.searchTerm.ifBlank { null },
+            ),
+            pageRequest = KomgaPageRequest(size = 1),
+        ).totalElements
+
+    /** '#' (digits and signs sort before letters), then A-Z, each with its number of books by title. */
+    private suspend fun countsByTitle(filter: BookFilter): List<Pair<Char, Int>> {
+        val alphabet = ('A'..'Z').toList()
+        val counts = coroutineScope {
+            alphabet.map { letter -> async { countBooks(filter) { title { beginsWith(letter.toString()) } } } }
+                .awaitAll()
+        }
+        val other = (countBooks(filter) - counts.sum()).coerceAtLeast(0)
+        return listOf('#' to other) + alphabet.zip(counts)
+    }
+
+    /**
+     * The number order sorts by the series' sort title: groups the library's series by its first letter ('#' for
+     * anything else), then counts each group's books with the list's filters.
+     */
+    private suspend fun countsBySeries(filter: BookFilter): List<Pair<Char, Int>> {
+        val series = requireNotNull(seriesApi).getSeriesList(
+            conditionBuilder = allOfSeries { library?.value?.let { library { isEqualTo(it.id) } } },
+            fulltextSearch = null,
+            pageRequest = KomgaPageRequest(unpaged = true),
+        ).content
+        val groups = series.groupBy { s ->
+            s.metadata.titleSort.firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: '#'
+        }
+        val keys = listOf('#') + ('A'..'Z')
+        val counts = coroutineScope {
+            keys.map { key ->
+                async {
+                    val ids = groups[key].orEmpty().map { it.id }
+                    if (ids.isEmpty()) 0
+                    else countBooks(filter) { anyOf { ids.forEach { id -> seriesId { isEqualTo(id) } } } }
+                }
+            }.awaitAll()
+        }
+        return keys.zip(counts)
     }
 
     /**

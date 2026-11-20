@@ -466,7 +466,10 @@ private fun SeriesFiltersSheet(state: LibrarySeriesTabState, appliedCount: Int, 
         onDismiss = onDismiss,
     ) { fieldWidth ->
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SeriesFilterContent(state.filterState, onDismiss, inSheet = true, fieldWidth = fieldWidth)
+            SeriesFilterContent(
+                state.filterState, onDismiss, inSheet = true, fieldWidth = fieldWidth,
+                sortOptions = browseSeriesSorts(),
+            )
             // page size only matters with page numbers (endless scroll off)
             if (!endless) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.sort_filter_per_page))
@@ -494,6 +497,7 @@ private fun BooksFiltersSheet(state: SeriesBooksState, appliedCount: Int, onDism
             onPageSizeChange = state::onBookPageSizeChange,
             layout = data?.layout,
             onLayoutChange = state::onBookLayoutChange,
+            sortOptions = browseBookSorts(),
         )
     }
 }

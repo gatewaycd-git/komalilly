@@ -82,6 +82,8 @@ fun SeriesFilterContent(
     /** Browse's Filters sheet: no search box or Reset/Hide row (the sheet has its own), fields [fieldWidth] wide. */
     inSheet: Boolean = false,
     fieldWidth: Dp? = null,
+    /** The orders offered (Browse limits them while the A-Z strip is on). */
+    sortOptions: List<LibrarySeriesTabState.SeriesSort> = LibrarySeriesTabState.SeriesSort.entries,
 ) {
     val widthClass = LocalWindowWidth.current
 
@@ -164,7 +166,7 @@ fun SeriesFilterContent(
                     stringResource(AppStrings.forSeriesSort(currentFilter.sortOrder)),
 
                     ),
-                options = LibrarySeriesTabState.SeriesSort.entries.map {
+                options = sortOptions.map {
                     LabeledEntry(
                         it,
                         stringResource(AppStrings.forSeriesSort(it))

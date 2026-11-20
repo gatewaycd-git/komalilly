@@ -84,6 +84,13 @@ class LibrarySeriesTabState(
         screenModelScope.launch {
             filterState.initialize()
             if (filter != null) filterState.applyFilter(filter)
+            // with the A-Z strip on, Browse sorts by title only; switching it on moves other orders to Title A-Z
+            fun keepStripSort(strip: Boolean) {
+                if (strip && filterState.state.value.sortOrder !in SeriesSort.STRIP)
+                    filterState.onSortOrderChange(SeriesSort.TITLE_ASC)
+            }
+            keepStripSort(settingsRepository.getAlphabetStrip().first())
+            settingsRepository.getAlphabetStrip().drop(1).onEach { keepStripSort(it) }.launchIn(screenModelScope)
 
             pageLoadSize.value = settingsRepository.getSeriesPageLoadSize().first()
             loadSeriesPage(1)
@@ -370,6 +377,12 @@ class LibrarySeriesTabState(
 //        FOLDER_NAME_DESC(KomgaSeriesSort.byFolderNameDesc()),
 //        BOOKS_COUNT_ASC(KomgaSeriesSort.byBooksCountAsc()),
 //        BOOKS_COUNT_DESC(KomgaSeriesSort.byBooksCountDesc())
+        ;
+
+        companion object {
+            /** fork: Browse's orders while the A-Z strip is on (date orders are on Home's shelves). */
+            val STRIP = listOf(TITLE_ASC, TITLE_DESC)
+        }
     }
 
 }

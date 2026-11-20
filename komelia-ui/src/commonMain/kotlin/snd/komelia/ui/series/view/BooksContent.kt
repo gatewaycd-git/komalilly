@@ -482,11 +482,14 @@ fun BookFilterFields(
     onPageSizeChange: (Int) -> Unit = {},
     layout: BooksLayout? = null,
     onLayoutChange: (BooksLayout) -> Unit = {},
+    /** The orders offered (Browse limits them while the A-Z strip is on; series pages keep all). */
+    sortOptions: List<BooksSort> = BooksSort.entries,
 ) {
     val currentFilter = filterState.state.collectAsState().value
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SortOrder(
             sortOrder = currentFilter.sortOrder,
+            options = sortOptions,
             filterState = filterState,
             modifier = Modifier.fillMaxWidth(),
             withLabel = true
@@ -580,10 +583,11 @@ private fun SortOrder(
     filterState: BooksFilterState,
     modifier: Modifier,
     withLabel: Boolean,
+    options: List<BooksSort> = BooksSort.entries,
 ) {
     FilterDropdownChoice(
         selectedOption = LabeledEntry(sortOrder, stringResource(AppStrings.forBookSort(sortOrder))),
-        options = BooksSort.entries.map { LabeledEntry(it, stringResource(AppStrings.forBookSort(it))) },
+        options = options.map { LabeledEntry(it, stringResource(AppStrings.forBookSort(it))) },
         onOptionChange = { filterState.onSortOrderChange(it.value) },
         label = if (withLabel) stringResource(Res.string.series_book_filter_sort) else null,
         modifier = modifier
