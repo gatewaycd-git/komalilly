@@ -250,7 +250,8 @@ class LibraryScreen(
                 val loading = state is Loading || state is Uninitialized
                 val endless = LocalEndlessScroll.current
                 val alphabet = seriesTabState.letters.collectAsState().value
-                    .takeIf { LocalAlphabetStrip.current && it.isNotEmpty() }
+                    // hidden when nothing matches
+                    .takeIf { LocalAlphabetStrip.current && it.any { (_, start) -> start != null } }
                     ?.let {
                         val offset = if (endless) 0
                         else (seriesTabState.currentSeriesPage - 1) * seriesTabState.pageLoadSize.collectAsState().value
@@ -350,7 +351,9 @@ class LibraryScreen(
         val endlessScroll = LocalEndlessScroll.current
         // the A-Z strip, as on the Series tab: on, sorted by title, and not while selecting books
         val alphabet = booksState.letters.collectAsState().value
-            .takeIf { LocalAlphabetStrip.current && it.isNotEmpty() && booksData?.selectionMode != true }
+            .takeIf {
+                LocalAlphabetStrip.current && it.any { (_, start) -> start != null } && booksData?.selectionMode != true
+            }
             ?.let {
                 val offset = if (endlessScroll || booksData == null) 0
                 else (booksData.currentPage - 1) * booksData.pageSize
