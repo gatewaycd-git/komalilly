@@ -137,7 +137,7 @@ class BookDownloadService(
             serverName = serverDirectoryName(url),
             libraryName = uniqueDirectoryName(library.name, library.id.value),
             seriesName = uniqueDirectoryName(series.name, series.id.value),
-            bookFileName = Path(book.url).name,
+            bookFileName = safeFileName(Path(book.url).name),
         )
 
         val output = target.sink
@@ -176,7 +176,18 @@ class BookDownloadService(
  * books in same-named series often share file names too (e.g. "Volume 01.cbz"); the id keeps their downloads
  * in separate folders so one can never overwrite another.
  */
-internal fun uniqueDirectoryName(name: String, id: String) = "$name [$id]"
+internal fun uniqueDirectoryName(name: String, id: String) = "${safeFileName(name)} [$id]"
+
+/**
+ * fork (upstream #113): [name] with the characters SD cards, Windows and Android's folder picker refuse replaced by
+ * "_", as Android itself does when it creates such a folder. Looking for a folder named "Comics: English" found
+ * nothing (the picker had made "Comics_ English"), so every download made another one, and on Windows the
+ * download failed outright.
+ */
+internal fun safeFileName(name: String): String =
+    name.map { if (it in UNSAFE_IN_FILE_NAMES || it.code < 32) '_' else it }.joinToString("")
+
+private const val UNSAFE_IN_FILE_NAMES = "\"*/:<>?\\|"
 
 /** fork: the folder for a server's downloads, shared with [DownloadsMover] */
 internal fun serverDirectoryName(url: Url): String = buildString {

@@ -115,4 +115,13 @@ class DownloadTargetTest {
 
         assertEquals("fresh", bookFile.readText())
     }
+
+    @Test
+    fun namesLoseTheCharactersFoldersCannotHave() {
+        // upstream #113: "Comics: English" made a new folder for every download on an SD card
+        assertEquals("Comics_ English [lib1]", uniqueDirectoryName("Comics: English", "lib1"))
+        assertEquals("What_ Why_ _A_B_ C_D [s1]", uniqueDirectoryName("What? Why* <A|B> C/D", "s1"))
+        assertEquals("Vol 1_ _The End_.cbz", safeFileName("Vol 1: \"The End\".cbz"))
+        assertEquals("Saga [ser1]", uniqueDirectoryName("Saga", "ser1"))
+    }
 }
