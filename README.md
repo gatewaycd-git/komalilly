@@ -232,6 +232,10 @@ Changes compared to upstream:
 - **Upstream #137, a long tag list crashed the filters**: "Show more" on a few hundred tags (common with Komf) made
   the menu measure every chip side by side, wider than Compose can represent. The tag rows now have a width limit,
   the menu's own (`TagsRowTest`, the first test that draws a piece of screen; it reproduced the exact crash).
+- **Upstream #174, users limited to some libraries couldn't download**: saving the user offline listed every library
+  they may see, but only libraries downloaded from are stored offline, so the database refused the rest ("FOREIGN
+  KEY constraint failed") and the download failed. Only stored libraries are listed now; offline doesn't filter by
+  them anyway (`RestrictedUserDownloadTest`, which reproduced the exact error).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

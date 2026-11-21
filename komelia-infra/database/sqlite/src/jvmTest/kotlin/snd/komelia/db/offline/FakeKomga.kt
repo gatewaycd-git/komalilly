@@ -67,6 +67,12 @@ class FakeKomga : AutoCloseable {
     /** Requests no route answered: a test relying on one of these is talking to a server that isn't there. */
     val unhandled = CopyOnWriteArrayList<String>()
 
+    /** The libraries the signed-in user may see; null for all of them (an admin's default). */
+    @Volatile
+    var userLibraries: List<String>? = null
+
+    private fun userJson() = userLibraries?.let { user(all = false, ids = it) } ?: user(all = true, ids = emptyList())
+
     /** Return a status code to fail the request for that path, or null to answer normally. */
     @Volatile
     var failWith: (path: String) -> Int? = { null }
@@ -134,7 +140,7 @@ class FakeKomga : AutoCloseable {
         val id = segments.getOrNull(3)
         val tail = segments.drop(4).joinToString("/")
         when {
-            path == "/api/v2/users/me" -> exchange.respond(200, USER)
+            path == "/api/v2/users/me" -> exchange.respond(200, userJson())
             path == "/sse/v1/events" -> exchange.streamEvents()
             path in NEW_LOOKUPS ->
                 if (hasNewLookups) exchange.respond(200, pageJson(NEW_LOOKUPS.getValue(path)))
@@ -392,9 +398,9 @@ class FakeKomga : AutoCloseable {
 
         const val USER_ID = "user1"
         const val DATE = "2026-01-01T00:00:00Z"
-        private const val USER = """{"id":"$USER_ID","email":"reader@example.com","roles":["USER"],
-            "sharedAllLibraries":true,"sharedLibrariesIds":[],"labelsAllow":[],"labelsExclude":[],
-            "ageRestriction":null}"""
+        private fun user(all: Boolean, ids: List<String>) = """{"id":"$USER_ID","email":"reader@example.com",
+            "roles":["USER"],"sharedAllLibraries":$all,"sharedLibrariesIds":[${ids.joinToString { "\"$it\"" }}],
+            "labelsAllow":[],"labelsExclude":[],"ageRestriction":null}"""
 
         fun cbz(entries: Map<String, ByteArray>): ByteArray {
             val bytes = ByteArrayOutputStream()

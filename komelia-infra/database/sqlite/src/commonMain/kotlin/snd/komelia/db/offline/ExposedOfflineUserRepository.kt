@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -7,9 +8,11 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.batchInsert
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.upsert
 import snd.komelia.db.ExposedRepository
+import snd.komelia.db.offline.tables.OfflineLibraryTable
 import snd.komelia.db.offline.tables.OfflineUserLibrarySharingTable
 import snd.komelia.db.offline.tables.OfflineUserRoleTable
 import snd.komelia.db.offline.tables.OfflineUserSharingTable
@@ -42,7 +45,13 @@ class ExposedOfflineUserRepository(database: Database) : ExposedRepository(datab
                 this[OfflineUserRoleTable.userId] = user.id.value
                 this[OfflineUserRoleTable.role] = role
             }
-            OfflineUserLibrarySharingTable.batchInsert(user.sharedLibrariesIds) { libraryId ->
+            // fork (upstream #174): only the libraries stored offline. A user limited to some libraries also lists ones
+            // nothing was downloaded from, which aren't stored, and their rows broke the database's link to LIBRARY:
+            // every download failed ("FOREIGN KEY constraint failed"). Offline doesn't filter by these anyway
+            val storedLibraries = OfflineLibraryTable.select(OfflineLibraryTable.id)
+                .where { OfflineLibraryTable.id.inList(user.sharedLibrariesIds.map { it.value }) }
+                .map { KomgaLibraryId(it[OfflineLibraryTable.id]) }
+            OfflineUserLibrarySharingTable.batchInsert(storedLibraries) { libraryId ->
                 this[OfflineUserLibrarySharingTable.userId] = user.id.value
                 this[OfflineUserLibrarySharingTable.libraryId] = libraryId.value
             }
