@@ -2,6 +2,8 @@
 package snd.komelia.offline.sync
 
 import snd.komga.client.book.KomgaBookId
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -112,6 +114,8 @@ class DownloadsMover(
                     .onFailure { logger.warn(it) { "Moved ${book.url}, but its metadata file couldn't be written" } }
                 moved++
             } catch (e: Exception) {
+                // cancelled (e.g. the app closing) is not a failed book: stop moving
+                currentCoroutineContext().ensureActive()
                 logger.warn(e) { "Can't move ${book.url}" }
                 runCatching { target.sink.close() }
                 runCatching { target.discard() }

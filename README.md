@@ -517,7 +517,11 @@ Changes compared to upstream:
   conventions: constants are UPPER_SNAKE, grid-building helpers that aren't composables start lower-case
   (`seriesBooksContent`), files are named after their one class (or the class moved into its own file:
   `HomeHero`, `SettingsSection`, `SettingsHighlight`), and the Chrome API bindings sit in folders matching their
-  packages.
+  packages. Error handling: catching broadly is allowed at the app's boundaries (network, files, background jobs,
+  user actions) as long as the error is logged or reported and coroutine cancellation passes through; all 54 such
+  catches were checked and three that treated cancellation as an ordinary error were fixed. Fallbacks that drop an
+  exception on purpose name it `ignored`. Early-exit guard clauses and simple `when` tables no longer count
+  against a function.
 - **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
   failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
   from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server

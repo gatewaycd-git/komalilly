@@ -12,39 +12,18 @@
     <ID>ComplexCondition:MangaBakaTags.kt:tag.isSpoiler &amp;&amp; !showSpoilers &amp;&amp; !isHovered &amp;&amp; !isFocused</ID>
     <ID>ComplexCondition:SeriesContent.kt:currentTab == SeriesTab.BOOKS &amp;&amp; (width == COMPACT || width == MEDIUM) &amp;&amp; booksData.selectedBooks.isNotEmpty()</ID>
     <ID>ComplexCondition:VipsImageActor.kt:VipsImageActor$result.interpretation == Interpretation.B_W &amp;&amp; result.bands != 1 || result.interpretation != Interpretation.sRGB &amp;&amp; result.interpretation != Interpretation.B_W</ID>
-    <ID>CyclomaticComplexMethod:AbstractImageActor.kt:AbstractImageActor$@Suppress("UNCHECKED_CAST_TO_EXTERNAL_INTERFACE") fun launch</ID>
-    <ID>CyclomaticComplexMethod:AppIcons.kt:AppIcons$fun flagForLanguage: ImageVector?</ID>
     <ID>CyclomaticComplexMethod:AppModule.kt:AppModule$suspend fun initDependencies: DependencyContainer</ID>
-    <ID>CyclomaticComplexMethod:BookFilterEditState.kt:BookCustomFilterState$private fun createCondition: BookConditionState</ID>
-    <ID>CyclomaticComplexMethod:BookFilterEditState.kt:BookMatchConditionState$private fun createConditionState: BookConditionState</ID>
-    <ID>CyclomaticComplexMethod:BookSearchHelper.kt:BookSearchHelper$private fun toConditionInternal: Pair&lt;Op&lt;Boolean&gt;, Set&lt;RequiredJoin&gt;&gt;</ID>
-    <ID>CyclomaticComplexMethod:ColorCorrectionViewModel.kt:ColorCorrectionViewModel$private suspend fun processDisplayImage: KomeliaImage</ID>
     <ID>CyclomaticComplexMethod:Common.kt:fun histogramDrawOrder: List&lt;Pair&lt;Path, Color&gt;&gt;</ID>
-    <ID>CyclomaticComplexMethod:ContinuousReaderState.kt:ContinuousReaderState$@OptIn(ExperimentalCoroutinesApi::class) fun guessPageDisplaySize: IntSize</ID>
-    <ID>CyclomaticComplexMethod:ContinuousReaderState.kt:ContinuousReaderState$suspend fun initialize</ID>
     <ID>CyclomaticComplexMethod:CurvesState.kt:CurvesState$private fun onPointerMove</ID>
-    <ID>CyclomaticComplexMethod:CustomConditionStates.kt:fun BookCondition.toBookConditionState: BookConditionState</ID>
-    <ID>CyclomaticComplexMethod:CustomConditionStates.kt:fun SeriesCondition.toSeriesConditionState: SeriesConditionState</ID>
     <ID>CyclomaticComplexMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
     <ID>CyclomaticComplexMethod:DownloadsMover.kt:DownloadsMover$suspend fun moveAll: Result</ID>
     <ID>CyclomaticComplexMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$private fun findAll: Page&lt;KomeliaBook&gt;</ID>
-    <ID>CyclomaticComplexMethod:ExposedOfflineReferentialRepository.kt:ExposedOfflineReferentialRepository$private suspend fun findAuthorsByName: Page&lt;KomgaAuthor&gt;</ID>
-    <ID>CyclomaticComplexMethod:ExposedSeriesDtoRepository.kt:ExposedSeriesDtoRepository$private suspend fun findAll: Page&lt;KomgaSeries&gt;</ID>
     <ID>CyclomaticComplexMethod:FakeKomga.kt:FakeKomga$private fun handle</ID>
     <ID>CyclomaticComplexMethod:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
-    <ID>CyclomaticComplexMethod:OnnxRuntimeSharedLibraries.kt:OnnxRuntimeSharedLibraries$private fun getAvailableOrtLibraries: OrtLibraries</ID>
-    <ID>CyclomaticComplexMethod:PagedReaderContent.kt:private fun pagedReaderOnKeyEvents: Boolean</ID>
-    <ID>CyclomaticComplexMethod:PagedReaderState.kt:PagedReaderState$private suspend fun calculateScreenScale: ScreenScaleState</ID>
-    <ID>CyclomaticComplexMethod:PanelsReaderContent.kt:private fun pagedReaderOnKeyEvents: Boolean</ID>
-    <ID>CyclomaticComplexMethod:PanelsSort.kt:private fun insertPanel: List&lt;Rect&gt;</ID>
     <ID>CyclomaticComplexMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
     <ID>CyclomaticComplexMethod:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$suspend fun run</ID>
     <ID>CyclomaticComplexMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
-    <ID>CyclomaticComplexMethod:SeriesFilterEditState.kt:SeriesCustomFilterState$private fun createCondition: SeriesConditionState</ID>
-    <ID>CyclomaticComplexMethod:SeriesFilterEditState.kt:SeriesMatchConditionState$private fun createConditionState: SeriesConditionState</ID>
     <ID>CyclomaticComplexMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
-    <ID>CyclomaticComplexMethod:SeriesSearchHelper.kt:SeriesSearchHelper$private fun toConditionInternal: Pair&lt;Op&lt;Boolean&gt;, Set&lt;RequiredJoin&gt;&gt;</ID>
-    <ID>CyclomaticComplexMethod:TaskHandler.kt:TaskHandler$suspend fun handleTask</ID>
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
     <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private fun scanAndReplaceImagePaths: List&lt;Url&gt;</ID>
@@ -84,105 +63,21 @@
     <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
     <ID>NestedBlockDepth:ThemeContrastTest.kt:ThemeContrastTest$@Test fun allThemesAreReadable</ID>
     <ID>NestedBlockDepth:TtsuReaderState.kt:TtsuReaderState$private fun charCountForElementBeforeText: Long</ID>
-    <ID>ReturnCount:BookFilterEditState.kt:BookCustomFilterState$private fun toBookSort: BookSort</ID>
-    <ID>ReturnCount:BookImageLoader.kt:BookImageLoader$private suspend fun doLoad: ImageSource</ID>
-    <ID>ReturnCount:BookItemCard.kt:private fun getReadProgressPercentage: Float</ID>
-    <ID>ReturnCount:BookKomgaImportAction.kt:BookKomgaImportAction$private suspend fun getEpubReadProgress: OfflineReadProgress?</ID>
     <ID>ReturnCount:BookResourceRequest.kt:suspend fun proxyResourceRequest: ResourceLoadResult</ID>
     <ID>ReturnCount:CanvasImageActor.kt:CanvasImageActor$private fun cropToAspectRatio: ImageBitmap?</ID>
-    <ID>ReturnCount:ColorCorrectionStep.kt:ColorCorrectionStep$override suspend fun process: KomeliaImage?</ID>
     <ID>ReturnCount:ColorCorrectionViewModel.kt:ColorCorrectionViewModel$private suspend fun processDisplayImage: KomeliaImage</ID>
-    <ID>ReturnCount:ContinuousReaderState.kt:ContinuousReaderState$private suspend fun updateVisibleImages</ID>
     <ID>ReturnCount:CustomWasmResourceReader.kt:CustomWasmResourceReader$private suspend fun readAsBlob: Blob</ID>
     <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleImage: ReaderImageData</ID>
     <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleRegion: ReaderImageData</ID>
-    <ID>ReturnCount:HeartbeatTracker.kt:HeartbeatTracker$fun onPingResult: HeartbeatState</ID>
-    <ID>ReturnCount:KavitaLibraryActions.kt:KavitaLibraryActions$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KavitaSeriesActions.kt:KavitaSeriesActions$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KavitaSettingsButton.kt:KavitaSettingsButton$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KomgaLibraryActions.kt:KomgaLibraryActions$fun tryMount: Boolean</ID>
     <ID>ReturnCount:KomgaLibraryActionsNext.kt:KomgaLibraryActionsNext$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KomgaSeriesActions.kt:KomgaSeriesActions$fun getLibraryId: KomfServerLibraryId?</ID>
-    <ID>ReturnCount:KomgaSeriesActions.kt:KomgaSeriesActions$fun getSeriesTitle: String?</ID>
     <ID>ReturnCount:KomgaSeriesActions.kt:KomgaSeriesActions$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KomgaSeriesActionsNext.kt:KomgaSeriesActionsNext$fun getLibraryId: KomfServerLibraryId?</ID>
-    <ID>ReturnCount:KomgaSeriesActionsNext.kt:KomgaSeriesActionsNext$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KomgaSettingsButton.kt:KomgaSettingsButton$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KomgaSettingsButtonNext.kt:KomgaSettingsButtonNext$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:LocalFirstBookApi.kt:LocalFirstBookApi$private suspend fun useLocal: Boolean</ID>
-    <ID>ReturnCount:LoginViewModel.kt:LoginViewModel$private suspend fun tryAutoOffline: Boolean</ID>
-    <ID>ReturnCount:MainScreenViewModel.kt:MainScreenViewModel$fun browseScreen: LibraryScreen</ID>
-    <ID>ReturnCount:MainScreenViewModel.kt:MainScreenViewModel$fun existingLibrary: KomgaLibraryId?</ID>
-    <ID>ReturnCount:MangaBakaTagsState.kt:MangaBakaTagsState.BakaTagNode$fun isValid: Boolean</ID>
-    <ID>ReturnCount:OfflineSeriesApi.kt:OfflineSeriesApi$override suspend fun getDefaultThumbnail: ByteArray?</ID>
     <ID>ReturnCount:OutdatedCopyPrompt.kt:OutdatedCopyCheck$suspend fun findOutdatedCopy: KomeliaBook?</ID>
     <ID>ReturnCount:PanelsReaderState.kt:PanelsReaderState$private suspend fun getScaleFor: ScreenScaleState</ID>
     <ID>ReturnCount:PanelsSort.kt:private fun panelBelongsToRow: Boolean</ID>
-    <ID>ReturnCount:ReaderImage.kt:ReaderImage$suspend fun calculateSizeForArea: IntSize?</ID>
-    <ID>ReturnCount:SeriesFilterEditState.kt:SeriesCustomFilterState$private fun toSeriesSort: SeriesSort</ID>
     <ID>ReturnCount:SeriesReadButton.kt:@Composable fun SeriesReadButton</ID>
-    <ID>ReturnCount:ServerAvailability.kt:@Composable fun guardBookClick: (() -&gt; Unit)?</ID>
-    <ID>ReturnCount:ServerAvailability.kt:@Composable fun guardSeriesClick: (() -&gt; Unit)?</ID>
     <ID>ReturnCount:ServerHeartbeatDialogs.kt:@Composable fun ServerHeartbeatDialogs</ID>
-    <ID>ReturnCount:ServerHeartbeatState.kt:ServerHeartbeatState$suspend fun isBookUnavailable: Boolean</ID>
     <ID>ReturnCount:SharedLibrariesLoader.kt:SharedLibrariesLoader$@Suppress("UnsafeDynamicallyLoadedCode") fun loadLibrary: LibraryLoadResult</ID>
-    <ID>ReturnCount:TtsuReaderState.kt:TtsuReaderState$private fun getBeforeTextForCharCount: String?</ID>
-    <ID>ReturnCount:TtsuReaderState.kt:TtsuReaderState$private suspend fun putBookmark</ID>
-    <ID>ReturnCount:UnavailableBookGuard.kt:UnavailableBookGuard$suspend fun blocks: Boolean</ID>
-    <ID>ReturnCount:ViewModelFactory.kt:ViewModelFactory$fun getServerHeartbeatState: ServerHeartbeatState?</ID>
-    <ID>ReturnCount:Webview.android.kt:KomeliaWebview$override fun shouldInterceptRequest: WebResourceResponse?</ID>
-    <ID>SwallowedException:AppKeyring.kt:AppKeyring$e: PasswordAccessException</ID>
-    <ID>SwallowedException:AppMigrations.kt:AppMigrations$e: Exception</ID>
-    <ID>SwallowedException:BookDownloadService.android.kt:&lt;no name provided&gt;$e: AtomicMoveNotSupportedException</ID>
-    <ID>SwallowedException:BookDownloadService.jvm.kt:&lt;no name provided&gt;$e: AtomicMoveNotSupportedException</ID>
-    <ID>SwallowedException:GlobalExceptionHandler.kt:GlobalExceptionHandler$e: Exception</ID>
-    <ID>SwallowedException:GlobalExceptionHandler.kt:GlobalExceptionHandler.Companion$e: Exception</ID>
-    <ID>SwallowedException:KeyringSecretsRepository.kt:KeyringSecretsRepository$e: PasswordAccessException</ID>
-    <ID>SwallowedException:OfflineBookApi.kt:OfflineBookApi$e: Exception</ID>
-    <ID>SwallowedException:OfflineMigrations.kt:OfflineMigrations$e: Exception</ID>
-    <ID>SwallowedException:OfflineTasksMigrations.kt:OfflineTasksMigrations$e: Exception</ID>
-    <ID>SwallowedException:OfflineTestEnvironment.kt:OfflineTestEnvironment$e: kotlinx.coroutines.TimeoutCancellationException</ID>
-    <ID>SwallowedException:StorageScreen.kt:StorageViewModel$e: Exception</ID>
-    <ID>SwallowedException:VipsSharedLibraries.kt:VipsSharedLibraries$e: UnsatisfiedLinkError</ID>
     <ID>ThrowsCount:BookContentExtractors.kt:BookContentExtractors$fun getBookPage: ByteArray</ID>
-    <ID>TooGenericExceptionCaught:AbstractImageActor.kt:AbstractImageActor$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:AppMigrations.kt:AppMigrations$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:AppNotifications.kt:AppNotifications$exception: Throwable</ID>
-    <ID>TooGenericExceptionCaught:BookDownloadService.kt:BookDownloadService$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:BookImageLoader.kt:BookImageLoader$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:BookImageLoader.kt:BookImageLoader$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:BookKomgaImportAction.kt:BookKomgaImportAction$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:CoilDecoder.kt:CoilDecoder$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:DesktopDownloadManager.kt:DesktopDownloadManager$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DesktopOnnxRuntimeUpscaler.kt:DesktopOnnxRuntimeUpscaler$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DownloadWorker.kt:DownloadWorker$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:DownloadsMover.kt:DownloadsMover$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:GlobalExceptionHandler.kt:GlobalExceptionHandler$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:GlobalExceptionHandler.kt:GlobalExceptionHandler.Companion$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:KavitaConnectionState.kt:KavitaConnectionState$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:KeepNextDownloader.kt:KeepNextDownloader$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:KomgaConnectionState.kt:KomgaConnectionState$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:LibraryKomgaImportAction.kt:LibraryKomgaImportAction$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:LocalFirstBookApi.kt:LocalFirstBookApi$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:LocalFirstBookApi.kt:LocalFirstBookApi$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:LoginViewModel.kt:LoginViewModel$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:ManagedKomgaEvents.kt:ManagedKomgaEvents$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:OfflineBookApi.kt:OfflineBookApi$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:OfflineMigrations.kt:OfflineMigrations$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:OfflineTasksMigrations.kt:OfflineTasksMigrations$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:OnnxRuntimeSharedLibraries.kt:OnnxRuntimeSharedLibraries$e: RuntimeException</ID>
-    <ID>TooGenericExceptionCaught:OutdatedCopyPrompt.kt:OutdatedCopyCheck$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:PdfRendererExtractor.kt:PdfRendererExtractor$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SeriesKomgaImportAction.kt:SeriesKomgaImportAction$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ServerAvailability.kt:ServerAvailability$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ServerHeartbeat.kt:ServerHeartbeat$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:StorageScreen.kt:StorageViewModel$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SyncManager.kt:SyncManager$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SyncReadProgressAction.kt:SyncReadProgressAction$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:TaskProcessor.kt:TaskProcessor$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:TilingReaderImage.kt:TilingReaderImage$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:VipsSharedLibraries.kt:VipsSharedLibraries$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:main.kt:e: Throwable</ID>
     <ID>TooGenericExceptionThrown:CoilDecoder.kt:CoilDecoder$throw RuntimeException(e)</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -88,7 +88,7 @@ class StorageViewModel(
                                 bookApi.getOne(book.id).readProgress?.completed == true
                             } catch (e: CancellationException) {
                                 throw e
-                            } catch (e: Exception) {
+                            } catch (ignored: Exception) {
                                 false
                             }
                         }

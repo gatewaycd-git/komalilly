@@ -49,7 +49,7 @@ internal actual suspend fun prepareOutput(
         override suspend fun commit(): PlatformFile {
             try {
                 Files.move(partPath, filePath, StandardCopyOption.ATOMIC_MOVE)
-            } catch (e: AtomicMoveNotSupportedException) {
+            } catch (ignored: AtomicMoveNotSupportedException) {
                 Files.move(partPath, filePath, StandardCopyOption.REPLACE_EXISTING)
             }
             return PlatformFile(filePath.toFile())

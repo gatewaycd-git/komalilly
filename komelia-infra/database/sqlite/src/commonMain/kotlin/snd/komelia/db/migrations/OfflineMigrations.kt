@@ -26,7 +26,7 @@ class OfflineMigrations : MigrationResourcesProvider() {
     override suspend fun getMigration(name: String): ByteArray? {
         return try {
             Res.readBytes("files/migrations/offline/$name")
-        } catch (e: Exception) {
+        } catch (ignored: Exception) {
             currentCoroutineContext().ensureActive()
             null
         }

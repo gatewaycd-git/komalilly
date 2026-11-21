@@ -4,6 +4,7 @@ package snd.komelia.ui.settings.komf.general
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import io.ktor.http.HttpStatusCode
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -81,6 +82,8 @@ class KavitaConnectionState(
                 val errorResponse = runCatching { e.response.body<KomfErrorResponse>().message }
                     .getOrElse { HttpStatusCode.fromValue(e.response.status.value).description }
                 connectionError.value = errorResponse
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 connectionError.value = formatExceptionMessage(e)
             }

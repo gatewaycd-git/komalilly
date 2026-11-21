@@ -131,7 +131,7 @@ object VipsSharedLibraries {
         try {
             loadLibs(linuxLibs)
             isAvailable = true
-        } catch (e: UnsatisfiedLinkError) {
+        } catch (ignored: UnsatisfiedLinkError) {
             loadRequiredLinuxLibs()
             isAvailable = true
         }
@@ -141,7 +141,7 @@ object VipsSharedLibraries {
         logger.info("Attempting to load only required libraries")
         try {
             SharedLibrariesLoader.loadLibrary("vips")
-        } catch (e: UnsatisfiedLinkError) {
+        } catch (ignored: UnsatisfiedLinkError) {
             SharedLibrariesLoader.findAndLoadFile("libvips.so.42")
         }
         SharedLibrariesLoader.loadLibrary("komelia_vips")

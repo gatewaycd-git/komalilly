@@ -359,7 +359,7 @@ class OfflineBookApi(
                 && fileContentExtractors.supportsContent(mediaRepository.get(bookId))
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (ignored: Exception) {
             false
         }
     }

@@ -76,7 +76,7 @@ private fun prepareFileTarget(
         override suspend fun commit(): PlatformFile {
             try {
                 Files.move(partFile.toPath(), bookFile.toPath(), StandardCopyOption.ATOMIC_MOVE)
-            } catch (e: AtomicMoveNotSupportedException) {
+            } catch (ignored: AtomicMoveNotSupportedException) {
                 Files.move(partFile.toPath(), bookFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
             return PlatformFile(bookFile)

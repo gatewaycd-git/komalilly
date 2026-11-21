@@ -103,7 +103,7 @@ class OfflineTestEnvironment(
         try {
             withTimeout(timeout) { while (!condition()) delay(25.milliseconds) }
         } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-            throw AssertionError("Still not true after $timeout: $what")
+            throw AssertionError("Still not true after $timeout: $what", e)
         }
     }
 

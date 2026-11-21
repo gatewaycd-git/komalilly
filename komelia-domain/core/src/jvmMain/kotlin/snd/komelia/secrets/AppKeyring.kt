@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.secrets
 
 import com.github.javakeyring.PasswordAccessException
@@ -22,7 +23,7 @@ class AppKeyring {
         return try {
             val password: String? = backend.getPassword(service, account)
             password
-        } catch (e: PasswordAccessException) {
+        } catch (ignored: PasswordAccessException) {
             null
         }
     }

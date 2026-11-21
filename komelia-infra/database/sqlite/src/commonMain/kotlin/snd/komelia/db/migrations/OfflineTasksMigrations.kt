@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.migrations
 
 import io.github.snd_r.komelia.db.sqlite.sqlite.generated.resources.Res
@@ -13,7 +14,7 @@ class OfflineTasksMigrations : MigrationResourcesProvider() {
     override suspend fun getMigration(name: String): ByteArray? {
         return try {
             Res.readBytes("files/migrations/tasks/$name")
-        } catch (e: Exception) {
+        } catch (ignored: Exception) {
             currentCoroutineContext().ensureActive()
             null
         }

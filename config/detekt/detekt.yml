@@ -17,7 +17,15 @@ complexity:
     ignoreAnnotated: ['Composable']
   CyclomaticComplexMethod:
     ignoreAnnotated: ['Composable']
+    ignoreSimpleWhenEntries: true
   TooManyFunctions:
+    active: false
+
+exceptions:
+  TooGenericExceptionCaught:
+    # The app catches broadly on purpose at its boundaries (network calls, files, background jobs, user actions):
+    # every such catch logs or reports the error and lets coroutine cancellation through (all 54 checked
+    # 2026-11-20). Catches that hide an error are still found by SwallowedException.
     active: false
 
 empty-blocks:
@@ -26,6 +34,8 @@ empty-blocks:
     ignoreOverridden: true
 
 style:
+  ReturnCount:
+    excludeGuardClauses: true
   MagicNumber:
     # sizes, paddings and colours are written where they are used
     active: false

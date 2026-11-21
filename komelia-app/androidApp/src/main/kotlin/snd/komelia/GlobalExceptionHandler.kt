@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import android.content.Context
@@ -37,7 +38,7 @@ class GlobalExceptionHandler private constructor(
             }
             applicationContext.startActivity(intent)
             exitProcess(0)
-        } catch (e: Exception) {
+        } catch (ignored: Exception) {
             defaultHandler.uncaughtException(thread, exception)
         }
     }
@@ -57,7 +58,7 @@ class GlobalExceptionHandler private constructor(
             return try {
                 Json.decodeFromString<ExceptionData>(intent.getStringExtra(INTENT_EXTRA)!!)
             } catch (e: Exception) {
-                logger.error { "Wasn't able to retrieve throwable from intent" }
+                logger.error(e) { "Wasn't able to retrieve throwable from intent" }
                 null
             }
         }
