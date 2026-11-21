@@ -99,15 +99,22 @@ class BookKomgaImportAction(
      * so offline mode can list them as unavailable. Downloaded books are left untouched.
      */
     suspend fun importSeriesSiblings(seriesId: KomgaSeriesId, userId: KomgaUserId?) {
-        val remoteBooks = bookClient.getBookList(
-            conditionBuilder = anyOfBooks { seriesId { isEqualTo(seriesId) } },
-            pageRequest = KomgaPageRequest(unpaged = true)
-        ).content
+        importSeriesSiblings(listSeriesBooks(seriesId), userId)
+    }
+
+    /** fork: the same, from the series' books already asked for ([listSeriesBooks]). */
+    suspend fun importSeriesSiblings(remoteBooks: List<KomgaBook>, userId: KomgaUserId?) {
         for (remoteBook in remoteBooks) {
             if (bookRepository.find(remoteBook.id)?.fileDownloaded == true) continue
             importMetadataOnly(remoteBook, userId)
         }
     }
+
+    /** fork: every book Komga has in [seriesId], in one request (Komga's "Unavailable" ones included). */
+    suspend fun listSeriesBooks(seriesId: KomgaSeriesId): List<KomgaBook> = bookClient.getBookList(
+        conditionBuilder = anyOfBooks { seriesId { isEqualTo(seriesId) } },
+        pageRequest = KomgaPageRequest(unpaged = true)
+    ).content
 
     /** Imports or refreshes [book] as a metadata-only entry, unless it is downloaded. */
     suspend fun importMetadataOnly(book: KomgaBook, userId: KomgaUserId?) {

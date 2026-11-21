@@ -218,6 +218,10 @@ Changes compared to upstream:
   failed (the server went down just then) it was only written to the offline log, so tapping Download did nothing
   visible. Background tasks the user asked for (series downloads, deletes) now report failures like any other
   error (`TaskFailure`, `DownloadQueueTest.aSeriesDownloadThatCannotListItsBooksIsReported`).
+- **The 6-hourly sync asks once per series**: it used to fetch every downloaded series' books one request at a time,
+  then the series' list again for books added since. One list per series now does both; a book missing from it is
+  gone from Komga (kept, marked gone, as before), and an empty list for a series Komga still has changes nothing
+  (`SyncIntegrationTest.theSyncAsksAboutASeriesBooksOnceNotPerBook`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

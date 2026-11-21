@@ -59,6 +59,20 @@ class SyncIntegrationTest {
     }
 
     @Test
+    fun theSyncAsksAboutASeriesBooksOnceNotPerBook() = runBlocking {
+        download(volume1)
+        download(volume2)
+        val before = komga.requests.size
+
+        signInAndSync()
+
+        val asked = komga.requests.drop(before)
+        // used to be one request per book (GET /api/v1/books/b1, b2, ...) plus the series' list again
+        // (the books are now in the series' list; the Komga copy lists books too, so the lists aren't counted)
+        assertEquals(emptyList(), asked.filter { it == "GET /api/v1/books/b1" || it == "GET /api/v1/books/b2" })
+    }
+
+    @Test
     fun bookDeletedOnTheServerStaysReadableAndIsMarkedGone() = runBlocking {
         download(volume1)
         komga.books.remove("b1")

@@ -188,9 +188,24 @@ class SyncManager(
 
     private suspend fun syncBookData(series: KomgaSeries, userId: KomgaUserId) {
         val books = bookRepository.findAllNotDeleted(series.id)
+        // fork: the series' books in one request, used for every book and for the new ones below. It used to be a
+        // request per book every 6 hours, then the series' list again for books added since
+        val remoteBooks = bookImportAction.listSeriesBooks(series.id)
+        // Komga removes a series with no books left, so an empty list for a series it still has is a hiccup, not
+        // every book deleted: change nothing this time
+        if (remoteBooks.isEmpty()) return
+        val remoteById = remoteBooks.associateBy { it.id }
         for (localBook in books) {
+            val remoteBook = remoteById[localBook.id]
+            if (remoteBook == null) {
+                // gone from Komga (asking for it alone answered 404): keep it, marked gone
+                logJournalRepository.logError(IllegalStateException("not on the server")) {
+                    "Book import error '${localBook.name}'"
+                }
+                bookMarkDeletedAction.execute(localBook.id)
+                continue
+            }
             try {
-                val remoteBook = bookClient.getOne(localBook.id)
                 if (localBook.fileDownloaded) {
                     bookImportAction.execute(
                         book = remoteBook,
@@ -213,7 +228,7 @@ class SyncManager(
         // pick up books added to the series on the server since the last sync
         if (books.any { it.fileDownloaded }) {
             try {
-                bookImportAction.importSeriesSiblings(series.id, userId)
+                bookImportAction.importSeriesSiblings(remoteBooks, userId)
             } catch (e: ClientRequestException) {
                 logger.catching(e)
                 logJournalRepository.logError(e) { "Series books import error '${series.name}'" }
