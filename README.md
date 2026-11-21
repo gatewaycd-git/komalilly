@@ -188,11 +188,15 @@ Changes compared to upstream:
   Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
 - **Badges** (Settings > Appearance > Style > "Badge position"): Split, All on the left or All on the right, then the
   four cover badges (Read: the open-book button on books; Count: unread books on series; Downloaded; Downloading) as
-  one list to drag, handle on the left as in Customize Home, each with its own Solid / See-through / Off and a line
-  saying where it lands. In one corner the list is the stack, top first; with Split it alternates left, right, left,
+  one list to drag, handle on the left as in Customize Home, each with a line saying where it lands and one
+  three-way button for its look (filled circle Solid, half circle See-through, crossed-out eye Off; the names are
+  read out by screen readers), so every badge is one row on a phone too. In one corner the list is the stack, top first; with Split it alternates left, right, left,
   right, and a badge keeps its corner when a cover lacks one before it. Split and one corner remember their own
   orders (defaults: Downloaded, Read, Downloading, Count; and Read, Count, Downloaded, Downloading). The pinned
   preview's badge examples follow every change. The earlier single "Badges" look carries over to all four (app V38).
+- **Settings changed together are all kept** (`SettingsStateWrapper.kt`): each change saves the whole settings row,
+  so two changes started at once (the card width slider saves its width and its count together) both began from
+  the same old settings and the second undid the first. Changes now go one at a time (`SettingsStateWrapperTest`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

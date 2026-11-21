@@ -26,6 +26,12 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badg
 import snd.komelia.ui.platform.cursorForMove
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.runtime.key
 import snd.komelia.settings.model.BadgeKind
 import sh.calvin.reorderable.ReorderableColumn
@@ -1347,59 +1353,53 @@ private fun BadgeRow(
             BadgeKind.DOWNLOADING -> Res.string.appearance_badge_downloading
         }
     )
-    val looks: @Composable () -> Unit = {
-        listOf(
-            BadgeLook.SOLID to Res.string.appearance_badges_solid,
-            BadgeLook.SEE_THROUGH to Res.string.appearance_badges_see_through,
-            BadgeLook.OFF to Res.string.appearance_badges_off,
-        ).forEach { (option, label) ->
-            FilterChip(
-                selected = look == option,
-                onClick = { onLook(option) },
-                label = { Text(stringResource(label)) },
-                modifier = Modifier.cursorForHand(),
+    val looks = listOf(
+        Triple(BadgeLook.SOLID, Res.string.appearance_badges_solid, Icons.Filled.Circle),
+        Triple(BadgeLook.SEE_THROUGH, Res.string.appearance_badges_see_through, Icons.Filled.Contrast),
+        Triple(BadgeLook.OFF, Res.string.appearance_badges_off, Icons.Filled.VisibilityOff),
+    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Icon(
+            Icons.Filled.DragHandle,
+            contentDescription = stringResource(Res.string.appearance_badge_reorder, name),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = handle.cursorForMove().padding(4.dp).size(24.dp),
+        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.width(44.dp).alpha(
+                when (look) {
+                    BadgeLook.SOLID -> 1f
+                    BadgeLook.SEE_THROUGH -> 0.7f
+                    BadgeLook.OFF -> 0.3f
+                }
+            ),
+        ) { BadgeSample(kind) }
+        Column(Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                where,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-    BoxWithConstraints {
-        // narrow screens: the three choices go under the name
-        val narrow = maxWidth < 460.dp
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Icon(
-                    Icons.Filled.DragHandle,
-                    contentDescription = stringResource(Res.string.appearance_badge_reorder, name),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = handle.cursorForMove().padding(4.dp).size(24.dp),
-                )
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.width(44.dp).alpha(
-                        when (look) {
-                            BadgeLook.SOLID -> 1f
-                            BadgeLook.SEE_THROUGH -> 0.7f
-                            BadgeLook.OFF -> 0.3f
-                        }
-                    ),
-                ) { BadgeSample(kind) }
-                Column(Modifier.weight(1f)) {
-                    Text(name, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        where,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        // one three-way button (Solid / See-through / Off) instead of three chips, so a row stays one line
+        SingleChoiceSegmentedButtonRow {
+            looks.forEachIndexed { index, (option, label, icon) ->
+                SegmentedButton(
+                    selected = look == option,
+                    onClick = { onLook(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index, looks.size),
+                    icon = {},
+                    modifier = Modifier.width(48.dp).cursorForHand(),
+                ) {
+                    Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(18.dp))
                 }
-                if (!narrow) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { looks() }
             }
-            if (narrow) Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(start = 92.dp, bottom = 6.dp),
-            ) { looks() }
         }
     }
 }
