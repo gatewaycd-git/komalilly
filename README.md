@@ -180,15 +180,16 @@ Changes compared to upstream:
   a palette colours the backgrounds and cards, not only the accent. Stronger doubles the lean and tints Marigold
   and Bluebell; Strongest also leans every palette toward its own colour (Moss greenish, Rose pinkish). Black
   keeps a true black background; its cards take the colour. `ThemeContrastTest` covers all three.
-- **Style** (Settings > Appearance): Text size is joined by **Heading typeface** (Bricolage Grotesque, the device's
-  own, Literata or Fraunces; the last two are bundled too, SIL Open Font License, shown on the License page) and
+- **Style** (Settings > Appearance): Text size is joined by **Heading typeface** (Bricolage Grotesque, Fraunces,
+  Literata, then System, the device's own, always last; Literata is the default for new installs, existing ones keep
+  their pick; Literata and Fraunces are bundled too, SIL Open Font License, shown on the License page) and
   **Corners** (Square, Soft, Round, Extra round), which sets how round covers, cards, chips, dialogs, sheets and
   buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
   go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
   Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
 - **Badges** (Settings > Appearance > Style > "Badge position"): Split, All on the left or All on the right, then the
   four cover badges (Read: the open-book button on books; Count: unread books on series; Downloaded; Downloading) as
-  one list to drag, handle on the left as in Customize Home, each with a line saying where it lands and one
+  one list to drag (Split / Left / Right is a three-way switch like Theme's), handle on the left as in Customize Home, each with a line saying where it lands and one
   three-way button for its look (filled circle Solid, half circle See-through, crossed-out eye Off; the names are
   read out by screen readers), so every badge is one row on a phone too. In one corner the list is the stack, top first; with Split it alternates left, right, left,
   right, and a badge keeps its corner when a cover lacks one before it. Split and one corner remember their own
@@ -489,8 +490,9 @@ Changes compared to upstream:
 - **Fix: offline Browse > Series was empty**: the offline database read true/false conditions backwards (an
   upstream bug), so "not deleted", which hiding unavailable books adds, matched nothing, and oneshot filters were
   flipped. Offline series, books and Home shelves now list what's downloaded.
-- **Headings in Bricolage Grotesque**: screen titles, book and series names and shelf titles use Bricolage Grotesque
-  (bundled, SIL Open Font License; its licence follows the app's on the Licence page); everything else stays Roboto.
+- **Headings in their own typeface**: screen titles, book and series names and shelf titles use the heading
+  typeface (Literata by default, first Bricolage Grotesque; bundled, SIL Open Font License; the licences follow the
+  app's on the Licence page); everything else stays Roboto.
 - **Sizes per screen** (Text size: Automatic): phones as designed; tablets grow body text a little and headings more
   (portrait +6% / +12%, landscape +10% / +20%); desktop grows headings 10%. Small, Medium and Large set the body size
   and keep the screen's heading proportion. Home, Browse, the series page, the book page, Search, the Collections and

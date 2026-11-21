@@ -166,7 +166,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             paletteStrength = runCatching { PaletteStrength.valueOf(get(AppSettingsTable.themePaletteStrength)) }
                 .getOrDefault(PaletteStrength.SUBTLE),
             headingFont = runCatching { HeadingFont.valueOf(get(AppSettingsTable.themeHeadingFont)) }
-                .getOrDefault(HeadingFont.BRICOLAGE),
+                .getOrDefault(HeadingFont.LITERATA),
             corners = runCatching { CornerStyle.valueOf(get(AppSettingsTable.themeCorners)) }
                 .getOrDefault(CornerStyle.ROUND),
             separateInterfaceCorners = get(AppSettingsTable.themeSeparateInterfaceCorners),

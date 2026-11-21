@@ -14,9 +14,9 @@ import kotlin.test.assertTrue
 /** The "Corners" setting: Round must be the app exactly as it was, the others scale every radius. */
 class CornersTest {
     @Test
-    fun roundAndBricolageAreTheDefaults() {
+    fun roundAndLiterataAreTheDefaults() {
         assertEquals(CornerStyle.ROUND, ThemeSettings().corners)
-        assertEquals(HeadingFont.BRICOLAGE, ThemeSettings().headingFont)
+        assertEquals(HeadingFont.LITERATA, ThemeSettings().headingFont)
     }
 
     @Test

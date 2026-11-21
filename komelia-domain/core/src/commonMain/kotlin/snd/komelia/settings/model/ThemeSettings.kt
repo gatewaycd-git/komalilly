@@ -64,7 +64,7 @@ data class ThemeSettings(
     val secondAccentChoice: String = OWN_SECOND_ACCENT,
     /** How far the palette colours backgrounds and cards. */
     val paletteStrength: PaletteStrength = PaletteStrength.SUBTLE,
-    val headingFont: HeadingFont = HeadingFont.BRICOLAGE,
+    val headingFont: HeadingFont = HeadingFont.LITERATA,
     /** How round corners are: everything, or only covers when [separateInterfaceCorners] is on. */
     val corners: CornerStyle = CornerStyle.ROUND,
     /** Experimental: the interface (cards, chips, dialogs, buttons) gets its own corner style, [interfaceCorners]. */

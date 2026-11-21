@@ -769,8 +769,8 @@
     <string name="appearance_cover_corners">Cover corners</string>
     <string name="appearance_badge_position">Badge position</string>
     <string name="appearance_badge_position_split">Split</string>
-    <string name="appearance_badge_position_left">All on the left</string>
-    <string name="appearance_badge_position_right">All on the right</string>
+    <string name="appearance_badge_position_left">Left</string>
+    <string name="appearance_badge_position_right">Right</string>
     <string name="appearance_badges">Badges</string>
     <string name="appearance_badges_solid">Solid</string>
     <string name="appearance_badges_see_through">See-through</string>

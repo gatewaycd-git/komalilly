@@ -430,9 +430,10 @@ private fun MainPage(
             )
         }
         RowDivider()
-        // each typeface's chip is drawn in that typeface
+        // each typeface's chip is drawn in that typeface; A to Z, with System (the device's own font) last
         StylePick(stringResource(Res.string.appearance_heading_typeface)) {
-            HeadingFont.entries.forEach { font ->
+            val fonts = listOf(HeadingFont.BRICOLAGE, HeadingFont.FRAUNCES, HeadingFont.LITERATA, HeadingFont.SYSTEM)
+            fonts.forEach { font ->
                 FilterChip(
                     selected = theme.headingFont == font,
                     onClick = { onThemeChange(theme.copy(headingFont = font)) },
@@ -1267,20 +1268,23 @@ private fun backgroundLabel(background: ThemeBackground): StringResource = when 
 @Composable
 private fun BadgeSettings(theme: ThemeSettings, onThemeChange: (ThemeSettings) -> Unit) {
     val split = theme.badgePosition == BadgePosition.SPLIT
-    StylePick(stringResource(Res.string.appearance_badge_position)) {
-        listOf(
-            BadgePosition.SPLIT to Res.string.appearance_badge_position_split,
-            BadgePosition.LEFT to Res.string.appearance_badge_position_left,
-            BadgePosition.RIGHT to Res.string.appearance_badge_position_right,
-        ).forEach { (position, label) ->
-            FilterChip(
-                selected = theme.badgePosition == position,
-                onClick = { onThemeChange(theme.copy(badgePosition = position)) },
-                label = { Text(stringResource(label)) },
-                modifier = Modifier.cursorForHand(),
+    // the same three-way switch as Theme and Palette strength
+    PickHeader(stringResource(Res.string.appearance_badge_position), null)
+    SegmentedSwitch(
+        options = listOf(BadgePosition.SPLIT, BadgePosition.LEFT, BadgePosition.RIGHT),
+        selected = theme.badgePosition,
+        label = { position ->
+            stringResource(
+                when (position) {
+                    BadgePosition.SPLIT -> Res.string.appearance_badge_position_split
+                    BadgePosition.LEFT -> Res.string.appearance_badge_position_left
+                    BadgePosition.RIGHT -> Res.string.appearance_badge_position_right
+                }
             )
-        }
-    }
+        },
+        onChange = { onThemeChange(theme.copy(badgePosition = it)) },
+        topPadding = 0.dp,
+    )
     Text(
         stringResource(if (split) Res.string.appearance_badge_hint_split else Res.string.appearance_badge_hint_side),
         style = MaterialTheme.typography.bodySmall,

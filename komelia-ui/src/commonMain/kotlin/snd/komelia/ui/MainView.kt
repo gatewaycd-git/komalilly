@@ -126,7 +126,7 @@ fun MainView(
         dependencies?.appRepositories?.settingsRepository?.getCardSizing()?.collect { cardSizing = it }
     }
     // fork: text a little bigger on tablets (or the size chosen in Settings > Appearance)
-    val headingFamily = headingFontFamily(themeSettings?.headingFont ?: HeadingFont.BRICOLAGE)
+    val headingFamily = headingFontFamily(themeSettings?.headingFont ?: HeadingFont.LITERATA)
     // fork: how round corners are, app-wide (Settings > Appearance > Corners)
     val corners = themeSettings?.interfaceCornerStyle ?: CornerStyle.ROUND
     val coverCorners = themeSettings?.coverCornerStyle ?: CornerStyle.ROUND

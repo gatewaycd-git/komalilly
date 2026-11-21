@@ -63,7 +63,7 @@ private fun TextStyle.heading(f: Float, family: FontFamily?) =
  * Open Font License) so they work offline; [HeadingFont.SYSTEM] is null: headings stay in the device's own typeface.
  */
 @Composable
-fun headingFontFamily(font: HeadingFont = HeadingFont.BRICOLAGE): FontFamily? = when (font) {
+fun headingFontFamily(font: HeadingFont = HeadingFont.LITERATA): FontFamily? = when (font) {
     HeadingFont.SYSTEM -> null
     HeadingFont.BRICOLAGE -> headingFamily(
         Res.font.bricolage_grotesque_medium, Res.font.bricolage_grotesque_semibold, Res.font.bricolage_grotesque_bold,
