@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync.actions
 
 import kotlinx.coroutines.currentCoroutineContext
@@ -40,6 +41,7 @@ class SyncReadProgressAction(
     suspend fun execute(komgaUser: KomgaUser) {
         val newSyncDate = Clock.System.now()
         val lastSyncDate = settingsRepository.getReadProgressSyncDate().first()
+        var allSent = true
 
         transactionTemplate.execute {
             val offlineUser = userRepository.find(komgaUser.id) ?: return@execute
@@ -52,15 +54,18 @@ class SyncReadProgressAction(
 
 
             for (localProgress in readProgresses) {
-                syncReadProgress(localProgress)
-
+                if (!syncReadProgress(localProgress)) allSent = false
             }
         }
 
-        settingsRepository.putReadProgressSyncDate(newSyncDate)
+        // fork: progress that couldn't go up (server error, connection lost) used to be skipped for good, because
+        // the next sync only looks at progress changed after this date; keep the old date so it's sent next time
+        // (progress that did go up is skipped then, as the server's copy is newer)
+        if (allSent) settingsRepository.putReadProgressSyncDate(newSyncDate)
     }
 
-    private suspend fun syncReadProgress(localProgress: OfflineReadProgress) {
+    /** Sends one book's progress if it's newer than the server's; false when that failed. */
+    private suspend fun syncReadProgress(localProgress: OfflineReadProgress): Boolean {
         try {
             val remoteBook = bookClient.getOne(localProgress.bookId)
             val remoteProgress = remoteBook.readProgress
@@ -78,6 +83,7 @@ class SyncReadProgressAction(
                     infoLogEntry { "Read progress sync ${remoteBook.metadata.title}" }
                 )
             }
+            return true
 
         } catch (e: Exception) {
             val localMetadata = bookMetadataRepository.get(localProgress.bookId)
@@ -86,6 +92,7 @@ class SyncReadProgressAction(
             })
 
             currentCoroutineContext().ensureActive()
+            return false
         }
     }
 

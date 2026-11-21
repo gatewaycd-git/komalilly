@@ -28,6 +28,8 @@ import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.settings.CommonSettingsRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
+import snd.komelia.ui.heartbeat.GoOnline
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -168,11 +170,27 @@ class MainScreenViewModel(
         return LibraryScreen(existingLibrary(stored, libraries) ?: libraries.firstOrNull()?.id)
     }
 
-    /** A manual "Go online" check is running. */
-    val isCheckingServer = MutableStateFlow(false)
     private val navigatorFlow = MutableStateFlow<Navigator?>(null)
     private val navigator
         get() = navigatorFlow.value ?: error("main screen navigator is not initialized")
+
+    // fork: the Go online steps (tested in GoOnlineTest). The login screen waits for the main screen's navigator:
+    // the automatic return can fire before it is set, which used to throw "navigator is not initialized"
+    private val goOnlineSteps = GoOnline(
+        checkServer = serverHeartbeat?.let { heartbeat -> heartbeat::checkNow },
+        setOfflineMode = { offline -> requireNotNull(offlineSettingsRepository).putOfflineMode(offline) },
+        notify = { notice ->
+            val message = when (notice) {
+                GoOnline.Notice.STILL_UNREACHABLE -> getString(Res.string.offline_server_still_unreachable)
+                GoOnline.Notice.BACK_ONLINE -> getString(Res.string.offline_back_online)
+            }
+            appNotifications.add(AppNotification.Normal(message))
+        },
+        openLogin = { navigatorFlow.filterNotNull().first().parent?.replaceAll(LoginScreen()) },
+    )
+
+    /** A manual "Go online" check is running. */
+    val isCheckingServer: StateFlow<Boolean> = goOnlineSteps.isChecking
 
     fun initialize(navigator: Navigator) {
         this.navigatorFlow.value = navigator
@@ -218,26 +236,7 @@ class MainScreenViewModel(
      */
     fun goOnline(automatic: Boolean = false) {
         if (isCheckingServer.value) return
-        isCheckingServer.value = true
-        screenModelScope.launch {
-            try {
-                if (serverHeartbeat != null && !serverHeartbeat.checkNow()) {
-                    // the automatic return just tries again on the next ping, without a notice
-                    if (!automatic) {
-                        val message = getString(Res.string.offline_server_still_unreachable)
-                        appNotifications.add(AppNotification.Normal(message))
-                    }
-                    return@launch
-                }
-                requireNotNull(offlineSettingsRepository).putOfflineMode(false)
-                if (automatic) appNotifications.add(AppNotification.Normal(getString(Res.string.offline_back_online)))
-
-                val rootNavigator = navigator.parent ?: return@launch
-                rootNavigator.replaceAll(LoginScreen())
-            } finally {
-                isCheckingServer.value = false
-            }
-        }
+        screenModelScope.launch { goOnlineSteps.run(automatic) }
     }
 
     /** The server-down bar with "Go offline automatically" off: show the Go offline / Keep waiting dialog again. */

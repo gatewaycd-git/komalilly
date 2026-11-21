@@ -61,6 +61,9 @@ class FakeKomga : AutoCloseable {
     @Volatile
     var hasOldLookups = true
 
+    /** Reading progress the app sent, as "bookId JSON-body", in order. */
+    val progressUpdates = CopyOnWriteArrayList<String>()
+
     /** Requests no route answered: a test relying on one of these is talking to a server that isn't there. */
     val unhandled = CopyOnWriteArrayList<String>()
 
@@ -177,6 +180,7 @@ class FakeKomga : AutoCloseable {
                     "pages" -> exchange.respond(200, pagesJson(book))
                     "thumbnails" -> exchange.respond(200, "[]")
                     "file" -> exchange.respondFile(book.file)
+                    "read-progress" if method == "PATCH" -> exchange.updateProgress(book)
                     else -> exchange.notHandled()
                 }
             }
@@ -248,6 +252,16 @@ class FakeKomga : AutoCloseable {
         } finally {
             eventStreams -= queue
         }
+    }
+
+    /** Komga's PATCH read-progress: {"page":N} or {"completed":true}; answers 204 with no body. */
+    private fun HttpExchange.updateProgress(book: Book) {
+        val body = requestBody.readBytes().decodeToString()
+        progressUpdates += "${book.id} $body"
+        val page = Regex(""""page":(\d+)""").find(body)?.groupValues?.get(1)?.toInt()
+        book.pageRead = if ("\"completed\":true" in body) book.pages.size else page ?: book.pageRead
+        book.progressModified = java.time.Instant.now().toString()
+        sendResponseHeaders(204, -1)
     }
 
     private fun HttpExchange.notHandled() {

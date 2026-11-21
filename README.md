@@ -514,7 +514,9 @@ Changes compared to upstream:
   heartbeat on a virtual clock: retry phase, server-down, offline pings, the "Go online" check
   (`ServerHeartbeatTest`, `HeartbeatTrackerTest`), moving downloads to a new location (`DownloadsMoverTest`), safe
   download files (`DownloadTargetTest`), hidden unavailable books (`HideDeletedTest`), offline PDF pages
-  (`PdfBoxExtractorTest`) and palette contrast (`ThemeContrastTest`). Run them locally with
+  (`PdfBoxExtractorTest`), palette contrast (`ThemeContrastTest`) and the "Go online" steps: stays offline with a
+  notice when the server is silent, quietly when it was the automatic return, a second tap while checking is
+  ignored (`GoOnlineTest`). Run them locally with
   `./gradlew :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-ui:jvmTest
   :komelia-infra:database:sqlite:jvmTest`.
 - **Integration tests**: downloads and sync run end to end against a real SQLite database (created by the real
@@ -522,11 +524,21 @@ Changes compared to upstream:
   that a finished download is on disk and readable offline, that a dropped connection or a failed import leaves
   neither a partial file nor a book that claims to be downloaded, that a failed re-download keeps the working
   copy, what deleting does, and that the sign-in sync keeps books that are gone from the server
-  (`DownloadIntegrationTest`, `SyncIntegrationTest`). `DatabaseSetupTest` checks that every migration file is
+  (`DownloadIntegrationTest`, `SyncIntegrationTest`). The download queue works through every queued book, one
+  that fails doesn't hold up the rest, the same book queued twice is fetched once, and a download cut short by the
+  app closing carries on at the next start (`DownloadQueueTest`). Reading progress made offline goes up at the next
+  sign-in, finished books as read, without overwriting newer progress on the server (`ReadProgressSyncTest`).
+  `DatabaseSetupTest` checks that every migration file is
   registered, a new install's defaults, and that changed settings survive a restart.
 - **Sync keeps working after a failed sync**: a server error or lost connection during the sign-in sync used to stop
   all syncing until the app was restarted, so read progress made offline wasn't sent back. The failure is now
   logged (also in the offline log) and the next sign-in syncs again.
+- **Offline progress that failed to go up is sent again**: if sending a book's offline reading progress failed
+  (server error, connection lost), the next sync only looked at progress changed after that failed attempt, so it
+  never reached the server unless the book was read again. The sync now only moves on when everything went up.
+- **Going back online by itself can't crash at start-up**: the automatic return could run before the main screen
+  had set up its navigation and stop with "navigator is not initialized"; it now waits for it. The Go online steps
+  live in `GoOnline.kt`.
 
 ### Upstream downloads:
 

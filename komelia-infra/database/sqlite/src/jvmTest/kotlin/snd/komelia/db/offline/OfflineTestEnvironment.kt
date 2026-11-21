@@ -31,11 +31,17 @@ import kotlin.time.Duration.Companion.seconds
  * The app's offline side put together the way the desktop app does it, for tests: a real SQLite database in a
  * temporary folder (created by the real migrations), a downloads folder, and the real Komga client talking to a
  * [FakeKomga]. Close it after each test.
+ *
+ * To test an app restart, pass the [folder] and [komga] of an earlier environment (closed with keepFiles = true):
+ * the new one opens the same database and downloads, as the app does when it starts again.
  */
-class OfflineTestEnvironment : AutoCloseable {
-    private val temp: File = createTempDirectory("komalilly-offline-test").toFile()
+class OfflineTestEnvironment(
+    folder: File? = null,
+    val komga: FakeKomga = FakeKomga(),
+) : AutoCloseable {
+    val folder: File = folder ?: createTempDirectory("komalilly-offline-test").toFile()
+    private val temp: File = this.folder
     val downloads: File = temp.resolve("downloads").apply { mkdirs() }
-    val komga = FakeKomga()
 
     val onlineUser = MutableStateFlow<KomgaUser?>(null)
     val isOffline = MutableStateFlow(false)
@@ -100,9 +106,13 @@ class OfflineTestEnvironment : AutoCloseable {
         }
     }
 
-    override fun close() {
-        komga.close()
+    override fun close() = close(keepFiles = false)
+
+    /** With [keepFiles], the database, downloads and fake server stay for the next environment on [folder]. */
+    fun close(keepFiles: Boolean) {
         httpClient.close()
+        if (keepFiles) return
+        komga.close()
         // the database pool stays open until the test JVM exits, so this can leave files behind on Windows
         temp.deleteRecursively()
         temp.deleteOnExit()

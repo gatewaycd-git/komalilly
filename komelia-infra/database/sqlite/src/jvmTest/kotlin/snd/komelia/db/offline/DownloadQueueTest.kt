@@ -1,0 +1,103 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import kotlinx.coroutines.runBlocking
+import snd.komelia.db.KomeliaDatabase
+import snd.komelia.offline.sync.model.OfflineLogEntry
+import snd.komelia.offline.tasks.model.TaskData
+import snd.komelia.offline.tasks.model.TaskEntry
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.series.KomgaSeriesId
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * The download queue: downloads asked for are kept as tasks in the database and worked through in the background
+ * (TaskProcessor). One that fails doesn't hold up the rest, and one cut short by the app closing carries on when
+ * the app starts again.
+ */
+class DownloadQueueTest {
+    private var env = OfflineTestEnvironment()
+    private val komga = env.komga
+
+    private val comics = komga.library("lib1", "Comics")
+    private val saga = komga.series("ser1", comics, "Saga")
+    private val volume1 = komga.book("b1", saga, 1)
+    private val volume2 = komga.book("b2", saga, 2)
+    private val volume3 = komga.book("b3", saga, 3)
+
+    private val sagaFolder = "127.0.0.1_${komga.url.substringAfterLast(':')}/Comics [lib1]/Saga [ser1]"
+
+    @AfterTest
+    fun cleanup() {
+        val unhandled = komga.unhandled.toList()
+        env.close()
+        assertEquals(emptyList(), unhandled, "the app made requests the fake server has no answer for")
+    }
+
+    /** Finished book files: not ".part" files in progress, nor the metadata files written beside them. */
+    private fun finishedFiles() = env.downloadedFiles().filterNot { it.endsWith(".part") || "/.komalilly/" in it }
+
+    private suspend fun errorsLogged() =
+        env.repositories.logJournalRepository.findAllByType(OfflineLogEntry.Type.ERROR, 50, 0).content
+
+    @Test
+    fun queuedBooksAreAllDownloaded() = runBlocking {
+        for (book in listOf(volume1, volume2, volume3)) env.offline.taskEmitter.downloadBook(KomgaBookId(book.id))
+
+        env.eventually("all three are downloaded") { finishedFiles().size == 3 }
+        assertEquals(
+            listOf("$sagaFolder/Volume 01.cbz", "$sagaFolder/Volume 02.cbz", "$sagaFolder/Volume 03.cbz"),
+            finishedFiles(),
+        )
+        env.eventually("the queue is empty") { env.repositories.tasksRepository.takeNew() == null }
+    }
+
+    @Test
+    fun aFailingDownloadDoesNotHoldUpTheOthers() = runBlocking {
+        komga.failWith = { path -> if (path == "/api/v1/books/b2/file") 500 else null }
+
+        env.offline.taskEmitter.downloadSeries(KomgaSeriesId(saga.id))
+
+        env.eventually("the other two are downloaded") { finishedFiles().size == 2 }
+        env.eventually("the failure is in the offline log") { errorsLogged().isNotEmpty() }
+        assertEquals(listOf("$sagaFolder/Volume 01.cbz", "$sagaFolder/Volume 03.cbz"), finishedFiles())
+        // nothing half-written is left of the failed one
+        env.eventually("no .part file left") { env.downloadedFiles().none { it.endsWith(".part") } }
+    }
+
+    @Test
+    fun theSameBookQueuedTwiceIsDownloadedOnce() = runBlocking {
+        // the second request arrives while the first may still be waiting or running
+        env.offline.taskEmitter.downloadBook(KomgaBookId("b1"))
+        env.offline.taskEmitter.downloadBook(KomgaBookId("b1"))
+
+        env.eventually("the book is downloaded") { finishedFiles().size == 1 }
+        env.eventually("the queue is empty") { env.repositories.tasksRepository.takeNew() == null }
+        val fileRequests = komga.requests.count { it == "GET /api/v1/books/b1/file" }
+        assertTrue(fileRequests <= 2, "fetched $fileRequests times")
+        assertEquals(listOf("$sagaFolder/Volume 01.cbz"), finishedFiles())
+    }
+
+    @Test
+    fun aDownloadCutShortByTheAppClosingCarriesOnAtTheNextStart() = runBlocking {
+        val folder = env.folder
+        env.close(keepFiles = true)
+
+        // the app had queued two downloads and was working on one when it was closed (killed, phone restarted)
+        KomeliaDatabase(folder.resolve("db").path).let { database ->
+            val tasks = ExposedOfflineTasksRepository(database.offline)
+            tasks.save(TaskEntry(TaskData.DownloadBook(KomgaBookId("b1"))))
+            tasks.save(TaskEntry(TaskData.DownloadBook(KomgaBookId("b2"))))
+            assertEquals("DownloadBook_b1", tasks.takeNew()?.uniqueName, "b1 marked as running")
+        }
+
+        // the app starts again
+        env = OfflineTestEnvironment(folder, komga)
+
+        env.eventually("both downloads finished") { finishedFiles().size == 2 }
+        assertEquals(listOf("$sagaFolder/Volume 01.cbz", "$sagaFolder/Volume 02.cbz"), finishedFiles())
+    }
+}

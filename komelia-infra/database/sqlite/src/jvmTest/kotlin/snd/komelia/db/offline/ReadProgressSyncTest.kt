@@ -1,0 +1,156 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import snd.komelia.offline.sync.model.DownloadEvent
+import snd.komelia.offline.sync.model.OfflineLogEntry
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.user.KomgaUserId
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Reading progress made offline goes up to the server at the next sign-in, unless the server has newer progress,
+ * and progress that couldn't go up (server error, connection lost) goes up at a later sign-in.
+ */
+class ReadProgressSyncTest {
+    private val env = OfflineTestEnvironment()
+    private val komga = env.komga
+    private val offlineApi = env.offline.komgaApi.bookApi
+
+    private val comics = komga.library("lib1", "Comics")
+    private val saga = komga.series("ser1", comics, "Saga")
+    private val volume1 = komga.book("b1", saga, 1, pageCount = 5)
+    private val volume2 = komga.book("b2", saga, 2, pageCount = 5)
+    private val b1 = KomgaBookId("b1")
+    private val b2 = KomgaBookId("b2")
+
+    @AfterTest
+    fun cleanup() {
+        val unhandled = komga.unhandled.toList()
+        env.close()
+        assertEquals(emptyList(), unhandled, "the app made requests the fake server has no answer for")
+    }
+
+    private suspend fun download(book: FakeKomga.Book) {
+        val result = env.offline.downloadService.downloadBook(KomgaBookId(book.id)).toList().last()
+        assertIs<DownloadEvent.BookDownloadCompleted>(result)
+    }
+
+    /** Downloads both books and reads offline as the signed-in user, as the app does after "Go offline". */
+    private suspend fun goOffline() {
+        download(volume1)
+        download(volume2)
+        env.repositories.offlineSettingsRepository.putUserId(KomgaUserId(FakeKomga.USER_ID))
+        env.isOffline.value = true
+    }
+
+    /**
+     * Reads up to [page] offline. The offline API picks up the offline user a moment after the setting changes (in
+     * the app it was chosen long before), so this repeats until the progress is stored under the signed-in user.
+     */
+    private suspend fun readOffline(bookId: KomgaBookId, page: Int) {
+        val user = KomgaUserId(FakeKomga.USER_ID)
+        env.eventually("progress stored for ${FakeKomga.USER_ID}") {
+            offlineApi.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = page))
+            env.repositories.readProgressRepository.find(bookId, user)?.page == page
+        }
+    }
+
+    /** Goes back online and signs in, which starts a sync in the background. */
+    private suspend fun signIn() {
+        env.isOffline.value = false
+        env.onlineUser.value = null
+        env.onlineUser.value = env.clients.userClient().getMe()
+    }
+
+    private suspend fun signInAndSync() {
+        signIn()
+        env.eventually("the sync finished") {
+            env.repositories.offlineSettingsRepository.getDataSyncDate().first() != null
+        }
+    }
+
+    private suspend fun progressErrorsLogged() =
+        env.repositories.logJournalRepository.findAllByType(OfflineLogEntry.Type.ERROR, 50, 0)
+            .content.count { it.message.startsWith("Read progress sync error") }
+
+    @Test
+    fun pageReachedOfflineGoesUpAtSignIn() = runBlocking {
+        goOffline()
+        readOffline(b1, 3)
+
+        signInAndSync()
+
+        env.eventually("the server has page 3") { volume1.pageRead == 3 }
+        assertEquals(listOf("b1"), komga.progressUpdates.map { it.substringBefore(' ') }, "only the book read")
+    }
+
+    @Test
+    fun bookFinishedOfflineIsReadOnTheServer() = runBlocking {
+        goOffline()
+        readOffline(b2, 5)
+
+        signInAndSync()
+
+        env.eventually("the server has b2 as read") { komga.progressUpdates.isNotEmpty() }
+        assertEquals("b2", komga.progressUpdates.single().substringBefore(' '))
+        assertEquals(true, "\"completed\":true" in komga.progressUpdates.single(), komga.progressUpdates.single())
+    }
+
+    @Test
+    fun newerProgressOnTheServerIsNotOverwritten() = runBlocking {
+        goOffline()
+        readOffline(b1, 2)
+        // meanwhile the user read further on another device
+        volume1.pageRead = 4
+        volume1.progressModified = "2099-01-01T00:00:00Z"
+
+        signInAndSync()
+
+        assertEquals(emptyList(), komga.progressUpdates.toList())
+        assertEquals(4, volume1.pageRead)
+    }
+
+    @Test
+    fun progressThatFailsToGoUpGoesUpAtTheNextSignIn() = runBlocking {
+        goOffline()
+        readOffline(b1, 3)
+        komga.failWith = { path -> if (path.endsWith("/read-progress")) 503 else null }
+
+        signInAndSync()
+        env.eventually("the failed upload is in the offline log") { progressErrorsLogged() > 0 }
+        assertEquals(null, volume1.pageRead)
+
+        // the server recovers; the next sign-in sends the progress again. The first sync may still be busy with its
+        // later steps, and a sign-in meanwhile is folded into it, so sign in until a sync picks it up.
+        komga.failWith = { null }
+        env.eventually("the server has page 3 after signing in again", timeout = 20.seconds) {
+            signIn()
+            delay(200)
+            volume1.pageRead == 3
+        }
+    }
+
+    @Test
+    fun alreadyUploadedProgressIsNotSentAgain() = runBlocking {
+        goOffline()
+        readOffline(b1, 3)
+        signInAndSync()
+        env.eventually("the server has page 3") { volume1.pageRead == 3 }
+
+        // a second sign-in with nothing read in between
+        val before = komga.requests.size
+        signIn()
+        env.eventually("the second sync asked the server about something") { komga.requests.size > before }
+        Thread.sleep(500)
+        assertEquals(1, komga.progressUpdates.size, komga.progressUpdates.toString())
+    }
+}
