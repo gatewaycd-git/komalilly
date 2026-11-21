@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.color
 
 import androidx.compose.ui.graphics.Path
@@ -54,11 +55,11 @@ class Curve(initialPoints: List<CurvePoint> = defaultPoints) {
 
     private fun calculateLookupTable(samples: FloatArray): UByteArray? {
         val points = _points.value
-        if (points.size == 2 &&
-            points[0].x == 0.0f && points[0].y == 0.0f &&
-            points[1].x == 1.0f && points[1].y == 1.0f
-        ) {
-            return null
+        // a straight line from (0, 0) to (1, 1) leaves every value as it is: no lookup table needed
+        if (points.size == 2) {
+            val startsAtZero = points[0].x == 0.0f && points[0].y == 0.0f
+            val endsAtOne = points[1].x == 1.0f && points[1].y == 1.0f
+            if (startsAtZero && endsAtOne) return null
         }
         val lut = UByteArray(samples.size)
         for ((index, sample) in samples.withIndex()) {

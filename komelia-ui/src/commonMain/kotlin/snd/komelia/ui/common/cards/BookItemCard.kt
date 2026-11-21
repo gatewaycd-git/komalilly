@@ -343,7 +343,8 @@ private fun BookHoverOverlay(
                     modifier = Modifier.padding(vertical = 5.dp).fillMaxSize(),
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    if (onBookReadClick != null && !book.deleted && readIsSupported(book) && !libraryIsDeleted) {
+                    val canRead = !book.deleted && readIsSupported(book) && !libraryIsDeleted
+                    if (onBookReadClick != null && canRead) {
                         BookReadButton(
                             modifier = Modifier.padding(start = 5.dp, bottom = 5.dp),
                             onRead = { onBookReadClick(true) },

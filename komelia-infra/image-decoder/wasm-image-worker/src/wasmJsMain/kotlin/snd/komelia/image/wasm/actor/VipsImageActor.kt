@@ -136,9 +136,10 @@ internal class VipsImageActor(workerScope: DedicatedWorkerGlobalScope) : Abstrac
 
     private fun convertToSupportedFormat(image: VipsImage): VipsImage {
         var result: VipsImage = image.clone()
-        if (result.interpretation == Interpretation.B_W && result.bands != 1 ||
-            result.interpretation != Interpretation.sRGB && result.interpretation != Interpretation.B_W
-        ) {
+        val greyWithExtraBands = result.interpretation == Interpretation.B_W && result.bands != 1
+        val otherColourSpace = result.interpretation != Interpretation.sRGB &&
+            result.interpretation != Interpretation.B_W
+        if (greyWithExtraBands || otherColourSpace) {
             val old = result
             result = old.colourspace(Interpretation.sRGB)
             old.delete()

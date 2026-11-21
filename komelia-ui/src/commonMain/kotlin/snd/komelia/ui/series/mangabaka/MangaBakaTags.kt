@@ -327,7 +327,9 @@ fun TagChip(
     val blurShape = cornerShape(5.dp)
     val impliedShape = cornerShape(8.dp)
     val blurModifier = remember(tag, showSpoilers, isHovered, isFocused, blurShape) {
-        if (tag.isSpoiler && !showSpoilers && !isHovered && !isFocused) Modifier.blur(
+        val hiddenSpoiler = tag.isSpoiler && !showSpoilers
+        val beingLookedAt = isHovered || isFocused
+        if (hiddenSpoiler && !beingLookedAt) Modifier.blur(
             radius = 8.dp,
             edgeTreatment = BlurredEdgeTreatment(blurShape)
         ) else Modifier

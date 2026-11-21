@@ -90,6 +90,8 @@ abstract class AppModule {
     protected val appNotifications = AppNotifications()
     private var oldServerNoticeShown = false
 
+    // wiring: one step per dependency, in the order they are needed; splitting it would only scatter the list
+    @Suppress("LongMethod", "CyclomaticComplexMethod")
     suspend fun initDependencies(): DependencyContainer {
         beforeInit()
         val appRepositories = createAppRepositories()

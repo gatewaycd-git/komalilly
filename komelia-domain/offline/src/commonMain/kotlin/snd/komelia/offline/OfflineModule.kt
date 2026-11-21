@@ -164,6 +164,8 @@ abstract class OfflineModule(
     /** fork: makes local books' covers; set by the app (it owns the image decoder) before [initDependencies]. */
     var localCoverMaker: LocalCoverMaker? = null
 
+    // wiring: one step per dependency, in the order they are needed; splitting it would only scatter the list
+    @Suppress("LongMethod")
     fun initDependencies(): OfflineDependencies {
 
         val komgaEvents = MutableSharedFlow<KomgaEvent>(
@@ -448,6 +450,8 @@ abstract class OfflineModule(
         )
     }
 
+    // one line per offline action; a flat list is easier to scan than groups split across functions
+    @Suppress("LongMethod")
     private fun createActions(
         isOffline: StateFlow<Boolean>,
         downloadsDirectory: Flow<PlatformFile>,

@@ -2,17 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:BookItemCard.kt:onBookReadClick != null &amp;&amp; !book.deleted &amp;&amp; readIsSupported(book) &amp;&amp; !libraryIsDeleted</ID>
-    <ID>ComplexCondition:Curve.kt:Curve$points.size == 2 &amp;&amp; points[0].x == 0.0f &amp;&amp; points[0].y == 0.0f &amp;&amp; points[1].x == 1.0f &amp;&amp; points[1].y == 1.0f</ID>
-    <ID>ComplexCondition:HomeShelves.kt:localOnly &amp;&amp; hero == null &amp;&amp; unstartedLocal.isEmpty() &amp;&amp; filters.all { it.isEmpty() }</ID>
-    <ID>ComplexCondition:KavitaDropdown.kt:KavitaDropdown$target is HTMLElement &amp;&amp; !element.contains(target) &amp;&amp; !parent.contains(target) &amp;&amp; parent != target</ID>
-    <ID>ComplexCondition:KomgaDropdown.kt:KomgaDropdown$target is HTMLElement &amp;&amp; !element.contains(target) &amp;&amp; !parent.contains(target) &amp;&amp; parent != target</ID>
-    <ID>ComplexCondition:KomgaDropdownNext.kt:KomgaDropdownNext$target is HTMLElement &amp;&amp; !containerElement.contains(target) &amp;&amp; !parent.contains(target) &amp;&amp; parent != target</ID>
-    <ID>ComplexCondition:LibraryScreen.kt:LibraryScreen$booksData != null &amp;&amp; (width == COMPACT || width == MEDIUM) &amp;&amp; booksData.selectedBooks.isNotEmpty()</ID>
-    <ID>ComplexCondition:MangaBakaTags.kt:tag.isSpoiler &amp;&amp; !showSpoilers &amp;&amp; !isHovered &amp;&amp; !isFocused</ID>
-    <ID>ComplexCondition:SeriesContent.kt:currentTab == SeriesTab.BOOKS &amp;&amp; (width == COMPACT || width == MEDIUM) &amp;&amp; booksData.selectedBooks.isNotEmpty()</ID>
-    <ID>ComplexCondition:VipsImageActor.kt:VipsImageActor$result.interpretation == Interpretation.B_W &amp;&amp; result.bands != 1 || result.interpretation != Interpretation.sRGB &amp;&amp; result.interpretation != Interpretation.B_W</ID>
-    <ID>CyclomaticComplexMethod:AppModule.kt:AppModule$suspend fun initDependencies: DependencyContainer</ID>
     <ID>CyclomaticComplexMethod:Common.kt:fun histogramDrawOrder: List&lt;Pair&lt;Path, Color&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:CurvesState.kt:CurvesState$private fun onPointerMove</ID>
     <ID>CyclomaticComplexMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
@@ -28,8 +17,6 @@
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
     <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private fun scanAndReplaceImagePaths: List&lt;Url&gt;</ID>
     <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun putBookmark</ID>
-    <ID>LargeClass:ViewModelFactory.kt:ViewModelFactory</ID>
-    <ID>LongMethod:AppModule.kt:AppModule$suspend fun initDependencies: DependencyContainer</ID>
     <ID>LongMethod:AppState.kt:AppState$@OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class) private fun startDialogContentApp</ID>
     <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$@OptIn(ExperimentalCoroutinesApi::class) fun guessPageDisplaySize: IntSize</ID>
     <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$private suspend fun updateVisibleImages</ID>
@@ -42,8 +29,6 @@
     <ID>LongMethod:KomeliaFetcherFactory.kt:KomeliaFetcherFactory$override fun create: Fetcher?</ID>
     <ID>LongMethod:KomfIdentifyDialogViewModel.kt:KomfIdentifyDialogViewModel.IdentificationState$fun launchEventCollection</ID>
     <ID>LongMethod:KomgaEpubReaderState.kt:KomgaEpubReaderState$@OptIn(ExperimentalResourceApi::class) private suspend fun loadEpub</ID>
-    <ID>LongMethod:OfflineModule.kt:OfflineModule$fun initDependencies: OfflineDependencies</ID>
-    <ID>LongMethod:OfflineModule.kt:OfflineModule$private fun createActions: OfflineActions</ID>
     <ID>LongMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
     <ID>LongMethod:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$suspend fun run</ID>
     <ID>LongMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
@@ -52,32 +37,7 @@
     <ID>LongMethod:TilingReaderImage.kt:TilingReaderImage$private suspend fun doTile</ID>
     <ID>LongMethod:TtsuReaderState.kt:TtsuReaderState$@OptIn(ExperimentalResourceApi::class) private suspend fun loadEpub</ID>
     <ID>LongMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun generateEpubHtml: TtuEpubData</ID>
-    <ID>LoopWithTooManyJumpStatements:DownloadsMover.kt:DownloadsMover$for</ID>
-    <ID>LoopWithTooManyJumpStatements:HomeShelves.kt:for</ID>
-    <ID>LoopWithTooManyJumpStatements:MangaBakaTagsState.kt:MangaBakaTagsState$for</ID>
-    <ID>LoopWithTooManyJumpStatements:MangaBakaTagsState.kt:MangaBakaTagsState$while</ID>
-    <ID>LoopWithTooManyJumpStatements:RectArea.kt:for</ID>
-    <ID>LoopWithTooManyJumpStatements:SyncManager.kt:SyncManager$for</ID>
-    <ID>LoopWithTooManyJumpStatements:TilingReaderImage.kt:TilingReaderImage$while</ID>
-    <ID>LoopWithTooManyJumpStatements:TtsuReaderState.kt:TtsuReaderState$for</ID>
     <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
-    <ID>NestedBlockDepth:ThemeContrastTest.kt:ThemeContrastTest$@Test fun allThemesAreReadable</ID>
     <ID>NestedBlockDepth:TtsuReaderState.kt:TtsuReaderState$private fun charCountForElementBeforeText: Long</ID>
-    <ID>ReturnCount:BookResourceRequest.kt:suspend fun proxyResourceRequest: ResourceLoadResult</ID>
-    <ID>ReturnCount:CanvasImageActor.kt:CanvasImageActor$private fun cropToAspectRatio: ImageBitmap?</ID>
-    <ID>ReturnCount:ColorCorrectionViewModel.kt:ColorCorrectionViewModel$private suspend fun processDisplayImage: KomeliaImage</ID>
-    <ID>ReturnCount:CustomWasmResourceReader.kt:CustomWasmResourceReader$private suspend fun readAsBlob: Blob</ID>
-    <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleImage: ReaderImageData</ID>
-    <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleRegion: ReaderImageData</ID>
-    <ID>ReturnCount:KomgaLibraryActionsNext.kt:KomgaLibraryActionsNext$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:KomgaSeriesActions.kt:KomgaSeriesActions$fun tryMount: Boolean</ID>
-    <ID>ReturnCount:OutdatedCopyPrompt.kt:OutdatedCopyCheck$suspend fun findOutdatedCopy: KomeliaBook?</ID>
-    <ID>ReturnCount:PanelsReaderState.kt:PanelsReaderState$private suspend fun getScaleFor: ScreenScaleState</ID>
-    <ID>ReturnCount:PanelsSort.kt:private fun panelBelongsToRow: Boolean</ID>
-    <ID>ReturnCount:SeriesReadButton.kt:@Composable fun SeriesReadButton</ID>
-    <ID>ReturnCount:ServerHeartbeatDialogs.kt:@Composable fun ServerHeartbeatDialogs</ID>
-    <ID>ReturnCount:SharedLibrariesLoader.kt:SharedLibrariesLoader$@Suppress("UnsafeDynamicallyLoadedCode") fun loadLibrary: LibraryLoadResult</ID>
-    <ID>ThrowsCount:BookContentExtractors.kt:BookContentExtractors$fun getBookPage: ByteArray</ID>
-    <ID>TooGenericExceptionThrown:CoilDecoder.kt:CoilDecoder$throw RuntimeException(e)</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -342,7 +342,8 @@ class LibraryScreen(
             BackPressHandler { booksState.setSelectionMode(false) }
         }
         val width = LocalWindowWidth.current
-        if (booksData != null && (width == COMPACT || width == MEDIUM) && booksData.selectedBooks.isNotEmpty()) {
+        val narrow = width == COMPACT || width == MEDIUM
+        if (booksData != null && narrow && booksData.selectedBooks.isNotEmpty()) {
             BottomPopupBulkActionsPanel {
                 BooksBulkActionsContent(
                     books = booksData.selectedBooks,

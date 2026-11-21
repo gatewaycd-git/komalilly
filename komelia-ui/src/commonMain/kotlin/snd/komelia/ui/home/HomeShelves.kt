@@ -114,7 +114,8 @@ fun HomeShelves(
                 }
             }
         }
-        if (localOnly && hero == null && unstartedLocal.isEmpty() && filters.all { it.isEmpty() }) {
+        val nothingOnDevice = hero == null && unstartedLocal.isEmpty() && filters.all { it.isEmpty() }
+        if (localOnly && nothingOnDevice) {
             item(key = "nothing-local") {
                 Text(
                     stringResource(Res.string.home_nothing_on_device),

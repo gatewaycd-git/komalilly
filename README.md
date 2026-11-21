@@ -521,7 +521,11 @@ Changes compared to upstream:
   user actions) as long as the error is logged or reported and coroutine cancellation passes through; all 54 such
   catches were checked and three that treated cancellation as an ordinary error were fixed. Fallbacks that drop an
   exception on purpose name it `ignored`. Early-exit guard clauses and simple `when` tables no longer count
-  against a function.
+  against a function; a few `continue`s at the top of a loop and up to four returns are allowed (they read
+  better than nested ifs); long conditions got named values (`clickedOutside`, `canRead`, `nothingOnDevice`).
+  The dependency-wiring functions and `ViewModelFactory` are long by nature and say so. What's left in the
+  baseline (37 findings) are long or complex functions, mostly in the readers and image code; they're restructured
+  during the debugging pass, where that code gets read and tested closely anyway.
 - **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
   failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
   from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server

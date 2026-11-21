@@ -110,6 +110,8 @@ import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.user.KomgaUser
 
+// One factory method per screen's view model: large because the app has many screens, not because it does much.
+@Suppress("LargeClass")
 class ViewModelFactory(
     private val dependencies: DependencyContainer,
     private val platformType: PlatformType,

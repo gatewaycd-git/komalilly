@@ -290,9 +290,8 @@ fun SeriesContent(
         }
     }
 
-    if (currentTab == SeriesTab.BOOKS &&
-        (width == COMPACT || width == MEDIUM) && booksData.selectedBooks.isNotEmpty()
-    ) {
+    val narrow = width == COMPACT || width == MEDIUM
+    if (currentTab == SeriesTab.BOOKS && narrow && booksData.selectedBooks.isNotEmpty()) {
         BottomPopupBulkActionsPanel {
             BooksBulkActionsContent(
                 books = booksData.selectedBooks,

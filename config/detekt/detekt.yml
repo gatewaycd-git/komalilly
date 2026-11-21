@@ -34,8 +34,18 @@ empty-blocks:
     ignoreOverridden: true
 
 style:
-  ReturnCount:
+  ThrowsCount:
+    # checking the arguments up front, one throw per problem, is clearer than one combined check
     excludeGuardClauses: true
+    max: 4
+  ReturnCount:
+    # returning as soon as the answer is known reads better than nested ifs; detekt only counts plain
+    # `if (...) return` at the very top as a guard clause, not one inside a try or after a lookup
+    excludeGuardClauses: true
+    max: 4
+  LoopWithTooManyJumpStatements:
+    # a few `continue`s at the top of a loop ("skip what isn't downloaded") read like guard clauses
+    maxJumpCount: 3
   MagicNumber:
     # sizes, paddings and colours are written where they are used
     active: false

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.komga
 
 import kotlinx.browser.document
@@ -44,11 +45,9 @@ class KomgaDropdown(
         document.addEventListener("click") { event ->
             val target = event.target
 
-            if (target is HTMLElement
-                && !element.contains(target)
-                && !parent.contains(target)
-                && parent != target
-            ) {
+            val clickedOutside = target is HTMLElement &&
+                !element.contains(target) && !parent.contains(target) && parent != target
+            if (clickedOutside) {
                 this.hide()
             }
         }

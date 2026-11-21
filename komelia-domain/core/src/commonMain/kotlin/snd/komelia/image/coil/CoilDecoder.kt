@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image.coil
 
 import androidx.compose.ui.unit.IntSize
@@ -42,6 +43,7 @@ class CoilDecoder(
             // catch fetch api error thrown by ktor on WasmJs and rethrow as expected runtime exception
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
+            @Suppress("TooGenericExceptionThrown") // the image loader expects an ordinary runtime exception here
             throw RuntimeException(e)
         }
     }

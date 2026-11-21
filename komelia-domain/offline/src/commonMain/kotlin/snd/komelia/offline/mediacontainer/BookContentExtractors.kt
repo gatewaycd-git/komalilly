@@ -41,18 +41,17 @@ class BookContentExtractors(
                 .getEntryBytes(book.fileDownloadPath, media.pages[page - 1].fileName)
 
             MediaProfile.EPUB -> {
-                if (media.epubDivinaCompatible) {
-                    if (epubExtractor == null) throw IllegalStateException("Epub content is not supported")
-                    epubExtractor.getEntryBytes(book.fileDownloadPath, media.pages[page - 1].fileName)
-                } else throw IllegalStateException("Epub profile does not support getting page content")
+                check(media.epubDivinaCompatible) { "Epub profile does not support getting page content" }
+                val extractor = checkNotNull(epubExtractor) { "Epub content is not supported" }
+                extractor.getEntryBytes(book.fileDownloadPath, media.pages[page - 1].fileName)
             }
 
             MediaProfile.PDF -> {
-                if (pdfExtractor == null) throw IllegalStateException("PDF content is not supported")
-                pdfExtractor.renderPage(book.fileDownloadPath, page - 1)
+                val extractor = checkNotNull(pdfExtractor) { "PDF content is not supported" }
+                extractor.renderPage(book.fileDownloadPath, page - 1)
             }
 
-            null -> throw IllegalStateException("Media is not ready")
+            null -> error("Media is not ready")
         }
     }
 
