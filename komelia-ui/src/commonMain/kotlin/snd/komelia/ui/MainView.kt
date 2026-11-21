@@ -30,6 +30,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import snd.komelia.settings.model.CardSizing
+import snd.komelia.ui.common.cards.LocalCardSizing
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -118,6 +120,11 @@ fun MainView(
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getTextSize()?.collect { textSize = it }
     }
+    // fork: card size as covers per row (Settings > Appearance > Card width), read by screenCardWidth()
+    var cardSizing by remember { mutableStateOf<CardSizing?>(null) }
+    LaunchedEffect(dependencies) {
+        dependencies?.appRepositories?.settingsRepository?.getCardSizing()?.collect { cardSizing = it }
+    }
     // fork: text a little bigger on tablets (or the size chosen in Settings > Appearance)
     val headingFamily = headingFontFamily(themeSettings?.headingFont ?: HeadingFont.BRICOLAGE)
     // fork: how round corners are, app-wide (Settings > Appearance > Corners)
@@ -199,6 +206,7 @@ fun MainView(
                 LocalAlphabetStripStyle provides alphabetStripStyle,
                 LocalShowSearchTab provides showSearchTab,
                 LocalPageLayout provides pageLayout,
+                LocalCardSizing provides cardSizing,
                 LocalDownloadedSeriesCounts provides viewModelFactory.getDownloadedSeriesCounts()?.counts,
                 LocalDownloadingSeries provides viewModelFactory.getDownloadsTracker()?.activeSeries,
                 LocalWindowState provides dependencies.windowState,

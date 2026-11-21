@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.repository
 
+import snd.komelia.settings.model.CardSizing
 import snd.komelia.settings.model.TextSize
 import snd.komelia.settings.model.AlphabetStripStyle
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,23 @@ class SettingsRepositoryWrapper(
 
     override suspend fun putCardWidth(cardWidth: Int) {
         wrapper.transform { it.copy(cardWidth = cardWidth) }
+    }
+
+    override fun getCardSizing(): Flow<CardSizing> = wrapper.state.map {
+        CardSizing(
+            position = it.cardSizePosition,
+            count = it.cardCoverCount,
+            keepCount = it.keepCoverCount,
+            legacyWidth = it.cardWidth,
+        )
+    }.distinctUntilChanged()
+
+    override suspend fun putCardSize(position: Float, count: Int) {
+        wrapper.transform { it.copy(cardSizePosition = position, cardCoverCount = count) }
+    }
+
+    override suspend fun putKeepCoverCount(keep: Boolean) {
+        wrapper.transform { it.copy(keepCoverCount = keep) }
     }
 
     override fun getCurrentUser(): Flow<String> {

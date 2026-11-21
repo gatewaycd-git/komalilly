@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
+import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -89,7 +90,7 @@ fun SearchContent(
             // the same cover grid as Browse (with badges), instead of tall rows that fit ~5 results per screen
             LazyVerticalGrid(
                 state = scrollState,
-                columns = GridCells.Adaptive(cardWidth),
+                columns = coverGridCells(cardWidth),
                 horizontalArrangement = Arrangement.spacedBy(15.dp),
                 verticalArrangement = Arrangement.spacedBy(15.dp),
                 // the page margin (16 / 24 / 32dp), as in Browse

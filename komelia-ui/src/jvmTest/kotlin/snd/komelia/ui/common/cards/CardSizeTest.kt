@@ -2,46 +2,65 @@
 package snd.komelia.ui.common.cards
 
 import androidx.compose.ui.unit.dp
+import snd.komelia.settings.model.CardSizing
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
-/** The named card sizes: saved widths snap to a size, and the size scales with the window. */
+/** Card size as covers per row: the slider's stops, and what a screen change keeps in each mode. */
 class CardSizeTest {
+    private val tablet = 1240.dp // a 1280 dp landscape tablet less its page margins
+    private val phone = 379.dp // a 411 dp phone in portrait less its page margins
+    private val tabletWindow = 1280.dp
+    private val phoneWindow = 411.dp
 
     @Test
-    fun savedWidthsSnapToTheNearestSize() {
-        assertEquals(CardSize.SMALL, CardSize.nearest(150))
-        assertEquals(CardSize.MEDIUM, CardSize.nearest(160)) // halfway between Small and Medium: the larger
-        assertEquals(CardSize.LARGE, CardSize.nearest(190))
-        assertEquals(CardSize.EXTRA_LARGE, CardSize.nearest(220)) // halfway between Large and Extra Large
-        assertEquals(CardSize.EXTRA_EXTRA_LARGE, CardSize.nearest(290))
-        assertEquals(CardSize.ABSURD, CardSize.nearest(350))
+    fun theSliderOffersEveryCountWithCoversBetweenTheLimits() {
+        assertEquals(3..11, coverCounts(tablet))
+        assertEquals(1..3, coverCounts(phone))
+        // many small covers on the left, a few large ones on the right
+        assertEquals(listOf(3, 2, 1), sliderStops(phone))
     }
 
     @Test
-    fun widthsOutsideTheRangeSnapToTheEnds() {
-        assertEquals(CardSize.SMALL, CardSize.nearest(80))
-        assertEquals(CardSize.ABSURD, CardSize.nearest(900))
-    }
-
-    @Test
-    fun onTheReferenceWindowSizesAreExactlyTheirWidth() {
-        for (size in CardSize.entries) {
-            assertEquals(size.width.dp, scaledCardWidth(size.width.dp, REFERENCE_WINDOW_WIDTH))
+    fun aCountsWidthGivesBackThatCount() {
+        for (grid in listOf(tablet, phone)) {
+            for (count in coverCounts(grid)) {
+                assertEquals(count, coversPerRow(grid, coverWidth(grid, count) - 0.5.dp), "$count on $grid")
+            }
         }
     }
 
     @Test
-    fun smallerWindowsShrinkCoversLessThanTheWindowShrinks() {
-        val phone = 411.dp // a phone in portrait, about a third of the reference width
-        val large = scaledCardWidth(CardSize.LARGE.width.dp, phone)
-        assertTrue(large < 200.dp, "smaller than on the tablet: $large")
-        assertTrue(large > 200.dp * (411f / 1280f), "but not proportionally smaller: $large")
+    fun byDefaultTheSlidersPositionIsKept() {
+        val smallest = CardSizing(position = 0f, count = 11, keepCount = false, legacyWidth = 90)
+        assertEquals(11, coverCountFor(smallest, tablet, tabletWindow))
+        assertEquals(3, coverCountFor(smallest, phone, phoneWindow))
+        val largest = CardSizing(position = 1f, count = 3, keepCount = false, legacyWidth = 400)
+        assertEquals(3, coverCountFor(largest, tablet, tabletWindow))
+        assertEquals(1, coverCountFor(largest, phone, phoneWindow))
+        assertEquals(0.5f, sliderPosition(tablet, 7))
     }
 
     @Test
-    fun aWidthBetweenSizesIsShownAtItsSize() {
-        assertEquals(240.dp, scaledCardWidth(220.dp, REFERENCE_WINDOW_WIDTH))
+    fun keepingTheCountNeverAddsCovers() {
+        val five = CardSizing(position = 0.75f, count = 5, keepCount = true, legacyWidth = 230)
+        assertEquals(5, coverCountFor(five, tablet, tabletWindow))
+        assertEquals(3, coverCountFor(five, phone, phoneWindow)) // the most that fit
+        val two = CardSizing(position = 0.5f, count = 2, keepCount = true, legacyWidth = 180)
+        assertEquals(2, coverCountFor(two, tablet, tabletWindow)) // even though 3 would fit
+        // switched off again: back to the position
+        assertEquals(7, coverCountFor(two.copy(keepCount = false), tablet, tabletWindow))
+    }
+
+    @Test
+    fun beforeTheSliderIsMovedTheOldWidthDecides() {
+        // the old "Absurd" (350): still a few large covers on the tablet
+        val absurd = CardSizing(position = null, count = null, keepCount = false, legacyWidth = 350)
+        assertEquals(3, coverCountFor(absurd, tablet, tabletWindow))
+        assertEquals(1, coverCountFor(absurd, phone, phoneWindow))
+        // the old "Small" (150): shrunk on the phone as it was then, so still 3 per row there
+        val small = CardSizing(position = null, count = null, keepCount = true, legacyWidth = 150)
+        assertEquals(7, coverCountFor(small, tablet, tabletWindow))
+        assertEquals(3, coverCountFor(small, phone, phoneWindow))
     }
 }

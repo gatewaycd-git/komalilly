@@ -6,6 +6,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphab
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_keep_cover_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_keep_cover_count_desc
 import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools
@@ -571,6 +573,14 @@ class AdvancedSettingsScreen : Screen {
                     stringResource(Res.string.experimental_series_count_total_desc),
                     vm.seriesCountTotal.collectAsState().value,
                     { vm.setSeriesCountTotal(it) },
+                )
+                // Appearance > Card width: on a screen change keep the covers per row instead of their size
+                RowDivider()
+                SwitchRow(
+                    stringResource(Res.string.experimental_keep_cover_count),
+                    stringResource(Res.string.experimental_keep_cover_count_desc),
+                    vm.keepCoverCount.collectAsState().value,
+                    { vm.setKeepCoverCount(it) },
                 )
                 RowDivider()
                 SwitchRow(

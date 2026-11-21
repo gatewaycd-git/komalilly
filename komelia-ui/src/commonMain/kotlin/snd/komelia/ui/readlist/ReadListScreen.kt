@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.readlist
 
-import snd.komelia.ui.common.cards.scaledCardWidth
+import snd.komelia.ui.common.cards.screenCardWidth
 import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -93,7 +93,7 @@ class ReadListScreen(val readListId: KomgaReadListId) : ReloadableScreen {
                             onPageChange = vm::onPageChange,
                             onPageSizeChange = vm::onPageSizeChange,
 
-                            cardMinSize = scaledCardWidth(vm.cardWidth.collectAsState().value),
+                            cardMinSize = screenCardWidth(vm.cardWidth.collectAsState().value),
                         )
                 }
             }

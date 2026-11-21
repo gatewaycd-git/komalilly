@@ -18,6 +18,13 @@ interface CommonSettingsRepository {
     fun getCardWidth(): Flow<Int>
     suspend fun putCardWidth(cardWidth: Int)
 
+    /** fork: the card size as covers per row (see [snd.komelia.settings.model.CardSizing]) */
+    fun getCardSizing(): Flow<snd.komelia.settings.model.CardSizing>
+    /** fork: the slider's position and the count it showed on this screen, saved together */
+    suspend fun putCardSize(position: Float, count: Int)
+    /** fork: Experimental "keep the number of covers per row" on screen changes */
+    suspend fun putKeepCoverCount(keep: Boolean)
+
     fun getCurrentUser(): Flow<String>
     suspend fun putCurrentUser(username: String)
 

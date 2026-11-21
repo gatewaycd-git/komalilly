@@ -8,6 +8,9 @@ object AppSettingsTable : Table("AppSettings") {
     val username = text("username")
     val serverUrl = text("serverUrl")
     val cardWidth = integer("card_width")
+    val cardSizePosition = float("card_size_position").nullable()
+    val cardCoverCount = integer("card_cover_count").nullable()
+    val keepCoverCount = bool("keep_cover_count")
     val seriesPageLoadSize = integer("series_page_load_size")
 
     val bookPageLoadSize = integer("book_page_load_size")

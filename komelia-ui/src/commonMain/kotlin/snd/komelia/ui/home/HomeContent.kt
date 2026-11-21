@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_on_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_show_everything
@@ -271,7 +272,7 @@ private fun DisplayContent(
     LazyVerticalGrid(
         modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin),
         state = gridState,
-        columns = GridCells.Adaptive(cardWidth),
+        columns = coverGridCells(cardWidth),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
         contentPadding = PaddingValues(top = 8.dp, bottom = 50.dp)

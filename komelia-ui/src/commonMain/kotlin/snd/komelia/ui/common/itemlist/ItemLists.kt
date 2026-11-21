@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.itemlist
 
+import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,7 +43,7 @@ fun PlaceHolderLazyCardGrid(
 ) {
     Box {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize),
+            columns = coverGridCells(minSize),
             state = scrollState,
             // fork: Browse's gaps (15dp) and the screen's page margin (16 / 24 / 32dp)
             horizontalArrangement = Arrangement.spacedBy(15.dp),

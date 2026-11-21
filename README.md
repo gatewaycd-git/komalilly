@@ -167,12 +167,15 @@ Changes compared to upstream:
   on this screen"), shrunk to the preview's width in a box of fixed height, so dragging changes the number and size
   of the covers without moving the rest of the preview; it's saved when you let go. In two columns (landscape
   tablets) the preview may take nearly the whole height, so the reader strip is no longer squeezed out.
-  The slider has six named sizes instead of a number: Small, Medium, Large, Extra Large, Extra Extra Large and
-  Absurd (150, 170, 200, 240, 300 and 350 dp on a 1280 dp wide window, a tablet in landscape). Covers scale with
-  the window by the square root of its width, so they shrink on smaller screens but far less than the screen does:
-  roughly 3 covers per row on a phone for most sizes, 2-5 on a tablet in portrait and 3-7 in landscape, instead
-  of the same physical size everywhere (one cover per row on a phone). Widths saved by older versions snap to the
-  nearest size (`CardSize.kt`, `CardSizeTest`).
+  The slider counts covers per row ("N per row"): one stop for each count that fits this screen with covers 90 to
+  420 dp wide, many small covers on the left, a few large ones on the right. The grids work the count out from
+  their own width (Browse's A-Z strip makes its grid a little narrower), so a count never drops a cover. When the
+  screen changes (rotation, another device) the slider's position is kept: covers stay about the same size and a
+  wider screen shows more (7 per row in tablet landscape is 4 in portrait). Experimental "Keep the number of
+  covers per row" keeps the count instead, lowered only when the screen can't fit it (never more covers than
+  chosen); turning it off goes back to the position. Until the slider is first moved, the width older versions
+  saved decides, shrunk on narrow windows as before, so an existing setting looks the same (migration V42,
+  `CardSize.kt`, `CardSizing.kt`, `CardSizeTest`).
 - **Palette strength** (Settings > Appearance): Subtle (the default, as before), Stronger or Strongest sets how far
   a palette colours the backgrounds and cards, not only the accent. Stronger doubles the lean and tints Marigold
   and Bluebell; Strongest also leans every palette toward its own colour (Moss greenish, Rose pinkish). Black

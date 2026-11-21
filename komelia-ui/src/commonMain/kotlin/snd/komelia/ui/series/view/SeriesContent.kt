@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
-import snd.komelia.ui.common.cards.scaledCardWidth
+import snd.komelia.ui.common.cards.coverGridCells
+import snd.komelia.ui.common.cards.screenCardWidth
 import androidx.compose.ui.unit.Dp
 import snd.komelia.ui.common.canEdit
 import androidx.compose.foundation.layout.width
@@ -152,7 +153,7 @@ fun SeriesContent(
     val windowWidth = LocalWindowWidth.current
     // fork: the screen's page margin (16 / 24 / 32dp)
     val contentPadding = Modifier.padding(horizontal = LocalPageLayout.current.margin)
-    val gridMinWidth = scaledCardWidth(booksState.cardWidth.collectAsState().value)
+    val gridMinWidth = screenCardWidth(booksState.cardWidth.collectAsState().value)
     val width = LocalWindowWidth.current
     val booksLoadState = booksState.state.collectAsState().value
     val bookMenuActions = remember { booksState.bookMenuActions() }
@@ -186,7 +187,7 @@ fun SeriesContent(
         Box {
             LazyVerticalGrid(
                 state = scrollState,
-                columns = GridCells.Adaptive(gridMinWidth),
+                columns = coverGridCells(gridMinWidth),
                 horizontalArrangement = Arrangement.spacedBy(15.dp),
                 modifier = contentPadding,
             ) {
@@ -263,7 +264,7 @@ fun SeriesContent(
                                 collections = collectionsState.collections,
                                 onCollectionClick = onCollectionClick,
                                 onSeriesClick = onSeriesClick,
-                                cardWidth = scaledCardWidth(collectionsState.cardWidth.collectAsState().value)
+                                cardWidth = screenCardWidth(collectionsState.cardWidth.collectAsState().value)
                             )
                         }
                     }

@@ -49,6 +49,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V39__series_count_total_and_alphabet_strip.sql",
         "V40__alphabet_strip_style_and_split.sql",
         "V41__last_opened_book.sql",
+        "V42__card_size_by_count.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

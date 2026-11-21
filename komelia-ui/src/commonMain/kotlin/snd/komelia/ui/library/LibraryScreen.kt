@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
-import snd.komelia.ui.common.cards.scaledCardWidth
+import snd.komelia.ui.common.cards.coverGridCells
+import snd.komelia.ui.common.cards.screenCardWidth
 import snd.komelia.ui.LocalAlphabetStrip
 import snd.komelia.ui.common.itemlist.AlphabetJump
 import snd.komelia.ui.common.itemlist.letterOf
@@ -214,7 +215,7 @@ class LibraryScreen(
                             )
                             BOOKS -> BooksTab(
                                 booksState = vm.booksTabState,
-                                cardWidth = scaledCardWidth(vm.cardWidth.collectAsState().value),
+                                cardWidth = screenCardWidth(vm.cardWidth.collectAsState().value),
                                 applied = booksFilters,
                                 split = vm.splitBooks.collectAsState().value,
                                 onSplitChange = { vm.setSplitBooks(it) },
@@ -281,7 +282,7 @@ class LibraryScreen(
                     onPageSizeChange = seriesTabState::onPageSizeChange,
                     onPageChange = seriesTabState::onPageChange,
 
-                    minSize = scaledCardWidth(seriesTabState.cardWidth.collectAsState().value),
+                    minSize = screenCardWidth(seriesTabState.cardWidth.collectAsState().value),
                     onLoadMore = if (LocalEndlessScroll.current) seriesTabState::loadMore else null,
                     alphabet = alphabet,
                     // "Split by letter": a pinned heading per letter of the sort title
@@ -379,7 +380,7 @@ class LibraryScreen(
         Box {
         LazyVerticalGrid(
             state = scrollState,
-            columns = GridCells.Adaptive(cardWidth),
+            columns = coverGridCells(cardWidth),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             contentPadding = PaddingValues(bottom = 50.dp),
             // the same page margin as the Series tab, so both tabs line up
@@ -457,7 +458,7 @@ class LibraryScreen(
                     onPageChange = collectionsTabState::onPageChange,
                     onPageSizeChange = collectionsTabState::onPageSizeChange,
 
-                    minSize = scaledCardWidth(collectionsTabState.cardWidth.collectAsState().value)
+                    minSize = screenCardWidth(collectionsTabState.cardWidth.collectAsState().value)
                 )
 
             }
@@ -492,7 +493,7 @@ class LibraryScreen(
                     onPageChange = readListTabState::onPageChange,
                     onPageSizeChange = readListTabState::onPageSizeChange,
 
-                    minSize = scaledCardWidth(readListTabState.cardWidth.collectAsState().value)
+                    minSize = screenCardWidth(readListTabState.cardWidth.collectAsState().value)
                 )
             }
         }

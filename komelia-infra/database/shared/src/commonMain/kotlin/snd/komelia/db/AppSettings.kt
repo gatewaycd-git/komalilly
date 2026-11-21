@@ -55,6 +55,10 @@ data class AppSettings(
     val alphabetStripStyle: AlphabetStripStyle = AlphabetStripStyle.PILL,
     val splitSeriesByLetter: Boolean = false,
     val splitBooksByLetter: Boolean = false,
+    // fork: card size as covers per row: slider position, its count, and keep-the-count (V42)
+    val cardSizePosition: Float? = null,
+    val cardCoverCount: Int? = null,
+    val keepCoverCount: Boolean = false,
     // fork: the last book opened in a reader, for Appearance's preview (V41)
     val lastOpenedBookId: String? = null,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */

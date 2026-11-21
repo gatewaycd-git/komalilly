@@ -34,6 +34,7 @@ class AppSettingsScreen : Screen {
                     onThemeReset = vm::onThemeReset,
                     cardWidth = vm.cardWidth,
                     onCardWidthChange = vm::onCardWidthChange,
+                    onCardSizeChange = vm::onCardSizeChange,
                     preview = vm.preview,
                     textSize = vm.textSize,
                     onTextSizeChange = vm::onTextSizeChange,

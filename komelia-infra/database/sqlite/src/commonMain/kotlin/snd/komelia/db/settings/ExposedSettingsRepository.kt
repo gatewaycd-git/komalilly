@@ -4,6 +4,7 @@ package snd.komelia.db.settings
 import snd.komelia.settings.model.TextSize
 import snd.komelia.settings.model.AlphabetStripStyle
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.upsert
@@ -43,29 +44,15 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[username] = settings.username
                 it[serverUrl] = settings.serverUrl
                 it[cardWidth] = settings.cardWidth
+                it[cardSizePosition] = settings.cardSizePosition
+                it[cardCoverCount] = settings.cardCoverCount
+                it[keepCoverCount] = settings.keepCoverCount
 
                 it[seriesPageLoadSize] = settings.seriesPageLoadSize
                 it[bookPageLoadSize] = settings.bookPageLoadSize
                 it[bookListLayout] = settings.bookListLayout.name
                 it[appTheme] = settings.appTheme.name
-                it[themeMode] = settings.theme.mode.name
-                it[themePalette] = settings.theme.palette
-                it[themeCustomAccent] = settings.theme.customAccent
-                it[themeCustomBackground] = settings.theme.customBackground.name
-                it[themeCustomSecondAccent] = settings.theme.customSecondAccent
-                it[themeSecondAccent] = settings.theme.secondAccent
-                it[themeSecondAccentChoice] = settings.theme.secondAccentChoice
-                it[themePaletteStrength] = settings.theme.paletteStrength.name
-                it[themeHeadingFont] = settings.theme.headingFont.name
-                it[themeCorners] = settings.theme.corners.name
-                it[themeSeparateInterfaceCorners] = settings.theme.separateInterfaceCorners
-                it[themeInterfaceCorners] = settings.theme.interfaceCorners.name
-                it[themeBadgePosition] = settings.theme.badgePosition.name
-                it[themeBadgeLooks] = settings.theme.badgeLooks.entries.sortedBy { e -> e.key.ordinal }
-                    .joinToString(",") { (kind, look) -> "${kind.name}=${look.name}" }
-                it[themeBadgeOrderSplit] = settings.theme.badgeOrderSplit.joinToString(",") { kind -> kind.name }
-                it[themeBadgeOrderSide] = settings.theme.badgeOrderSide.joinToString(",") { kind -> kind.name }
-                it[themeReaderFollows] = settings.theme.readerFollowsTheme
+                it.putTheme(settings.theme)
                 it[showDeleted] = settings.showDeleted
                 it[showFileDetails] = settings.showFileDetails
                 it[settingsLayout] = settings.settingsLayout.name
@@ -98,11 +85,36 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
         }
     }
 
+    /** The theme's columns (Settings > Appearance), apart so that [save] stays short. */
+    private fun UpdateBuilder<*>.putTheme(theme: ThemeSettings) {
+        this[AppSettingsTable.themeMode] = theme.mode.name
+        this[AppSettingsTable.themePalette] = theme.palette
+        this[AppSettingsTable.themeCustomAccent] = theme.customAccent
+        this[AppSettingsTable.themeCustomBackground] = theme.customBackground.name
+        this[AppSettingsTable.themeCustomSecondAccent] = theme.customSecondAccent
+        this[AppSettingsTable.themeSecondAccent] = theme.secondAccent
+        this[AppSettingsTable.themeSecondAccentChoice] = theme.secondAccentChoice
+        this[AppSettingsTable.themePaletteStrength] = theme.paletteStrength.name
+        this[AppSettingsTable.themeHeadingFont] = theme.headingFont.name
+        this[AppSettingsTable.themeCorners] = theme.corners.name
+        this[AppSettingsTable.themeSeparateInterfaceCorners] = theme.separateInterfaceCorners
+        this[AppSettingsTable.themeInterfaceCorners] = theme.interfaceCorners.name
+        this[AppSettingsTable.themeBadgePosition] = theme.badgePosition.name
+        this[AppSettingsTable.themeBadgeLooks] = theme.badgeLooks.entries.sortedBy { e -> e.key.ordinal }
+            .joinToString(",") { (kind, look) -> "${kind.name}=${look.name}" }
+        this[AppSettingsTable.themeBadgeOrderSplit] = theme.badgeOrderSplit.joinToString(",") { kind -> kind.name }
+        this[AppSettingsTable.themeBadgeOrderSide] = theme.badgeOrderSide.joinToString(",") { kind -> kind.name }
+        this[AppSettingsTable.themeReaderFollows] = theme.readerFollowsTheme
+    }
+
     private fun ResultRow.toAppSettings(): AppSettings {
         return AppSettings(
             username = get(AppSettingsTable.username),
             serverUrl = get(AppSettingsTable.serverUrl),
             cardWidth = get(AppSettingsTable.cardWidth),
+            cardSizePosition = get(AppSettingsTable.cardSizePosition),
+            cardCoverCount = get(AppSettingsTable.cardCoverCount),
+            keepCoverCount = get(AppSettingsTable.keepCoverCount),
             seriesPageLoadSize = get(AppSettingsTable.seriesPageLoadSize),
             bookPageLoadSize = get(AppSettingsTable.bookPageLoadSize),
             bookListLayout = BooksLayout.valueOf(get(AppSettingsTable.bookListLayout)),

@@ -62,6 +62,11 @@ class AppSettingsViewModel(
         screenModelScope.launch { settingsRepository.putCardWidth(cardWidth.value.toInt()) }
     }
 
+    /** fork: the card slider's position (0 smallest covers, 1 largest) and its covers per row on this screen */
+    fun onCardSizeChange(position: Float, count: Int) {
+        screenModelScope.launch { settingsRepository.putCardSize(position, count) }
+    }
+
     fun onThemeChange(theme: ThemeSettings) {
         this.theme = theme
         screenModelScope.launch { settingsRepository.putThemeSettings(theme) }

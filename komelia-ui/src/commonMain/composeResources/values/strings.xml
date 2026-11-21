@@ -735,12 +735,12 @@
     <string name="appearance_reader_follows_off">Pages keep a black background</string>
     <string name="appearance_cards">Display</string>
     <string name="appearance_card_width">Card width</string>
-    <string name="appearance_card_size_small">Small</string>
-    <string name="appearance_card_size_medium">Medium</string>
-    <string name="appearance_card_size_large">Large</string>
-    <string name="appearance_card_size_extra_large">Extra Large</string>
-    <string name="appearance_card_size_extra_extra_large">Extra Extra Large</string>
-    <string name="appearance_card_size_absurd">Absurd</string>
+    <plurals name="appearance_card_per_row">
+        <item quantity="one">%1$d per row</item>
+        <item quantity="other">%1$d per row</item>
+    </plurals>
+    <string name="experimental_keep_cover_count">Keep the number of covers per row</string>
+    <string name="experimental_keep_cover_count_desc">When the screen turns or you use another device, keep the card width's number of covers per row (fewer only if they don't fit), so covers grow or shrink. Off: covers stay about the same size and a wider screen shows more.</string>
     <plurals name="appearance_covers_per_row">
         <item quantity="one">%1$d cover per row in Browse on this screen</item>
         <item quantity="other">%1$d covers per row in Browse on this screen</item>

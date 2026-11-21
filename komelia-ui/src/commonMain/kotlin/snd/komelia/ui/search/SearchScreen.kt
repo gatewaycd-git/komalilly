@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
-import snd.komelia.ui.common.cards.scaledCardWidth
+import snd.komelia.ui.common.cards.screenCardWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import snd.komelia.ui.theme.LocalPageLayout
@@ -79,7 +79,7 @@ class SearchScreen(
                             bookTotalPages = vm.bookTotalPages,
                             onBookPageChange = vm::onBookPageChange,
                             onBookClick = { navigator.push(bookScreen(it)) },
-                            cardWidth = scaledCardWidth(vm.cardWidth.collectAsState().value),
+                            cardWidth = screenCardWidth(vm.cardWidth.collectAsState().value),
                         )
 
                     }

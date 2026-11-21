@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
-import snd.komelia.ui.common.cards.scaledCardWidth
+import snd.komelia.ui.common.cards.screenCardWidth
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -101,7 +101,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                         libraryId = libraryId,
                         onLibrarySelect = selectLibrary,
 
-                        cardWidth = scaledCardWidth(vm.cardWidth.collectAsState().value),
+                        cardWidth = screenCardWidth(vm.cardWidth.collectAsState().value),
                         onSeriesClick = { navigator push seriesScreen(it) },
                         seriesMenuActions = vm.seriesMenuActions(),
                         bookMenuActions = vm.bookMenuActions(),

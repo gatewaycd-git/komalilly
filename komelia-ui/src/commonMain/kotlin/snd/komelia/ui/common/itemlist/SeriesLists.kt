@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.itemlist
 
+import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.common.components.LoadMoreOnScroll
 import androidx.compose.foundation.background
@@ -86,7 +87,7 @@ fun SeriesLazyCardGrid(
     Box(modifier) {
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Adaptive(minSize),
+            columns = coverGridCells(minSize),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             verticalArrangement = Arrangement.spacedBy(15.dp),
             contentPadding = PaddingValues(bottom = 50.dp),
