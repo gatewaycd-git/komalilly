@@ -210,6 +210,10 @@ Changes compared to upstream:
   (pages list, EPUB reading data, cover, progress) and every series' cover used to ask Komga while holding a
   database transaction, which held up the rest of the app (other downloads, offline lists) until the last answer
   or timeout. Komga is asked first; the transaction only saves.
+- **Every sign-in syncs**: syncs used to run one after another, and a sign-in made while one was still running
+  (the same user again) was folded into it, so progress read offline in between waited for the next sign-in. Going
+  offline now stops a running sync and each sign-in starts a fresh one
+  (`ReadProgressSyncTest.signingInAgainWhileASyncIsRunningSyncsAgain`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import snd.komelia.offline.series.actions.SeriesDeleteAction
 import kotlinx.coroutines.ensureActive
@@ -13,10 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import snd.komelia.offline.book.actions.BookKomgaImportAction
 import snd.komelia.offline.book.actions.BookMarkRemoteDeletedAction
 import snd.komelia.offline.book.repository.OfflineBookRepository
@@ -70,17 +69,23 @@ class SyncManager(
     private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     init {
-        onlineUser.filterNotNull().onEach { user ->
-            // fork: a sync that fails (server error, connection lost) used to end this collector, so nothing
-            // synced again until the app was restarted, including read progress made offline
-            try {
-                doSync(user)
-            } catch (e: Exception) {
-                currentCoroutineContext().ensureActive()
-                logger.warn(e) { "Sync failed" }
-                logJournalRepository.logError(e) { "Sync failed" }
+        coroutineScope.launch {
+            // fork: going offline (null) stops a running sync and every sign-in starts a new one. One sync after
+            // another used to miss a sign-in made while a sync was still running (the same user again, folded into
+            // it), so progress read offline in between waited for the next sign-in
+            onlineUser.collectLatest { user ->
+                if (user == null) return@collectLatest
+                // fork: a sync that fails (server error, connection lost) used to end this collector, so nothing
+                // synced again until the app was restarted, including read progress made offline
+                try {
+                    doSync(user)
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    logger.warn(e) { "Sync failed" }
+                    logJournalRepository.logError(e) { "Sync failed" }
+                }
             }
-        }.launchIn(coroutineScope)
+        }
     }
 
     private suspend fun doSync(

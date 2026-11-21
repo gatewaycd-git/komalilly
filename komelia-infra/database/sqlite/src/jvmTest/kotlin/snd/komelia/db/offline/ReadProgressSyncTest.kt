@@ -10,6 +10,8 @@ import snd.komelia.offline.sync.model.OfflineLogEntry
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.user.KomgaUserId
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -129,8 +131,7 @@ class ReadProgressSyncTest {
         env.eventually("the failed upload is in the offline log") { progressErrorsLogged() > 0 }
         assertEquals(null, volume1.pageRead)
 
-        // the server recovers; the next sign-in sends the progress again. The first sync may still be busy with its
-        // later steps, and a sign-in meanwhile is folded into it, so sign in until a sync picks it up.
+        // the server recovers; the next sign-in sends the progress again (signing in until a sync has sent it)
         komga.failWith = { null }
         env.eventually("the server has page 3 after signing in again", timeout = 20.seconds) {
             signIn()
@@ -152,5 +153,33 @@ class ReadProgressSyncTest {
         env.eventually("the second sync asked the server about something") { komga.requests.size > before }
         Thread.sleep(500)
         assertEquals(1, komga.progressUpdates.size, komga.progressUpdates.toString())
+    }
+
+    @Test
+    fun signingInAgainWhileASyncIsRunningSyncsAgain() = runBlocking {
+        goOffline()
+        readOffline(b1, 3)
+        // the first sync gets stuck asking the server about b1 (a slow server)
+        val slow = CountDownLatch(1)
+        komga.failWith = { path ->
+            if (path == "/api/v1/books/b1") slow.await(20, TimeUnit.SECONDS)
+            null
+        }
+        val before = komga.requests.size
+        signIn()
+        env.eventually("the first sync is asking about b1") {
+            komga.requests.drop(before).any { it.endsWith("/books/b1") }
+        }
+
+        // meanwhile the connection drops, the user reads on offline and comes back online
+        env.isOffline.value = true
+        env.onlineUser.value = null
+        readOffline(b2, 4)
+        komga.failWith = { null }
+        signIn()
+        slow.countDown()
+
+        // used to be folded into the first sync (the same user again), so b2's page never went up
+        env.eventually("the server has b2 at page 4") { volume2.pageRead == 4 }
     }
 }
