@@ -236,6 +236,12 @@ Changes compared to upstream:
   they may see, but only libraries downloaded from are stored offline, so the database refused the rest ("FOREIGN
   KEY constraint failed") and the download failed. Only stored libraries are listed now; offline doesn't filter by
   them anyway (`RestrictedUserDownloadTest`, which reproduced the exact error).
+- **Upstream #124, progress out of step between online and offline**: offline progress already goes up at sign-in
+  (unless Komga's is newer). The other way, progress read online went to Komga only, so going offline showed the
+  device's older page until Komga's news of the change arrived, which it never did with the Komga copy switched off
+  or a connection lost right after reading. Now each page Komga accepts for a book kept on the device is also kept
+  there, as the signed-in user (`ProgressMirror`, `LocalFirstBookApiTest`; on the tablet emulator a downloaded book
+  went from page 4 to 7 on the device while read online).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

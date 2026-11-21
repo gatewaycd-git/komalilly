@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.offline.readprogress.actions.ProgressDeleteForBookAction
+import snd.komelia.offline.readprogress.actions.ProgressMarkProgressionAction
+import snd.komelia.offline.readprogress.actions.ProgressMarkAction
+import snd.komelia.offline.readprogress.actions.ProgressCompleteForBookAction
+import snd.komga.client.book.R2Progression
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komelia.api.ProgressMirror
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -182,6 +189,32 @@ abstract class AppModule {
                 isOffline = isOffline,
             )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
         }
+        // fork (upstream #124): progress read online is also kept on the device for kept books, as the signed-in user
+        val progressMirror = offlineModule?.let { module ->
+            object : ProgressMirror {
+                private fun user() = currentUserFlow.value?.id
+
+                override suspend fun marked(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
+                    val user = user() ?: return
+                    val page = request.page
+                    when {
+                        request.completed == true ->
+                            module.actions.get<ProgressCompleteForBookAction>().run(bookId, user)
+                        page != null -> module.actions.get<ProgressMarkAction>().run(bookId, user, page)
+                    }
+                }
+
+                override suspend fun progression(bookId: KomgaBookId, progression: R2Progression) {
+                    val user = user() ?: return
+                    module.actions.get<ProgressMarkProgressionAction>().run(bookId, user, progression)
+                }
+
+                override suspend fun deleted(bookId: KomgaBookId) {
+                    val user = user() ?: return
+                    module.actions.get<ProgressDeleteForBookAction>().run(bookId, user)
+                }
+            }
+        }
         // fork: a background task the user asked for that failed (a series download while the server was down, a
         // delete) shows like any other error; it used to go to the offline log only, so nothing visible happened
         offlineModule?.taskFailures
@@ -212,6 +245,7 @@ abstract class AppModule {
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
+                progressMirror = progressMirror,
             ).routedLocally(offlineModule, localLookup, online = true)
         }.stateIn(initScope)
 
@@ -226,6 +260,7 @@ abstract class AppModule {
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
+                progressMirror = progressMirror,
             ).routedLocally(offlineModule, localLookup, online = true)
         }.stateIn(initScope)
 
@@ -375,6 +410,7 @@ abstract class AppModule {
         localBookApi: KomgaBookApi?,
         preferLocalContent: StateFlow<Boolean>,
         useNewLookups: StateFlow<Boolean>,
+        progressMirror: ProgressMirror? = null,
     ) = RemoteApi(
         actuatorApi = RemoteActuatorApi(komgaClientFactory.actuatorClient()),
         announcementsApi = RemoteAnnouncementsApi(komgaClientFactory.announcementClient()),
@@ -389,6 +425,7 @@ abstract class AppModule {
                 offlineBookRepository = offlineBookRepository,
                 preferLocal = preferLocalContent,
                 notifications = appNotifications,
+                progressMirror = progressMirror,
             )
             else remote
         },

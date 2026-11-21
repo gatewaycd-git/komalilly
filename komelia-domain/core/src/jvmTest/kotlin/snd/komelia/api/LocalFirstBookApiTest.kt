@@ -11,6 +11,8 @@ import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookPage
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.book.R2Progression
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.user.KomgaUserId
@@ -262,5 +264,51 @@ class LocalFirstBookApiTest {
         api.getPage(bookId, 1)
         local.failWith = null
         assertFalse(api.isContentLocal(bookId), "the copy turned out unreadable")
+    }
+
+    // upstream #124: progress made online reaches the device's copy of a kept book
+    private class RecordingMirror : ProgressMirror {
+        val calls = mutableListOf<String>()
+        override suspend fun marked(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
+            calls += "marked ${bookId.value} page=${request.page} completed=${request.completed}"
+        }
+        override suspend fun progression(bookId: KomgaBookId, progression: R2Progression) {
+            calls += "progression ${bookId.value}"
+        }
+        override suspend fun deleted(bookId: KomgaBookId) {
+            calls += "deleted ${bookId.value}"
+        }
+    }
+
+    private val mirror = RecordingMirror()
+    private val mirroring = LocalFirstBookApi(remote.api, local.api, offlineBooks, preferLocal, notifications, mirror)
+
+    @Test
+    fun progressOfAKeptBookAlsoReachesTheDevice() = runBlocking {
+        downloaded()
+        mirroring.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = 7))
+        mirroring.deleteReadProgress(bookId)
+
+        assertEquals(listOf("markReadProgress", "deleteReadProgress"), remote.calls)
+        assertEquals(listOf("marked book page=7 completed=null", "deleted book"), mirror.calls)
+    }
+
+    @Test
+    fun progressOfABookNotOnTheDeviceOnlyGoesToKomga() = runBlocking {
+        mirroring.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = 7))
+
+        assertEquals(listOf("markReadProgress"), remote.calls)
+        assertEquals(emptyList(), mirror.calls)
+    }
+
+    @Test
+    fun progressKomgaRefusedIsNotKeptOnTheDevice() {
+        downloaded()
+        remote.failWith = IllegalStateException("server error")
+
+        assertFailsWith<IllegalStateException> {
+            runBlocking { mirroring.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = 7)) }
+        }
+        assertEquals(emptyList(), mirror.calls)
     }
 }

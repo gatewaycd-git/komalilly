@@ -11,6 +11,8 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookPage
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.book.R2Progression
 import snd.komga.client.book.R2Positions
 import snd.komga.client.book.WPPublication
 import kotlin.coroutines.cancellation.CancellationException
@@ -31,6 +33,8 @@ class LocalFirstBookApi(
     private val offlineBookRepository: OfflineBookRepository,
     private val preferLocal: StateFlow<Boolean>,
     private val notifications: AppNotifications? = null,
+    /** fork: the device's copy of a kept book's progress, updated after Komga's (see [ProgressMirror]) */
+    private val progressMirror: ProgressMirror? = null,
 ) : KomgaBookApi by remote {
     private val localReadFailures = MutableStateFlow<Set<KomgaBookId>>(emptySet())
 
@@ -55,6 +59,34 @@ class LocalFirstBookApi(
             { local.getBookEpubResource(bookId, resourceName) },
             { remote.getBookEpubResource(bookId, resourceName) }
         )
+
+    override suspend fun markReadProgress(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
+        remote.markReadProgress(bookId, request)
+        mirror(bookId) { it.marked(bookId, request) }
+    }
+
+    override suspend fun updateReadiumProgression(bookId: KomgaBookId, progression: R2Progression) {
+        remote.updateReadiumProgression(bookId, progression)
+        mirror(bookId) { it.progression(bookId, progression) }
+    }
+
+    override suspend fun deleteReadProgress(bookId: KomgaBookId) {
+        remote.deleteReadProgress(bookId)
+        mirror(bookId) { it.deleted(bookId) }
+    }
+
+    /** After Komga took the change: the same on the device, for a book kept there. Never fails the call. */
+    private suspend fun mirror(bookId: KomgaBookId, call: suspend (ProgressMirror) -> Unit) {
+        val mirror = progressMirror ?: return
+        try {
+            val kept = offlineBookRepository.find(bookId) ?: return
+            if (!kept.deleted) call(mirror)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Couldn't keep the device's progress for book $bookId in step" }
+        }
+    }
 
     override suspend fun isContentLocal(bookId: KomgaBookId): Boolean {
         // local api reports whether this platform can read the book's format from the downloaded file
