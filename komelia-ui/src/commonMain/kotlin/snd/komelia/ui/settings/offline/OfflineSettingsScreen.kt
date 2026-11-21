@@ -91,10 +91,6 @@ class OfflineSettingsScreen : Screen {
                 0 -> {
                     val userState = vm.usersState
                     OfflineUserSettingsContent(
-                        currentUser = userState.currentUser.collectAsState().value,
-                        onlineServerUrl = userState.onlineServerUrl.collectAsState().value,
-                        isOffline = userState.isOffline.collectAsState(false).value,
-                        goOnline = userState::goOnline,
                         loginAs = userState::loginAs,
                         serverUsers = userState.offlineUsers.collectAsState().value,
                         onServerDelete = userState::onServerDelete,

@@ -290,6 +290,12 @@ Changes compared to upstream:
   tuned numbers, the test server's routing table). Fixed on the way: on desktop the lower part of a title-bar
   button that doesn't start at the top counted as window-drag area; the picked histogram channel drew lighter
   for blue (0.6) than for the others (0.7).
+- **Offline mode is a switch in Account**: Settings > Account has an "Offline mode" switch under "Allow plain
+  HTTP" (on: read only what's on the device; off: the checked Go online, which springs back with a notice when the
+  server doesn't answer; greyed out while the account has nothing on the device). It replaces the Offline accounts
+  page and its Go offline / Go online button. What that page also did, signing in offline as another stored account
+  and deleting a server's or an account's data, is "Accounts on this device" in Downloads & offline, shown only when
+  another account or server is stored. The root account stays on the welcome screen ("Use this device").
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

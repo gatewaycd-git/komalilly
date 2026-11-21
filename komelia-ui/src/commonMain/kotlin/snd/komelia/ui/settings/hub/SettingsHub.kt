@@ -313,11 +313,11 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.settings_offline_mode_auto_offline), stringResource(
                 Res.string.settings_offline_mode_storage_location
             ),
-            stringResource(Res.string.downloads_title), stringResource(Res.string.storage_title)))
+            stringResource(Res.string.downloads_title), stringResource(Res.string.storage_title),
+            stringResource(Res.string.settings_account_offline_accounts)))
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.settings_navigation_my_account),
-            stringResource(Res.string.settings_navigation_my_auth_activity), stringResource(
-                Res.string.settings_account_offline_accounts
-            ),
+            stringResource(Res.string.settings_navigation_my_auth_activity),
+            stringResource(Res.string.settings_offline_mode_switch),
             stringResource(Res.string.settings_navigation_log_out),
             stringResource(Res.string.settings_use_new_lookups),
             stringResource(Res.string.settings_allow_plain_http)))

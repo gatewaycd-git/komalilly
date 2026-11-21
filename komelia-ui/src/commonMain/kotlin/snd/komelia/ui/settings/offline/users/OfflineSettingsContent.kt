@@ -35,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_accounts_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_server_data
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_server_data_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_user_data
@@ -58,66 +59,22 @@ import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komga.client.user.KomgaUser
 import snd.komga.client.user.KomgaUserId
 
+// fork: only the accounts and servers stored on this device. Going offline and online is the Offline mode switch in
+// Account; the status lines, the Go online / Go offline button and the root account (the welcome screen's "Use this
+// device") are gone from here
 @Composable
 fun OfflineUserSettingsContent(
-    currentUser: KomgaUser?,
-    onlineServerUrl: String?,
     serverUsers: Map<OfflineMediaServer, List<OfflineUser>>,
-    isOffline: Boolean,
-    goOnline: () -> Unit,
     loginAs: (KomgaUserId) -> Unit,
     onServerDelete: (OfflineMediaServerId) -> Unit,
     onUserDelete: (KomgaUserId) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-
-        Column {
-            Text(
-                stringResource(
-                    Res.string.settings_offline_mode_users_user,
-                    currentUser?.email ?: stringResource(Res.string.settings_offline_mode_users_none_value)
-                )
-            )
-            Text(
-                stringResource(
-                    Res.string.settings_offline_mode_users_status,
-                    if (isOffline) stringResource(Res.string.settings_offline_mode_users_status_offline)
-                    else stringResource(Res.string.settings_offline_mode_users_status_online)
-                )
-            )
-            Text(
-                stringResource(
-                    Res.string.settings_offline_mode_users_server,
-                    if (currentUser?.id == OfflineUser.ROOT || onlineServerUrl == null) stringResource(
-                        Res.string.settings_offline_mode_users_none_value
-                    )
-                    else onlineServerUrl
-                )
-            )
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            val canGoOffline = remember(isOffline, serverUsers, currentUser) {
-                when {
-                    isOffline -> false
-                    currentUser == null -> false
-                    else -> serverUsers.values.flatten().map { it.id }.contains(currentUser.id)
-                }
-            }
-
-            if (isOffline) {
-                FilledTonalButton(onClick = { goOnline() }) {
-                    Text(stringResource(Res.string.settings_offline_mode_users_go_online))
-                }
-            } else if (canGoOffline) {
-                FilledTonalButton(onClick = { currentUser?.let { loginAs(it.id) } }) {
-                    Text(stringResource(Res.string.settings_offline_mode_users_go_offline))
-                }
-            }
-        }
-
+        Text(
+            stringResource(Res.string.settings_offline_accounts_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         for ((server, users) in serverUsers) {
             ServerCard(
                 server = server,
@@ -128,11 +85,6 @@ fun OfflineUserSettingsContent(
                 expandByDefault = serverUsers.size == 1
             )
         }
-
-        if (serverUsers.size > 1) {
-            RootUserCard({ loginAs(OfflineUser.ROOT) })
-        }
-
     }
 }
 

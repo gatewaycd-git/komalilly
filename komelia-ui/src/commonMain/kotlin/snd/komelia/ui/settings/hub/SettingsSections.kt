@@ -8,6 +8,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_se
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_keep_cover_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_keep_cover_count_desc
+import snd.komelia.ui.settings.offline.OfflineSettingsViewModel
 import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools
@@ -102,10 +103,16 @@ internal fun Screen.rememberSettingsVm(): SettingsNavigationViewModel {
 }
 
 @Composable
-private fun SwitchRow(title: String, description: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    title: String,
+    description: String?,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.cursorForHand()
+        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) { onCheckedChange(!checked) }.cursorForHand()
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
@@ -115,7 +122,12 @@ private fun SwitchRow(title: String, description: String?, checked: Boolean, onC
                     .onSurfaceVariant
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.cursorForHand())
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            modifier = Modifier.cursorForHand(),
+        )
     }
 }
 
@@ -266,6 +278,15 @@ class DownloadsOfflineSettingsScreen : Screen {
                 HubRow(stringResource(Res.string.downloads_title), onClick = { navigator.push(DownloadsScreen()) })
                 RowDivider()
                 HubRow(stringResource(Res.string.storage_title), onClick = { navigator.push(StorageScreen()) })
+                // fork: only when there is more than the signed-in account to manage
+                if (vm.usersState.othersStored.collectAsState(false).value) {
+                    RowDivider()
+                    HubRow(
+                        stringResource(Res.string.settings_account_offline_accounts),
+                        description = stringResource(Res.string.settings_account_offline_accounts_desc),
+                        onClick = { navigator.push(OfflineAccountsScreen()) },
+                    )
+                }
             }
             GroupLabel(stringResource(Res.string.settings_offline_section_options))
             val state = vm.downloadsSate
@@ -296,7 +317,10 @@ class DownloadsOfflineSettingsScreen : Screen {
     }
 }
 
-/** Account > Offline accounts: who can read the downloads without the server (was Offline Mode > Users). */
+/**
+ * Downloads & offline > Accounts on this device: other accounts' and servers' data kept here, to sign in offline as
+ * another account or delete what's left (was Account > Offline accounts; before that Offline Mode > Users).
+ */
 class OfflineAccountsScreen : Screen {
     @Composable
     override fun Content() {
@@ -307,10 +331,6 @@ class OfflineAccountsScreen : Screen {
         SettingsScreenContainer(stringResource(Res.string.settings_account_offline_accounts)) {
             val users = vm.usersState
             OfflineUserSettingsContent(
-                currentUser = users.currentUser.collectAsState().value,
-                onlineServerUrl = users.onlineServerUrl.collectAsState().value,
-                isOffline = users.isOffline.collectAsState(false).value,
-                goOnline = users::goOnline,
                 loginAs = users::loginAs,
                 serverUsers = users.offlineUsers.collectAsState().value,
                 onServerDelete = users::onServerDelete,
@@ -345,7 +365,28 @@ class OfflineLogsScreen : Screen {
 
 // ---------------------------------------------------------------- Account
 
-/** Who you're signed in as, your account pages, offline accounts and logging out. */
+/**
+ * fork: Account > Offline mode. On reads this account's downloads and kept data only; off is Go online, which asks
+ * the server first and stays offline (the switch springs back) when it doesn't answer.
+ */
+@Composable
+private fun OfflineModeSwitch(vm: OfflineSettingsViewModel) {
+    val navigator = LocalNavigator.currentOrThrow
+    LaunchedEffect(Unit) { vm.initialize(navigator) }
+    val users = vm.usersState
+    val offline = users.isOffline.collectAsState(false).value
+    val canGoOffline = users.canGoOffline.collectAsState(false).value
+    SwitchRow(
+        stringResource(Res.string.settings_offline_mode_switch),
+        if (offline || canGoOffline) stringResource(Res.string.settings_offline_mode_switch_desc)
+        else stringResource(Res.string.settings_offline_mode_switch_unavailable),
+        checked = offline,
+        onCheckedChange = users::setOffline,
+        enabled = offline || canGoOffline,
+    )
+}
+
+/** Who you're signed in as, your account pages and logging out, and the account's switches. */
 class AccountHubScreen : Screen {
     @Composable
     override fun Content() {
@@ -354,6 +395,10 @@ class AccountHubScreen : Screen {
         val offline = vm.offline.collectAsState().value
         val user = vm.user.collectAsState().value
         val offlineAvailable = LocalOfflineAvailable.current
+        val factory = LocalViewModelFactory.current
+        // only apps with offline support (not the web app) have the Offline mode switch
+        val offlineVm =
+            if (offlineAvailable) rememberScreenModel { factory.getOfflineModeSettingsViewModel() } else null
         var confirmLogout by remember { mutableStateOf(false) }
         var confirmPlainHttpOff by remember { mutableStateOf(false) }
 
@@ -377,14 +422,6 @@ class AccountHubScreen : Screen {
                     HubRow(
                         stringResource(Res.string.settings_navigation_my_auth_activity),
                         onClick = { navigator.push(AuthenticationActivityScreen(true)) }
-                    )
-                    RowDivider()
-                }
-                if (offlineAvailable) {
-                    HubRow(
-                        stringResource(Res.string.settings_account_offline_accounts),
-                        description = stringResource(Res.string.settings_account_offline_accounts_desc),
-                        onClick = { navigator.push(OfflineAccountsScreen()) },
                     )
                     RowDivider()
                 }
@@ -415,6 +452,10 @@ class AccountHubScreen : Screen {
                         else vm.setAllowPlainHttp(allow)
                     },
                 )
+                if (offlineVm != null) {
+                    RowDivider()
+                    OfflineModeSwitch(offlineVm)
+                }
             }
         }
         if (confirmPlainHttpOff) {

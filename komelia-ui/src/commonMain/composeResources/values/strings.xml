@@ -638,8 +638,12 @@
     <string name="settings_offline_section_options">Options</string>
     <string name="settings_account_signed_in">Signed in to %1$s</string>
     <string name="settings_account_offline_mode">Reading offline from your downloads</string>
-    <string name="settings_account_offline_accounts">Offline accounts</string>
-    <string name="settings_account_offline_accounts_desc">Who can read downloads without the server</string>
+    <string name="settings_account_offline_accounts">Accounts on this device</string>
+    <string name="settings_account_offline_accounts_desc">Other accounts and servers with downloads or reading progress here</string>
+    <string name="settings_offline_accounts_intro">Each account that used this device keeps its own downloads list and reading progress here. Sign in offline as another account, or delete what an account or a server left behind.</string>
+    <string name="settings_offline_mode_switch">Offline mode</string>
+    <string name="settings_offline_mode_switch_desc">Read only what's on this device. Turning it off checks that the server answers first.</string>
+    <string name="settings_offline_mode_switch_unavailable">Nothing from this account is on this device yet</string>
     <string name="settings_search_in_settings">Enable search in Settings</string>
     <string name="settings_search_in_settings_desc">Adds a search box and quick toggles to the top of Settings.</string>
     <string name="settings_advanced_logs">Download and sync logs</string>

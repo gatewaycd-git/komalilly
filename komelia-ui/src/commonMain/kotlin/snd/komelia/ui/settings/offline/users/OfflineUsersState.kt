@@ -5,6 +5,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_still_unreachable
 import kotlinx.coroutines.launch
@@ -43,6 +44,25 @@ class OfflineUsersState(
     val offlineUsers = MutableStateFlow<Map<OfflineMediaServer, List<OfflineUser>>>(emptyMap())
     val currentUser = authState.authenticatedUser
     val onlineServerUrl = authState.serverUrl
+
+    /** fork: the signed-in account has data on this device, so it can read offline (the Offline mode switch). */
+    val canGoOffline = combine(offlineUsers, currentUser) { servers, user ->
+        user != null && servers.values.flatten().any { it.id == user.id }
+    }
+
+    /**
+     * fork: anything stored besides the signed-in account (other accounts, other servers): only then is there a
+     * list of accounts on this device to manage.
+     */
+    val othersStored = combine(offlineUsers, currentUser) { servers, user ->
+        servers.size > 1 || servers.values.flatten().any { it.id != user?.id }
+    }
+
+    /** fork: Account > Offline mode: on reads this account's data on the device; off is Go online (checked). */
+    fun setOffline(offline: Boolean) {
+        val user = currentUser.value ?: return
+        if (offline) loginAs(user.id) else goOnline()
+    }
 
     private val navigator = MutableStateFlow<Navigator?>(null)
 
