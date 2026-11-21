@@ -119,8 +119,9 @@ class EpubScreen(
                     val isLocalCopy = vm.loadingLocalCopy.collectAsState().value
                     Box(Modifier.fillMaxSize()) {
                         LoadingMaxSizeIndicator()
-                        if (isLocalCopy) BookSourceIcon(
-                            isLocal = true,
+                        // where the book comes from: the tablet for a downloaded copy, the cloud when streaming
+                        if (isLocalCopy != null) BookSourceIcon(
+                            isLocal = isLocalCopy,
                             modifier = Modifier.align(Alignment.Center).padding(top = 96.dp)
                         )
                     }

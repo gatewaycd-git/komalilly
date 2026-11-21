@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader
 
+import snd.komelia.ui.reader.image.common.LocalReaderIsLocalCopy
+import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Box
@@ -181,8 +183,14 @@ class ImageReaderScreen(
                 )
 
                 LoadState.Loading, LoadState.Uninitialized ->
-                    LoadIndicator(vm.readerState.isLocalCopy.collectAsState().value)
-                is Success -> ReaderScreenContent(vm)
+                    LoadIndicator(
+                        isLocalCopy = vm.readerState.isLocalCopy.collectAsState().value
+                            .takeIf { vm.readerState.isLocalCopyKnown.collectAsState().value }
+                    )
+                is Success -> CompositionLocalProvider(
+                    LocalReaderIsLocalCopy provides vm.readerState.isLocalCopy.collectAsState().value
+                        .takeIf { vm.readerState.isLocalCopyKnown.collectAsState().value }
+                ) { ReaderScreenContent(vm) }
             }
         }
         OutdatedCopyDialog(outdatedCopyPrompt)
@@ -223,7 +231,7 @@ class ImageReaderScreen(
     }
 
     @Composable
-    private fun LoadIndicator(isLocalCopy: Boolean) {
+    private fun LoadIndicator(isLocalCopy: Boolean?) {
         var showLoadIndicator by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             delay(100)
@@ -240,7 +248,10 @@ class ImageReaderScreen(
                     trackColor = MaterialTheme.colorScheme.tertiary.copy(alpha = .3f),
                     modifier = Modifier.scale(scaleX = 1f, scaleY = 3f).fillMaxWidth()
                 )
-                if (isLocalCopy) BookSourceIcon(isLocal = true, modifier = Modifier.align(Alignment.Center))
+                // where the pages come from: the tablet for a downloaded copy, the cloud when streaming
+                if (isLocalCopy != null) {
+                    BookSourceIcon(isLocal = isLocalCopy, modifier = Modifier.align(Alignment.Center))
+                }
             }
 
     }

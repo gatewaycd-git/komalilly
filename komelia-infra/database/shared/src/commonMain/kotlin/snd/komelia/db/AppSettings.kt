@@ -52,6 +52,8 @@ data class AppSettings(
     val alphabetStripStyle: AlphabetStripStyle = AlphabetStripStyle.PILL,
     val splitSeriesByLetter: Boolean = false,
     val splitBooksByLetter: Boolean = false,
+    // fork: the last book opened in a reader, for Appearance's preview (V41)
+    val lastOpenedBookId: String? = null,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */

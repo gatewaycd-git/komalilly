@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
 import androidx.compose.animation.animateContentSize
@@ -9,10 +10,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_loading
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_downloading
+import snd.komelia.ui.reader.BookSourceIcon
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +33,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import snd.komelia.image.ReaderImage
 import snd.komelia.image.ReaderImageResult
+
+/** fork: whether the open book's pages come from a downloaded copy (null: not known), for the page placeholder. */
+val LocalReaderIsLocalCopy = compositionLocalOf<Boolean?> { null }
 
 @Composable
 fun ReaderImageContent(imageResult: ReaderImageResult?) {
@@ -38,9 +50,20 @@ fun ReaderImageContent(imageResult: ReaderImageResult?) {
             modifier = Modifier.fillMaxHeight().aspectRatio(0.7f).background(Color.White),
             contentAlignment = Alignment.Center,
             content = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // fork: the tablet and "Loading" for a downloaded copy, the cloud and "Downloading" when streaming
+                val isLocal = LocalReaderIsLocalCopy.current
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     CircularProgressIndicator(color = Color.Black)
-                    Text("Downloading...", color = Color.Black)
+                    if (isLocal != null) BookSourceIcon(isLocal = isLocal, tint = Color.Black)
+                    Text(
+                        stringResource(
+                            if (isLocal == true) Res.string.reader_page_loading else Res.string.reader_page_downloading
+                        ),
+                        color = Color.Black,
+                    )
                 }
             }
         )
@@ -88,6 +111,10 @@ private fun ImageContent(image: ReaderImage) {
             verticalArrangement = Arrangement.Center
         ) {
             CircularProgressIndicator(color = Color.Black)
+            // fork: where the page comes from, as in the loading placeholder
+            LocalReaderIsLocalCopy.current?.let {
+                BookSourceIcon(isLocal = it, tint = Color.Black, modifier = Modifier.padding(top = 8.dp))
+            }
             Text("Processing...", color = Color.Black)
         }
 

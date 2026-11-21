@@ -82,6 +82,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[alphabetStripStyle] = settings.alphabetStripStyle.name
                 it[splitSeriesByLetter] = settings.splitSeriesByLetter
                 it[splitBooksByLetter] = settings.splitBooksByLetter
+                it[lastOpenedBookId] = settings.lastOpenedBookId
                 it[hiddenLibraries] = settings.hiddenLibraries.sorted().joinToString(",").ifEmpty { null }
                 it[useNewLookups] = settings.useNewLookups
                 it[allowPlainHttp] = settings.allowPlainHttp
@@ -127,6 +128,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 .getOrDefault(AlphabetStripStyle.PILL),
             splitSeriesByLetter = get(AppSettingsTable.splitSeriesByLetter),
             splitBooksByLetter = get(AppSettingsTable.splitBooksByLetter),
+            lastOpenedBookId = get(AppSettingsTable.lastOpenedBookId),
             useNewLookups = get(AppSettingsTable.useNewLookups),
             allowPlainHttp = get(AppSettingsTable.allowPlainHttp),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),

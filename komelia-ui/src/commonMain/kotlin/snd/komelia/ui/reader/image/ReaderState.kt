@@ -67,6 +67,8 @@ class ReaderState(
     val state = MutableStateFlow<LoadState<Unit>>(LoadState.Uninitialized)
     /** Whether the current book's content is read from a downloaded copy rather than streamed. */
     val isLocalCopy = MutableStateFlow(false)
+    /** fork: [isLocalCopy] has been worked out for the book being opened (the load screen shows its icon only then). */
+    val isLocalCopyKnown = MutableStateFlow(false)
     val expandImageSettings = MutableStateFlow(false)
 
     val booksState = MutableStateFlow<BookState?>(null)
@@ -137,6 +139,7 @@ class ReaderState(
             val currentBooksState = booksState.value
             if (currentBooksState == null) state.value = LoadState.Loading
             isLocalCopy.value = bookApi.isContentLocal(bookId)
+            isLocalCopyKnown.value = true
             val newBook = bookApi.getOne(bookId)
 
             val bookPages = loadBookPages(newBook.id)

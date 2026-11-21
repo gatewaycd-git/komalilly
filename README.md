@@ -161,8 +161,8 @@ Changes compared to upstream:
   palette. The descriptions under these rows are gone.
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as a shrunk copy of Browse's grid,
-  and the page you're on in the reader. The preview book is the last one you read (else the first book of the
-  alphabetically first series). The Card width slider is in Appearance > Style (under Text size): the preview's
+  and the page you're on in the reader. The preview book is the last one you opened in a reader, even without
+  turning a page (else the last one you read, else the first book of the alphabetically first series). The Card width slider is in Appearance > Style (under Text size): the preview's
   cover row is Browse's grid at that width, as many covers per row as fit this screen ("N covers per row in Browse
   on this screen"), shrunk to the preview's width in a box of fixed height, so dragging changes the number and size
   of the covers without moving the rest of the preview; it's saved when you let go. In two columns (landscape
@@ -256,7 +256,9 @@ Changes compared to upstream:
 - **Book source indicator**: in the reader controls and on the book page's Read button, a tablet icon means the
   book opens from the copy on this device, a cloud means it streams from the server. The tablet also marks
   downloaded books on covers (states, not actions: nothing looks like a download button). Series covers show how many of
-  their books are downloaded: the same tablet, with the count on its screen.
+  their books are downloaded: the same tablet, with the count on its screen. While a book or a page loads, the
+  reader shows the same icon (tablet: "Loading…", cloud: "Downloading…"; also on the "Processing…" placeholder),
+  and no icon until it knows where the book comes from, so a downloaded book never flashes the cloud.
 - **Local PDF rendering** for downloaded books: Android's built-in PdfRenderer and Apache PDFBox on desktop.
 - **Server heartbeat**: offers offline mode when the server stops responding for a configurable time and goes offline
   automatically at startup when the server is unreachable. It never asks to go back online by itself.

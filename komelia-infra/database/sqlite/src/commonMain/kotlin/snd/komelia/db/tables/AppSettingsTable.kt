@@ -51,6 +51,7 @@ object AppSettingsTable : Table("AppSettings") {
     val alphabetStripStyle = text("alphabet_strip_style")
     val splitSeriesByLetter = bool("split_series_by_letter")
     val splitBooksByLetter = bool("split_books_by_letter")
+    val lastOpenedBookId = text("last_opened_book_id").nullable()
     val useNewLookups = bool("use_new_lookups")
     val allowPlainHttp = bool("allow_plain_http")
     val textSize = text("text_size")

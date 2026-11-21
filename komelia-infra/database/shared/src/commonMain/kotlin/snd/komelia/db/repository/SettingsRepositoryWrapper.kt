@@ -174,6 +174,12 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(alphabetStripStyle = style) }
     }
 
+    override fun getLastOpenedBookId(): Flow<String?> = wrapper.state.map { it.lastOpenedBookId }.distinctUntilChanged()
+
+    override suspend fun putLastOpenedBookId(bookId: String) {
+        wrapper.transform { it.copy(lastOpenedBookId = bookId) }
+    }
+
     override fun getSplitSeriesByLetter(): Flow<Boolean> =
         wrapper.state.map { it.splitSeriesByLetter }.distinctUntilChanged()
 

@@ -74,6 +74,10 @@ interface CommonSettingsRepository {
     fun getAlphabetStrip(): Flow<Boolean>
     suspend fun putAlphabetStrip(show: Boolean)
 
+    /** The last book opened in a reader (id), for Appearance's preview; null before any. */
+    fun getLastOpenedBookId(): Flow<String?>
+    suspend fun putLastOpenedBookId(bookId: String)
+
     /** Browse: how the A-Z strip looks (Pill or Letter thumb). */
     fun getAlphabetStripStyle(): Flow<AlphabetStripStyle>
     suspend fun putAlphabetStripStyle(style: AlphabetStripStyle)

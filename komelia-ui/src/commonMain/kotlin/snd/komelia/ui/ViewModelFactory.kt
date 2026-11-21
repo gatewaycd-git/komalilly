@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import kotlinx.coroutines.flow.filterNotNull
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.ui.settings.local.LocalLibrariesViewModel
 import kotlinx.coroutines.flow.SharedFlow
@@ -136,6 +137,13 @@ class ViewModelFactory(
 
     private val imageReaderCurrentBook = MutableStateFlow<KomgaBookId?>(null)
         .also { dependencies.colorCorrectionStep.setBookFlow(it) }
+        .also { current ->
+            // fork: remember the last book opened (also the next/previous one inside the reader) for
+            // Appearance's preview, whether or not a page gets turned
+            CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
+                current.filterNotNull().collect { appRepositories.settingsRepository.putLastOpenedBookId(it.value) }
+            }
+        }
 
     private val komfSharedState = KomfSharedState(
         komfConfigClient = dependencies.komfClientFactory.configClient(),

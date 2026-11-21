@@ -5,17 +5,28 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komga.client.book.KomgaReadStatus
+import snd.komga.client.book.KomgaBookId
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.KomgaSort
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.search.allOfSeries
 
 /**
- * The book the settings previews show (Appearance's reading example, the card width sliders), so they all match:
- * the last book read (in progress or finished, most recent first); with nothing read, the first book of the
- * alphabetically first series. Null when there's no server or library to ask.
+ * The book the settings previews show (Appearance's reading example), so they all match: the last book opened in a
+ * reader ([lastOpenedBookId], user 2026-11-19: opened counts, not only a turned page), else the last book read (in
+ * progress or finished, most recent first); with nothing read, the first book of the alphabetically first series.
+ * Null when there's no server or library to ask.
  */
-suspend fun loadPreviewBook(bookApi: KomgaBookApi, seriesApi: KomgaSeriesApi): KomeliaBook? {
+suspend fun loadPreviewBook(
+    bookApi: KomgaBookApi,
+    seriesApi: KomgaSeriesApi,
+    lastOpenedBookId: String? = null,
+): KomeliaBook? {
+    val lastOpened = lastOpenedBookId?.let { id -> runCatching { bookApi.getOne(KomgaBookId(id)) }.getOrNull() }
+    return lastOpened ?: loadLastReadOrFirstBook(bookApi, seriesApi)
+}
+
+private suspend fun loadLastReadOrFirstBook(bookApi: KomgaBookApi, seriesApi: KomgaSeriesApi): KomeliaBook? {
     val lastRead = runCatching {
         bookApi.getBookList(
             conditionBuilder = allOfBooks {

@@ -39,7 +39,8 @@ class EpubReaderViewModel(
     private val platformType: PlatformType,
     private val bookSiblingsContext: BookSiblingsContext,
 ) : StateScreenModel<LoadState<EpubReaderState>>(LoadState.Uninitialized) {
-    val loadingLocalCopy = MutableStateFlow(false)
+    /** fork: whether the book opens from a downloaded copy; null until worked out. */
+    val loadingLocalCopy = MutableStateFlow<Boolean?>(null)
 
     suspend fun initialize(navigator: Navigator) {
         when (val state = state.value) {
@@ -47,6 +48,8 @@ class EpubReaderViewModel(
             is LoadState.Success<EpubReaderState> -> state.value.initialize(navigator)
             LoadState.Uninitialized -> {
                 loadingLocalCopy.value = bookApi.isContentLocal(bookId)
+                // fork: the last book opened, for Appearance's preview
+                settingsRepository.putLastOpenedBookId(bookId.value)
 
                 when (epubSettingsRepository.getReaderType().first()) {
                     KOMGA_EPUB -> {

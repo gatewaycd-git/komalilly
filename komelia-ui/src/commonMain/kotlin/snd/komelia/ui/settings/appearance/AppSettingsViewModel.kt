@@ -99,8 +99,9 @@ class AppSettingsViewModel(
     }
 
     private suspend fun loadPreview(): ThemePreviewContent {
-        // the last book read, else the first book alphabetically - the same one the card width preview shows
-        val current = loadPreviewBook(bookApi, seriesApi) ?: return ThemePreviewContent(null, emptyList(), null)
+        // the last book opened, else the last book read, else the first book alphabetically
+        val current = loadPreviewBook(bookApi, seriesApi, settingsRepository.getLastOpenedBookId().first())
+            ?: return ThemePreviewContent(null, emptyList(), null)
 
         val series = runCatching { seriesApi.getOneSeries(current.seriesId) }.getOrNull()
         val seriesBooks = runCatching {
