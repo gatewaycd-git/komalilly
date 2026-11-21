@@ -5,7 +5,11 @@ import cafe.adriel.voyager.navigator.Navigator
 import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_still_unreachable
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.offline.server.actions.MediaServerDeleteAction
@@ -16,6 +20,7 @@ import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
+import snd.komelia.ui.heartbeat.GoOnline
 import snd.komelia.ui.login.LoginScreen
 import snd.komga.client.user.KomgaUserId
 
@@ -30,6 +35,8 @@ class OfflineUsersState(
     private val serverDeleteAction: MediaServerDeleteAction,
 
     private val coroutineScope: CoroutineScope,
+    /** Pings the server once; null when there is no heartbeat (the check is skipped). */
+    private val checkServer: (suspend () -> Boolean)? = null,
 ) {
 
     val isOffline = offlineSettingsRepository.getOfflineMode()
@@ -44,15 +51,25 @@ class OfflineUsersState(
         loadServers()
     }
 
-    fun goOnline() {
-        coroutineScope.launch {
-            offlineSettingsRepository.putOfflineMode(false)
+    // fork: the same steps as the main screen's Go online: the server is asked first, and if it doesn't answer the
+    // app stays offline with a notice (this button used to drop you on the sign-in screen with the server down)
+    private val goOnlineSteps = GoOnline(
+        checkServer = checkServer,
+        setOfflineMode = { offline -> offlineSettingsRepository.putOfflineMode(offline) },
+        notify = {
+            appNotifications.add(AppNotification.Normal(getString(Res.string.offline_server_still_unreachable)))
+        },
+        openLogin = {
             authState.reset()
             navigator.value?.let { navigator ->
                 val rootNavigator = navigator.parent ?: navigator
                 rootNavigator.replaceAll(LoginScreen())
             }
-        }
+        },
+    )
+
+    fun goOnline() {
+        coroutineScope.launch { goOnlineSteps.run(automatic = false) }
     }
 
     private suspend fun loadServers() {
@@ -81,15 +98,16 @@ class OfflineUsersState(
         }
     }
 
+    // fork: a failure shows as a message; uncaught, it closed the app
     fun onServerDelete(serverId: OfflineMediaServerId) {
-        coroutineScope.launch {
+        appNotifications.runCatchingToNotifications(coroutineScope) {
             serverDeleteAction.execute(serverId)
             loadServers()
         }
     }
 
     fun onUserDelete(userId: KomgaUserId) {
-        coroutineScope.launch {
+        appNotifications.runCatchingToNotifications(coroutineScope) {
             userDeleteAction.execute(userId)
             loadServers()
         }

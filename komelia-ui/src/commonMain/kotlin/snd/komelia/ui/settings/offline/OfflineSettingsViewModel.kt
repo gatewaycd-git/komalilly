@@ -2,6 +2,7 @@
 package snd.komelia.ui.settings.offline
 
 import snd.komelia.offline.sync.DownloadsMover
+import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import kotlinx.coroutines.flow.first
@@ -42,6 +43,8 @@ class OfflineSettingsViewModel(
     private val downloadsMover: DownloadsMover,
     private val komgaCopyDropAction: KomgaCopyDropAction,
     private val komgaCopySync: KomgaCopySync?,
+    /** fork: Go online asks the server first */
+    private val serverHeartbeat: ServerHeartbeat?,
 ) : ScreenModel {
     /** How far a copy being made is (null when none is). */
     val komgaCopyProgress = komgaCopySync?.progress
@@ -69,7 +72,8 @@ class OfflineSettingsViewModel(
         serverRepository = serverRepository,
         coroutineScope = screenModelScope,
         userDeleteAction = userDeleteAction,
-        serverDeleteAction = serverDeleteAction
+        serverDeleteAction = serverDeleteAction,
+        checkServer = serverHeartbeat?.let { heartbeat -> heartbeat::checkNow },
     )
 
     val logsState = OfflineLogsState(

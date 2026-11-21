@@ -262,6 +262,10 @@ Changes compared to upstream:
   server-down fallback all used whichever account of the server was stored first. They now use the account signed
   in (or last used offline, or last typed at sign-in) through one rule, `accountOf` (`ServerAccountTest`). The
   sign-in screen's "Unexpected response for url" message shows the address instead of an internal object name.
+- **Go online from Settings asks the server first**: the Go online buttons in Settings (Offline accounts and
+  Downloads & offline) switched offline mode off and opened the sign-in screen even with the server still down. They
+  now take the same steps as the main screen's Go online (`GoOnline`): with no answer the app stays offline and says
+  so. Deleting an offline server or account there shows a failure instead of closing the app.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
