@@ -48,6 +48,7 @@ import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.book.KomgaBookSearch
 import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.Page
 import snd.komga.client.common.KomgaSort
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.library.KomgaLibrary
@@ -156,6 +157,7 @@ class SeriesBooksState(
         }
     }
 
+    // fork: split into bookCondition / bookPageRequest / fetchBooks / updatedBooksData (was one long function)
     private suspend fun loadBookData(
         page: Int,
         append: Boolean = false,
@@ -166,10 +168,7 @@ class SeriesBooksState(
         notifications.runCatchingToNotifications {
             val currentState = state.value
             val pageLoadSize = when (currentState) {
-                is LoadState.Success<BooksData> -> {
-                    currentState.value.pageSize
-                }
-
+                is LoadState.Success<BooksData> -> currentState.value.pageSize
                 else -> {
                     mutableState.value = LoadState.Loading
                     settingsRepository.getBookPageLoadSize().first()
@@ -177,66 +176,18 @@ class SeriesBooksState(
             }
 
             val filter = this.filterState.state.value
-            val condition = if (library != null) {
-                allOfBooks {
-                    library.value?.let { library { isEqualTo(it.id) } }
-                    filter.addConditionTo(this)
-                }
-            } else {
-                val series = series.filterNotNull().first()
-                allOfBooks {
-                    seriesId { isEqualTo(series.id) }
-                    filter.addConditionTo(this)
-                }
-            }
-
+            val condition = bookCondition(filter)
             val loadedCount = (currentState as? LoadState.Success<BooksData>)?.value?.books?.size ?: 0
             val pageRequest = KomgaPageRequest(
                 pageIndex = if (refreshLoaded) 0 else page - 1,
                 size = if (refreshLoaded) maxOf(pageLoadSize, loadedCount, atLeast) else pageLoadSize,
-                // across series (Browse > Books), sorting by number keeps each series together: series title
-                // first, then number. One order with both fields (Komga reads `sort=series,metadata.numberSort,asc`),
-                // because the client joins several orders into one broken sort parameter. The other orders (title,
-                // dates) are one flat list across series.
-                sort = if (library != null && filter.sortOrder.groupsBySeries) KomgaSort.KomgaBooksSort(
-                    filter.sortOrder.komgaSort.orders.map { order ->
-                        KomgaSort.Order("series,${order.property}", order.direction)
-                    }
-                ) else filter.sortOrder.komgaSort
+                sort = bookSort(filter),
             )
-            // Browse > Books lists only books that can be read here: offline that means downloaded ones
-            // (series pages still show the greyed-out rest of the series)
-            val pageResponse = if (library != null) bookApi.getDownloadedBookList(
-                search = KomgaBookSearch(
-                    condition = filter.withExtraConditions(condition.toBookCondition()),
-                    fullTextSearch = filter.searchTerm.ifBlank { null },
-                ),
-                pageRequest = pageRequest,
-            ) else bookApi.getBookList(
-                conditionBuilder = condition,
-                fullTextSearch = filter.searchTerm.ifBlank { null },
-                pageRequest = pageRequest,
-            )
+            val pageResponse = fetchBooks(filter, condition, pageRequest)
 
             val newState = when (currentState) {
-                is LoadState.Success<BooksData> -> currentState.value.copy(
-                    books = if (append) {
-                        val known = currentState.value.books.mapTo(HashSet()) { it.id }
-                        currentState.value.books + pageResponse.content.filter { it.id !in known }
-                    } else pageResponse.content,
-                    pageSize = pageLoadSize,
-                    // a refresh asks for everything loaded at once; keep counting in normal pages
-                    totalPages = if (refreshLoaded) ((pageResponse.totalElements + pageLoadSize - 1) / pageLoadSize)
-                        .coerceAtLeast(1)
-                    else pageResponse.totalPages,
-                    totalBooks = pageResponse.totalElements,
-                    currentPage = if (refreshLoaded) ((pageResponse.content.size + pageLoadSize - 1) / pageLoadSize)
-                        .coerceAtLeast(1)
-                    else pageResponse.number + 1,
-                    selectedBooks = pageResponse.content.filter {
-                        it.id in currentState.value.selectedBooks.map { it.id }
-                    }
-                )
+                is LoadState.Success<BooksData> ->
+                    updatedBooksData(currentState.value, pageResponse, pageLoadSize, append, refreshLoaded)
 
                 else -> BooksData(
                     books = pageResponse.content,
@@ -253,6 +204,96 @@ class SeriesBooksState(
             if (library != null) refreshLetters(force = refreshLoaded && atLeast == 0)
         }.onFailure { mutableState.value = LoadState.Error(it) }
     }
+
+    /** The library's books (Browse > Books) or the series' books, narrowed by [filter]. */
+    private suspend fun bookCondition(filter: BookFilter): BookConditionBuilder {
+        if (library != null) {
+            return allOfBooks {
+                library.value?.let { library { isEqualTo(it.id) } }
+                filter.addConditionTo(this)
+            }
+        }
+        val series = series.filterNotNull().first()
+        return allOfBooks {
+            seriesId { isEqualTo(series.id) }
+            filter.addConditionTo(this)
+        }
+    }
+
+    /**
+     * Across series (Browse > Books), sorting by number keeps each series together: series title first, then
+     * number. One order with both fields (Komga reads ), because the client
+     * joins several orders into one broken sort parameter. The other orders (title, dates) are one flat list across
+     * series.
+     */
+    private fun bookSort(filter: BookFilter): KomgaSort {
+        if (library == null || !filter.sortOrder.groupsBySeries) return filter.sortOrder.komgaSort
+        return KomgaSort.KomgaBooksSort(
+            filter.sortOrder.komgaSort.orders.map { order ->
+                KomgaSort.Order("series,${order.property}", order.direction)
+            }
+        )
+    }
+
+    /**
+     * Browse > Books lists only books that can be read here: offline that means downloaded ones (series pages
+     * still show the greyed-out rest of the series).
+     */
+    private suspend fun fetchBooks(
+        filter: BookFilter,
+        condition: BookConditionBuilder,
+        pageRequest: KomgaPageRequest,
+    ): Page<KomeliaBook> {
+        if (library != null) {
+            return bookApi.getDownloadedBookList(
+                search = KomgaBookSearch(
+                    condition = filter.withExtraConditions(condition.toBookCondition()),
+                    fullTextSearch = filter.searchTerm.ifBlank { null },
+                ),
+                pageRequest = pageRequest,
+            )
+        }
+        return bookApi.getBookList(
+            conditionBuilder = condition,
+            fullTextSearch = filter.searchTerm.ifBlank { null },
+            pageRequest = pageRequest,
+        )
+    }
+
+    /** [current] with a newly loaded page: added at the end ([append]) or in place of what was there. */
+    private fun updatedBooksData(
+        current: BooksData,
+        pageResponse: Page<KomeliaBook>,
+        pageLoadSize: Int,
+        append: Boolean,
+        refreshLoaded: Boolean,
+    ): BooksData {
+        val books = if (append) {
+            val known = current.books.mapTo(HashSet()) { it.id }
+            current.books + pageResponse.content.filter { it.id !in known }
+        } else {
+            pageResponse.content
+        }
+        // fork: selection kept across all books shown; it was kept only for the newly loaded page, so with endless
+        // scrolling the books selected further up were deselected when the next page came in
+        val selectedIds = current.selectedBooks.mapTo(HashSet()) { it.id }
+        return current.copy(
+            books = books,
+            pageSize = pageLoadSize,
+            // a refresh asks for everything loaded at once; keep counting in normal pages
+            totalPages =
+                if (refreshLoaded) pagesFor(pageResponse.totalElements, pageLoadSize)
+                else pageResponse.totalPages,
+            totalBooks = pageResponse.totalElements,
+            currentPage =
+                if (refreshLoaded) pagesFor(pageResponse.content.size, pageLoadSize)
+                else pageResponse.number + 1,
+            selectedBooks = books.filter { it.id in selectedIds },
+        )
+    }
+
+    /** How many pages of [pageSize] [count] books fill (at least one). */
+    private fun pagesFor(count: Int, pageSize: Int) = ((count + pageSize - 1) / pageSize).coerceAtLeast(1)
 
     // ---------------------------------------------------------------- fork: A-Z strip (Browse > Books)
 

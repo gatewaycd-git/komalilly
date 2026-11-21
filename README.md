@@ -278,6 +278,11 @@ Changes compared to upstream:
   and lost its own tags (`LocalEditingTest.genresAndTagsAreSavedApart`). A series' tags are corrected the next time
   it is saved (the daily Komga-copy check, a rescan, an edit). Also restructured, same behaviour: moving downloads,
   the device's book lists and On deck, saving series details.
+- **Selecting books with endless scrolling keeps the selection**: while selecting books in Browse > Books or a
+  series, the books selected further up were deselected when the next page came in; the selection is now kept
+  across everything shown (`SeriesBooksState`, restructured on the way). Tests keep their temporary folders in each
+  module's `build/test-temp` (emptied every run) instead of the system temp folder, where Windows left ~10,000
+  undeletable test folders behind.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

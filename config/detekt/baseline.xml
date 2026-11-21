@@ -8,7 +8,6 @@
     <ID>CyclomaticComplexMethod:FakeKomga.kt:FakeKomga$private fun handle</ID>
     <ID>CyclomaticComplexMethod:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
     <ID>CyclomaticComplexMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
-    <ID>CyclomaticComplexMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
     <ID>CyclomaticComplexMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
@@ -18,7 +17,6 @@
     <ID>LongMethod:KomeliaFetcherFactory.kt:KomeliaFetcherFactory$override fun create: Fetcher?</ID>
     <ID>LongMethod:KomfIdentifyDialogViewModel.kt:KomfIdentifyDialogViewModel.IdentificationState$fun launchEventCollection</ID>
     <ID>LongMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
-    <ID>LongMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
     <ID>LongMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
     <ID>LongMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
     <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>

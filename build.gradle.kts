@@ -36,6 +36,20 @@ detekt {
     parallel = true
 }
 
+// fork: tests write their temporary folders inside the module's own build folder, emptied at the start of each
+// run, not the system temp folder. Test databases stay open until the test JVM exits, so on Windows the tests can't
+// delete their folders; in the system temp folder (on C:) about 10,000 of them piled up, 20 GB.
+subprojects {
+    tasks.withType<Test>().configureEach {
+        val testTemp = layout.buildDirectory.dir("test-temp").get().asFile
+        systemProperty("java.io.tmpdir", testTemp.absolutePath)
+        doFirst {
+            testTemp.deleteRecursively()
+            testTemp.mkdirs()
+        }
+    }
+}
+
 val linuxBuildDir = "$projectDir/cmake/build"
 val windowsBuildDir = "$projectDir/cmake/build-w64"
 val androidArm64BuildDir = "$projectDir/cmake/build-android-aarch64"
