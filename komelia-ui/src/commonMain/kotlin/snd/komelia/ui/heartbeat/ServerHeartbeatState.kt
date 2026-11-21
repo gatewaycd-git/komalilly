@@ -12,6 +12,7 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.model.OfflineUser
+import snd.komelia.offline.user.model.accountOf
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.ui.login.LoginScreen
@@ -37,7 +38,8 @@ class ServerHeartbeatState(
     suspend fun findOfflineUser(): OfflineUser? {
         val url = settingsRepository.getServerUrl().first()
         val server = offlineServerRepository.findByUrl(url) ?: return null
-        return offlineUserRepository.findAll().firstOrNull { it.serverId == server.id }
+        // fork: the account signed in now, not whichever account of this server was stored first
+        return offlineUserRepository.findAll().accountOf(server.id, authState.authenticatedUser.value?.id)
     }
 
     /**

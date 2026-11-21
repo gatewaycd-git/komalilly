@@ -41,6 +41,7 @@ import snd.komelia.offline.api.OfflineLibraryApi
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.model.OfflineUser
+import snd.komelia.offline.user.model.accountOf
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.SecretsRepository
@@ -114,6 +115,7 @@ class LoginViewModel(
         screenModelScope.launch {
             url.value = settingsRepository.getServerUrl().first()
             user.value = settingsRepository.getCurrentUser().first()
+            val lastSignIn = user.value
             val cookie = secretsRepository.getCookie(url.value)
             if (cookie == null) {
                 user.value = ""
@@ -123,7 +125,9 @@ class LoginViewModel(
             val offlineUsers = offlineUserRepository?.findAll() ?: emptyList()
             val offlineServer = offlineServerRepository?.findByUrl(url.value)
             offlineIsAvailable.value = offlineUsers.any { it.id != OfflineUser.ROOT }
-            offlineUser.value = offlineServer?.let { server -> offlineUsers.firstOrNull { it.serverId == server.id } }
+            // fork: the account last used offline, or the one last signed in, not just the first stored
+            val lastOffline = offlineSettingsRepository?.getUserId()?.first()
+            offlineUser.value = offlineServer?.let { offlineUsers.accountOf(it.id, lastOffline, lastSignIn) }
             val isOffline = offlineSettingsRepository?.getOfflineMode()?.first() ?: false
 
             when (platform) {
@@ -216,7 +220,7 @@ class LoginViewModel(
             mutableState.value = LoadState.Error(e)
             autoLoginError.value = when (e) {
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
-                is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url)
+                is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> {
                     if (e.response.status == Unauthorized) null
                     else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
@@ -262,7 +266,7 @@ class LoginViewModel(
             mutableState.value = LoadState.Error(e)
             userLoginError.value = when (e) {
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
-                is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url)
+                is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> {
                     if (e.response.status == Unauthorized) getString(Res.string.login_invalid_credentials)
                     else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")

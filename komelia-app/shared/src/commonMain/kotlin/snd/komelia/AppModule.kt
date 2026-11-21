@@ -77,6 +77,7 @@ import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.offline.local.DecoderCoverMaker
 import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.OfflineRepositories
+import snd.komelia.offline.user.model.accountOf
 import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.DependencyContainer
@@ -308,8 +309,7 @@ abstract class AppModule {
                     // a server used to get whichever account was stored first, with that account's progress)
                     val signedIn = currentUserFlow.value?.id
                     val user = server?.let { s ->
-                        val accounts = offlineRepositories.userRepository.findAll().filter { it.serverId == s.id }
-                        accounts.firstOrNull { it.id == signedIn } ?: accounts.firstOrNull()
+                        offlineRepositories.userRepository.findAll().accountOf(s.id, signedIn)
                     } ?: return@onEach // nothing downloaded from this server: nothing to fall back to
                     offlineRepositories.offlineSettingsRepository.putUserId(user.id)
                     serverDownFallback.value = true

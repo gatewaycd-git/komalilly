@@ -258,6 +258,10 @@ Changes compared to upstream:
 - **Live updates ask only about your own reading**: Komga announces every user's page turns, and the Komga copy
   fetched the book again for each one, so on a shared server every open app made a request per page anyone turned.
   Only the signed-in user's progress is fetched now (`KomgaCopyLiveUpdatesTest.anotherUsersPageTurnAsksKomgaNothing`).
+- **The right offline account on a shared server**: "Go offline", going offline by itself at start-up and the
+  server-down fallback all used whichever account of the server was stored first. They now use the account signed
+  in (or last used offline, or last typed at sign-in) through one rule, `accountOf` (`ServerAccountTest`). The
+  sign-in screen's "Unexpected response for url" message shows the address instead of an internal object name.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
