@@ -62,7 +62,7 @@ class AppSettingsViewModel(
         screenModelScope.launch { settingsRepository.putCardWidth(cardWidth.value.toInt()) }
     }
 
-    /** fork: the card slider's position (0 smallest covers, 1 largest) and its covers per row on this screen */
+    /** fork: the card size's place in this screen's range (0 smallest covers, 1 largest) and its covers per row */
     fun onCardSizeChange(position: Float, count: Int) {
         screenModelScope.launch { settingsRepository.putCardSize(position, count) }
     }

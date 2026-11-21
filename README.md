@@ -167,13 +167,14 @@ Changes compared to upstream:
   on this screen"), shrunk to the preview's width in a box of fixed height, so dragging changes the number and size
   of the covers without moving the rest of the preview; it's saved when you let go. In two columns (landscape
   tablets) the preview may take nearly the whole height, so the reader strip is no longer squeezed out.
-  The slider counts covers per row ("N per row"): one stop for each count that fits this screen with covers 90 to
-  420 dp wide, many small covers on the left, a few large ones on the right. The grids work the count out from
+  Card width counts covers per row ("N per row"): one pill, like Theme's, with a segment for each count that fits
+  this screen with covers 90 to 420 dp wide, a few large covers on the left and many small ones on the right (a
+  slider until 21 November). The grids work the count out from
   their own width (Browse's A-Z strip makes its grid a little narrower), so a count never drops a cover. When the
-  screen changes (rotation, another device) the slider's position is kept: covers stay about the same size and a
+  screen changes (rotation, another device) the count's place in the range is kept: covers stay about the same size and a
   wider screen shows more (7 per row in tablet landscape is 4 in portrait). Experimental "Keep the number of
   covers per row" keeps the count instead, lowered only when the screen can't fit it (never more covers than
-  chosen); turning it off goes back to the position. Until the slider is first moved, the width older versions
+  chosen); turning it off goes back to the position. Until a count is first picked, the width older versions
   saved decides, shrunk on narrow windows as before, so an existing setting looks the same (migration V42,
   `CardSize.kt`, `CardSizing.kt`, `CardSizeTest`).
 - **Palette strength** (Settings > Appearance): Subtle (the default, as before), Stronger or Strongest sets how far

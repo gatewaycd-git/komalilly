@@ -6,7 +6,7 @@ import snd.komelia.settings.model.CardSizing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Card size as covers per row: the slider's stops, and what a screen change keeps in each mode. */
+/** Card size as covers per row: the counts offered, and what a screen change keeps in each mode. */
 class CardSizeTest {
     private val tablet = 1240.dp // a 1280 dp landscape tablet less its page margins
     private val phone = 379.dp // a 411 dp phone in portrait less its page margins
@@ -14,11 +14,11 @@ class CardSizeTest {
     private val phoneWindow = 411.dp
 
     @Test
-    fun theSliderOffersEveryCountWithCoversBetweenTheLimits() {
+    fun everyCountWithCoversBetweenTheLimitsIsOffered() {
         assertEquals(3..11, coverCounts(tablet))
         assertEquals(1..3, coverCounts(phone))
-        // many small covers on the left, a few large ones on the right
-        assertEquals(listOf(3, 2, 1), sliderStops(phone))
+        // the saved position runs from the smallest covers to the largest
+        assertEquals(listOf(3, 2, 1), smallestCoversFirst(phone))
     }
 
     @Test
@@ -38,7 +38,7 @@ class CardSizeTest {
         val largest = CardSizing(position = 1f, count = 3, keepCount = false, legacyWidth = 400)
         assertEquals(3, coverCountFor(largest, tablet, tabletWindow))
         assertEquals(1, coverCountFor(largest, phone, phoneWindow))
-        assertEquals(0.5f, sliderPosition(tablet, 7))
+        assertEquals(0.5f, sizePosition(tablet, 7))
     }
 
     @Test

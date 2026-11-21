@@ -15,17 +15,18 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /*
- * Card size as covers per row (user 2026-11-20). The slider offers every count that fits the screen, from many small
- * covers to a few large ones, and shows "N per row". A grid fills its width, so a count is also a cover size.
- * When the screen changes (rotation, another device) the setting keeps either the slider's position (the default:
- * covers stay about the same size, a wider screen shows more) or, with Experimental "keep the count" on, the count
- * itself, lowered only when the screen can't fit it (covers grow or shrink instead). See [CardSizing].
+ * Card size as covers per row (user 2026-11-20). Appearance offers every count that fits the screen as one pill, a few
+ * large covers on the left to many small ones on the right (a slider until 2026-11-21), and shows "N per row". A grid
+ * fills its width, so a count is also a cover size. When the screen changes (rotation, another device) the setting
+ * keeps either the count's place in the range (the default: covers stay about the same size, a wider screen shows
+ * more) or, with Experimental "keep the count" on, the count itself, lowered only when the screen can't fit it (covers
+ * grow or shrink instead). See [CardSizing].
  */
 
 /** The narrowest a cover gets: still a readable cover and title. */
 val MIN_COVER_WIDTH = 90.dp
 
-/** The widest a cover gets in the slider's range. */
+/** The widest a cover gets in the range offered. */
 val MAX_COVER_WIDTH = 420.dp
 
 /** The gap between covers in the grids. */
@@ -41,7 +42,7 @@ fun coverWidth(gridWidth: Dp, count: Int): Dp = (gridWidth - COVER_GAP * (count 
 fun coversPerRow(gridWidth: Dp, width: Dp): Int =
     ((gridWidth + COVER_GAP) / (width + COVER_GAP)).toInt().coerceAtLeast(1)
 
-/** The counts the slider offers on a grid [gridWidth] wide: covers between the narrowest and widest allowed. */
+/** The counts offered on a grid [gridWidth] wide, fewest first: covers between the narrowest and widest allowed. */
 fun coverCounts(gridWidth: Dp): IntRange {
     var fewest = 1
     while (coverWidth(gridWidth, fewest) > MAX_COVER_WIDTH) fewest++
@@ -50,12 +51,12 @@ fun coverCounts(gridWidth: Dp): IntRange {
     return fewest..most
 }
 
-/** The slider's stops from left to right: many small covers first, a few large ones last. */
-fun sliderStops(gridWidth: Dp): List<Int> = coverCounts(gridWidth).reversed().toList()
+/** The counts from the smallest covers to the largest: the order the saved position runs in. */
+fun smallestCoversFirst(gridWidth: Dp): List<Int> = coverCounts(gridWidth).reversed().toList()
 
-/** Where [count] stands on the slider, 0 (smallest covers) to 1 (largest). */
-fun sliderPosition(gridWidth: Dp, count: Int): Float {
-    val stops = sliderStops(gridWidth)
+/** Where [count] stands in this screen's range, 0 (smallest covers) to 1 (largest): the saved position. */
+fun sizePosition(gridWidth: Dp, count: Int): Float {
+    val stops = smallestCoversFirst(gridWidth)
     if (stops.size < 2) return 0.5f
     val index = stops.indexOf(count.coerceIn(coverCounts(gridWidth)))
     return index.toFloat() / (stops.size - 1)
@@ -67,7 +68,7 @@ val LEGACY_REFERENCE_WINDOW = 1280.dp
 /**
  * The cover width an older version gave the saved [width] on a window [windowWidth] wide: exact at
  * [LEGACY_REFERENCE_WINDOW], smaller on narrower windows but less than proportionally (so phones kept the size
- * they showed before the slider counted covers).
+ * they showed before the setting counted covers).
  */
 fun legacyCoverWidth(width: Dp, windowWidth: Dp): Dp = width * sqrt(windowWidth / LEGACY_REFERENCE_WINDOW)
 
@@ -84,7 +85,7 @@ fun coverCountFor(sizing: CardSizing, gridWidth: Dp, windowWidth: Dp): Int {
         // not moved since the card width was a number: what that width gives on this screen
         return coversPerRow(gridWidth, legacyCoverWidth(sizing.legacyWidth.dp, windowWidth)).coerceIn(counts)
     }
-    val stops = sliderStops(gridWidth)
+    val stops = smallestCoversFirst(gridWidth)
     val index = (position * (stops.size - 1)).roundToInt().coerceIn(stops.indices)
     return stops[index]
 }

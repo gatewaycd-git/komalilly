@@ -6,8 +6,7 @@ import snd.komelia.ui.common.cards.coverCounts
 import snd.komelia.ui.common.cards.coverWidth
 import snd.komelia.ui.common.cards.coversPerRow
 import snd.komelia.ui.common.cards.gridWidthOfThisScreen
-import snd.komelia.ui.common.cards.sliderPosition
-import snd.komelia.ui.common.cards.sliderStops
+import snd.komelia.ui.common.cards.sizePosition
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_card_per_row
 import snd.komelia.ui.common.cards.screenCardWidth
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_side
@@ -200,7 +199,7 @@ fun AppearanceSettingsContent(
     preview: ThemePreviewContent?,
     textSize: TextSize = TextSize.AUTO,
     onTextSizeChange: (TextSize) -> Unit = {},
-    /** fork: the card slider's position (0 smallest covers, 1 largest) and its covers per row on this screen */
+    /** fork: the card size's place in this screen's range (0 smallest covers, 1 largest) and its covers per row */
     onCardSizeChange: (position: Float, count: Int) -> Unit = { _, _ -> },
 ) {
     var page by rememberSaveable { mutableStateOf(AppearancePage.MAIN) }
@@ -223,11 +222,8 @@ fun AppearanceSettingsContent(
     if (page != AppearancePage.MAIN) BackPressHandler { go(AppearancePage.MAIN) }
 
     val pin = remember { PreviewPin() }
-    // the card size slider's value while dragging: the preview follows it, the setting is saved on release
-    var draggedWidth by remember { mutableStateOf<Dp?>(null) }
-    // the cover width on this screen: the one being dragged to, else what the card setting gives here
-    val shownWidth = draggedWidth ?: screenCardWidth(cardWidth)
-    val onCardWidthDrag: (Dp?) -> Unit = { draggedWidth = it }
+    // the cover width on this screen: what the card setting gives here
+    val shownWidth = screenCardWidth(cardWidth)
     BoxWithConstraints {
     // where the page's content starts: the preview stays pinned here once the page scrolls past it
     Spacer(Modifier.onGloballyPositioned { pin.anchorY = it.positionInRoot().y })
@@ -245,7 +241,7 @@ fun AppearanceSettingsContent(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MainPage(
-                        theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange, onCardWidthDrag,
+                        theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange,
                         onCardSizeChange, preview,
                         onOpen =
                             { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
@@ -254,7 +250,7 @@ fun AppearanceSettingsContent(
                 }
             } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MainPage(
-                    theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange, onCardWidthDrag,
+                    theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange,
                     onCardSizeChange, preview,
                     onOpen = { go(it) }, textSize = textSize, onTextSizeChange = onTextSizeChange, pin = pin,
                 )
@@ -275,7 +271,6 @@ private fun MainPage(
     onThemeReset: () -> Unit,
     cardWidth: Dp,
     onCardWidthChange: (Dp) -> Unit,
-    onCardWidthDrag: (Dp?) -> Unit,
     onCardSizeChange: (position: Float, count: Int) -> Unit,
     preview: ThemePreviewContent?,
     onOpen: (AppearancePage) -> Unit,
@@ -401,38 +396,26 @@ private fun MainPage(
             }
         }
         RowDivider()
-        // a left-right slider with one stop per covers-per-row count that fits this screen, many small covers on the
-        // left, a few large ones on the right. The preview's cards follow it while dragging; on release the slider's
-        // position and its count are saved (which one a screen change keeps: see CardSize.kt)
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 2.dp)) {
-            val gridWidth = gridWidthOfThisScreen()
-            val stops = sliderStops(gridWidth)
-            val count = coversPerRow(gridWidth, cardWidth).coerceIn(coverCounts(gridWidth))
-            val perRow = pluralStringResource(Res.plurals.appearance_card_per_row, count, count)
-            Text("${stringResource(Res.string.appearance_card_width)}  $perRow")
-            // the count last dragged to: a tap reports its value and its release in the same frame, before
-            // `count` above has caught up
-            var dragged by remember { mutableStateOf<Int?>(null) }
-            if (stops.size > 1) Slider(
-                value = stops.indexOf(count).toFloat(),
-                onValueChange = {
-                    val stop = stops[it.roundToInt()]
-                    dragged = stop
-                    // a hair under the exact width, so rounding never drops a cover
-                    onCardWidthDrag(coverWidth(gridWidth, stop) - 0.5.dp)
-                },
-                onValueChangeFinished = {
-                    val chosen = dragged ?: count
-                    onCardWidthChange(coverWidth(gridWidth, chosen))
-                    onCardSizeChange(sliderPosition(gridWidth, chosen), chosen)
-                    onCardWidthDrag(null)
-                    dragged = null
-                },
-                steps = stops.size - 2,
-                valueRange = 0f..(stops.size - 1).toFloat(),
-                modifier = Modifier.cursorForHand(),
-            )
-        }
+        // one segment per covers-per-row count that fits this screen, the same pill as Theme: a few large covers
+        // on the left, many small ones on the right. A tap saves the count and where it sits in the range (which of
+        // the two a screen change keeps: see CardSize.kt)
+        val gridWidth = gridWidthOfThisScreen()
+        val counts = coverCounts(gridWidth)
+        val count = coversPerRow(gridWidth, cardWidth).coerceIn(counts)
+        PickHeader(
+            stringResource(Res.string.appearance_card_width),
+            pluralStringResource(Res.plurals.appearance_card_per_row, count, count),
+        )
+        SegmentedSwitch(
+            options = counts.toList(),
+            selected = count,
+            label = { it.toString() },
+            onChange = { chosen ->
+                onCardWidthChange(coverWidth(gridWidth, chosen))
+                onCardSizeChange(sizePosition(gridWidth, chosen), chosen)
+            },
+            topPadding = 0.dp,
+        )
         RowDivider()
         // each typeface's chip is drawn in that typeface; A to Z, with System (the device's own font) last
         StylePick(stringResource(Res.string.appearance_heading_typeface)) {
