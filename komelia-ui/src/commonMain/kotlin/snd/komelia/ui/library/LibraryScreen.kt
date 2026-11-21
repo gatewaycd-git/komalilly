@@ -110,6 +110,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.rememberCoroutineScope
@@ -632,11 +633,13 @@ fun LibraryToolBar(
                 )
             }
         }
-    } else {
+    } else BoxWithConstraints(padding) {
+        // fork: a wide row gives the search box its full 320 dp; sharing the leftover with the chips (weight) left
+        // the half it couldn't use empty at the end of the row. Narrower rows share, so the chips aren't cut off.
+        val wideRow = maxWidth >= 1000.dp
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = padding,
         ) {
             title()
             chips(Modifier.weight(1f))
@@ -645,7 +648,9 @@ fun LibraryToolBar(
                     term = search.term,
                     onTermChange = search.onTermChange,
                     placeholder = search.placeholder,
-                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
+                    modifier =
+                        if (wideRow) Modifier.width(320.dp)
+                        else Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
                 )
                 FiltersButton(search.filterCount, search.onFiltersClick)
             }

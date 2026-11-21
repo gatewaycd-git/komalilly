@@ -296,6 +296,10 @@ Changes compared to upstream:
   page and its Go offline / Go online button. What that page also did, signing in offline as another stored account
   and deleting a server's or an account's data, is "Accounts on this device" in Downloads & offline, shown only when
   another account or server is stored. The root account stays on the welcome screen ("Use this device").
+- **Phones on their side get a side rail**: in a short window (a phone in landscape) Browse, Home and Settings sit
+  down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
+  row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
+  half it couldn't use empty at the end of the row (tablet landscape).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

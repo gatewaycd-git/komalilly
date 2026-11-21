@@ -7,6 +7,16 @@ import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komelia.ui.topbar.ReconnectingBanner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import snd.komelia.ui.LocalWindowHeight
+import snd.komelia.ui.platform.WindowSizeClass.COMPACT
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -218,7 +228,9 @@ class MainScreen(
         navigator: Navigator,
         vm: MainScreenViewModel
     ) {
-        val coroutineScope = rememberCoroutineScope()
+        // fork: in a short window (a phone on its side) the buttons go down the left edge as a rail; along the
+        // bottom they took a fifth of the height and left a strip one cover tall
+        val railNavigation = LocalWindowHeight.current == COMPACT
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             bottomBar = {
@@ -242,11 +254,15 @@ class MainScreen(
                             onGoOffline = vm::showOfflineOffer,
                         )
                     }
-                    BottomNavigationBar(
-                        navigator = navigator,
-                        vm = vm,
-                        modifier = Modifier
-                    )
+                    if (railNavigation) {
+                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
+                    } else {
+                        BottomNavigationBar(
+                            navigator = navigator,
+                            vm = vm,
+                            modifier = Modifier
+                        )
+                    }
                 }
             },
         ) { paddingValues ->
@@ -280,7 +296,10 @@ class MainScreen(
                             )
                             .consumeWindowInsets(paddingValues)
                     ) {
-                        CurrentScreen()
+                        Row {
+                            if (railNavigation) SideNavigationRail(navigator, vm)
+                            Box(Modifier.weight(1f)) { CurrentScreen() }
+                        }
                     }
                 }
             )
@@ -302,45 +321,81 @@ class MainScreen(
                     modifier = modifier,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    // Browse: series and issues across libraries; the library is picked from its hamburger
-                    CompactNavButton(
-                        text = stringResource(Res.string.navbar_browse),
-                        icon = Icons.Default.CollectionsBookmark,
-                        onClick = { if (navigator.lastItem !is LibraryScreen) navigator.replaceAll(vm.browseScreen()) },
-                        isSelected = navigator.lastItem is LibraryScreen,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    CompactNavButton(
-                        text = stringResource(Res.string.navbar_home),
-                        icon = Icons.Default.Home,
-                        onClick = { navigator.replaceAll(HomeScreen()) },
-                        isSelected = navigator.lastItem is HomeScreen,
-                        modifier = Modifier.weight(1f)
-                    )
-
-
-                    // fork: Browse has its own search box, so this button is a setting (off by default)
-                    if (LocalShowSearchTab.current) {
-                        CompactNavButton(
-                            text = stringResource(Res.string.navbar_search),
-                            icon = Icons.Default.Search,
-                            onClick = { navigator.push(SearchScreen(null)) },
-                            isSelected = navigator.lastItem is SearchScreen,
-                            modifier = Modifier.weight(1f)
-                        )
+                    navItems(navigator, vm).forEach { item ->
+                        CompactNavButton(item.text, item.icon, item.onClick, item.isSelected, Modifier.weight(1f))
                     }
-
-                    CompactNavButton(
-                        text = stringResource(Res.string.navbar_settings),
-                        icon = Icons.Default.Settings,
-                        onClick = { navigator.parent!!.push(MobileSettingsScreen()) },
-                        isSelected = navigator.lastItem is SettingsScreen,
-                        modifier = Modifier.weight(1f)
-                    )
-
                 }
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
+            }
+        }
+    }
+
+    private class NavItem(
+        val text: String,
+        val icon: ImageVector,
+        val onClick: () -> Unit,
+        val isSelected: Boolean,
+    )
+
+    /** The main buttons, the same along the bottom and in the side rail. */
+    @Composable
+    private fun navItems(navigator: Navigator, vm: MainScreenViewModel): List<NavItem> = buildList {
+        // Browse: series and issues across libraries; the library is picked from its hamburger
+        add(
+            NavItem(
+                text = stringResource(Res.string.navbar_browse),
+                icon = Icons.Default.CollectionsBookmark,
+                onClick = { if (navigator.lastItem !is LibraryScreen) navigator.replaceAll(vm.browseScreen()) },
+                isSelected = navigator.lastItem is LibraryScreen,
+            )
+        )
+        add(
+            NavItem(
+                text = stringResource(Res.string.navbar_home),
+                icon = Icons.Default.Home,
+                onClick = { navigator.replaceAll(HomeScreen()) },
+                isSelected = navigator.lastItem is HomeScreen,
+            )
+        )
+        // fork: Browse has its own search box, so this button is a setting (off by default)
+        if (LocalShowSearchTab.current) {
+            add(
+                NavItem(
+                    text = stringResource(Res.string.navbar_search),
+                    icon = Icons.Default.Search,
+                    onClick = { navigator.push(SearchScreen(null)) },
+                    isSelected = navigator.lastItem is SearchScreen,
+                )
+            )
+        }
+        add(
+            NavItem(
+                text = stringResource(Res.string.navbar_settings),
+                icon = Icons.Default.Settings,
+                onClick = { navigator.parent?.push(MobileSettingsScreen()) },
+                isSelected = navigator.lastItem is SettingsScreen,
+            )
+        )
+    }
+
+    /** fork: the main buttons down the left edge, for short windows. */
+    @Composable
+    private fun SideNavigationRail(navigator: Navigator, vm: MainScreenViewModel) {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Row {
+                Column(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(80.dp)
+                        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Start)),
+                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    navItems(navigator, vm).forEach { item ->
+                        CompactNavButton(item.text, item.icon, item.onClick, item.isSelected, Modifier.fillMaxWidth())
+                    }
+                }
+                VerticalDivider()
             }
         }
     }
