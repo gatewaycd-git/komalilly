@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api
 
 import snd.komelia.komga.api.KomgaCollectionsApi
@@ -23,11 +24,11 @@ class OfflineCollectionsApi : KomgaCollectionsApi {
     }
 
     override suspend fun getOne(id: KomgaCollectionId): KomgaCollection {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun addOne(request: KomgaCollectionCreateRequest): KomgaCollection {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun updateOne(
@@ -48,14 +49,14 @@ class OfflineCollectionsApi : KomgaCollectionsApi {
     }
 
     override suspend fun getDefaultThumbnail(collectionId: KomgaCollectionId): ByteArray? {
-        TODO("Not yet implemented")
+        return null
     }
 
     override suspend fun getThumbnail(
         collectionId: KomgaCollectionId,
         thumbnailId: KomgaThumbnailId
     ): ByteArray {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun getThumbnails(collectionId: KomgaCollectionId): List<KomgaCollectionThumbnail> {
@@ -68,7 +69,7 @@ class OfflineCollectionsApi : KomgaCollectionsApi {
         filename: String,
         selected: Boolean
     ): KomgaCollectionThumbnail {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun selectThumbnail(
@@ -83,3 +84,7 @@ class OfflineCollectionsApi : KomgaCollectionsApi {
     ) {
     }
 }
+
+// fork: Collections aren't kept offline. An ordinary error, shown like any other, instead of TODO(),
+// which crashed the app
+private fun notOffline() = IllegalStateException("Collections aren't available offline")

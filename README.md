@@ -200,6 +200,12 @@ Changes compared to upstream:
 - **Settings changed together are all kept** (`SettingsStateWrapper.kt`): each change saves the whole settings row,
   so two changes started at once (Card width saves its width and its count together) both began from
   the same old settings and the second undid the first. Changes now go one at a time (`SettingsStateWrapperTest`).
+- **Nothing offline or local crashes the app for being unbuilt**: Komelia left 20 offline actions as `TODO()`
+  (analyze, refresh metadata, scan, covers, adding a library or user), which crash the whole app when reached. They
+  now fail like any other error, read lists have no next or previous book offline instead of crashing the reader,
+  and collections and read lists show "not available offline" (`OfflineStubsTest`). The Komga library menu (scan,
+  analyze, edit, delete, delete downloads) no longer shows for local libraries, in the desktop's side menu either;
+  their own tools are on their card in Accounts & libraries.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

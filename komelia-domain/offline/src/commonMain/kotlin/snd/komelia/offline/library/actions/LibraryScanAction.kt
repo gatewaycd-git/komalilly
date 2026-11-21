@@ -12,6 +12,7 @@ class LibraryScanAction : OfflineAction {
     suspend fun run(
         libraryId: KomgaLibraryId,
     ) {
-        TODO()
+        // fork: not built offline or for local libraries; an ordinary error instead of TODO(), which crashed the app
+        throw UnsupportedOperationException("Not available offline or in local libraries")
     }
 }

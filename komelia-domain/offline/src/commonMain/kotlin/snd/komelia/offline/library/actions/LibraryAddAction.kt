@@ -23,7 +23,8 @@ class LibraryAddAction(
 //        libraryRepository.save(offlineLibrary)
 //        events.emit(KomgaEvent.LibraryAdded(offlineLibrary.id))
 //        return offlineLibrary
-        TODO()
+        // fork: not built offline or for local libraries; an ordinary error instead of TODO(), which crashed the app
+        throw UnsupportedOperationException("Not available offline or in local libraries")
     }
 
     private fun KomgaLibrary.toOfflineLibrary(serverId: OfflineMediaServerId) = OfflineLibrary(

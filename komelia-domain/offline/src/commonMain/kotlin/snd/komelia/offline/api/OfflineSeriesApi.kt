@@ -187,7 +187,8 @@ class OfflineSeriesApi(
         seriesId: KomgaSeriesId,
         thumbnailId: KomgaThumbnailId
     ): ByteArray {
-        TODO("Not yet implemented")
+        // fork: not built offline or for local libraries; an ordinary error instead of TODO(), which crashed the app
+        throw UnsupportedOperationException("Not available offline or in local libraries")
     }
 
     override suspend fun getThumbnails(seriesId: KomgaSeriesId): List<KomgaSeriesThumbnail> {

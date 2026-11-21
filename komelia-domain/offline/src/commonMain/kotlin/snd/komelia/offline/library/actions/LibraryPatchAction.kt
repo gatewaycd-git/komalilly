@@ -14,6 +14,7 @@ class LibraryPatchAction : OfflineAction {
         libraryId: KomgaLibraryId,
         request: KomgaLibraryUpdateRequest
     ) {
-        TODO()
+        // fork: not built offline or for local libraries; an ordinary error instead of TODO(), which crashed the app
+        throw UnsupportedOperationException("Not available offline or in local libraries")
     }
 }

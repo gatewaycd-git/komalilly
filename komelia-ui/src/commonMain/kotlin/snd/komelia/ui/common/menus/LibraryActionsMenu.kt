@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -60,6 +62,10 @@ fun LibraryActionsMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit
 ) {
+    // fork: a local library's own tools (rescan, rename, remove) are on its card in Accounts & libraries. Everything
+    // here is Komga's (scan, analyze, edit, delete on the server, delete downloads), and for a local library it either
+    // isn't built (a crash) or would remove the library without the proper steps
+    if (isLocalLibrary(library.id)) return
     var showLibraryEditDialog by remember { mutableStateOf(false) }
     if (showLibraryEditDialog) {
         LibraryEditDialogs(

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import snd.komelia.ui.common.isLocalLibrary
 import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.LocalHideLibraryTools
 import androidx.compose.foundation.BasicTooltipBox
@@ -170,13 +171,16 @@ fun ColumnScope.LibrariesNavBarContent(
     )
 
     libraries.forEach { library ->
+        // fork: no Komga library menu for local libraries (managed in Accounts & libraries)
+        val toolsShown = isOffline || (isAdmin && !hideTools)
+        val hasMenu = toolsShown && !isLocalLibrary(library.id)
         NavButton(
             onClick = { onLibraryClick(library.id) },
             icon = null,
             label = library.name,
             errorLabel = if (library.unavailable) stringResource(Res.string.navbar_libraries_unavailable) else null,
             isSelected = currentScreen is LibraryScreen && currentScreen.libraryId == library.id,
-            actionButton = if ((!isAdmin || hideTools) && !isOffline) null else {
+            actionButton = if (!hasMenu) null else {
                 {
                     var showMenu by remember { mutableStateOf(false) }
                     IconButton(onClick = { showMenu = true }) {

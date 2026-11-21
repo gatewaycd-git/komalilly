@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api
 
 import kotlinx.coroutines.flow.StateFlow
@@ -42,7 +43,8 @@ class OfflineUserApi(
     }
 
     override suspend fun addUser(user: KomgaUserCreateRequest): KomgaUser {
-        TODO("Not yet implemented")
+        // fork: not built offline or for local libraries; an ordinary error instead of TODO(), which crashed the app
+        throw UnsupportedOperationException("Not available offline or in local libraries")
     }
 
     override suspend fun deleteUser(userId: KomgaUserId) {

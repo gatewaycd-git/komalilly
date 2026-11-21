@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api
 
 import snd.komelia.komga.api.KomgaReadListApi
@@ -24,11 +25,11 @@ class OfflineReadListApi : KomgaReadListApi {
     }
 
     override suspend fun getOne(id: KomgaReadListId): KomgaReadList {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun addOne(request: KomgaReadListCreateRequest): KomgaReadList {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun updateOne(
@@ -49,14 +50,14 @@ class OfflineReadListApi : KomgaReadListApi {
     }
 
     override suspend fun getDefaultThumbnail(readListId: KomgaReadListId): ByteArray? {
-        TODO("Not yet implemented")
+        return null
     }
 
     override suspend fun getThumbnail(
         readListId: KomgaReadListId,
         thumbnailId: KomgaThumbnailId
     ): ByteArray {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun getThumbnails(readListId: KomgaReadListId): List<KomgaReadListThumbnail> {
@@ -69,7 +70,7 @@ class OfflineReadListApi : KomgaReadListApi {
         filename: String,
         selected: Boolean
     ): KomgaReadListThumbnail {
-        TODO("Not yet implemented")
+        throw notOffline()
     }
 
     override suspend fun selectThumbnail(
@@ -87,14 +88,20 @@ class OfflineReadListApi : KomgaReadListApi {
     override suspend fun getBookSiblingNext(
         readListId: KomgaReadListId,
         bookId: KomgaBookId
-    ): KomeliaBook {
-        TODO("Not yet implemented")
+    ): KomeliaBook? {
+        // fork: read lists aren't kept offline: no next or previous book in one
+        return null
     }
 
     override suspend fun getBookSiblingPrevious(
         readListId: KomgaReadListId,
         bookId: KomgaBookId
-    ): KomeliaBook {
-        TODO("Not yet implemented")
+    ): KomeliaBook? {
+        // fork: read lists aren't kept offline: no next or previous book in one
+        return null
     }
 }
+
+// fork: Read lists aren't kept offline. An ordinary error, shown like any other, instead of TODO(),
+// which crashed the app
+private fun notOffline() = IllegalStateException("Read lists aren't available offline")
