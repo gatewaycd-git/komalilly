@@ -89,7 +89,7 @@ import snd.komelia.ui.platform.WindowSizeClass.FULL
 import snd.komelia.ui.platform.WindowSizeClass.MEDIUM
 import kotlin.math.roundToInt
 
-const val curvePointSize = 10f
+const val CURVE_POINT_SIZE = 10f
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -361,7 +361,7 @@ private fun Curve(
 
         }
 
-        val pointSize = curvePointSize * density
+        val pointSize = CURVE_POINT_SIZE * density
         for ((index, point) in curvePathData.points.withIndex()) {
             val color = if (selectedPoint != null && !selectedPoint.isRemoved && index == selectedPoint.index)
                 Color.Green else Color.DarkGray

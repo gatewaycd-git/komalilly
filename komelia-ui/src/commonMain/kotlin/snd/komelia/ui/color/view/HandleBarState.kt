@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
 import androidx.compose.ui.geometry.Size
@@ -82,7 +83,7 @@ class HandleBarState(
     }
 
     private fun pointerHitTest(pointerX: Float, targetCenter: Float): Boolean {
-        val halfSize = (handleBarSize * density.value.density) / 2
+        val halfSize = (HANDLE_BAR_SIZE * density.value.density) / 2
         return pointerX >= targetCenter - halfSize && pointerX <= targetCenter + halfSize
     }
 
@@ -92,7 +93,7 @@ class HandleBarState(
 
     private fun trianglePath(x: Float, density: Density): Path {
         val path = Path()
-        val side = handleBarSize * density.density
+        val side = HANDLE_BAR_SIZE * density.density
         val height = side * (sqrt(3f) / 2)
         path.moveTo(x, 0f)
         path.lineTo(x + side / 2, height)

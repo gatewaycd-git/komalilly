@@ -2,6 +2,9 @@
 package snd.komelia.ui.settings.hub
 
 import snd.komelia.ui.theme.cornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_title
@@ -9,13 +12,11 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_librar
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local_one
 import snd.komelia.offline.user.model.OfflineUser
-import snd.komelia.ui.settings.accounts.AccountsLibrariesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,33 +35,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,41 +57,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.ui.LocalOfflineAvailable
 import snd.komelia.ui.platform.cursorForHand
-import snd.komelia.ui.settings.appearance.AppSettingsScreen
 import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
 import snd.komelia.ui.theme.Palettes
 import snd.komelia.ui.theme.ThemeBuilder
 import snd.webview.webviewIsAvailable
-
-/** The sections of the reorganised Settings, in order. */
-enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
-    APPEARANCE(Icons.Default.Palette, Res.string.settings_navigation_appearance),
-    LIBRARY(Icons.Default.GridView, Res.string.settings_section_library),
-    READING(Icons.AutoMirrored.Filled.MenuBook, Res.string.settings_section_reading),
-    OFFLINE(Icons.Default.Download, Res.string.settings_section_offline),
-    // fork: Account and Local libraries in one (Accounts & libraries); the Account page is a button on the Komga card
-    ACCOUNT(Icons.Default.Person, Res.string.accounts_libraries_title),
-    SERVER(Icons.Default.Dns, Res.string.settings_section_server),
-    ADVANCED(Icons.Default.Science, Res.string.settings_section_advanced);
-
-    fun screen(): Screen = when (this) {
-        APPEARANCE -> AppSettingsScreen()
-        LIBRARY -> LibrarySettingsScreen()
-        READING -> ReadingSettingsScreen()
-        OFFLINE -> DownloadsOfflineSettingsScreen()
-        ACCOUNT -> AccountsLibrariesScreen()
-        SERVER -> ServerHubScreen()
-        ADVANCED -> AdvancedSettingsScreen()
-    }
-}
 
 /** The Settings screen's view model, for section screens that need the hub's state or actions (logout, layout). */
 val LocalSettingsNavigation = staticCompositionLocalOf<SettingsNavigationViewModel?> { null }

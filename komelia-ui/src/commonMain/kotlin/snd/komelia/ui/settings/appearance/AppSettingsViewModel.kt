@@ -19,7 +19,7 @@ import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.ui.LoadState
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.KomgaSort
 import snd.komga.client.search.allOfBooks
@@ -39,7 +39,7 @@ class AppSettingsViewModel(
     private val bookApi: KomgaBookApi,
     private val seriesApi: KomgaSeriesApi,
 ) : StateScreenModel<LoadState<Unit>>(LoadState.Uninitialized) {
-    var cardWidth by mutableStateOf(defaultCardWidth.dp)
+    var cardWidth by mutableStateOf(DEFAULT_CARD_WIDTH.dp)
     var theme by mutableStateOf(ThemeSettings())
         private set
     var preview by mutableStateOf<ThemePreviewContent?>(null)

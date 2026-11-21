@@ -67,9 +67,6 @@ import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komelia.ui.reader.BookSourceIcon
 
-/** The book you're reading now and the next few books of its series, for the top of Home. */
-data class HomeHero(val book: KomeliaBook, val upNext: List<KomeliaBook>)
-
 /**
  * Home as shelves: a Continue reading card, then each Home filter as a row you scroll sideways, with See all
  * opening that filter as a full grid.

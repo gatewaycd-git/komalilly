@@ -1,8 +1,9 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings
 
 import kotlinx.browser.localStorage
 
-private const val apiKeyKey = "KomeliaApiKey"
+private const val API_KEY_KEY = "KomeliaApiKey"
 
 class WasmJsSecretsRepository : SecretsRepository {
     override suspend fun getCookie(url: String): String? {
@@ -16,14 +17,14 @@ class WasmJsSecretsRepository : SecretsRepository {
     }
 
     override suspend fun getApiKey(url: String): String? {
-        return localStorage.getItem(apiKeyKey)
+        return localStorage.getItem(API_KEY_KEY)
     }
 
     override suspend fun setApiKey(url: String, apiKey: String) {
-        return localStorage.setItem(apiKeyKey, apiKey)
+        return localStorage.setItem(API_KEY_KEY, apiKey)
     }
 
     override suspend fun deleteApiKey(url: String) {
-        return localStorage.removeItem(apiKeyKey)
+        return localStorage.removeItem(API_KEY_KEY)
     }
 }

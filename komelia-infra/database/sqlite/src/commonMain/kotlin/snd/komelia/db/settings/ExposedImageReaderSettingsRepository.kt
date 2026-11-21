@@ -9,7 +9,7 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.upsert
 import snd.komelia.db.ExposedRepository
 import snd.komelia.db.ImageReaderSettings
-import snd.komelia.db.defaultBookId
+import snd.komelia.db.DEFAULT_BOOK_ID
 import snd.komelia.db.tables.ImageReaderSettingsTable
 import snd.komelia.image.ReduceKernel
 import snd.komelia.image.UpsamplingMode
@@ -26,7 +26,7 @@ class ExposedImageReaderSettingsRepository(database: Database) : ExposedReposito
     suspend fun get(): ImageReaderSettings? {
         return transaction {
             ImageReaderSettingsTable.selectAll()
-                .where { ImageReaderSettingsTable.bookId.eq(defaultBookId) }
+                .where { ImageReaderSettingsTable.bookId.eq(DEFAULT_BOOK_ID) }
                 .firstOrNull()
                 ?.let {
 
@@ -69,7 +69,7 @@ class ExposedImageReaderSettingsRepository(database: Database) : ExposedReposito
     suspend fun save(settings: ImageReaderSettings) {
         transaction {
             ImageReaderSettingsTable.upsert {
-                it[bookId] = defaultBookId
+                it[bookId] = DEFAULT_BOOK_ID
                 it[readerType] = settings.readerType.name
                 it[stretchToFit] = settings.stretchToFit
                 it[pagedScaleType] = settings.pagedScaleType.name

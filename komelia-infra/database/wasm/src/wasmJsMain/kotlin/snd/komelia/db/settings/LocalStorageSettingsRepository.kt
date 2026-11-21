@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.settings
 
 import kotlinx.browser.localStorage
@@ -10,51 +11,51 @@ import snd.komelia.db.KomfSettings
 import snd.komelia.db.LocalStorageJson
 import snd.komelia.image.UpsamplingMode
 
-const val appSettingsKey = "appSettings"
-const val imageReaderKey = "imageReader"
-const val epubReaderKey = "epubReader"
-const val komfSettingsKey = "komfSettings"
+const val APP_SETTINGS_KEY = "appSettings"
+const val IMAGE_READER_KEY = "imageReader"
+const val EPUB_READER_KEY = "epubReader"
+const val KOMF_SETTINGS_KEY = "komfSettings"
 
 class LocalStorageSettingsRepository {
     val json = LocalStorageJson.json
 
     fun getSettings(): AppSettings {
-        return localStorage.getItem(appSettingsKey)
+        return localStorage.getItem(APP_SETTINGS_KEY)
             ?.let { json.decodeFromString<AppSettings>(it) }
             ?: AppSettings()
     }
 
     fun saveAppSettings(settings: AppSettings) {
-        localStorage[appSettingsKey] = json.encodeToString(settings)
+        localStorage[APP_SETTINGS_KEY] = json.encodeToString(settings)
     }
 
     fun getImageReaderSettings(): ImageReaderSettings {
-        return localStorage.getItem(imageReaderKey)
+        return localStorage.getItem(IMAGE_READER_KEY)
             ?.let { json.decodeFromString<ImageReaderSettings>(it) }
             ?: ImageReaderSettings(upsamplingMode = UpsamplingMode.CATMULL_ROM)
     }
 
     fun saveImageReaderSettings(settings: ImageReaderSettings) {
-        localStorage[imageReaderKey] = json.encodeToString(settings)
+        localStorage[IMAGE_READER_KEY] = json.encodeToString(settings)
     }
 
     fun getEpubReaderSettings(): EpubReaderSettings {
-        return localStorage.getItem(epubReaderKey)
+        return localStorage.getItem(EPUB_READER_KEY)
             ?.let { json.decodeFromString<EpubReaderSettings>(it) }
             ?: EpubReaderSettings()
     }
 
     fun saveEpubReaderSettings(settings: EpubReaderSettings) {
-        localStorage[epubReaderKey] = json.encodeToString(settings)
+        localStorage[EPUB_READER_KEY] = json.encodeToString(settings)
     }
 
     fun getKomfSettings(): KomfSettings {
-        return localStorage.getItem(komfSettingsKey)
+        return localStorage.getItem(KOMF_SETTINGS_KEY)
             ?.let { json.decodeFromString<KomfSettings>(it) }
             ?: KomfSettings(remoteUrl = window.location.href)
     }
 
     fun saveKomfSettings(settings: KomfSettings) {
-        localStorage[komfSettingsKey] = json.encodeToString(settings)
+        localStorage[KOMF_SETTINGS_KEY] = json.encodeToString(settings)
     }
 }

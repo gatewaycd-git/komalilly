@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import androidx.compose.ui.unit.dp
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,7 +44,7 @@ class SearchViewModel(
 
     /** Results show as a cover grid with the same card size as Browse. */
     val cardWidth = settingsRepository.getCardWidth().map { it.dp }
-        .stateIn(screenModelScope, SharingStarted.Eagerly, defaultCardWidth.dp)
+        .stateIn(screenModelScope, SharingStarted.Eagerly, DEFAULT_CARD_WIDTH.dp)
 
     var seriesResults by mutableStateOf<List<KomeliaSeries>>(emptyList())
         private set

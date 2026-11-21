@@ -23,7 +23,7 @@ import snd.komelia.komga.api.KomgaReferentialApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Uninitialized
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.home.BookFilterData
 import snd.komelia.ui.home.HomeFilterData
 import snd.komelia.ui.home.SeriesFilterData
@@ -54,7 +54,7 @@ class FilterEditViewModel(
         )
     )
 
-    val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, defaultCardWidth.dp)
+    val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
     val filters = MutableStateFlow(
 
         initialFilters?.map {

@@ -513,7 +513,11 @@ Changes compared to upstream:
   parameters that were leftovers are gone (Appearance's copies of two Library & browsing switches, the unused
   "dim read books" flag); the ones the linter can't see used (inside `js("...")` code on the web) or that belong to
   offline actions not implemented yet (`TODO()` stubs) are suppressed per file with the reason. Empty overrides are
-  allowed (a no-op on purpose); the three empty web-only functions say why they're empty.
+  allowed (a no-op on purpose); the three empty web-only functions say why they're empty. Names follow Kotlin's
+  conventions: constants are UPPER_SNAKE, grid-building helpers that aren't composables start lower-case
+  (`seriesBooksContent`), files are named after their one class (or the class moved into its own file:
+  `HomeHero`, `SettingsSection`, `SettingsHighlight`), and the Chrome API bindings sit in folders matching their
+  packages.
 - **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
   failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
   from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server

@@ -1,3 +1,6 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+// The upper-case names (QUOTA_BYTES, MAX_ITEMS, ...) are the Chrome storage API's own.
+@file:Suppress("VariableNaming")
 @file:JsQualifier("chrome.storage")
 
 package chrome.storage

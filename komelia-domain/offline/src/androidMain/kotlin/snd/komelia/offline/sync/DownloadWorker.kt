@@ -38,9 +38,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.roundToInt
 
-internal const val bookIdDataKey = "bookId"
+internal const val BOOK_ID_DATA_KEY = "bookId"
 private val notificationIdCounter = AtomicInteger(1)
-const val downloadChannelId = "downloads_channel"
+const val DOWNLOAD_CHANNEL_ID = "downloads_channel"
 private val jobLimit = Semaphore(4)
 private const val MAX_DOWNLOAD_ATTEMPTS = 3
 
@@ -55,7 +55,7 @@ class DownloadWorker(
 ) : CoroutineWorker(context, workerParams) {
     // one notification per book, shared by all retry attempts: a retry replaces the "Retrying: ..." notice of the
     // previous attempt, and success clears it (a per-attempt id left stale "Retrying" notices behind)
-    private val notificationId = workerParams.inputData.getString(bookIdDataKey)
+    private val notificationId = workerParams.inputData.getString(BOOK_ID_DATA_KEY)
         ?.let { (it.hashCode() and 0x3fffffff) + 1000 }
         ?: notificationIdCounter.incrementAndGet()
 
@@ -75,7 +75,7 @@ class DownloadWorker(
 
     override suspend fun doWork(): Result {
         val result = jobLimit.withPermit {
-            val bookId = inputData.getString(bookIdDataKey)
+            val bookId = inputData.getString(BOOK_ID_DATA_KEY)
             when {
                 bookId != null -> downloadBook(KomgaBookId(bookId))
                 else -> Result.failure()
@@ -202,7 +202,7 @@ class DownloadWorker(
     }
 
     private fun createBaseNotification(): NotificationCompat.Builder {
-        return NotificationCompat.Builder(applicationContext, downloadChannelId)
+        return NotificationCompat.Builder(applicationContext, DOWNLOAD_CHANNEL_ID)
             .setContentTitle("Downloading")
             .setSmallIcon(android.R.drawable.stat_sys_download)
     }

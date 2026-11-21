@@ -11,7 +11,7 @@ import snd.komelia.image.wasm.makeJsObject
 import snd.komelia.image.wasm.set
 import kotlin.js.Promise
 
-internal const val vipsMaxSize = 10_000_000
+internal const val VIPS_MAX_SIZE = 10_000_000
 
 internal external class VipsImage : JsAny {
     val width: Int

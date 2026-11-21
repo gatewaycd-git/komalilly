@@ -36,7 +36,7 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Uninitialized
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komga.client.book.KomgaBookSearch
@@ -68,7 +68,7 @@ class HomeViewModel(
     /** fork: pull-to-refresh also brings the device's copy of the Komga library up to date */
     private val refreshKomgaCopy: () -> Unit = {},
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
-    val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, defaultCardWidth.dp)
+    val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
 
     private val reloadEventsEnabled = MutableStateFlow(true)
     private val reloadJobsFlow = MutableSharedFlow<Unit>(1, 0, DROP_OLDEST)

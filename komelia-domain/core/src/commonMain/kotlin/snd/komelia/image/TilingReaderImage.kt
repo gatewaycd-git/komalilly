@@ -38,9 +38,9 @@ import kotlin.math.roundToInt
 import kotlin.time.TimeSource
 import kotlin.time.measureTime
 
-private const val tileThreshold1 = 2048 * 2048
-private const val tileThreshold2 = 4096 * 4096
-private const val tileThreshold3 = 6144 * 6144
+private const val TILE_THRESHOLD_1 = 2048 * 2048
+private const val TILE_THRESHOLD_2 = 4096 * 4096
+private const val TILE_THRESHOLD_3 = 6144 * 6144
 
 
 expect class RenderImage
@@ -261,9 +261,9 @@ abstract class TilingReaderImage(
 
         val displayPixCount = (dstWidth * dstHeight).roundToInt()
         val tileSize = when (displayPixCount) {
-            in 0..tileThreshold1 -> null
-            in tileThreshold1..tileThreshold2 -> 1024
-            in tileThreshold2..tileThreshold3 -> 512
+            in 0..TILE_THRESHOLD_1 -> null
+            in TILE_THRESHOLD_1..TILE_THRESHOLD_2 -> 1024
+            in TILE_THRESHOLD_2..TILE_THRESHOLD_3 -> 512
             else -> 256
         }
 

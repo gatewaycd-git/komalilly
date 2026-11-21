@@ -29,7 +29,7 @@ import kotlin.io.path.deleteIfExists
 import kotlin.io.path.inputStream
 import kotlin.io.path.outputStream
 
-private const val panelDetectionModelLink =
+private const val PANEL_DETECTION_MODEL_LINK =
     "https://github.com/Snd-R/komelia-onnxruntime/releases/download/model/rf-detr-nano.onnx.zip"
 
 class AndroidOnnxModelDownloader(
@@ -46,12 +46,12 @@ class AndroidOnnxModelDownloader(
     override fun panelDownload(): Flow<UpdateProgress> {
         return flow {
 
-            emit(UpdateProgress(0, 0, panelDetectionModelLink))
+            emit(UpdateProgress(0, 0, PANEL_DETECTION_MODEL_LINK))
             val archiveFile = createTempFile("rf-detr-nano.onnx.zip")
             archiveFile.toFile().deleteOnExit()
 
             appNotifications.runCatchingToNotifications {
-                downloadFile(panelDetectionModelLink, archiveFile)
+                downloadFile(PANEL_DETECTION_MODEL_LINK, archiveFile)
                 emit(UpdateProgress(0, 0))
                 extractZipArchive(archiveFile, dataDir)
                 archiveFile.deleteIfExists()

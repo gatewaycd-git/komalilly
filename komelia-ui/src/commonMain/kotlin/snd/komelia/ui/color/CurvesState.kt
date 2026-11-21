@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color
 
 import androidx.compose.ui.geometry.Offset
@@ -41,7 +42,7 @@ import snd.komelia.color.identityMap
 import snd.komelia.color.normalizeFromCanvas
 import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.color.repository.ColorCurvePresetRepository
-import snd.komelia.ui.color.view.curvePointSize
+import snd.komelia.ui.color.view.CURVE_POINT_SIZE
 import snd.komga.client.book.KomgaBookId
 import kotlin.math.roundToInt
 
@@ -224,7 +225,7 @@ class CurvesState(
             }
         }
         val density = density.value.density
-        if (controlPoints.value.any { Rect(it.toOffset(), curvePointSize * density * 1.3f).contains(position) }) {
+        if (controlPoints.value.any { Rect(it.toOffset(), CURVE_POINT_SIZE * density * 1.3f).contains(position) }) {
             pointerIcon.value = PointerIcon.Hand
         } else {
             pointerIcon.value = PointerIcon.Crosshair
@@ -238,7 +239,7 @@ class CurvesState(
 
         val currentPoints = controlPoints.value
         val selectedIndex = currentPoints.indexOfFirst {
-            Rect(it.toOffset(), curvePointSize * density * 2.0f).contains(position)
+            Rect(it.toOffset(), CURVE_POINT_SIZE * density * 2.0f).contains(position)
         }
         if (selectedIndex != -1) {
             selectedPoint.value = SelectedPoint(index = selectedIndex, isMoving = true, isRemoved = false)

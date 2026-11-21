@@ -279,7 +279,7 @@ private fun DisplayContent(
         for (data in filters) {
             if (activeFilterNumber == 0 || data.filter.order == activeFilterNumber) {
                 when (data) {
-                    is BookFilterData -> BookFilterEntry(
+                    is BookFilterData -> bookFilterEntry(
                         label = data.filter.label,
                         showLabel = activeFilterNumber == 0,
                         books = data.books,
@@ -288,7 +288,7 @@ private fun DisplayContent(
                         onBookReadClick = onBookReadClick,
                     )
 
-                    is SeriesFilterData -> SeriesFilterEntries(
+                    is SeriesFilterData -> seriesFilterEntries(
                         label = data.filter.label,
                         showLabel = activeFilterNumber == 0,
                         series = data.series,
@@ -302,7 +302,7 @@ private fun DisplayContent(
     }
 }
 
-private fun LazyGridScope.BookFilterEntry(
+private fun LazyGridScope.bookFilterEntry(
     label: String,
     showLabel: Boolean,
     books: List<KomeliaBook>,
@@ -332,7 +332,7 @@ private fun LazyGridScope.BookFilterEntry(
     }
 }
 
-private fun LazyGridScope.SeriesFilterEntries(
+private fun LazyGridScope.seriesFilterEntries(
     label: String,
     showLabel: Boolean,
     series: List<KomeliaSeries>,

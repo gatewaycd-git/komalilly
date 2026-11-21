@@ -1,23 +1,24 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
-private const val cookieKey = "cookieKey"
+private const val COOKIE_KEY = "cookieKey"
 
 class AndroidSecretsRepository(
     private val preferences: SharedPreferences
 ) : SecretsRepository {
     override suspend fun getCookie(url: String): String? {
-        return preferences.getString(cookieKey, null)
+        return preferences.getString(COOKIE_KEY, null)
     }
 
     override suspend fun setCookie(url: String, cookie: String) {
-        preferences.edit { putString(cookieKey, cookie) }
+        preferences.edit { putString(COOKIE_KEY, cookie) }
     }
 
     override suspend fun deleteCookie(url: String) {
-        preferences.edit { remove(cookieKey) }
+        preferences.edit { remove(COOKIE_KEY) }
     }
 
     override suspend fun getApiKey(url: String): String? {

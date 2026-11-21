@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
 import androidx.compose.runtime.getValue
@@ -29,7 +30,7 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Loading
 import snd.komelia.ui.LoadState.Success
 import snd.komelia.ui.LoadState.Uninitialized
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.collection.KomgaCollectionId
@@ -55,7 +56,7 @@ class CollectionViewModel(
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     var collection by mutableStateOf<KomgaCollection?>(null)
-    val cardWidth = cardWidthFlow.stateIn(screenModelScope, SharingStarted.Eagerly, defaultCardWidth.dp)
+    val cardWidth = cardWidthFlow.stateIn(screenModelScope, SharingStarted.Eagerly, DEFAULT_CARD_WIDTH.dp)
     var series by mutableStateOf<List<KomeliaSeries>>(emptyList())
         private set
     var totalSeriesPages by mutableStateOf(1)

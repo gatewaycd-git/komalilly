@@ -118,7 +118,7 @@ import snd.komelia.ui.strings.AppStrings
 import snd.komga.client.book.KomgaReadStatus
 import snd.komga.client.common.KomgaAuthor
 
-fun LazyGridScope.SeriesBooksContent(
+fun LazyGridScope.seriesBooksContent(
     series: KomeliaSeries?,
     booksLoadState: LoadState<BooksData>,
     onBookClick: (KomeliaBook) -> Unit,
@@ -163,7 +163,7 @@ fun LazyGridScope.SeriesBooksContent(
                 browseChips = browseChips,
             )
         }
-        BooksContent(
+        booksContent(
             books = booksState.books,
             onBookClick = onBookClick,
             onBookReadClick = onBookReadClick,
@@ -225,7 +225,7 @@ private fun LoadIndicator() {
 
 }
 
-private fun LazyGridScope.BooksContent(
+private fun LazyGridScope.booksContent(
     books: List<KomeliaBook>,
     onBookClick: (KomeliaBook) -> Unit,
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
@@ -247,7 +247,7 @@ private fun LazyGridScope.BooksContent(
     } else
         when (layout) {
             GRID -> {
-                BooksGrid(
+                booksGrid(
                     books = books,
                     onBookClick = if (selectionMode) onBookSelect else onBookClick,
                     onBookReadClick = if (selectionMode) null else onBookReadClick,
@@ -261,7 +261,7 @@ private fun LazyGridScope.BooksContent(
                 )
             }
 
-            LIST -> BooksList(
+            LIST -> booksList(
                 books = books,
                 onBookClick = if (selectionMode) onBookSelect else onBookClick,
                 onBookReadClick = if (selectionMode) null else onBookReadClick,
@@ -666,7 +666,7 @@ private fun TagsFilter(
     )
 }
 
-private fun LazyGridScope.BooksGrid(
+private fun LazyGridScope.booksGrid(
     books: List<KomeliaBook>,
     onBookClick: ((KomeliaBook) -> Unit)? = null,
     onBookReadClick: ((KomeliaBook, Boolean) -> Unit)? = null,
@@ -715,7 +715,7 @@ private fun LazyGridScope.BooksGrid(
     }
 }
 
-fun LazyGridScope.BooksList(
+fun LazyGridScope.booksList(
     books: List<KomeliaBook>,
     bookMenuActions: BookMenuActions? = null,
     onBookClick: ((KomeliaBook) -> Unit)? = null,

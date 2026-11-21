@@ -240,7 +240,7 @@ fun SeriesContent(
                     }
 
                     when (currentTab) {
-                        SeriesTab.BOOKS -> SeriesBooksContent(
+                        SeriesTab.BOOKS -> seriesBooksContent(
                             series = series,
                             onBookClick = onBookClick,
                             onBookReadClick = onBookReadClick,

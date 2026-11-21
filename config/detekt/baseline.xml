@@ -49,19 +49,6 @@
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
     <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private fun scanAndReplaceImagePaths: List&lt;Url&gt;</ID>
     <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun putBookmark</ID>
-    <ID>FunctionNaming:BooksContent.kt:fun LazyGridScope.BooksList</ID>
-    <ID>FunctionNaming:BooksContent.kt:fun LazyGridScope.SeriesBooksContent</ID>
-    <ID>FunctionNaming:BooksContent.kt:private fun LazyGridScope.BooksContent</ID>
-    <ID>FunctionNaming:BooksContent.kt:private fun LazyGridScope.BooksGrid</ID>
-    <ID>FunctionNaming:HomeContent.kt:private fun LazyGridScope.BookFilterEntry</ID>
-    <ID>FunctionNaming:HomeContent.kt:private fun LazyGridScope.SeriesFilterEntries</ID>
-    <ID>InvalidPackageDeclaration:events.kt:package chrome.events</ID>
-    <ID>InvalidPackageDeclaration:permissions.kt:package chrome.permissions</ID>
-    <ID>InvalidPackageDeclaration:permissionsCompanion.kt:package chrome.permissions</ID>
-    <ID>InvalidPackageDeclaration:runtime.kt:package chrome.runtime</ID>
-    <ID>InvalidPackageDeclaration:scripting.kt:package chrome.scripting</ID>
-    <ID>InvalidPackageDeclaration:scriptingCompanion.kt:package chrome.scripting</ID>
-    <ID>InvalidPackageDeclaration:storage.kt:package chrome.storage</ID>
     <ID>LargeClass:ViewModelFactory.kt:ViewModelFactory</ID>
     <ID>LongMethod:AppModule.kt:AppModule$suspend fun initDependencies: DependencyContainer</ID>
     <ID>LongMethod:AppState.kt:AppState$@OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class) private fun startDialogContentApp</ID>
@@ -94,34 +81,6 @@
     <ID>LoopWithTooManyJumpStatements:SyncManager.kt:SyncManager$for</ID>
     <ID>LoopWithTooManyJumpStatements:TilingReaderImage.kt:TilingReaderImage$while</ID>
     <ID>LoopWithTooManyJumpStatements:TtsuReaderState.kt:TtsuReaderState$for</ID>
-    <ID>MatchingDeclarationName:BookColorCorrection.kt:JsBookColorCorrection : JsAny</ID>
-    <ID>MatchingDeclarationName:BookColorCurve.kt:JsColorCurveBookPoints : JsAny</ID>
-    <ID>MatchingDeclarationName:BookColorLevels.kt:JsBookColorLevels : JsAny</ID>
-    <ID>MatchingDeclarationName:BookDeleteFilesAction.wasmJs.kt:BookDeleteFilesAction : OfflineAction</ID>
-    <ID>MatchingDeclarationName:CommonParcelable.desktop.kt:CommonParcelable</ID>
-    <ID>MatchingDeclarationName:CommonParcelable.wasmJs.kt:CommonParcelable</ID>
-    <ID>MatchingDeclarationName:CurvePreset.kt:JsColorCurvePreset : JsAny</ID>
-    <ID>MatchingDeclarationName:Decode.kt:DecodeRequest : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:DecodeAndGet.kt:DecodeAndResizeRequest : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:DownloadEvents.kt:DownloadEvent</ID>
-    <ID>MatchingDeclarationName:Error.kt:ErrorResponse : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:ExtractArea.kt:ExtractAreaRequest : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:HomeShelves.kt:HomeHero</ID>
-    <ID>MatchingDeclarationName:ImagePainter.kt:SkiaTiledPainter : TiledPainter</ID>
-    <ID>MatchingDeclarationName:Init.kt:InitMessage : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:LevelsPreset.kt:JsColorLevelsPreset : JsAny</ID>
-    <ID>MatchingDeclarationName:MakeHistogram.kt:MakeHistogramRequest : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:MapLookupTable.kt:MapLookupTableRequest : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:OriginPermissions.kt:OriginSettings : JsAny</ID>
-    <ID>MatchingDeclarationName:Resize.kt:ResizeRequest : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:ResourceReader.kt:CustomWasmResourceReader : ResourceReader</ID>
-    <ID>MatchingDeclarationName:ScreenSerializable.wasmJs.kt:ScreenSerializable</ID>
-    <ID>MatchingDeclarationName:SettingsHub.kt:SettingsSection</ID>
-    <ID>MatchingDeclarationName:Shrink.kt:ShrinkRequest : WorkerMessage</ID>
-    <ID>MatchingDeclarationName:Slider.kt:AppSliderDefaults</ID>
-    <ID>MatchingDeclarationName:ViewModelState.kt:LoadState&lt;out T&gt;</ID>
-    <ID>MatchingDeclarationName:WifiOnlyNotice.kt:SettingsHighlight</ID>
-    <ID>MatchingDeclarationName:scripting.kt:RegisteredContentScript : JsAny</ID>
     <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
     <ID>NestedBlockDepth:ThemeContrastTest.kt:ThemeContrastTest$@Test fun allThemesAreReadable</ID>
     <ID>NestedBlockDepth:TtsuReaderState.kt:TtsuReaderState$private fun charCountForElementBeforeText: Long</ID>
@@ -134,6 +93,7 @@
     <ID>ReturnCount:ColorCorrectionStep.kt:ColorCorrectionStep$override suspend fun process: KomeliaImage?</ID>
     <ID>ReturnCount:ColorCorrectionViewModel.kt:ColorCorrectionViewModel$private suspend fun processDisplayImage: KomeliaImage</ID>
     <ID>ReturnCount:ContinuousReaderState.kt:ContinuousReaderState$private suspend fun updateVisibleImages</ID>
+    <ID>ReturnCount:CustomWasmResourceReader.kt:CustomWasmResourceReader$private suspend fun readAsBlob: Blob</ID>
     <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleImage: ReaderImageData</ID>
     <ID>ReturnCount:DesktopReaderImage.kt:DesktopReaderImage$private suspend fun upscaleRegion: ReaderImageData</ID>
     <ID>ReturnCount:HeartbeatTracker.kt:HeartbeatTracker$fun onPingResult: HeartbeatState</ID>
@@ -159,7 +119,6 @@
     <ID>ReturnCount:PanelsReaderState.kt:PanelsReaderState$private suspend fun getScaleFor: ScreenScaleState</ID>
     <ID>ReturnCount:PanelsSort.kt:private fun panelBelongsToRow: Boolean</ID>
     <ID>ReturnCount:ReaderImage.kt:ReaderImage$suspend fun calculateSizeForArea: IntSize?</ID>
-    <ID>ReturnCount:ResourceReader.kt:CustomWasmResourceReader$private suspend fun readAsBlob: Blob</ID>
     <ID>ReturnCount:SeriesFilterEditState.kt:SeriesCustomFilterState$private fun toSeriesSort: SeriesSort</ID>
     <ID>ReturnCount:SeriesReadButton.kt:@Composable fun SeriesReadButton</ID>
     <ID>ReturnCount:ServerAvailability.kt:@Composable fun guardBookClick: (() -&gt; Unit)?</ID>
@@ -225,48 +184,5 @@
     <ID>TooGenericExceptionCaught:VipsSharedLibraries.kt:VipsSharedLibraries$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:main.kt:e: Throwable</ID>
     <ID>TooGenericExceptionThrown:CoilDecoder.kt:CoilDecoder$throw RuntimeException(e)</ID>
-    <ID>TopLevelPropertyNaming:AndroidOnnxModelDownloader.kt:private const val panelDetectionModelLink = "https://github.com/Snd-R/komelia-onnxruntime/releases/download/model/rf-detr-nano.onnx.zip"</ID>
-    <ID>TopLevelPropertyNaming:AndroidSecretsRepository.kt:private const val cookieKey = "cookieKey"</ID>
-    <ID>TopLevelPropertyNaming:CurvesContent.kt:const val curvePointSize = 10f</ID>
-    <ID>TopLevelPropertyNaming:DefaultBookId.kt:internal const val defaultBookId = "DEFAULT"</ID>
-    <ID>TopLevelPropertyNaming:DesktopOnnxModelDownloader.kt:private const val mangaJaNaiDownloadLink = "https://github.com/Snd-R/mangajanai/releases/download/1.0.0/MangaJaNaiOnnxModels.zip"</ID>
-    <ID>TopLevelPropertyNaming:DesktopOnnxModelDownloader.kt:private const val panelDetectionModelLink = "https://github.com/Snd-R/komelia-onnxruntime/releases/download/model/rf-detr-med.onnx.zip"</ID>
-    <ID>TopLevelPropertyNaming:DownloadWorker.kt:const val downloadChannelId = "downloads_channel"</ID>
-    <ID>TopLevelPropertyNaming:DownloadWorker.kt:internal const val bookIdDataKey = "bookId"</ID>
-    <ID>TopLevelPropertyNaming:HandleBar.kt:const val handleBarSize = 24f</ID>
-    <ID>TopLevelPropertyNaming:ItemCard.kt:const val defaultCardWidth = 240</ID>
-    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorCorrectionStore = "bookColorCorrection"</ID>
-    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorCurvePresets = "colorCurvePresets"</ID>
-    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorCurvesStore = "bookColorCurves"</ID>
-    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorLevelsPresets = "colorLevelsPresets"</ID>
-    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:internal const val colorLevelsStore = "bookColorLevels"</ID>
-    <ID>TopLevelPropertyNaming:KomeliaDatabase.kt:private const val currentVersion = 2</ID>
-    <ID>TopLevelPropertyNaming:KomeliaWebview.wasmJs.kt:// adapted from https://github.com/webview/webview/blob/1e1298331e687e23871a61854a016df45c8e419c/core/include/webview/detail/engine_base.hh#L203 private const val initScript = """ (function() { 'use strict'; var port; var initQueue = []; window.onmessage = function(e) { port = e.ports[0]; initQueue.forEach((el) =&gt; port.postMessage(JSON.stringify(el))); initQueue = []; window.onmessage = undefined; } function generateId() { var crypto = window.crypto || window.msCrypto; var bytes = new Uint8Array(16); crypto.getRandomValues(bytes); return Array.prototype.slice.call(bytes).map(function(n) { var s = n.toString(16); return ((s.length % 2) == 1 ? '0' : '') + s; }).join(''); } var Webview = (function() { var _promises = {}; function Webview_() {} Webview_.prototype.call = function(method) { var _id = generateId(); var _params = Array.prototype.slice.call(arguments, 1); var promise = new Promise(function(resolve, reject) { _promises[_id] = { resolve, reject }; }); var message = { id: _id, method: method, params: _params}; if(port == undefined){ initQueue.push(message); } else{ port.postMessage(JSON.stringify(message)) } return promise; }; Webview_.prototype.onReply = function(id, status, result) { var promise = _promises[id]; if (result !== undefined) { try { result = JSON.parse(result); } catch (e) { promise.reject(new Error("Failed to parse binding result as JSON")); return; } } if (status === 0) { promise.resolve(result); } else { promise.reject(result); } }; Webview_.prototype.onBind = function(name) { if (window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" already exists'); } window[name] = (function() { var params = [name].concat(Array.prototype.slice.call(arguments)); return Webview_.prototype.call.apply(this, params); }).bind(this); }; Webview_.prototype.onUnbind = function(name) { if (!window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" does not exist'); } delete window[name]; }; return Webview_; })(); window.__webview__ = new Webview(); })(); """</ID>
-    <ID>TopLevelPropertyNaming:KomgaTheme.kt:private const val darkThemeClass = "theme--dark"</ID>
-    <ID>TopLevelPropertyNaming:KomgaTheme.kt:private const val lightThemeClass = "theme--light"</ID>
-    <ID>TopLevelPropertyNaming:LocalStorageHomeScreenFilterRepository.kt:const val homeFiltersKey = "homeFilters"</ID>
-    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val appSettingsKey = "appSettings"</ID>
-    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val epubReaderKey = "epubReader"</ID>
-    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val imageReaderKey = "imageReader"</ID>
-    <ID>TopLevelPropertyNaming:LocalStorageSettingsRepository.kt:const val komfSettingsKey = "komfSettings"</ID>
-    <ID>TopLevelPropertyNaming:RememberMePersistingCookieStore.kt:private const val rememberMeCookie = "komga-remember-me"</ID>
-    <ID>TopLevelPropertyNaming:RememberMePersistingCookieStore.kt:private const val sessionCookie = "KOMGA-SESSION"</ID>
-    <ID>TopLevelPropertyNaming:TilingReaderImage.kt:private const val tileThreshold1 = 2048 * 2048</ID>
-    <ID>TopLevelPropertyNaming:TilingReaderImage.kt:private const val tileThreshold2 = 4096 * 4096</ID>
-    <ID>TopLevelPropertyNaming:TilingReaderImage.kt:private const val tileThreshold3 = 6144 * 6144</ID>
-    <ID>TopLevelPropertyNaming:UpdateClient.kt:private const val onnxRuntimeBaseUrl = "https://api.github.com/repos/microsoft/onnxruntime"</ID>
-    <ID>TopLevelPropertyNaming:UserAgent.kt:const val komeliaUserAgent = "Snd-R/Komelia (https://github.com/Snd-R/Komelia)"</ID>
-    <ID>TopLevelPropertyNaming:VipsSharedLibraries.kt:private const val linuxBundledLibVipsName = "vips"</ID>
-    <ID>TopLevelPropertyNaming:VipsSharedLibraries.kt:private const val windowsBundledLibVipsName = "libvips-42"</ID>
-    <ID>TopLevelPropertyNaming:VipsWasmJs.kt:internal const val vipsMaxSize = 10_000_000</ID>
-    <ID>TopLevelPropertyNaming:WasmJsSecretsRepository.kt:private const val apiKeyKey = "KomeliaApiKey"</ID>
-    <ID>TopLevelPropertyNaming:Webview.android.kt:// adapted from https://github.com/webview/webview/blob/1e1298331e687e23871a61854a016df45c8e419c/core/include/webview/detail/engine_base.hh#L203 private const val initScript = """ (function() { 'use strict'; var port; var initQueue = []; window.onmessage = function(e) { port = e.ports[0]; initQueue.forEach((el) =&gt; port.postMessage(JSON.stringify(el))); initQueue = []; window.onmessage = undefined; } function generateId() { var crypto = window.crypto || window.msCrypto; var bytes = new Uint8Array(16); crypto.getRandomValues(bytes); return Array.prototype.slice.call(bytes).map(function(n) { var s = n.toString(16); return ((s.length % 2) == 1 ? '0' : '') + s; }).join(''); } var Webview = (function() { var _promises = {}; function Webview_() {} Webview_.prototype.call = function(method) { var _id = generateId(); var _params = Array.prototype.slice.call(arguments, 1); var promise = new Promise(function(resolve, reject) { _promises[_id] = { resolve, reject }; }); var message = { id: _id, method: method, params: _params}; if(port == undefined){ initQueue.push(message); } else{ port.postMessage(JSON.stringify(message)) } return promise; }; Webview_.prototype.onReply = function(id, status, result) { var promise = _promises[id]; if (result !== undefined) { try { result = JSON.parse(result); } catch (e) { promise.reject(new Error("Failed to parse binding result as JSON")); return; } } if (status === 0) { promise.resolve(result); } else { promise.reject(result); } }; Webview_.prototype.onBind = function(name) { if (window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" already exists'); } window[name] = (function() { var params = [name].concat(Array.prototype.slice.call(arguments)); return Webview_.prototype.call.apply(this, params); }).bind(this); }; Webview_.prototype.onUnbind = function(name) { if (!window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" does not exist'); } delete window[name]; }; return Webview_; })(); window.__webview__ = new Webview(); })(); """</ID>
-    <ID>VariableNaming:storage.kt:LocalStorageArea$var QUOTA_BYTES: JsNumber</ID>
-    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_ITEMS: JsNumber</ID>
-    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_SUSTAINED_WRITE_OPERATIONS_PER_MINUTE: JsNumber</ID>
-    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_WRITE_OPERATIONS_PER_HOUR: JsNumber</ID>
-    <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_WRITE_OPERATIONS_PER_MINUTE: JsNumber</ID>
-    <ID>VariableNaming:storage.kt:SyncStorageArea$var QUOTA_BYTES: JsNumber</ID>
-    <ID>VariableNaming:storage.kt:SyncStorageArea$var QUOTA_BYTES_PER_ITEM: JsNumber</ID>
   </CurrentIssues>
 </SmellBaseline>

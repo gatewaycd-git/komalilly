@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image
 
 import org.slf4j.LoggerFactory
@@ -10,8 +11,8 @@ import snd.jni.SharedLibrariesLoader
 import snd.jni.SharedLibrariesLoader.LibraryLoadResult.BundledLibrary
 import java.util.concurrent.atomic.AtomicBoolean
 
-private const val linuxBundledLibVipsName = "vips"
-private const val windowsBundledLibVipsName = "libvips-42"
+private const val LINUX_BUNDLED_LIB_VIPS_NAME = "vips"
+private const val WINDOWS_BUNDLED_LIB_VIPS_NAME = "libvips-42"
 
 object VipsSharedLibraries {
     private val logger = LoggerFactory.getLogger(VipsSharedLibraries::class.java)
@@ -57,7 +58,7 @@ object VipsSharedLibraries {
         "png",
         "tiff",
         "heif",
-        linuxBundledLibVipsName,
+        LINUX_BUNDLED_LIB_VIPS_NAME,
         "komelia_vips",
     )
 
@@ -93,7 +94,7 @@ object VipsSharedLibraries {
         "libpng16",
         "libtiff-6",
         "libheif",
-        windowsBundledLibVipsName,
+        WINDOWS_BUNDLED_LIB_VIPS_NAME,
         "libkomelia_vips",
     )
 
@@ -118,7 +119,7 @@ object VipsSharedLibraries {
         logger.info("libraries search path: ${System.getProperty("java.library.path")}")
         for (libName in libs) {
             val loadResult = SharedLibrariesLoader.loadLibrary(libName)
-            if ((libName == linuxBundledLibVipsName || libName == windowsBundledLibVipsName)
+            if ((libName == LINUX_BUNDLED_LIB_VIPS_NAME || libName == WINDOWS_BUNDLED_LIB_VIPS_NAME)
                 && loadResult is BundledLibrary
             ) {
                 libVipsIsBundled = true

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,7 @@ import snd.komelia.ui.LoadState.Loading
 import snd.komelia.ui.LoadState.Success
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.collection.SeriesCollectionsState
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.readlist.BookReadListsState
 import snd.komga.client.library.KomgaLibrary
@@ -70,7 +71,7 @@ class OneshotViewModel(
     val bookMenuActions = BookMenuActions(bookApi, notifications, screenModelScope, taskEmitter)
 
     val cardWidth = settingsRepository.getCardWidth().map { it.dp }
-        .stateIn(screenModelScope, Eagerly, defaultCardWidth.dp)
+        .stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
 
     val readListsState = BookReadListsState(
         book = this.book,

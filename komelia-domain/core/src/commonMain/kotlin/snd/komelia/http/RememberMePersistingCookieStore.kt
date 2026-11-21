@@ -15,8 +15,8 @@ import io.ktor.http.setCookie
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.settings.SecretsRepository
 
-private const val rememberMeCookie = "komga-remember-me"
-private const val sessionCookie = "KOMGA-SESSION"
+private const val REMEMBER_ME_COOKIE = "komga-remember-me"
+private const val SESSION_COOKIE = "KOMGA-SESSION"
 
 class RememberMePersistingCookieStore(
     private val komgaUrl: StateFlow<Url>,
@@ -40,7 +40,7 @@ class RememberMePersistingCookieStore(
      * see [io.ktor.client.plugins.cookies.HttpCookies.captureHeaderCookies]
      */
     override suspend fun addCookie(requestUrl: Url, cookie: Cookie) {
-        val isLoginCookie = cookie.name == rememberMeCookie || cookie.name == sessionCookie
+        val isLoginCookie = cookie.name == REMEMBER_ME_COOKIE || cookie.name == SESSION_COOKIE
         val komgaPath = komgaUrl.value.encodedPath.ifBlank { "/" }
         if (isLoginCookie && cookie.path != komgaPath) {
             return
@@ -48,7 +48,7 @@ class RememberMePersistingCookieStore(
 
         delegate.addCookie(requestUrl, cookie)
         if (
-            (cookie.name == rememberMeCookie)
+            (cookie.name == REMEMBER_ME_COOKIE)
             && cookie.value.isNotBlank()
             && komgaUrl.value.host == requestUrl.host
         ) {

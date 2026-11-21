@@ -31,9 +31,9 @@ import kotlin.io.path.inputStream
 import kotlin.io.path.notExists
 import kotlin.io.path.outputStream
 
-private const val mangaJaNaiDownloadLink =
+private const val MANGA_JA_NAI_DOWNLOAD_LINK =
     "https://github.com/Snd-R/mangajanai/releases/download/1.0.0/MangaJaNaiOnnxModels.zip"
-private const val panelDetectionModelLink =
+private const val PANEL_DETECTION_MODEL_LINK =
     "https://github.com/Snd-R/komelia-onnxruntime/releases/download/model/rf-detr-med.onnx.zip"
 
 class DesktopOnnxModelDownloader(
@@ -48,12 +48,12 @@ class DesktopOnnxModelDownloader(
                 mangaJaNaiInstallPath.createDirectories()
             }
 
-            emit(UpdateProgress(0, 0, mangaJaNaiDownloadLink))
+            emit(UpdateProgress(0, 0, MANGA_JA_NAI_DOWNLOAD_LINK))
             val archiveFile = createTempFile("MangaJaNaiOnnxModels.zip")
             archiveFile.toFile().deleteOnExit()
 
             appNotifications.runCatchingToNotifications {
-                downloadFile(mangaJaNaiDownloadLink, archiveFile)
+                downloadFile(MANGA_JA_NAI_DOWNLOAD_LINK, archiveFile)
                 emit(UpdateProgress(0, 0))
                 extractZipArchive(from = archiveFile, to = mangaJaNaiInstallPath)
                 archiveFile.deleteIfExists()
@@ -68,12 +68,12 @@ class DesktopOnnxModelDownloader(
                 panelDetectionInstallPath.createDirectories()
             }
 
-            emit(UpdateProgress(0, 0, panelDetectionModelLink))
+            emit(UpdateProgress(0, 0, PANEL_DETECTION_MODEL_LINK))
             val archiveFile = createTempFile("rf-detr-med.onnx.zip")
             archiveFile.toFile().deleteOnExit()
 
             appNotifications.runCatchingToNotifications {
-                downloadFile(panelDetectionModelLink, archiveFile)
+                downloadFile(PANEL_DETECTION_MODEL_LINK, archiveFile)
                 emit(UpdateProgress(0, 0))
                 extractZipArchive(archiveFile, panelDetectionInstallPath)
                 archiveFile.deleteIfExists()

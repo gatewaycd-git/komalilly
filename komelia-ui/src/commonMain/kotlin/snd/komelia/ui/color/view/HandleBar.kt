@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
 import androidx.compose.foundation.Canvas
@@ -18,7 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 
-const val handleBarSize = 24f
+const val HANDLE_BAR_SIZE = 24f
 
 @Composable
 fun HandleBar(
@@ -30,7 +31,7 @@ fun HandleBar(
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(handleBarSize.dp)
+            .height(HANDLE_BAR_SIZE.dp)
             .focusRequester(focusRequester)
             .focusable()
             .pointerHoverIcon(state.hoverPointerIcon.collectAsState().value)

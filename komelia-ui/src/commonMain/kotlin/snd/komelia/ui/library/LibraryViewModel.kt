@@ -38,7 +38,7 @@ import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LoadState.Loading
 import snd.komelia.ui.LoadState.Success
 import snd.komelia.ui.LoadState.Uninitialized
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.LibraryMenuActions
 import snd.komelia.ui.library.LibraryTab.COLLECTIONS
 import snd.komelia.ui.library.LibraryTab.READ_LISTS
@@ -69,7 +69,7 @@ class LibraryViewModel(
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     val library = libraryFlow.stateIn(screenModelScope, SharingStarted.Eagerly, null)
     val cardWidth = settingsRepository.getCardWidth().map { Dp(it.toFloat()) }
-        .stateIn(screenModelScope, SharingStarted.Eagerly, defaultCardWidth.dp)
+        .stateIn(screenModelScope, SharingStarted.Eagerly, DEFAULT_CARD_WIDTH.dp)
 
     /** fork: "Split by letter" on Browse > Series and Books (each remembered). */
     val splitSeries = settingsRepository.getSplitSeriesByLetter()

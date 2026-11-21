@@ -30,7 +30,7 @@ import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LoadState.Loading
 import snd.komelia.ui.LoadState.Success
 import snd.komelia.ui.LoadState.Uninitialized
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.readlist.BookReadListsState
 import snd.komga.client.book.KomgaBookId
@@ -72,7 +72,7 @@ class BookViewModel(
         stateScope = screenModelScope,
     )
     val cardWidth = settingsRepository.getCardWidth().map { it.dp }
-        .stateIn(screenModelScope, Eagerly, defaultCardWidth.dp)
+        .stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
 
     val bookMenuActions = BookMenuActions(bookApi, notifications, screenModelScope, taskEmitter)
 

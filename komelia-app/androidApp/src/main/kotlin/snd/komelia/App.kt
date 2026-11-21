@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import android.app.Application
@@ -10,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
-import snd.komelia.offline.sync.downloadChannelId
+import snd.komelia.offline.sync.DOWNLOAD_CHANNEL_ID
 import snd.komelia.ui.DependencyContainer
 
 val dependencies = MutableStateFlow<DependencyContainer?>(null)
@@ -27,7 +28,7 @@ class App : Application() {
         notificationManager.createNotificationChannelsCompat(
             listOf(
                 NotificationChannelCompat
-                    .Builder(downloadChannelId, IMPORTANCE_LOW)
+                    .Builder(DOWNLOAD_CHANNEL_ID, IMPORTANCE_LOW)
                     .setName("downloads")
                     .setShowBadge(false)
                     .build()

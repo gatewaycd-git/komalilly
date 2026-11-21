@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color
 
 import androidx.compose.ui.geometry.Size
@@ -32,7 +33,7 @@ import snd.komelia.ui.color.LevelControlHandleType.GAMMA
 import snd.komelia.ui.color.LevelControlHandleType.HIGH
 import snd.komelia.ui.color.LevelControlHandleType.LOW
 import snd.komelia.ui.color.view.HandleBarState
-import snd.komelia.ui.color.view.handleBarSize
+import snd.komelia.ui.color.view.HANDLE_BAR_SIZE
 import snd.komga.client.book.KomgaBookId
 import kotlin.math.log10
 import kotlin.math.pow
@@ -279,7 +280,7 @@ class LevelsState(
     }
 
     private fun pointerHitTest(pointerX: Float, targetCenter: Float): Boolean {
-        val halfSize = (handleBarSize * density.value.density) / 2
+        val halfSize = (HANDLE_BAR_SIZE * density.value.density) / 2
         return pointerX >= targetCenter - halfSize && pointerX <= targetCenter + halfSize
     }
 

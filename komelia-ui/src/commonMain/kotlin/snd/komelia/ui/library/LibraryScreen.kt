@@ -101,7 +101,7 @@ import snd.komelia.ui.readlist.ReadListScreen
 import snd.komelia.ui.series.list.SeriesListContent
 import snd.komelia.ui.series.seriesScreen
 import snd.komelia.ui.series.SeriesBooksState
-import snd.komelia.ui.series.view.SeriesBooksContent
+import snd.komelia.ui.series.view.seriesBooksContent
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.reader.readerScreen
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -386,7 +386,7 @@ class LibraryScreen(
                 end = LocalPageLayout.current.margin + if (alphabet != null) AlphabetStripWidth / 2 else 0.dp,
             ),
         ) {
-            SeriesBooksContent(
+            seriesBooksContent(
                 series = null,
                 booksLoadState = loadState,
                 onBookClick = { navigator.push(bookScreen(it)) },

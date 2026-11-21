@@ -1,3 +1,6 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+// Named after the chrome.scripting API it binds, not after its one interface.
+@file:Suppress("MatchingDeclarationName")
 @file:JsQualifier("chrome.scripting")
 
 package chrome.scripting

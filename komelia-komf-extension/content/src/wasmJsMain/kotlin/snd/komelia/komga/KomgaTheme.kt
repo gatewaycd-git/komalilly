@@ -10,13 +10,13 @@ import org.w3c.dom.Element
 import org.w3c.dom.asList
 import snd.komelia.ui.Theme
 
-private const val darkThemeClass = "theme--dark"
-private const val lightThemeClass = "theme--light"
+private const val DARK_THEME_CLASS = "theme--dark"
+private const val LIGHT_THEME_CLASS = "theme--light"
 
 fun Element.changeTheme(theme: Theme) {
     val (from, to) = when (theme.type) {
-        Theme.ThemeType.DARK -> lightThemeClass to darkThemeClass
-        Theme.ThemeType.LIGHT -> darkThemeClass to lightThemeClass
+        Theme.ThemeType.DARK -> LIGHT_THEME_CLASS to DARK_THEME_CLASS
+        Theme.ThemeType.LIGHT -> DARK_THEME_CLASS to LIGHT_THEME_CLASS
     }
     (this.getElementsByClassName(from).asList().toList() + this)
         .forEach { it.classList.replace(from, to) }

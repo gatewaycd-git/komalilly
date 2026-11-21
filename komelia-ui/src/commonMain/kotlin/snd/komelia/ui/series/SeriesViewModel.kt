@@ -42,7 +42,7 @@ import snd.komelia.ui.LoadState.Loading
 import snd.komelia.ui.LoadState.Success
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.collection.SeriesCollectionsState
-import snd.komelia.ui.common.cards.defaultCardWidth
+import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komelia.ui.series.mangabaka.state.MangaBakaMetadataState
 import snd.komf.api.mangabaka.KomfMangaBakaTag
@@ -127,7 +127,7 @@ class SeriesViewModel(
     val library = MutableStateFlow<KomgaLibrary?>(null)
     var currentTab by mutableStateOf(defaultTab)
     val cardWidth = settingsRepository.getCardWidth().map { it.dp }
-        .stateIn(screenModelScope, Eagerly, defaultCardWidth.dp)
+        .stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
 
     val booksState = SeriesBooksState(
         series = this.series,

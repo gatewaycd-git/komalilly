@@ -10,7 +10,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
-private const val onnxRuntimeBaseUrl = "https://api.github.com/repos/microsoft/onnxruntime"
+private const val ONNX_RUNTIME_BASE_URL = "https://api.github.com/repos/microsoft/onnxruntime"
 
 class UpdateClient(
     private val ktor: HttpClient,
@@ -18,7 +18,7 @@ class UpdateClient(
 ) {
 
     suspend fun getOnnxRuntimeRelease(tagName: String): GithubRelease {
-        return ktor.get("$onnxRuntimeBaseUrl/releases/tags/$tagName").body()
+        return ktor.get("${ONNX_RUNTIME_BASE_URL}/releases/tags/$tagName").body()
     }
 
     suspend fun streamFile(url: String, block: suspend (response: HttpResponse) -> Unit) {

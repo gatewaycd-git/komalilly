@@ -64,7 +64,7 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
         //TODO look into WebViewCompat.addWebMessageListener() and WebViewCompat.addDocumentStartJavaScript()
         // should be possible to inject js without modifying original html document
 //        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-//            WebViewCompat.addDocumentStartJavaScript(webview, initScript, setOf("*"))
+//            WebViewCompat.addDocumentStartJavaScript(webview, INIT_SCRIPT, setOf("*"))
 //        }
     }
 
@@ -180,7 +180,7 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
             htmlDocument.head().prependChild(bindScriptElement)
 
             val initScriptElement = Element("script")
-            initScriptElement.appendChild(DataNode(initScript))
+            initScriptElement.appendChild(DataNode(INIT_SCRIPT))
             htmlDocument.head().prependChild(initScriptElement)
 
             return WebResourceResponse(
@@ -237,7 +237,7 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
 actual fun webviewIsAvailable() = true
 
 // adapted from https://github.com/webview/webview/blob/1e1298331e687e23871a61854a016df45c8e419c/core/include/webview/detail/engine_base.hh#L203
-private const val initScript = """
+private const val INIT_SCRIPT = """
 (function() {
   'use strict';
   var port;

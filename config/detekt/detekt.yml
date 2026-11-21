@@ -3,6 +3,10 @@
 # are listed in baseline.xml and don't fail the build; new ones do.
 
 naming:
+  MatchingDeclarationName:
+    # Foo.desktop.kt / Foo.wasmJs.kt hold Foo's platform version (the multiplatform convention)
+    multiplatformTargets: ['ios', 'android', 'js', 'jvm', 'native', 'desktop', 'wasmJs', 'iosArm64', 'iosX64',
+                           'macosX64', 'mingwX64', 'linuxX64']
   FunctionNaming:
     # composables are named like classes
     ignoreAnnotated: ['Composable']

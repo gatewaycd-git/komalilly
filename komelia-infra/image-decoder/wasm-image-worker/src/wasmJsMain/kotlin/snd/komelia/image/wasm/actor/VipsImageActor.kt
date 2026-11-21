@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image.wasm.actor
 
 import org.w3c.dom.DedicatedWorkerGlobalScope
@@ -29,8 +30,8 @@ internal class VipsImageActor(workerScope: DedicatedWorkerGlobalScope) : Abstrac
         val decodedImage = if (message.width == null && message.height == null) {
             Vips.newImageFromBuffer(message.buffer)
         } else {
-            val dstWidth = (message.width ?: vipsMaxSize).coerceAtMost(vipsMaxSize)
-            val dstHeight = (message.height ?: vipsMaxSize).coerceAtMost(vipsMaxSize)
+            val dstWidth = (message.width ?: VIPS_MAX_SIZE).coerceAtMost(VIPS_MAX_SIZE)
+            val dstHeight = (message.height ?: VIPS_MAX_SIZE).coerceAtMost(VIPS_MAX_SIZE)
             Vips.thumbnail(message.buffer, dstWidth, dstHeight, message.crop)
         }
         val converted = convertToSupportedFormat(decodedImage)
@@ -50,7 +51,7 @@ internal class VipsImageActor(workerScope: DedicatedWorkerGlobalScope) : Abstrac
     override suspend fun resize(message: ResizeRequest) {
         val image = requireNotNull(images[message.imageId])
         val resized = image.thumbnailImage(
-            width = message.scaleWidth.coerceAtMost(vipsMaxSize),
+            width = message.scaleWidth.coerceAtMost(VIPS_MAX_SIZE),
             options = thumbnailOptions(height = message.scaleHeight, crop = message.crop)
         )
         val imageId = saveImage(resized)

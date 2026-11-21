@@ -33,7 +33,7 @@ class AndroidDownloadManager(
         val request = OneTimeWorkRequestBuilder<DownloadWorker>()
             .setInputData(
                 Data.Builder()
-                    .putString(bookIdDataKey, bookId.value)
+                    .putString(BOOK_ID_DATA_KEY, bookId.value)
                     .build()
             )
             // wait for a connection (Wi-Fi only by default) instead of failing immediately; retried downloads back

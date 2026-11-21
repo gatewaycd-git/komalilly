@@ -43,7 +43,7 @@ import snd.komelia.ui.common.components.OutlinedText
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.cursorForHand
 
-const val defaultCardWidth = 240
+const val DEFAULT_CARD_WIDTH = 240
 
 /** fork: covers are rounded on all four corners (10dp) and sit a little above the page, like books on a shelf */
 val CoverShape: RoundedCornerShape

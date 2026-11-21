@@ -118,7 +118,7 @@ actual class KomeliaWebview : AutoCloseable {
                 htmlDocument.head().prependChild(bindScriptElement)
 
                 val initScriptElement = Element("script")
-                initScriptElement.appendChild(DataNode(initScript))
+                initScriptElement.appendChild(DataNode(INIT_SCRIPT))
                 htmlDocument.head().prependChild(initScriptElement)
 
                 iframe.srcdoc = htmlDocument.outerHtml()
@@ -189,7 +189,7 @@ actual class KomeliaWebview : AutoCloseable {
 
 
 // adapted from https://github.com/webview/webview/blob/1e1298331e687e23871a61854a016df45c8e419c/core/include/webview/detail/engine_base.hh#L203
-private const val initScript = """
+private const val INIT_SCRIPT = """
 (function() {
   'use strict';
   var port;
