@@ -49,6 +49,8 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.settings.SettingsScreenContainer
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.search.allOfBooks
 import snd.komga.client.series.KomgaSeriesId
 
 /** One downloaded series in the storage overview. */
@@ -77,34 +79,50 @@ class StorageViewModel(
         screenModelScope.launch {
             notifications.runCatchingToNotifications {
                 val result = mutableListOf<SeriesStorage>()
-                for (library in libraryRepository.findAll()) {
-                    if (LocalDevice.isLocal(library.mediaServerId)) continue // local libraries aren't downloads
-                    for (s in seriesRepository.findAllByLibraryId(library.id)) {
-                        val downloaded = bookRepository.findAll(s.id).filter { it.fileDownloaded && !it.deleted }
-                        if (downloaded.isEmpty()) continue
-                        // read status from the current source (server, or the offline copy when offline)
-                        val finished = downloaded.filter { book ->
-                            try {
-                                bookApi.getOne(book.id).readProgress?.completed == true
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (ignored: Exception) {
-                                false
-                            }
-                        }
-                        result += SeriesStorage(
-                            seriesId = s.id,
-                            name = s.name,
-                            libraryName = library.name,
-                            downloadedBooks = downloaded.size,
-                            bytes = downloaded.sumOf { it.sizeBytes },
-                            finishedBookIds = finished.map { it.id },
-                            finishedBytes = finished.sumOf { it.sizeBytes },
-                        )
-                    }
+                // local libraries are read in place: their books aren't downloads
+                val komgaLibraries = libraryRepository.findAll()
+                    .filterNot { LocalDevice.isLocal(it.mediaServerId) }
+                    .associateBy { it.id }
+                val downloadedBySeries = bookRepository.findAllDownloaded()
+                    .filter { it.libraryId in komgaLibraries }
+                    .groupBy { it.seriesId }
+                for ((seriesId, downloaded) in downloadedBySeries) {
+                    val s = seriesRepository.find(seriesId) ?: continue
+                    val library = komgaLibraries.getValue(downloaded.first().libraryId)
+                    val finishedIds = finishedBookIds(seriesId)
+                    val finished = downloaded.filter { it.id in finishedIds }
+                    result += SeriesStorage(
+                        seriesId = s.id,
+                        name = s.name,
+                        libraryName = library.name,
+                        downloadedBooks = downloaded.size,
+                        bytes = downloaded.sumOf { it.sizeBytes },
+                        finishedBookIds = finished.map { it.id },
+                        finishedBytes = finished.sumOf { it.sizeBytes },
+                    )
                 }
                 series.value = result.sortedByDescending { it.bytes }
             }
+        }
+    }
+
+    /**
+     * The books of [seriesId] that are read, from the current source (the server, or the offline copy when
+     * offline): one request for the whole series rather than one per book. Empty when it can't be asked.
+     */
+    private suspend fun finishedBookIds(seriesId: KomgaSeriesId): Set<KomgaBookId> {
+        return try {
+            bookApi.getBookList(
+                conditionBuilder = allOfBooks { seriesId { isEqualTo(seriesId) } },
+                pageRequest = KomgaPageRequest(unpaged = true),
+            ).content
+                .filter { it.readProgress?.completed == true }
+                .map { it.id }
+                .toSet()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (ignored: Exception) {
+            emptySet()
         }
     }
 

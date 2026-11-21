@@ -170,4 +170,16 @@ class DownloadIntegrationTest {
         assertNull(env.repositories.seriesRepository.find(KomgaSeriesId("ser1")))
         env.eventually("the file and its emptied folders are gone") { env.downloads.list()?.isEmpty() == true }
     }
+
+    @Test
+    fun findAllDownloadedListsOnlyBooksWithAFileOnTheDevice() = runBlocking {
+        // the download badges and Settings > Storage read this one query instead of walking every series
+        download(volume1)
+        download(volume2)
+        delete(volume1) // still listed (series has another download), but no file
+
+        assertEquals(listOf("b2"), books.findAllDownloaded().map { it.id.value })
+        // volume 3 is listed as a sibling of the downloads without a file
+        assertFalse(assertNotNull(stored(volume3)).fileDownloaded)
+    }
 }

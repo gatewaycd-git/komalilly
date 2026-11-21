@@ -97,7 +97,7 @@ fun SearchContent(
             ) {
                 when (searchType) {
                     SearchResultsTab.SERIES -> {
-                        items(seriesResults) { series ->
+                        items(seriesResults, key = { "series-${it.id.value}" }) { series ->
                             SeriesImageCard(
                                 series = series,
                                 onSeriesClick = { onSeriesClick(series) },
@@ -114,7 +114,7 @@ fun SearchContent(
                     }
 
                     SearchResultsTab.BOOKS -> {
-                        items(bookResults) { book ->
+                        items(bookResults, key = { "book-${it.id.value}" }) { book ->
                             BookImageCard(
                                 book = book,
                                 onBookClick = { onBookClick(book) },

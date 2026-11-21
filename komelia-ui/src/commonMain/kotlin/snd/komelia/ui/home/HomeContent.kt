@@ -320,7 +320,7 @@ private fun LazyGridScope.bookFilterEntry(
             HorizontalDivider()
         }
     }
-    items(books) { book ->
+    items(books, key = { it.id.value }) { book ->
         BookImageCard(
             book = book,
             onBookClick = { onBookClick(book) },
@@ -350,7 +350,7 @@ private fun LazyGridScope.seriesFilterEntries(
         }
     }
 
-    items(series) {
+    items(series, key = { it.id.value }) {
         SeriesImageCard(
             series = it,
             onSeriesClick = { onSeriesClick(it) },

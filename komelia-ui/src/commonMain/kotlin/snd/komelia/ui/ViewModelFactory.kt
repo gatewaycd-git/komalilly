@@ -403,7 +403,6 @@ class ViewModelFactory(
                 downloadEvents = offline.bookDownloadEvents,
                 offlineEvents = offline.komgaEvents,
                 libraryRepository = offline.repositories.libraryRepository,
-                seriesRepository = offline.repositories.seriesRepository,
                 bookRepository = offline.repositories.bookRepository,
                 scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
             )

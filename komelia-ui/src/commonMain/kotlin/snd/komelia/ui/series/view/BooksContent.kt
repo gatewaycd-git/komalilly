@@ -683,7 +683,8 @@ private fun LazyGridScope.booksGrid(
             val letter = letterOf(book)
             stickyHeader(key = "letter-$i-$letter") { LetterHeading(letter) }
         }
-        item {
+        // keyed by book, so a changed list (a page loaded, a book removed) only redraws what changed
+        item(key = book.id.value) {
         Column {
             val upNext = book.id == upNextBookId
             BookImageCard(
@@ -730,7 +731,7 @@ fun LazyGridScope.booksList(
             val letter = letterOf(book)
             stickyHeader(key = "letter-$i-$letter") { LetterHeading(letter) }
         }
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item(key = book.id.value, span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 BookDetailedListCard(
                     book = book,

@@ -59,7 +59,7 @@ fun ReadListLazyCardGrid(
                     )
             }
 
-            items(readLists) {
+            items(readLists, key = { it.id.value }) {
                 ReadListImageCard(
                     readLists = it,
                     onCollectionClick = { onReadListClick(it.id) },

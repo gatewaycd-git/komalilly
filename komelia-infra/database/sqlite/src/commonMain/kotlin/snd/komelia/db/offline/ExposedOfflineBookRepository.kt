@@ -215,6 +215,15 @@ class ExposedOfflineBookRepository(database: Database) : OfflineBookRepository, 
         }
     }
 
+    override suspend fun findAllDownloaded(): List<OfflineBook> {
+        return transaction {
+            bookTable
+                .selectAll()
+                .where { bookTable.fileDownloaded.eq(true).and { bookTable.deleted.eq(false) } }
+                .map { it.toModel() }
+        }
+    }
+
     override suspend fun delete(id: KomgaBookId) {
         transaction {
             bookTable.deleteWhere { bookTable.id.eq(id.value) }

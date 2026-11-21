@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.book.repository
 
 import snd.komelia.offline.book.model.OfflineBook
@@ -28,6 +29,9 @@ interface OfflineBookRepository {
     suspend fun get(id: KomgaBookId): OfflineBook
     suspend fun findAll(id: KomgaSeriesId): List<OfflineBook>
     suspend fun findAllNotDeleted(id: KomgaSeriesId): List<OfflineBook>
+
+    /** fork: every book whose file is on the device and not deleted, in one query (download counts, Storage). */
+    suspend fun findAllDownloaded(): List<OfflineBook>
     suspend fun delete(id: KomgaBookId)
 
     suspend fun delete(ids: Collection<KomgaBookId>)

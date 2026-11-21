@@ -526,6 +526,13 @@ Changes compared to upstream:
   The dependency-wiring functions and `ViewModelFactory` are long by nature and say so. What's left in the
   baseline (37 findings) are long or complex functions, mostly in the readers and image code; they're restructured
   during the debugging pass, where that code gets read and tested closely anyway.
+- **Fewer database and server calls**: the download badges on series covers used to re-count by walking every
+  series (about 600 queries with the Komga copy, after every finished download or Komga change); they now read the
+  downloaded books in one query (`findAllDownloaded`). Settings > Storage used the same walk plus one server request
+  per downloaded book; it now asks once per series. The book grid and list, Home's "See all", search results,
+  collections and read lists keep their items by id, so a list that changes only redraws what changed. Covers are
+  still only cached in memory (the disk cache is never written): left for the release build, since it needs a rule
+  for covers Komga changes while the app is closed.
 - **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
   failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
   from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server
