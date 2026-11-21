@@ -91,7 +91,7 @@ class LocalEditingTest {
         val file = folder.resolve("Bone/.komalilly/Bone 01.cbz.json")
         runBlocking {
             env.eventually("the edit is in the book's metadata file") {
-                file.exists() && "Out from Boneville" in file.readText()
+                "Out from Boneville" in file.textWhenReadable()
             }
         }
 
@@ -118,7 +118,7 @@ class LocalEditingTest {
         assertTrue(metadata.summaryLock)
         assertEquals(false, metadata.tagsLock)
         val file = folder.resolve("Bone/.komalilly/Bone 01.cbz.json")
-        runBlocking { env.eventually("the edit is in the file") { file.exists() && "Race day." in file.readText() } }
+        runBlocking { env.eventually("the edit is in the file") { "Race day." in file.textWhenReadable() } }
     }
 
     @Test
@@ -145,9 +145,15 @@ class LocalEditingTest {
         val mylar = folder.resolve("Bone/series.json")
         runBlocking {
             env.eventually("the series files are written") {
-                val oursDone = ours.exists() && "Cartoon Books" in ours.readText()
-                oursDone && mylar.exists() && "Three cousins." in mylar.readText()
+                "Cartoon Books" in ours.textWhenReadable() && "Three cousins." in mylar.textWhenReadable()
             }
         }
     }
 }
+
+/**
+ * The file's text, or "" while it's missing or being replaced: the app writes a temporary file and renames it over
+ * the old one, and on Windows a read during the rename is refused ("used by another process"), which made the
+ * polling tests above fail now and then.
+ */
+private fun File.textWhenReadable(): String = runCatching { readText() }.getOrDefault("")
