@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image
 
+import snd.komelia.ui.reader.image.common.GestureVelocity
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.VectorConverter
@@ -15,7 +16,6 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
@@ -45,7 +45,8 @@ class ScreenScaleState {
     val offsetYLimits = MutableStateFlow(-1f..1f)
 
     private val scrollScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val velocityTracker = VelocityTracker()
+    // fork (upstream #178): one finger followed, no fling after a pinch (see GestureVelocity)
+    private val gestureVelocity = GestureVelocity()
 
     val scrollOrientation = MutableStateFlow<Orientation?>(null)
     val scrollReversed = MutableStateFlow(false)
@@ -145,8 +146,7 @@ class ScreenScaleState {
 
     suspend fun performFling(spec: DecayAnimationSpec<Offset>) {
         val scale = transformation.value.scale
-        val velocity = velocityTracker.calculateVelocity().div(scale)
-        velocityTracker.resetTracking()
+        val velocity = (gestureVelocity.finish() ?: return).div(scale)
 
         var lastValue = Offset(0f, 0f)
         AnimationState(
@@ -212,9 +212,15 @@ class ScreenScaleState {
     }
 
     fun addPan(changes: List<PointerInputChange>, pan: Offset) {
-        changes.forEach { velocityTracker.addPointerInputChange(it) }
+        gestureVelocity.track(changes)
         addPan(pan)
     }
+
+    /** fork: a finger went down: a new gesture, measured afresh. */
+    fun onGestureStart() = gestureVelocity.start()
+
+    /** fork: a pinch zoom: this gesture ends without a fling. */
+    fun onPinchZoom() = gestureVelocity.zoomed()
 
     private fun applyScroll(value: Float) {
         if (value == 0f) return

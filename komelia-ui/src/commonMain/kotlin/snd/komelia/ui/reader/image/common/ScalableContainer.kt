@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
 import androidx.compose.animation.rememberSplineBasedDecay
@@ -91,6 +92,7 @@ fun ScalableContainer(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
+                    scaleState.onGestureStart()
                     if (flingInProgress) {
                         flingScope.coroutineContext.cancelChildren()
                         flingInProgress = false
@@ -102,6 +104,7 @@ fun ScalableContainer(
             .pointerInput(areaSize) {
                 detectTransformGestures { event, centroid, pan, zoom, _ ->
                     if (zoom != 1.0f) {
+                        scaleState.onPinchZoom()
                         scaleState.multiplyZoom(zoom, centroid - areaCenter)
                     } else {
                         scaleState.addPan(event, pan)

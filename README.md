@@ -242,6 +242,10 @@ Changes compared to upstream:
   or a connection lost right after reading. Now each page Komga accepts for a book kept on the device is also kept
   there, as the signed-in user (`ProgressMirror`, `LocalFirstBookApiTest`; on the tablet emulator a downloaded book
   went from page 4 to 7 on the device while read online).
+- **Upstream #178, a pinch threw the continuous reader back through the book**: every finger's movement went into
+  one speed tracker, so a pinch (two fingers moving apart) read as one finger jumping across the screen, and the
+  fling after it scrolled far, often backwards. One finger is followed now, each gesture is measured afresh, and a
+  gesture that had two fingers down doesn't fling (`GestureVelocity`, `GestureVelocityTest`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
