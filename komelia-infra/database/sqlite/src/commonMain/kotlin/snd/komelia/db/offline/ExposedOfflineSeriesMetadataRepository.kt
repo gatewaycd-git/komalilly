@@ -27,86 +27,80 @@ import snd.komga.client.series.KomgaSeriesStatus
 class ExposedOfflineSeriesMetadataRepository(
     database: Database
 ) : ExposedRepository(database), OfflineSeriesMetadataRepository {
+    // fork: split into saveMainRow / deleteLists / insertLists; tags were written from the genres
     override suspend fun save(metadata: OfflineSeriesMetadata) {
         transaction {
-            OfflineSeriesMetadataTable.upsert {
-                it[OfflineSeriesMetadataTable.seriesId] = metadata.seriesId.value
-                it[OfflineSeriesMetadataTable.status] = metadata.status.name
-                it[OfflineSeriesMetadataTable.statusLock] = metadata.statusLock
-                it[OfflineSeriesMetadataTable.title] = metadata.title
-                it[OfflineSeriesMetadataTable.titleLock] = metadata.titleLock
-                it[OfflineSeriesMetadataTable.titleSort] = metadata.titleSort
-                it[OfflineSeriesMetadataTable.titleSortLock] = metadata.titleSortLock
-                it[OfflineSeriesMetadataTable.alternateTitlesLock] = metadata.alternateTitlesLock
-                it[OfflineSeriesMetadataTable.publisher] = metadata.publisher
-                it[OfflineSeriesMetadataTable.publisherLock] = metadata.publisherLock
-                it[OfflineSeriesMetadataTable.summary] = metadata.summary
-                it[OfflineSeriesMetadataTable.summaryLock] = metadata.summaryLock
-                it[OfflineSeriesMetadataTable.readingDirection] = metadata.readingDirection?.name
-                it[OfflineSeriesMetadataTable.readingDirectionLock] = metadata.readingDirectionLock
-                it[OfflineSeriesMetadataTable.ageRating] = metadata.ageRating
-                it[OfflineSeriesMetadataTable.ageRatingLock] = metadata.ageRatingLock
-                it[OfflineSeriesMetadataTable.language] = metadata.language
-                it[OfflineSeriesMetadataTable.languageLock] = metadata.languageLock
-                it[OfflineSeriesMetadataTable.genresLock] = metadata.genresLock
-                it[OfflineSeriesMetadataTable.tagsLock] = metadata.tagsLock
-                it[OfflineSeriesMetadataTable.totalBookCount] = metadata.totalBookCount
-                it[OfflineSeriesMetadataTable.totalBookCountLock] = metadata.totalBookCountLock
-                it[OfflineSeriesMetadataTable.sharingLabelsLock] = metadata.sharingLabelsLock
-                it[OfflineSeriesMetadataTable.linksLock] = metadata.linksLock
-            }
-            OfflineSeriesMetadataGenreTable.deleteWhere {
-                OfflineSeriesMetadataGenreTable.seriesId.eq(metadata.seriesId.value)
-            }
-            OfflineSeriesMetadataTagTable.deleteWhere {
-                OfflineSeriesMetadataTagTable.seriesId.eq(metadata.seriesId.value)
-            }
-            OfflineSeriesMetadataSharingTable.deleteWhere {
-                OfflineSeriesMetadataSharingTable.seriesId.eq(metadata.seriesId.value)
-            }
-            OfflineSeriesMetadataLinkTable.deleteWhere {
-                OfflineSeriesMetadataLinkTable.seriesId.eq(metadata.seriesId.value)
-            }
-            OfflineSeriesMetadataAlternateTitleTable.deleteWhere {
-                OfflineSeriesMetadataAlternateTitleTable.seriesId.eq(metadata.seriesId.value)
-            }
+            saveMainRow(metadata)
+            deleteLists(listOf(metadata.seriesId.value))
+            insertLists(metadata)
+        }
+    }
 
-            if (metadata.genres.isNotEmpty()) {
-                OfflineSeriesMetadataGenreTable.batchInsert(metadata.genres) { genre ->
-                    this[OfflineSeriesMetadataGenreTable.seriesId] = metadata.seriesId.value
-                    this[OfflineSeriesMetadataGenreTable.genre] = genre
-                }
-            }
-            if (metadata.tags.isNotEmpty()) {
-                OfflineSeriesMetadataTagTable.batchInsert(metadata.genres) { tag ->
-                    this[OfflineSeriesMetadataTagTable.seriesId] = metadata.seriesId.value
-                    this[OfflineSeriesMetadataTagTable.tag] = tag
-                }
-            }
-            if (metadata.sharingLabels.isNotEmpty()) {
-                OfflineSeriesMetadataSharingTable.batchInsert(metadata.sharingLabels) { label ->
-                    this[OfflineSeriesMetadataSharingTable.seriesId] = metadata.seriesId.value
-                    this[OfflineSeriesMetadataSharingTable.label] = label
-                }
-            }
+    /** The series' single values and their padlocks. */
+    private fun saveMainRow(metadata: OfflineSeriesMetadata) {
+        OfflineSeriesMetadataTable.upsert {
+            it[OfflineSeriesMetadataTable.seriesId] = metadata.seriesId.value
+            it[OfflineSeriesMetadataTable.status] = metadata.status.name
+            it[OfflineSeriesMetadataTable.statusLock] = metadata.statusLock
+            it[OfflineSeriesMetadataTable.title] = metadata.title
+            it[OfflineSeriesMetadataTable.titleLock] = metadata.titleLock
+            it[OfflineSeriesMetadataTable.titleSort] = metadata.titleSort
+            it[OfflineSeriesMetadataTable.titleSortLock] = metadata.titleSortLock
+            it[OfflineSeriesMetadataTable.alternateTitlesLock] = metadata.alternateTitlesLock
+            it[OfflineSeriesMetadataTable.publisher] = metadata.publisher
+            it[OfflineSeriesMetadataTable.publisherLock] = metadata.publisherLock
+            it[OfflineSeriesMetadataTable.summary] = metadata.summary
+            it[OfflineSeriesMetadataTable.summaryLock] = metadata.summaryLock
+            it[OfflineSeriesMetadataTable.readingDirection] = metadata.readingDirection?.name
+            it[OfflineSeriesMetadataTable.readingDirectionLock] = metadata.readingDirectionLock
+            it[OfflineSeriesMetadataTable.ageRating] = metadata.ageRating
+            it[OfflineSeriesMetadataTable.ageRatingLock] = metadata.ageRatingLock
+            it[OfflineSeriesMetadataTable.language] = metadata.language
+            it[OfflineSeriesMetadataTable.languageLock] = metadata.languageLock
+            it[OfflineSeriesMetadataTable.genresLock] = metadata.genresLock
+            it[OfflineSeriesMetadataTable.tagsLock] = metadata.tagsLock
+            it[OfflineSeriesMetadataTable.totalBookCount] = metadata.totalBookCount
+            it[OfflineSeriesMetadataTable.totalBookCountLock] = metadata.totalBookCountLock
+            it[OfflineSeriesMetadataTable.sharingLabelsLock] = metadata.sharingLabelsLock
+            it[OfflineSeriesMetadataTable.linksLock] = metadata.linksLock
+        }
+    }
 
-            if (metadata.links.isNotEmpty()) {
-                OfflineSeriesMetadataLinkTable.batchInsert(metadata.links) { link ->
-                    this[OfflineSeriesMetadataLinkTable.seriesId] = metadata.seriesId.value
-                    this[OfflineSeriesMetadataLinkTable.label] = link.label
-                    this[OfflineSeriesMetadataLinkTable.url] = link.url
-                }
-            }
+    /** Genres, tags, sharing labels, links and alternate titles of [seriesIds], before they're written again. */
+    private fun deleteLists(seriesIds: List<String>) {
+        OfflineSeriesMetadataGenreTable.deleteWhere { OfflineSeriesMetadataGenreTable.seriesId.inList(seriesIds) }
+        OfflineSeriesMetadataTagTable.deleteWhere { OfflineSeriesMetadataTagTable.seriesId.inList(seriesIds) }
+        OfflineSeriesMetadataSharingTable.deleteWhere { OfflineSeriesMetadataSharingTable.seriesId.inList(seriesIds) }
+        OfflineSeriesMetadataLinkTable.deleteWhere { OfflineSeriesMetadataLinkTable.seriesId.inList(seriesIds) }
+        OfflineSeriesMetadataAlternateTitleTable.deleteWhere {
+            OfflineSeriesMetadataAlternateTitleTable.seriesId.inList(seriesIds)
+        }
+    }
 
-            if (metadata.alternateTitles.isNotEmpty()) {
-                OfflineSeriesMetadataAlternateTitleTable.batchInsert(metadata.alternateTitles) { title ->
-                    this[OfflineSeriesMetadataAlternateTitleTable.seriesId] = metadata.seriesId.value
-                    this[OfflineSeriesMetadataAlternateTitleTable.label] = title.label
-                    this[OfflineSeriesMetadataAlternateTitleTable.title] = title.title
-                }
-            }
-
-
+    private fun insertLists(metadata: OfflineSeriesMetadata) {
+        val seriesId = metadata.seriesId.value
+        OfflineSeriesMetadataGenreTable.batchInsert(metadata.genres) { genre ->
+            this[OfflineSeriesMetadataGenreTable.seriesId] = seriesId
+            this[OfflineSeriesMetadataGenreTable.genre] = genre
+        }
+        // fork: was batchInsert(metadata.genres), so every series kept its genres as tags and lost its tags
+        OfflineSeriesMetadataTagTable.batchInsert(metadata.tags) { tag ->
+            this[OfflineSeriesMetadataTagTable.seriesId] = seriesId
+            this[OfflineSeriesMetadataTagTable.tag] = tag
+        }
+        OfflineSeriesMetadataSharingTable.batchInsert(metadata.sharingLabels) { label ->
+            this[OfflineSeriesMetadataSharingTable.seriesId] = seriesId
+            this[OfflineSeriesMetadataSharingTable.label] = label
+        }
+        OfflineSeriesMetadataLinkTable.batchInsert(metadata.links) { link ->
+            this[OfflineSeriesMetadataLinkTable.seriesId] = seriesId
+            this[OfflineSeriesMetadataLinkTable.label] = link.label
+            this[OfflineSeriesMetadataLinkTable.url] = link.url
+        }
+        OfflineSeriesMetadataAlternateTitleTable.batchInsert(metadata.alternateTitles) { title ->
+            this[OfflineSeriesMetadataAlternateTitleTable.seriesId] = seriesId
+            this[OfflineSeriesMetadataAlternateTitleTable.label] = title.label
+            this[OfflineSeriesMetadataAlternateTitleTable.title] = title.title
         }
     }
 

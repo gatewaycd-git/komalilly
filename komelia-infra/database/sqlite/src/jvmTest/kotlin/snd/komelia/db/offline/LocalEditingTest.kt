@@ -149,6 +149,23 @@ class LocalEditingTest {
             }
         }
     }
+
+    @Test
+    fun genresAndTagsAreSavedApart() {
+        val library = addLibrary()
+        val seriesId = runBlocking { repos.seriesRepository.findAllByLibraryId(library).single().id }
+        val saved = runBlocking { repos.seriesMetadataRepository.find(seriesId) }!!
+
+        runBlocking {
+            val edited = saved.copy(genres = listOf("Fantasy"), tags = listOf("cows", "dragons"))
+            repos.seriesMetadataRepository.save(edited)
+        }
+
+        // before: the tags were written from the genres, so this read back ["Fantasy"]
+        val metadata = runBlocking { repos.seriesMetadataRepository.find(seriesId) }!!
+        assertEquals(listOf("Fantasy"), metadata.genres)
+        assertEquals(setOf("cows", "dragons"), metadata.tags.toSet())
+    }
 }
 
 /**

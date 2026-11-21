@@ -273,6 +273,11 @@ Changes compared to upstream:
   crash as above); the ttsu reader crashed opening a book whose saved progress names a chapter its list doesn't
   match (progress from another reader); saving EPUB progress on the device crashed on a position without location
   data (`ProgressMarkProgressionActionTest`).
+- **Series tags kept on the device are the real tags**: saving a series' details on the device wrote its genres
+  into its tags, so every downloaded, copied or local series showed its genres as tags (offline tag filters too)
+  and lost its own tags (`LocalEditingTest.genresAndTagsAreSavedApart`). A series' tags are corrected the next time
+  it is saved (the daily Komga-copy check, a rescan, an edit). Also restructured, same behaviour: moving downloads,
+  the device's book lists and On deck, saving series details.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

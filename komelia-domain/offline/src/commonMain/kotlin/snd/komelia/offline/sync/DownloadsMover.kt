@@ -18,6 +18,7 @@ import kotlinx.io.RawSource
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import snd.komelia.offline.book.actions.BookDeleteFilesAction
+import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
@@ -65,69 +66,87 @@ class DownloadsMover(
         }
     }
 
+    // fork: split into booksToMove / moveOne (was one long function; same steps)
     suspend fun moveAll(
         from: PlatformFile,
         to: PlatformFile,
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): Result {
-        val destinationKey = to.locationKey()
         val oldFiles = BookDeleteFilesAction(flowOf(from))
-
-        // everything downloaded that isn't in the new place yet
-        val work = buildList {
-            for (library in libraryRepository.findAll()) {
-                // local libraries are read in place: their files are never moved
-                if (LocalDevice.isLocal(library.mediaServerId)) continue
-                val server = mediaServerRepository.find(library.mediaServerId) ?: continue
-                for (series in seriesRepository.findAllByLibraryId(library.id)) {
-                    for (book in bookRepository.findAll(series.id)) {
-                        if (!book.fileDownloaded || book.deleted) continue
-                        // already there: inside the new folder itself, not merely a folder whose name starts the same
-                        // ("Komelia2" isn't inside "Komelia"; such books were skipped and never moved)
-                        if (LocalFolderGuard.isInside(book.fileDownloadPath.locationKey(), destinationKey)) continue
-                        val libraryFolder = uniqueDirectoryName(library.name, library.id.value)
-                        val seriesFolder = uniqueDirectoryName(series.name, series.id.value)
-                        add(Triple(serverDirectoryName(server.url), libraryFolder to seriesFolder, book))
-                    }
-                }
-            }
-        }
+        val work = booksToMove(to.locationKey())
 
         var moved = 0
         var failed = 0
         onProgress(0, work.size)
-        for ((serverName, folders, book) in work) {
-            val (libraryName, seriesName) = folders
-            val target = runCatching {
-                // the same safe name a download gets (upstream #113)
-                prepareOutput(to, serverName, libraryName, seriesName, safeFileName(Path(book.url).name))
-            }.getOrElse {
-                logger.warn(it) { "Can't prepare ${book.url} in the new location" }
-                failed++
-                onProgress(moved + failed, work.size)
-                continue
-            }
-            try {
-                book.fileDownloadPath.openForReading().buffered().use { source -> source.transferTo(target.sink) }
-                target.sink.close()
-                val newFile = target.commit()
-                bookRepository.save(book.copy(fileDownloadPath = newFile))
-                runCatching { oldFiles.execute(book.fileDownloadPath) }
-                    .onFailure { logger.warn(it) { "Moved ${book.url}, but the old copy couldn't be removed" } }
-                runCatching { onMoved(book.id) }
-                    .onFailure { logger.warn(it) { "Moved ${book.url}, but its metadata file couldn't be written" } }
-                moved++
-            } catch (e: Exception) {
-                // cancelled (e.g. the app closing) is not a failed book: stop moving
-                currentCoroutineContext().ensureActive()
-                logger.warn(e) { "Can't move ${book.url}" }
-                runCatching { target.sink.close() }
-                runCatching { target.discard() }
-                failed++
-            }
+        for (item in work) {
+            if (moveOne(item, to, oldFiles)) moved++ else failed++
             onProgress(moved + failed, work.size)
         }
         return Result(moved, failed)
+    }
+
+    /** A downloaded book to move, and the folders it goes into in the new place. */
+    private class MoveItem(
+        val book: OfflineBook,
+        val serverFolder: String,
+        val libraryFolder: String,
+        val seriesFolder: String,
+    )
+
+    /** Everything downloaded that isn't in the new place yet. */
+    private suspend fun booksToMove(destinationKey: String): List<MoveItem> = buildList {
+        for (library in libraryRepository.findAll()) {
+            // local libraries are read in place: their files are never moved
+            if (LocalDevice.isLocal(library.mediaServerId)) continue
+            val server = mediaServerRepository.find(library.mediaServerId) ?: continue
+            for (series in seriesRepository.findAllByLibraryId(library.id)) {
+                for (book in bookRepository.findAll(series.id)) {
+                    if (!book.fileDownloaded || book.deleted) continue
+                    // already there: inside the new folder itself, not merely a folder whose name starts the same
+                    // ("Komelia2" isn't inside "Komelia"; such books were skipped and never moved)
+                    if (LocalFolderGuard.isInside(book.fileDownloadPath.locationKey(), destinationKey)) continue
+                    add(
+                        MoveItem(
+                            book = book,
+                            serverFolder = serverDirectoryName(server.url),
+                            libraryFolder = uniqueDirectoryName(library.name, library.id.value),
+                            seriesFolder = uniqueDirectoryName(series.name, series.id.value),
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    /** Copies one book into [to], points the book at the copy and removes the old file; false when it failed. */
+    private suspend fun moveOne(item: MoveItem, to: PlatformFile, oldFiles: BookDeleteFilesAction): Boolean {
+        val book = item.book
+        val target = runCatching {
+            // the same safe name a download gets (upstream #113)
+            val fileName = safeFileName(Path(book.url).name)
+            prepareOutput(to, item.serverFolder, item.libraryFolder, item.seriesFolder, fileName)
+        }.getOrElse {
+            logger.warn(it) { "Can't prepare ${book.url} in the new location" }
+            return false
+        }
+        try {
+            book.fileDownloadPath.openForReading().buffered().use { source -> source.transferTo(target.sink) }
+            target.sink.close()
+            val newFile = target.commit()
+            bookRepository.save(book.copy(fileDownloadPath = newFile))
+        } catch (e: Exception) {
+            // cancelled (e.g. the app closing) is not a failed book: stop moving
+            currentCoroutineContext().ensureActive()
+            logger.warn(e) { "Can't move ${book.url}" }
+            runCatching { target.sink.close() }
+            runCatching { target.discard() }
+            return false
+        }
+        runCatching { oldFiles.execute(book.fileDownloadPath) }
+            .onFailure { logger.warn(it) { "Moved ${book.url}, but the old copy couldn't be removed" } }
+        runCatching { onMoved(book.id) }
+            .onFailure { logger.warn(it) { "Moved ${book.url}, but its metadata file couldn't be written" } }
+        return true
     }
 }
 

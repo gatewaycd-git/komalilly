@@ -164,6 +164,8 @@ class ExposedOfflineBookDtoRepository(
         }
     }
 
+    // fork: split into countAll / the page query, with the search and library limits in one place (was one long
+    // function; a join block whose every branch did nothing is gone)
     private fun findAll(
         conditions: Op<Boolean>,
         userId: KomgaUserId,
@@ -171,10 +173,32 @@ class ExposedOfflineBookDtoRepository(
         searchTerm: String?,
         joins: Set<RequiredJoin>
     ): Page<KomeliaBook> {
+        val count = countAll(conditions, userId, searchTerm)
 
-        val librariesCondition = serverLibrariesCondition(userId)
+        val orderBy = pageRequest.sort.orders.flatMap {
+            it.toSortFields(sorts)
+        }
+        val result = selectBase(userId, joins)
+            .where { conditions }
+            .limitedTo(userId, searchTerm)
+            .orderBy(*orderBy.toTypedArray())
+            .apply { if (pageRequest.unpaged == false) limit(pageRequest.size ?: 20).offset(pageRequest.offset()) }
+            .fetchAndMap()
 
-        val count = bookTable
+        return page(result, pageRequest, count, orderBy.isNotEmpty())
+    }
+
+    /** Only books matching [searchTerm] (when given) in libraries [userId] may see. */
+    private fun Query.limitedTo(userId: KomgaUserId, searchTerm: String?): Query = apply {
+        if (searchTerm != null) andWhere { matchesSearch(searchTerm) }
+        if (userId != OfflineUser.ROOT) {
+            andWhere { bookTable.libraryId.inSubQuery(serverLibrariesCondition(userId)) }
+        }
+    }
+
+    /** How many books match: the same tables as the page query, so [conditions] can use any of them. */
+    private fun countAll(conditions: Op<Boolean>, userId: KomgaUserId, searchTerm: String?): Long {
+        return bookTable
             .join(
                 otherTable = mediaTable,
                 joinType = JoinType.LEFT,
@@ -200,50 +224,12 @@ class ExposedOfflineBookDtoRepository(
                 onColumn = bookTable.seriesId,
                 otherColumn = seriesMetaTable.seriesId,
             )
-            .apply {
-                joins.forEach { join ->
-                    when (join) {
-                        // TODO
-                        is RequiredJoin.ReadList -> Unit
-                        // always joined
-                        RequiredJoin.BookMetadata -> Unit
-                        RequiredJoin.Media -> Unit
-                        is RequiredJoin.ReadProgress -> Unit
-                        // Series joins - not needed
-                        RequiredJoin.BookMetadataAggregation -> Unit
-                        RequiredJoin.SeriesMetadata -> Unit
-                        is RequiredJoin.Collection -> Unit
-                    }
-                }
-            }
             .select(bookTable.id.countDistinct())
             .where { conditions }
-            .apply {
-                if (searchTerm != null) andWhere { matchesSearch(searchTerm) }
-                if (userId != OfflineUser.ROOT) {
-                    andWhere { bookTable.libraryId.inSubQuery(librariesCondition) }
-                }
-            }
+            .limitedTo(userId, searchTerm)
             // no groupBy here: grouping by book made every group count 1, so the total was always 1
             .firstOrNull()
             ?.let { it[bookTable.id.countDistinct()] } ?: 0
-
-        val orderBy = pageRequest.sort.orders.flatMap {
-            it.toSortFields(sorts)
-        }
-        val result = selectBase(userId, joins)
-            .where { conditions }
-            .apply {
-                if (searchTerm != null) andWhere { matchesSearch(searchTerm) }
-                if (userId != OfflineUser.ROOT) {
-                    andWhere { bookTable.libraryId.inSubQuery(librariesCondition) }
-                }
-            }.orderBy(*orderBy.toTypedArray())
-            .apply { if (pageRequest.unpaged == false) limit(pageRequest.size ?: 20).offset(pageRequest.offset()) }
-            .fetchAndMap()
-
-
-        return page(result, pageRequest, count, orderBy.isNotEmpty())
     }
 
     override suspend fun get(
@@ -284,6 +270,7 @@ class ExposedOfflineBookDtoRepository(
     }
 
 
+    // fork: split into onDeckSeriesIds / firstUnreadBook (was one long function; same queries)
     override suspend fun findAllOnDeck(
         userId: KomgaUserId,
         filterOnLibraryIds: Collection<KomgaLibraryId>?,
@@ -292,85 +279,14 @@ class ExposedOfflineBookDtoRepository(
     ): Page<KomeliaBook> {
         val downloaded: Op<Boolean> = if (downloadedOnly) bookTable.fileDownloaded eq true else Op.TRUE
         return transaction {
-
-            val librariesCondition = serverLibrariesCondition(userId)
-            val countUnread: Sum<Int> = Sum(
-                case()
-                    .When(readProgressTable.completed.isNull(), intLiteral(1))
-                    .Else(0),
-                IntegerColumnType()
-            )
-            val countRead: Sum<Int> = Sum(
-                case()
-                    .When(readProgressTable.completed.eq(true), intLiteral(1))
-                    .Else(0),
-                IntegerColumnType()
-            )
-            val countInProgress: Sum<Int> = Sum(
-                case()
-                    .When(readProgressTable.completed.eq(false), intLiteral(1))
-                    .Else(0),
-                IntegerColumnType()
-            )
-
-            val seriesIds = seriesTable
-                .join(
-                    otherTable = bookTable,
-                    joinType = JoinType.LEFT,
-                    onColumn = seriesTable.id,
-                    otherColumn = bookTable.seriesId,
-                )
-                .join(
-                    otherTable = readProgressTable,
-                    joinType = JoinType.LEFT,
-                    onColumn = bookTable.id,
-                    otherColumn = readProgressTable.bookId,
-                    additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) }
-                )
-                .join(
-                    otherTable = seriesMetaTable,
-                    joinType = JoinType.LEFT,
-                    onColumn = bookTable.seriesId,
-                    otherColumn = seriesMetaTable.seriesId,
-                )
-                .select(seriesTable.id)
-                // on deck only from downloaded books (offline lists never show the not-downloaded siblings)
-                .where { downloaded }
-                .apply {
-                    filterOnLibraryIds?.takeIf { it.isNotEmpty() }?.let { ids ->
-                        andWhere { seriesTable.libraryId.inList(ids.map { it.value }) }
-                    }
-                    if (userId != OfflineUser.ROOT) {
-                        andWhere { seriesTable.libraryId.inSubQuery(librariesCondition) }
-                    }
-                }
-                .groupBy(seriesTable.id)
-                .having({
-                    countUnread.greaterEq(1)
-                        .and { countRead.greaterEq(1) }
-                        .and { countInProgress.eq(0) }
-                })
-                .orderBy(readProgressTable.lastModifiedDate.max(), SortOrder.DESC)
-                .map { it[seriesTable.id] }
-
+            val seriesIds = onDeckSeriesIds(userId, filterOnLibraryIds, downloaded)
 
             val pageIndex = pageRequest.pageIndex ?: 0
             val pageSize = pageRequest.size ?: 20
             val result = seriesIds
                 .drop(pageIndex * pageSize)
                 .take(pageSize)
-                .mapNotNull { seriesId ->
-                    selectBase(userId)
-                        .where {
-                            bookTable.seriesId.eq(seriesId)
-                                .and { readProgressTable.completed.isNull() }
-                                .and { downloaded }
-                        }
-                        .orderBy(bookMetaTable.numberSort, SortOrder.ASC)
-                        .limit(1)
-                        .fetchAndMap()
-                        .firstOrNull()
-                }
+                .mapNotNull { seriesId -> firstUnreadBook(seriesId, userId, downloaded) }
 
             page(
                 result,
@@ -380,6 +296,78 @@ class ExposedOfflineBookDtoRepository(
             )
         }
     }
+
+    /** Counts a series' books for which [condition] holds (in a query grouped by series). */
+    private fun countBooksWhere(condition: Op<Boolean>): Sum<Int> = Sum(
+        case().When(condition, intLiteral(1)).Else(0),
+        IntegerColumnType()
+    )
+
+    /**
+     * Series "on deck": some books read, some never opened, none in progress; most recently read first. Counts only
+     * [downloaded] books (offline lists never show the not-downloaded siblings).
+     */
+    private fun onDeckSeriesIds(
+        userId: KomgaUserId,
+        filterOnLibraryIds: Collection<KomgaLibraryId>?,
+        downloaded: Op<Boolean>,
+    ): List<String> {
+        val countUnread = countBooksWhere(readProgressTable.completed.isNull())
+        val countRead = countBooksWhere(readProgressTable.completed.eq(true))
+        val countInProgress = countBooksWhere(readProgressTable.completed.eq(false))
+
+        return seriesTable
+            .join(
+                otherTable = bookTable,
+                joinType = JoinType.LEFT,
+                onColumn = seriesTable.id,
+                otherColumn = bookTable.seriesId,
+            )
+            .join(
+                otherTable = readProgressTable,
+                joinType = JoinType.LEFT,
+                onColumn = bookTable.id,
+                otherColumn = readProgressTable.bookId,
+                additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) }
+            )
+            .join(
+                otherTable = seriesMetaTable,
+                joinType = JoinType.LEFT,
+                onColumn = bookTable.seriesId,
+                otherColumn = seriesMetaTable.seriesId,
+            )
+            .select(seriesTable.id)
+            .where { downloaded }
+            .apply {
+                filterOnLibraryIds?.takeIf { it.isNotEmpty() }?.let { ids ->
+                    andWhere { seriesTable.libraryId.inList(ids.map { it.value }) }
+                }
+                if (userId != OfflineUser.ROOT) {
+                    andWhere { seriesTable.libraryId.inSubQuery(serverLibrariesCondition(userId)) }
+                }
+            }
+            .groupBy(seriesTable.id)
+            .having({
+                countUnread.greaterEq(1)
+                    .and { countRead.greaterEq(1) }
+                    .and { countInProgress.eq(0) }
+            })
+            .orderBy(readProgressTable.lastModifiedDate.max(), SortOrder.DESC)
+            .map { it[seriesTable.id] }
+    }
+
+    /** The series' first never-opened book by number. */
+    private fun firstUnreadBook(seriesId: String, userId: KomgaUserId, downloaded: Op<Boolean>): KomeliaBook? =
+        selectBase(userId)
+            .where {
+                bookTable.seriesId.eq(seriesId)
+                    .and { readProgressTable.completed.isNull() }
+                    .and { downloaded }
+            }
+            .orderBy(bookMetaTable.numberSort, SortOrder.ASC)
+            .limit(1)
+            .fetchAndMap()
+            .firstOrNull()
 
     private fun selectBase(
         userId: KomgaUserId,

@@ -5,8 +5,6 @@
     <ID>CyclomaticComplexMethod:Common.kt:fun histogramDrawOrder: List&lt;Pair&lt;Path, Color&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:CurvesState.kt:CurvesState$private fun onPointerMove</ID>
     <ID>CyclomaticComplexMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
-    <ID>CyclomaticComplexMethod:DownloadsMover.kt:DownloadsMover$suspend fun moveAll: Result</ID>
-    <ID>CyclomaticComplexMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$private fun findAll: Page&lt;KomeliaBook&gt;</ID>
     <ID>CyclomaticComplexMethod:FakeKomga.kt:FakeKomga$private fun handle</ID>
     <ID>CyclomaticComplexMethod:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
     <ID>CyclomaticComplexMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
@@ -17,16 +15,12 @@
     <ID>LongMethod:AppState.kt:AppState$@OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class) private fun startDialogContentApp</ID>
     <ID>LongMethod:Curve.kt:Curve.CurveState$fun addCurve</ID>
     <ID>LongMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
-    <ID>LongMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$override suspend fun findAllOnDeck: Page&lt;KomeliaBook&gt;</ID>
-    <ID>LongMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$private fun findAll: Page&lt;KomeliaBook&gt;</ID>
-    <ID>LongMethod:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$override suspend fun save</ID>
     <ID>LongMethod:KomeliaFetcherFactory.kt:KomeliaFetcherFactory$override fun create: Fetcher?</ID>
     <ID>LongMethod:KomfIdentifyDialogViewModel.kt:KomfIdentifyDialogViewModel.IdentificationState$fun launchEventCollection</ID>
     <ID>LongMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
     <ID>LongMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
     <ID>LongMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
     <ID>LongMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
-    <ID>MaxLineLength:ProgressMarkProgressionActionTest.kt:ProgressMarkProgressionActionTest$val progression = R2Progression(modified = Clock.System.now(), device = R2Device("d", "test"), locator = locator)</ID>
     <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
   </CurrentIssues>
 </SmellBaseline>

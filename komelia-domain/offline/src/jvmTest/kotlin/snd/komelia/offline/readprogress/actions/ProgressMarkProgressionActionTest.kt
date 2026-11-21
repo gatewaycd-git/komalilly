@@ -116,7 +116,11 @@ class ProgressMarkProgressionActionTest {
     private fun save(media: OfflineMedia, locator: R2Locator): Saved {
         val saved = Saved()
         val action = ProgressMarkProgressionAction(Media(media), saved, noTransaction, MutableSharedFlow<KomgaEvent>())
-        val progression = R2Progression(modified = Clock.System.now(), device = R2Device("d", "test"), locator = locator)
+        val progression = R2Progression(
+            modified = Clock.System.now(),
+            device = R2Device("d", "test"),
+            locator = locator,
+        )
         runBlocking { action.run(bookId, userId, progression) }
         return saved
     }
