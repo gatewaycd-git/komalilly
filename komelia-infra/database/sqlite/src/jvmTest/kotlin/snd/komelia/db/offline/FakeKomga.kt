@@ -129,6 +129,8 @@ class FakeKomga : AutoCloseable {
         executor.shutdownNow()
     }
 
+    // a routing table: one line per address the app asks for, best read top to bottom in one place
+    @Suppress("CyclomaticComplexMethod")
     private fun handle(exchange: HttpExchange) {
         val path = exchange.requestURI.path
         val method = exchange.requestMethod

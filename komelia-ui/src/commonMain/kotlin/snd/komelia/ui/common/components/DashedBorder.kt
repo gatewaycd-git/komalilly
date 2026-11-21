@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
 /*
@@ -75,6 +76,9 @@ fun Modifier.dashedBorder(width: Dp, color: Color, shape: Shape = RectangleShape
  * @param brush brush to paint the border with
  * @param shape shape of the border
  */
+// fork: a copy of Compose's own border drawing (androidx.compose.foundation.border) with dashes added; kept line
+// for line like the original so the two can be compared, rather than split up
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 fun Modifier.dashedBorder(width: Dp, brush: Brush, shape: Shape, on: Dp, off: Dp): Modifier =
     composed(
         factory = {

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.platform
 
 import androidx.compose.foundation.layout.Column
@@ -142,71 +143,70 @@ internal class TitleBarMeasurePolicy(
             placeableGroups[Alignment.Start]?.forEach { (_, placeable) ->
                 val x = headUsedSpace
                 val y = Alignment.CenterVertically.align(placeable.height, boxHeight)
-                placeable.placeRelative(x, y)
-                if (placeable.isInteractable()) {
-                    placedElements.add(
-                        Rect(
-                            left = x.toDp().value,
-                            right = (x + placeable.width).toDp().value,
-                            top = y.toDp().value,
-                            bottom = placeable.height.toDp().value
-                        )
-                    )
-                }
+                placeAndRecord(placeable, x, y, placedElements)
                 headUsedSpace += placeable.width
             }
             placeableGroups[Alignment.End]?.forEach { (_, placeable) ->
                 val x = boxWidth - placeable.width - trailerUsedSpace
                 val y = Alignment.CenterVertically.align(placeable.height, boxHeight)
-                placeable.placeRelative(x, y)
-                if (placeable.isInteractable()) {
-                    placedElements.add(
-                        Rect(
-                            left = x.toDp().value,
-                            right = (x + placeable.width).toDp().value,
-                            top = y.toDp().value,
-                            bottom = placeable.height.toDp().value
-                        )
-                    )
-                }
+                placeAndRecord(placeable, x, y, placedElements)
                 trailerUsedSpace += placeable.width
             }
 
-            val centerPlaceable = placeableGroups[Alignment.CenterHorizontally].orEmpty()
-
-            val requiredCenterSpace = centerPlaceable.sumOf { it.second.width }
-            val minX = headUsedSpace
-            val maxX = boxWidth - trailerUsedSpace - requiredCenterSpace
-            var centerX = (boxWidth - requiredCenterSpace) / 2
-
-            if (minX <= maxX) {
-                if (centerX > maxX) {
-                    centerX = maxX
-                }
-                if (centerX < minX) {
-                    centerX = minX
-                }
-
-                centerPlaceable.forEach { (_, placeable) ->
-                    val x = centerX + centerUsedSpace
-                    val y = Alignment.CenterVertically.align(placeable.height, boxHeight)
-                    placeable.placeRelative(x, y)
-                    if (placeable.isInteractable()) {
-                        placedElements.add(
-                            Rect(
-                                left = x.toDp().value,
-                                right = (x + placeable.width).toDp().value,
-                                top = y.toDp().value,
-                                bottom = placeable.height.toDp().value
-                            )
-                        )
-                    }
-                    centerUsedSpace += placeable.width
-                }
-            }
+            placeCentered(
+                placeableGroups[Alignment.CenterHorizontally].orEmpty().map { it.second },
+                boxWidth, boxHeight, headUsedSpace, trailerUsedSpace, placedElements,
+            )
 
             onElementsPlaced(placedElements)
         }
+    }
+
+    /**
+     * Places [placeable] and, when it can be clicked, remembers its area so the window isn't dragged from there.
+     * fork: one place for the three copies; the area's bottom was the element's height, not y + height, so the
+     * lower part of a title-bar button that doesn't start at the top counted as drag area.
+     */
+    /**
+     * The centred elements: in the middle of the bar, pushed aside to stay clear of the start and end elements,
+     * left out when there is no room between them.
+     */
+    private fun Placeable.PlacementScope.placeCentered(
+        placeables: List<Placeable>,
+        boxWidth: Int,
+        boxHeight: Int,
+        headUsedSpace: Int,
+        trailerUsedSpace: Int,
+        placedElements: MutableList<Rect>,
+    ) {
+        val requiredCenterSpace = placeables.sumOf { it.width }
+        val minX = headUsedSpace
+        val maxX = boxWidth - trailerUsedSpace - requiredCenterSpace
+        if (minX > maxX) return
+        var x = ((boxWidth - requiredCenterSpace) / 2).coerceIn(minX, maxX)
+        placeables.forEach { placeable ->
+            val y = Alignment.CenterVertically.align(placeable.height, boxHeight)
+            placeAndRecord(placeable, x, y, placedElements)
+            x += placeable.width
+        }
+    }
+
+    private fun Placeable.PlacementScope.placeAndRecord(
+        placeable: Placeable,
+        x: Int,
+        y: Int,
+        placedElements: MutableList<Rect>,
+    ) {
+        placeable.placeRelative(x, y)
+        if (!placeable.isInteractable()) return
+        placedElements.add(
+            Rect(
+                left = x.toDp().value,
+                right = (x + placeable.width).toDp().value,
+                top = y.toDp().value,
+                bottom = (y + placeable.height).toDp().value,
+            )
+        )
     }
 }
 

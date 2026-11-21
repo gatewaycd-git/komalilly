@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.mangabaka.state
 
 import androidx.compose.runtime.getValue
@@ -184,6 +185,7 @@ class MangaBakaTagsState(
         return Pair(listOfNotNull(genres, themes, settings) + other, TagStats(spoilerCount, impliedCount))
     }
 
+    // fork: split into assignChildren / placeNode / Placement (was one deeply nested function; same rules)
     private fun assignChildren(
         parent: BakaTagNode,
         genresRoot: BakaTagNode,
@@ -193,75 +195,83 @@ class MangaBakaTagsState(
         includeImplied: Boolean,
     ): TagStats {
         val rawChildren = tagsByLevel[parent.tag.level + 1] ?: return TagStats(0, 0)
-
-        val leafs = mutableListOf<BakaTagNode>()
-        val branches = mutableListOf<BakaTagNode>()
-
-        var spoilerCount = 0
-        var impliedCount = 0
-
-        fun addLeaf(node: BakaTagNode) {
-            if (node.tag.weight.ordinal > weightFilter.ordinal)
-                return
-
-            if (node.tag.isSpoiler) spoilerCount += 1
-            if (node.tag.isExplicit) {
-                if (node.tag.isGenre) genresRoot.add(node) else leafs.add(node)
-            } else {
-                impliedCount += 1
-                if (includeImplied) {
-                    if (node.tag.isGenre) genresRoot.add(node) else leafs.add(node)
-                }
-            }
-        }
+        val placement = Placement(genresRoot, weightFilter, includeImplied)
 
         for (child in rawChildren) {
-            if (child.parentId == parent.tag.id) {
-                val node = BakaTagNode(child, parent)
-                val grandChildrenStats = assignChildren(
-                    parent = node,
-                    genresRoot = genresRoot,
-                    tagsByLevel = tagsByLevel,
-                    weightFilter = weightFilter,
-                    includeSpoilers = includeSpoilers,
-                    includeImplied = includeImplied
-                )
-
-                val grandChildren = node.children
-                if (grandChildren.isEmpty())
-                    addLeaf(node)
-                else {
-                    if (child.isSeriesTag && grandChildren.isNotEmpty()) {
-                        val newNode = BakaTagNode(node.tag, parent)
-                        if (newNode.isValid(weightFilter)) {
-                            leafs.add(BakaTagNode(node.tag, parent))
-                            if (node.tag.isSpoiler) spoilerCount += 1
-                            if (!node.tag.isExplicit) impliedCount += 1
-                        }
-                    }
-
-                    if (grandChildren.size == 1) {
-                        val reducedNode = reduceTag(node)
-                        if (reducedNode.children.isEmpty()) addLeaf(reducedNode)
-                        else {
-                            branches.add(reducedNode)
-                            spoilerCount += grandChildrenStats.spoilerCount
-                            impliedCount += grandChildrenStats.impliedCount
-                        }
-                    } else {
-                        branches.add(node)
-                        spoilerCount += grandChildrenStats.spoilerCount
-                        impliedCount += grandChildrenStats.impliedCount
-                    }
-                }
-            }
+            if (child.parentId != parent.tag.id) continue
+            val node = BakaTagNode(child, parent)
+            val grandChildrenStats = assignChildren(
+                parent = node,
+                genresRoot = genresRoot,
+                tagsByLevel = tagsByLevel,
+                weightFilter = weightFilter,
+                includeSpoilers = includeSpoilers,
+                includeImplied = includeImplied
+            )
+            placeNode(node, parent, grandChildrenStats, placement)
         }
 
         parent.children.addAll(
-            leafs.sortedWith(BakaTagNode.leafComparator) + branches.sortedBy
-            { it.tag.name })
+            placement.leafs.sortedWith(BakaTagNode.leafComparator) + placement.branches.sortedBy { it.tag.name }
+        )
+        return TagStats(placement.spoilerCount, placement.impliedCount)
+    }
 
-        return TagStats(spoilerCount, impliedCount)
+    /**
+     * A tag without sub-tags is a leaf; with sub-tags it's a branch (a chain of single sub-tags shortened to its
+     * end). A tag the series has itself also shows as a leaf when it has sub-tags.
+     */
+    private fun placeNode(node: BakaTagNode, parent: BakaTagNode, subTagStats: TagStats, placement: Placement) {
+        val grandChildren = node.children
+        if (grandChildren.isEmpty()) {
+            placement.addLeaf(node)
+            return
+        }
+        if (node.tag.isSeriesTag) placement.addOwnTag(BakaTagNode(node.tag, parent))
+
+        if (grandChildren.size > 1) {
+            placement.addBranch(node, subTagStats)
+            return
+        }
+        val reducedNode = reduceTag(node)
+        if (reducedNode.children.isEmpty()) placement.addLeaf(reducedNode)
+        else placement.addBranch(reducedNode, subTagStats)
+    }
+
+    /** The leaves and branches under one tag, and how many spoiler and implied tags they hold. */
+    private class Placement(
+        val genresRoot: BakaTagNode,
+        val weightFilter: MangaBakaTagWeight,
+        val includeImplied: Boolean,
+    ) {
+        val leafs = mutableListOf<BakaTagNode>()
+        val branches = mutableListOf<BakaTagNode>()
+        var spoilerCount = 0
+        var impliedCount = 0
+
+        /** Genres go under the genres heading; implied tags only when shown. Too-light tags are left out. */
+        fun addLeaf(node: BakaTagNode) {
+            if (node.tag.weight.ordinal > weightFilter.ordinal) return
+            if (node.tag.isSpoiler) spoilerCount += 1
+            if (!node.tag.isExplicit) {
+                impliedCount += 1
+                if (!includeImplied) return
+            }
+            if (node.tag.isGenre) genresRoot.add(node) else leafs.add(node)
+        }
+
+        fun addOwnTag(node: BakaTagNode) {
+            if (!node.isValid(weightFilter)) return
+            leafs.add(node)
+            if (node.tag.isSpoiler) spoilerCount += 1
+            if (!node.tag.isExplicit) impliedCount += 1
+        }
+
+        fun addBranch(node: BakaTagNode, subTagStats: TagStats) {
+            branches.add(node)
+            spoilerCount += subTagStats.spoilerCount
+            impliedCount += subTagStats.impliedCount
+        }
     }
 
     private fun reduceTag(node: BakaTagNode): BakaTagNode {

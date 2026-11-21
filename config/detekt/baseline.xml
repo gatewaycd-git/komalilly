@@ -1,24 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>CyclomaticComplexMethod:Common.kt:fun histogramDrawOrder: List&lt;Pair&lt;Path, Color&gt;&gt;</ID>
-    <ID>CyclomaticComplexMethod:CurvesState.kt:CurvesState$private fun onPointerMove</ID>
-    <ID>CyclomaticComplexMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
-    <ID>CyclomaticComplexMethod:FakeKomga.kt:FakeKomga$private fun handle</ID>
-    <ID>CyclomaticComplexMethod:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
-    <ID>CyclomaticComplexMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
-    <ID>CyclomaticComplexMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
-    <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
-    <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
-    <ID>LongMethod:AppState.kt:AppState$@OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class) private fun startDialogContentApp</ID>
-    <ID>LongMethod:Curve.kt:Curve.CurveState$fun addCurve</ID>
-    <ID>LongMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
-    <ID>LongMethod:KomeliaFetcherFactory.kt:KomeliaFetcherFactory$override fun create: Fetcher?</ID>
-    <ID>LongMethod:KomfIdentifyDialogViewModel.kt:KomfIdentifyDialogViewModel.IdentificationState$fun launchEventCollection</ID>
-    <ID>LongMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
-    <ID>LongMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
-    <ID>LongMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
-    <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

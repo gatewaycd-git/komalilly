@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image.coil
 
 import coil3.ImageLoader
@@ -20,6 +21,8 @@ class KomeliaFetcherFactory(
     private val decoder: CoilAwareDecoder,
 ) : Fetcher.Factory<Any> {
 
+    // fork: long but flat, one branch per kind of picture; split up it would read worse
+    @Suppress("LongMethod")
     override fun create(
         data: Any,
         options: Options,

@@ -1,9 +1,11 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -181,46 +183,7 @@ class AppState(
                         }
                         val mediaServer = mediaServer.collectAsState().value
 
-                        when (currentDialog) {
-                            KomfActiveDialog.None -> {}
-
-                            is KomfActiveDialog.LibraryIdentify -> LibraryAutoIdentifyDialog(
-                                mediaServer = mediaServer,
-                                libraryId = currentDialog.libraryId,
-                                onDismissRequest = onDismissRequest
-                            )
-
-                            is KomfActiveDialog.LibraryReset -> ResetLibraryMetadataDialog(
-                                mediaServer = mediaServer,
-                                libraryId = currentDialog.libraryId,
-                                onDismissRequest = onDismissRequest
-                            )
-
-                            is KomfActiveDialog.SeriesIdentify -> IdentifyDialog(
-                                mediaServer = mediaServer,
-                                currentDialog.seriesId,
-                                currentDialog.libraryId,
-                                seriesName = currentDialog.seriesTitle,
-                                onDismissRequest = onDismissRequest
-                            )
-
-                            is KomfActiveDialog.SeriesReset -> ResetSeriesMetadataDialog(
-                                mediaServer = mediaServer,
-                                seriesId = currentDialog.seriesId,
-                                libraryId = currentDialog.libraryId,
-                                onDismissRequest = onDismissRequest
-                            )
-
-                            KomfActiveDialog.Settings -> SettingsDialog(
-                                mediaServer = mediaServer,
-                                onDismiss = onDismissRequest
-                            )
-
-                            is KomfActiveDialog.ErrorDialog -> ErrorDialog(
-                                currentDialog.message,
-                                onDismissRequest = onDismissRequest
-                            )
-                        }
+                        ActiveDialog(currentDialog, mediaServer, onDismissRequest)
 
                         AppNotifications(
                             appNotifications = viewModelFactory.appNotifications,
@@ -264,4 +227,49 @@ sealed interface KomfActiveDialog {
 
 fun mutationObserverConfig(): MutationObserverInit {
     js("return { childList: true, subtree: true };")
+}
+
+// fork: the open Komf dialog, out of startDialogContentApp (same dialogs)
+@Composable
+private fun ActiveDialog(dialog: KomfActiveDialog, mediaServer: MediaServer, onDismissRequest: () -> Unit) {
+    when (dialog) {
+        KomfActiveDialog.None -> {}
+
+        is KomfActiveDialog.LibraryIdentify -> LibraryAutoIdentifyDialog(
+            mediaServer = mediaServer,
+            libraryId = dialog.libraryId,
+            onDismissRequest = onDismissRequest
+        )
+
+        is KomfActiveDialog.LibraryReset -> ResetLibraryMetadataDialog(
+            mediaServer = mediaServer,
+            libraryId = dialog.libraryId,
+            onDismissRequest = onDismissRequest
+        )
+
+        is KomfActiveDialog.SeriesIdentify -> IdentifyDialog(
+            mediaServer = mediaServer,
+            dialog.seriesId,
+            dialog.libraryId,
+            seriesName = dialog.seriesTitle,
+            onDismissRequest = onDismissRequest
+        )
+
+        is KomfActiveDialog.SeriesReset -> ResetSeriesMetadataDialog(
+            mediaServer = mediaServer,
+            seriesId = dialog.seriesId,
+            libraryId = dialog.libraryId,
+            onDismissRequest = onDismissRequest
+        )
+
+        KomfActiveDialog.Settings -> SettingsDialog(
+            mediaServer = mediaServer,
+            onDismiss = onDismissRequest
+        )
+
+        is KomfActiveDialog.ErrorDialog -> ErrorDialog(
+            dialog.message,
+            onDismissRequest = onDismissRequest
+        )
+    }
 }

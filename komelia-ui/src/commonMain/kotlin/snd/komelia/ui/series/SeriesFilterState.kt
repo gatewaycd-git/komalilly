@@ -57,86 +57,11 @@ data class SeriesFilter(
         val DEFAULT = SeriesFilter()
     }
 
+    // fork: split by kind of filter (was one long function; same conditions)
     fun addConditionTo(builder: SeriesConditionBuilder) {
-        if (publicationStatus.isNotEmpty()) {
-            builder.anyOf {
-                publicationStatus.forEach { seriesStatus { isEqualTo(it) } }
-            }
-        }
-
-        if (readStatus.isNotEmpty()) {
-            builder.anyOf {
-                readStatus.forEach { readStatus { isEqualTo(it) } }
-            }
-        }
-
-        if (publishers.isNotEmpty()) {
-            builder.anyOf {
-                publishers.forEach { publisher { isEqualTo(it) } }
-            }
-        }
-
-        if (languages.isNotEmpty()) {
-            builder.anyOf {
-                languages.forEach { language { isEqualTo(it) } }
-            }
-        }
-
-        if (includeTags.isNotEmpty() || includeGenres.isNotEmpty()) {
-            when (inclusionMode) {
-                TagInclusionMode.INCLUDE_IF_ALL_MATCH -> builder.allOf {
-                    includeGenres.forEach { genre { isEqualTo(it) } }
-                    includeTags.forEach { tag { isEqualTo(it) } }
-                }
-
-                TagInclusionMode.INCLUDE_IF_ANY_MATCH -> builder.anyOf {
-                    includeGenres.forEach { genre { isEqualTo(it) } }
-                    includeTags.forEach { tag { isEqualTo(it) } }
-                }
-            }
-        }
-        if (excludeTags.isNotEmpty() || excludeGenres.isNotEmpty()) {
-            when (exclusionMode) {
-                TagExclusionMode.EXCLUDE_IF_ANY_MATCH -> builder.allOf {
-                    excludeGenres.forEach { genre { isNotEqualTo(it) } }
-                    excludeTags.forEach { tag { isNotEqualTo(it) } }
-                }
-
-                TagExclusionMode.EXCLUDE_IF_ALL_MATCH -> builder.anyOf {
-                    excludeGenres.forEach { genre { isNotEqualTo(it) } }
-                    excludeTags.forEach { tag { isNotEqualTo(it) } }
-                }
-            }
-        }
-
-        if (ageRatings.isNotEmpty()) {
-            builder.anyOf {
-                ageRatings.forEach {
-                    ageRating {
-                        if (it == "None") isNull()
-                        else isEqualTo(it.toInt())
-                    }
-                }
-            }
-        }
-
-        if (releaseDates.isNotEmpty()) {
-            builder.anyOf {
-                releaseDates.forEach {
-                    allOf {
-                        releaseDate {
-                            isAfter(dateAtLastDayInYear(it.toInt() - 1).atStartOfDayIn(TimeZone.UTC))
-                        }
-                        releaseDate {
-                            isBefore(LocalDate(it.toInt() + 1, 1, 1).atStartOfDayIn(TimeZone.UTC))
-                        }
-
-                    }
-                }
-
-            }
-        }
-
+        addValueConditions(builder)
+        addGenreAndTagConditions(builder)
+        addReleaseYearConditions(builder)
         authors.forEach {
             builder.author { isEqualTo(KomgaSearchCondition.AuthorMatch(it.name, null)) }
         }
@@ -152,11 +77,83 @@ data class SeriesFilter(
         }
     }
 
-    private fun dateAtLastDayInYear(year: Int): LocalDate {
-        val start = LocalDate(year, 12, 1)
-        val end = start.plus(1, DateTimeUnit.MONTH)
-        val day = start.until(end, DateTimeUnit.DAY)
-        return LocalDate(year, 12, day.toInt())
+    /** Filters where a series matches any one of the picked values. */
+    private fun addValueConditions(builder: SeriesConditionBuilder) {
+        if (publicationStatus.isNotEmpty()) {
+            builder.anyOf { publicationStatus.forEach { seriesStatus { isEqualTo(it) } } }
+        }
+        if (readStatus.isNotEmpty()) {
+            builder.anyOf { readStatus.forEach { readStatus { isEqualTo(it) } } }
+        }
+        if (publishers.isNotEmpty()) {
+            builder.anyOf { publishers.forEach { publisher { isEqualTo(it) } } }
+        }
+        if (languages.isNotEmpty()) {
+            builder.anyOf { languages.forEach { language { isEqualTo(it) } } }
+        }
+        if (ageRatings.isNotEmpty()) {
+            builder.anyOf {
+                ageRatings.forEach {
+                    ageRating {
+                        if (it == "None") isNull()
+                        else isEqualTo(it.toInt())
+                    }
+                }
+            }
+        }
+    }
+
+    private fun addGenreAndTagConditions(builder: SeriesConditionBuilder) {
+        addIncludedGenresAndTags(builder)
+        addExcludedGenresAndTags(builder)
+    }
+
+    /** Series with all of the picked genres and tags, or any one of them. */
+    private fun addIncludedGenresAndTags(builder: SeriesConditionBuilder) {
+        if (includeTags.isNotEmpty() || includeGenres.isNotEmpty()) {
+            when (inclusionMode) {
+                TagInclusionMode.INCLUDE_IF_ALL_MATCH -> builder.allOf {
+                    includeGenres.forEach { genre { isEqualTo(it) } }
+                    includeTags.forEach { tag { isEqualTo(it) } }
+                }
+
+                TagInclusionMode.INCLUDE_IF_ANY_MATCH -> builder.anyOf {
+                    includeGenres.forEach { genre { isEqualTo(it) } }
+                    includeTags.forEach { tag { isEqualTo(it) } }
+                }
+            }
+        }
+    }
+
+    /** Leaves out series with any one of the picked genres and tags, or only those with all of them. */
+    private fun addExcludedGenresAndTags(builder: SeriesConditionBuilder) {
+        if (excludeTags.isNotEmpty() || excludeGenres.isNotEmpty()) {
+            when (exclusionMode) {
+                TagExclusionMode.EXCLUDE_IF_ANY_MATCH -> builder.allOf {
+                    excludeGenres.forEach { genre { isNotEqualTo(it) } }
+                    excludeTags.forEach { tag { isNotEqualTo(it) } }
+                }
+
+                TagExclusionMode.EXCLUDE_IF_ALL_MATCH -> builder.anyOf {
+                    excludeGenres.forEach { genre { isNotEqualTo(it) } }
+                    excludeTags.forEach { tag { isNotEqualTo(it) } }
+                }
+            }
+        }
+    }
+
+    /** Released in any of the picked years: after 31 December of the year before, before 1 January after. */
+    private fun addReleaseYearConditions(builder: SeriesConditionBuilder) {
+        if (releaseDates.isEmpty()) return
+        builder.anyOf {
+            releaseDates.forEach {
+                val year = it.toInt()
+                allOf {
+                    releaseDate { isAfter(LocalDate(year - 1, 12, 31).atStartOfDayIn(TimeZone.UTC)) }
+                    releaseDate { isBefore(LocalDate(year + 1, 1, 1).atStartOfDayIn(TimeZone.UTC)) }
+                }
+            }
+        }
     }
 }
 

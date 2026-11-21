@@ -283,6 +283,13 @@ Changes compared to upstream:
   across everything shown (`SeriesBooksState`, restructured on the way). Tests keep their temporary folders in each
   module's `build/test-temp` (emptied every run) instead of the system temp folder, where Windows left ~10,000
   undeletable test folders behind.
+- **Linter baseline empty**: the last long functions are split into named steps (series filters, Komf identify
+  events, MangaBaka tag tree, colour curves with `CurveTest` pinning their lookup tables to the old output, the
+  histogram's draw order, the desktop title bar, the Komf extension's dialogs). A few that read best whole keep a
+  commented `@Suppress` (a copy of Compose's border drawing, the image loader's dispatcher, the theme builder's
+  tuned numbers, the test server's routing table). Fixed on the way: on desktop the lower part of a title-bar
+  button that doesn't start at the top counted as window-drag area; the picked histogram channel drew lighter
+  for blue (0.6) than for the others (0.7).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

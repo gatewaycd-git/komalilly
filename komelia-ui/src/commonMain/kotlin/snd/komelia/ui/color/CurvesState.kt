@@ -190,40 +190,52 @@ class CurvesState(
         }
     }
 
+    // fork: split into dragPoint / updatePointerIcon (was one long function; same steps)
     private fun onPointerMove(event: PointerEvent) {
         val position = event.changes.last().position
         displayPointerCoordinates.value = position.normalizeFromCanvas(255f, canvasSize.value)
 
-        val normalizedPosition = position.normalizeFromCanvas(1f, canvasSize.value)
         val selectedPoint = selectedPoint.value
-
         if (selectedPoint != null && selectedPoint.isMoving) {
-            presetsState.deselectCurrent()
-            val curve = selectedCurve.value
-            val curvePoints = curve.points.value
+            dragPoint(selectedPoint, position.normalizeFromCanvas(1f, canvasSize.value))
+        }
+        updatePointerIcon(position)
+    }
 
-            val isBeforePrevious = curvePoints.getOrNull(selectedPoint.index - 1)
-                ?.let { normalizedPosition.x <= it.x } ?: false
+    /**
+     * Moves the dragged point; dragged past its neighbour it is taken off the curve (and put back when dragged back
+     * between its neighbours).
+     */
+    private fun dragPoint(selectedPoint: SelectedPoint, normalizedPosition: Offset) {
+        presetsState.deselectCurrent()
+        val curve = selectedCurve.value
+        val curvePoints = curve.points.value
 
-            val isAfterNext = curvePoints
-                .getOrNull(if (selectedPoint.isRemoved) selectedPoint.index else selectedPoint.index + 1)
-                ?.let { normalizedPosition.x >= it.x } ?: false
-            val isInvalidPoint = isBeforePrevious || isAfterNext
+        val isBeforePrevious = curvePoints.getOrNull(selectedPoint.index - 1)
+            ?.let { normalizedPosition.x <= it.x } ?: false
 
-            if (isInvalidPoint) {
-                if (!selectedPoint.isRemoved) {
-                    this.selectedPoint.update { (it ?: selectedPoint).copy(isRemoved = true) }
-                    curve.removePoint(selectedPoint.index)
-                }
+        val isAfterNext = curvePoints
+            .getOrNull(if (selectedPoint.isRemoved) selectedPoint.index else selectedPoint.index + 1)
+            ?.let { normalizedPosition.x >= it.x } ?: false
+        val isInvalidPoint = isBeforePrevious || isAfterNext
+
+        if (isInvalidPoint) {
+            if (!selectedPoint.isRemoved) {
+                this.selectedPoint.update { (it ?: selectedPoint).copy(isRemoved = true) }
+                curve.removePoint(selectedPoint.index)
+            }
+        } else {
+            if (selectedPoint.isRemoved) {
+                curve.addPoint(selectedPoint.index, CurvePoint(normalizedPosition, pointType.value))
+                this.selectedPoint.update { (it ?: selectedPoint).copy(isRemoved = false) }
             } else {
-                if (selectedPoint.isRemoved) {
-                    curve.addPoint(selectedPoint.index, CurvePoint(normalizedPosition, pointType.value))
-                    this.selectedPoint.update { (it ?: selectedPoint).copy(isRemoved = false) }
-                } else {
-                    curve.updatePoint(selectedPoint.index, CurvePoint(normalizedPosition, pointType.value))
-                }
+                curve.updatePoint(selectedPoint.index, CurvePoint(normalizedPosition, pointType.value))
             }
         }
+    }
+
+    /** A hand over a point, crosshairs elsewhere. */
+    private fun updatePointerIcon(position: Offset) {
         val density = density.value.density
         if (controlPoints.value.any { Rect(it.toOffset(), CURVE_POINT_SIZE * density * 1.3f).contains(position) }) {
             pointerIcon.value = PointerIcon.Hand

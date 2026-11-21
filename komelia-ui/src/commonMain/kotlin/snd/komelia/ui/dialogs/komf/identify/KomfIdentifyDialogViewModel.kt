@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.komf.identify
 
 import androidx.compose.runtime.getValue
@@ -123,67 +124,7 @@ class KomfIdentifyDialogViewModel(
 
                     state.value = LoadState.Loading
                     val events = komfJobClient.getJobEvents(jobId)
-                    events.onEach { event ->
-                        when (event) {
-                            KomfMetadataJobEvent.NotFound -> {
-                                val job = komfJobClient.getJob(jobId)
-                                when (job.status) {
-                                    KomfMetadataJobStatus.RUNNING -> error("Could not get job events")
-                                    KomfMetadataJobStatus.FAILED -> error("Job failed")
-                                    KomfMetadataJobStatus.COMPLETED -> {
-                                        onDismiss()
-                                    }
-                                }
-                            }
-
-                            is ProviderBookEvent -> providersProgress.addOrReplace(
-                                ProviderProgressStatus(
-                                    provider = event.provider,
-                                    message = "Retrieving book data: ${event.bookProgress}/${event.totalBooks}",
-                                    totalProgress = event.totalBooks,
-                                    currentProgress = event.bookProgress,
-                                    status = ProgressStatus.RUNNING,
-                                )
-                            )
-
-                            is ProviderSeriesEvent -> providersProgress.addOrReplace(
-                                ProviderProgressStatus(
-                                    provider = event.provider,
-                                    message = "Retrieving series data",
-                                    totalProgress = null,
-                                    currentProgress = null,
-                                    status = ProgressStatus.RUNNING
-                                )
-                            )
-
-                            is KomfMetadataJobEvent.ProviderCompletedEvent -> providersProgress.addOrReplace(
-                                ProviderProgressStatus(
-                                    provider = event.provider,
-                                    message = null,
-                                    totalProgress = null,
-                                    currentProgress = null,
-                                    status = ProgressStatus.COMPLETED
-                                )
-                            )
-
-                            is ProviderErrorEvent -> providersProgress.addOrReplace(
-                                ProviderProgressStatus(
-                                    provider = event.provider,
-                                    message = event.message,
-                                    totalProgress = null,
-                                    currentProgress = null,
-                                    status = ProgressStatus.ERROR
-                                )
-                            )
-
-                            is ProcessingErrorEvent -> {
-                                processingError = event.message
-                            }
-
-                            KomfMetadataJobEvent.PostProcessingStartEvent -> postProcessing = true
-                            UnknownEvent -> {}
-                        }
-                    }
+                    events.onEach { event -> onJobEvent(jobId, event) }
                         .onCompletion { cause ->
                             if (cause != null) {
                                 appNotifications.addErrorNotification(cause)
@@ -196,6 +137,56 @@ class KomfIdentifyDialogViewModel(
                         .launchIn(coroutineScope)
                 }.onFailure { onDismiss() }
             }
+        }
+
+        // fork: the event handling of launchEventCollection, on its own (same steps)
+        private suspend fun onJobEvent(jobId: KomfMetadataJobId, event: KomfMetadataJobEvent) {
+            when (event) {
+                KomfMetadataJobEvent.NotFound -> {
+                    val job = komfJobClient.getJob(jobId)
+                    when (job.status) {
+                        KomfMetadataJobStatus.RUNNING -> error("Could not get job events")
+                        KomfMetadataJobStatus.FAILED -> error("Job failed")
+                        KomfMetadataJobStatus.COMPLETED -> onDismiss()
+                    }
+                }
+
+                is ProviderBookEvent -> showProvider(
+                    event.provider,
+                    message = "Retrieving book data: ${event.bookProgress}/${event.totalBooks}",
+                    total = event.totalBooks,
+                    current = event.bookProgress,
+                )
+
+                is ProviderSeriesEvent -> showProvider(event.provider, message = "Retrieving series data")
+
+                is KomfMetadataJobEvent.ProviderCompletedEvent ->
+                    showProvider(event.provider, message = null, status = ProgressStatus.COMPLETED)
+
+                is ProviderErrorEvent -> showProvider(event.provider, event.message, status = ProgressStatus.ERROR)
+
+                is ProcessingErrorEvent -> processingError = event.message
+                KomfMetadataJobEvent.PostProcessingStartEvent -> postProcessing = true
+                UnknownEvent -> {}
+            }
+        }
+
+        private fun showProvider(
+            provider: KomfProviders,
+            message: String?,
+            total: Int? = null,
+            current: Int? = null,
+            status: ProgressStatus = ProgressStatus.RUNNING,
+        ) {
+            providersProgress.addOrReplace(
+                ProviderProgressStatus(
+                    provider = provider,
+                    message = message,
+                    totalProgress = total,
+                    currentProgress = current,
+                    status = status,
+                )
+            )
         }
 
         private fun MutableList<ProviderProgressStatus>.addOrReplace(value: ProviderProgressStatus) {

@@ -140,70 +140,72 @@ class Curve(initialPoints: List<CurvePoint> = defaultPoints) {
         val samples: FloatArray = FloatArray(sampleCount),
         val path: Path = Path()
     ) {
+        // fork: split into controlHeights / addSamples (was one long function; same arithmetic)
         fun addCurve(points: CurvePointsWindow) {
+            val (y1, y2) = controlHeights(points)
+            if (points.previous == null && points.next == null) {
+                path.lineTo(points.end.x, points.end.y)
+            } else {
+                // the control points sit at a third and two thirds of the way from start to end
+                val x1 = 2.0f / 3.0f * points.start.x + 1.0f / 3.0f * points.end.x
+                val x2 = 1.0f / 3.0f * points.start.x + 2.0f / 3.0f * points.end.x
+                path.cubicTo(x1, y1, x2, y2, points.end.x, points.end.y)
+            }
+            addSamples(points, y1, y2)
+        }
+
+        /**
+         * The heights of the segment's two control points: a straight line without neighbours, otherwise following
+         * the slope towards the neighbouring points so the curve runs smoothly through them.
+         */
+        private fun controlHeights(points: CurvePointsWindow): Pair<Float, Float> {
             val dx = points.end.x - points.start.x
             val dy = points.end.y - points.start.y
             val x0 = points.start.x
             val y0 = points.start.y
             val x3 = points.end.x
             val y3 = points.end.y
+            val previous = points.previous
+            val next = points.next
 
-            val x1 = 2.0f / 3.0f * points.start.x + 1.0f / 3.0f * points.end.x
-            val x2 = 1.0f / 3.0f * points.start.x + 2.0f / 3.0f * points.end.x
-
-            var y1 = 0.0f
-            var y2 = 0.0f
-            when {
-                points.previous == null && points.next == null -> {
-                    y1 = y0 + dy / 3.0f
-                    y2 = y0 + dy * 2.0f / 3.0f
-                    path.lineTo(points.end.x, points.end.y)
+            return when {
+                previous != null && next != null -> {
+                    val slope1 = (y3 - previous.y) / (x3 - previous.x)
+                    val slope2 = (next.y - y0) / (next.x - x0)
+                    Pair(y0 + slope1 * dx / 3.0f, y3 - slope2 * dx / 3.0f)
                 }
 
-                points.previous == null && points.next != null -> {
-                    val slope = (points.next.y - y0) / (points.next.x - x0)
-                    y2 = y3 - slope * dx / 3.0f
-                    y1 = y0 + (y2 - y0) / 2.0f
-                    path.cubicTo(
-                        x1,
-                        y1,
-                        x2,
-                        y2,
-                        points.end.x,
-                        points.end.y
-                    )
+                // the last segment
+                previous != null -> {
+                    val slope = (y3 - previous.y) / (x3 - previous.x)
+                    val y1 = y0 + slope * dx / 3.0f
+                    Pair(y1, y3 + (y1 - y3) / 2.0f)
                 }
 
-                points.previous != null && points.next == null -> {
-                    val slope = (y3 - points.previous.y) / (x3 - points.previous.x)
-                    y1 = y0 + slope * dx / 3.0f
-                    y2 = y3 + (y1 - y3) / 2.0f
-                    path.cubicTo(
-                        x1,
-                        y1,
-                        x2,
-                        y2,
-                        points.end.x,
-                        points.end.y
-                    )
-
+                // the first segment
+                next != null -> {
+                    val slope = (next.y - y0) / (next.x - x0)
+                    val y2 = y3 - slope * dx / 3.0f
+                    Pair(y0 + (y2 - y0) / 2.0f, y2)
                 }
 
-                points.previous != null && points.next != null -> {
-                    val slope1 = (points.end.y - points.previous.y) / (points.end.x - points.previous.x)
-                    y1 = points.start.y + slope1 * dx / 3.0f
-                    val slope2 = (points.next.y - points.start.y) / (points.next.x - points.start.x)
-                    y2 = points.end.y - slope2 * dx / 3.0f
-                    path.cubicTo(x1, y1, x2, y2, points.end.x, points.end.y)
-                }
+                // the only segment: a straight line
+                else -> Pair(y0 + dy / 3.0f, y0 + dy * 2.0f / 3.0f)
             }
+        }
 
+        /** The curve's height at each sample point between start and end (a cubic Bezier in t). */
+        private fun addSamples(points: CurvePointsWindow, y1: Float, y2: Float) {
+            val dx = points.end.x - points.start.x
+            val x0 = points.start.x
+            val y0 = points.start.y
+            val y3 = points.end.y
             for (i in 0..(dx * (sampleCount - 1)).roundToInt()) {
                 val t = i / dx / (sampleCount - 1).toFloat()
                 val y = y0 * (1 - t) * (1 - t) * (1 - t) +
-                        3 * y1 * (1 - t) * (1 - t) * t +
-                        3 * y2 * (1 - t) * t * t +
-                        y3 * t * t * t
+                    3 * y1 * (1 - t) * (1 - t) * t +
+                    3 * y2 * (1 - t) * t * t +
+                    y3 * t * t * t
 
                 val index = i + (x0 * (sampleCount - 1)).roundToInt()
                 if (index < sampleCount) {

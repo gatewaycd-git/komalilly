@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
 import androidx.compose.material3.PlainTooltip
@@ -28,42 +29,21 @@ fun Tooltip(text: String, content: @Composable () -> Unit) {
 
 }
 
+// fork: one rule instead of four lists: the other channels underneath (value, red, green, blue), the picked one
+// on top and stronger (blue used 0.6 here and the others 0.7; all 0.7 now)
 fun histogramDrawOrder(
     selectedChannel: ColorChannel,
     histogramPathData: HistogramPaths,
 ): List<Pair<Path, Color>> {
-    val redColor = Color(150, 15, 15, 86)
-    val greenColor = Color(15, 150, 15, 86)
-    val blueColor = Color(15, 15, 150, 86)
-    val valueColor = Color(100, 100, 100, 86)
-
-    return when (selectedChannel) {
-        VALUE -> listOfNotNull(
-            histogramPathData.red?.let { it to redColor },
-            histogramPathData.green?.let { it to greenColor },
-            histogramPathData.blue?.let { it to blueColor },
-            histogramPathData.color?.let { it to valueColor.copy(alpha = 0.7f) },
-        )
-
-        RED -> listOfNotNull(
-            histogramPathData.color?.let { it to valueColor },
-            histogramPathData.green?.let { it to greenColor },
-            histogramPathData.blue?.let { it to blueColor },
-            histogramPathData.red?.let { it to redColor.copy(alpha = 0.7f) },
-        )
-
-        GREEN -> listOfNotNull(
-            histogramPathData.color?.let { it to valueColor },
-            histogramPathData.red?.let { it to redColor },
-            histogramPathData.blue?.let { it to blueColor },
-            histogramPathData.green?.let { it to greenColor.copy(alpha = 0.7f) },
-        )
-
-        BLUE -> listOfNotNull(
-            histogramPathData.color?.let { it to valueColor },
-            histogramPathData.red?.let { it to redColor },
-            histogramPathData.green?.let { it to greenColor },
-            histogramPathData.blue?.let { it to blueColor.copy(alpha = 0.6f) },
-        )
-    }
+    val layers = listOf(
+        Triple(VALUE, histogramPathData.color, Color(100, 100, 100, 86)),
+        Triple(RED, histogramPathData.red, Color(150, 15, 15, 86)),
+        Triple(GREEN, histogramPathData.green, Color(15, 150, 15, 86)),
+        Triple(BLUE, histogramPathData.blue, Color(15, 15, 150, 86)),
+    )
+    val underneath = layers.filter { (channel, _, _) -> channel != selectedChannel }
+        .mapNotNull { (_, path, color) -> path?.let { it to color } }
+    val onTop = layers.first { (channel, _, _) -> channel == selectedChannel }
+        .let { (_, path, color) -> path?.let { it to color.copy(alpha = 0.7f) } }
+    return underneath + listOfNotNull(onTop)
 }

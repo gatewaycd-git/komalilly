@@ -65,6 +65,9 @@ object ThemeBuilder {
         else -> mode
     }
 
+    // read top to bottom: levels, surfaces, text, accents, then the light or dark Material scheme (which differ in a
+    // few colours, easier to compare side by side than merged)
+    @Suppress("LongMethod", "CyclomaticComplexMethod")
     fun build(
         palette: Palette,
         mode: ThemeMode,
@@ -179,6 +182,8 @@ object ThemeBuilder {
      * (Paper keeps its cream), so Moss goes greenish and Rose pinkish. Mono stays grey, and a custom palette with a
      * Neutral background stays neutral: that was the user's pick.
      */
+    // a table of hand-tuned numbers per palette tone, strength and light/dark; split up it would read worse
+    @Suppress("CyclomaticComplexMethod")
     private fun tone(
         palette: Palette,
         accentHue: Double,
