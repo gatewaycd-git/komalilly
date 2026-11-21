@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
+import snd.komelia.ui.common.cards.scaledCardWidth
 import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -120,7 +121,7 @@ class OneshotScreen(
                     },
                     onBookDownload = vm::onBookDownload,
                     onBookDownloadDelete = vm::onBookDownloadDelete,
-                    cardWidth = vm.cardWidth.collectAsState().value,
+                    cardWidth = scaledCardWidth(vm.cardWidth.collectAsState().value),
                 )
             }
             BackPressHandler {

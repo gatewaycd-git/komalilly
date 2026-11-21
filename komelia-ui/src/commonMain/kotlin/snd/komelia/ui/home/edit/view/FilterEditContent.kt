@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.common.cards.scaledCardWidth
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -364,7 +365,7 @@ private fun BookFilterEditContent(state: BookFilterEditState) {
         }
 
         val books = state.books.collectAsState().value
-        val cardWidth = state.cardWidth.collectAsState().value
+        val cardWidth = scaledCardWidth(state.cardWidth.collectAsState().value)
         LazyRow(
             contentPadding = PaddingValues(15.dp),
             horizontalArrangement = Arrangement.spacedBy(15.dp)
@@ -401,7 +402,7 @@ private fun SeriesFilterEditContent(state: SeriesFilterEditState) {
         }
 
         val books = state.series.collectAsState().value
-        val cardWidth = state.cardWidth.collectAsState().value
+        val cardWidth = scaledCardWidth(state.cardWidth.collectAsState().value)
         LazyRow(
             contentPadding = PaddingValues(15.dp),
             horizontalArrangement = Arrangement.spacedBy(15.dp)

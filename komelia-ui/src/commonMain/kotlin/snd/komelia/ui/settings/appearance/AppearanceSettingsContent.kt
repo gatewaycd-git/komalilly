@@ -2,6 +2,8 @@
 package snd.komelia.ui.settings.appearance
 
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_reorder
+import snd.komelia.ui.common.cards.CardSize
+import snd.komelia.ui.common.cards.scaledCardWidth
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_side
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_split
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_place_4
@@ -377,15 +379,17 @@ private fun MainPage(
             }
         }
         RowDivider()
-        // a left-right slider; the preview's cards follow it while dragging, saved on release
+        // a left-right slider over the named sizes; the preview's cards follow it while dragging, saved on release.
+        // A width saved by an older version, between two sizes, shows as the nearest size.
         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 2.dp)) {
-            Text("${stringResource(Res.string.appearance_card_width)}  ${cardWidth.value.roundToInt()}")
+            val size = CardSize.nearest(cardWidth.value.roundToInt())
+            Text("${stringResource(Res.string.appearance_card_width)}  ${stringResource(size.label)}")
             Slider(
-                value = cardWidth.value,
-                onValueChange = { onCardWidthDrag(it.roundToInt().dp) },
-                onValueChangeFinished = { onCardWidthChange(cardWidth); onCardWidthDrag(null) },
-                steps = 19,
-                valueRange = 150f..350f,
+                value = size.ordinal.toFloat(),
+                onValueChange = { onCardWidthDrag(CardSize.entries[it.roundToInt()].width.dp) },
+                onValueChangeFinished = { onCardWidthChange(size.width.dp); onCardWidthDrag(null) },
+                steps = CardSize.entries.size - 2,
+                valueRange = 0f..(CardSize.entries.size - 1).toFloat(),
                 modifier = Modifier.cursorForHand(),
             )
         }
@@ -648,7 +652,8 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                         Button(onClick = {}) { Text(readLabel(current), maxLines = 1) }
                     }
                     Spacer(Modifier.height(10.dp))
-                    MiniatureBrowseRow(preview.books.ifEmpty { listOf(current) }, current.id, cardWidth)
+                    val books = preview.books.ifEmpty { listOf(current) }
+                    MiniatureBrowseRow(books, current.id, scaledCardWidth(cardWidth))
                     Spacer(Modifier.height(10.dp))
                     BadgeExamples(preview)
                     Spacer(Modifier.height(10.dp))

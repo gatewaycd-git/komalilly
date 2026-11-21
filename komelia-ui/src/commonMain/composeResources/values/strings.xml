@@ -735,6 +735,12 @@
     <string name="appearance_reader_follows_off">Pages keep a black background</string>
     <string name="appearance_cards">Display</string>
     <string name="appearance_card_width">Card width</string>
+    <string name="appearance_card_size_small">Small</string>
+    <string name="appearance_card_size_medium">Medium</string>
+    <string name="appearance_card_size_large">Large</string>
+    <string name="appearance_card_size_extra_large">Extra Large</string>
+    <string name="appearance_card_size_extra_extra_large">Extra Extra Large</string>
+    <string name="appearance_card_size_absurd">Absurd</string>
     <plurals name="appearance_covers_per_row">
         <item quantity="one">%1$d cover per row in Browse on this screen</item>
         <item quantity="other">%1$d covers per row in Browse on this screen</item>

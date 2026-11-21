@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
+import snd.komelia.ui.common.cards.scaledCardWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -68,7 +70,7 @@ class CollectionScreen(val collectionId: KomgaCollectionId) : ReloadableScreen {
                         onPageChange = vm::onPageChange,
                         onPageSizeChange = vm::onPageSizeChange,
 
-                        cardMinSize = vm.cardWidth.collectAsState().value,
+                        cardMinSize = scaledCardWidth(vm.cardWidth.collectAsState().value),
                     )
             }
 

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.common.cards.scaledCardWidth
 import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -115,7 +116,7 @@ class BookScreen(
                 onFilterClick = { filter ->
                     navigator.push(LibraryScreen(requireNotNull(book?.libraryId), filter))
                 },
-                cardWidth = vm.cardWidth.collectAsState().value,
+                cardWidth = scaledCardWidth(vm.cardWidth.collectAsState().value),
             )
 
             BackPressHandler { onBackPress(navigator, book?.seriesId) }

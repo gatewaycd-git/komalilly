@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.common.cards.scaledCardWidth
 import snd.komelia.ui.LocalAlphabetStrip
 import snd.komelia.ui.common.itemlist.AlphabetJump
 import snd.komelia.ui.common.itemlist.letterOf
@@ -213,7 +214,7 @@ class LibraryScreen(
                             )
                             BOOKS -> BooksTab(
                                 booksState = vm.booksTabState,
-                                cardWidth = vm.cardWidth.collectAsState().value,
+                                cardWidth = scaledCardWidth(vm.cardWidth.collectAsState().value),
                                 applied = booksFilters,
                                 split = vm.splitBooks.collectAsState().value,
                                 onSplitChange = { vm.setSplitBooks(it) },
@@ -280,7 +281,7 @@ class LibraryScreen(
                     onPageSizeChange = seriesTabState::onPageSizeChange,
                     onPageChange = seriesTabState::onPageChange,
 
-                    minSize = seriesTabState.cardWidth.collectAsState().value,
+                    minSize = scaledCardWidth(seriesTabState.cardWidth.collectAsState().value),
                     onLoadMore = if (LocalEndlessScroll.current) seriesTabState::loadMore else null,
                     alphabet = alphabet,
                     // "Split by letter": a pinned heading per letter of the sort title
@@ -456,7 +457,7 @@ class LibraryScreen(
                     onPageChange = collectionsTabState::onPageChange,
                     onPageSizeChange = collectionsTabState::onPageSizeChange,
 
-                    minSize = collectionsTabState.cardWidth.collectAsState().value
+                    minSize = scaledCardWidth(collectionsTabState.cardWidth.collectAsState().value)
                 )
 
             }
@@ -491,7 +492,7 @@ class LibraryScreen(
                     onPageChange = readListTabState::onPageChange,
                     onPageSizeChange = readListTabState::onPageSizeChange,
 
-                    minSize = readListTabState.cardWidth.collectAsState().value
+                    minSize = scaledCardWidth(readListTabState.cardWidth.collectAsState().value)
                 )
             }
         }

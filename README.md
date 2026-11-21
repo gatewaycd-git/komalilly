@@ -167,6 +167,12 @@ Changes compared to upstream:
   on this screen"), shrunk to the preview's width in a box of fixed height, so dragging changes the number and size
   of the covers without moving the rest of the preview; it's saved when you let go. In two columns (landscape
   tablets) the preview may take nearly the whole height, so the reader strip is no longer squeezed out.
+  The slider has six named sizes instead of a number: Small, Medium, Large, Extra Large, Extra Extra Large and
+  Absurd (150, 170, 200, 240, 300 and 350 dp on a 1280 dp wide window, a tablet in landscape). Covers scale with
+  the window by the square root of its width, so they shrink on smaller screens but far less than the screen does:
+  roughly 3 covers per row on a phone for most sizes, 2-5 on a tablet in portrait and 3-7 in landscape, instead
+  of the same physical size everywhere (one cover per row on a phone). Widths saved by older versions snap to the
+  nearest size (`CardSize.kt`, `CardSizeTest`).
 - **Palette strength** (Settings > Appearance): Subtle (the default, as before), Stronger or Strongest sets how far
   a palette colours the backgrounds and cards, not only the accent. Stronger doubles the lean and tints Marigold
   and Bluebell; Strongest also leans every palette toward its own colour (Moss greenish, Rose pinkish). Black
