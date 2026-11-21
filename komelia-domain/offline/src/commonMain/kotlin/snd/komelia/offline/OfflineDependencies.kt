@@ -12,6 +12,7 @@ import snd.komelia.offline.mediacontainer.BookContentExtractors
 import snd.komelia.offline.sync.BookDownloadService
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.offline.tasks.OfflineTaskEmitter
+import snd.komelia.offline.tasks.TaskFailure
 import snd.komga.client.sse.KomgaEvent
 
 data class OfflineDependencies(
@@ -42,4 +43,6 @@ data class OfflineDependencies(
     val komgaServerEvents: MutableSharedFlow<KomgaEvent>? = null,
     /** fork: writes downloaded books' metadata files (see [DownloadSidecarWriter]) */
     val downloadSidecars: DownloadSidecarWriter? = null,
+    /** fork: background tasks that failed (see [TaskFailure]) */
+    val taskFailures: SharedFlow<TaskFailure>? = null,
 )

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.tasks
 
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -33,6 +34,8 @@ class TaskProcessor(
     private val taskHandler: TaskHandler,
     private val taskAddedEvents: SharedFlow<TaskAddedEvent>,
     private val logJournalRepository: LogJournalRepository,
+    /** fork: tasks that failed, for the app to show (see [TaskFailure]) */
+    private val taskFailures: MutableSharedFlow<TaskFailure>? = null,
 ) {
 
     private val processorScope = CoroutineScope(
@@ -77,6 +80,7 @@ class TaskProcessor(
             logger.catching(e)
             logJournalRepository.logError(e) { "Task processing error" }
             tasksRepository.delete(task.uniqueName)
+            taskFailures?.emit(TaskFailure(task.task, e))
         } finally {
             taskFinishedEvents.emit(jobId)
         }

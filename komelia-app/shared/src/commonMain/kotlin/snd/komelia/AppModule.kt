@@ -182,6 +182,11 @@ abstract class AppModule {
                 isOffline = isOffline,
             )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
         }
+        // fork: a background task the user asked for that failed (a series download while the server was down, a
+        // delete) shows like any other error; it used to go to the offline log only, so nothing visible happened
+        offlineModule?.taskFailures
+            ?.onEach { failure -> if (failure.concernsTheUser) appNotifications.addErrorNotification(failure.error) }
+            ?.launchIn(initScope)
 
         // fork: local libraries (folders on this device) are read from the device whatever the data source
         val localLookup = offlineRepositories?.let { repos ->

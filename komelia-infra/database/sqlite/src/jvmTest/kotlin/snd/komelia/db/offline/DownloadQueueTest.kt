@@ -2,6 +2,11 @@
 package snd.komelia.db.offline
 
 import kotlinx.coroutines.runBlocking
+import kotlin.test.assertIs
+import snd.komelia.offline.tasks.TaskFailure
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import snd.komelia.db.KomeliaDatabase
 import snd.komelia.offline.sync.model.OfflineLogEntry
 import snd.komelia.offline.tasks.model.TaskData
@@ -53,6 +58,25 @@ class DownloadQueueTest {
             finishedFiles(),
         )
         env.eventually("the queue is empty") { env.repositories.tasksRepository.takeNew() == null }
+    }
+
+    @Test
+    fun aSeriesDownloadThatCannotListItsBooksIsReported() = runBlocking {
+        // the server fails while the series' books are being listed (e.g. it went down just then)
+        komga.failWith = { path -> if (path == "/api/v1/books/list") 503 else null }
+        val failures = mutableListOf<TaskFailure>()
+        val watching = launch(Dispatchers.Default) { checkNotNull(env.offline.taskFailures).collect { failures += it } }
+        delay(100)
+
+        env.offline.taskEmitter.downloadSeries(KomgaSeriesId(saga.id))
+
+        // used to go to the offline log only, so tapping Download did nothing visible
+        env.eventually("the failure is reported") { failures.isNotEmpty() }
+        val failure = failures.single()
+        assertIs<TaskData.DownloadSeries>(failure.task)
+        assertTrue(failure.concernsTheUser)
+        assertEquals(emptyList(), finishedFiles())
+        watching.cancel()
     }
 
     @Test

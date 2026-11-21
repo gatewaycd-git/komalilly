@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.tasks.TaskFailure
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import io.github.vinceglb.filekit.PlatformFile
@@ -297,11 +298,14 @@ abstract class OfflineModule(
             komgaBookClient = komgaClientFactory.bookClient(),
             localLibraryRepository = repositories.localLibraryRepository,
         )
+        // fork: failed background tasks, shown by the app (a failed series download used to be silent)
+        val taskFailures = MutableSharedFlow<TaskFailure>(extraBufferCapacity = 16)
         val taskProcessor = TaskProcessor(
             tasksRepository = repositories.tasksRepository,
             taskHandler = taskHandler,
             taskAddedEvents = taskAddedEventFlow,
             logJournalRepository = repositories.logJournalRepository,
+            taskFailures = taskFailures,
         )
 
         // fork: the Komga copy (details of every Komga series and book), made on the first sync
@@ -447,6 +451,7 @@ abstract class OfflineModule(
             komgaCopySync = komgaCopySync,
             komgaServerEvents = komgaServerEvents,
             downloadSidecars = downloadSidecars,
+            taskFailures = taskFailures,
         )
     }
 

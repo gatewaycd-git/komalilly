@@ -214,6 +214,10 @@ Changes compared to upstream:
   (the same user again) was folded into it, so progress read offline in between waited for the next sign-in. Going
   offline now stops a running sync and each sign-in starts a fresh one
   (`ReadProgressSyncTest.signingInAgainWhileASyncIsRunningSyncsAgain`).
+- **Failed background tasks are shown**: "Download" on a series lists its books in a background task; when that
+  failed (the server went down just then) it was only written to the offline log, so tapping Download did nothing
+  visible. Background tasks the user asked for (series downloads, deletes) now report failures like any other
+  error (`TaskFailure`, `DownloadQueueTest.aSeriesDownloadThatCannotListItsBooksIsReported`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
