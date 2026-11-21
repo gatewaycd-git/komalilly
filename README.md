@@ -229,6 +229,9 @@ Changes compared to upstream:
   have (`\ / : * ? " < > |`) have them replaced by "_" before a folder is looked for or made, as Android does when
   it makes one. "Comics: English" on an SD card got a new "(1)" folder per download, and on Windows the name came
   out mangled. Downloads already made keep their paths (`DownloadFolderNameTest`).
+- **Upstream #137, a long tag list crashed the filters**: "Show more" on a few hundred tags (common with Komf) made
+  the menu measure every chip side by side, wider than Compose can represent. The tag rows now have a width limit,
+  the menu's own (`TagsRowTest`, the first test that draws a piece of screen; it reproduced the exact crash).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

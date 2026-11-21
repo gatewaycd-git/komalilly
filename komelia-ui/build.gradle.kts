@@ -127,10 +127,13 @@ kotlin {
             implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
-        // fork: theme contrast checks (ThemeContrastTest), Go online steps (GoOnlineTest)
+        // fork: theme contrast checks (ThemeContrastTest), Go online steps (GoOnlineTest), and screen pieces drawn
+        // for real (TagsRowTest)
         jvmTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
         }
 
         wasmJsMain.dependencies {

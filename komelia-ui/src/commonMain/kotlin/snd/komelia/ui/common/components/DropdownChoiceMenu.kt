@@ -771,7 +771,7 @@ private fun TagFilterDropdownContent(
 }
 
 @Composable
-private fun TagsRow(
+internal fun TagsRow(
     tags: List<String>,
     includeTags: List<String>,
     excludeTags: List<String>,
@@ -783,7 +783,10 @@ private fun TagsRow(
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
-        modifier = Modifier.animateContentSize()
+        // fork (upstream #137): a menu measures this at its natural width, all the chips side by side, which with a
+        // few hundred tags is too wide for Compose to represent ("Can't represent a width"): a crash on "Show more".
+        // A width limit (the menu's own) caps that natural width too
+        modifier = Modifier.widthIn(max = 800.dp).animateContentSize()
     ) {
         tagsToTake.forEach { tag ->
             val includeType = when {
