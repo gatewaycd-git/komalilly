@@ -115,10 +115,11 @@ class KeepNextDownloader(
             val firstOpen = books.indexOfFirst { it.readProgress?.completed != true }
             if (firstOpen < 0) return
             val targets = books.drop(firstOpen)
-                .filter { it.readProgress?.completed != true }
+                // unavailable (deleted on the server) books have no file to download, so they don't count among
+                // the next [count]: skipped before picking them, so the next readable book is kept instead
+                .filter { it.readProgress?.completed != true && !it.deleted }
                 .take(count)
-                // unavailable (deleted on the server) books have no file to download
-                .filter { !it.downloaded && !it.deleted }
+                .filter { !it.downloaded }
             for (book in targets) {
                 val queue = mutex.withLock { requested.add(book.id) }
                 if (queue) {

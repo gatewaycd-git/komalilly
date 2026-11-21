@@ -145,6 +145,22 @@ class DownloadsMoverTest {
     }
 
     @Test
+    fun aFolderWhoseNameStartsLikeTheNewOneStillMoves() {
+        // the new folder is "Komelia", the old one "Komelia2": a text-prefix check took the old books for moved
+        val newPlace = temp.resolve("Komelia").apply { mkdirs() }
+        val oldPlace = temp.resolve("Komelia2")
+        val oldFile = oldPlace.resolve(seriesFolder).resolve("Volume 01.cbz")
+        oldFile.parentFile.mkdirs()
+        oldFile.writeText("content of b1")
+        books.items[KomgaBookId("b1")] = book("b1", "Volume 01.cbz", PlatformFile(oldFile))
+
+        val result = runBlocking { mover(this).moveAll(PlatformFile(oldPlace), PlatformFile(newPlace)) }
+
+        assertEquals(DownloadsMover.Result(moved = 1, failed = 0), result)
+        assertEquals("content of b1", newPlace.resolve(seriesFolder).resolve("Volume 01.cbz").readText())
+    }
+
+    @Test
     fun movingAgainHasNothingLeftToDo() {
         downloadedBook("b1", "Volume 01.cbz")
         move()

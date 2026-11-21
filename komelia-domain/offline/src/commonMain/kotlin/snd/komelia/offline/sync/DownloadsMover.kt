@@ -6,6 +6,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.offline.local.LocalDevice
+import snd.komelia.offline.local.LocalFolderGuard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
@@ -81,7 +82,9 @@ class DownloadsMover(
                 for (series in seriesRepository.findAllByLibraryId(library.id)) {
                     for (book in bookRepository.findAll(series.id)) {
                         if (!book.fileDownloaded || book.deleted) continue
-                        if (book.fileDownloadPath.locationKey().startsWith(destinationKey)) continue
+                        // already there: inside the new folder itself, not merely a folder whose name starts the same
+                        // ("Komelia2" isn't inside "Komelia"; such books were skipped and never moved)
+                        if (LocalFolderGuard.isInside(book.fileDownloadPath.locationKey(), destinationKey)) continue
                         val libraryFolder = uniqueDirectoryName(library.name, library.id.value)
                         val seriesFolder = uniqueDirectoryName(series.name, series.id.value)
                         add(Triple(serverDirectoryName(server.url), libraryFolder to seriesFolder, book))
@@ -96,7 +99,8 @@ class DownloadsMover(
         for ((serverName, folders, book) in work) {
             val (libraryName, seriesName) = folders
             val target = runCatching {
-                prepareOutput(to, serverName, libraryName, seriesName, Path(book.url).name)
+                // the same safe name a download gets (upstream #113)
+                prepareOutput(to, serverName, libraryName, seriesName, safeFileName(Path(book.url).name))
             }.getOrElse {
                 logger.warn(it) { "Can't prepare ${book.url} in the new location" }
                 failed++

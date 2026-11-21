@@ -246,6 +246,11 @@ Changes compared to upstream:
   one speed tracker, so a pinch (two fingers moving apart) read as one finger jumping across the screen, and the
   fling after it scrolled far, often backwards. One finger is followed now, each gesture is measured afresh, and a
   gesture that had two fingers down doesn't fling (`GestureVelocity`, `GestureVelocityTest`).
+- **Moving downloads to a new folder**: books in a folder whose name merely starts like the new one ("Komelia2" when
+  moving to "Komelia") were taken for already moved and left behind; the check now needs the new folder itself
+  (`DownloadsMoverTest.aFolderWhoseNameStartsLikeTheNewOneStillMoves`). Moved books also get the safe file names
+  downloads get. **Keep next books downloaded** skips books Komga marks unavailable before picking the next ones,
+  so the next readable book is kept instead of one fewer.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
