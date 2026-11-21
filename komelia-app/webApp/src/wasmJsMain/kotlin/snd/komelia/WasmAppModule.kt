@@ -4,8 +4,7 @@ package snd.komelia
 import coil3.PlatformContext
 import coil3.memory.MemoryCache
 import com.juul.indexeddb.Database
-import io.ktor.client.*
-import io.ktor.client.engine.js.*
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.io.files.Path

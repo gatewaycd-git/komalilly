@@ -85,7 +85,9 @@ class SeriesScreen(
         val komgaEvents = LocalKomgaEvents.current
         LaunchedEffect(vm) {
             vm.refreshDownloadedCount()
-            launch { downloadEvents?.collect { if (it is DownloadEvent.BookDownloadCompleted) vm.refreshDownloadedCount() } }
+            launch {
+                downloadEvents?.collect { if (it is DownloadEvent.BookDownloadCompleted) vm.refreshDownloadedCount() }
+            }
             komgaEvents.collect { vm.refreshDownloadedCount() }
         }
 

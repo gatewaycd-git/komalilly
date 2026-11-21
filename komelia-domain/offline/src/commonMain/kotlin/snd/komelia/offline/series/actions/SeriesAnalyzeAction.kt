@@ -1,10 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.series.actions
 
 import snd.komelia.offline.action.OfflineAction
 import snd.komga.client.series.KomgaSeriesId
 
-class SeriesAnalyzeAction(
-) : OfflineAction {
+class SeriesAnalyzeAction : OfflineAction {
 
     suspend fun run(
         seriesId: KomgaSeriesId,

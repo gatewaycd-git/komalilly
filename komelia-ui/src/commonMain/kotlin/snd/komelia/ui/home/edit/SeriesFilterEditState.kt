@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit
 
 import androidx.compose.ui.unit.Dp
@@ -598,7 +599,9 @@ class SeriesMatchConditionState(
     }
 
 
-    private fun toSeriesCondition(conditions: List<KomgaSearchCondition.SeriesCondition>): KomgaSearchCondition.SeriesCondition {
+    private fun toSeriesCondition(
+        conditions: List<KomgaSearchCondition.SeriesCondition>
+    ): KomgaSearchCondition.SeriesCondition {
         return when (matchType.value) {
             MatchType.Any -> KomgaSearchCondition.AnyOfSeries(conditions)
             MatchType.All -> KomgaSearchCondition.AllOfSeries(conditions)

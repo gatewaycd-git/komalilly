@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import snd.komelia.color.repository.BookColorCorrectionRepository
@@ -15,8 +16,7 @@ import snd.komelia.settings.SecretsRepository
 class CoreModule(
     val appRepositories: AppRepositories,
     private val offlineModule: OfflineModule
-) {
-}
+)
 
 data class AppRepositories(
     val settingsRepository: CommonSettingsRepository,

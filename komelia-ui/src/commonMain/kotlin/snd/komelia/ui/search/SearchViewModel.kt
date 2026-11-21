@@ -117,7 +117,8 @@ class SearchViewModel(
                 KomgaPageRequest(
                     pageIndex = pageNumber - 1,
                     size = 10,
-                    sort = if (query.isBlank()) KomgaSort.KomgaSeriesSort.byLastModifiedDateDesc() else KomgaSort.Unsorted
+                    sort = if (query.isBlank()) KomgaSort.KomgaSeriesSort.byLastModifiedDateDesc()
+                        else KomgaSort.Unsorted
                 )
             )
 
@@ -142,7 +143,8 @@ class SearchViewModel(
                 KomgaPageRequest(
                     pageIndex = pageNumber - 1,
                     size = 10,
-                    sort = if (query.isBlank()) KomgaSort.KomgaBooksSort.byLastModifiedDateDesc() else KomgaSort.Unsorted
+                    sort = if (query.isBlank()) KomgaSort.KomgaBooksSort.byLastModifiedDateDesc()
+                        else KomgaSort.Unsorted
                 )
             )
 

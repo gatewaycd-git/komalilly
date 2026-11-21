@@ -211,19 +211,34 @@ fun OfflineDownloadsContent(
                     stringResource(Res.string.settings_offline_mode_storage_location_change)
                 )
             }
-            Button(onClick = onStorageLocationReset) { Text(stringResource(Res.string.settings_offline_mode_storage_location_reset)) }
+            Button(onClick = onStorageLocationReset) {
+                Text(stringResource(Res.string.settings_offline_mode_storage_location_reset))
+            }
         }
         // fork: how the move is going, right under the buttons that started it
         if (moveProgress != null) {
             if (!moveProgress.finished) {
-                Text(stringResource(Res.string.settings_offline_moving_downloads, moveProgress.done, moveProgress.total))
+                Text(
+                    stringResource(Res.string.settings_offline_moving_downloads, moveProgress.done, moveProgress.total)
+                )
                 if (moveProgress.total == 0) LinearProgressIndicator(Modifier.fillMaxWidth())
-                else LinearProgressIndicator(progress = { moveProgress.done / moveProgress.total.toFloat() }, modifier = Modifier.fillMaxWidth())
+                else LinearProgressIndicator(
+                    progress = { moveProgress.done / moveProgress.total.toFloat() },
+                    modifier = Modifier.fillMaxWidth()
+                )
             } else if (moveProgress.total > 0) {
                 Text(
-                    if (moveProgress.failed == 0) stringResource(Res.string.settings_offline_moved_downloads, moveProgress.done)
-                    else stringResource(Res.string.settings_offline_moved_downloads_failed, moveProgress.done, moveProgress.failed),
-                    color = if (moveProgress.failed == 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                    if (moveProgress.failed == 0) stringResource(
+                        Res.string.settings_offline_moved_downloads,
+                        moveProgress.done
+                    )
+                    else stringResource(
+                        Res.string.settings_offline_moved_downloads_failed,
+                        moveProgress.done,
+                        moveProgress.failed
+                    ),
+                    color = if (moveProgress.failed == 0) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.error,
                 )
             }
         }

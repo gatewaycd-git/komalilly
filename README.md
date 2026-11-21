@@ -507,7 +507,9 @@ Changes compared to upstream:
   app's own Kotlin before the tests. The findings that were already there when it was added (mostly upstream code)
   are recorded in `config/detekt/baseline.xml` and don't fail the build; a new one does. It also enforces a fork
   rule: screens must use the fork's `Button` wrappers, not Material's. `./gradlew detektBaseline` re-records the
-  baseline.
+  baseline. Clean-up of every file, upstream ones included, is under way (738 findings at the start): long lines
+  are wrapped where a reader would pause (named values instead of tangled one-liners), Ktor wildcard imports are
+  explicit, and small rules (empty constructors, constants, a stray `printStackTrace`) are fixed.
 - **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
   failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
   from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server

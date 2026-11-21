@@ -94,9 +94,15 @@ class SettingsNavigationViewModel(
         settingsRepository.putThemeSettings(theme.value.copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT))
     }
 
-    fun setWifiOnly(enabled: Boolean) = screenModelScope.launch { offlineSettingsRepository?.putWifiOnlyDownloads(enabled) }
-    fun setPreferDownloads(enabled: Boolean) = screenModelScope.launch { offlineSettingsRepository?.putPreferLocalContent(enabled) }
-    fun setAutoOffline(enabled: Boolean) = screenModelScope.launch { offlineSettingsRepository?.putAutoOfflineOnStartup(enabled) }
+    fun setWifiOnly(enabled: Boolean) = screenModelScope.launch {
+        offlineSettingsRepository?.putWifiOnlyDownloads(enabled)
+    }
+    fun setPreferDownloads(enabled: Boolean) = screenModelScope.launch {
+        offlineSettingsRepository?.putPreferLocalContent(enabled)
+    }
+    fun setAutoOffline(enabled: Boolean) = screenModelScope.launch {
+        offlineSettingsRepository?.putAutoOfflineOnStartup(enabled)
+    }
     fun setLayout(layout: SettingsLayout) = screenModelScope.launch { settingsRepository.putSettingsLayout(layout) }
 
     val showFileDetails = settingsRepository.getShowFileDetails().stateIn(screenModelScope, Eagerly, false)
@@ -127,7 +133,9 @@ class SettingsNavigationViewModel(
         screenModelScope.launch { settingsRepository.putHideLocalEditTools(hide) }
     fun setAddLocalLibraryInMenu(add: Boolean) =
         screenModelScope.launch { settingsRepository.putAddLocalLibraryInMenu(add) }
-    fun setLibraryButtonHomeOnly(homeOnly: Boolean) = screenModelScope.launch { settingsRepository.putLibraryButtonHomeOnly(homeOnly) }
+    fun setLibraryButtonHomeOnly(homeOnly: Boolean) = screenModelScope.launch {
+        settingsRepository.putLibraryButtonHomeOnly(homeOnly)
+    }
     fun setEndlessScroll(enabled: Boolean) = screenModelScope.launch { settingsRepository.putEndlessScroll(enabled) }
     fun setShowDeleted(show: Boolean) = screenModelScope.launch { settingsRepository.putShowDeleted(show) }
     fun setShowFileDetails(show: Boolean) = screenModelScope.launch { settingsRepository.putShowFileDetails(show) }

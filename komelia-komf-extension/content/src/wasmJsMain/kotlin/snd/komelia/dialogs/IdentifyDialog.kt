@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.dialogs
 
 import androidx.compose.foundation.layout.Box
@@ -100,7 +101,10 @@ fun LibraryAutoIdentifyDialog(
                 modifier = Modifier.fillMaxSize().padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Launch auto identification job for entire library? This action might take a long time for big libraries\nContinue?")
+                Text(
+                    "Launch auto identification job for entire library? " +
+                        "This action might take a long time for big libraries\nContinue?"
+                )
             }
         },
         controlButtons = {

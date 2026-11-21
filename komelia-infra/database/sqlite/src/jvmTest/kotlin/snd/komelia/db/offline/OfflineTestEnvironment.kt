@@ -72,7 +72,8 @@ class OfflineTestEnvironment(
         offlineSettingsRepository = ExposedOfflineSettingsRepository(database.offline).let { repo ->
             OfflineSettingsRepositoryWrapper(
                 SettingsStateWrapper(
-                    settings = runBlocking { repo.get() } ?: OfflineSettings(downloadDirectory = PlatformFile(downloads)),
+                    settings = runBlocking { repo.get() }
+                        ?: OfflineSettings(downloadDirectory = PlatformFile(downloads)),
                     saveSettings = repo::save
                 )
             )

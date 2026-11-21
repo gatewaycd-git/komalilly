@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image.wasm.messages
 
 import snd.komelia.image.wasm.messages.WorkerMessageType.CLOSE
@@ -7,8 +8,7 @@ external interface CloseImageRequest : WorkerMessage {
     val imageId: Int
 }
 
-external interface CloseImageResponse : WorkerMessage {
-}
+external interface CloseImageResponse : WorkerMessage
 
 internal fun closeImageRequest(
     requestId: Int,

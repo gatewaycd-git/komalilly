@@ -138,7 +138,10 @@ private fun DesktopContent(title: String, content: @Composable ColumnScope.() ->
         Spacer(Modifier.height(50.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 30.dp)) {
             // fork: pages opened from a section (e.g. Account > My account) can go back to it
-            if (navigator?.canPop == true) IconButton(onClick = { navigator.pop() }, modifier = Modifier.cursorForHand()) {
+            if (navigator?.canPop == true) IconButton(
+                onClick = { navigator.pop() },
+                modifier = Modifier.cursorForHand()
+            ) {
                 Icon(Icons.AutoMirrored.Default.ArrowBack, null)
             }
             Text(title, style = MaterialTheme.typography.titleLarge)

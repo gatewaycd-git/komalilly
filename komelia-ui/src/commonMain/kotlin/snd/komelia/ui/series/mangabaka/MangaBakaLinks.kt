@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.mangabaka
 
 import androidx.compose.foundation.MutatorMutex
@@ -96,8 +97,12 @@ private fun LinkSubGroup(subgroup: MangaBakaLinksState.LinkSubGroup) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         for (link in subgroup.links) {
                             TooltipBox(
-                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                                state = rememberTooltipState(mutatorMutex = LinkTooltipMutatorMutex.linkUrlMutatorMutex),
+                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                    TooltipAnchorPosition.Above
+                                ),
+                                state = rememberTooltipState(
+                                    mutatorMutex = LinkTooltipMutatorMutex.linkUrlMutatorMutex
+                                ),
                                 tooltip = { PlainTooltip(maxWidth = 300.dp) { Text(link.url) } }
                             ) {
                                 if (link.name == "x.com") {

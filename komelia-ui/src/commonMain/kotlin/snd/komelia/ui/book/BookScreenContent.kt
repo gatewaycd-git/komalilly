@@ -201,7 +201,10 @@ fun BookScreenContent(
                             title()
                             actions()
                             if (page.wide) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(32.dp), modifier = Modifier.padding(top = 4.dp)) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(32.dp),
+                                    modifier = Modifier.padding(top = 4.dp)
+                                ) {
                                     Box(Modifier.weight(1.4f, fill = false)) { summary() }
                                     Box(Modifier.weight(1f)) { details() }
                                 }

@@ -34,7 +34,9 @@ class ReadListScreen(val readListId: KomgaReadListId) : ReloadableScreen {
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel("${readListId.value}:${LocalDataSourceKey.current}") { viewModelFactory.getReadListViewModel(readListId) }
+        val vm = rememberScreenModel("${readListId.value}:${LocalDataSourceKey.current}") {
+            viewModelFactory.getReadListViewModel(readListId)
+        }
         val reloadEvents = LocalReloadEvents.current
         LaunchedEffect(vm) {
             vm.initialize()

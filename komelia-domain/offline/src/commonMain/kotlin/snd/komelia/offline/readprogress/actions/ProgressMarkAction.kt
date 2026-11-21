@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.readprogress.actions
 
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,7 +27,9 @@ class ProgressMarkAction(
     ) {
         transactionTemplate.execute {
             val media = mediaRepository.get(bookId)
-            require(page in 1..media.pageCount) { "Page argument ($page) must be within 1 and book page count (${media.pageCount})" }
+            require(page in 1..media.pageCount) {
+                "Page argument ($page) must be within 1 and book page count (${media.pageCount})"
+            }
 
             val locator =
                 if (media.mediaProfile == MediaProfile.EPUB) {

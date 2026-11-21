@@ -126,7 +126,8 @@ fun KomgaSearchOperator.StringOp.toCondition(field: Column<String>) =
 private fun Instant.toLocalDateUtc() = this.toLocalDateTime(UTC).date
 
 infix fun ExpressionWithColumnType<String?>.equalsIgnoreCaseNullable(t: String): Op<Boolean> = this.lowerCase().eq(t)
-infix fun ExpressionWithColumnType<String?>.notEqualsIgnoreCaseNullable(t: String): Op<Boolean> = this.lowerCase().neq(t)
+infix fun ExpressionWithColumnType<String?>.notEqualsIgnoreCaseNullable(t: String): Op<Boolean> = this.lowerCase()
+    .neq(t)
 
 infix fun ExpressionWithColumnType<String>.equalsIgnoreCase(t: String): Op<Boolean> = this.lowerCase().eq(t)
 infix fun ExpressionWithColumnType<String>.notEqualsIgnoreCase(t: String): Op<Boolean> = this.lowerCase().neq(t)

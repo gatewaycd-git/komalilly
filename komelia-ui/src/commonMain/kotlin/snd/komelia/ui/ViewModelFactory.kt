@@ -735,7 +735,8 @@ class ViewModelFactory(
         return KomfSettingsViewModel(
             komfConfigClient = dependencies.komfClientFactory.configClient(),
             komgaMediaServerClient = dependencies.komfClientFactory.mediaServerClient(KOMGA),
-            kavitaMediaServerClient = if (enableKavita) dependencies.komfClientFactory.mediaServerClient(KAVITA) else null,
+            kavitaMediaServerClient = if (enableKavita) dependencies.komfClientFactory.mediaServerClient(KAVITA)
+                else null,
             appNotifications = dependencies.appNotifications,
             settingsRepository = appRepositories.komfSettingsRepository,
             integrationToggleEnabled = integrationToggleEnabled,

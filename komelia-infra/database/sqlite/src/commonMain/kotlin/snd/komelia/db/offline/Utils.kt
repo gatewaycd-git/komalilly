@@ -18,7 +18,10 @@ import snd.komga.client.common.Sort
  * Like Komga's `sort=a,b,asc`, a property may list several comma-separated fields sharing one direction
  * (used for "series, then number" because the client can't send more than one order).
  */
-fun KomgaSort.Order.toSortFields(sorts: Map<String, ExpressionWithColumnType<out Any?>>): List<Pair<Expression<*>, SortOrder>> {
+fun KomgaSort.Order.toSortFields(
+    sorts: Map<String,
+    ExpressionWithColumnType<out Any?>>
+): List<Pair<Expression<*>, SortOrder>> {
     val order = when (direction) {
         ASC -> SortOrder.ASC
         DESC -> SortOrder.DESC

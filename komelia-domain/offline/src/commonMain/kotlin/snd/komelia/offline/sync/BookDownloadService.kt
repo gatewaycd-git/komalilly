@@ -3,10 +3,22 @@ package snd.komelia.offline.sync
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.vinceglb.filekit.PlatformFile
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import io.ktor.utils.io.*
-import io.ktor.utils.io.core.*
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.URLBuilder
+import io.ktor.http.Url
+import io.ktor.http.append
+import io.ktor.http.headers
+import io.ktor.utils.io.close
+import io.ktor.utils.io.core.String
+import io.ktor.utils.io.core.append
+import io.ktor.utils.io.core.build
+import io.ktor.utils.io.core.discard
+import io.ktor.utils.io.core.writePacket
+import io.ktor.utils.io.counted
+import io.ktor.utils.io.discard
+import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.totalBytesRead
+import io.ktor.utils.io.writePacket
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow

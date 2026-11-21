@@ -80,8 +80,9 @@ class DownloadsMover(
                     for (book in bookRepository.findAll(series.id)) {
                         if (!book.fileDownloaded || book.deleted) continue
                         if (book.fileDownloadPath.locationKey().startsWith(destinationKey)) continue
-                        add(Triple(serverDirectoryName(server.url), uniqueDirectoryName(library.name, library.id.value) to
-                            uniqueDirectoryName(series.name, series.id.value), book))
+                        val libraryFolder = uniqueDirectoryName(library.name, library.id.value)
+                        val seriesFolder = uniqueDirectoryName(series.name, series.id.value)
+                        add(Triple(serverDirectoryName(server.url), libraryFolder to seriesFolder, book))
                     }
                 }
             }

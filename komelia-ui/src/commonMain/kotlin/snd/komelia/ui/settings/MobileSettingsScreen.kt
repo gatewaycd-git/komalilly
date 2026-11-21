@@ -105,7 +105,10 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
                     Box(Modifier.weight(1f)) {
                     Navigator(screen = section.screen(), onBackPressed = null, key = "settings-pane") { pane ->
                         val open: (SettingsSection) -> Unit = { section = it; pane.replaceAll(it.screen()) }
-                        CompositionLocalProvider(LocalSettingsInPane provides true, LocalSettingsNavigation provides vm) {
+                        CompositionLocalProvider(
+                            LocalSettingsInPane provides true,
+                            LocalSettingsNavigation provides vm
+                        ) {
                             Row(Modifier.fillMaxSize()) {
                                 SettingsHubForLayout(
                                     layout, vm, section, open,

@@ -160,8 +160,10 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
 
         SettingsSection.OFFLINE -> stringResource(
             Res.string.settings_sum_two,
-            stringResource(if (vm.wifiOnly.collectAsState().value) Res.string.settings_sum_wifi_only else Res.string.settings_sum_any_network),
-            stringResource(if (vm.preferDownloads.collectAsState().value) Res.string.settings_sum_prefer_downloads else Res.string.settings_sum_stream)
+            stringResource(if (vm.wifiOnly.collectAsState().value) Res.string.settings_sum_wifi_only
+                else Res.string.settings_sum_any_network),
+            stringResource(if (vm.preferDownloads.collectAsState().value) Res.string.settings_sum_prefer_downloads
+                else Res.string.settings_sum_stream)
         )
 
         SettingsSection.ACCOUNT -> {
@@ -271,20 +273,41 @@ fun SettingsHubSearch(
         }
 
         val offlineAvailable = LocalOfflineAvailable.current
-        val dark = ThemeBuilder.resolveMode(vm.theme.collectAsState().value.mode, isSystemInDarkTheme()) != ThemeMode.LIGHT
+        val dark = ThemeBuilder.resolveMode(vm.theme.collectAsState().value.mode, isSystemInDarkTheme()) != ThemeMode
+            .LIGHT
         Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuickTile(Icons.Default.DarkMode, stringResource(Res.string.settings_quick_dark), dark, Modifier.weight(1f)) { vm.setDarkMode(!dark) }
+                QuickTile(
+                    Icons.Default.DarkMode,
+                    stringResource(Res.string.settings_quick_dark),
+                    dark,
+                    Modifier.weight(1f)
+                ) { vm.setDarkMode(!dark) }
                 if (offlineAvailable) {
                     val wifi = vm.wifiOnly.collectAsState().value
-                    QuickTile(Icons.Default.Wifi, stringResource(Res.string.settings_quick_wifi), wifi, Modifier.weight(1f)) { vm.setWifiOnly(!wifi) }
+                    QuickTile(
+                        Icons.Default.Wifi,
+                        stringResource(Res.string.settings_quick_wifi),
+                        wifi,
+                        Modifier.weight(1f)
+                    ) { vm.setWifiOnly(!wifi) }
                 }
             }
             if (offlineAvailable) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val auto = vm.autoOffline.collectAsState().value
                 val prefer = vm.preferDownloads.collectAsState().value
-                QuickTile(Icons.Default.CloudOff, stringResource(Res.string.settings_quick_auto_offline), auto, Modifier.weight(1f)) { vm.setAutoOffline(!auto) }
-                QuickTile(Icons.Default.TabletAndroid, stringResource(Res.string.settings_quick_prefer), prefer, Modifier.weight(1f)) { vm.setPreferDownloads(!prefer) }
+                QuickTile(
+                    Icons.Default.CloudOff,
+                    stringResource(Res.string.settings_quick_auto_offline),
+                    auto,
+                    Modifier.weight(1f)
+                ) { vm.setAutoOffline(!auto) }
+                QuickTile(
+                    Icons.Default.TabletAndroid,
+                    stringResource(Res.string.settings_quick_prefer),
+                    prefer,
+                    Modifier.weight(1f)
+                ) { vm.setPreferDownloads(!prefer) }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -311,22 +334,38 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.local_libraries_title), stringResource(Res.string.local_libraries_add)))
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.settings_endless_scroll),
             stringResource(Res.string.settings_hide_library_tools),
-            stringResource(Res.string.appearance_show_deleted), stringResource(Res.string.appearance_show_file_details)))
+            stringResource(Res.string.appearance_show_deleted), stringResource(
+                Res.string.appearance_show_file_details
+            )))
         addAll(e(SettingsSection.READING, stringResource(Res.string.settings_search_page_previews),
-            stringResource(Res.string.settings_image_volume_key_navigation), stringResource(Res.string.settings_image_preload_downloaded),
-            stringResource(Res.string.settings_image_clear_cache), stringResource(Res.string.settings_navigation_epub_reader)))
+            stringResource(Res.string.settings_image_volume_key_navigation), stringResource(
+                Res.string.settings_image_preload_downloaded
+            ),
+            stringResource(Res.string.settings_image_clear_cache), stringResource(
+                Res.string.settings_navigation_epub_reader
+            )))
         addAll(e(SettingsSection.OFFLINE, stringResource(Res.string.settings_offline_mode_wifi_only),
-            stringResource(Res.string.settings_offline_mode_prefer_local_content), stringResource(Res.string.settings_offline_mode_check_outdated),
-            stringResource(Res.string.settings_offline_mode_auto_offline), stringResource(Res.string.settings_offline_mode_storage_location),
+            stringResource(Res.string.settings_offline_mode_prefer_local_content), stringResource(
+                Res.string.settings_offline_mode_check_outdated
+            ),
+            stringResource(Res.string.settings_offline_mode_auto_offline), stringResource(
+                Res.string.settings_offline_mode_storage_location
+            ),
             stringResource(Res.string.downloads_title), stringResource(Res.string.storage_title)))
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.settings_navigation_my_account),
-            stringResource(Res.string.settings_navigation_my_auth_activity), stringResource(Res.string.settings_account_offline_accounts),
+            stringResource(Res.string.settings_navigation_my_auth_activity), stringResource(
+                Res.string.settings_account_offline_accounts
+            ),
             stringResource(Res.string.settings_navigation_log_out),
             stringResource(Res.string.settings_use_new_lookups),
             stringResource(Res.string.settings_allow_plain_http)))
         addAll(e(SettingsSection.SERVER, stringResource(Res.string.settings_navigation_server_general),
-            stringResource(Res.string.settings_navigation_server_users), stringResource(Res.string.settings_navigation_server_media_management),
-            stringResource(Res.string.settings_navigation_server_auth_activity), stringResource(Res.string.settings_navigation_announcements),
+            stringResource(Res.string.settings_navigation_server_users), stringResource(
+                Res.string.settings_navigation_server_media_management
+            ),
+            stringResource(Res.string.settings_navigation_server_auth_activity), stringResource(
+                Res.string.settings_navigation_announcements
+            ),
             stringResource(Res.string.settings_navigation_komf_settings)))
         addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_title),
             stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_search_in_settings),
@@ -397,7 +436,9 @@ fun HubGroup(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun RowDivider() = Box(
-    Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant)
+    Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(
+        MaterialTheme.colorScheme.outlineVariant
+    )
 )
 
 @Composable
@@ -413,7 +454,10 @@ private fun SectionRow(section: SettingsSection, summary: String, selected: Bool
     )
 }
 
-/** A tappable settings row: optional icon tile, title (with badge), a line under it, an optional value, and a chevron. */
+/**
+ * A tappable settings row: optional icon tile, title (with badge), a line under it, an optional value, and a
+ * chevron.
+ */
 @Composable
 fun HubRow(
     title: String,
@@ -427,13 +471,15 @@ fun HubRow(
     danger: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val background = if (selected) MaterialTheme.colorScheme.secondaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerLow
     val content = when {
         danger -> MaterialTheme.colorScheme.error
         selected -> MaterialTheme.colorScheme.onSecondaryContainer
         else -> MaterialTheme.colorScheme.onSurface
     }
-    val muted = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val muted = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -458,7 +504,10 @@ fun HubRow(
                         fontWeight = FontWeight.Bold,
                         color = muted,
                         modifier = Modifier.padding(start = 8.dp).clip(cornerShape(5.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 6.dp, vertical = 1.dp),
+                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(
+                                horizontal = 6.dp,
+                                vertical = 1.dp
+                            ),
                     )
                 }
             }

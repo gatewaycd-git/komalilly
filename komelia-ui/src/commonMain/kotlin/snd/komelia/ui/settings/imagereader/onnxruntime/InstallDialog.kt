@@ -160,7 +160,9 @@ private fun OrtDownloadDialogContent(
                                         color = MaterialTheme.colorScheme.secondary,
                                         textDecoration = Underline,
                                         modifier = Modifier
-                                            .clickable { uriHandler.openUri("https://developer.nvidia.com/cuda-downloads") }
+                                            .clickable {
+                                                uriHandler.openUri("https://developer.nvidia.com/cuda-downloads")
+                                            }
                                             .cursorForHand()
                                             .padding(horizontal = 5.dp),
                                     )
@@ -169,7 +171,9 @@ private fun OrtDownloadDialogContent(
                                         color = MaterialTheme.colorScheme.secondary,
                                         textDecoration = Underline,
                                         modifier = Modifier
-                                            .clickable { uriHandler.openUri("https://developer.nvidia.com/cudnn-downloads") }
+                                            .clickable {
+                                                uriHandler.openUri("https://developer.nvidia.com/cudnn-downloads")
+                                            }
                                             .cursorForHand()
                                             .padding(horizontal = 5.dp),
                                     )
@@ -187,7 +191,8 @@ private fun OrtDownloadDialogContent(
                         Column {
                             Text("TensorRT (Nvidia GPUs, requires CUDA12, cuDNN9 and TensorRT system install)")
                             Text(
-                                "Uses TensorRT to create optimized graph engine. Takes a significant time on model first load. After initial load engine is cached for future use",
+                                "Uses TensorRT to create optimized graph engine. Takes a significant time on model " +
+                                    "first load. After initial load engine is cached for future use",
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
@@ -205,7 +210,9 @@ private fun OrtDownloadDialogContent(
                                     color = MaterialTheme.colorScheme.secondary,
                                     textDecoration = Underline,
                                     modifier = Modifier
-                                        .clickable { uriHandler.openUri("https://developer.nvidia.com/cudnn-downloads") }
+                                        .clickable {
+                                            uriHandler.openUri("https://developer.nvidia.com/cudnn-downloads")
+                                        }
                                         .cursorForHand()
                                         .padding(horizontal = 5.dp),
                                 )
@@ -262,7 +269,8 @@ private fun OrtDownloadDialogContent(
                         Column {
                             Text("WebGPU (Any GPU)")
                             Text(
-                                " API for cross-platform efficient GPU access using system's underlying Vulkan, Metal, or Direct3D 12 technologies",
+                                " API for cross-platform efficient GPU access using system's underlying Vulkan, " +
+                                    "Metal, or Direct3D 12 technologies",
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }

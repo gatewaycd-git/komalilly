@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings.model
 
 import kotlinx.serialization.KSerializer
@@ -87,7 +88,7 @@ enum class TtsuBlurMode(val value: String) {
     ALL("all"),
     AFTER_TOC("afterToc");
 
-    class TtuBlurModeSerializer() : KSerializer<TtsuBlurMode> {
+    class TtuBlurModeSerializer : KSerializer<TtsuBlurMode> {
         override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("TtuBlurMode", PrimitiveKind.STRING)
         override fun deserialize(decoder: Decoder): TtsuBlurMode {
             val value = decoder.decodeString()
@@ -121,7 +122,7 @@ enum class TtuTheme(val value: String) {
     LIGHT("light-theme"),
     DARK("dark-theme");
 
-    class TtuThemeSerializer() : KSerializer<TtuTheme> {
+    class TtuThemeSerializer : KSerializer<TtuTheme> {
         override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("TtuTheme", PrimitiveKind.STRING)
         override fun deserialize(decoder: Decoder): TtuTheme {
             val value = decoder.decodeString()

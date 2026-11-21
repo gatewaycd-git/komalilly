@@ -55,7 +55,8 @@ fun textScale(size: TextSize, platform: PlatformType, width: WindowSizeClass): T
 private fun TextUnit.times(f: Float): TextUnit = if (isSpecified) this * f else this
 private fun TextStyle.scaled(f: Float) = copy(fontSize = fontSize.times(f), lineHeight = lineHeight.times(f))
 private fun TextStyle.heading(f: Float, family: FontFamily?) =
-    scaled(f).let { if (family == null) it else it.copy(fontFamily = family, fontWeight = it.fontWeight ?: FontWeight.Medium) }
+    scaled(f).let { if (family == null) it
+        else it.copy(fontFamily = family, fontWeight = it.fontWeight ?: FontWeight.Medium) }
 
 /**
  * The heading typeface picked in Settings > Appearance. Bricolage Grotesque, Literata and Fraunces are bundled (SIL

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.readlistedit
 
 import androidx.compose.runtime.derivedStateOf
@@ -32,7 +33,8 @@ class ReadListEditDialogViewModel(
     val nameValidationError by derivedStateOf {
         when {
             name.isBlank() -> "Required"
-            name != readList.name && readLists.any { it.name == this.name } -> "A read list with this name already exists"
+            name != readList.name && readLists.any { it.name == this.name } ->
+                "A read list with this name already exists"
             else -> null
         }
     }

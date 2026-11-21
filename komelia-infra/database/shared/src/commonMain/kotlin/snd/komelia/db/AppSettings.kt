@@ -37,7 +37,10 @@ data class AppSettings(
     val homeLibrary: String? = null,
     /** Browse's library ("" = all libraries, null = none picked yet: the first library). */
     val browseLibrary: String? = null,
-    /** The library button is only on Home and its choice applies to Browse too. On by default; off = separate selectors. */
+    /**
+     * The library button is only on Home and its choice applies to Browse too. On by default; off = separate
+     * selectors.
+     */
     val libraryButtonHomeOnly: Boolean = true,
     /** Experimental: the library menu ends with "+ Add local library". */
     val addLocalLibraryInMenu: Boolean = false,

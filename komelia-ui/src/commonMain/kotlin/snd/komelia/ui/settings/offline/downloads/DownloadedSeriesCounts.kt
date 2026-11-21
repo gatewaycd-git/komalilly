@@ -41,7 +41,9 @@ class DownloadedSeriesCounts(
     init {
         merge(
             downloadEvents.filter { it is DownloadEvent.BookDownloadCompleted }.map { },
-            offlineEvents.filter { it is KomgaEvent.BookDeleted || it is KomgaEvent.BookChanged || it is KomgaEvent.SeriesDeleted }.map { },
+            offlineEvents.filter {
+                it is KomgaEvent.BookDeleted || it is KomgaEvent.BookChanged || it is KomgaEvent.SeriesDeleted
+            }.map { },
         )
             .onStart { emit(Unit) }
             .debounce(500)

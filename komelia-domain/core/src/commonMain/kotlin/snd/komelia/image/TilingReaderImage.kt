@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image
 
 import androidx.compose.ui.geometry.Rect
@@ -426,7 +427,9 @@ abstract class TilingReaderImage(
             closeTileBitmaps(unusedTiles)
 
             val end = timeSource.markNow()
-            logger.info { "page ${pageId.pageNumber} completed tiled resize in ${end - start};  ${newTiles.size} tiles" }
+            logger.info {
+                "page ${pageId.pageNumber} completed tiled resize in ${end - start};  ${newTiles.size} tiles"
+            }
         }
         lastUsedScaleFactor = scaleFactor
 
@@ -478,7 +481,7 @@ abstract class TilingReaderImage(
         val delays: List<Long>?,
     )
 
-    abstract class TiledPainter() : Painter() {
+    abstract class TiledPainter : Painter() {
         abstract fun withSamplingMode(upsamplingMode: UpsamplingMode): TiledPainter
     }
 

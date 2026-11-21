@@ -60,7 +60,8 @@ class PdfRendererExtractor(private val context: Context) : PdfExtractor {
             is AndroidFile.FileWrapper ->
                 ParcelFileDescriptor.open(androidFile.file, ParcelFileDescriptor.MODE_READ_ONLY)
 
-            is AndroidFile.UriWrapper -> checkNotNull(context.contentResolver.openFileDescriptor(androidFile.uri, "r")) {
+            is AndroidFile.UriWrapper ->
+                checkNotNull(context.contentResolver.openFileDescriptor(androidFile.uri, "r")) {
                 "Failed to open file descriptor for ${androidFile.uri}"
             }
         }

@@ -508,7 +508,9 @@ private fun BookDetailedListDetails(
                     var isMenuExpanded by remember { mutableStateOf(false) }
                     IconButton(
                         onClick = { isMenuExpanded = true },
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
                     ) {
                         Icon(Icons.Default.MoreVert, null)
                     }

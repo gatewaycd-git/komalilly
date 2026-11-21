@@ -54,7 +54,8 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             userId = this[OfflineSettingsTable.userId]?.let { KomgaUserId(it) } ?: OfflineUser.ROOT,
             serverId = this[OfflineSettingsTable.serverId]?.let { OfflineMediaServerId(it) },
             downloadDirectory = PlatformFile(this[OfflineSettingsTable.downloadDirectory]),
-            readProgressSyncDate = this[OfflineSettingsTable.readProgressSyncDate]?.let { Instant.fromEpochSeconds(it) },
+            readProgressSyncDate = this[OfflineSettingsTable.readProgressSyncDate]
+                ?.let { Instant.fromEpochSeconds(it) },
             dataSyncDate = this[OfflineSettingsTable.dataSyncDate]?.let { Instant.fromEpochSeconds(it) },
             preferLocalContent = this[OfflineSettingsTable.preferLocalContent],
             serverUnreachableTimeoutSeconds = this[OfflineSettingsTable.serverUnreachableTimeout],

@@ -183,6 +183,9 @@ fun isServerUnreachable(e: Throwable): Boolean = when (e) {
 /** Ping often enough to notice an outage within roughly the configured timeout. */
 internal fun intervalFor(timeout: Duration): Duration {
     if (timeout >= DEFAULT_INTERVAL * 2) return DEFAULT_INTERVAL
-    return max(MIN_INTERVAL.inWholeMilliseconds, min(DEFAULT_INTERVAL.inWholeMilliseconds, timeout.inWholeMilliseconds / 2))
+    return max(
+        MIN_INTERVAL.inWholeMilliseconds,
+        min(DEFAULT_INTERVAL.inWholeMilliseconds, timeout.inWholeMilliseconds / 2)
+    )
         .milliseconds
 }

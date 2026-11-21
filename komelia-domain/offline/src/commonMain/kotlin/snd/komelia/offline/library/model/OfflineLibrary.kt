@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.library.model
 
 import snd.komelia.offline.server.model.OfflineMediaServerId
@@ -39,8 +40,7 @@ data class OfflineLibrary(
     val analyzeDimensions: Boolean,
     val oneshotsDirectory: String?,
     val unavailable: Boolean,
-) {
-}
+)
 
 fun KomgaLibrary.toOfflineLibrary(serverId: OfflineMediaServerId) = OfflineLibrary(
     id = this.id,

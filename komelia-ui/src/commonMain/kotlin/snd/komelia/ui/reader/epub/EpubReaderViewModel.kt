@@ -72,7 +72,8 @@ class EpubReaderViewModel(
                         when (val res = komgaState.state.value) {
                             is LoadState.Error -> mutableState.value = LoadState.Error(res.exception)
                             is LoadState.Success<Unit> -> mutableState.value = LoadState.Success(komgaState)
-                            LoadState.Loading, LoadState.Uninitialized -> error("Unreachable. failed to initialize komga epub reader")
+                            LoadState.Loading, LoadState.Uninitialized ->
+                                error("Unreachable. failed to initialize komga epub reader")
                         }
                     }
 
@@ -95,7 +96,8 @@ class EpubReaderViewModel(
                         when (val res = ttsuState.state.value) {
                             is LoadState.Error -> mutableState.value = LoadState.Error(res.exception)
                             is LoadState.Success<Unit> -> mutableState.value = LoadState.Success(ttsuState)
-                            LoadState.Loading, LoadState.Uninitialized -> error("Unreachable. failed to initialize ttsu epub reader")
+                            LoadState.Loading, LoadState.Uninitialized ->
+                                error("Unreachable. failed to initialize ttsu epub reader")
                         }
                     }
                 }

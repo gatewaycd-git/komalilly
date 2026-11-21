@@ -28,7 +28,8 @@ style:
       - 'io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*'
   ForbiddenImport:
     active: true
-    excludes: ['**/ThemedButtons.kt']
+    # the Komf browser extension doesn't use the app's UI module, so it has no button wrappers
+    excludes: ['**/ThemedButtons.kt', '**/komelia-komf-extension/**']
     forbiddenImports:
       - value: 'androidx.compose.material3.Button'
         reason: 'Use snd.komelia.ui.common.components.Button: its shape follows the Corners setting.'

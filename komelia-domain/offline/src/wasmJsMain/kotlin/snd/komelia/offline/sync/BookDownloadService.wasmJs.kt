@@ -18,7 +18,9 @@ internal actual suspend fun prepareOutput(
 private object UnsupportedDownloadTarget : DownloadTarget {
     override val sink: Sink get() = throw UnsupportedOperationException("Downloads are not supported on web")
     override val replacesExisting: Boolean = false
-    override suspend fun commit(): PlatformFile = throw UnsupportedOperationException("Downloads are not supported on web")
+    override suspend fun commit(): PlatformFile = throw UnsupportedOperationException(
+        "Downloads are not supported on web"
+    )
     override suspend fun discard() {}
 }
 

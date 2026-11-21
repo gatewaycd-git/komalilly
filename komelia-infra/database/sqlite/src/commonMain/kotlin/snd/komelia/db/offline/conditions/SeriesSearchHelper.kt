@@ -37,7 +37,9 @@ class SeriesSearchHelper(
         return search.first to search.second
     }
 
-    private fun toConditionInternal(searchCondition: KomgaSearchCondition.SeriesCondition?): Pair<Op<Boolean>, Set<RequiredJoin>> {
+    private fun toConditionInternal(
+        searchCondition: KomgaSearchCondition.SeriesCondition?
+    ): Pair<Op<Boolean>, Set<RequiredJoin>> {
         return when (searchCondition) {
             is KomgaSearchCondition.AllOfSeries -> searchCondition.toSeriesCondition()
             is KomgaSearchCondition.AnyOfSeries -> searchCondition.toSeriesCondition()
@@ -181,7 +183,8 @@ class SeriesSearchHelper(
     }
 
     private fun KomgaSearchCondition.AgeRating.toAgeRatingCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
-        return this.operator.toCondition(field = OfflineSeriesMetadataTable.ageRating) to setOf(RequiredJoin.SeriesMetadata)
+        val condition = this.operator.toCondition(field = OfflineSeriesMetadataTable.ageRating)
+        return condition to setOf(RequiredJoin.SeriesMetadata)
     }
 
     //TODO
@@ -221,11 +224,13 @@ class SeriesSearchHelper(
     }
 
     private fun KomgaSearchCondition.Language.toLanguageCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
-        return this.operator.toCondition(field = OfflineSeriesMetadataTable.language) to setOf(RequiredJoin.SeriesMetadata)
+        val condition = this.operator.toCondition(field = OfflineSeriesMetadataTable.language)
+        return condition to setOf(RequiredJoin.SeriesMetadata)
     }
 
     private fun KomgaSearchCondition.Publisher.toPublisherCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
-        return this.operator.toCondition(field = OfflineSeriesMetadataTable.publisher) to setOf(RequiredJoin.SeriesMetadata)
+        val condition = this.operator.toCondition(field = OfflineSeriesMetadataTable.publisher)
+        return condition to setOf(RequiredJoin.SeriesMetadata)
     }
 
     private fun KomgaSearchCondition.SharingLabel.toSharingLabelCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
@@ -254,6 +259,7 @@ class SeriesSearchHelper(
     }
 
     private fun KomgaSearchCondition.TitleSort.toTitleSortCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
-        return this.operator.toCondition(field = OfflineSeriesMetadataTable.titleSort) to setOf(RequiredJoin.SeriesMetadata)
+        val condition = this.operator.toCondition(field = OfflineSeriesMetadataTable.titleSort)
+        return condition to setOf(RequiredJoin.SeriesMetadata)
     }
 }

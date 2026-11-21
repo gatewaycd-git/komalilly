@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import androidx.compose.foundation.ScrollbarAdapter
@@ -110,7 +111,10 @@ fun OriginSettings(
             }
 
             Text("Firefox does not support port matching in url, enter hostname without port")
-            Text("Due to unresolved issue with Firefox, a browser restart might be required for host permissions to apply")
+            Text(
+                "Due to unresolved issue with Firefox, " +
+                    "a browser restart might be required for host permissions to apply"
+            )
         }
 
         VerticalScrollbar(ScrollbarAdapter(scrollState), Modifier.align(Alignment.TopEnd))

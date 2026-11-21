@@ -226,12 +226,16 @@ class SeriesBooksState(
                     } else pageResponse.content,
                     pageSize = pageLoadSize,
                     // a refresh asks for everything loaded at once; keep counting in normal pages
-                    totalPages = if (refreshLoaded) ((pageResponse.totalElements + pageLoadSize - 1) / pageLoadSize).coerceAtLeast(1)
+                    totalPages = if (refreshLoaded) ((pageResponse.totalElements + pageLoadSize - 1) / pageLoadSize)
+                        .coerceAtLeast(1)
                     else pageResponse.totalPages,
                     totalBooks = pageResponse.totalElements,
-                    currentPage = if (refreshLoaded) ((pageResponse.content.size + pageLoadSize - 1) / pageLoadSize).coerceAtLeast(1)
+                    currentPage = if (refreshLoaded) ((pageResponse.content.size + pageLoadSize - 1) / pageLoadSize)
+                        .coerceAtLeast(1)
                     else pageResponse.number + 1,
-                    selectedBooks = pageResponse.content.filter { it.id in currentState.value.selectedBooks.map { it.id } }
+                    selectedBooks = pageResponse.content.filter {
+                        it.id in currentState.value.selectedBooks.map { it.id }
+                    }
                 )
 
                 else -> BooksData(
@@ -390,7 +394,8 @@ class SeriesBooksState(
         },
         markAsUnread = { books -> launchWithReloadLock { books.forEach { bookApi.deleteReadProgress(it.id) } } },
         delete = { books -> launchWithReloadLock { books.forEach { bookApi.deleteBook(it.id) } } },
-        download = { books -> launchWithReloadLock { books.forEach { requireNotNull(taskEmitter).downloadBook(it.id) } } },
+        download =
+            { books -> launchWithReloadLock { books.forEach { requireNotNull(taskEmitter).downloadBook(it.id) } } },
         deleteDownloaded = { books -> launchWithReloadLock { books.forEach { taskEmitter?.deleteBook(it.id) } } }
     )
 

@@ -295,7 +295,9 @@ fun NotificationContextDialogContent(
 
         }
 
-        FilledTonalButton(onClick = state::onBookAdd) { Text(stringResource(Res.string.komf_notification_context_book_add)) }
+        FilledTonalButton(onClick = state::onBookAdd) {
+            Text(stringResource(Res.string.komf_notification_context_book_add))
+        }
     }
 }
 

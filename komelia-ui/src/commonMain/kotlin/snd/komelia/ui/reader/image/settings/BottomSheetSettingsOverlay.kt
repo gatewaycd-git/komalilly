@@ -433,7 +433,8 @@ private fun PagedModeSettings(
                 }
             )
         }
-        AnimatedVisibility(layout == PageDisplayLayout.DOUBLE_PAGES || layout == PageDisplayLayout.DOUBLE_PAGES_NO_COVER) {
+        val doublePages = layout == PageDisplayLayout.DOUBLE_PAGES || layout == PageDisplayLayout.DOUBLE_PAGES_NO_COVER
+        AnimatedVisibility(doublePages) {
             HorizontalDivider()
             val layoutOffset = pageState.layoutOffset.collectAsState().value
             SwitchWithLabel(
@@ -487,17 +488,23 @@ private fun ContinuousModeSettings(
             InputChip(
                 selected = readingDirection == ContinuousReadingDirection.TOP_TO_BOTTOM,
                 onClick = { state.onReadingDirectionChange(ContinuousReadingDirection.TOP_TO_BOTTOM) },
-                label = { Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.TOP_TO_BOTTOM))) }
+                label = {
+                    Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.TOP_TO_BOTTOM)))
+                }
             )
             InputChip(
                 selected = readingDirection == ContinuousReadingDirection.LEFT_TO_RIGHT,
                 onClick = { state.onReadingDirectionChange(ContinuousReadingDirection.LEFT_TO_RIGHT) },
-                label = { Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.LEFT_TO_RIGHT))) }
+                label = {
+                    Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.LEFT_TO_RIGHT)))
+                }
             )
             InputChip(
                 selected = readingDirection == ContinuousReadingDirection.RIGHT_TO_LEFT,
                 onClick = { state.onReadingDirectionChange(ContinuousReadingDirection.RIGHT_TO_LEFT) },
-                label = { Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.RIGHT_TO_LEFT))) }
+                label = {
+                    Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.RIGHT_TO_LEFT)))
+                }
             )
         }
 

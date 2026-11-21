@@ -482,7 +482,8 @@ class PagedReaderState(
 
     private fun getSpreadLoadRange(spreadIndex: Int): IntRange {
         val spreads = pageSpreads.value
-        return (spreadIndex - 1).coerceAtLeast(0)..(spreadIndex + readerState.preloadAhead()).coerceAtMost(spreads.size - 1)
+        return (spreadIndex - 1).coerceAtLeast(0)..(spreadIndex + readerState.preloadAhead())
+            .coerceAtMost(spreads.size - 1)
     }
 
     fun onLayoutChange(layout: PageDisplayLayout) {

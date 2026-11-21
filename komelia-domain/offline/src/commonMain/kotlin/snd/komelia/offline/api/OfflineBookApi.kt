@@ -355,7 +355,8 @@ class OfflineBookApi(
 
     override suspend fun isContentLocal(bookId: KomgaBookId): Boolean {
         return try {
-            bookRepository.get(bookId).fileDownloaded && fileContentExtractors.supportsContent(mediaRepository.get(bookId))
+            bookRepository.get(bookId).fileDownloaded
+                && fileContentExtractors.supportsContent(mediaRepository.get(bookId))
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {

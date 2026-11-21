@@ -81,9 +81,13 @@ class SwitchingKomgaApi(
     private val hideDeleted: () -> Boolean = { false },
 ) : KomgaApi {
     override val actuatorApi: KomgaActuatorApi = SwitchingKomgaActuatorApi { current.value.actuatorApi }
-    override val announcementsApi: KomgaAnnouncementsApi = SwitchingKomgaAnnouncementsApi { current.value.announcementsApi }
+    override val announcementsApi: KomgaAnnouncementsApi = SwitchingKomgaAnnouncementsApi {
+        current.value.announcementsApi
+    }
     override val bookApi: KomgaBookApi = SwitchingKomgaBookApi(hideDeleted) { current.value.bookApi }
-    override val collectionsApi: KomgaCollectionsApi = SwitchingKomgaCollectionsApi(hideDeleted) { current.value.collectionsApi }
+    override val collectionsApi: KomgaCollectionsApi = SwitchingKomgaCollectionsApi(hideDeleted) {
+        current.value.collectionsApi
+    }
     override val fileSystemApi: KomgaFileSystemApi = SwitchingKomgaFileSystemApi { current.value.fileSystemApi }
     override val libraryApi: KomgaLibraryApi = SwitchingKomgaLibraryApi { current.value.libraryApi }
     override val readListApi: KomgaReadListApi = SwitchingKomgaReadListApi(hideDeleted) { current.value.readListApi }
@@ -133,18 +137,31 @@ private class SwitchingKomgaBookApi(
     override suspend fun getOne(bookId: KomgaBookId): KomeliaBook =
         current().getOne(bookId)
 
-    override suspend fun getBookList(conditionBuilder: BookConditionBuilder, fullTextSearch: String?, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        if (hideDeleted()) current().getBookList(KomgaBookSearch(withoutDeleted(conditionBuilder.toBookCondition()), fullTextSearch), pageRequest)
+    override suspend fun getBookList(
+        conditionBuilder: BookConditionBuilder,
+        fullTextSearch: String?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaBook> =
+        if (hideDeleted()) current().getBookList(
+            KomgaBookSearch(withoutDeleted(conditionBuilder.toBookCondition()), fullTextSearch),
+            pageRequest
+        )
         else current().getBookList(conditionBuilder, fullTextSearch, pageRequest)
 
     override suspend fun getBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
-        if (hideDeleted()) current().getBookList(KomgaBookSearch(withoutDeleted(search.condition), search.fullTextSearch), pageRequest)
+        if (hideDeleted()) current().getBookList(
+            KomgaBookSearch(withoutDeleted(search.condition), search.fullTextSearch),
+            pageRequest
+        )
         else current().getBookList(search, pageRequest)
 
     override suspend fun getLatestBooks(pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
         current().getLatestBooks(pageRequest).withoutDeleted(hideDeleted())
 
-    override suspend fun getBooksOnDeck(libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
+    override suspend fun getBooksOnDeck(
+        libraryIds: List<KomgaLibraryId>?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaBook> =
         current().getBooksOnDeck(libraryIds, pageRequest).withoutDeleted(hideDeleted())
 
     override suspend fun getDuplicateBooks(pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
@@ -189,7 +206,12 @@ private class SwitchingKomgaBookApi(
     override suspend fun getThumbnails(bookId: KomgaBookId): List<KomgaBookThumbnail> =
         current().getThumbnails(bookId)
 
-    override suspend fun uploadThumbnail(bookId: KomgaBookId, file: ByteArray, filename: String, selected: Boolean): KomgaBookThumbnail =
+    override suspend fun uploadThumbnail(
+        bookId: KomgaBookId,
+        file: ByteArray,
+        filename: String,
+        selected: Boolean
+    ): KomgaBookThumbnail =
         current().uploadThumbnail(bookId, file, filename, selected)
 
     override suspend fun selectBookThumbnail(bookId: KomgaBookId, thumbnailId: KomgaThumbnailId) =
@@ -226,7 +248,10 @@ private class SwitchingKomgaBookApi(
         current().isContentLocal(bookId)
 
     // Browse > Books goes through here: the same "show unavailable books" rule as the other lists
-    override suspend fun getDownloadedBookList(search: KomgaBookSearch, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
+    override suspend fun getDownloadedBookList(
+        search: KomgaBookSearch,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaBook> =
         if (hideDeleted()) {
             val visible = KomgaBookSearch(withoutDeleted(search.condition), search.fullTextSearch)
             current().getDownloadedBookList(visible, pageRequest)
@@ -237,7 +262,11 @@ private class SwitchingKomgaCollectionsApi(
     private val hideDeleted: () -> Boolean,
     private val current: () -> KomgaCollectionsApi,
 ) : KomgaCollectionsApi {
-    override suspend fun getAll(search: String?, libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?): Page<KomgaCollection> =
+    override suspend fun getAll(
+        search: String?,
+        libraryIds: List<KomgaLibraryId>?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomgaCollection> =
         current().getAll(search, libraryIds, pageRequest)
 
     override suspend fun getOne(id: KomgaCollectionId): KomgaCollection =
@@ -252,7 +281,11 @@ private class SwitchingKomgaCollectionsApi(
     override suspend fun deleteOne(id: KomgaCollectionId) =
         current().deleteOne(id)
 
-    override suspend fun getSeriesForCollection(id: KomgaCollectionId, query: KomgaCollectionQuery?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
+    override suspend fun getSeriesForCollection(
+        id: KomgaCollectionId,
+        query: KomgaCollectionQuery?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaSeries> =
         current().getSeriesForCollection(
             id,
             if (hideDeleted()) (query ?: KomgaCollectionQuery()).copy(deleted = false) else query,
@@ -268,7 +301,12 @@ private class SwitchingKomgaCollectionsApi(
     override suspend fun getThumbnails(collectionId: KomgaCollectionId): List<KomgaCollectionThumbnail> =
         current().getThumbnails(collectionId)
 
-    override suspend fun uploadThumbnail(collectionId: KomgaCollectionId, file: ByteArray, filename: String, selected: Boolean): KomgaCollectionThumbnail =
+    override suspend fun uploadThumbnail(
+        collectionId: KomgaCollectionId,
+        file: ByteArray,
+        filename: String,
+        selected: Boolean
+    ): KomgaCollectionThumbnail =
         current().uploadThumbnail(collectionId, file, filename, selected)
 
     override suspend fun selectThumbnail(collectionId: KomgaCollectionId, thumbnailId: KomgaThumbnailId) =
@@ -316,7 +354,11 @@ private class SwitchingKomgaReadListApi(
     private val hideDeleted: () -> Boolean,
     private val current: () -> KomgaReadListApi,
 ) : KomgaReadListApi {
-    override suspend fun getAll(search: String?, libraryIds: List<KomgaLibraryId>?, pageRequest: KomgaPageRequest?): Page<KomgaReadList> =
+    override suspend fun getAll(
+        search: String?,
+        libraryIds: List<KomgaLibraryId>?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomgaReadList> =
         current().getAll(search, libraryIds, pageRequest)
 
     override suspend fun getOne(id: KomgaReadListId): KomgaReadList =
@@ -331,7 +373,11 @@ private class SwitchingKomgaReadListApi(
     override suspend fun deleteOne(id: KomgaReadListId) =
         current().deleteOne(id)
 
-    override suspend fun getBooksForReadList(id: KomgaReadListId, query: KomgaReadListQuery?, pageRequest: KomgaPageRequest?): Page<KomeliaBook> =
+    override suspend fun getBooksForReadList(
+        id: KomgaReadListId,
+        query: KomgaReadListQuery?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaBook> =
         current().getBooksForReadList(
             id,
             if (hideDeleted()) (query ?: KomgaReadListQuery()).copy(deleted = false) else query,
@@ -347,7 +393,12 @@ private class SwitchingKomgaReadListApi(
     override suspend fun getThumbnails(readListId: KomgaReadListId): List<KomgaReadListThumbnail> =
         current().getThumbnails(readListId)
 
-    override suspend fun uploadThumbnail(readListId: KomgaReadListId, file: ByteArray, filename: String, selected: Boolean): KomgaReadListThumbnail =
+    override suspend fun uploadThumbnail(
+        readListId: KomgaReadListId,
+        file: ByteArray,
+        filename: String,
+        selected: Boolean
+    ): KomgaReadListThumbnail =
         current().uploadThumbnail(readListId, file, filename, selected)
 
     override suspend fun selectThumbnail(readListId: KomgaReadListId, thumbnailId: KomgaThumbnailId) =
@@ -364,7 +415,15 @@ private class SwitchingKomgaReadListApi(
 }
 
 private class SwitchingKomgaReferentialApi(private val current: () -> KomgaReferentialApi) : KomgaReferentialApi {
-    override suspend fun getAuthors(search: String?, role: String?, libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?, seriesId: KomgaSeriesId?, readListId: KomgaReadListId?, pageRequest: KomgaPageRequest?): Page<KomgaAuthor> =
+    override suspend fun getAuthors(
+        search: String?,
+        role: String?,
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+        seriesId: KomgaSeriesId?,
+        readListId: KomgaReadListId?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomgaAuthor> =
         current().getAuthors(search, role, libraryIds, collectionId, seriesId, readListId, pageRequest)
 
     override suspend fun getAuthorsNames(search: String?): List<String> =
@@ -376,28 +435,47 @@ private class SwitchingKomgaReferentialApi(private val current: () -> KomgaRefer
     override suspend fun getGenres(libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?): List<String> =
         current().getGenres(libraryIds, collectionId)
 
-    override suspend fun getSharingLabels(libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?): List<String> =
+    override suspend fun getSharingLabels(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?
+    ): List<String> =
         current().getSharingLabels(libraryIds, collectionId)
 
     override suspend fun getTags(libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?): List<String> =
         current().getTags(libraryIds, collectionId)
 
-    override suspend fun getBookTags(seriesId: KomgaSeriesId?, readListId: KomgaReadListId?, libraryIds: List<KomgaLibraryId>) =
+    override suspend fun getBookTags(
+        seriesId: KomgaSeriesId?,
+        readListId: KomgaReadListId?,
+        libraryIds: List<KomgaLibraryId>
+    ) =
         current().getBookTags(seriesId, readListId, libraryIds)
 
     override suspend fun getSeriesTags(libraryId: KomgaLibraryId?, collectionId: KomgaCollectionId?): List<String> =
         current().getSeriesTags(libraryId, collectionId)
 
-    override suspend fun getLanguages(libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?): List<String> =
+    override suspend fun getLanguages(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?
+    ): List<String> =
         current().getLanguages(libraryIds, collectionId)
 
-    override suspend fun getPublishers(libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?): List<String> =
+    override suspend fun getPublishers(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?
+    ): List<String> =
         current().getPublishers(libraryIds, collectionId)
 
-    override suspend fun getAgeRatings(libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?): List<String> =
+    override suspend fun getAgeRatings(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?
+    ): List<String> =
         current().getAgeRatings(libraryIds, collectionId)
 
-    override suspend fun getSeriesReleaseDates(libraryIds: List<KomgaLibraryId>, collectionId: KomgaCollectionId?): List<String> =
+    override suspend fun getSeriesReleaseDates(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?
+    ): List<String> =
         current().getSeriesReleaseDates(libraryIds, collectionId)
 }
 
@@ -408,18 +486,38 @@ private class SwitchingKomgaSeriesApi(
     override suspend fun getOneSeries(seriesId: KomgaSeriesId): KomeliaSeries =
         current().getOneSeries(seriesId)
 
-    override suspend fun getSeriesList(conditionBuilder: SeriesConditionBuilder, fulltextSearch: String?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
-        if (hideDeleted()) current().getSeriesList(KomgaSeriesSearch(withoutDeleted(conditionBuilder.toSeriesCondition()), fulltextSearch), pageRequest)
+    override suspend fun getSeriesList(
+        conditionBuilder: SeriesConditionBuilder,
+        fulltextSearch: String?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaSeries> =
+        if (hideDeleted()) current().getSeriesList(
+            KomgaSeriesSearch(withoutDeleted(conditionBuilder.toSeriesCondition()), fulltextSearch),
+            pageRequest
+        )
         else current().getSeriesList(conditionBuilder, fulltextSearch, pageRequest)
 
     override suspend fun getSeriesList(search: KomgaSeriesSearch, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
-        if (hideDeleted()) current().getSeriesList(KomgaSeriesSearch(withoutDeleted(search.condition), search.fullTextSearch), pageRequest)
+        if (hideDeleted()) current().getSeriesList(
+            KomgaSeriesSearch(withoutDeleted(search.condition), search.fullTextSearch),
+            pageRequest
+        )
         else current().getSeriesList(search, pageRequest)
 
-    override suspend fun getNewSeries(libraryIds: List<KomgaLibraryId>?, oneshot: Boolean?, deleted: Boolean?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
+    override suspend fun getNewSeries(
+        libraryIds: List<KomgaLibraryId>?,
+        oneshot: Boolean?,
+        deleted: Boolean?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaSeries> =
         current().getNewSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest)
 
-    override suspend fun getUpdatedSeries(libraryIds: List<KomgaLibraryId>?, oneshot: Boolean?, deleted: Boolean?, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
+    override suspend fun getUpdatedSeries(
+        libraryIds: List<KomgaLibraryId>?,
+        oneshot: Boolean?,
+        deleted: Boolean?,
+        pageRequest: KomgaPageRequest?
+    ): Page<KomeliaSeries> =
         current().getUpdatedSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest)
 
     override suspend fun analyze(seriesId: KomgaSeriesId) =
@@ -449,7 +547,12 @@ private class SwitchingKomgaSeriesApi(
     override suspend fun getThumbnails(seriesId: KomgaSeriesId): List<KomgaSeriesThumbnail> =
         current().getThumbnails(seriesId)
 
-    override suspend fun uploadThumbnail(seriesId: KomgaSeriesId, file: ByteArray, filename: String, selected: Boolean): KomgaSeriesThumbnail =
+    override suspend fun uploadThumbnail(
+        seriesId: KomgaSeriesId,
+        file: ByteArray,
+        filename: String,
+        selected: Boolean
+    ): KomgaSeriesThumbnail =
         current().uploadThumbnail(seriesId, file, filename, selected)
 
     override suspend fun selectThumbnail(seriesId: KomgaSeriesId, thumbnailId: KomgaThumbnailId) =
@@ -503,10 +606,16 @@ private class SwitchingKomgaUserApi(private val current: () -> KomgaUserApi) : K
     override suspend fun updatePassword(userId: KomgaUserId, password: String) =
         current().updatePassword(userId, password)
 
-    override suspend fun getMeAuthenticationActivity(pageRequest: KomgaPageRequest?, unpaged: Boolean): Page<KomgaAuthenticationActivity> =
+    override suspend fun getMeAuthenticationActivity(
+        pageRequest: KomgaPageRequest?,
+        unpaged: Boolean
+    ): Page<KomgaAuthenticationActivity> =
         current().getMeAuthenticationActivity(pageRequest, unpaged)
 
-    override suspend fun getAuthenticationActivity(pageRequest: KomgaPageRequest?, unpaged: Boolean): Page<KomgaAuthenticationActivity> =
+    override suspend fun getAuthenticationActivity(
+        pageRequest: KomgaPageRequest?,
+        unpaged: Boolean
+    ): Page<KomgaAuthenticationActivity> =
         current().getAuthenticationActivity(pageRequest, unpaged)
 
     override suspend fun getLatestAuthenticationActivityForUser(userId: KomgaUserId): KomgaAuthenticationActivity? =

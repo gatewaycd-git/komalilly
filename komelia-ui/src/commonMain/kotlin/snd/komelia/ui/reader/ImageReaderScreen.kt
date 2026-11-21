@@ -103,7 +103,8 @@ class ImageReaderScreen(
             )
         }
 
-        //FIXME: do outside of composition? No proper multiplatform way to do it in viewmodel
+        // Known limitation: this would better be outside of composition, but there is no proper multiplatform
+        // way to do it in the view model.
         // restore current book when app process is killed in background on Android
         var currentBookId by rememberSaveable { mutableStateOf(bookId.value) }
         val outdatedCopyCheck = remember { viewModelFactory.getOutdatedCopyCheck() }

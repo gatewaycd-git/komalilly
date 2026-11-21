@@ -94,7 +94,12 @@ fun SeriesDownloadControls(
         DownloadNotificationRequestDialog { permissionRequested = true }
         if (permissionRequested) {
             ConfirmationDialog(
-                pluralStringResource(Res.plurals.series_download_unread_confirm, unreadCount, unreadCount, series.metadata.title),
+                pluralStringResource(
+                    Res.plurals.series_download_unread_confirm,
+                    unreadCount,
+                    unreadCount,
+                    series.metadata.title
+                ),
                 onDialogConfirm = { actions.downloadUnread?.invoke(series) },
                 onDialogDismiss = { showDownloadUnreadDialog = false }
             )
@@ -150,7 +155,7 @@ fun SeriesDownloadControls(
                         stringResource(Res.string.series_keep_next_count),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    (1..5).forEach { n ->
+                    for (n in 1..5) {
                         FilterChip(
                             selected = n == keptCount,
                             onClick = { keepNext.setKeep(series.id, true, n) },

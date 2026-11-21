@@ -1,7 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.webview
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.ktor.http.*
+import io.ktor.http.Headers
+import io.ktor.http.HttpMethod
+import io.ktor.http.Url
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,7 +88,9 @@ actual class KomeliaWebview private constructor(
                         bindReturn(id, base64)
                     }
                 }.onFailure { error ->
-                    logger.error(error) { "Encountered error during execution of bind function \"$name\"; js params: $jsRequest" }
+                    logger.error(error) {
+                        "Encountered error during execution of bind function \"$name\"; js params: $jsRequest"
+                    }
                     if (!isClosed) {
                         val message = json.encodeToString<CallbackResponse<String>>(
                             CallbackResponse(error.message ?: error.stackTraceToString())

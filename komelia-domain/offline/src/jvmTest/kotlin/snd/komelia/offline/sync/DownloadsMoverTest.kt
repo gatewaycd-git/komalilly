@@ -319,7 +319,9 @@ private class FakeLibraries : OfflineLibraryRepository {
 
 private class FakeSeries : OfflineSeriesRepository {
     val items = mutableMapOf<KomgaSeriesId, OfflineSeries>()
-    override suspend fun findAllByLibraryId(libraryId: KomgaLibraryId) = items.values.filter { it.libraryId == libraryId }
+    override suspend fun findAllByLibraryId(libraryId: KomgaLibraryId) = items.values.filter {
+        it.libraryId == libraryId
+    }
     override suspend fun save(series: OfflineSeries) = unused()
     override suspend fun get(id: KomgaSeriesId): OfflineSeries = unused()
     override suspend fun find(id: KomgaSeriesId): OfflineSeries? = unused()

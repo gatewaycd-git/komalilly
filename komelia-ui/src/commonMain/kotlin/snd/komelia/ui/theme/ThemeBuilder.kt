@@ -179,7 +179,12 @@ object ThemeBuilder {
      * (Paper keeps its cream), so Moss goes greenish and Rose pinkish. Mono stays grey, and a custom palette with a
      * Neutral background stays neutral: that was the user's pick.
      */
-    private fun tone(palette: Palette, accentHue: Double, dark: Boolean, strength: PaletteStrength): Pair<Double, Double> {
+    private fun tone(
+        palette: Palette,
+        accentHue: Double,
+        dark: Boolean,
+        strength: PaletteStrength
+    ): Pair<Double, Double> {
         val (hue, chroma) = when (palette.tone) {
             Tone.WARM -> 65.0 to if (dark) 0.010 else 0.009
             Tone.COOL -> 250.0 to if (dark) 0.014 else 0.010

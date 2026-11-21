@@ -13,8 +13,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_c
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
-import io.ktor.client.call.*
-import io.ktor.client.plugins.*
+import io.ktor.client.call.NoTransformationFoundException
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode.Companion.Unauthorized
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.currentCoroutineContext

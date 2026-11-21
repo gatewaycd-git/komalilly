@@ -141,10 +141,10 @@ private fun DownloadRow(
                 )
 
                 State.CANCELLED -> Status(stringResource(Res.string.downloads_cancelled))
-                State.DONE -> Status(
-                    if (entry.sizeBytes > 0) stringResource(Res.string.downloads_done) + " · " + mib(entry.sizeBytes) + " MiB"
-                    else stringResource(Res.string.downloads_done)
-                )
+                State.DONE -> {
+                    val done = stringResource(Res.string.downloads_done)
+                    Status(if (entry.sizeBytes > 0) "$done · ${mib(entry.sizeBytes)} MiB" else done)
+                }
             }
         }
         Spacer(Modifier.padding(4.dp))

@@ -34,9 +34,13 @@ class ExposedImageReaderSettingsRepository(database: Database) : ExposedReposito
                         readerType = ReaderType.valueOf(it[ImageReaderSettingsTable.readerType]),
                         stretchToFit = it[ImageReaderSettingsTable.stretchToFit],
                         pagedScaleType = LayoutScaleType.valueOf(it[ImageReaderSettingsTable.pagedScaleType]),
-                        pagedReadingDirection = PagedReadingDirection.valueOf(it[ImageReaderSettingsTable.pagedReadingDirection]),
+                        pagedReadingDirection = PagedReadingDirection.valueOf(
+                            it[ImageReaderSettingsTable.pagedReadingDirection]
+                        ),
                         pagedPageLayout = PageDisplayLayout.valueOf(it[ImageReaderSettingsTable.pagedPageLayout]),
-                        continuousReadingDirection = ContinuousReadingDirection.valueOf(it[ImageReaderSettingsTable.continuousReadingDirection]),
+                        continuousReadingDirection = ContinuousReadingDirection.valueOf(
+                            it[ImageReaderSettingsTable.continuousReadingDirection]
+                        ),
                         continuousPadding = it[ImageReaderSettingsTable.continuousPadding],
                         continuousPageSpacing = it[ImageReaderSettingsTable.continuousPageSpacing],
                         cropBorders = it[ImageReaderSettingsTable.cropBorders],

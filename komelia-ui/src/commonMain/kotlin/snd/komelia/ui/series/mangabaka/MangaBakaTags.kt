@@ -158,7 +158,8 @@ private fun TagWeightFilters(
                     Icon(
                         imageVector = AppIcons.BadgeArrow1,
                         contentDescription = null,
-                        tint = if (incidentalSelected) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current
+                        tint = if (incidentalSelected) MaterialTheme.colorScheme.onPrimary
+                            else LocalContentColor.current
                     )
                     if (showLabels) Text("Incidental", style = MaterialTheme.typography.labelLarge)
                 }
@@ -407,7 +408,8 @@ fun TagGroup(
                 color = if (topLevel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(
                     alpha = .5f
                 ),
-                style = if (topLevel) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelMedium,
+                style = if (topLevel) MaterialTheme.typography.labelLargeEmphasized
+                    else MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold
             )
             ColorSpacerContent(

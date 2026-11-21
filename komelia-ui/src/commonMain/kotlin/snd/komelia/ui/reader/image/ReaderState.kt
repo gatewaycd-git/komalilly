@@ -4,7 +4,7 @@ package snd.komelia.ui.reader.image
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import cafe.adriel.voyager.navigator.Navigator
-import io.ktor.client.plugins.*
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode.Companion.NotFound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

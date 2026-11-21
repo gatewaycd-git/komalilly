@@ -1,6 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.readprogress.actions
 
-import io.ktor.http.*
+import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.flow.MutableSharedFlow
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
@@ -35,7 +36,10 @@ class ProgressMarkProgressionAction(
                 MediaProfile.DIVINA,
                 MediaProfile.PDF -> {
                     val newLocations = requireNotNull(newProgression.locator.locations)
-                    check(newLocations.position in 1..media.pageCount) { "Page argument (${newLocations.position}) must be within 1 and book page count (${media.pageCount})" }
+                    check(newLocations.position in 1..media.pageCount) {
+                        "Page argument (${newLocations.position}) must be within 1 and book page count " +
+                            "(${media.pageCount})"
+                    }
 
                     OfflineReadProgress(
                         bookId = bookId,
@@ -56,7 +60,9 @@ class ProgressMarkProgressionAction(
                             .replaceAfter("#", "")
                             .removeSuffix("#")
                             .decodeURLPart()
-                    requireNotNull(newProgression.locator.locations?.progression) { "location.progression is required" }
+                    val wanted = requireNotNull(newProgression.locator.locations?.progression) {
+                        "location.progression is required"
+                    }
 
 
                     val extension = media.extension
@@ -67,16 +73,16 @@ class ProgressMarkProgressionAction(
                         if (extension.isFixedLayout && matchingPositions.size == 1)
                             matchingPositions.first()
                         else
-                            matchingPositions.firstOrNull { it.locations!!.progression == newProgression.locator.locations!!.progression }
+                            matchingPositions.firstOrNull { it.locations!!.progression == wanted }
                                 ?: run {
                                     // no exact match
-                                    val before =
-                                        matchingPositions.filter { it.locations!!.progression!! < newProgression.locator.locations!!.progression!! }
-                                            .maxByOrNull { it.locations!!.position!! }
-                                    val after =
-                                        matchingPositions.filter { it.locations!!.progression!! > newProgression.locator.locations!!.progression!! }
-                                            .minByOrNull { it.locations!!.position!! }
-                                    if (before == null || after == null || before.locations!!.position!! > after.locations!!.position!!)
+                                    val before = matchingPositions.filter { it.locations!!.progression!! < wanted }
+                                        .maxByOrNull { it.locations!!.position!! }
+                                    val after = matchingPositions.filter { it.locations!!.progression!! > wanted }
+                                        .minByOrNull { it.locations!!.position!! }
+                                    val outOfOrder = before != null && after != null &&
+                                        before.locations!!.position!! > after.locations!!.position!!
+                                    if (before == null || after == null || outOfOrder)
                                         throw IllegalArgumentException("Invalid progression")
                                     before
                                 }

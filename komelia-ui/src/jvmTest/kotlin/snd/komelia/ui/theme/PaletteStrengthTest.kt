@@ -13,7 +13,10 @@ import kotlin.test.assertTrue
 /** "Palette strength": how far a palette colours the backgrounds and cards. */
 class PaletteStrengthTest {
     private fun theme(palette: String, strength: PaletteStrength, mode: ThemeMode = ThemeMode.LIGHT) =
-        ThemeBuilder.build(ThemeSettings(palette = palette, mode = mode, paletteStrength = strength), systemDark = false)
+        ThemeBuilder.build(
+            ThemeSettings(palette = palette, mode = mode, paletteStrength = strength),
+            systemDark = false
+        )
 
     private fun chroma(color: Color) = Oklch.from(color).c
 
@@ -28,7 +31,10 @@ class PaletteStrengthTest {
             val (subtle, stronger, strongest) = PaletteStrength.entries.map {
                 chroma(theme(palette.id, it, mode).colorScheme.surfaceVariant)
             }
-            assertTrue(subtle < stronger && stronger < strongest, "${palette.name} $mode: $subtle, $stronger, $strongest")
+            assertTrue(
+                subtle < stronger && stronger < strongest,
+                "${palette.name} $mode: $subtle, $stronger, $strongest"
+            )
         }
     }
 

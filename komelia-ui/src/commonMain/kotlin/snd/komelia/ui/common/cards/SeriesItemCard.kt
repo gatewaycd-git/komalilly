@@ -165,7 +165,9 @@ private fun SeriesCardHoverOverlay(
                         Box {
                             IconButton(
                                 onClick = { isActionsMenuExpanded = true },
-                                colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface)
+                                colors = IconButtonDefaults.iconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                )
                             ) {
                                 Icon(Icons.Default.MoreVert, contentDescription = null)
                             }

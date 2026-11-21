@@ -252,7 +252,8 @@ fun SeriesContent(
                             onBookSelect = booksState::onBookSelect,
                             booksFilterState = booksState.filterState,
                             bookContextMenuActions = bookMenuActions,
-                            upNextBookId = nextRead?.takeIf { it.kind != SeriesViewModel.NextRead.Kind.AGAIN }?.book?.id,
+                            upNextBookId = nextRead?.takeIf { it.kind != SeriesViewModel.NextRead.Kind.AGAIN }?.book
+                                ?.id,
                             upNextReading = nextRead?.kind == SeriesViewModel.NextRead.Kind.CONTINUE,
                         )
 
@@ -536,7 +537,11 @@ fun Series(
                 .shadow(CoverElevation * 2, CoverShape)
                 .clip(CoverShape)
         ) {
-            SeriesThumbnail(seriesId = series.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            SeriesThumbnail(
+                seriesId = series.id,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
         }
     }
     val title: @Composable () -> Unit = {

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit
 
 import kotlinx.coroutines.CoroutineScope
@@ -270,8 +271,7 @@ class SeriesIdConditionState(
     }
 }
 
-class DeletedConditionState(
-) : BooleanOpState(), SeriesConditionState, BookConditionState {
+class DeletedConditionState : BooleanOpState(), SeriesConditionState, BookConditionState {
     override val bookChangeFlow = combine(this.operator) { this.toBookCondition() }
     override val seriesChangeFlow = combine(this.operator) { this.toSeriesCondition() }
     override fun toSeriesCondition(): SeriesCondition {
@@ -283,14 +283,14 @@ class DeletedConditionState(
     }
 }
 
-class CompleteConditionState() : BooleanOpState(), SeriesConditionState {
+class CompleteConditionState : BooleanOpState(), SeriesConditionState {
     override val seriesChangeFlow = combine(this.operator) { this.toSeriesCondition() }
     override fun toSeriesCondition(): SeriesCondition {
         return KomgaSearchCondition.Complete(toSearchOperator())
     }
 }
 
-class OneShotConditionState() : BooleanOpState(), BookConditionState, SeriesConditionState {
+class OneShotConditionState : BooleanOpState(), BookConditionState, SeriesConditionState {
     override val seriesChangeFlow = combine(this.operator) { this.toSeriesCondition() }
     override val bookChangeFlow = combine(this.operator) { this.toBookCondition() }
 
@@ -540,7 +540,7 @@ class PosterConditionState(
 }
 
 
-enum class MatchType() { Any, All }
+enum class MatchType { Any, All }
 
 fun BookCondition.toBookConditionState(
     options: StateFlow<FilterSuggestionOptions>,

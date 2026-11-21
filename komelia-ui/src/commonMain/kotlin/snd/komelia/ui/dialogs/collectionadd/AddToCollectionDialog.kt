@@ -128,7 +128,8 @@ private fun DialogContent(
                 filteredCollections.value.forEach { collection ->
                     CollectionEntry(
                         collection = collection,
-                        alreadyContainsSeries = series.size == 1 && collection.seriesIds.any { it == series.first().id },
+                        alreadyContainsSeries = series.size == 1
+                            && collection.seriesIds.any { it == series.first().id },
                         onClick = { coroutineScope.launch { onAddToCollection(collection) } }
                     )
                 }

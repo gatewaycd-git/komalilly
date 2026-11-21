@@ -186,8 +186,14 @@ private fun Shelf(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp),
         ) {
-            Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
-            if (onSeeAll != null) TextButton(onClick = onSeeAll) { Text(stringResource(Res.string.home_see_all) + " ›") }
+            Text(
+                label,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f).padding(vertical = 8.dp)
+            )
+            if (onSeeAll != null) TextButton(onClick = onSeeAll) {
+                Text(stringResource(Res.string.home_see_all) + " ›")
+            }
         }
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -221,7 +227,10 @@ private fun ContinueReadingCard(
                         HeroCover(book, Modifier.width(92.dp))
                         HeroDetails(book, showButtons = false, onBookClick, onBookReadClick)
                     }
-                    Button(onClick = { onBookReadClick(book, true) }, modifier = Modifier.fillMaxWidth().height(46.dp)) {
+                    Button(
+                        onClick = { onBookReadClick(book, true) },
+                        modifier = Modifier.fillMaxWidth().height(46.dp)
+                    ) {
                         Text(stringResource(Res.string.home_continue))
                     }
                     if (hero.upNext.isNotEmpty()) UpNextList(hero.upNext, compact = true, localOnly, onBookClick)
@@ -233,11 +242,18 @@ private fun ContinueReadingCard(
                         Box(Modifier.weight(1f)) { HeroDetails(book, showButtons = true, onBookClick, onBookReadClick) }
                         if (wide && hero.upNext.isNotEmpty()) {
                             VerticalDivider(Modifier.height(210.dp))
-                            Box(Modifier.width(300.dp)) { UpNextList(hero.upNext, compact = false, localOnly, onBookClick) }
+                            Box(Modifier.width(300.dp)) {
+                                UpNextList(hero.upNext, compact = false, localOnly, onBookClick)
+                            }
                         }
                     }
                     // medium widths: up next goes under the card's row
-                    if (!wide && hero.upNext.isNotEmpty()) UpNextList(hero.upNext, compact = true, localOnly, onBookClick)
+                    if (!wide && hero.upNext.isNotEmpty()) UpNextList(
+                        hero.upNext,
+                        compact = true,
+                        localOnly,
+                        onBookClick
+                    )
                 }
             }
         }
@@ -314,7 +330,12 @@ private fun HeroDetails(
 }
 
 @Composable
-private fun UpNextList(books: List<KomeliaBook>, compact: Boolean, localOnly: Boolean, onBookClick: (KomeliaBook) -> Unit) {
+private fun UpNextList(
+    books: List<KomeliaBook>,
+    compact: Boolean,
+    localOnly: Boolean,
+    onBookClick: (KomeliaBook) -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp)) {
         Text(
             stringResource(Res.string.home_up_next).uppercase(),
@@ -336,12 +357,25 @@ private fun UpNextList(books: List<KomeliaBook>, compact: Boolean, localOnly: Bo
                     BookThumbnail(next.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(next.metadata.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        BookSourceIcon(isLocal = next.downloaded, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        next.metadata.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        BookSourceIcon(
+                            isLocal = next.downloaded,
+                            size = 14.dp,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Text(
                             if (missing) stringResource(Res.string.home_not_on_device)
-                            else stringResource(if (next.downloaded) Res.string.home_on_device else Res.string.home_streams) + " · " + readState(next),
+                            else stringResource(if (next.downloaded) Res.string.home_on_device
+                                else Res.string.home_streams) + " · " + readState(next),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

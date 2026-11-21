@@ -54,7 +54,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notificati
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_apprise_velocity_link
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_context
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_template
-import io.ktor.http.*
+import io.ktor.http.parseUrl
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.common.components.CheckboxWithLabel
@@ -177,7 +177,8 @@ fun AddUrlDialog(
                     modifier = Modifier.fillMaxWidth(),
                     isError = isError,
                     interactionSource = interactionSource,
-                    supportingText = { if (isError) Text(stringResource(Res.string.komf_notification_apprise_failed_to_parse_url)) },
+                    supportingText =
+                        { if (isError) Text(stringResource(Res.string.komf_notification_apprise_failed_to_parse_url)) },
                     visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
                 )
                 if (isError) {

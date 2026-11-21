@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
 import kotlinx.datetime.LocalDate
@@ -52,7 +53,9 @@ class ExposedOfflineBookMetadataRepository(database: Database) : OfflineBookMeta
                 it[lastModifiedDate] = metadata.lastModified.epochSeconds
             }
 
-            OfflineBookMetadataAuthorTable.deleteWhere { OfflineBookMetadataAuthorTable.bookId.eq(metadata.bookId.value) }
+            OfflineBookMetadataAuthorTable.deleteWhere {
+                OfflineBookMetadataAuthorTable.bookId.eq(metadata.bookId.value)
+            }
             OfflineBookMetadataTagTable.deleteWhere { OfflineBookMetadataTagTable.bookId.eq(metadata.bookId.value) }
             OfflineBookMetadataLinkTable.deleteWhere { OfflineBookMetadataLinkTable.bookId.eq(metadata.bookId.value) }
 

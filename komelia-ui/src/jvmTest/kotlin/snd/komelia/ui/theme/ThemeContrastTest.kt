@@ -8,9 +8,9 @@ import kotlin.test.Test
 import kotlin.test.fail
 
 /**
- * Every palette (plus awkward custom accents) in every mode and palette strength, with and without a second accent: each foreground the
- * app draws on a background must be readable. Text pairs need 4.5:1, accent fills, outlines and accent-on-background
- * 3:1 (WCAG for UI components and bold text).
+ * Every palette (plus awkward custom accents) in every mode and palette strength, with and without a second accent:
+ * each foreground the app draws on a background must be readable. Text pairs need 4.5:1, accent fills, outlines and
+ * accent-on-background 3:1 (WCAG for UI components and bold text).
  */
 class ThemeContrastTest {
 
@@ -28,12 +28,19 @@ class ThemeContrastTest {
         for (palette in Palettes.presets + awkwardCustoms) {
             for (mode in listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.BLACK)) {
                 for (second in listOf(false, true)) for (strength in PaletteStrength.entries) {
-                    val theme = ThemeBuilder.build(palette, mode, secondAccent = second, readerFollowsTheme = false, strength)
+                    val theme = ThemeBuilder.build(
+                        palette,
+                        mode,
+                        secondAccent = second,
+                        readerFollowsTheme = false,
+                        strength
+                    )
                     val s = theme.colorScheme
                     val c = theme.colors
                     fun check(name: String, fg: Color, bg: Color, min: Double) {
                         val ratio = contrast(fg, bg)
-                        if (ratio < min) problems += "${palette.name} $mode $strength second=$second: $name ${"%.2f".format(ratio)} < $min"
+                        if (ratio < min) problems += "${palette.name} $mode $strength second=$second: $name ${"%.2f"
+                            .format(ratio)} < $min"
                     }
                     // body text
                     check("onSurface/surface", s.onSurface, s.surface, 4.5)

@@ -696,7 +696,8 @@ private fun TagFilterDropdownContent(
                     tagsFilter = ""
                     onReset()
                 },
-                enabled = includeTags.isNotEmpty() || excludeTags.isNotEmpty() || includeGenres.isNotEmpty() || excludeGenres.isNotEmpty(),
+                enabled = includeTags.isNotEmpty() || excludeTags.isNotEmpty() || includeGenres.isNotEmpty()
+                    || excludeGenres.isNotEmpty(),
                 shape = cornerShape(5.dp),
                 modifier = Modifier.cursorForHand()
             ) {
@@ -804,7 +805,8 @@ private fun TagsRow(
                 modifier = Modifier.cursorForHand()
             ) {
                 Text(
-                    if (isExpanded) stringResource(Res.string.filter_tags_show_less) else stringResource(Res.string.filter_tags_show_more),
+                    if (isExpanded) stringResource(Res.string.filter_tags_show_less)
+                    else stringResource(Res.string.filter_tags_show_more),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

@@ -1,7 +1,14 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.updates
 
-import io.ktor.client.statement.*
-import io.ktor.utils.io.*
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.utils.io.counted
+import io.ktor.utils.io.exhausted
+import io.ktor.utils.io.readByteArray
+import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.totalBytesRead
+import io.ktor.utils.io.write
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -227,7 +234,8 @@ class DesktopOnnxRuntimeInstaller(private val updateClient: UpdateClient) : Onnx
         val basePath = Path("onnxruntime/capi")
         return OnnxRuntimeDownloadInfo(
             filename = "onnxruntime_rocm-1.22.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
-            downloadUrl = "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/onnxruntime_rocm-1.22.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+            downloadUrl = "https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/" +
+                "onnxruntime_rocm-1.22.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
             extractFiles = listOf(
                 "libonnxruntime.so.1.22.1",
                 "libonnxruntime_providers_migraphx.so",
@@ -243,7 +251,8 @@ class DesktopOnnxRuntimeInstaller(private val updateClient: UpdateClient) : Onnx
 
         return OnnxRuntimeDownloadInfo(
             filename = "libnonnxruntime.zip",
-            downloadUrl = "https://github.com/Snd-R/komelia-onnxruntime/releases/download/webgpu-1.25.0/libonnxruntime.zip",
+            downloadUrl =
+                "https://github.com/Snd-R/komelia-onnxruntime/releases/download/webgpu-1.25.0/libonnxruntime.zip",
             extractFiles = listOf(
                 Path("libonnxruntime.so"),
                 Path("libonnxruntime_providers_shared.so")

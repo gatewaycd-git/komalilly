@@ -1,6 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.http
 
-import io.ktor.http.*
+import io.ktor.http.Url
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.settings.SecretsRepository
 

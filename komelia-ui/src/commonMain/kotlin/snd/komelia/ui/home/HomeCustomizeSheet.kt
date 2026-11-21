@@ -61,7 +61,9 @@ fun HomeCustomizeSheet(
     onDone: (List<HomeScreenFilter>) -> Unit,
     onEditFilters: () -> Unit,
 ) {
-    val rows = remember(filters) { mutableStateListOf<HomeScreenFilter>().apply { addAll(filters.sortedBy { it.order }) } }
+    val rows = remember(filters) {
+        mutableStateListOf<HomeScreenFilter>().apply { addAll(filters.sortedBy { it.order }) }
+    }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val listState = rememberLazyListState()
     // keys are the filters' saved order numbers, unique and stable while the sheet is open
@@ -157,7 +159,11 @@ private fun ShelfRow(
             }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Switch(
                 checked = checked,

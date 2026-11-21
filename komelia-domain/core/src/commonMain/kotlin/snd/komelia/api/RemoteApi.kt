@@ -58,7 +58,8 @@ data class RemoteApi(
 
         init {
             // it might take a long time for the sse connection to be established
-            // and for the server to respond with at least single event so that ktor could transform response body to sse session
+            // and for the server to respond with at least single event so that ktor could transform response body to
+            // sse session
             // launch the connection in separate coroutine to prevent blocking offline events
             coroutineScope.launch {
                 var session: KomgaSSESession? = null

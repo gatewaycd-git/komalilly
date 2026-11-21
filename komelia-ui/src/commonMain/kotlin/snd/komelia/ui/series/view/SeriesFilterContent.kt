@@ -132,7 +132,8 @@ fun SeriesFilterContent(
                     onClick = filterState::reset,
                     enabled = filterState.isChanged,
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (filterState.isChanged) MaterialTheme.colorScheme.tertiaryContainer else Color.Unspecified,
+                        containerColor = if (filterState.isChanged) MaterialTheme.colorScheme.tertiaryContainer
+                            else Color.Unspecified,
                     ),
                     border = if (filterState.isChanged) null else ButtonDefaults.outlinedButtonBorder(true),
                     modifier = Modifier.height(40.dp).cursorForHand()

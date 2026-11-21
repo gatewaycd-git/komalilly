@@ -47,7 +47,18 @@ fun ElevatedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = M3ElevatedButton(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = M3ElevatedButton(
+    onClick,
+    modifier,
+    enabled,
+    shape,
+    colors,
+    elevation,
+    border,
+    contentPadding,
+    interactionSource,
+    content
+)
 
 @Composable
 fun FilledTonalButton(
@@ -61,7 +72,18 @@ fun FilledTonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = M3FilledTonalButton(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = M3FilledTonalButton(
+    onClick,
+    modifier,
+    enabled,
+    shape,
+    colors,
+    elevation,
+    border,
+    contentPadding,
+    interactionSource,
+    content
+)
 
 @Composable
 fun OutlinedButton(
@@ -75,7 +97,18 @@ fun OutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = M3OutlinedButton(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = M3OutlinedButton(
+    onClick,
+    modifier,
+    enabled,
+    shape,
+    colors,
+    elevation,
+    border,
+    contentPadding,
+    interactionSource,
+    content
+)
 
 @Composable
 fun TextButton(
@@ -89,4 +122,15 @@ fun TextButton(
     contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = M3TextButton(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) = M3TextButton(
+    onClick,
+    modifier,
+    enabled,
+    shape,
+    colors,
+    elevation,
+    border,
+    contentPadding,
+    interactionSource,
+    content
+)

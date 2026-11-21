@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
 import androidx.compose.animation.core.AnimationSpec
@@ -51,11 +52,10 @@ fun Modifier.scrollbar(
 
         // Draw scrollbar only if currently scrolling or if scroll animation is ongoing.
         if (showScrollBar) {
-            val (topPadding, bottomPadding, startPadding, endPadding) = listOf(
-                padding.calculateTopPadding().toPx(), padding.calculateBottomPadding().toPx(),
-                padding.calculateStartPadding(layoutDirection).toPx(),
-                padding.calculateEndPadding(layoutDirection).toPx()
-            )
+            val topPadding = padding.calculateTopPadding().toPx()
+            val bottomPadding = padding.calculateBottomPadding().toPx()
+            val startPadding = padding.calculateStartPadding(layoutDirection).toPx()
+            val endPadding = padding.calculateEndPadding(layoutDirection).toPx()
             val contentOffset = state.value
             val viewPortLength = if (direction == Orientation.Vertical)
                 size.height else size.width

@@ -60,7 +60,8 @@ class DownloadsTracker(
             val seriesId = entry.seriesId ?: continue
             when (entry.state) {
                 DownloadEntry.State.DOWNLOADING ->
-                    result[seriesId] = if (entry.totalBytes > 0) entry.completedBytes / entry.totalBytes.toFloat() else 0f
+                    result[seriesId] = if (entry.totalBytes > 0) entry.completedBytes / entry.totalBytes.toFloat()
+                        else 0f
 
                 DownloadEntry.State.WAITING -> if (seriesId !in result) result[seriesId] = null
                 else -> {}
@@ -78,8 +79,11 @@ class DownloadsTracker(
         // a download that hasn't started yet sends no event when cancelled
         entriesMap.update { current ->
             val entry = current[bookId] ?: return@update current
-            if (entry.state == DownloadEntry.State.WAITING) current + (bookId to entry.copy(state = DownloadEntry.State.CANCELLED))
-            else current
+            if (entry.state == DownloadEntry.State.WAITING) {
+                current + (bookId to entry.copy(state = DownloadEntry.State.CANCELLED))
+            } else {
+                current
+            }
         }
     }
 
@@ -90,7 +94,9 @@ class DownloadsTracker(
     /** Removes finished, failed and cancelled entries from the list. */
     fun clearFinished() {
         entriesMap.update { current ->
-            current.filterValues { it.state == DownloadEntry.State.WAITING || it.state == DownloadEntry.State.DOWNLOADING }
+            current.filterValues {
+                it.state == DownloadEntry.State.WAITING || it.state == DownloadEntry.State.DOWNLOADING
+            }
         }
     }
 

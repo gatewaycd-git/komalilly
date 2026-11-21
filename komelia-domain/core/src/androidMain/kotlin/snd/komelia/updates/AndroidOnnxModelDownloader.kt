@@ -1,7 +1,13 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.updates
 
-import io.ktor.client.statement.*
-import io.ktor.utils.io.*
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.utils.io.counted
+import io.ktor.utils.io.exhausted
+import io.ktor.utils.io.readByteArray
+import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.totalBytesRead
+import io.ktor.utils.io.write
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector

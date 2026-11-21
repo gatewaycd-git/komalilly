@@ -109,7 +109,8 @@ private fun SwitchRow(title: String, description: String?, checked: Boolean, onC
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title)
             if (description != null) Text(
-                description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme
+                    .onSurfaceVariant
             )
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.cursorForHand())
@@ -366,9 +367,15 @@ class AccountHubScreen : Screen {
             Spacer(Modifier.height(10.dp))
             HubGroup {
                 if (!offline) {
-                    HubRow(stringResource(Res.string.settings_navigation_my_account), onClick = { navigator.push(AccountSettingsScreen()) })
+                    HubRow(
+                        stringResource(Res.string.settings_navigation_my_account),
+                        onClick = { navigator.push(AccountSettingsScreen()) }
+                    )
                     RowDivider()
-                    HubRow(stringResource(Res.string.settings_navigation_my_auth_activity), onClick = { navigator.push(AuthenticationActivityScreen(true)) })
+                    HubRow(
+                        stringResource(Res.string.settings_navigation_my_auth_activity),
+                        onClick = { navigator.push(AuthenticationActivityScreen(true)) }
+                    )
                     RowDivider()
                 }
                 if (offlineAvailable) {
@@ -379,7 +386,11 @@ class AccountHubScreen : Screen {
                     )
                     RowDivider()
                 }
-                HubRow(stringResource(Res.string.settings_navigation_log_out), onClick = { confirmLogout = true }, danger = true)
+                HubRow(
+                    stringResource(Res.string.settings_navigation_log_out),
+                    onClick = { confirmLogout = true },
+                    danger = true
+                )
             }
             // which of Komga's lookups the filters use: the newer ones are the only ones Komga 2.0 has
             Spacer(Modifier.height(10.dp))
@@ -446,9 +457,15 @@ class ServerHubScreen : Screen {
 
         SettingsScreenContainer(stringResource(Res.string.settings_section_server)) {
             HubGroup {
-                HubRow(stringResource(Res.string.settings_navigation_server_general), onClick = { navigator.push(ServerSettingsScreen()) })
+                HubRow(
+                    stringResource(Res.string.settings_navigation_server_general),
+                    onClick = { navigator.push(ServerSettingsScreen()) }
+                )
                 RowDivider()
-                HubRow(stringResource(Res.string.settings_navigation_server_users), onClick = { navigator.push(UsersScreen()) })
+                HubRow(
+                    stringResource(Res.string.settings_navigation_server_users),
+                    onClick = { navigator.push(UsersScreen()) }
+                )
                 RowDivider()
                 HubRow(
                     stringResource(Res.string.settings_navigation_server_media_management),
@@ -456,24 +473,45 @@ class ServerHubScreen : Screen {
                     value = if (vm.hasMediaErrors) "!" else null,
                 )
                 RowDivider()
-                HubRow(stringResource(Res.string.settings_navigation_server_auth_activity), onClick = { navigator.push(AuthenticationActivityScreen(false)) })
+                HubRow(
+                    stringResource(Res.string.settings_navigation_server_auth_activity),
+                    onClick = { navigator.push(AuthenticationActivityScreen(false)) }
+                )
                 RowDivider()
-                HubRow(stringResource(Res.string.settings_navigation_announcements), onClick = { navigator.push(AnnouncementsScreen()) })
+                HubRow(
+                    stringResource(Res.string.settings_navigation_announcements),
+                    onClick = { navigator.push(AnnouncementsScreen()) }
+                )
             }
             GroupLabel(stringResource(Res.string.settings_navigation_komf_settings))
             HubGroup {
-                HubRow(stringResource(Res.string.settings_navigation_komf_connection), onClick = { navigator.push(KomfSettingsScreen()) })
+                HubRow(
+                    stringResource(Res.string.settings_navigation_komf_connection),
+                    onClick = { navigator.push(KomfSettingsScreen()) }
+                )
                 if (komfEnabled) {
                     RowDivider()
                     HubRow("MangaBaka (Beta)", onClick = { navigator.push(KomfMangaBakaSettingsScreen()) })
                     RowDivider()
-                    HubRow(stringResource(Res.string.settings_navigation_komf_processing), onClick = { navigator.push(KomfProcessingSettingsScreen(KOMGA)) })
+                    HubRow(
+                        stringResource(Res.string.settings_navigation_komf_processing),
+                        onClick = { navigator.push(KomfProcessingSettingsScreen(KOMGA)) }
+                    )
                     RowDivider()
-                    HubRow(stringResource(Res.string.settings_navigation_komf_providers), onClick = { navigator.push(KomfProvidersSettingsScreen()) })
+                    HubRow(
+                        stringResource(Res.string.settings_navigation_komf_providers),
+                        onClick = { navigator.push(KomfProvidersSettingsScreen()) }
+                    )
                     RowDivider()
-                    HubRow(stringResource(Res.string.settings_navigation_komf_notifications), onClick = { navigator.push(KomfNotificationSettingsScreen()) })
+                    HubRow(
+                        stringResource(Res.string.settings_navigation_komf_notifications),
+                        onClick = { navigator.push(KomfNotificationSettingsScreen()) }
+                    )
                     RowDivider()
-                    HubRow(stringResource(Res.string.settings_navigation_komf_jobs), onClick = { navigator.push(KomfJobsScreen()) })
+                    HubRow(
+                        stringResource(Res.string.settings_navigation_komf_jobs),
+                        onClick = { navigator.push(KomfJobsScreen()) }
+                    )
                 }
             }
         }
@@ -570,7 +608,10 @@ class AdvancedSettingsScreen : Screen {
             GroupLabel(stringResource(Res.string.settings_advanced_about))
             HubGroup {
                 if (offlineAvailable) {
-                    HubRow(stringResource(Res.string.settings_advanced_logs), onClick = { navigator.push(OfflineLogsScreen()) })
+                    HubRow(
+                        stringResource(Res.string.settings_advanced_logs),
+                        onClick = { navigator.push(OfflineLogsScreen()) }
+                    )
                     RowDivider()
                 }
                 HubRow(

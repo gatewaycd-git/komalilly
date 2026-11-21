@@ -226,7 +226,9 @@ private fun Toolbar(
             Row {
                 if (lazyRowState.canScrollBackward) {
                     IconButton(
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
                         onClick = { coroutineScope.launch { lazyRowState.animateScrollBy(-200.0f) } },
                     ) {
                         Icon(Icons.Default.ChevronLeft, null)
@@ -235,7 +237,9 @@ private fun Toolbar(
                 Spacer(Modifier.weight(1f))
                 if (lazyRowState.canScrollForward) {
                     IconButton(
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
                         onClick = { coroutineScope.launch { lazyRowState.animateScrollBy(200.0f) } },
                     ) {
                         Icon(Icons.Default.ChevronRight, null)
@@ -378,7 +382,9 @@ private fun HomeTopBar(
     // ("Recently read books") used to squeeze Customize into a column one letter wide
     val heading: @Composable RowScope.(fill: Boolean) -> Unit = { fill ->
         if (title != null) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title)) }
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title))
+            }
         } else {
             Spacer(Modifier.width(12.dp))
         }
@@ -419,7 +425,12 @@ private fun HomeTopBar(
     val customize: @Composable () -> Unit = {
         SortFilterButton(changed = false, onClick = onEditStart, label = stringResource(Res.string.home_customize))
     }
-    val padding = Modifier.fillMaxWidth().padding(start = page.margin - 12.dp, end = page.margin, top = 6.dp, bottom = 6.dp)
+    val padding = Modifier.fillMaxWidth().padding(
+        start = page.margin - 12.dp,
+        end = page.margin,
+        top = 6.dp,
+        bottom = 6.dp
+    )
     if (compact) {
         Column(padding) {
             Row(verticalAlignment = Alignment.CenterVertically) {

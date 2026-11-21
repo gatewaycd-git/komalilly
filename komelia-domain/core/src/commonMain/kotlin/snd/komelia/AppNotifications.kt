@@ -2,9 +2,11 @@
 package snd.komelia
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.ktor.client.plugins.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.http.plus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -89,8 +91,10 @@ class AppNotifications {
     private suspend fun toErrorNotification(exception: ResponseException) {
         val contentType = exception.response.contentType()
         contentType?.toString()
+        val isJson = contentType != null && contentType.contentType == "application" &&
+            contentType.contentSubtype == "json"
         val errorMessage =
-            if (contentType != null && contentType.contentType == "application" && contentType.contentSubtype == "json") {
+            if (isJson) {
                 parseJsonErrorMessage(exception)
             } else {
                 errorMessageFromStatusCode(exception.response.status)

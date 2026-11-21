@@ -1,6 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
-import io.ktor.http.*
+import io.ktor.http.Url
+import io.ktor.http.toURI
 import java.net.URI
 
 actual fun codepointsCount(string: String): Long {

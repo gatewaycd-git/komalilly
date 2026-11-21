@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 /*
  * Copyright 2021 The Android Open Source Project
  *
@@ -57,18 +58,19 @@ internal class UndecoratedWindowResizer(
         if (enabled) {
             Layout(
                 {
-                    Side(Cursor.W_RESIZE_CURSOR, Side.Left)
-                    Side(Cursor.E_RESIZE_CURSOR, Side.Right)
-                    Side(Cursor.N_RESIZE_CURSOR, Side.Top)
-                    Side(Cursor.S_RESIZE_CURSOR, Side.Bottom)
-                    Side(Cursor.NW_RESIZE_CURSOR, Side.Left or Side.Top)
-                    Side(Cursor.NE_RESIZE_CURSOR, Side.Right or Side.Top)
-                    Side(Cursor.SW_RESIZE_CURSOR, Side.Left or Side.Bottom)
-                    Side(Cursor.SE_RESIZE_CURSOR, Side.Right or Side.Bottom)
+                    Side(Cursor.W_RESIZE_CURSOR, Side.LEFT)
+                    Side(Cursor.E_RESIZE_CURSOR, Side.RIGHT)
+                    Side(Cursor.N_RESIZE_CURSOR, Side.TOP)
+                    Side(Cursor.S_RESIZE_CURSOR, Side.BOTTOM)
+                    Side(Cursor.NW_RESIZE_CURSOR, Side.LEFT or Side.TOP)
+                    Side(Cursor.NE_RESIZE_CURSOR, Side.RIGHT or Side.TOP)
+                    Side(Cursor.SW_RESIZE_CURSOR, Side.LEFT or Side.BOTTOM)
+                    Side(Cursor.SE_RESIZE_CURSOR, Side.RIGHT or Side.BOTTOM)
                 },
                 measurePolicy = { measurables, constraints ->
-                    val border =
-                        if (window.placement == WindowPlacement.Maximized || window.placement == WindowPlacement.Fullscreen) 0 else borderThickness.roundToPx()
+                    val fillsScreen = window.placement == WindowPlacement.Maximized ||
+                        window.placement == WindowPlacement.Fullscreen
+                    val border = if (fillsScreen) 0 else borderThickness.roundToPx()
 
                     fun Measurable.measureSide(width: Int, height: Int) = measure(
                         Constraints.fixed(width.coerceAtLeast(0), height.coerceAtLeast(0))
@@ -147,18 +149,18 @@ internal class UndecoratedWindowResizer(
         var newWidth = window.width
         var newHeight = window.height
 
-        if (contains(sides, Side.Left)) {
+        if (contains(sides, Side.LEFT)) {
             newWidth = initialWindowSize.width - diffX
             newWidth = newWidth.coerceAtLeast(window.minimumSize.width)
             newXPos = initialWindowPos.x + initialWindowSize.width - newWidth
-        } else if (contains(sides, Side.Right)) {
+        } else if (contains(sides, Side.RIGHT)) {
             newWidth = initialWindowSize.width + diffX
         }
-        if (contains(sides, Side.Top)) {
+        if (contains(sides, Side.TOP)) {
             newHeight = initialWindowSize.height - diffY
             newHeight = newHeight.coerceAtLeast(window.minimumSize.height)
             newYPos = initialWindowPos.y + initialWindowSize.height - newHeight
-        } else if (contains(sides, Side.Bottom)) {
+        } else if (contains(sides, Side.BOTTOM)) {
             newHeight = initialWindowSize.height + diffY
         }
         window.setLocation(newXPos, newYPos)
@@ -173,9 +175,9 @@ internal class UndecoratedWindowResizer(
     }
 
     private object Side {
-        val Left = 0x0001
-        val Top = 0x0010
-        val Right = 0x0100
-        val Bottom = 0x1000
+        const val LEFT = 0x0001
+        const val TOP = 0x0010
+        const val RIGHT = 0x0100
+        const val BOTTOM = 0x1000
     }
 }

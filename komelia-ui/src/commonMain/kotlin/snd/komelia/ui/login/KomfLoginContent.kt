@@ -71,7 +71,9 @@ fun KomfLoginContent(
                     color = MaterialTheme.colorScheme.secondary,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable {
-                        uriHandler.openUri("https://komga.org/docs/installation/configuration/#sample-configuration-file")
+                        uriHandler.openUri(
+                            "https://komga.org/docs/installation/configuration/#sample-configuration-file"
+                        )
                     }.padding(2.dp).cursorForHand()
                 )
             }

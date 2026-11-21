@@ -185,7 +185,8 @@ fun MainView(
                 LocalNotifications provides dependencies.appNotifications,
                 LocalKomgaEvents provides dependencies.komgaEvents.events,
                 LocalKomfIntegration provides dependencies.appRepositories.komfSettingsRepository.getKomfEnabled(),
-                LocalKomfMangaBakaIntegration provides dependencies.appRepositories.komfSettingsRepository.getMangaBakaEnabled(),
+                LocalKomfMangaBakaIntegration provides dependencies.appRepositories.komfSettingsRepository
+                    .getMangaBakaEnabled(),
                 LocalKeyEvents provides keyEvents,
                 LocalPlatform provides platformType,
                 LocalTheme provides theme,
@@ -255,7 +256,8 @@ private fun MainContent(
         LaunchedEffect(Unit) {
             if (canProceed) return@LaunchedEffect
 
-            // not really necessary since Voyager navigator doesn't dispose existing MainScreen when it's replaced with LoginScreen
+            // not really necessary since Voyager navigator doesn't dispose existing MainScreen when it's replaced with
+            // LoginScreen
             // when LoginScreen replaces itself back to MainScreen, it's restored to old state
             // not sure if it's intended, do proper initialization here to avoid loading LoginScreen
             if (wasInitializedBefore) {
@@ -330,7 +332,7 @@ fun AppNotifications(
                 else -> {}
             }
         },
-        //FIXME: on Android API 35 popup is shown under nav bar due to enforced edge to edge mode.
+        // Known limitation: on Android API 35 popup is shown under nav bar due to enforced edge to edge mode.
         // WindowInsets doesn't seem to provide any values inside dialogs
         // add offset from main window as workaround, as a side effect, on lower apis it's drawn higher than usual
         // there's no simple way to enable edge to edge in compose dialogs on lower apis

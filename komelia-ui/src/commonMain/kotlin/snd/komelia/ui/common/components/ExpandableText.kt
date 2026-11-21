@@ -65,7 +65,8 @@ fun ExpandableText(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
             ) {
                 Text(
-                    text = (if (isExpanded) stringResource(Res.string.text_collapse) else stringResource(Res.string.text_expand)).uppercase()
+                    text = (if (isExpanded) stringResource(Res.string.text_collapse)
+                        else stringResource(Res.string.text_expand)).uppercase()
                 )
             }
         }

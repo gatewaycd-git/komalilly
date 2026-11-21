@@ -5,9 +5,11 @@ import coil3.PlatformContext
 import coil3.memory.MemoryCache
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.vinceglb.filekit.PlatformFile
-import io.ktor.client.*
-import io.ktor.client.engine.okhttp.*
-import io.ktor.client.plugins.*
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.UserAgent
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeoutConfig
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.stateIn
@@ -138,7 +140,9 @@ class DesktopAppModule(
             throw NonRestartableException("Failed to load libvips shared libraries. ${it.message}", it)
         }
         if (!VipsSharedLibraries.isAvailable)
-            throw NonRestartableException("libvips shared libraries were not loaded. libvips is required for image decoding")
+            throw NonRestartableException(
+                "libvips shared libraries were not loaded. libvips is required for image decoding"
+            )
         SkiaBitmap.load()
     }
 
@@ -220,7 +224,9 @@ class DesktopAppModule(
                 OfflineSettingsRepositoryWrapper(
                     SettingsStateWrapper(
                         settings = repo.get()
-                            ?: OfflineSettings(downloadDirectory = PlatformFile(AppDirectories.defaultOfflineLibraryPath.toString())),
+                            ?: OfflineSettings(downloadDirectory = PlatformFile(
+                                AppDirectories.defaultOfflineLibraryPath.toString()
+                            )),
                         saveSettings = repo::save
                     )
                 )

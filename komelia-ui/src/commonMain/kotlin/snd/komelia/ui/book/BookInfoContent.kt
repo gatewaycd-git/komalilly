@@ -142,7 +142,8 @@ fun BookInfoColumn(
         }
 
         Spacer(Modifier.size(0.dp))
-        // size, format and path only when Settings > Appearance > Show file details is on (ISBN is metadata, always shown)
+        // size, format and path only when Settings > Appearance > Show file details is on
+        // (ISBN is metadata, always shown)
         val showFileDetails = LocalShowFileDetails.current
         if (showFileDetails) Row {
             Text(

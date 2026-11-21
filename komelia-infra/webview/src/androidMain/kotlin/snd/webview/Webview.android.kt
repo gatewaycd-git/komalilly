@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.webview
 
 import android.annotation.SuppressLint
@@ -16,7 +17,11 @@ import com.fleeksoft.ksoup.nodes.DataNode
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.parseInputStream
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.ktor.http.*
+import io.ktor.http.HeadersBuilder
+import io.ktor.http.HttpMethod
+import io.ktor.http.Url
+import io.ktor.http.append
+import io.ktor.http.contentType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -89,7 +94,9 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
                         bindReturn(id, json)
                     }
                 }.onFailure { error ->
-                    logger.error(error) { "Encountered error during execution of bind function \"$name\"; js params: $jsRequest" }
+                    logger.error(error) {
+                        "Encountered error during execution of bind function \"$name\"; js params: $jsRequest"
+                    }
                     val message = json.encodeToString<CallbackResponse<String>>(
                         CallbackResponse(error.message ?: error.stackTraceToString())
                     )

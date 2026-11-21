@@ -1,7 +1,17 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.http
 
-import io.ktor.client.plugins.cookies.*
-import io.ktor.http.*
+import io.ktor.client.plugins.cookies.AcceptAllCookiesStorage
+import io.ktor.client.plugins.cookies.CookiesStorage
+import io.ktor.client.plugins.cookies.addCookie
+import io.ktor.client.plugins.cookies.get
+import io.ktor.http.Cookie
+import io.ktor.http.Url
+import io.ktor.http.encodedPath
+import io.ktor.http.parseServerSetCookieHeader
+import io.ktor.http.path
+import io.ktor.http.renderSetCookieHeader
+import io.ktor.http.setCookie
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.settings.SecretsRepository
 
@@ -30,7 +40,9 @@ class RememberMePersistingCookieStore(
      * see [io.ktor.client.plugins.cookies.HttpCookies.captureHeaderCookies]
      */
     override suspend fun addCookie(requestUrl: Url, cookie: Cookie) {
-        if ((cookie.name == rememberMeCookie || cookie.name == sessionCookie) && cookie.path != komgaUrl.value.encodedPath.ifBlank { "/" }) {
+        val isLoginCookie = cookie.name == rememberMeCookie || cookie.name == sessionCookie
+        val komgaPath = komgaUrl.value.encodedPath.ifBlank { "/" }
+        if (isLoginCookie && cookie.path != komgaPath) {
             return
         }
 

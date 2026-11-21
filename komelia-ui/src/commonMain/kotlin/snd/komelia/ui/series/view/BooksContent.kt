@@ -188,7 +188,9 @@ fun LazyGridScope.SeriesBooksContent(
                     currentPage = booksState.currentPage,
                     onPageChange = {
                         coroutineScope.launch {
-                            scrollState.scrollToItem(scrollState.layoutInfo.totalItemsCount - (booksState.books.size + 2))
+                            scrollState.scrollToItem(
+                                scrollState.layoutInfo.totalItemsCount - (booksState.books.size + 2)
+                            )
                             onPageChange(it)
                         }
                     },
@@ -319,7 +321,8 @@ private fun BooksToolBar(
                     onClick = {},
                     label = {
                         Text(
-                            text = pluralStringResource(Res.plurals.series_books_count, if (offlineData) totalBooks else series.booksCount, label),
+                            text = pluralStringResource(Res.plurals.series_books_count, if (offlineData) totalBooks
+                                else series.booksCount, label),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },

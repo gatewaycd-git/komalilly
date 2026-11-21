@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.komga.next
 
 import kotlinx.browser.document
@@ -48,7 +49,8 @@ class KomgaSettingsButtonNext(
         val drawerContent = parent.getElementsByClassName("v-navigation-drawer__content").asList().toList()
             .firstOrNull { drawerNode ->
                 val parent = drawerNode.parentElement
-                parent != null && parent.tagName == "NAV" && !parent.classList.contains("v-navigation-drawer--temporary")
+                parent != null && parent.tagName == "NAV"
+                    && !parent.classList.contains("v-navigation-drawer--temporary")
             }
 
         val menus = drawerContent?.children?.item(0)

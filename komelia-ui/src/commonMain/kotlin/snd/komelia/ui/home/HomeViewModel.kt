@@ -128,7 +128,11 @@ class HomeViewModel(
         appNotifications.runCatchingToNotifications {
             mutableState.value = LoadState.Loading
 
-            val heroJob = screenModelScope.async { runCatching { loadHeroes() }.onFailure { logger.warn(it) { "Continue reading card not loaded" } }.getOrNull() }
+            val heroJob = screenModelScope.async {
+                runCatching { loadHeroes() }
+                    .onFailure { logger.warn(it) { "Continue reading card not loaded" } }
+                    .getOrNull()
+            }
             val filters = filterRepository.getFilters().first()
                 .filterNot { it.hidden }
                 .map { screenModelScope.async { fetchFilterData(it) } }
@@ -173,7 +177,9 @@ class HomeViewModel(
             }
 
             is BooksHomeScreenFilter.OnDeck -> {
-                val books = bookApi.getBooksOnDeck(libraryIds = libraryIds, pageRequest = KomgaPageRequest(size = filter.pageSize)).content
+                val books = bookApi
+                    .getBooksOnDeck(libraryIds = libraryIds, pageRequest = KomgaPageRequest(size = filter.pageSize))
+                    .content
                 BookFilterData(books, filter)
             }
 

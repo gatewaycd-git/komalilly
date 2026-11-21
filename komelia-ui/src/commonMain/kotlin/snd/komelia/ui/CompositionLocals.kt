@@ -55,8 +55,10 @@ val LocalAlphabetStripStyle = compositionLocalOf { AlphabetStripStyle.PILL }
 
 /** Downloaded books per series (series cards show a badge); null where there are no downloads (web). */
 /** Series with a book downloading (its progress, 0..1) or waiting to (null), for the badge on series cards. */
-val LocalDownloadingSeries = staticCompositionLocalOf<kotlinx.coroutines.flow.StateFlow<Map<snd.komga.client.series.KomgaSeriesId, Float?>>?> { null }
-val LocalDownloadedSeriesCounts = staticCompositionLocalOf<kotlinx.coroutines.flow.StateFlow<Map<snd.komga.client.series.KomgaSeriesId, Int>>?> { null }
+val LocalDownloadingSeries = staticCompositionLocalOf<kotlinx.coroutines.flow.StateFlow<Map<snd.komga.client.series
+    .KomgaSeriesId, Float?>>?> { null }
+val LocalDownloadedSeriesCounts = staticCompositionLocalOf<kotlinx.coroutines.flow.StateFlow<Map<snd.komga.client.series
+    .KomgaSeriesId, Int>>?> { null }
 val LocalWindowState = compositionLocalOf<AppWindowState> { error("Window state was not initialized") }
 val LocalLibraries = compositionLocalOf<StateFlow<List<KomgaLibrary>>> { error("Libraries were not initialized") }
 val LocalReloadEvents = staticCompositionLocalOf<SharedFlow<Unit>> { error("Reload event flow was not initialized") }

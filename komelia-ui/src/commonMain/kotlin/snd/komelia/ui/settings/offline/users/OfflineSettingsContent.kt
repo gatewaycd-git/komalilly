@@ -88,7 +88,9 @@ fun OfflineUserSettingsContent(
             Text(
                 stringResource(
                     Res.string.settings_offline_mode_users_server,
-                    if (currentUser?.id == OfflineUser.ROOT || onlineServerUrl == null) stringResource(Res.string.settings_offline_mode_users_none_value)
+                    if (currentUser?.id == OfflineUser.ROOT || onlineServerUrl == null) stringResource(
+                        Res.string.settings_offline_mode_users_none_value
+                    )
                     else onlineServerUrl
                 )
             )
@@ -106,9 +108,13 @@ fun OfflineUserSettingsContent(
             }
 
             if (isOffline) {
-                FilledTonalButton(onClick = { goOnline() }) { Text(stringResource(Res.string.settings_offline_mode_users_go_online)) }
+                FilledTonalButton(onClick = { goOnline() }) {
+                    Text(stringResource(Res.string.settings_offline_mode_users_go_online))
+                }
             } else if (canGoOffline) {
-                FilledTonalButton(onClick = { currentUser?.let { loginAs(it.id) } }) { Text(stringResource(Res.string.settings_offline_mode_users_go_offline)) }
+                FilledTonalButton(onClick = { currentUser?.let { loginAs(it.id) } }) {
+                    Text(stringResource(Res.string.settings_offline_mode_users_go_offline))
+                }
             }
         }
 

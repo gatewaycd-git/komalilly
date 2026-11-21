@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.collectionedit
 
 import androidx.compose.runtime.derivedStateOf
@@ -31,7 +32,8 @@ class CollectionEditDialogViewModel(
     val nameValidationError by derivedStateOf {
         when {
             name.isBlank() -> "Required"
-            name != collection.name && collections.any { it.name == this.name } -> "A collection with this name already exists"
+            name != collection.name && collections.any { it.name == this.name } ->
+                "A collection with this name already exists"
             else -> null
         }
     }

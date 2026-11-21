@@ -230,7 +230,8 @@ fun AppearanceSettingsContent(
                     MainPage(
                         theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange, onCardWidthDrag, preview,
                         showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
-                        onOpen = { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
+                        onOpen =
+                            { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
                         pin = pin,
                     )
                 }
@@ -645,7 +646,11 @@ private fun ThemePreview(preview: ThemePreviewContent?, cardWidth: Dp, readerFol
                                 overflow = TextOverflow.Ellipsis,
                             )
                             if (series != null) Text(
-                                pluralStringResource(Res.plurals.series_books_count, series.booksCount, series.booksCount),
+                                pluralStringResource(
+                                    Res.plurals.series_books_count,
+                                    series.booksCount,
+                                    series.booksCount
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -872,9 +877,13 @@ private fun PlaceholderPreview() {
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Box(Modifier.fillMaxWidth(0.6f).height(12.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))
+            Box(Modifier.fillMaxWidth(0.6f).height(12.dp).clip(CircleShape).background(
+                MaterialTheme.colorScheme.surfaceVariant
+            ))
             Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth(0.3f).height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))
+            Box(Modifier.fillMaxWidth(0.3f).height(10.dp).clip(CircleShape).background(
+                MaterialTheme.colorScheme.surfaceVariant
+            ))
         }
         Button(onClick = {}) { Text("#1") }
     }
@@ -970,7 +979,11 @@ private fun StatusColours() {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             FlowRowCompat {
                 StatusChip(stringResource(Res.string.appearance_status_warning), colors.warning, colors.onWarning)
-                StatusChip(stringResource(Res.string.appearance_status_error), MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError)
+                StatusChip(
+                    stringResource(Res.string.appearance_status_error),
+                    MaterialTheme.colorScheme.error,
+                    MaterialTheme.colorScheme.onError
+                )
                 StatusChip(stringResource(Res.string.appearance_status_success), colors.success, colors.onSuccess)
             }
             Text(
@@ -1122,7 +1135,8 @@ private fun PickHeader(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick).cursorForHand() else Modifier)
-            .padding(start = 14.dp, end = 14.dp, top = if (trailing == null) 12.dp else 6.dp, bottom = if (trailing == null) 8.dp else 6.dp),
+            .padding(start = 14.dp, end = 14.dp, top = if (trailing == null) 12.dp
+                else 6.dp, bottom = if (trailing == null) 8.dp else 6.dp),
     ) {
         Text(title)
         if (value != null) Text(

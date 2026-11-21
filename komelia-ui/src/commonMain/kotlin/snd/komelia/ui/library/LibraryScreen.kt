@@ -130,7 +130,9 @@ class LibraryScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel("${libraryId?.value}:${LocalDataSourceKey.current}") { viewModelFactory.getLibraryViewModel(libraryId) }
+        val vm = rememberScreenModel("${libraryId?.value}:${LocalDataSourceKey.current}") {
+            viewModelFactory.getLibraryViewModel(libraryId)
+        }
         val reloadEvents = LocalReloadEvents.current
 
         LaunchedEffect(vm) {
@@ -182,7 +184,8 @@ class LibraryScreen(
 
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::pullToRefresh) {
             when (val state = vm.state.collectAsState().value) {
-                is Error -> ErrorContent(message = errorMessage(state.exception, "Unknown Error"), onReload = vm::reload)
+                is Error ->
+                    ErrorContent(message = errorMessage(state.exception, "Unknown Error"), onReload = vm::reload)
                 Uninitialized, Loading, is Success -> {
                     Column {
                         if (vm.showToolbar.collectAsState().value) {

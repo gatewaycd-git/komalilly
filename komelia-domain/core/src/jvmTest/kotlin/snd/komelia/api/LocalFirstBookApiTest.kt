@@ -72,7 +72,10 @@ class LocalFirstBookApiTest {
         override suspend fun findIn(ids: Collection<KomgaBookId>): List<OfflineBook> = unused()
         override suspend fun findFirstIdInSeriesOrNull(seriesId: KomgaSeriesId): KomgaBookId? = unused()
         override suspend fun findLastIdInSeriesOrNull(seriesId: KomgaSeriesId): KomgaBookId? = unused()
-        override suspend fun findFirstUnreadIdInSeriesOrNull(seriesId: KomgaSeriesId, userId: KomgaUserId): KomgaBookId? =
+        override suspend fun findFirstUnreadIdInSeriesOrNull(
+            seriesId: KomgaSeriesId,
+            userId: KomgaUserId
+        ): KomgaBookId? =
             unused()
 
         override suspend fun findAllBySeriesIds(seriesIds: List<KomgaSeriesId>): List<OfflineBook> = unused()

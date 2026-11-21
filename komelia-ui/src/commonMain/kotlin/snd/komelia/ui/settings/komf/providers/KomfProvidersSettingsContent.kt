@@ -397,7 +397,9 @@ private fun CommonSettingsContent(
                 modifier = Modifier.cursorForHand()
             ) {
                 Text(
-                    if (bookWalkerDownloadTimestamp != null) stringResource(Res.string.komf_providers_bookwalker_database_update)
+                    if (bookWalkerDownloadTimestamp != null) stringResource(
+                        Res.string.komf_providers_bookwalker_database_update
+                    )
                     else stringResource(Res.string.komf_providers_bookwalker_database_download)
                 )
             }

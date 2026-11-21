@@ -54,7 +54,9 @@ class BookScreen(
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel("${bookId.value}:${LocalDataSourceKey.current}") { viewModelFactory.getBookViewModel(bookId, book) }
+        val vm = rememberScreenModel("${bookId.value}:${LocalDataSourceKey.current}") {
+            viewModelFactory.getBookViewModel(bookId, book)
+        }
         val navigator = LocalNavigator.currentOrThrow
         val reloadEvents = LocalReloadEvents.current
 

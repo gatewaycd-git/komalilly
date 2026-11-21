@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.continuous
 
 import androidx.compose.animation.core.Spring
@@ -16,7 +17,7 @@ import io.github.reactivecircus.cache4k.Cache
 import io.github.reactivecircus.cache4k.CacheEvent.Evicted
 import io.github.reactivecircus.cache4k.CacheEvent.Expired
 import io.github.reactivecircus.cache4k.CacheEvent.Removed
-import io.ktor.util.collections.*
+import io.ktor.util.collections.ConcurrentMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -159,7 +160,8 @@ class ContinuousReaderState(
                         val isNew = newState.previousBook != null
                                 && currentIntervals.none { it.book.id == newState.previousBook.id }
 
-                        // on new interval prepend interval index stays the same because old previous interval becomes current one
+                        // on new interval prepend interval index stays the same because old previous interval becomes
+                        // current one
                         // int4 -> int5 -> int6
                         //          ^current
                         // becomes

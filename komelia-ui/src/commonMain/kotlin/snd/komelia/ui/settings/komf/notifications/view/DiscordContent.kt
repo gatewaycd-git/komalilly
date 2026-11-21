@@ -81,7 +81,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notificati
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_discord_webhook_url
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_discord_webhooks
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_template
-import io.ktor.http.*
+import io.ktor.http.parseUrl
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.StateHolder
@@ -233,7 +233,9 @@ private fun AddDiscordWebhookDialog(
                     modifier = Modifier.fillMaxWidth(),
                     isError = isError.value,
                     interactionSource = interactionSource,
-                    supportingText = { if (isError.value) Text(stringResource(Res.string.komf_notification_discord_webhook_invalid)) },
+                    supportingText = {
+                        if (isError.value) Text(stringResource(Res.string.komf_notification_discord_webhook_invalid))
+                    },
                     visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
                 )
             }
@@ -300,7 +302,10 @@ private fun TemplatesContent(
                 color = MaterialTheme.colorScheme.secondary,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable {
-                    uriHandler.openUri("https://support.discord.com/hc/en-us/articles/210298617-Markdown-Text-101-Chat-Formatting-Bold-Italic-Underline")
+                    uriHandler.openUri(
+                        "https://support.discord.com/hc/en-us/articles/" +
+                            "210298617-Markdown-Text-101-Chat-Formatting-Bold-Italic-Underline"
+                    )
                 }.padding(2.dp).cursorForHand()
             )
             Text(

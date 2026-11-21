@@ -85,7 +85,9 @@ class EpubScreen(
                     outdatedCopyCheck.downloadUpdate(outdated)
                     notifications.add(AppNotification.Normal(getString(Res.string.reader_outdated_copy_downloading)))
                     if (navigator.canPop) navigator.pop()
-                    else navigator.replaceAll(MainScreen(bookScreen(book = outdated, bookSiblingsContext = bookSiblingsContext)))
+                    else navigator.replaceAll(
+                        MainScreen(bookScreen(book = outdated, bookSiblingsContext = bookSiblingsContext))
+                    )
                     return@LaunchedEffect
                 }
             }

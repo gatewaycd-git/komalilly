@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -54,10 +55,18 @@ class ExposedOfflineSeriesMetadataRepository(
                 it[OfflineSeriesMetadataTable.sharingLabelsLock] = metadata.sharingLabelsLock
                 it[OfflineSeriesMetadataTable.linksLock] = metadata.linksLock
             }
-            OfflineSeriesMetadataGenreTable.deleteWhere { OfflineSeriesMetadataGenreTable.seriesId.eq(metadata.seriesId.value) }
-            OfflineSeriesMetadataTagTable.deleteWhere { OfflineSeriesMetadataTagTable.seriesId.eq(metadata.seriesId.value) }
-            OfflineSeriesMetadataSharingTable.deleteWhere { OfflineSeriesMetadataSharingTable.seriesId.eq(metadata.seriesId.value) }
-            OfflineSeriesMetadataLinkTable.deleteWhere { OfflineSeriesMetadataLinkTable.seriesId.eq(metadata.seriesId.value) }
+            OfflineSeriesMetadataGenreTable.deleteWhere {
+                OfflineSeriesMetadataGenreTable.seriesId.eq(metadata.seriesId.value)
+            }
+            OfflineSeriesMetadataTagTable.deleteWhere {
+                OfflineSeriesMetadataTagTable.seriesId.eq(metadata.seriesId.value)
+            }
+            OfflineSeriesMetadataSharingTable.deleteWhere {
+                OfflineSeriesMetadataSharingTable.seriesId.eq(metadata.seriesId.value)
+            }
+            OfflineSeriesMetadataLinkTable.deleteWhere {
+                OfflineSeriesMetadataLinkTable.seriesId.eq(metadata.seriesId.value)
+            }
             OfflineSeriesMetadataAlternateTitleTable.deleteWhere {
                 OfflineSeriesMetadataAlternateTitleTable.seriesId.eq(metadata.seriesId.value)
             }
@@ -193,7 +202,8 @@ class ExposedOfflineSeriesMetadataRepository(
             titleSortLock = this[OfflineSeriesMetadataTable.titleSortLock],
             summary = this[OfflineSeriesMetadataTable.summary],
             summaryLock = this[OfflineSeriesMetadataTable.summaryLock],
-            readingDirection = this[OfflineSeriesMetadataTable.readingDirection]?.let { KomgaReadingDirection.valueOf(it) },
+            readingDirection = this[OfflineSeriesMetadataTable.readingDirection]
+                ?.let { KomgaReadingDirection.valueOf(it) },
             readingDirectionLock = this[OfflineSeriesMetadataTable.readingDirectionLock],
             publisher = this[OfflineSeriesMetadataTable.publisher],
             publisherLock = this[OfflineSeriesMetadataTable.publisherLock],

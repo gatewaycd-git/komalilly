@@ -32,7 +32,9 @@ class BookSearchHelper(
         return search.first to search.second
     }
 
-    private fun toConditionInternal(searchCondition: KomgaSearchCondition.BookCondition?): Pair<Op<Boolean>, Set<RequiredJoin>> {
+    private fun toConditionInternal(
+        searchCondition: KomgaSearchCondition.BookCondition?
+    ): Pair<Op<Boolean>, Set<RequiredJoin>> {
         return when (searchCondition) {
             is KomgaSearchCondition.AllOfBook -> searchCondition.toBookCondition()
             is KomgaSearchCondition.AnyOfBook -> searchCondition.toBookCondition()
@@ -127,7 +129,8 @@ class BookSearchHelper(
     }
 
     private fun KomgaSearchCondition.MediaProfile.toMediaProfileCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
-        return this.operator.toConditionNullable(OfflineMediaTable.mediaProfile) { it.name } to setOf(RequiredJoin.Media)
+        val condition = this.operator.toConditionNullable(OfflineMediaTable.mediaProfile) { it.name }
+        return condition to setOf(RequiredJoin.Media)
     }
 
     private fun KomgaSearchCondition.Tag.toTagCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {

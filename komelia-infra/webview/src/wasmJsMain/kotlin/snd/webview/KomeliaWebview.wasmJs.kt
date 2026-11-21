@@ -1,9 +1,13 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.webview
 
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.DataNode
 import com.fleeksoft.ksoup.nodes.Element
-import io.ktor.http.*
+import io.ktor.http.Headers
+import io.ktor.http.HttpMethod
+import io.ktor.http.Url
+import io.ktor.http.contentType
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +87,8 @@ actual class KomeliaWebview : AutoCloseable {
             val iframe = document.createElement("iframe") as HTMLIFrameElement
             iframe.setAttribute(
                 "style",
-                "position:fixed; top:0; left:0; bottom:0; right:0; width:100%; height:100%; border:none; margin:0; padding:0; overflow:scroll; z-index:999999"
+                "position:fixed; top:0; left:0; bottom:0; right:0; width:100%; height:100%; " +
+                    "border:none; margin:0; padding:0; overflow:scroll; z-index:999999"
             )
             val channel = MessageChannel().also { this.channel = it }
             channel.port1.onmessage = this::onPortMessage

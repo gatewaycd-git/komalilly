@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.authactivity
 
 import androidx.compose.foundation.layout.Arrangement
@@ -125,7 +126,9 @@ private fun AuthenticationInfoCard(
             HorizontalDivider(Modifier.padding(vertical = 5.dp))
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(stringResource(Res.string.settings_auth_activity_useragent)) }
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append(stringResource(Res.string.settings_auth_activity_useragent))
+                    }
                     withStyle(SpanStyle(fontSize = 14.sp)) {
                         append(activity.userAgent)
                     }

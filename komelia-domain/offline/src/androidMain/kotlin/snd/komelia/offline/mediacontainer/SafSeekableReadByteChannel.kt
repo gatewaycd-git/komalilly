@@ -1,12 +1,16 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.mediacontainer
 
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.SeekableByteChannel
+
+private val logger = KotlinLogging.logger { }
 
 class SafSeekableReadByteChannel(
     treeUri: Uri,
@@ -35,7 +39,7 @@ class SafSeekableReadByteChannel(
             position = fileChannel.position();
             return bytesRead;
         } catch (e: IOException) {
-            e.printStackTrace();
+            logger.warn(e) { "Reading a downloaded file failed" }
             return -1;
         }
     }

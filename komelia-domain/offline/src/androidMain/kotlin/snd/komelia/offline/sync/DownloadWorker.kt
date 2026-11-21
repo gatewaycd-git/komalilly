@@ -110,7 +110,9 @@ class DownloadWorker(
                         is BookDownloadError -> {
                             lastError = it.error
                             setErrorNotification(it, willRetry = shouldRetry(it.error))
-                            logsJournalRepository.logError(it.error) { "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}" }
+                            logsJournalRepository.logError(it.error) {
+                                "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}"
+                            }
                             isSuccess.set(false)
                         }
                     }
