@@ -189,7 +189,8 @@ Changes compared to upstream:
   Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
 - **Badges** (Settings > Appearance > Style > "Badge position"): Split, All on the left or All on the right, then the
   four cover badges (Read: the open-book button on books; Count: unread books on series; Downloaded; Downloading) as
-  one list to drag (Split / Left / Right is a three-way switch like Theme's), handle on the left as in Customize Home, each with a line saying where it lands and one
+  one list to drag (Split / Left / Right is a three-way switch like Theme's), handle on the left as in Customize Home;
+  each move is saved while the finger is still down, so the "where it lands" lines and the preview follow the drag, each with a line saying where it lands and one
   three-way button for its look (filled circle Solid, half circle See-through, crossed-out eye Off; the names are
   read out by screen readers), so every badge is one row on a phone too. In one corner the list is the stack, top first; with Split it alternates left, right, left,
   right, and a badge keeps its corner when a cover lacks one before it. Split and one corner remember their own

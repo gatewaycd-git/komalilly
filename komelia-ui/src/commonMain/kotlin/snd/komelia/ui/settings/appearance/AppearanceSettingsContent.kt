@@ -34,7 +34,11 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.runtime.key
 import snd.komelia.settings.model.BadgeKind
-import sh.calvin.reorderable.ReorderableColumn
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import snd.komelia.ui.common.cards.CoverShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
@@ -1291,20 +1295,24 @@ private fun BadgeSettings(theme: ThemeSettings, onThemeChange: (ThemeSettings) -
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp),
     )
+    // a short list with its own fixed height inside the page, so the reorder library's lazy list can report each
+    // move while the finger is still down: every move is saved at once, so "where it lands" and the preview follow
+    // the drag instead of jumping on release
     val order = theme.badgeOrder
-    // the order being dragged, so the rows follow the finger before the setting is saved
-    var dragged by remember(order) { mutableStateOf(order) }
-    ReorderableColumn(
-        list = dragged,
-        onSettle = { from, to ->
-            val moved = dragged.toMutableList().apply { add(to, removeAt(from)) }
-            dragged = moved
-            onThemeChange(if (split) theme.copy(badgeOrderSplit = moved) else theme.copy(badgeOrderSide = moved))
-        },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-    ) { index, kind, isDragging ->
-        key(kind) {
-            ReorderableItem {
+    val save: (List<BadgeKind>) -> Unit = { moved ->
+        onThemeChange(if (split) theme.copy(badgeOrderSplit = moved) else theme.copy(badgeOrderSide = moved))
+    }
+    val listState = rememberLazyListState()
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        save(order.toMutableList().apply { add(to.index, removeAt(from.index)) })
+    }
+    LazyColumn(
+        state = listState,
+        userScrollEnabled = false,
+        modifier = Modifier.fillMaxWidth().height(BADGE_ROW_HEIGHT * order.size).padding(horizontal = 8.dp),
+    ) {
+        itemsIndexed(order, key = { _, kind -> kind }) { index, kind ->
+            ReorderableItem(reorderState, key = kind) { isDragging ->
                 Surface(
                     color = if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
                     shape = cornerShape(12.dp),
@@ -1321,6 +1329,9 @@ private fun BadgeSettings(theme: ThemeSettings, onThemeChange: (ThemeSettings) -
         }
     }
 }
+
+/** Each badge row's height: fixed, so the badge list can have a fixed height inside the scrolling page. */
+private val BADGE_ROW_HEIGHT = 64.dp
 
 @Composable
 private fun badgeWhere(position: BadgePosition, index: Int): String {
@@ -1365,7 +1376,7 @@ private fun BadgeRow(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        modifier = Modifier.fillMaxWidth().height(BADGE_ROW_HEIGHT),
     ) {
         Icon(
             Icons.Filled.DragHandle,
