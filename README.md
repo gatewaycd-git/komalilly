@@ -162,10 +162,10 @@ Changes compared to upstream:
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as a shrunk copy of Browse's grid,
   and the page you're on in the reader. The preview book is the last one you opened in a reader, even without
-  turning a page (else the last one you read, else the first book of the alphabetically first series). The Card width slider is in Appearance > Style (under Text size): the preview's
+  turning a page (else the last one you read, else the first book of the alphabetically first series). Card width is in Appearance > Style (under Text size): the preview's
   cover row is Browse's grid at that width, as many covers per row as fit this screen ("N covers per row in Browse
-  on this screen"), shrunk to the preview's width in a box of fixed height, so dragging changes the number and size
-  of the covers without moving the rest of the preview; it's saved when you let go. In two columns (landscape
+  on this screen"), shrunk to the preview's width in a box of fixed height, so picking a count changes the number and size
+  of the covers without moving the rest of the preview. In two columns (landscape
   tablets) the preview may take nearly the whole height, so the reader strip is no longer squeezed out.
   Card width counts covers per row ("N per row"): one pill, like Theme's, with a segment for each count that fits
   this screen with covers 90 to 420 dp wide, a few large covers on the left and many small ones on the right (a
@@ -198,7 +198,7 @@ Changes compared to upstream:
   orders (defaults: Downloaded, Read, Downloading, Count; and Read, Count, Downloaded, Downloading). The pinned
   preview's badge examples follow every change. The earlier single "Badges" look carries over to all four (app V38).
 - **Settings changed together are all kept** (`SettingsStateWrapper.kt`): each change saves the whole settings row,
-  so two changes started at once (the card width slider saves its width and its count together) both began from
+  so two changes started at once (Card width saves its width and its count together) both began from
   the same old settings and the second undid the first. Changes now go one at a time (`SettingsStateWrapperTest`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
