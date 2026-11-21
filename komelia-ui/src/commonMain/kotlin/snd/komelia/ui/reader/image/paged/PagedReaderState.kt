@@ -217,9 +217,11 @@ class PagedReaderState(
         val pageSpreads = buildSpreadMap(bookState.currentBookPages, layout.value)
         this.pageSpreads.value = pageSpreads
 
+        if (pageSpreads.isEmpty()) return
+        // fork (upstream #186): a page the new book doesn't have (it's shorter) opens its first page, not a crash
         val newSpreadIndex = pageSpreads.indexOfFirst { spread ->
             spread.any { it.pageNumber == readerState.readProgressPage.value }
-        }
+        }.coerceAtLeast(0)
 
         currentSpread.value = PageSpread(
             pages = pageSpreads[newSpreadIndex].map { Page(it, null) },

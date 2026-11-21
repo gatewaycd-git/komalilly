@@ -222,6 +222,9 @@ Changes compared to upstream:
   then the series' list again for books added since. One list per series now does both; a book missing from it is
   gone from Komga (kept, marked gone, as before), and an empty list for a series Komga still has changes nothing
   (`SyncIntegrationTest.theSyncAsksAboutASeriesBooksOnceNotPerBook`).
+- **Upstream #186, reader crash into a shorter next book**: the paged and panel readers looked for the old book's page
+  in the next book while it was being switched (the book changed before the page did), and crashed when the next
+  book was shorter. The page now changes first, as for the previous book, and a missing page opens the first one.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

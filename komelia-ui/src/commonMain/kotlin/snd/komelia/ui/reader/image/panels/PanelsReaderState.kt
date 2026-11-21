@@ -197,7 +197,9 @@ class PanelsReaderState(
 
     private fun onNewBookLoaded(bookState: BookState) {
         val newPages = bookState.currentBookPages
-        val newPageIndex = readerState.readProgressPage.value - 1
+        if (newPages.isEmpty()) return
+        // fork (upstream #186): a page the new book doesn't have (it's shorter) opens its last page, not a crash
+        val newPageIndex = (readerState.readProgressPage.value - 1).coerceIn(newPages.indices)
 
         pageMetadata.value = bookState.currentBookPages
         currentPage.value = PanelsPage(

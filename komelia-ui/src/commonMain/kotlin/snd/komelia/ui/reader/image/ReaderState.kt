@@ -236,6 +236,9 @@ class ReaderState(
             val nextBook = getNextBook(booksState.nextBook.id)
             val nextBookPages = if (nextBook != null) loadBookPages(nextBook.id) else emptyList()
 
+            // fork (upstream #186): the page first, then the book, as loadPreviousBook does. The other way round, the
+            // reader could look for the old book's page in a shorter new book and crash
+            readProgressPage.value = 1
             this.booksState.value = BookState(
                 currentBook = booksState.nextBook,
                 currentBookPages = booksState.nextBookPages,
