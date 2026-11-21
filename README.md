@@ -509,7 +509,11 @@ Changes compared to upstream:
   rule: screens must use the fork's `Button` wrappers, not Material's. `./gradlew detektBaseline` re-records the
   baseline. Clean-up of every file, upstream ones included, is under way (738 findings at the start): long lines
   are wrapped where a reader would pause (named values instead of tangled one-liners), Ktor wildcard imports are
-  explicit, and small rules (empty constructors, constants, a stray `printStackTrace`) are fixed.
+  explicit, and small rules (empty constructors, constants, a stray `printStackTrace`) are fixed. Unused
+  parameters that were leftovers are gone (Appearance's copies of two Library & browsing switches, the unused
+  "dim read books" flag); the ones the linter can't see used (inside `js("...")` code on the web) or that belong to
+  offline actions not implemented yet (`TODO()` stubs) are suppressed per file with the reason. Empty overrides are
+  allowed (a no-op on purpose); the three empty web-only functions say why they're empty.
 - **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
   failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
   from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server

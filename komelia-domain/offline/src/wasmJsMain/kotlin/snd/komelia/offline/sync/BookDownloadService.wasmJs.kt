@@ -25,6 +25,7 @@ private object UnsupportedDownloadTarget : DownloadTarget {
 }
 
 internal actual suspend fun deleteFile(file: PlatformFile) {
+    // nothing to delete: the web version doesn't download books
 }
 
 internal actual fun PlatformFile.locationKey(): String = toString()

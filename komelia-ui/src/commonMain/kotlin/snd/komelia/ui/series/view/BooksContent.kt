@@ -174,7 +174,6 @@ fun LazyGridScope.SeriesBooksContent(
             layout = booksState.layout,
             upNextBookId = upNextBookId,
             upNextReading = upNextReading,
-            dimRead = series != null,
             // Browse says "nothing matches" under its chips instead
             showEmptyText = browseChips == null,
             letterOf = if (booksState.selectionMode) null else letterOf,
@@ -238,7 +237,6 @@ private fun LazyGridScope.BooksContent(
     layout: BooksLayout,
     upNextBookId: KomgaBookId?,
     upNextReading: Boolean,
-    dimRead: Boolean,
     showEmptyText: Boolean = true,
     letterOf: ((KomeliaBook) -> Char)? = null,
 ) {
@@ -259,7 +257,6 @@ private fun LazyGridScope.BooksContent(
                     onBookSelect = onBookSelect,
                     upNextBookId = if (selectionMode) null else upNextBookId,
                     upNextReading = upNextReading,
-                    dimRead = dimRead && !selectionMode,
                     letterOf = letterOf,
                 )
             }
@@ -679,7 +676,6 @@ private fun LazyGridScope.BooksGrid(
     onBookSelect: ((KomeliaBook) -> Unit)? = null,
     upNextBookId: KomgaBookId? = null,
     upNextReading: Boolean = false,
-    dimRead: Boolean = false,
     letterOf: ((KomeliaBook) -> Char)? = null,
 ) {
     books.forEachIndexed { i, book ->

@@ -35,10 +35,6 @@ class AppSettingsScreen : Screen {
                     cardWidth = vm.cardWidth,
                     onCardWidthChange = vm::onCardWidthChange,
                     preview = vm.preview,
-                    showDeleted = vm.showDeleted,
-                    onShowDeletedChange = vm::onShowDeletedChange,
-                    showFileDetails = vm.showFileDetails,
-                    onShowFileDetailsChange = vm::onShowFileDetailsChange,
                     textSize = vm.textSize,
                     onTextSizeChange = vm::onTextSizeChange,
                 )

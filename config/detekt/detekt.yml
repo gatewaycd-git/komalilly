@@ -16,6 +16,11 @@ complexity:
   TooManyFunctions:
     active: false
 
+empty-blocks:
+  EmptyFunctionBlock:
+    # an empty override says "nothing to do here" (no-op repositories on the web, actions offline doesn't support)
+    ignoreOverridden: true
+
 style:
   MagicNumber:
     # sizes, paddings and colours are written where they are used

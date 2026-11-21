@@ -1,3 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+// The parameters are used inside the js("...") code, which the linter can't see.
+@file:Suppress("UnusedParameter")
+
 package snd.komelia.image.wasm.actor
 
 import kotlinx.coroutines.await

@@ -49,25 +49,6 @@
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
     <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private fun scanAndReplaceImagePaths: List&lt;Url&gt;</ID>
     <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun putBookmark</ID>
-    <ID>EmptyFunctionBlock:AndroidSecretsRepository.kt:AndroidSecretsRepository${ }</ID>
-    <ID>EmptyFunctionBlock:BookDeleteFilesAction.wasmJs.kt:BookDeleteFilesAction${ }</ID>
-    <ID>EmptyFunctionBlock:BookDownloadService.wasmJs.kt:UnsupportedDownloadTarget${}</ID>
-    <ID>EmptyFunctionBlock:BookDownloadService.wasmJs.kt:{ }</ID>
-    <ID>EmptyFunctionBlock:KeyringSecretsRepository.kt:KeyringSecretsRepository${ }</ID>
-    <ID>EmptyFunctionBlock:NoopFontsRepository.kt:NoopFontsRepository${ }</ID>
-    <ID>EmptyFunctionBlock:NoopOfflineRepositories.kt:NoopOfflineMediaServerRepository${ }</ID>
-    <ID>EmptyFunctionBlock:NoopOfflineRepositories.kt:NoopOfflineSettingsRepository${ }</ID>
-    <ID>EmptyFunctionBlock:NoopOfflineRepositories.kt:NoopOfflineSettingsRepository${}</ID>
-    <ID>EmptyFunctionBlock:OfflineBookApi.kt:OfflineBookApi${ }</ID>
-    <ID>EmptyFunctionBlock:OfflineCollectionsApi.kt:OfflineCollectionsApi${ }</ID>
-    <ID>EmptyFunctionBlock:OfflineReadListApi.kt:OfflineReadListApi${ }</ID>
-    <ID>EmptyFunctionBlock:OfflineUserApi.kt:OfflineUserApi${ }</ID>
-    <ID>EmptyFunctionBlock:PlatformTheme.wasmJs.kt:{ }</ID>
-    <ID>EmptyFunctionBlock:ProviderConfigState.kt:AniListConfigState${ }</ID>
-    <ID>EmptyFunctionBlock:ThumbnailImage.kt:NoopPainter${}</ID>
-    <ID>EmptyFunctionBlock:WasmJsSecretsRepository.kt:WasmJsSecretsRepository${ }</ID>
-    <ID>EmptyFunctionBlock:Webview.android.kt:KomeliaWebview${}</ID>
-    <ID>EmptyFunctionBlock:WebviewPanel.kt:WebviewPanel.&lt;no name provided&gt;${}</ID>
     <ID>FunctionNaming:BooksContent.kt:fun LazyGridScope.BooksList</ID>
     <ID>FunctionNaming:BooksContent.kt:fun LazyGridScope.SeriesBooksContent</ID>
     <ID>FunctionNaming:BooksContent.kt:private fun LazyGridScope.BooksContent</ID>
@@ -280,81 +261,6 @@
     <ID>TopLevelPropertyNaming:VipsWasmJs.kt:internal const val vipsMaxSize = 10_000_000</ID>
     <ID>TopLevelPropertyNaming:WasmJsSecretsRepository.kt:private const val apiKeyKey = "KomeliaApiKey"</ID>
     <ID>TopLevelPropertyNaming:Webview.android.kt:// adapted from https://github.com/webview/webview/blob/1e1298331e687e23871a61854a016df45c8e419c/core/include/webview/detail/engine_base.hh#L203 private const val initScript = """ (function() { 'use strict'; var port; var initQueue = []; window.onmessage = function(e) { port = e.ports[0]; initQueue.forEach((el) =&gt; port.postMessage(JSON.stringify(el))); initQueue = []; window.onmessage = undefined; } function generateId() { var crypto = window.crypto || window.msCrypto; var bytes = new Uint8Array(16); crypto.getRandomValues(bytes); return Array.prototype.slice.call(bytes).map(function(n) { var s = n.toString(16); return ((s.length % 2) == 1 ? '0' : '') + s; }).join(''); } var Webview = (function() { var _promises = {}; function Webview_() {} Webview_.prototype.call = function(method) { var _id = generateId(); var _params = Array.prototype.slice.call(arguments, 1); var promise = new Promise(function(resolve, reject) { _promises[_id] = { resolve, reject }; }); var message = { id: _id, method: method, params: _params}; if(port == undefined){ initQueue.push(message); } else{ port.postMessage(JSON.stringify(message)) } return promise; }; Webview_.prototype.onReply = function(id, status, result) { var promise = _promises[id]; if (result !== undefined) { try { result = JSON.parse(result); } catch (e) { promise.reject(new Error("Failed to parse binding result as JSON")); return; } } if (status === 0) { promise.resolve(result); } else { promise.reject(result); } }; Webview_.prototype.onBind = function(name) { if (window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" already exists'); } window[name] = (function() { var params = [name].concat(Array.prototype.slice.call(arguments)); return Webview_.prototype.call.apply(this, params); }).bind(this); }; Webview_.prototype.onUnbind = function(name) { if (!window.hasOwnProperty(name)) { throw new Error('Property "' + name + '" does not exist'); } delete window[name]; }; return Webview_; })(); window.__webview__ = new Webview(); })(); """</ID>
-    <ID>UnusedParameter:AppearanceSettingsContent.kt:onShowDeletedChange: (Boolean) -&gt; Unit</ID>
-    <ID>UnusedParameter:AppearanceSettingsContent.kt:onShowFileDetailsChange: (Boolean) -&gt; Unit</ID>
-    <ID>UnusedParameter:AppearanceSettingsContent.kt:showDeleted: Boolean</ID>
-    <ID>UnusedParameter:AppearanceSettingsContent.kt:showFileDetails: Boolean</ID>
-    <ID>UnusedParameter:BookAnalyzeAction.kt:BookAnalyzeAction$bookId: KomgaBookId</ID>
-    <ID>UnusedParameter:BookMetadataRefreshAction.kt:BookMetadataRefreshAction$bookId: KomgaBookId</ID>
-    <ID>UnusedParameter:BookThumbnailDeleteAction.kt:BookThumbnailDeleteAction$bookId: KomgaBookId</ID>
-    <ID>UnusedParameter:BookThumbnailDeleteAction.kt:BookThumbnailDeleteAction$thumbnailId: KomgaThumbnailId</ID>
-    <ID>UnusedParameter:BookThumbnailSelectAction.kt:BookThumbnailSelectAction$bookId: KomgaBookId</ID>
-    <ID>UnusedParameter:BookThumbnailSelectAction.kt:BookThumbnailSelectAction$thumbnailId: KomgaThumbnailId</ID>
-    <ID>UnusedParameter:BookThumbnailUploadAction.kt:BookThumbnailUploadAction$bookId: KomgaBookId</ID>
-    <ID>UnusedParameter:BookThumbnailUploadAction.kt:BookThumbnailUploadAction$file: ByteArray</ID>
-    <ID>UnusedParameter:BookThumbnailUploadAction.kt:BookThumbnailUploadAction$selected: Boolean</ID>
-    <ID>UnusedParameter:BooksContent.kt:dimRead: Boolean = false</ID>
-    <ID>UnusedParameter:CanvasImageActor.kt:height: Int</ID>
-    <ID>UnusedParameter:CanvasImageActor.kt:image: ImageBitmap</ID>
-    <ID>UnusedParameter:CanvasImageActor.kt:imageBytes: Uint8Array</ID>
-    <ID>UnusedParameter:CanvasImageActor.kt:lut: Uint8Array</ID>
-    <ID>UnusedParameter:CanvasImageActor.kt:width: Int</ID>
-    <ID>UnusedParameter:Expects.wasmJs.kt:num: Int</ID>
-    <ID>UnusedParameter:Expects.wasmJs.kt:s: String</ID>
-    <ID>UnusedParameter:Expects.wasmJs.kt:x: Double</ID>
-    <ID>UnusedParameter:Expects.wasmJs.kt:x: Float</ID>
-    <ID>UnusedParameter:JsUtils.kt:ab: ArrayBuffer</ID>
-    <ID>UnusedParameter:JsUtils.kt:array: Uint8Array</ID>
-    <ID>UnusedParameter:JsUtils.kt:element1: JsAny</ID>
-    <ID>UnusedParameter:JsUtils.kt:element2: JsAny</ID>
-    <ID>UnusedParameter:JsUtils.kt:element: JsAny</ID>
-    <ID>UnusedParameter:JsUtils.kt:ptr: Int</ID>
-    <ID>UnusedParameter:KomeliaWebview.wasmJs.kt:array: JsArray&lt;JsAny&gt;</ID>
-    <ID>UnusedParameter:KomeliaWebview.wasmJs.kt:element: JsAny</ID>
-    <ID>UnusedParameter:KomeliaWebview.wasmJs.kt:window: Window</ID>
-    <ID>UnusedParameter:KomgaLibraryActionsNext.kt:x: JsAny</ID>
-    <ID>UnusedParameter:LibraryAddAction.kt:LibraryAddAction$mediaServerId: OfflineMediaServerId</ID>
-    <ID>UnusedParameter:LibraryAddAction.kt:LibraryAddAction$request: KomgaLibraryCreateRequest</ID>
-    <ID>UnusedParameter:LibraryAnalyzeAction.kt:LibraryAnalyzeAction$libraryId: KomgaLibraryId</ID>
-    <ID>UnusedParameter:LibraryEmptyTrashAction.kt:LibraryEmptyTrashAction$libraryId: KomgaLibraryId</ID>
-    <ID>UnusedParameter:LibraryPatchAction.kt:LibraryPatchAction$libraryId: KomgaLibraryId</ID>
-    <ID>UnusedParameter:LibraryPatchAction.kt:LibraryPatchAction$request: KomgaLibraryUpdateRequest</ID>
-    <ID>UnusedParameter:LibraryRefreshMetadataAction.kt:LibraryRefreshMetadataAction$libraryId: KomgaLibraryId</ID>
-    <ID>UnusedParameter:LibraryScanAction.kt:LibraryScanAction$libraryId: KomgaLibraryId</ID>
-    <ID>UnusedParameter:OriginSettingsViewModel.kt:origin: String</ID>
-    <ID>UnusedParameter:ResourceReader.kt:ab: ArrayBuffer</ID>
-    <ID>UnusedParameter:ResourceReader.kt:ptr: Int</ID>
-    <ID>UnusedParameter:SeriesAddThumbnailAction.kt:SeriesAddThumbnailAction$file: ByteArray</ID>
-    <ID>UnusedParameter:SeriesAddThumbnailAction.kt:SeriesAddThumbnailAction$selected: Boolean</ID>
-    <ID>UnusedParameter:SeriesAddThumbnailAction.kt:SeriesAddThumbnailAction$seriesId: KomgaSeriesId</ID>
-    <ID>UnusedParameter:SeriesAnalyzeAction.kt:SeriesAnalyzeAction$seriesId: KomgaSeriesId</ID>
-    <ID>UnusedParameter:SeriesDeleteThumbnailAction.kt:SeriesDeleteThumbnailAction$seriesId: KomgaSeriesId</ID>
-    <ID>UnusedParameter:SeriesDeleteThumbnailAction.kt:SeriesDeleteThumbnailAction$thumbnailId: KomgaThumbnailId</ID>
-    <ID>UnusedParameter:SeriesRefreshMetadataAction.kt:SeriesRefreshMetadataAction$seriesId: KomgaSeriesId</ID>
-    <ID>UnusedParameter:SeriesSelectThumbnailAction.kt:SeriesSelectThumbnailAction$seriesId: KomgaSeriesId</ID>
-    <ID>UnusedParameter:SeriesSelectThumbnailAction.kt:SeriesSelectThumbnailAction$thumbnailId: KomgaThumbnailId</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:bands: Int</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:buffer: Uint8Array</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:dstHeight: Int</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:dstWidth: Int</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:format: BandFormat</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:height: Int</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:memory: Blob</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:shouldCrop: Boolean</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:vips: JsAny</ID>
-    <ID>UnusedParameter:VipsWasmJs.kt:width: Int</ID>
-    <ID>UnusedParameter:WasmAppModule.kt:komgaUrl: () -&gt; String</ID>
-    <ID>UnusedParameter:permissionsCompanion.kt:origins: JsArray&lt;JsString&gt;</ID>
-    <ID>UnusedParameter:permissionsCompanion.kt:permissions: JsArray&lt;JsString&gt;</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:allFrames: Boolean? = null</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:css: JsArray&lt;JsString&gt;? = null</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:excludeMatches: JsArray&lt;JsString&gt;? = null</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:id: String</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:matchOriginAsFallback: Boolean? = null</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:matches: JsArray&lt;JsString&gt;? = null</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:persistAcrossSessions: Boolean? = null</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:runAt: String? = null</ID>
-    <ID>UnusedParameter:scriptingCompanion.kt:world: String? = null</ID>
     <ID>VariableNaming:storage.kt:LocalStorageArea$var QUOTA_BYTES: JsNumber</ID>
     <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_ITEMS: JsNumber</ID>
     <ID>VariableNaming:storage.kt:SyncStorageArea$var MAX_SUSTAINED_WRITE_OPERATIONS_PER_MINUTE: JsNumber</ID>

@@ -1,10 +1,14 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+// The parameters are used inside the js("...") code, which the linter can't see.
+@file:Suppress("UnusedParameter")
+
 package snd.komelia
 
 import coil3.PlatformContext
 import coil3.memory.MemoryCache
 import com.juul.indexeddb.Database
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.js.Js
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.io.files.Path

@@ -180,10 +180,6 @@ fun AppearanceSettingsContent(
     cardWidth: Dp,
     onCardWidthChange: (Dp) -> Unit,
     preview: ThemePreviewContent?,
-    showDeleted: Boolean,
-    onShowDeletedChange: (Boolean) -> Unit,
-    showFileDetails: Boolean,
-    onShowFileDetailsChange: (Boolean) -> Unit,
     textSize: TextSize = TextSize.AUTO,
     onTextSizeChange: (TextSize) -> Unit = {},
 ) {
@@ -229,7 +225,6 @@ fun AppearanceSettingsContent(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MainPage(
                         theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange, onCardWidthDrag, preview,
-                        showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
                         onOpen =
                             { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
                         pin = pin,
@@ -238,7 +233,6 @@ fun AppearanceSettingsContent(
             } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MainPage(
                     theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange, onCardWidthDrag, preview,
-                    showDeleted, onShowDeletedChange, showFileDetails, onShowFileDetailsChange,
                     onOpen = { go(it) }, textSize = textSize, onTextSizeChange = onTextSizeChange, pin = pin,
                 )
             }
@@ -260,10 +254,6 @@ private fun MainPage(
     onCardWidthChange: (Dp) -> Unit,
     onCardWidthDrag: (Dp?) -> Unit,
     preview: ThemePreviewContent?,
-    showDeleted: Boolean,
-    onShowDeletedChange: (Boolean) -> Unit,
-    showFileDetails: Boolean,
-    onShowFileDetailsChange: (Boolean) -> Unit,
     onOpen: (AppearancePage) -> Unit,
     showPreview: Boolean = true,
     textSize: TextSize = TextSize.AUTO,

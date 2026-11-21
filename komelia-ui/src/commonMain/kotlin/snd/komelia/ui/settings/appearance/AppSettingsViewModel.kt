@@ -44,10 +44,6 @@ class AppSettingsViewModel(
         private set
     var preview by mutableStateOf<ThemePreviewContent?>(null)
         private set
-    var showDeleted by mutableStateOf(false)
-        private set
-    var showFileDetails by mutableStateOf(false)
-        private set
     var textSize by mutableStateOf(TextSize.AUTO)
         private set
 
@@ -56,8 +52,6 @@ class AppSettingsViewModel(
         mutableState.value = LoadState.Loading
         cardWidth = settingsRepository.getCardWidth().map { it.dp }.first()
         theme = settingsRepository.getThemeSettings().first()
-        showDeleted = settingsRepository.getShowDeleted().first()
-        showFileDetails = settingsRepository.getShowFileDetails().first()
         textSize = settingsRepository.getTextSize().first()
         mutableState.value = LoadState.Success(Unit)
         screenModelScope.launch { preview = loadPreview() }
@@ -88,15 +82,6 @@ class AppSettingsViewModel(
         screenModelScope.launch { settingsRepository.putTextSize(size) }
     }
 
-    fun onShowFileDetailsChange(show: Boolean) {
-        showFileDetails = show
-        screenModelScope.launch { settingsRepository.putShowFileDetails(show) }
-    }
-
-    fun onShowDeletedChange(show: Boolean) {
-        showDeleted = show
-        screenModelScope.launch { settingsRepository.putShowDeleted(show) }
-    }
 
     private suspend fun loadPreview(): ThemePreviewContent {
         // the last book opened, else the last book read, else the first book alphabetically
