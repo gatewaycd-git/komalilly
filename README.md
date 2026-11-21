@@ -251,6 +251,10 @@ Changes compared to upstream:
   (`DownloadsMoverTest.aFolderWhoseNameStartsLikeTheNewOneStillMoves`). Moved books also get the safe file names
   downloads get. **Keep next books downloaded** skips books Komga marks unavailable before picking the next ones,
   so the next readable book is kept instead of one fewer.
+- **Crash sweep**: the continuous reader no longer stops when no page is on screen for a moment; a MangaBaka series
+  without a primary title no longer crashes its page; "Regenerate thumbnails" and bulk "Komf identify" show a
+  failure instead of closing the app; with the server down, the fallback shows the signed-in account's downloads
+  (not whichever account on that server was stored first); AniList's "Tag size limit" box has its own label.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

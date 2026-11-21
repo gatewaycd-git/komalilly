@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.continuous
 
+import kotlinx.coroutines.flow.first
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import snd.komelia.ui.LocalTheme
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -312,14 +314,18 @@ private fun LazyListScope.continuousPagesLayout(
 }
 
 private suspend fun handlePageScrollEvents(state: ContinuousReaderState) {
-    var previousFistPage = state.lazyListState.layoutInfo.visibleItemsInfo
-        .first { it.key is PageMetadata }.key as PageMetadata
-    var previousLastPage = state.lazyListState.layoutInfo.visibleItemsInfo
-        .last { it.key is PageMetadata }.key as PageMetadata
+    // fork: a moment with no page on screen (before the first layout, or only a "previous/current book" or "end of
+    // the series" card in a short window) is skipped; .first { } threw there and stopped the reader
+    fun pages(layout: LazyListLayoutInfo) = layout.visibleItemsInfo.mapNotNull { it.key as? PageMetadata }
+    val startPages = snapshotFlow { pages(state.lazyListState.layoutInfo) }.first { it.isNotEmpty() }
+    var previousFistPage = startPages.first()
+    var previousLastPage = startPages.last()
 
     snapshotFlow { state.lazyListState.layoutInfo }.collect { layout ->
-        val firstPage = layout.visibleItemsInfo.first { it.key is PageMetadata }.key as PageMetadata
-        val lastPage = layout.visibleItemsInfo.last { it.key is PageMetadata }.key as PageMetadata
+        val visiblePages = pages(layout)
+        if (visiblePages.isEmpty()) return@collect
+        val firstPage = visiblePages.first()
+        val lastPage = visiblePages.last()
 
         when {
             previousFistPage.bookId != firstPage.bookId -> state.onCurrentPageChange(firstPage)

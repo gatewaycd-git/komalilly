@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
 import cafe.adriel.voyager.core.model.StateScreenModel
@@ -86,8 +87,9 @@ class ServerSettingsViewModel(
     }
 
     fun regenerateThumbnails(forBiggerResultOnly: Boolean) {
+        // fork: a failure (server down) shows as a message; uncaught, it closed the app
         screenModelScope.launch {
-            bookApi.regenerateThumbnails(forBiggerResultOnly)
+            appNotifications.runCatchingToNotifications { bookApi.regenerateThumbnails(forBiggerResultOnly) }
         }
     }
 

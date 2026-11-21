@@ -48,6 +48,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_edit_tab_p
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_edit_tab_series_metadata
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_add
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_anilist_tag_score_threshold
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_anilist_tag_size_limit
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_artist_roles
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_author_roles
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_book_authors
@@ -817,7 +818,8 @@ private class ProviderSettingsTab(private val state: ProviderConfigState) : Dial
                 currentValue = remember(state.tagSizeLimit) { state.tagSizeLimit.toString() },
                 onValueSave = { state.onTagSizeLimitChange(it.toInt()) },
                 valueChangePolicy = { it.toIntOrNull() != null },
-                label = { Text(stringResource(Res.string.komf_providers_anilist_tag_score_threshold)) }
+                // fork: had the threshold's label, so both boxes read "Tag score threshold"
+                label = { Text(stringResource(Res.string.komf_providers_anilist_tag_size_limit)) }
             )
         }
     }

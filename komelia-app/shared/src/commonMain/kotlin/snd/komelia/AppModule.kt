@@ -304,8 +304,12 @@ abstract class AppModule {
                     }
                     // the offline api shows the selected offline user's data: select this account's
                     val server = offlineRepositories.mediaServerRepository.findByUrl(currentServerUrl.value)
+                    // the account signed in now, else another of this server's (two people sharing a device and
+                    // a server used to get whichever account was stored first, with that account's progress)
+                    val signedIn = currentUserFlow.value?.id
                     val user = server?.let { s ->
-                        offlineRepositories.userRepository.findAll().firstOrNull { it.serverId == s.id }
+                        val accounts = offlineRepositories.userRepository.findAll().filter { it.serverId == s.id }
+                        accounts.firstOrNull { it.id == signedIn } ?: accounts.firstOrNull()
                     } ?: return@onEach // nothing downloaded from this server: nothing to fall back to
                     offlineRepositories.offlineSettingsRepository.putUserId(user.id)
                     serverDownFallback.value = true

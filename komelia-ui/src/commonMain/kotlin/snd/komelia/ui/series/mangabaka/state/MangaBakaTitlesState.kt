@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.mangabaka.state
 
 import snd.komf.api.mangabaka.KomfMangaBakaSeries
@@ -25,12 +26,16 @@ class MangaBakaTitlesState(metadata: KomfMangaBakaSeries) {
                 ?: allTitles.firstOrNull { it.language == language }
                     )?.let { secondaryTitles.add(it) }
         }
-        val fallbackMainTitle = (secondaryTitles.firstOrNull() ?: allTitles.first { it.isPrimary == true })
+        // fork: any title when none is marked primary, and an empty one when there are none at all; .first { }
+        // crashed the series page for such series
+        val fallbackMainTitle = secondaryTitles.firstOrNull()
+            ?: allTitles.firstOrNull { it.isPrimary == true }
+            ?: allTitles.firstOrNull()
         val grouped = secondaryTitles.groupBy { it.title }.toMutableMap()
-        this.mainTitle = (mainTitle ?: fallbackMainTitle).let { mainTitle ->
+        this.mainTitle = (mainTitle ?: fallbackMainTitle)?.let { mainTitle ->
             val titles = grouped.remove(mainTitle.title)?.map { it.language } ?: emptyList()
             MangaBakaDisplayTitle(mainTitle.title, titles + mainTitle.language)
-        }
+        } ?: MangaBakaDisplayTitle("", emptyList())
         this.secondaryTitles = grouped.map { (title, group) -> MangaBakaDisplayTitle(title, group.map { it.language }) }
     }
 }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus.bulk
 
 import androidx.compose.material.icons.Icons
@@ -276,12 +277,15 @@ data class SeriesBulkActions(
         deleteDownloaded = { series ->
             series.forEach { checkNotNull(taskEmitter).deleteSeries(it.id) }
         },
+        // fork: a failure (Komf not reachable) shows as a message; uncaught, it closed the app
         komfIdentify = { series ->
-            series.forEach {
-                komfClient.matchSeries(
-                    KomfServerLibraryId(it.libraryId.value),
-                    KomfServerSeriesId(it.id.value),
-                )
+            notifications.runCatchingToNotifications {
+                series.forEach {
+                    komfClient.matchSeries(
+                        KomfServerLibraryId(it.libraryId.value),
+                        KomfServerSeriesId(it.id.value),
+                    )
+                }
             }
         }
     )
