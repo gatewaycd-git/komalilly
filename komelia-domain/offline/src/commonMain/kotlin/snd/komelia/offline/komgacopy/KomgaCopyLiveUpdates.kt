@@ -96,11 +96,13 @@ class KomgaCopyLiveUpdates(
         val deletedSeries = linkedSetOf<KomgaSeriesId>()
         val books = linkedSetOf<KomgaBookId>()
         val deletedBooks = linkedSetOf<KomgaBookId>()
+        val progressChanged = mutableListOf<KomgaEvent.ReadProgressChanged>()
         val progressDeleted = mutableListOf<KomgaEvent.ReadProgressDeleted>()
 
         /** Only events the copy ignores (task queue, thumbnails, collections...). */
         fun isEmpty() = libraries.isEmpty() && deletedLibraries.isEmpty() && series.isEmpty() &&
-            deletedSeries.isEmpty() && books.isEmpty() && deletedBooks.isEmpty() && progressDeleted.isEmpty()
+            deletedSeries.isEmpty() && books.isEmpty() && deletedBooks.isEmpty() &&
+            progressChanged.isEmpty() && progressDeleted.isEmpty()
 
         fun add(event: KomgaEvent) {
             when (event) {
@@ -114,7 +116,7 @@ class KomgaCopyLiveUpdates(
                 is KomgaEvent.BookChanged -> books += event.bookId
                 is KomgaEvent.BookDeleted -> deletedBooks += event.bookId
                 // the book, fetched again, carries the new progress (the user is checked when applying)
-                is KomgaEvent.ReadProgressChanged -> books += event.bookId
+                is KomgaEvent.ReadProgressChanged -> progressChanged += event
                 is KomgaEvent.ReadProgressDeleted -> progressDeleted += event
                 else -> {}
             }
@@ -124,6 +126,8 @@ class KomgaCopyLiveUpdates(
     private suspend fun apply(batch: Batch) {
         val user = onlineUser.value ?: return
         if (copySync.keptCopyServer() == null) return
+        // fork: only this user's progress; Komga sends every user's page turns, and each cost a request
+        batch.books += batch.progressChanged.filter { it.userId == user.id }.map { it.bookId }
         val ownProgressDeleted = batch.progressDeleted.filter { it.userId == user.id }.map { it.bookId }
         // a scan: the paged catch-up reads the changes cheaper than one request each
         val bulk = batch.books.size > bulkLimit || batch.series.size > bulkLimit

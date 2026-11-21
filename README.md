@@ -255,6 +255,9 @@ Changes compared to upstream:
   without a primary title no longer crashes its page; "Regenerate thumbnails" and bulk "Komf identify" show a
   failure instead of closing the app; with the server down, the fallback shows the signed-in account's downloads
   (not whichever account on that server was stored first); AniList's "Tag size limit" box has its own label.
+- **Live updates ask only about your own reading**: Komga announces every user's page turns, and the Komga copy
+  fetched the book again for each one, so on a shared server every open app made a request per page anyone turned.
+  Only the signed-in user's progress is fetched now (`KomgaCopyLiveUpdatesTest.anotherUsersPageTurnAsksKomgaNothing`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

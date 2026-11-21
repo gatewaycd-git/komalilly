@@ -142,6 +142,18 @@ class KomgaCopyLiveUpdatesTest {
     }
 
     @Test
+    fun anotherUsersPageTurnAsksKomgaNothing() = runBlocking<Unit> {
+        online()
+        komga.requests.clear()
+
+        serverEvents.emit(KomgaEvent.ReadProgressChanged(KomgaBookId(saga2.id), KomgaUserId("someone-else")))
+        delay(2_000)
+
+        // Komga sends every user's page turns; fetching the book for each was one request per page turn
+        assertEquals(emptyList(), komga.requests.filter { it.contains("/api/v1/books/") })
+    }
+
+    @Test
     fun aBookDeletedOnKomgaLeavesTheCopy() = runBlocking<Unit> {
         online()
         komga.books.remove(saga2.id)
