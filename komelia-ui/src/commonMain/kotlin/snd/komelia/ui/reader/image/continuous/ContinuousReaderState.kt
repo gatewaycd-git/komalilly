@@ -57,6 +57,7 @@ import snd.komelia.settings.model.ContinuousReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.settings.model.ContinuousReadingDirection.RIGHT_TO_LEFT
 import snd.komelia.settings.model.ContinuousReadingDirection.TOP_TO_BOTTOM
 import snd.komelia.ui.reader.image.PageMetadata
+import snd.komelia.ui.reader.image.BookState
 import snd.komelia.ui.reader.image.ReaderState
 import snd.komelia.ui.reader.image.ScreenScaleState
 import snd.komga.client.book.KomgaBookId
@@ -116,101 +117,11 @@ class ContinuousReaderState(
     private val imageDisplayFlow: MutableSharedFlow<ReaderImage> = MutableSharedFlow()
 
     suspend fun initialize() {
-
-        readingDirection.value = when (readerState.series.value?.metadata?.readingDirection) {
-            KomgaReadingDirection.WEBTOON -> TOP_TO_BOTTOM
-            else -> settingsRepository.getContinuousReaderReadingDirection().first()
-        }
-        sidePaddingFraction.value = settingsRepository.getContinuousReaderPadding().first()
-        pageSpacing.value = settingsRepository.getContinuousReaderPageSpacing().first().coerceAtMost(99999)
-
-        screenScaleState.setScrollState(lazyListState)
-        when (readingDirection.value) {
-            TOP_TO_BOTTOM -> screenScaleState.setScrollOrientation(Orientation.Vertical, false)
-            LEFT_TO_RIGHT -> screenScaleState.setScrollOrientation(Orientation.Horizontal, false)
-            RIGHT_TO_LEFT -> screenScaleState.setScrollOrientation(Orientation.Horizontal, true)
-        }
+        loadSettings()
 
         readerState.booksState.filterNotNull()
-            .onEach { newState ->
-                val currentIntervals = pageIntervals.value
-                val currentBook = currentIntervals.getOrNull(currentIntervalIndex.value)?.book
-                val wasPreviousBookLoaded = currentBook?.id == newState.nextBook?.id
-
-                when {
-                    currentIntervals.isEmpty() -> {
-                        pageIntervals.value = listOfNotNull(
-                            newState.previousBook?.let { BookPagesInterval(it, newState.previousBookPages) },
-                            BookPagesInterval(newState.currentBook, newState.currentBookPages),
-                            newState.nextBook?.let { BookPagesInterval(it, newState.nextBookPages) }
-                        )
-
-                        if (newState.previousBook == null) {
-                            currentIntervalIndex.value = 0
-                            lazyListState.scrollToItem(currentBookPageIndex.first() + 1)
-                        } else {
-                            currentIntervalIndex.value = 1
-                            val bookStartIndex = pageIntervals.value.first().pages.size
-                            val readProgress = currentBookPageIndex.first()
-                            lazyListState.scrollToItem(bookStartIndex + readProgress + 2)
-                        }
-                    }
-
-                    wasPreviousBookLoaded -> {
-                        val isNew = newState.previousBook != null
-                                && currentIntervals.none { it.book.id == newState.previousBook.id }
-
-                        // on new interval prepend interval index stays the same because old previous interval becomes
-                        // current one
-                        // int4 -> int5 -> int6
-                        //          ^current
-                        // becomes
-                        //  int3 -> int4 -> int5 -> int6
-                        //           ^current
-                        if (isNew) {
-                            withContext(Dispatchers.Default) {
-                                pageIntervals.value = listOf(
-                                    BookPagesInterval(
-                                        newState.previousBook,
-                                        // https://issuetracker.google.com/issues/273025639
-                                        // can only prepend 130 elements without losing current items position
-                                        newState.previousBookPages.takeLast(100)
-                                    )
-                                ).plus(currentIntervals)
-                            }
-
-                        }
-                        // decrement interval index if previous interval already exists
-                        // int4 -> int5 -> int6 -> int7
-                        //                  ^current
-                        // becomes
-                        // int4 -> int5 -> int6 -> int7
-                        //          ^current
-                        else {
-                            currentIntervalIndex.update { it - 1 }
-                        }
-                    }
-
-                    !wasPreviousBookLoaded -> {
-                        val isNew = newState.nextBook != null
-                                && currentIntervals.none { it.book.id == newState.nextBook.id }
-
-                        if (isNew) {
-                            withContext(Dispatchers.Default) {
-                                pageIntervals.value = currentIntervals.plus(
-                                    BookPagesInterval(
-                                        newState.nextBook,
-                                        newState.nextBookPages
-                                    )
-                                )
-                            }
-                        }
-                        currentIntervalIndex.update { it + 1 }
-                    }
-
-                }
-
-            }.launchIn(stateScope)
+            .onEach { newState -> onBooksStateChange(newState) }
+            .launchIn(stateScope)
 
         screenScaleState.areaSize
             .filter { it != IntSize.Zero }
@@ -233,6 +144,108 @@ class ContinuousReaderState(
             }.launchIn(stateScope)
 
         imageDisplayFlow.drop(1).onEach { pageChangeFlow.emit(Unit) }.launchIn(stateScope)
+    }
+
+    /** Reading direction, side padding and page spacing from the settings, and the matching scroll orientation. */
+    private suspend fun loadSettings() {
+        readingDirection.value = when (readerState.series.value?.metadata?.readingDirection) {
+            KomgaReadingDirection.WEBTOON -> TOP_TO_BOTTOM
+            else -> settingsRepository.getContinuousReaderReadingDirection().first()
+        }
+        sidePaddingFraction.value = settingsRepository.getContinuousReaderPadding().first()
+        pageSpacing.value = settingsRepository.getContinuousReaderPageSpacing().first().coerceAtMost(99999)
+
+        screenScaleState.setScrollState(lazyListState)
+        when (readingDirection.value) {
+            TOP_TO_BOTTOM -> screenScaleState.setScrollOrientation(Orientation.Vertical, false)
+            LEFT_TO_RIGHT -> screenScaleState.setScrollOrientation(Orientation.Horizontal, false)
+            RIGHT_TO_LEFT -> screenScaleState.setScrollOrientation(Orientation.Horizontal, true)
+        }
+    }
+
+    // fork: initialize's three cases as their own functions (was one long block; same steps)
+    private suspend fun onBooksStateChange(newState: BookState) {
+        val currentIntervals = pageIntervals.value
+        val currentBook = currentIntervals.getOrNull(currentIntervalIndex.value)?.book
+        val movedToPreviousBook = currentBook?.id == newState.nextBook?.id
+
+        when {
+            currentIntervals.isEmpty() -> showFirstBooks(newState)
+            movedToPreviousBook -> onMovedToPreviousBook(newState, currentIntervals)
+            else -> onMovedToNextBook(newState, currentIntervals)
+        }
+    }
+
+    /** The reader opened: the previous, current and next books, scrolled to the current book's read progress. */
+    private suspend fun showFirstBooks(newState: BookState) {
+        pageIntervals.value = listOfNotNull(
+            newState.previousBook?.let { BookPagesInterval(it, newState.previousBookPages) },
+            BookPagesInterval(newState.currentBook, newState.currentBookPages),
+            newState.nextBook?.let { BookPagesInterval(it, newState.nextBookPages) }
+        )
+
+        if (newState.previousBook == null) {
+            currentIntervalIndex.value = 0
+            lazyListState.scrollToItem(currentBookPageIndex.first() + 1)
+        } else {
+            currentIntervalIndex.value = 1
+            val bookStartIndex = pageIntervals.value.first().pages.size
+            val readProgress = currentBookPageIndex.first()
+            lazyListState.scrollToItem(bookStartIndex + readProgress + 2)
+        }
+    }
+
+    /** Scrolled back into the previous book: its own previous book is put in front, if not there yet. */
+    private suspend fun onMovedToPreviousBook(newState: BookState, currentIntervals: List<BookPagesInterval>) {
+        val isNew = newState.previousBook != null &&
+            currentIntervals.none { it.book.id == newState.previousBook.id }
+
+        // on new interval prepend interval index stays the same because old previous interval becomes
+        // current one
+        // int4 -> int5 -> int6
+        //          ^current
+        // becomes
+        //  int3 -> int4 -> int5 -> int6
+        //           ^current
+        if (isNew) {
+            withContext(Dispatchers.Default) {
+                pageIntervals.value = listOf(
+                    BookPagesInterval(
+                        newState.previousBook,
+                        // https://issuetracker.google.com/issues/273025639
+                        // can only prepend 130 elements without losing current items position
+                        newState.previousBookPages.takeLast(100)
+                    )
+                ).plus(currentIntervals)
+            }
+        }
+        // decrement interval index if previous interval already exists
+        // int4 -> int5 -> int6 -> int7
+        //                  ^current
+        // becomes
+        // int4 -> int5 -> int6 -> int7
+        //          ^current
+        else {
+            currentIntervalIndex.update { it - 1 }
+        }
+    }
+
+    /** Scrolled on into the next book: its own next book is added at the end, if not there yet. */
+    private suspend fun onMovedToNextBook(newState: BookState, currentIntervals: List<BookPagesInterval>) {
+        val isNew = newState.nextBook != null &&
+            currentIntervals.none { it.book.id == newState.nextBook.id }
+
+        if (isNew) {
+            withContext(Dispatchers.Default) {
+                pageIntervals.value = currentIntervals.plus(
+                    BookPagesInterval(
+                        newState.nextBook,
+                        newState.nextBookPages
+                    )
+                )
+            }
+        }
+        currentIntervalIndex.update { it + 1 }
     }
 
     fun stop() {
@@ -423,100 +436,76 @@ class ContinuousReaderState(
 
     private suspend fun updateVisibleImages() {
         val visibleItems = lazyListState.layoutInfo.visibleItemsInfo
-        if (visibleItems.isEmpty()) return
-
-        val firstItem = visibleItems.first()
-
-        val visiblePages = visibleItems.filter { it.key is PageMetadata }.map { it.key as PageMetadata }
-        val visibleImages = visiblePages.associateWith { page -> imagesInUse[page.toPageId()] }
-
+        val visiblePages = visibleItems.mapNotNull { it.key as? PageMetadata }
+        // fork: no page on screen (only a "previous/next book" card in a short window): nothing to update;
+        // values.first() threw here and stopped the reader
+        if (visiblePages.isEmpty()) return
+        val visibleImages = visiblePages.map { page -> imagesInUse[page.toPageId()] }
         val scale = screenScaleState.transformation.value.scale
-        val firstItemOffset = lazyListState.firstVisibleItemScrollOffset
 
-        visibleImages.values.first()?.let { image ->
-            val firstImageSize = getImageDisplaySize(image)
-
-            if (firstItem.key is PageMetadata) {
-                val visibleArea = when (readingDirection.value) {
-                    TOP_TO_BOTTOM -> IntRect(
-                        left = 0,
-                        top = firstItemOffset,
-                        right = firstImageSize.displaySize.width,
-                        bottom = firstImageSize.displaySize.height
-                    )
-
-                    LEFT_TO_RIGHT -> IntRect(
-                        left = firstItemOffset,
-                        top = 0,
-                        right = firstImageSize.displaySize.width,
-                        bottom = firstImageSize.displaySize.height
-                    )
-
-                    RIGHT_TO_LEFT -> IntRect(
-                        left = firstItemOffset,
-                        top = 0,
-                        right = firstImageSize.displaySize.width,
-                        bottom = firstImageSize.displaySize.height
-                    )
-                }
-                image.requestUpdate(
-                    visibleDisplaySize = visibleArea,
-                    zoomFactor = scale,
-                    maxDisplaySize = firstImageSize.maxSize
-                )
-            } else {
-                image.requestUpdate(
-                    visibleDisplaySize = firstImageSize.displaySize.toIntRect(),
-                    zoomFactor = scale,
-                    maxDisplaySize = firstImageSize.maxSize
-                )
-            }
+        val firstImage = visibleImages.first()
+        if (firstImage != null) {
+            val size = getImageDisplaySize(firstImage)
+            // only a page cut by the screen's start edge has its visible part worked out
+            val visibleArea =
+                if (visibleItems.first().key is PageMetadata) firstImageVisibleArea(size)
+                else size.displaySize.toIntRect()
+            firstImage.requestUpdate(
+                visibleDisplaySize = visibleArea,
+                zoomFactor = scale,
+                maxDisplaySize = size.maxSize
+            )
         }
         if (visibleImages.size == 1) return
 
-        if (visibleImages.size > 2) {
-            visibleImages.values.drop(1).dropLast(1).filterNotNull()
-                .forEach { image ->
-                    val size = getImageDisplaySize(image)
-                    image.requestUpdate(
-                        maxDisplaySize = size.maxSize,
-                        zoomFactor = scale,
-                        visibleDisplaySize = size.displaySize.toIntRect(),
-                    )
-                }
+        // pages between the first and last are shown whole
+        visibleImages.drop(1).dropLast(1).filterNotNull().forEach { image ->
+            val size = getImageDisplaySize(image)
+            image.requestUpdate(
+                maxDisplaySize = size.maxSize,
+                zoomFactor = scale,
+                visibleDisplaySize = size.displaySize.toIntRect(),
+            )
         }
 
-        val containerSize = screenScaleState.areaSize.value
-        val lastItem = visibleItems.last()
-        val lastImage = visibleImages.values.last() ?: return
+        val lastImage = visibleImages.last() ?: return
         val lastImageSize = getImageDisplaySize(lastImage)
-        val lastImageVisibleArea = when (readingDirection.value) {
-            TOP_TO_BOTTOM -> IntRect(
-                left = 0,
-                top = 0,
-                right = lastImageSize.displaySize.width,
-                bottom = containerSize.height - lastItem.offset
-            )
-
-            LEFT_TO_RIGHT -> IntRect(
-                left = 0,
-                top = 0,
-                right = containerSize.width - lastItem.offset,
-                bottom = containerSize.height
-            )
-
-            RIGHT_TO_LEFT -> IntRect(
-                left = 0,
-                top = 0,
-                right = containerSize.width - lastItem.offset,
-                bottom = containerSize.height
-            )
-        }
         lastImage.requestUpdate(
-            visibleDisplaySize = lastImageVisibleArea,
+            visibleDisplaySize = lastImageVisibleArea(lastImageSize, visibleItems.last().offset),
             zoomFactor = scale,
             maxDisplaySize = lastImageSize.maxSize
         )
+    }
+
+    /** The part of the first page on screen: from the scroll offset into it to its end. */
+    private fun firstImageVisibleArea(size: ImageDisplaySize): IntRect {
+        val offset = lazyListState.firstVisibleItemScrollOffset
+        val width = size.displaySize.width
+        val height = size.displaySize.height
+        return when (readingDirection.value) {
+            TOP_TO_BOTTOM -> IntRect(left = 0, top = offset, right = width, bottom = height)
+            LEFT_TO_RIGHT, RIGHT_TO_LEFT -> IntRect(left = offset, top = 0, right = width, bottom = height)
+        }
+    }
+
+    /** The part of the last page on screen: from its start to the screen's end edge. */
+    private fun lastImageVisibleArea(size: ImageDisplaySize, itemOffset: Int): IntRect {
+        val containerSize = screenScaleState.areaSize.value
+        return when (readingDirection.value) {
+            TOP_TO_BOTTOM -> IntRect(
+                left = 0,
+                top = 0,
+                right = size.displaySize.width,
+                bottom = containerSize.height - itemOffset
+            )
+
+            LEFT_TO_RIGHT, RIGHT_TO_LEFT -> IntRect(
+                left = 0,
+                top = 0,
+                right = containerSize.width - itemOffset,
+                bottom = containerSize.height
+            )
+        }
     }
 
     data class ImageDisplaySize(
@@ -565,91 +554,55 @@ class ContinuousReaderState(
         return waitForImage(page)?.displaySize?.filterNotNull() ?: flowOf(guessPageDisplaySize(page))
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     fun guessPageDisplaySize(page: PageMetadata, pageSize: IntSize? = null): IntSize {
-        val cached = imageCache.get(PageId(page.bookId.value, page.pageNumber))
-        var cachedImageSize: IntSize? = null
-        if (cached != null && cached.isCompleted) {
-            cachedImageSize = cached.getCompleted().image?.originalSize?.value
-        }
         val containerSize = screenScaleState.areaSize.value
+        val vertical = readingDirection.value == TOP_TO_BOTTOM
+        // pages fit the screen's width (top to bottom) or height (sideways), less the side padding
+        val fitTo =
+            if (vertical) containerSize.width - (sidePaddingPx.value * 2)
+            else containerSize.height - (sidePaddingPx.value * 2)
+        // as big as the page needs along the scroll direction
+        val fitArea = if (vertical) IntSize(fitTo, Int.MAX_VALUE) else IntSize(Int.MAX_VALUE, fitTo)
 
-        val displaySize = when (readingDirection.value) {
-            TOP_TO_BOTTOM -> {
-                val constrainedWidth = containerSize.width - (sidePaddingPx.value * 2)
+        val loadedSize = loadedImageSize(page)
+        return when {
+            loadedSize != null -> contentSizeForArea(contentSize = loadedSize, maxPageSize = fitArea)
+
+            pageSize == null -> {
+                val neighbourSize = neighbourPageSize(page)
                 when {
-                    cachedImageSize != null -> {
-                        contentSizeForArea(
-                            contentSize = cachedImageSize,
-                            maxPageSize = IntSize(constrainedWidth, Int.MAX_VALUE)
-                        )
-                    }
-
-                    pageSize == null -> {
-                        val previousPage = getPagesFor(page.bookId)?.getOrNull(page.pageNumber - 2)
-                        val nextPage = getPagesFor(page.bookId)?.getOrNull(page.pageNumber)
-                        val otherPageSize = previousPage?.size ?: nextPage?.size
-                        if (otherPageSize != null) {
-                            contentSizeForArea(
-                                contentSize = otherPageSize,
-                                maxPageSize = IntSize(constrainedWidth, Int.MAX_VALUE)
-                            )
-                        } else {
-                            IntSize(containerSize.width, (containerSize.height / 2))
-                        }
-                    }
-
-                    !readerState.imageStretchToFit.value -> contentSizeForArea(
-                        contentSize = pageSize,
-                        maxPageSize = IntSize(constrainedWidth.coerceAtMost(pageSize.width), pageSize.height)
-                    )
-
-                    else -> contentSizeForArea(
-                        contentSize = pageSize,
-                        maxPageSize = IntSize(constrainedWidth, Int.MAX_VALUE)
-                    )
+                    neighbourSize != null -> contentSizeForArea(contentSize = neighbourSize, maxPageSize = fitArea)
+                    vertical -> IntSize(containerSize.width, containerSize.height / 2)
+                    else -> IntSize(containerSize.width / 2, containerSize.height)
                 }
             }
 
-            LEFT_TO_RIGHT, RIGHT_TO_LEFT -> {
-                val constrainedHeight = containerSize.height - (sidePaddingPx.value * 2)
-                when {
-                    cachedImageSize != null -> {
-                        contentSizeForArea(
-                            contentSize = cachedImageSize,
-                            maxPageSize = IntSize(Int.MAX_VALUE, constrainedHeight)
-                        )
-                    }
-
-                    pageSize == null -> {
-                        val previousPage = getPagesFor(page.bookId)?.getOrNull(page.pageNumber - 2)
-                        val nextPage = getPagesFor(page.bookId)?.getOrNull(page.pageNumber)
-                        val otherPageSize = previousPage?.size ?: nextPage?.size
-                        if (otherPageSize != null) {
-                            contentSizeForArea(
-                                contentSize = otherPageSize,
-                                maxPageSize = IntSize(Int.MAX_VALUE, constrainedHeight)
-                            )
-                        } else {
-                            IntSize((containerSize.width / 2), containerSize.height)
-                        }
-                    }
-
-                    !readerState.imageStretchToFit.value -> contentSizeForArea(
-                        contentSize = pageSize,
-                        maxPageSize = IntSize(pageSize.width, constrainedHeight.coerceAtMost(pageSize.height))
-                    )
-
-                    else -> contentSizeForArea(
-                        contentSize = pageSize,
-                        maxPageSize = IntSize(Int.MAX_VALUE, constrainedHeight)
-                    )
-                }
-
+            // not stretched: never bigger than the page itself
+            !readerState.imageStretchToFit.value -> {
+                val notStretched =
+                    if (vertical) IntSize(fitTo.coerceAtMost(pageSize.width), pageSize.height)
+                    else IntSize(pageSize.width, fitTo.coerceAtMost(pageSize.height))
+                contentSizeForArea(contentSize = pageSize, maxPageSize = notStretched)
             }
+
+            else -> contentSizeForArea(contentSize = pageSize, maxPageSize = fitArea)
         }
+    }
 
-        return displaySize
+    /** The page's real size, when its image is already loaded. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun loadedImageSize(page: PageMetadata): IntSize? {
+        val cached = imageCache.get(PageId(page.bookId.value, page.pageNumber)) ?: return null
+        if (!cached.isCompleted) return null
+        return cached.getCompleted().image?.originalSize?.value
+    }
+
+    /** The size Komga gives for the page before or after [page], for a guess while [page]'s own is unknown. */
+    private fun neighbourPageSize(page: PageMetadata): IntSize? {
+        val pages = getPagesFor(page.bookId) ?: return null
+        val previousPage = pages.getOrNull(page.pageNumber - 2)
+        val nextPage = pages.getOrNull(page.pageNumber)
+        return previousPage?.size ?: nextPage?.size
     }
 
     private fun updatePageSize(page: PageMetadata, image: ReaderImage) {

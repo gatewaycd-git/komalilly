@@ -266,6 +266,13 @@ Changes compared to upstream:
   Downloads & offline) switched offline mode off and opened the sign-in screen even with the server still down. They
   now take the same steps as the main screen's Go online (`GoOnline`): with no answer the app stays offline and says
   so. Deleting an offline server or account there shows a failure instead of closing the app.
+- **Readers restructured, two crashes fixed on the way**: the continuous reader's set-up, visible-page updates and
+  page-size guess, the tiling of large pages, both EPUB readers' set-up and the ttsu reader's chapter building and
+  bookmarks, and saving EPUB progress on the device are split into named steps (same behaviour). Fixed while doing
+  it: the continuous reader stopped when only a "previous/next book" card was on screen (a second spot of the same
+  crash as above); the ttsu reader crashed opening a book whose saved progress names a chapter its list doesn't
+  match (progress from another reader); saving EPUB progress on the device crashed on a position without location
+  data (`ProgressMarkProgressionActionTest`).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

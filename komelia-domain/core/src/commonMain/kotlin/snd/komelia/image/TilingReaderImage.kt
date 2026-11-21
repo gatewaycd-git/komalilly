@@ -356,66 +356,36 @@ abstract class TilingReaderImage(
             bottom = displayRegion.bottom * 1.5f
         )
 
-        val oldTiles = frameData.value?.frames?.first()?.tiles ?: emptyList()
+        // fork: firstOrNull: a frame list can be empty; the tile loop is split into tileRegions / makeTile
+        val oldTiles = frameData.value?.frames?.firstOrNull()?.tiles ?: emptyList()
         val newTiles = mutableListOf<ReaderImageTile>()
         val unusedTiles = mutableListOf<ReaderImageTile>()
         var addedNewTiles = false
 
-        var yTaken = 0
-        while (yTaken != image.height) {
-            var xTaken = 0
-            while (xTaken != image.width) {
-                val tileRegion = IntRect(
-                    top = yTaken.coerceAtMost(image.height),
-                    bottom = (yTaken + tileSize).coerceAtMost(image.height),
-                    left = (xTaken).coerceAtMost(image.width),
-                    right = (xTaken + tileSize).coerceAtMost(image.width),
-                )
-                val tileDisplayRegion = Rect(
-                    (tileRegion.left * displayScaleFactor).toFloat(),
-                    (tileRegion.top * displayScaleFactor).toFloat(),
-                    (tileRegion.right * displayScaleFactor).toFloat(),
-                    (tileRegion.bottom * displayScaleFactor).toFloat()
-                )
+        for (tileRegion in tileRegions(image, tileSize)) {
+            val tileDisplayRegion = Rect(
+                (tileRegion.left * displayScaleFactor).toFloat(),
+                (tileRegion.top * displayScaleFactor).toFloat(),
+                (tileRegion.right * displayScaleFactor).toFloat(),
+                (tileRegion.bottom * displayScaleFactor).toFloat()
+            )
+            val existingTile = oldTiles.find { it.displayRegion == tileDisplayRegion }
+            val stillGood = existingTile != null &&
+                scaleFactor == lastUsedScaleFactor &&
+                existingTile.renderImage != null
 
-                val existingTile = oldTiles.find { it.displayRegion == tileDisplayRegion }
-                if (!visibilityWindow.overlaps(tileDisplayRegion)) {
-                    xTaken = (xTaken + tileSize).coerceAtMost(image.width)
+            when {
+                // far off screen: not drawn
+                !visibilityWindow.overlaps(tileDisplayRegion) -> existingTile?.let { unusedTiles.add(it) }
+
+                stillGood -> newTiles.add(existingTile)
+
+                else -> {
                     existingTile?.let { unusedTiles.add(it) }
-                    continue
+                    newTiles.add(makeTile(image, tileRegion, tileDisplayRegion, scaleFactor))
+                    addedNewTiles = true
                 }
-
-                if (existingTile != null) {
-                    if (scaleFactor == lastUsedScaleFactor && existingTile.renderImage != null) {
-                        newTiles.add(existingTile)
-                        xTaken = (xTaken + tileSize).coerceAtMost(image.width)
-                        continue
-                    } else {
-                        unusedTiles.add(existingTile)
-                    }
-                }
-
-                val tileWidth = tileRegion.right - tileRegion.left
-                val tileHeight = tileRegion.bottom - tileRegion.top
-                val scaledTile = getImageRegion(
-                    image,
-                    tileRegion,
-                    ((tileWidth) * scaleFactor).roundToInt(),
-                    ((tileHeight) * scaleFactor).roundToInt()
-                )
-
-                val tile = ReaderImageTile(
-                    size = IntSize(scaledTile.width, scaledTile.height),
-                    displayRegion = tileDisplayRegion,
-                    isVisible = true,
-                    renderImage = scaledTile.frames.first()
-                )
-
-                newTiles.add(tile)
-                addedNewTiles = true
-                xTaken = (xTaken + tileSize).coerceAtMost(image.width)
             }
-            yTaken = (yTaken + tileSize).coerceAtMost(image.height)
         }
 
         if (addedNewTiles) {
@@ -432,7 +402,45 @@ abstract class TilingReaderImage(
             }
         }
         lastUsedScaleFactor = scaleFactor
+    }
 
+    /** The image cut into squares of [tileSize] pixels, row by row (the last row and column may be smaller). */
+    private fun tileRegions(image: KomeliaImage, tileSize: Int): List<IntRect> {
+        val regions = mutableListOf<IntRect>()
+        for (top in 0 until image.height step tileSize) {
+            for (left in 0 until image.width step tileSize) {
+                regions += IntRect(
+                    left = left,
+                    top = top,
+                    right = (left + tileSize).coerceAtMost(image.width),
+                    bottom = (top + tileSize).coerceAtMost(image.height),
+                )
+            }
+        }
+        return regions
+    }
+
+    /** [tileRegion] of [image], scaled by [scaleFactor], as a tile drawn at [displayRegion]. */
+    private suspend fun makeTile(
+        image: KomeliaImage,
+        tileRegion: IntRect,
+        displayRegion: Rect,
+        scaleFactor: Double,
+    ): ReaderImageTile {
+        val tileWidth = tileRegion.right - tileRegion.left
+        val tileHeight = tileRegion.bottom - tileRegion.top
+        val scaledTile = getImageRegion(
+            image,
+            tileRegion,
+            (tileWidth * scaleFactor).roundToInt(),
+            (tileHeight * scaleFactor).roundToInt()
+        )
+        return ReaderImageTile(
+            size = IntSize(scaledTile.width, scaledTile.height),
+            displayRegion = displayRegion,
+            isVisible = true,
+            renderImage = scaledTile.frames.first()
+        )
     }
 
     override fun close() {

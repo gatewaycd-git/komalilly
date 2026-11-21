@@ -10,17 +10,11 @@
     <ID>CyclomaticComplexMethod:FakeKomga.kt:FakeKomga$private fun handle</ID>
     <ID>CyclomaticComplexMethod:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
     <ID>CyclomaticComplexMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
-    <ID>CyclomaticComplexMethod:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$suspend fun run</ID>
     <ID>CyclomaticComplexMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
     <ID>CyclomaticComplexMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
     <ID>CyclomaticComplexMethod:ThemeBuilder.kt:ThemeBuilder$private fun tone: Pair&lt;Double, Double&gt;</ID>
-    <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private fun scanAndReplaceImagePaths: List&lt;Url&gt;</ID>
-    <ID>CyclomaticComplexMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun putBookmark</ID>
     <ID>LongMethod:AppState.kt:AppState$@OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class) private fun startDialogContentApp</ID>
-    <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$@OptIn(ExperimentalCoroutinesApi::class) fun guessPageDisplaySize: IntSize</ID>
-    <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$private suspend fun updateVisibleImages</ID>
-    <ID>LongMethod:ContinuousReaderState.kt:ContinuousReaderState$suspend fun initialize</ID>
     <ID>LongMethod:Curve.kt:Curve.CurveState$fun addCurve</ID>
     <ID>LongMethod:DashedBorder.kt:fun Modifier.dashedBorder: Modifier</ID>
     <ID>LongMethod:ExposedOfflineBookDtoRepository.kt:ExposedOfflineBookDtoRepository$override suspend fun findAllOnDeck: Page&lt;KomeliaBook&gt;</ID>
@@ -28,16 +22,11 @@
     <ID>LongMethod:ExposedOfflineSeriesMetadataRepository.kt:ExposedOfflineSeriesMetadataRepository$override suspend fun save</ID>
     <ID>LongMethod:KomeliaFetcherFactory.kt:KomeliaFetcherFactory$override fun create: Fetcher?</ID>
     <ID>LongMethod:KomfIdentifyDialogViewModel.kt:KomfIdentifyDialogViewModel.IdentificationState$fun launchEventCollection</ID>
-    <ID>LongMethod:KomgaEpubReaderState.kt:KomgaEpubReaderState$@OptIn(ExperimentalResourceApi::class) private suspend fun loadEpub</ID>
     <ID>LongMethod:PlatformTitleBar.kt:TitleBarMeasurePolicy$override fun MeasureScope.measure: MeasureResult</ID>
-    <ID>LongMethod:ProgressMarkProgressionAction.kt:ProgressMarkProgressionAction$suspend fun run</ID>
     <ID>LongMethod:SeriesBooksState.kt:SeriesBooksState$private suspend fun loadBookData</ID>
     <ID>LongMethod:SeriesFilterState.kt:SeriesFilter$fun addConditionTo</ID>
     <ID>LongMethod:ThemeBuilder.kt:ThemeBuilder$fun build: Theme</ID>
-    <ID>LongMethod:TilingReaderImage.kt:TilingReaderImage$private suspend fun doTile</ID>
-    <ID>LongMethod:TtsuReaderState.kt:TtsuReaderState$@OptIn(ExperimentalResourceApi::class) private suspend fun loadEpub</ID>
-    <ID>LongMethod:TtsuReaderState.kt:TtsuReaderState$private suspend fun generateEpubHtml: TtuEpubData</ID>
+    <ID>MaxLineLength:ProgressMarkProgressionActionTest.kt:ProgressMarkProgressionActionTest$val progression = R2Progression(modified = Clock.System.now(), device = R2Device("d", "test"), locator = locator)</ID>
     <ID>NestedBlockDepth:MangaBakaTagsState.kt:MangaBakaTagsState$private fun assignChildren: TagStats</ID>
-    <ID>NestedBlockDepth:TtsuReaderState.kt:TtsuReaderState$private fun charCountForElementBeforeText: Long</ID>
   </CurrentIssues>
 </SmellBaseline>

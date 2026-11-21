@@ -23,6 +23,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -142,8 +143,19 @@ class TtsuReaderState(
         }
     }
 
-    @OptIn(ExperimentalResourceApi::class)
+    // fork: split into the groups of calls the reader page makes (was one long function; same bindings)
     private suspend fun loadEpub(webview: KomeliaWebview) {
+        bindBookCalls(webview)
+        bindFontCalls(webview)
+        bindWindowCalls(webview)
+        interceptRequests(webview)
+
+        webview.navigate("http://komelia/ttsu.html")
+        webview.start()
+    }
+
+    /** The book's contents, settings, bookmark (reading progress) and finishing the book. */
+    private suspend fun bindBookCalls(webview: KomeliaWebview) {
         // fork: the reader's header, menus, settings and dialogs follow the app theme (light/dark, accent, surfaces)
         webview.bind<Unit, JsonObject?>("getAppTheme") { appTheme?.let { epubThemeJson(it) } }
         webview.bind<Unit, String>("getCurrentBookId") { bookId.value.value }
@@ -178,6 +190,14 @@ class TtsuReaderState(
 
         webview.bind<Unit, Unit>("closeBook") { closeWebview() }
 
+        webview.bind<Unit, Unit>("completeBook") {
+            bookApi.markReadProgress(bookId.value, KomgaBookReadProgressUpdateRequest(completed = true))
+            closeWebview()
+        }
+    }
+
+    /** The system fonts, and fonts the user adds from a file. */
+    private suspend fun bindFontCalls(webview: KomeliaWebview) {
         webview.bind<Unit, List<String>>("getAvailableFonts") {
             availableSystemFonts.value
         }
@@ -219,7 +239,9 @@ class TtsuReaderState(
                 fontsRepository.deleteFont(it)
             }
         }
+    }
 
+    private suspend fun bindWindowCalls(webview: KomeliaWebview) {
         webview.bind<Unit, Boolean>("isFullscreenAvailable") {
             platformType == PlatformType.DESKTOP
         }
@@ -229,12 +251,11 @@ class TtsuReaderState(
         webview.bind<Boolean, Unit>("setFullscreen") {
             windowState.setFullscreen(it)
         }
+    }
 
-        webview.bind<Unit, Unit>("completeBook") {
-            bookApi.markReadProgress(bookId.value, KomgaBookReadProgressUpdateRequest(completed = true))
-            closeWebview()
-        }
-
+    /** The reader page and user fonts from the app's files; everything else it loads goes through the app. */
+    @OptIn(ExperimentalResourceApi::class)
+    private suspend fun interceptRequests(webview: KomeliaWebview) {
         val serverUrl = settingsRepository.getServerUrl().stateIn(coroutineScope)
         webview.registerRequestInterceptor { request ->
             runCatching {
@@ -263,9 +284,6 @@ class TtsuReaderState(
                 }
             }.onFailure { logger.catching(it) }.getOrNull()
         }
-
-        webview.navigate("http://komelia/ttsu.html")
-        webview.start()
     }
 
     private suspend fun getBookmark(): TtuBookmarkData {
@@ -282,20 +300,24 @@ class TtsuReaderState(
                 chapterReference = requireNotNull(data.manifest.readingOrder.first().href),
             )
 
-        val chapterIndex = data.manifest.readingOrder
+        val foundIndex = data.manifest.readingOrder
             .indexOfFirst { it.href?.replace(resourceBaseUriRegex, "") == progress.locator.href }
-        val section = data.sections[chapterIndex]
+        // fork: progress in a chapter this list doesn't name (saved by another reader) used sections[-1] and
+        // crashed opening the book; it now goes by the book's total progress, from the first chapter
+        val section = data.sections.getOrNull(foundIndex)
+        val chapterIndex = if (section == null) 0 else foundIndex
         val totalProgress = progress.locator.locations?.totalProgression?.toDouble() ?: .0
-        val bookCharCount = data.characterCount
+        val textBefore = progress.locator.text?.before
 
-        val exploredCharCount = if (progress.locator.text != null) {
-            val sectionExploredChars: Long = data.element.getElementById(section.reference)?.let { sectionElement ->
-                (progress.locator.text?.before ?: progress.locator.text?.before)?.let {
-                    charCountForElementBeforeText(sectionElement, it)
-                }
-            } ?: 0L
+        val exploredCharCount = if (section != null && progress.locator.text != null) {
+            val sectionElement = data.element.getElementById(section.reference)
+            val sectionExploredChars =
+                if (sectionElement == null || textBefore == null) 0L
+                else charCountForElementBeforeText(sectionElement, textBefore)
             section.startCharacter + sectionExploredChars
-        } else (bookCharCount * totalProgress).roundToLong()
+        } else {
+            (data.characterCount * totalProgress).roundToLong()
+        }
 
 
         return TtuBookmarkData(
@@ -322,24 +344,22 @@ class TtsuReaderState(
         val beforeText = bookmark.exploredCharCount
             ?.let { getBeforeTextForCharCount(epubData, epubSection, it) }
 
-        val chapterProgressPercentage = bookmark.exploredCharCount
-            ?.let {
-                if (epubSection.characters == 0L) 0f
-                else ((it - epubSection.startCharacter).toDouble() / epubSection.characters).toFloat()
-            } ?: 0f
+        val chapterProgressPercentage = chapterProgress(epubSection, bookmark.exploredCharCount)
 
+        // the chapter's known positions (page-like marks) just before and just after the reading point
         val chapterHref = bookmark.chapterReference.replace(resourceBaseUriRegex, "")
-        val matchingPositions = epubData.positions.positions.filter { it.href == chapterHref }
-        val before = matchingPositions
-            .filter { it.locations?.progression != null && it.locations?.position != null }
-            .filter { it.locations?.progression!! <= chapterProgressPercentage }
-            .maxByOrNull { it.locations?.position!! }
-        val after = matchingPositions
-            .filter { it.locations?.progression != null && it.locations?.position != null }
-            .filter { it.locations?.progression!! > chapterProgressPercentage }
-            .minByOrNull { it.locations?.position!! }
+        val chapterPositions = epubData.positions.positions
+            .filter { it.href == chapterHref }
+            .mapNotNull { locator -> locator.locations?.let { ChapterPosition.of(it) } }
+        val before = chapterPositions
+            .filter { it.progression <= chapterProgressPercentage }
+            .maxByOrNull { it.position }
+        val after = chapterPositions
+            .filter { it.progression > chapterProgressPercentage }
+            .minByOrNull { it.position }
 
-        if (before == null || (after != null && before.locations?.position!! > after.locations?.position!!)) return
+        if (before == null) return
+        if (after != null && before.position > after.position) return
 
         val newProgression = R2Progression(
             modified = Instant.fromEpochMilliseconds(bookmark.lastBookmarkModified),
@@ -350,8 +370,8 @@ class TtsuReaderState(
                 title = manifestLink.title,
                 locations = R2Location(
                     fragment = emptyList(),
-                    position = before.locations?.position,
-                    progression = if (after == null) before.locations?.progression else chapterProgressPercentage,
+                    position = before.position,
+                    progression = if (after == null) before.progression else chapterProgressPercentage,
                     totalProgression = bookmark.exploredCharCount
                         ?.let { it.toDouble() / epubData.characterCount }?.toFloat()
                 ),
@@ -359,6 +379,12 @@ class TtsuReaderState(
             )
         )
         bookApi.updateReadiumProgression(bookId.value, newProgression)
+    }
+
+    /** How far into [section] (0 to 1) the reader is after [exploredCharCount] characters of the book. */
+    private fun chapterProgress(section: TtuSection, exploredCharCount: Long?): Float {
+        if (exploredCharCount == null || section.characters == 0L) return 0f
+        return ((exploredCharCount - section.startCharacter).toDouble() / section.characters).toFloat()
     }
 
     private fun getBeforeTextForCharCount(
@@ -378,10 +404,22 @@ class TtsuReaderState(
         val data: String,
     )
 
+    /** A position mark of a chapter that has both its number and its progression. */
+    private data class ChapterPosition(val position: Int, val progression: Float) {
+        companion object {
+            fun of(locations: R2Location): ChapterPosition? {
+                val position = locations.position ?: return null
+                val progression = locations.progression ?: return null
+                return ChapterPosition(position, progression)
+            }
+        }
+    }
+
+    // fork: split into wrapChapter / addSection / combinedStylesheet (was one long function; same steps)
     private suspend fun generateEpubHtml(bookId: KomgaBookId): TtuEpubData {
         val manifest = bookApi.getWebPubManifest(bookId)
         val positions = bookApi.getReadiumPositions(bookId)
-        val sectionData: MutableList<TtuSection> = mutableListOf()
+        val sections = mutableListOf<TtuSection>()
         val result = Element("div")
         val serverUrl = settingsRepository.getServerUrl()
 
@@ -390,6 +428,7 @@ class TtsuReaderState(
         val images = mutableListOf<Url>()
 
         val tocEntries: Map<String, String> = flattenToc(manifest.toc)
+        // every chapter is fetched at once, then read in order
         val chapters = manifest.readingOrder
             .mapNotNull { it.href }
             .map { href ->
@@ -400,132 +439,156 @@ class TtsuReaderState(
 
         for (deferredChapter in chapters) {
             val chapter = deferredChapter.await()
-            val chapterDocument = Ksoup.parse(chapter.data)
-            if (platformType == WEB_KOMF) {
-                addCrossOriginToElements(chapterDocument)
-            }
+            val chapterElement = wrapChapter(chapter, manifest, images)
+            result.appendChild(chapterElement)
 
-            val chapterBody = chapterDocument.body()
-            if (chapterBody.children().isEmpty()) {
-                error("Unable to find valid body content while parsing EPUB")
-            }
-            val htmlClass = chapterDocument.selectFirst("html")?.className() ?: ""
-            val chapterBodyId = chapterBody.id().ifBlank { null }
-            val chapterBodyClass = chapterBody.className()
-
-            images.addAll(scanAndReplaceImagePaths(manifest, Url(chapter.href), chapterBody))
-
-            val childBodyDiv = Element("div")
-            childBodyDiv.addClass("ttu-book-body-wrapper $chapterBodyClass")
-            chapterBodyId?.let { childBodyDiv.id(it) }
-            childBodyDiv.html(chapterBody.html())
-
-            val childHtmlDiv = Element("div")
-            childHtmlDiv.addClass("ttu-book-html-wrapper $htmlClass")
-            childHtmlDiv.appendChild(childBodyDiv)
-
-            val childWrapperDiv = Element("div")
-            childWrapperDiv.id(chapter.href)
-            childWrapperDiv.appendChild(childHtmlDiv)
-
-            result.appendChild(childWrapperDiv)
-
-            val chapterCharCount = charCountForElement(childWrapperDiv)
-            val tocTitle = tocEntries[chapter.href]
-            if (tocTitle != null) {
-                val startCharacter = currentMainChapterIndex
-                    ?.let { sectionData[it].startCharacter + sectionData[it].characters }
-                    ?: 0L
-
-                sectionData.add(
-                    TtuSection(
-                        reference = chapter.href,
-                        charactersWeight = chapterCharCount,
-                        label = tocTitle,
-                        startCharacter = startCharacter,
-                        characters = chapterCharCount,
-                        parentChapter = null
-                    )
-                )
-                currentMainChapterIndex = sectionData.size - 1
-            } else {
-                if (currentMainChapterIndex != null) {
-                    val mainChapter = sectionData[currentMainChapterIndex]
-                    sectionData[currentMainChapterIndex] = mainChapter.copy(
-                        characters = mainChapter.characters + chapterCharCount
-                    )
-                    sectionData.add(
-                        TtuSection(
-                            reference = chapter.href,
-                            charactersWeight = chapterCharCount,
-                            startCharacter = currentCharCount,
-                            characters = currentCharCount + chapterCharCount,
-                            parentChapter = mainChapter.reference,
-                            label = null,
-                        )
-                    )
-                } else {
-                    sectionData.add(
-                        TtuSection(
-                            reference = chapter.href,
-                            charactersWeight = chapterCharCount,
-                            startCharacter = currentCharCount,
-                            characters = chapterCharCount,
-                            parentChapter = null,
-                            label = "Preface",
-                        )
-                    )
-                    currentMainChapterIndex = sectionData.size - 1
-                }
-            }
-
+            val chapterCharCount = charCountForElement(chapterElement)
+            currentMainChapterIndex = addSection(
+                sections = sections,
+                chapter = chapter,
+                tocTitle = tocEntries[chapter.href],
+                chapterCharCount = chapterCharCount,
+                currentCharCount = currentCharCount,
+                currentMainChapterIndex = currentMainChapterIndex,
+            )
             currentCharCount += chapterCharCount
         }
 
-        val combinedDirtyStyleString = manifest.resources
-            .filter { it.type == "text/css" }
-            .mapNotNull { res ->
-                res.href?.let { proxyResourceRequest(bookApi, it, serverUrl).data.decodeToString() }
-            }
-            .fold("") { acc, css -> acc + css }
-
         return TtuEpubData(
             element = result,
-            stylesheet = combinedDirtyStyleString,
+            stylesheet = combinedStylesheet(manifest, serverUrl),
             characterCount = currentCharCount,
-            sections = sectionData,
+            sections = sections,
             images = images,
             manifest = manifest,
             positions = positions
         )
     }
 
+    /**
+     * [chapter]'s body in the wrappers the ttsu reader expects (keeping the chapter's own html and body classes),
+     * with its pictures pointed at the book's files and added to [images].
+     */
+    private fun wrapChapter(chapter: Chapter, manifest: WPPublication, images: MutableList<Url>): Element {
+        val chapterDocument = Ksoup.parse(chapter.data)
+        if (platformType == WEB_KOMF) {
+            addCrossOriginToElements(chapterDocument)
+        }
+
+        val chapterBody = chapterDocument.body()
+        if (chapterBody.children().isEmpty()) {
+            error("Unable to find valid body content while parsing EPUB")
+        }
+        val htmlClass = chapterDocument.selectFirst("html")?.className() ?: ""
+        val chapterBodyId = chapterBody.id().ifBlank { null }
+        val chapterBodyClass = chapterBody.className()
+
+        images.addAll(scanAndReplaceImagePaths(manifest, Url(chapter.href), chapterBody))
+
+        val childBodyDiv = Element("div")
+        childBodyDiv.addClass("ttu-book-body-wrapper $chapterBodyClass")
+        chapterBodyId?.let { childBodyDiv.id(it) }
+        childBodyDiv.html(chapterBody.html())
+
+        val childHtmlDiv = Element("div")
+        childHtmlDiv.addClass("ttu-book-html-wrapper $htmlClass")
+        childHtmlDiv.appendChild(childBodyDiv)
+
+        val childWrapperDiv = Element("div")
+        childWrapperDiv.id(chapter.href)
+        childWrapperDiv.appendChild(childHtmlDiv)
+        return childWrapperDiv
+    }
+
+    /**
+     * Adds [chapter] to the reader's chapter list: a chapter named in the table of contents starts a main chapter;
+     * one that isn't counts toward the main chapter before it (or, before any, makes a "Preface"). Returns the
+     * index of the main chapter now current.
+     */
+    private fun addSection(
+        sections: MutableList<TtuSection>,
+        chapter: Chapter,
+        tocTitle: String?,
+        chapterCharCount: Long,
+        currentCharCount: Long,
+        currentMainChapterIndex: Int?,
+    ): Int {
+        if (tocTitle != null) {
+            val startCharacter = currentMainChapterIndex
+                ?.let { sections[it].startCharacter + sections[it].characters }
+                ?: 0L
+            sections.add(
+                TtuSection(
+                    reference = chapter.href,
+                    charactersWeight = chapterCharCount,
+                    label = tocTitle,
+                    startCharacter = startCharacter,
+                    characters = chapterCharCount,
+                    parentChapter = null
+                )
+            )
+            return sections.size - 1
+        }
+
+        if (currentMainChapterIndex == null) {
+            sections.add(
+                TtuSection(
+                    reference = chapter.href,
+                    charactersWeight = chapterCharCount,
+                    startCharacter = currentCharCount,
+                    characters = chapterCharCount,
+                    parentChapter = null,
+                    label = "Preface",
+                )
+            )
+            return sections.size - 1
+        }
+
+        val mainChapter = sections[currentMainChapterIndex]
+        sections[currentMainChapterIndex] = mainChapter.copy(characters = mainChapter.characters + chapterCharCount)
+        sections.add(
+            TtuSection(
+                reference = chapter.href,
+                charactersWeight = chapterCharCount,
+                startCharacter = currentCharCount,
+                characters = currentCharCount + chapterCharCount,
+                parentChapter = mainChapter.reference,
+                label = null,
+            )
+        )
+        return currentMainChapterIndex
+    }
+
+    /** Every stylesheet of the book, one after another. */
+    private suspend fun combinedStylesheet(manifest: WPPublication, serverUrl: Flow<String>): String =
+        manifest.resources
+            .filter { it.type == "text/css" }
+            .mapNotNull { res ->
+                res.href?.let { proxyResourceRequest(bookApi, it, serverUrl).data.decodeToString() }
+            }
+            .fold("") { acc, css -> acc + css }
+
     private val whitespaceRegex = "\\R|\\s".toRegex()
     private fun String.removeWhitespacesAndLineBreaks() = this.replace(whitespaceRegex, "")
 
+    /** Characters in [elem] up to and including the first [beforeText]; 0 when it isn't there. */
     private fun charCountForElementBeforeText(elem: Element, beforeText: String): Long {
         var acc = 0L
         for (node in getTextOrGaijiNodes(elem)) {
-            if (node is TextNode) {
-                val nodeText = node.text()
-                val indexOfText = nodeText.indexOf(beforeText)
-                if (indexOfText != -1) {
-                    acc += if (indexOfText + beforeText.length < nodeText.length)
-                        nodeText.substring(0, indexOfText + beforeText.length)
-                            .removeWhitespacesAndLineBreaks()
-                            .let { codepointsCount(it) }
-                    else codepointsCount(nodeText.removeWhitespacesAndLineBreaks())
-
-                    return acc
-                } else {
-                    acc += codepointsCount(nodeText.removeWhitespacesAndLineBreaks())
-                }
-
-            } else if (isNodeGaiji(node)) {
-                acc += 1
+            if (node !is TextNode) {
+                if (isNodeGaiji(node)) acc += 1
+                continue
             }
+            val nodeText = node.text()
+            val indexOfText = nodeText.indexOf(beforeText)
+            if (indexOfText == -1) {
+                acc += codepointsCount(nodeText.removeWhitespacesAndLineBreaks())
+                continue
+            }
+            val textEnd = indexOfText + beforeText.length
+            val counted = if (textEnd < nodeText.length) nodeText.substring(0, textEnd) else nodeText
+            return acc + codepointsCount(counted.removeWhitespacesAndLineBreaks())
         }
-
         return 0
     }
 
@@ -591,43 +654,39 @@ class TtsuReaderState(
         }.forEach { it.attr("crossorigin", "use-credentials") }
     }
 
+    /**
+     * Points each picture in [body] at its file in [manifest] (as an absolute address); returns those addresses,
+     * gaiji (pictures used as characters) left out.
+     */
     private fun scanAndReplaceImagePaths(
         manifest: WPPublication,
         baseUrl: Url,
         body: Element,
     ): List<Url> {
+        val images = body.getElementsByTag("img") + body.getElementsByTag("image")
+        val imageResources = manifest.resources
+            .filter { it.type?.startsWith("image") == true }
+            .mapNotNull { resource -> resource.href?.let { Url(it) } }
 
         val processedImageUrls = mutableListOf<Url>()
-        val images = body.getElementsByTag("img").toMutableList()
-        images.addAll(body.getElementsByTag("image").toMutableList())
-
-        for (resource in manifest.resources) {
-            val resourceHref = resource.href ?: continue
-
-            val type = resource.type ?: continue
-            if (!type.startsWith("image")) continue
-
-            val iter = images.iterator()
-            while (iter.hasNext()) {
-                val image = iter.next()
-                val srcAttr = when (image.tag().normalName()) {
-                    "img" -> "src"
-                    "image" -> if (image.hasAttr("xlink:href")) "xlink:href" else "href"
-                    else -> error("unexpected image tag ${image.tag().name()}")
-                }
+        for (resourceUrl in imageResources) {
+            for (image in images) {
+                val srcAttr = imageSourceAttribute(image)
                 val imageUri = image.attr(srcAttr).ifBlank { null } ?: continue
-                val imageAbsoluteUrl = baseUrl.resolve(imageUri)
-                val resourceUrl = Url(resourceHref)
-                if (imageAbsoluteUrl == resourceUrl) {
-                    image.attr(srcAttr, resourceUrl.toString())
-                    if (!image.classNames().contains("gaiji")) {
-                        processedImageUrls.add(resourceUrl)
-                    }
-                }
+                if (baseUrl.resolve(imageUri) != resourceUrl) continue
+
+                image.attr(srcAttr, resourceUrl.toString())
+                if (!image.classNames().contains("gaiji")) processedImageUrls.add(resourceUrl)
             }
         }
-
         return processedImageUrls
+    }
+
+    /** Where an <img> or SVG <image> keeps its picture's address. */
+    private fun imageSourceAttribute(image: Element): String = when (image.tag().normalName()) {
+        "img" -> "src"
+        "image" -> if (image.hasAttr("xlink:href")) "xlink:href" else "href"
+        else -> error("unexpected image tag ${image.tag().name()}")
     }
 
     private fun flattenToc(entries: List<WPLink>): Map<String, String> {

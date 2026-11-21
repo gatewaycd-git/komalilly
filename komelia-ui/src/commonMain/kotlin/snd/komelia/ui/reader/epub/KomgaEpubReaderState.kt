@@ -10,6 +10,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -103,9 +104,19 @@ class KomgaEpubReaderState(
 
     override var appTheme: snd.komelia.ui.Theme? = null
 
-    @OptIn(ExperimentalResourceApi::class)
+    // fork: split into the groups of calls the reader page makes (was one long function; same bindings)
     private suspend fun loadEpub(webview: KomeliaWebview) {
         val serverUrl = settingsRepository.getServerUrl().stateIn(coroutineScope)
+        bindBookCalls(webview, serverUrl)
+        bindReaderCalls(webview)
+        interceptRequests(webview, serverUrl)
+
+        webview.navigate("http://komelia/komga.html")
+        webview.start()
+    }
+
+    /** The book, its progress, siblings, series, read list and contents, asked for by the reader page. */
+    private suspend fun bindBookCalls(webview: KomeliaWebview, serverUrl: Flow<String>) {
         // fork: the reader's toolbars and menus follow the app theme (light/dark, accent, surfaces)
         webview.bind<Unit, JsonObject?>("getAppTheme") { appTheme?.let { epubThemeJson(it) } }
         webview.bind<Unit, String>("bookId") {
@@ -162,6 +173,10 @@ class KomgaEpubReaderState(
             bookApi.getWebPubManifest(bookId)
         }
 
+    }
+
+    /** Closing, the server address, the reader's own settings and fullscreen. */
+    private suspend fun bindReaderCalls(webview: KomeliaWebview) {
         webview.bind<Unit, Unit>("closeBook") { closeWebview() }
 
         webview.bind<Unit, String>("getServerUrl") { baseUrlFor(bookId.value) }
@@ -180,7 +195,11 @@ class KomgaEpubReaderState(
             val fullscreen = windowState.isFullscreen.first()
             windowState.setFullscreen(!fullscreen)
         }
+    }
 
+    /** The reader page itself from the app's files; everything else it loads goes through the app to Komga. */
+    @OptIn(ExperimentalResourceApi::class)
+    private fun interceptRequests(webview: KomeliaWebview, serverUrl: Flow<String>) {
         webview.registerRequestInterceptor { request ->
             runCatching {
                 when (val urlString = request.url.toString()) {
@@ -194,9 +213,6 @@ class KomgaEpubReaderState(
                 }
             }.onFailure { logger.catching(it) }.getOrNull()
         }
-
-        webview.navigate("http://komelia/komga.html")
-        webview.start()
     }
 
     private val localEpubs = mutableMapOf<KomgaBookId, Boolean>()
