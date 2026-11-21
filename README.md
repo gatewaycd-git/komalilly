@@ -206,6 +206,10 @@ Changes compared to upstream:
   and collections and read lists show "not available offline" (`OfflineStubsTest`). The Komga library menu (scan,
   analyze, edit, delete, delete downloads) no longer shows for local libraries, in the desktop's side menu either;
   their own tools are on their card in Accounts & libraries.
+- **No network requests inside database transactions**: the offline progress sync, every downloaded book's import
+  (pages list, EPUB reading data, cover, progress) and every series' cover used to ask Komga while holding a
+  database transaction, which held up the rest of the app (other downloads, offline lists) until the last answer
+  or timeout. Komga is asked first; the transaction only saves.
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

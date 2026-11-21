@@ -7,6 +7,7 @@ import snd.komelia.offline.book.repository.OfflineBookMetadataAggregationReposit
 import snd.komelia.offline.series.model.OfflineBookMetadataAggregation
 import snd.komelia.offline.series.model.OfflineSeries
 import snd.komelia.offline.series.model.OfflineSeriesMetadata
+import snd.komelia.offline.series.model.OfflineThumbnailSeries
 import snd.komelia.offline.series.model.toOfflineThumbnailSeries
 import snd.komelia.offline.series.repository.OfflineSeriesMetadataRepository
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
@@ -32,8 +33,10 @@ class SeriesKomgaImportAction(
     /** fork: [withThumbnail] false for the Komga copy, which keeps no covers (and makes no request per series). */
     suspend fun execute(series: KomgaSeries, withThumbnail: Boolean = true) {
         try {
+            // fork: the cover is asked for before the transaction, not inside it (that held the database meanwhile)
+            val thumbnail = if (withThumbnail) fetchThumbnail(series) else null
             transactionTemplate.execute {
-                doImport(series, withThumbnail)
+                save(series, thumbnail)
                 logJournalRepository.logInfo { "Series updated '${series.metadata.title}'" }
             }
         } catch (e: Exception) {
@@ -43,20 +46,19 @@ class SeriesKomgaImportAction(
 
     }
 
-    private suspend fun doImport(series: KomgaSeries, withThumbnail: Boolean) {
-        val offlineSeries = series.toOfflineSeries()
-        val offlineSeriesMetadata = series.metadata.toOfflineMetadata(series.id)
+    private suspend fun fetchThumbnail(series: KomgaSeries) = seriesClient.getThumbnails(series.id)
+        .firstOrNull { it.selected }
+        ?.let { thumb ->
+            val thumbnailBytes = seriesClient.getThumbnail(thumb.seriesId, thumb.id)
+            thumb.toOfflineThumbnailSeries(thumbnailBytes)
+        }
 
-        val offlineSeriesThumbnail = if (!withThumbnail) null else seriesClient.getThumbnails(series.id)
-            .firstOrNull { it.selected }
-            ?.let { thumb ->
-                val thumbnailBytes = seriesClient.getThumbnail(thumb.seriesId, thumb.id)
-                thumb.toOfflineThumbnailSeries(thumbnailBytes)
-            }
+    private suspend fun save(series: KomgaSeries, thumbnail: OfflineThumbnailSeries?) {
+        val offlineSeries = series.toOfflineSeries()
         seriesRepository.save(offlineSeries)
-        seriesMetadataRepository.save(offlineSeriesMetadata)
+        seriesMetadataRepository.save(series.metadata.toOfflineMetadata(series.id))
         bookMetadataAggregationRepository.save(OfflineBookMetadataAggregation(seriesId = offlineSeries.id))
-        offlineSeriesThumbnail?.let { thumbnailSeriesRepository.save(it) }
+        thumbnail?.let { thumbnailSeriesRepository.save(it) }
     }
 
     private fun KomgaSeries.toOfflineSeries() =

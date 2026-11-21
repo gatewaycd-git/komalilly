@@ -8,6 +8,7 @@ import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
 import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.model.toOfflineBookMetadata
+import snd.komelia.offline.book.model.OfflineThumbnailBook
 import snd.komelia.offline.book.model.toOfflineThumbnailBook
 import snd.komelia.offline.book.repository.OfflineBookMetadataRepository
 import snd.komelia.offline.book.repository.OfflineBookRepository
@@ -58,16 +59,19 @@ class BookKomgaImportAction(
         localFileModifiedDate: Instant,
     ) {
         val event = try {
+            // fork: Komga's answers first, then one short transaction that only saves (the requests used to run
+            // inside it, holding the database for the rest of the app during every download's import)
+            val remote = fetch(book, userId, metadataOnly = false)
             transactionTemplate.execute {
                 val existing = bookRepository.find(book.id)
                 if (existing != null && existing.fileDownloaded && existing.fileDownloadPath != offlinePath) {
                     taskEmitter.deleteBookFiles(existing.fileDownloadPath)
                 }
 
-                val offlineBook = doImport(
+                val offlineBook = save(
                     book = book,
+                    remote = remote,
                     offlinePath = offlinePath,
-                    userId = userId,
                     fileModifiedDate = localFileModifiedDate
                 )
                 logJournalRepository.logInfo { "Book updated '${book.metadata.title}'" }
@@ -107,13 +111,16 @@ class BookKomgaImportAction(
 
     /** Imports or refreshes [book] as a metadata-only entry, unless it is downloaded. */
     suspend fun importMetadataOnly(book: KomgaBook, userId: KomgaUserId?) {
+        if (bookRepository.find(book.id)?.fileDownloaded == true) return
+        val remote = fetch(book, userId, metadataOnly = true)
         val event = transactionTemplate.execute {
             val existing = bookRepository.find(book.id)
+            // downloaded while Komga was being asked: leave it alone
             if (existing?.fileDownloaded == true) return@execute null
-            val offlineBook = doImport(
+            val offlineBook = save(
                 book = book,
+                remote = remote,
                 offlinePath = OfflineBook.metadataOnlyPath(),
-                userId = userId,
                 fileModifiedDate = book.fileLastModified,
                 metadataOnly = true,
             )
@@ -138,10 +145,14 @@ class BookKomgaImportAction(
         updateDownloadedProgress: Boolean = false,
         clearMissingProgress: Boolean = false,
     ) {
+        // fork: a downloaded EPUB's newer position in the text is asked for before the transaction, not inside it
+        val epubPositions = if (!updateDownloadedProgress) emptyMap() else books
+            .filter { it.media.mediaProfile == MediaProfile.EPUB && needsDownloadedProgress(it, userId) }
+            .associate { it.id to getEpubReadProgress(it, userId) }
         transactionTemplate.execute {
             for (book in books) {
                 if (bookRepository.find(book.id)?.fileDownloaded == true) {
-                    if (updateDownloadedProgress) copyDownloadedProgress(book, userId)
+                    if (updateDownloadedProgress) copyDownloadedProgress(book, userId, epubPositions[book.id])
                     continue
                 }
                 val copied = book.toOfflineBook(OfflineBook.metadataOnlyPath(), book.fileLastModified)
@@ -155,11 +166,27 @@ class BookKomgaImportAction(
         }
     }
 
-    private suspend fun copyDownloadedProgress(book: KomgaBook, userId: KomgaUserId) {
+    /** Whether Komga has progress for downloaded [book] newer than the device's. */
+    private suspend fun needsDownloadedProgress(book: KomgaBook, userId: KomgaUserId): Boolean {
+        val remote = book.readProgress ?: return false
+        if (bookRepository.find(book.id)?.fileDownloaded != true) return false
+        val local = readProgressRepository.find(book.id, userId)
+        return local == null || local.lastModifiedDate < remote.lastModified
+    }
+
+    /** [epubPosition]: an EPUB's progress with its position in the text, fetched beforehand. */
+    private suspend fun copyDownloadedProgress(
+        book: KomgaBook,
+        userId: KomgaUserId,
+        epubPosition: OfflineReadProgress?,
+    ) {
         val remote = book.readProgress ?: return
         val local = readProgressRepository.find(book.id, userId)
         if (local != null && local.lastModifiedDate >= remote.lastModified) return
-        val progress = getReadProgress(book, userId) ?: remote.toOfflineReadProgress(book.id, userId)
+        val progress = when (book.media.mediaProfile) {
+            MediaProfile.EPUB -> epubPosition
+            else -> getReadProgress(book, userId)
+        } ?: remote.toOfflineReadProgress(book.id, userId)
         readProgressRepository.save(progress)
     }
 
@@ -170,30 +197,41 @@ class BookKomgaImportAction(
         }
     }
 
-    private suspend fun doImport(
-        book: KomgaBook,
-        offlinePath: PlatformFile,
-        userId: KomgaUserId?,
-        fileModifiedDate: Instant,
-        metadataOnly: Boolean = false,
-    ): OfflineBook {
-        val offlineBook = book.toOfflineBook(offlinePath, fileModifiedDate)
-            .let { if (metadataOnly) it.toMetadataOnly() else it }
-        val offlineBookMetadata = book.metadata.toOfflineBookMetadata(book.id)
+    /** What an import needs from Komga beyond the book itself, asked for outside any transaction. */
+    private class RemoteParts(
+        val media: OfflineMedia,
+        val thumbnail: OfflineThumbnailBook?,
+        val readProgress: OfflineReadProgress?,
+    )
+
+    private suspend fun fetch(book: KomgaBook, userId: KomgaUserId?, metadataOnly: Boolean): RemoteParts {
         // metadata-only books can't be read, so skip the per-page and epub reading data
-        val offlineMedia = if (metadataOnly) getOfflineMediaSummary(book) else getOfflineMedia(book)
-        val offlineBookThumbnail = bookClient.getThumbnails(book.id)
+        val media = if (metadataOnly) getOfflineMediaSummary(book) else getOfflineMedia(book)
+        val thumbnail = bookClient.getThumbnails(book.id)
             .firstOrNull { it.selected }
             ?.let { thumb ->
                 val thumbnailBytes = bookClient.getThumbnail(thumb.bookId, thumb.id)
                 thumb.toOfflineThumbnailBook(thumbnailBytes)
             }
-        val offlineReadProgress = userId?.let { getReadProgress(book, it) }
+        val readProgress = userId?.let { getReadProgress(book, it) }
+        return RemoteParts(media, thumbnail, readProgress)
+    }
+
+    /** Saves [book] with what [fetch] got; no requests, so it can run inside a transaction. */
+    private suspend fun save(
+        book: KomgaBook,
+        remote: RemoteParts,
+        offlinePath: PlatformFile,
+        fileModifiedDate: Instant,
+        metadataOnly: Boolean = false,
+    ): OfflineBook {
+        val offlineBook = book.toOfflineBook(offlinePath, fileModifiedDate)
+            .let { if (metadataOnly) it.toMetadataOnly() else it }
         bookRepository.save(offlineBook)
-        bookMetadataRepository.save(offlineBookMetadata)
-        mediaRepository.save(offlineMedia)
-        offlineBookThumbnail?.let { thumbnailBookRepository.save(it) }
-        offlineReadProgress?.let { readProgressRepository.save(it) }
+        bookMetadataRepository.save(book.metadata.toOfflineBookMetadata(book.id))
+        mediaRepository.save(remote.media)
+        remote.thumbnail?.let { thumbnailBookRepository.save(it) }
+        remote.readProgress?.let { readProgressRepository.save(it) }
 
         taskEmitter.aggregateSeriesMetadata(book.seriesId)
         return offlineBook

@@ -43,19 +43,19 @@ class SyncReadProgressAction(
         val lastSyncDate = settingsRepository.getReadProgressSyncDate().first()
         var allSent = true
 
-        transactionTemplate.execute {
-            val offlineUser = userRepository.find(komgaUser.id) ?: return@execute
-            val server = mediaServerRepository.findByUserId(komgaUser.id) ?: return@execute
-
-
-            val readProgresses = lastSyncDate
+        // fork: only the reading happens in a transaction. The network calls used to run inside it too, holding the
+        // database for every other part of the app (downloads, offline lists) until the last request answered or
+        // timed out
+        val readProgresses = transactionTemplate.execute {
+            val offlineUser = userRepository.find(komgaUser.id) ?: return@execute null
+            val server = mediaServerRepository.findByUserId(komgaUser.id) ?: return@execute null
+            lastSyncDate
                 ?.let { readProgressRepository.findAllModifiedAfter(it, offlineUser.id, server.id) }
                 ?: readProgressRepository.findAllByServer(offlineUser.id, server.id)
+        } ?: return
 
-
-            for (localProgress in readProgresses) {
-                if (!syncReadProgress(localProgress)) allSent = false
-            }
+        for (localProgress in readProgresses) {
+            if (!syncReadProgress(localProgress)) allSent = false
         }
 
         // fork: progress that couldn't go up (server error, connection lost) used to be skipped for good, because
