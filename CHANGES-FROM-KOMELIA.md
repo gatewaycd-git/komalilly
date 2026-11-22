@@ -771,3 +771,7 @@ automated tests, they are named.
 - **Going back online by itself can't crash at start-up**: the automatic return could run before the main screen
   had set up its navigation and stop with "navigator is not initialized"; it now waits for it. The Go online steps
   live in `GoOnline.kt`.
+- **Named Komalilly in the build too**: the Gradle project is "Komalilly" (`settings.gradle.kts`; it was "Komelia"),
+  matching the desktop installer. Module folders (`komelia-*`), the `snd.komelia` code package, Gradle task names and
+  Docker image names keep their Komelia names; users never see them. The CI reads its build image from the Gitea
+  repository variable `CI_IMAGE` instead of naming a server.

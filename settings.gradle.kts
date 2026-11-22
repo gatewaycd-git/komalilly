@@ -1,4 +1,5 @@
-rootProject.name = "Komelia"
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+rootProject.name = "Komalilly"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
