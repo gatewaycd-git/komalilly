@@ -9,6 +9,13 @@ import snd.komga.client.book.MediaProfile
 
 private val logger = KotlinLogging.logger { }
 
+/**
+ * fork: the device data was asked for a page of a book whose file isn't downloaded (typically: the server went down
+ * while streaming it). Its own type so the reader can say so in plain words; still an IllegalStateException as the
+ * check() it replaces threw.
+ */
+class BookNotDownloadedException(bookId: String) : IllegalStateException("Book $bookId is not downloaded")
+
 class BookContentExtractors(
     divinaExtractors: List<DivinaExtractor>,
     private val epubExtractor: EpubExtractor?,
@@ -24,7 +31,7 @@ class BookContentExtractors(
         media: OfflineMedia,
         page: Int
     ): ByteArray {
-        check(book.fileDownloaded) { "Book ${book.id} is not downloaded" }
+        if (!book.fileDownloaded) throw BookNotDownloadedException(book.id.value)
 
         if (media.status != KomgaMediaStatus.READY) {
             logger.warn { "Book media is not ready, cannot get pages" }
@@ -67,7 +74,7 @@ class BookContentExtractors(
     }
 
     fun getFileContent(book: OfflineBook, media: OfflineMedia, filename: String): ByteArray {
-        check(book.fileDownloaded) { "Book ${book.id} is not downloaded" }
+        if (!book.fileDownloaded) throw BookNotDownloadedException(book.id.value)
         return when (media.mediaProfile) {
             MediaProfile.DIVINA -> getDivinaExtractorOrThrow(media)
                 .getEntryBytes(book.fileDownloadPath, filename)

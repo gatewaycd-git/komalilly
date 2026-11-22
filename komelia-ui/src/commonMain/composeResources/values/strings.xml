@@ -1386,6 +1386,15 @@
     <string name="unavailable_series_message">Nothing in this series is downloaded and the server can't be reached.</string>
     <string name="reader_page_loading">Loading…</string>
     <string name="reader_page_downloading">Downloading…</string>
+    <string name="reader_page_error_title">This page didn't load</string>
+    <string name="reader_page_error_not_found">Komga can't find this book's file. It may have moved; a library scan on Komga usually fixes that.</string>
+    <string name="reader_page_error_refused">Komga didn't accept the login for this page. Try signing in again.</string>
+    <string name="reader_page_error_server">Komga had a problem sending this page.</string>
+    <string name="reader_page_error_network">Couldn't reach the server. Check the connection, then try again.</string>
+    <string name="reader_page_error_not_downloaded">The server can't be reached and this book isn't downloaded. Its pages load again once the server is back.</string>
+    <string name="reader_page_error_local">The downloaded copy of this page couldn't be read. Deleting and downloading the book again may help.</string>
+    <string name="reader_page_error_unknown">Something went wrong showing this page.</string>
+    <string name="reader_page_retry">Try again</string>
     <string name="unavailable_book_message_offline">This book isn't downloaded. Go online to open it.</string>
     <string name="unavailable_series_message_offline">Nothing in this series is downloaded. Go online to open it.</string>
     <string name="unavailable_go_offline_hint">Go offline to read the books you have downloaded.</string>

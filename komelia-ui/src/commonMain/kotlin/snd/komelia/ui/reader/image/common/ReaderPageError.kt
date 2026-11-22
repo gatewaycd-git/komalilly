@@ -1,0 +1,138 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.reader.image.common
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_local
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_network
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_not_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_not_found
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_refused
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_server
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_unknown
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_retry
+import io.ktor.client.plugins.ResponseException
+import kotlinx.io.IOException
+import snd.komelia.offline.mediacontainer.BookNotDownloadedException
+import snd.komelia.ui.common.components.Button
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Loads the failed page again, provided by the reader around each page (null: no retry there). */
+val LocalReaderPageRetry = compositionLocalOf<(() -> Unit)?> { null }
+
+/** What most likely went wrong with a page, for a sentence a reader can act on. */
+enum class PageErrorKind(val message: StringResource) {
+    /** Komga answered 404: the book's file moved or is gone. */
+    NOT_FOUND(Res.string.reader_page_error_not_found),
+
+    /** 401 / 403: the login is no longer accepted. */
+    REFUSED(Res.string.reader_page_error_refused),
+
+    /** Any other answer from the server (5xx and the rest). */
+    SERVER(Res.string.reader_page_error_server),
+
+    /** No answer: the connection failed or timed out. */
+    NETWORK(Res.string.reader_page_error_network),
+
+    /** The server is out of reach and the book isn't downloaded, so the device has no pages for it. */
+    NOT_DOWNLOADED(Res.string.reader_page_error_not_downloaded),
+
+    /** Reading or decoding the downloaded copy failed. */
+    LOCAL_FILE(Res.string.reader_page_error_local),
+    UNKNOWN(Res.string.reader_page_error_unknown),
+}
+
+fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?): PageErrorKind {
+    if (error is ResponseException) {
+        return when (error.response.status.value) {
+            404 -> PageErrorKind.NOT_FOUND
+            401, 403 -> PageErrorKind.REFUSED
+            else -> PageErrorKind.SERVER
+        }
+    }
+    if (error is BookNotDownloadedException) return PageErrorKind.NOT_DOWNLOADED
+    if (isLocalCopy == true) return PageErrorKind.LOCAL_FILE
+    if (error is IOException) return PageErrorKind.NETWORK
+    return PageErrorKind.UNKNOWN
+}
+
+/**
+ * A failed page: a page-sized card with what went wrong in plain words, the technical message in small print and
+ * Try again. It was the exception's class name and message in red on the black reader background.
+ */
+@Composable
+fun PageErrorCard(error: Throwable) {
+    val isLocal = LocalReaderIsLocalCopy.current
+    val kind = pageErrorKind(error, isLocal)
+    val retry = LocalReaderPageRetry.current
+    Box(
+        modifier = Modifier.fillMaxHeight().aspectRatio(0.7f).background(Color.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.widthIn(max = 320.dp).padding(20.dp),
+        ) {
+            val offline = kind == PageErrorKind.NETWORK || kind == PageErrorKind.NOT_DOWNLOADED
+            Icon(
+                if (offline) Icons.Default.CloudOff else Icons.Default.ErrorOutline,
+                contentDescription = null,
+                tint = Color.Black,
+                modifier = Modifier.size(40.dp),
+            )
+            Text(
+                stringResource(Res.string.reader_page_error_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.Black,
+            )
+            Text(
+                stringResource(kind.message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Black,
+                textAlign = TextAlign.Center,
+            )
+            if (retry != null) Button(
+                onClick = retry,
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
+            ) {
+                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                Text(stringResource(Res.string.reader_page_retry))
+            }
+            Text(
+                "${error::class.simpleName}: ${error.message}",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.DarkGray,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

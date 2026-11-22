@@ -35,6 +35,8 @@ import snd.komelia.ui.reader.image.common.PagedReaderHelpDialog
 import snd.komelia.ui.reader.image.common.ReaderControlsOverlay
 import snd.komelia.ui.reader.image.common.ReaderImageContent
 import snd.komelia.ui.reader.image.common.ScalableContainer
+import snd.komelia.ui.reader.image.common.LocalReaderPageRetry
+import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
@@ -83,15 +85,18 @@ fun BoxScope.PanelsReaderContent(
         }
     ) {
         ScalableContainer(scaleState = screenScaleState) {
-            val transitionPage = panelsReaderState.transitionPage.collectAsState().value
-            if (transitionPage != null) {
-                TransitionPage(transitionPage, onContinue = panelsReaderState::nextPanel)
-            } else {
-                page?.let {
-                    Box(contentAlignment = Alignment.Center) {
-                        ReaderImageContent(page.imageResult)
+            // fork: Try again on a failed page
+            CompositionLocalProvider(LocalReaderPageRetry provides panelsReaderState::retryCurrentPage) {
+                val transitionPage = panelsReaderState.transitionPage.collectAsState().value
+                if (transitionPage != null) {
+                    TransitionPage(transitionPage, onContinue = panelsReaderState::nextPanel)
+                } else {
+                    page?.let {
+                        Box(contentAlignment = Alignment.Center) {
+                            ReaderImageContent(page.imageResult)
+                        }
+    //                    SinglePageLayout(page)
                     }
-//                    SinglePageLayout(page)
                 }
             }
         }

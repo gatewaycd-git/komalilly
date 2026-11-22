@@ -300,6 +300,14 @@ Changes compared to upstream:
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Readable page errors with Try again**: a comic page that fails to load shows a page-sized card saying what
+  went wrong in plain words (can't reach the server; Komga can't find the file; the login wasn't accepted; the
+  server is down and the book isn't downloaded; the downloaded copy can't be read), the technical message in small
+  print and a Try again button. It was the exception's name and message in red on black, and a failed page stayed
+  failed until the book was reopened (failures were cached). Paged, panel and continuous modes.
+- **No crash at a book boundary when the server drops**: the continuous reader looks up the book after the next one
+  as it crosses into it; when that lookup failed (server gone mid-read) the app crashed. It now carries on into
+  the book with a notice that the one after can't be found yet.
 - **Series and book pages fit a phone on its side**: in a short window the cover is smaller and the writers,
   tags and other details go below the summary; the full-height cover filled the screen and the details column
   beside it was so narrow that names broke every few letters ("Jaso / n Aaron"). Detail chips keep their text on

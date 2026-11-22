@@ -10,6 +10,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlin.coroutines.cancellation.CancellationException
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -48,6 +50,14 @@ import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.common.KomgaReadingDirection
 
 typealias SpreadIndex = Int
+
+
+private val logger = KotlinLogging.logger { }
+
+private const val NEXT_LOOKUP_FAILED =
+    "The server can't be reached, so the book after this one can't be found yet. This book reads on as normal."
+private const val PREVIOUS_LOOKUP_FAILED =
+    "The server can't be reached, so the book before this one can't be found yet. This book reads on as normal."
 
 class ReaderState(
     private val bookApi: KomgaBookApi,
@@ -193,6 +203,26 @@ class ReaderState(
         }
     }
 
+    /**
+     * fork: the book beyond the one being moved into, with its pages; none when that can't be looked up. The lookup
+     * failing (server gone mid-read) used to crash the app as the continuous reader crossed into the next book; now
+     * the reader moves on and says the book after can't be found yet.
+     */
+    private suspend fun siblingOrNone(
+        failedNotice: String,
+        find: suspend () -> KomeliaBook?,
+    ): Pair<KomeliaBook?, List<PageMetadata>> =
+        try {
+            val book = find()
+            book to (if (book != null) loadBookPages(book.id) else emptyList())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "couldn't look up the neighbouring book" }
+            appNotifications.add(AppNotification.Normal(failedNotice))
+            null to emptyList()
+        }
+
     private suspend fun getNextBook(currentBookId: KomgaBookId): KomeliaBook? {
         return try {
             when (bookSiblingsContext) {
@@ -233,8 +263,7 @@ class ReaderState(
         val booksState = requireNotNull(booksState.value)
         if (booksState.nextBook != null) {
             if (beforeNextBook?.invoke(booksState.nextBook) == false) return
-            val nextBook = getNextBook(booksState.nextBook.id)
-            val nextBookPages = if (nextBook != null) loadBookPages(nextBook.id) else emptyList()
+            val (nextBook, nextBookPages) = siblingOrNone(NEXT_LOOKUP_FAILED) { getNextBook(booksState.nextBook.id) }
 
             // fork (upstream #186): the page first, then the book, as loadPreviousBook does. The other way round, the
             // reader could look for the old book's page in a shorter new book and crash
@@ -260,9 +289,9 @@ class ReaderState(
     suspend fun loadPreviousBook() {
         val booksState = requireNotNull(booksState.value)
         if (booksState.previousBook != null) {
-            val previousBook = getPreviousBook(booksState.previousBook.id)
-            val previousBookPages =
-                if (previousBook != null) loadBookPages(previousBook.id) else emptyList()
+            val (previousBook, previousBookPages) = siblingOrNone(PREVIOUS_LOOKUP_FAILED) {
+                getPreviousBook(booksState.previousBook.id)
+            }
 
             readProgressPage.value = booksState.previousBookPages.size
             this.booksState.value = BookState(

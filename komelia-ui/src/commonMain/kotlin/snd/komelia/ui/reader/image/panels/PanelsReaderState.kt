@@ -346,6 +346,13 @@ class PanelsReaderState(
         launchPageLoad(page)
     }
 
+    /** fork: Try again on a failed page: forget its cached result (a failure is cached too) and load it again. */
+    fun retryCurrentPage() {
+        val pageIndex = currentPageIndex.value.page
+        pageMetadata.value.getOrNull(pageIndex)?.let { imageCache.invalidate(it.toPageId()) }
+        launchPageLoad(pageIndex)
+    }
+
     private fun launchPageLoad(pageIndex: Int) {
         if (pageIndex != currentPageIndex.value.page) {
             val pageNumber = pageIndex + 1

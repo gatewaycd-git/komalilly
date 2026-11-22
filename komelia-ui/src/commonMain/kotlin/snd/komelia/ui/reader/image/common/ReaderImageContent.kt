@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -41,10 +40,7 @@ val LocalReaderIsLocalCopy = compositionLocalOf<Boolean?> { null }
 fun ReaderImageContent(imageResult: ReaderImageResult?) {
     when (imageResult) {
         is ReaderImageResult.Success -> ImageContent(imageResult.image)
-        is ReaderImageResult.Error -> Text(
-            "${imageResult.throwable::class.simpleName}: ${imageResult.throwable.message}",
-            color = MaterialTheme.colorScheme.error
-        )
+        is ReaderImageResult.Error -> PageErrorCard(imageResult.throwable)
 
         null -> Box(
             modifier = Modifier.fillMaxHeight().aspectRatio(0.7f).background(Color.White),
@@ -86,10 +82,7 @@ private fun ImageContent(image: ReaderImage) {
     val error = errorState.value
     val painter = painterState.value
     if (error != null) {
-        Text(
-            "${error::class.simpleName}: ${error.message}",
-            color = MaterialTheme.colorScheme.error
-        )
+        PageErrorCard(error)
     } else if (painter == null) {
         val density = LocalDensity.current
         val imageDisplaySize = image.displaySize.collectAsState().value

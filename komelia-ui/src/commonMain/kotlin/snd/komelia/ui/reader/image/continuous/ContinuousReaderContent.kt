@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.continuous
 
+import snd.komelia.ui.reader.image.common.LocalReaderPageRetry
+import androidx.compose.runtime.CompositionLocalProvider
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import snd.komelia.ui.LocalTheme
@@ -367,9 +369,18 @@ private fun ContinuousReaderImage(
             imageResult?.image?.let { state.onPageDispose(page) }
         }
     }
+    // fork: Try again on a failed page
+    val retry: () -> Unit = {
+        coroutineScope.launch {
+            imageResult = null
+            val result = state.retryImage(page)
+            result.image?.let { state.onPageDisplay(page, it) }
+            imageResult = result
+        }
+    }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
-    ) { ReaderImageContent(imageResult) }
+    ) { CompositionLocalProvider(LocalReaderPageRetry provides retry) { ReaderImageContent(imageResult) } }
 }
 

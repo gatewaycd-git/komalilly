@@ -292,6 +292,12 @@ class PagedReaderState(
         loadPage(page)
     }
 
+    /** fork: Try again on a failed page: forget the shown pages' cached results (failures too) and load again. */
+    fun retryCurrentSpread() {
+        currentSpread.value.pages.forEach { imageCache.invalidate(it.metadata.toPageId()) }
+        loadPage(currentSpreadIndex.value)
+    }
+
     fun moveToLastPage() {
         val lastPageIndex = pageSpreads.value.size - 1
         if (currentSpreadIndex.value == lastPageIndex) return

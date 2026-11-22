@@ -398,6 +398,12 @@ class ContinuousReaderState(
         }
     }
 
+    /** fork: Try again on a failed page: forget its cached result (a failure is cached too) and load it again. */
+    suspend fun retryImage(page: PageMetadata): ReaderImageResult {
+        imageCache.invalidate(page.toPageId())
+        return getImage(page)
+    }
+
     suspend fun getImage(requestPage: PageMetadata): ReaderImageResult {
         val requestedPageJob = launchImageJob(requestPage)
 
