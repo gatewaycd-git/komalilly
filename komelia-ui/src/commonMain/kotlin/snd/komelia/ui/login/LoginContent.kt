@@ -324,12 +324,19 @@ fun ColumnScope.LoginForm(
             .focusRequester(first)
             .focusProperties { next = second },
         placeholder = { Text("localhost:25600") },
+        defaultHttps = !allowPlainHttp,
+        warnInsecure = true,
         supportingText = if (needsPlainHttp(url) && !allowPlainHttp) {
             { Text(stringResource(Res.string.login_plain_http_hint)) }
         } else null,
         shape = fieldShape,
     )
-    PlainHttpSwitch(allowPlainHttp, onAllowPlainHttpChange)
+    // fork: the address's scheme follows the switch: off is https:// (locked), on is http://
+    PlainHttpSwitch(allowPlainHttp) { allowed ->
+        onAllowPlainHttpChange(allowed)
+        val host = url.removePrefix("https://").removePrefix("http://")
+        if (host.isNotEmpty()) onUrlChange((if (allowed) "http://" else "https://") + host)
+    }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     OutlinedTextField(

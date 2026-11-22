@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import androidx.compose.ui.graphics.Color
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -251,9 +252,15 @@ fun OutlinedHttpTextField(
     supportingText: @Composable (() -> Unit)? = null,
     singleLine: Boolean = false,
     shape: Shape = OutlinedTextFieldDefaults.shape,
+    /** fork: the scheme shown while the value has none yet (an empty field) */
+    defaultHttps: Boolean = false,
+    /** fork: http:// shows in red with an open lock, as unencrypted (the sign-in form) */
+    warnInsecure: Boolean = false,
 ) {
     val strippedValue by remember(value) { mutableStateOf(value.replace(httpRegex, "")) }
-    var isHttps by remember(value) { mutableStateOf(value.startsWith("https://")) }
+    var isHttps by remember(value, defaultHttps) {
+        mutableStateOf(value.startsWith("https://") || (!value.startsWith("http://") && defaultHttps))
+    }
     val httpText = derivedStateOf { if (isHttps) "https://" else "http://" }
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -267,6 +274,7 @@ fun OutlinedHttpTextField(
             HttpPrefixButton(
                 httpText = httpText.value,
                 https = isHttps,
+                warnInsecure = warnInsecure,
                 onHttpsChange = {
                     isHttps = it
                     onValueChange(httpText.value + strippedValue)
@@ -288,7 +296,9 @@ private fun HttpPrefixButton(
     https: Boolean,
     onHttpsChange: (Boolean) -> Unit,
     interactionSource: MutableInteractionSource?,
+    warnInsecure: Boolean = false,
 ) {
+    val insecure = warnInsecure && !https
     Row(
         modifier = Modifier
             .clickable(
@@ -296,15 +306,22 @@ private fun HttpPrefixButton(
                 indication = LocalIndication.current
             ) { onHttpsChange(!https) }
             .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .2f))
+            .background(
+                if (insecure) MaterialTheme.colorScheme.errorContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .2f)
+            )
             .pointerHoverIcon(PointerIcon.Hand)
     ) {
         Icon(
             if (https) Icons.Default.Lock else Icons.Default.LockOpen,
             contentDescription = null,
-            tint = if (https) MaterialTheme.colorScheme.tertiary else LocalContentColor.current
+            tint = when {
+                https -> MaterialTheme.colorScheme.tertiary
+                insecure -> MaterialTheme.colorScheme.onErrorContainer
+                else -> LocalContentColor.current
+            }
         )
-        Text(httpText)
+        Text(httpText, color = if (insecure) MaterialTheme.colorScheme.onErrorContainer else Color.Unspecified)
     }
 }
 
