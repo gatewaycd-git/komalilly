@@ -401,7 +401,8 @@ Changes compared to upstream:
   selected result) follow the cover corners, so they always hug the cover.
 - **The Appearance preview stays in view**: once the page scrolls past it, the preview is pinned at the top and the
   settings scroll under it, so every change shows as it is made (also on Custom colours). While pinned it floats
-  on a shadow. On screens where the
+  on a shadow; on a phone-width screen it is also drawn at three quarters of its size (same proportions), so more
+  of the settings show beside and under it. On screens where the
   preview would take more than 65% of the visible height it scrolls away as before.
 - **Ready for Komga 2.0** (Settings > Account > "Use Komga's newer lookups", on by default): the lists behind
   filters and edit suggestions (genres, tags, publishers, languages, age ratings, sharing labels, release years,

@@ -44,6 +44,8 @@ import androidx.compose.ui.platform.LocalDensity
 import snd.komga.client.book.KomgaBookId
 import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clipToBounds
@@ -607,6 +609,9 @@ private class PreviewPin {
 /** The preview's height with every part at its smallest (the reader strip at 96dp). */
 private val PREVIEW_MIN_HEIGHT = 440.dp
 
+/** How big the pinned preview is drawn on a phone-width window (its smallest text stays about 9sp). */
+private const val PINNED_PHONE_SCALE = 0.75f
+
 @Composable
 private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Composable () -> Unit) {
     val scroll = LocalSettingsScroll.current
@@ -620,6 +625,10 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
         derivedStateOf { scroll != null && height <= scroll.viewportSize * limit && scroll.value > gap }
     }
     val lift by animateDpAsState(if (pinned && floats) 12.dp else 0.dp)
+    // fork: on a phone-width window the pinned preview shrinks as a whole (same proportions, nothing overlaps) so
+    // more of the settings show under it; only drawn smaller, so the page below doesn't move
+    val phoneWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < 600.dp
+    val scale by animateFloatAsState(if (pinned && floats && phoneWidth) PINNED_PHONE_SCALE else 1f)
     // the most the preview may take: just under the pinning limit, so a preview that can shrink (the reader strip)
     // does, and still pins on shorter screens; generous while the page's height isn't known yet
     val density = LocalDensity.current
@@ -636,6 +645,11 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
             }
             .zIndex(1f)
             .offset { IntOffset(0, if (pinned) scroll!!.value - gap else 0) }
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0.5f, 0f)
+            }
             .shadow(lift, cornerShape(12.dp), clip = false)
     ) { content() }
 }
