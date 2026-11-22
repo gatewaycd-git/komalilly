@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
@@ -73,12 +74,6 @@ import snd.komelia.ui.settings.announcements.AnnouncementsScreen
 import snd.komelia.ui.settings.authactivity.AuthenticationActivityScreen
 import snd.komelia.ui.settings.epub.EpubReaderSettingsContent
 import snd.komelia.ui.settings.imagereader.ImageReaderSettingsContent
-import snd.komelia.ui.settings.komf.general.KomfSettingsScreen
-import snd.komelia.ui.settings.komf.jobs.KomfJobsScreen
-import snd.komelia.ui.settings.komf.mangabaka.KomfMangaBakaSettingsScreen
-import snd.komelia.ui.settings.komf.notifications.KomfNotificationSettingsScreen
-import snd.komelia.ui.settings.komf.processing.KomfProcessingSettingsScreen
-import snd.komelia.ui.settings.komf.providers.KomfProvidersSettingsScreen
 import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
 import snd.komelia.ui.settings.offline.downloads.DownloadsScreen
 import snd.komelia.ui.settings.offline.downloads.KomgaCopySwitch
@@ -89,7 +84,6 @@ import snd.komelia.ui.settings.offline.users.OfflineUserSettingsContent
 import snd.komelia.ui.settings.server.ServerSettingsScreen
 import snd.komelia.ui.settings.users.UsersScreen
 import snd.komelia.updates.AppVersion
-import snd.komf.api.MediaServer.KOMGA
 import snd.webview.webviewIsAvailable
 import kotlin.math.roundToInt
 
@@ -460,15 +454,13 @@ class AccountHubScreen : Screen {
 
 // ---------------------------------------------------------------- Server (admins)
 
-/** Server administration and Komf, one level down from the hub. */
+/** Server administration (Komf greyed out for now), one level down from the hub. */
 class ServerHubScreen : Screen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val vm = rememberSettingsVm()
         LaunchedEffect(Unit) { vm.initialize() }
-        val komfEnabled = vm.komfEnabledFlow.collectAsState().value
-
         SettingsScreenContainer(stringResource(Res.string.settings_section_server)) {
             HubGroup {
                 HubRow(
@@ -497,37 +489,20 @@ class ServerHubScreen : Screen {
                     onClick = { navigator.push(AnnouncementsScreen()) }
                 )
             }
-            GroupLabel(stringResource(Res.string.settings_navigation_komf_settings))
-            HubGroup {
-                HubRow(
-                    stringResource(Res.string.settings_navigation_komf_connection),
-                    onClick = { navigator.push(KomfSettingsScreen()) }
-                )
-                if (komfEnabled) {
-                    RowDivider()
-                    HubRow("MangaBaka (Beta)", onClick = { navigator.push(KomfMangaBakaSettingsScreen()) })
-                    RowDivider()
-                    HubRow(
-                        stringResource(Res.string.settings_navigation_komf_processing),
-                        onClick = { navigator.push(KomfProcessingSettingsScreen(KOMGA)) }
-                    )
-                    RowDivider()
-                    HubRow(
-                        stringResource(Res.string.settings_navigation_komf_providers),
-                        onClick = { navigator.push(KomfProvidersSettingsScreen()) }
-                    )
-                    RowDivider()
-                    HubRow(
-                        stringResource(Res.string.settings_navigation_komf_notifications),
-                        onClick = { navigator.push(KomfNotificationSettingsScreen()) }
-                    )
-                    RowDivider()
-                    HubRow(
-                        stringResource(Res.string.settings_navigation_komf_jobs),
-                        onClick = { navigator.push(KomfJobsScreen()) }
-                    )
+            // fork: Komf (series details from online catalogues, a separate server) is left for a later version;
+            // its section shows greyed out and can't be opened (its screens are still in the code)
+            Column(Modifier.alpha(0.38f)) {
+                GroupLabel(stringResource(Res.string.settings_navigation_komf_settings))
+                HubGroup {
+                    HubRow(stringResource(Res.string.settings_navigation_komf_connection), onClick = null)
                 }
             }
+            Text(
+                stringResource(Res.string.settings_komf_future),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+            )
         }
     }
 }

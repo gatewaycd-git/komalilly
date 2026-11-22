@@ -635,7 +635,7 @@
     <string name="settings_sum_stream">stream when online</string>
     <string name="settings_sum_offline_unavailable">Not available here</string>
     <string name="settings_sum_account_offline">Offline</string>
-    <string name="settings_sum_server">Users, media, Komf</string>
+    <string name="settings_sum_server">Users, media, sign-ins</string>
     <string name="settings_sum_advanced">Experimental, logs, about</string>
     <string name="settings_reading_images">Comics &amp; images</string>
     <string name="settings_reading_epub">EPUB books</string>
@@ -1580,4 +1580,5 @@
     <string name="settings_auth_activity_failed">Failed</string>
     <string name="komf_connection_group">Komf server</string>
     <string name="komf_connection_server_group">Media server</string>
+    <string name="settings_komf_future">Komf (series details from online catalogues, through a separate Komf server) is planned for a future version.</string>
 </resources>

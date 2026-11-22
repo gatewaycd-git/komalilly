@@ -329,8 +329,7 @@ private fun searchIndex(): List<SearchEntry> {
             ),
             stringResource(Res.string.settings_navigation_server_auth_activity), stringResource(
                 Res.string.settings_navigation_announcements
-            ),
-            stringResource(Res.string.settings_navigation_komf_settings)))
+            )))
         addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_title),
             stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_search_in_settings),
             stringResource(Res.string.settings_show_search_tab),
