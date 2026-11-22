@@ -105,7 +105,7 @@ class LoginScreen : Screen {
                             viewModel.userLoginError.collectAsState().value == null -> WelcomeContent(
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                         onConnect = { showWelcome = false },
-                        onUseOffline = { rootNavigator.replaceAll(OfflineLoginScreen()) },
+                        onUseOffline = { viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) } },
                         onAddLocalLibrary = addLocal,
                     )
 
@@ -121,7 +121,9 @@ class LoginScreen : Screen {
                         onAutoLoginRetry = viewModel::retryAutoLogin,
                         onLogin = viewModel::loginWithCredentials,
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
-                        onOfflineSelect = { rootNavigator.replaceAll(OfflineLoginScreen()) },
+                        onOfflineSelect = {
+                            viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) }
+                        },
                         canGoOfflineAsCurrentUser = viewModel.canGoOfflineAsCurrentUser.collectAsState(false).value,
                         goOfflineAsCurrentUser = viewModel::offlineLogin,
                         autoLoginUnreachable = viewModel.autoLoginUnreachable.collectAsState().value,

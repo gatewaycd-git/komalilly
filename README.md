@@ -300,6 +300,12 @@ Changes compared to upstream:
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Signing in and reading downloads without a server**: after Log out the sign-in form keeps the server
+  address and username (only the password is typed again; both were cleared). "Use offline" / "Read downloads
+  offline" with one account on the device goes straight to its downloads; the account picker shows only when
+  there are several. The picker says what it is for ("Read your downloads"), keeps addresses on one line, and
+  its buttons read "Read offline" and "Back to sign-in" (they were "login" and "Back to online"); "root" is
+  "Everything on this device". The Log out question says the downloads stay.
 - **Settings tidied for phones**: the Appearance preview never squeezes below its smallest whole size (on a phone
   on its side its parts were drawn on top of each other; there it now scrolls away with the page); every switch
   keeps a gap from its description (long ones ran into it); labels are in sentence case like the rest of the app

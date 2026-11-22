@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import snd.komelia.offline.local.LocalDevice
 import cafe.adriel.voyager.core.model.StateScreenModel
 import snd.komelia.offline.local.LocalLibraries
 import cafe.adriel.voyager.core.model.screenModelScope
@@ -81,6 +82,8 @@ class LoginViewModel(
     var autoLoginError = MutableStateFlow<String?>(null)
     val offlineIsAvailable = MutableStateFlow(false)
     private val offlineUser = MutableStateFlow<OfflineUser?>(null)
+    /** fork: the one account with data on this device, if there is just one (then no account picker). */
+    private val onlyOfflineAccount = MutableStateFlow<OfflineUser?>(null)
 
     /** The startup login failed because the server didn't answer (not e.g. a wrong password). */
     val autoLoginUnreachable = MutableStateFlow(false)
@@ -116,15 +119,17 @@ class LoginViewModel(
             url.value = settingsRepository.getServerUrl().first()
             user.value = settingsRepository.getCurrentUser().first()
             val lastSignIn = user.value
+            // fork: signed out (no cookie), the address and username stay filled in, so signing back in takes only
+            // the password; they were cleared, and after Log out both had to be typed again
             val cookie = secretsRepository.getCookie(url.value)
-            if (cookie == null) {
-                user.value = ""
-                url.value = ""
-            }
 
             val offlineUsers = offlineUserRepository?.findAll() ?: emptyList()
             val offlineServer = offlineServerRepository?.findByUrl(url.value)
             offlineIsAvailable.value = offlineUsers.any { it.id != OfflineUser.ROOT }
+            // (the root user and the local-libraries owner aren't accounts to pick)
+            onlyOfflineAccount.value = offlineUsers
+                .filter { it.id != OfflineUser.ROOT && it.id != LocalDevice.USER_ID }
+                .singleOrNull()
             // fork: the account last used offline, or the one last signed in, not just the first stored
             val lastOffline = offlineSettingsRepository?.getUserId()?.first()
             offlineUser.value = offlineServer?.let { offlineUsers.accountOf(it.id, lastOffline, lastSignIn) }
@@ -189,9 +194,21 @@ class LoginViewModel(
     }
 
     fun offlineLogin() {
-        notifications.runCatchingToNotifications(screenModelScope) {
-            val user = offlineUser.value ?: return@runCatchingToNotifications
+        offlineUser.value?.let { readOfflineAs(it) }
+    }
 
+    /**
+     * fork: "Read downloads offline" / "Use offline": with one account stored, straight into its downloads; the
+     * account picker ([openPicker]) only when there are several to choose from (it was always shown, with one
+     * account an extra screen with one button on it).
+     */
+    fun readDownloads(openPicker: () -> Unit) {
+        val only = onlyOfflineAccount.value
+        if (only == null) openPicker() else readOfflineAs(only)
+    }
+
+    private fun readOfflineAs(user: OfflineUser) {
+        notifications.runCatchingToNotifications(screenModelScope) {
             checkNotNull(offlineSettingsRepository).putOfflineMode(true)
             offlineSettingsRepository.putUserId(user.id)
             komgaAuthState.setStateValues(user.toKomgaUser(), checkNotNull(offlineLibraryApi).getLibraries())

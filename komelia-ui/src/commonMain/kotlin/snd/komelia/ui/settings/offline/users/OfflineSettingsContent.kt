@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_accounts_intro
@@ -116,15 +116,22 @@ fun ServerCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row {
-                Text(server.url, textDecoration = TextDecoration.Underline)
-            }
+            // fork: the address on one line (it isn't a link, so no underline)
+            Text(
+                server.url,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
             Icon(if (showUsers) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-            Spacer(Modifier.weight(1f))
 
             if (onServerDelete != null) {
                 IconButton(onClick = { showDeleteConfirmation = true }) {
-                    Icon(Icons.Default.Delete, null)
+                    Icon(
+                        Icons.Default.Delete,
+                        stringResource(Res.string.settings_offline_mode_users_delete_server_data),
+                    )
                 }
 
                 if (showDeleteConfirmation) {
@@ -160,27 +167,20 @@ private fun UserCard(
     onUserDelete: (KomgaUserId) -> Unit,
 ) {
     var showDeleteConfirmation by remember { mutableStateOf(false) }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Default.Person,
-            null,
-        )
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(user.email)
+    // fork: the address on its own line above the buttons; beside them a long one was cut to a few letters
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Person, null)
+            Text(user.email, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
-
-        FilledTonalButton(onClick = { goOffline(user.id) }) {
-            Text(stringResource(Res.string.settings_offline_mode_users_login_as))
-        }
-
-        IconButton(
-            onClick = { showDeleteConfirmation = true },
-        ) {
-            Icon(Icons.Default.Delete, null)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = { showDeleteConfirmation = true }) {
+                Icon(Icons.Default.Delete, stringResource(Res.string.settings_offline_mode_users_delete_user_data))
+            }
+            FilledTonalButton(onClick = { goOffline(user.id) }) {
+                Text(stringResource(Res.string.settings_offline_mode_users_login_as))
+            }
         }
     }
 

@@ -4,7 +4,12 @@ package snd.komelia.ui.login.offline
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
-import snd.komelia.ui.common.components.Button
+import snd.komelia.ui.common.components.TextButton
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_login_back
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_login_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_login_title
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +36,13 @@ fun OfflineLoginContent(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.widthIn(max = 600.dp)
     ) {
-        Text("Offline mode", style = MaterialTheme.typography.titleLarge)
+        // fork: says what this is for: reading the downloads with nobody signed in to the server
+        Text(stringResource(Res.string.offline_login_title), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(Res.string.offline_login_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         for ((server, users) in serverUsers) {
             ServerCard(
@@ -48,8 +59,8 @@ fun OfflineLoginContent(
             RootUserCard({ loginAs(OfflineUser.ROOT) })
         }
 
-        Button(onClick = onReturnToLogin, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text("Back to online")
+        TextButton(onClick = onReturnToLogin, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text(stringResource(Res.string.offline_login_back))
         }
     }
 }

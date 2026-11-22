@@ -596,7 +596,7 @@
     <string name="settings_navigation_komf_notifications">Notifications</string>
     <string name="settings_navigation_komf_jobs">Job history</string>
     <string name="settings_navigation_log_out">Log out</string>
-    <string name="settings_navigation_log_out_confirm">Are you sure you want to logout?</string>
+    <string name="settings_navigation_log_out_confirm">Log out of this server? Your downloaded books stay on this device.</string>
 
     <string name="settings_account_title">Account settings</string>
     <string name="settings_account_email">Email: %1$s</string>
@@ -945,11 +945,14 @@
     <string name="settings_offline_mode_users_go_offline">Go offline as current user</string>
     <string name="settings_offline_mode_users_delete_server_data">Delete all server data?</string>
     <string name="settings_offline_mode_users_delete_server_data_confirm">Yes, delete all downloaded files and user data</string>
-    <string name="settings_offline_mode_users_login_as">login</string>
+    <string name="offline_login_title">Read your downloads</string>
+    <string name="offline_login_body">Nobody needs to be signed in: pick the account whose downloads you want. Its reading progress goes to the server the next time it signs in.</string>
+    <string name="offline_login_back">Back to sign-in</string>
+    <string name="settings_offline_mode_users_login_as">Read offline</string>
     <string name="settings_offline_mode_users_delete_user_data">Delete user data?</string>
     <string name="settings_offline_mode_users_delete_user_data_confirm">Yes, delete user data and associated read progress</string>
-    <string name="settings_offline_mode_users_root">root</string>
-    <string name="settings_offline_mode_users_root_desc">Special user that has access to all downloaded books\n Read progress will not be synced</string>
+    <string name="settings_offline_mode_users_root">Everything on this device</string>
+    <string name="settings_offline_mode_users_root_desc">All downloaded books and local libraries, whoever downloaded them. Reading progress here isn't sent to any server.</string>
     <string name="settings_users_title">Users</string>
     <string name="settings_users_add">Add user</string>
     <string name="settings_users_roles">Roles</string>
