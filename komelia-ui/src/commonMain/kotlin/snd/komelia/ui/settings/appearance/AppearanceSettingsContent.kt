@@ -292,7 +292,8 @@ private fun MainPage(
     val ownColour = stringResource(Res.string.appearance_your_own_colour)
     Group {
         SegmentedSwitch(
-            options = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.BLACK),
+            // fork: System last (user), after the three looks it chooses between
+            options = listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.BLACK, ThemeMode.SYSTEM),
             selected = theme.mode,
             label = { stringResource(modeLabel(it)) },
             onChange = { onThemeChange(theme.copy(mode = it)) },
