@@ -306,6 +306,9 @@ Changes compared to upstream:
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
   Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
   a second row).
+- **First scan of a new local library**: each series and each book is written in one go (with its details).
+  Written in steps, Home loading during the scan could meet a book without its details and show "Attempt to invoke
+  virtual method 'float java.lang.Number.floatValue()' on a null object reference" (seen on a clean install).
 - **Local libraries switch on and off** (Settings > Accounts & libraries): each local library's card has the same
   switch as a Komga library. Off hides it everywhere in the app (library menu, Home, Browse, Search, On deck)
   without removing it; the folder, its files and reading progress stay. Home and Browse now reload when a library is

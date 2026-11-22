@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.local
 
+import snd.komelia.db.TransactionTemplate
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import snd.komelia.offline.book.model.OfflineBook
@@ -64,6 +65,12 @@ class LocalLibraryScanner(
     /** Recomputes a series' authors, tags and summary from its books (the offline task does this for downloads). */
     private val aggregateSeries: suspend (KomgaSeriesId) -> Unit,
     private val clock: Clock = Clock.System,
+    /**
+     * Writes a series, or a book, with its details in one go. Written in separate steps, a list read in between (Home
+     * loading while the first scan runs) found a book without its details and failed ("Attempt to invoke ...
+     * floatValue() on a null object", its number for sorting missing).
+     */
+    private val transactionTemplate: TransactionTemplate = TransactionTemplate.NONE,
 ) {
     data class Result(
         val series: Int = 0,
@@ -144,14 +151,16 @@ class LocalLibraryScanner(
             lastModified = now,
             fileLastModified = folder.lastModified.toInstantOr(now),
         )
-        seriesRepository.save(series)
-        val metadata = seriesMetadataRepository.find(seriesId)
-        if (metadata == null) {
-            seriesMetadataRepository.save(newSeriesMetadata(seriesId, series.name))
-            aggregationRepository.save(OfflineBookMetadataAggregation(seriesId = seriesId))
-        } else if (isRoot && !metadata.titleLock && metadata.title != series.name) {
-            // the library was renamed
-            seriesMetadataRepository.save(metadata.copy(title = series.name, titleSort = series.name))
+        transactionTemplate.execute {
+            seriesRepository.save(series)
+            val metadata = seriesMetadataRepository.find(seriesId)
+            if (metadata == null) {
+                seriesMetadataRepository.save(newSeriesMetadata(seriesId, series.name))
+                aggregationRepository.save(OfflineBookMetadataAggregation(seriesId = seriesId))
+            } else if (isRoot && !metadata.titleLock && metadata.title != series.name) {
+                // the library was renamed
+                seriesMetadataRepository.save(metadata.copy(title = series.name, titleSort = series.name))
+            }
         }
 
         val existingBooks = bookRepository.findAll(seriesId).associateBy { it.url }
@@ -302,10 +311,14 @@ class LocalLibraryScanner(
             fileDownloadPath = access.fileOf(file.key),
             fileDownloaded = true,
         )
-        bookRepository.save(book)
-        mediaRepository.save(analysis.media)
-        bookMetadataRepository.save(bookMetadata(book, analysis.comicInfo, bookMetadataRepository.find(bookId), now))
-        analysis.cover?.let { saveCover(bookId, it) }
+        transactionTemplate.execute {
+            bookRepository.save(book)
+            mediaRepository.save(analysis.media)
+            bookMetadataRepository.save(
+                bookMetadata(book, analysis.comicInfo, bookMetadataRepository.find(bookId), now)
+            )
+            analysis.cover?.let { saveCover(bookId, it) }
+        }
         return resultOf(analysis.media, isNew = existing == null)
     }
 

@@ -428,6 +428,7 @@ abstract class OfflineModule(
                 thumbnailRepository = repositories.thumbnailBookRepository,
                 readProgressRepository = repositories.readProgressRepository,
                 aggregateSeries = { actions.get<SeriesAggregateBookMetadataAction>().execute(it) },
+                transactionTemplate = repositories.transactionTemplate,
             ),
             libraryDelete = actions.get(),
             downloadsDirectory = repositories.offlineSettingsRepository.getDownloadDirectory(),
