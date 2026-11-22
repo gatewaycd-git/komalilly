@@ -69,7 +69,7 @@
     <string name="home_filter_limit">Limit</string>
     <string name="home_filter_series">Series</string>
     <string name="home_filter_number">Number</string>
-    <string name="home_filter_readlist">Read List</string>
+    <string name="home_filter_readlist">Read list</string>
     <string name="home_filter_sharing_label">Sharing label</string>
     <string name="home_filter_genre">Genre</string>
     <string name="home_filter_language">Language</string>
@@ -261,16 +261,16 @@
         <item quantity="other">%1$s books</item>
     </plurals>
 
-    <string name="series_book_filters">Book Filters</string>
+    <string name="series_book_filters">Book filters</string>
     <string name="series_book_filter_sort">Sort order</string>
-    <string name="series_book_filter_sort_numbers_asc">Number Ascending</string>
-    <string name="series_book_filter_sort_numbers_desc">Number Descending</string>
+    <string name="series_book_filter_sort_numbers_asc">Number ascending</string>
+    <string name="series_book_filter_sort_numbers_desc">Number descending</string>
     <string name="series_book_filter_read_status">Read status</string>
     <string name="series_book_filter_read_status_unread">Unread</string>
     <string name="series_book_filter_read_status_inprogress">In progress</string>
     <string name="series_book_filter_read_status_read">Read</string>
     <string name="series_book_filter_authors">Authors</string>
-    <string name="series_book_filter_tags">Filter Tags</string>
+    <string name="series_book_filter_tags">Filter tags</string>
 
     <string name="series_edit">Edit</string>
     <string name="series_edit_tab_general">General</string>
@@ -316,7 +316,7 @@
     <string name="book_file">File</string>
     <string name="book_unavailable">Unavailable</string>
     <string name="book_unavailable_offline">Not available offline</string>
-    <string name="book_remote_unavailable">Remote Unavailable</string>
+    <string name="book_remote_unavailable">Unavailable on the server</string>
     <string name="book_local_download_outdated">Local download outdated</string>
     <string name="book_number_and_page_count">Book %1$s · %2$s pages</string>
     <string name="book_pages">%1$s pages</string>
@@ -339,7 +339,7 @@
     <string name="book_edit_tab_authors">Authors</string>
     <string name="book_edit_title">Title</string>
     <string name="book_edit_number">Number</string>
-    <string name="book_edit_sort_number">Sort Number</string>
+    <string name="book_edit_sort_number">Sort number</string>
     <string name="book_edit_summary">Summary</string>
     <string name="book_edit_release_date">Release date</string>
     <string name="book_edit_isbn">ISBN</string>
@@ -403,15 +403,15 @@
     <string name="series_filter_hide_filters">Hide filters</string>
     <string name="series_filter_any_value">Any</string>
     <string name="series_filter_sort">Sort by</string>
-    <string name="book_filter_sort_read_date_desc">Recently Read</string>
-    <string name="series_filter_sort_title_asc">Title Ascending</string>
-    <string name="series_filter_sort_title_desc">Title Descending</string>
-    <string name="series_filter_sort_date_added_asc">Oldest Added</string>
-    <string name="series_filter_sort_date_added_desc">Recently Added</string>
-    <string name="series_filter_sort_release_date_asc">Oldest Release Date</string>
-    <string name="series_filter_sort_release_date_desc">Latest Release Date</string>
-    <string name="series_filter_sort_updated_asc">Oldest Update</string>
-    <string name="series_filter_sort_updated_desc">Latest Update</string>
+    <string name="book_filter_sort_read_date_desc">Recently read</string>
+    <string name="series_filter_sort_title_asc">Title ascending</string>
+    <string name="series_filter_sort_title_desc">Title descending</string>
+    <string name="series_filter_sort_date_added_asc">Oldest added</string>
+    <string name="series_filter_sort_date_added_desc">Recently added</string>
+    <string name="series_filter_sort_release_date_asc">Oldest release date</string>
+    <string name="series_filter_sort_release_date_desc">Latest release date</string>
+    <string name="series_filter_sort_updated_asc">Oldest update</string>
+    <string name="series_filter_sort_updated_desc">Latest update</string>
     <string name="series_filter_filter_tags_label">Filter tags</string>
 
     <string name="series_filter_read_status">Read status</string>
@@ -483,7 +483,7 @@
     <string name="readlist_edit_mode_desc">Selection mode: Click on items to select or deselect them</string>
     <string name="readlist_book_readlists">Read lists</string>
 
-    <string name="reader_close_book">Close Book</string>
+    <string name="reader_close_book">Close book</string>
     <string name="reader_zoom">Zoom: %1$s%</string>
     <string name="reader_type">Reader type</string>
     <string name="reader_type_paged">Paged</string>
@@ -492,7 +492,7 @@
     <string name="reader_settings_reading_mode">Reading mode</string>
     <string name="reader_settings_image_settings">Image settings</string>
 
-    <string name="reader_image_settings">Image Settings</string>
+    <string name="reader_image_settings">Image settings</string>
     <string name="reader_image_upsampling_mode">upsampling mode</string>
     <string name="reader_image_upsampling_mode_nearest">Nearest neighbour</string>
     <string name="reader_image_upsampling_mode_bilinear">Bilinear</string>
@@ -506,7 +506,7 @@
     <string name="reader_image_downsampling_kernel_default">Default</string>
 
     <string name="reader_image_linear_light_downsampling">Linear light downsampling</string>
-    <string name="reader_image_linear_light_downsampling_desc">slower but potentially more accurate</string>
+    <string name="reader_image_linear_light_downsampling_desc">Slower, but can be more accurate</string>
     <string name="reader_image_stretch_small_images">Stretch small images</string>
     <string name="reader_image_crop_borders">Crop borders</string>
     <string name="reader_image_color_correction">Color correction</string>
@@ -575,38 +575,38 @@
     <string name="color_correction_preset_override_existing">Override existing preset</string>
 
     <string name="settings_mobile_title">Settings</string>
-    <string name="settings_navigation_app_settings">App Settings</string>
+    <string name="settings_navigation_app_settings">App settings</string>
     <string name="settings_navigation_appearance">Appearance</string>
-    <string name="settings_navigation_image_reader">Image Reader</string>
-    <string name="settings_navigation_epub_reader">Epub Reader</string>
-    <string name="settings_navigation_offline_mode">Offline Mode</string>
-    <string name="settings_navigation_user_settings">User Settings</string>
-    <string name="settings_navigation_my_account">My Account</string>
-    <string name="settings_navigation_my_auth_activity">My Authentication Activity</string>
-    <string name="settings_navigation_server_settings">Server Settings</string>
+    <string name="settings_navigation_image_reader">Image reader</string>
+    <string name="settings_navigation_epub_reader">EPUB reader</string>
+    <string name="settings_navigation_offline_mode">Offline mode</string>
+    <string name="settings_navigation_user_settings">User settings</string>
+    <string name="settings_navigation_my_account">My account</string>
+    <string name="settings_navigation_my_auth_activity">My sign-in activity</string>
+    <string name="settings_navigation_server_settings">Server settings</string>
     <string name="settings_navigation_server_general">General</string>
     <string name="settings_navigation_server_users">Users</string>
-    <string name="settings_navigation_server_auth_activity">Authentication Activity</string>
-    <string name="settings_navigation_server_media_management">Media Management</string>
+    <string name="settings_navigation_server_auth_activity">Sign-in activity</string>
+    <string name="settings_navigation_server_media_management">Media management</string>
     <string name="settings_navigation_announcements">Announcements</string>
-    <string name="settings_navigation_komf_settings">Komf Settings</string>
+    <string name="settings_navigation_komf_settings">Komf settings</string>
     <string name="settings_navigation_komf_connection">Connections</string>
     <string name="settings_navigation_komf_processing">Processing</string>
     <string name="settings_navigation_komf_providers">Providers</string>
     <string name="settings_navigation_komf_notifications">Notifications</string>
-    <string name="settings_navigation_komf_jobs">Job History</string>
-    <string name="settings_navigation_log_out">Log Out</string>
+    <string name="settings_navigation_komf_jobs">Job history</string>
+    <string name="settings_navigation_log_out">Log out</string>
     <string name="settings_navigation_log_out_confirm">Are you sure you want to logout?</string>
 
-    <string name="settings_account_title">Account Settings</string>
+    <string name="settings_account_title">Account settings</string>
     <string name="settings_account_email">Email: %1$s</string>
     <string name="settings_account_roles">Roles: </string>
     <string name="settings_account_change_password">Change password</string>
-    <string name="settings_media_analysis_title">Media Analysis</string>
+    <string name="settings_media_analysis_title">Media analysis</string>
     <string name="settings_media_analysis_nothing_to_show">Nothing to show</string>
     <string name="settings_announcements_title">Announcements</string>
     <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_app_theme">App Theme</string>
+    <string name="settings_app_theme">App theme</string>
     <string name="settings_app_theme_dark">Dark</string>
     <string name="settings_app_theme_light">Light</string>
     <string name="settings_app_theme_darker">Darker</string>
@@ -825,12 +825,12 @@
     <string name="appearance_show_deleted">Show unavailable books</string>
     <string name="appearance_show_deleted_desc">Books and series whose files are gone from the server. Komga keeps them, marked Unavailable, until its trash is emptied.</string>
     <string name="settings_app_image_card_size">Image card size in grid view (minimum display size)</string>
-    <string name="settings_auth_activity_title">Authentication Activity</string>
+    <string name="settings_auth_activity_title">Sign-in activity</string>
     <string name="settings_auth_activity_source">Source: %1$s</string>
     <string name="settings_auth_activity_ip">IP: </string>
     <string name="settings_auth_activity_successful">Successful</string>
     <string name="settings_auth_activity_useragent">user Agent: </string>
-    <string name="settings_server">Server Settings</string>
+    <string name="settings_server">Server settings</string>
     <string name="settings_server_thumbnail_size">Thumbnail size</string>
     <string name="settings_server_thumbnail_size_default">Default (300px)</string>
     <string name="settings_server_thumbnail_size_medium">Medium (600px)</string>
@@ -850,15 +850,15 @@
     <string name="settings_server_context_path">Base URL</string>
     <string name="settings_server_requires_restart">Requires restart to take effect</string>
     <string name="settings_server_discard">Discard</string>
-    <string name="settings_server_save">Save Changes</string>
-    <string name="settings_epub_title">Epub Reader Settings</string>
-    <string name="settings_epub_reader_type">Reader Type</string>
-    <string name="settings_epub_reader_type_komga">Komga Epub Reader</string>
+    <string name="settings_server_save">Save changes</string>
+    <string name="settings_epub_title">EPUB reader settings</string>
+    <string name="settings_epub_reader_type">Reader type</string>
+    <string name="settings_epub_reader_type_komga">Komga EPUB reader</string>
     <string name="settings_epub_reader_type_komga_desc">Komga webui epub reader adapted for use in Komelia</string>
     <string name="settings_epub_reader_type_ttsu">ッツ Ebook Reader</string>
     <string name="settings_epub_reader_type_ttsu_desc">Loads entire book data at once. May cause long load times or performance issues \nAdapted for use in Komelia with storage/statistics features removed</string>
-    <string name="settings_epub_reader_type_ttsu_github">Project on Github</string>
-    <string name="settings_image_title">Image Reader</string>
+    <string name="settings_epub_reader_type_ttsu_github">Project on GitHub</string>
+    <string name="settings_image_title">Image reader</string>
     <string name="settings_image_volume_key_navigation">Volume keys navigation</string>
     <string name="settings_image_volume_key_navigation_desc">Volume down turns to the next page (or scrolls on), volume up to the previous one. While reading comics the buttons then don't change the volume.</string>
     <string name="settings_image_clear_cache">Clear image cache</string>
@@ -881,17 +881,17 @@
     <string name="settings_image_onnxruntime_upscale_mangajanai_download">Download MangaJaNai preset</string>
     <string name="settings_image_onnxruntime_upscale_mangajanai_redownload">Re-download MangaJaNai preset</string>
     <string name="settings_image_onnxruntime_upscale_mangajanai_downloading">Downloading MangaJaNai ONNX models</string>
-    <string name="settings_image_onnxruntime_upscale_mangajanai_github">Project on Github</string>
+    <string name="settings_image_onnxruntime_upscale_mangajanai_github">Project on GitHub</string>
     <string name="settings_image_onnxruntime_upscale_tiling_size">Tile size</string>
     <string name="settings_image_onnxruntime_upscale_tiling_none">None</string>
     <string name="settings_image_onnxruntime_upscale_tiling_desc">Splits image into small regions of specified size and upscales them individually \nUpscaled regions are then recombined back into single upscaled image \nThis helps with upscaling without running out of VRAM on big images</string>
-    <string name="settings_image_onnxruntime_panel_detection">Panel Detection</string>
+    <string name="settings_image_onnxruntime_panel_detection">Panel detection</string>
     <string name="settings_image_onnxruntime_panel_detection_desc">If model is available, a new "Panels" reader mode will be added. \nIn this mode reader will zoom and scroll from panel to panel</string>
     <string name="settings_image_onnxruntime_panel_detection_downloading">Downloading panel detection model</string>
     <string name="settings_image_onnxruntime_panel_detection_download">Download model</string>
     <string name="settings_image_onnxruntime_panel_detection_redownload">Re-download model</string>
     <string name="settings_image_onnxruntime_panel_detection_installed">Installed</string>
-    <string name="settings_offline_mode_title">Offline Mode</string>
+    <string name="settings_offline_mode_title">Offline mode</string>
     <string name="settings_offline_mode_users_tab">Users</string>
     <string name="settings_offline_mode_downloads_tab">Downloads</string>
     <string name="settings_offline_mode_logs_tab">Logs</string>
@@ -1000,15 +1000,15 @@
     <string name="komga_error_code_1039">Error while getting EPUB positions</string>
 
     <string name="komf_komga_webui">Komga webui</string>
-    <string name="komf_settings_title">Komf Settings</string>
-    <string name="komf_settings_jobs_title">Metadata Update Jobs</string>
-    <string name="komf_settings_notifications_title">Notification Settings</string>
-    <string name="komf_settings_processing_title">Metadata Processing Settings</string>
-    <string name="komf_settings_providers_title">Metadata Providers Settings</string>
+    <string name="komf_settings_title">Komf settings</string>
+    <string name="komf_settings_jobs_title">Metadata update jobs</string>
+    <string name="komf_settings_notifications_title">Notification settings</string>
+    <string name="komf_settings_processing_title">Metadata processing settings</string>
+    <string name="komf_settings_providers_title">Metadata provider settings</string>
     <string name="komf_settings_text_edit">Edit</string>
     <string name="komf_settings_text_discard">Discard</string>
     <string name="komf_settings_text_save">Save</string>
-    <string name="komf_enable">Enable Komf Integration</string>
+    <string name="komf_enable">Enable Komf integration</string>
     <string name="komf_enable_desc">Adds features aimed at metadata updates and editing</string>
     <string name="komf_github">project on GitHub</string>
     <string name="komf_connection_url">Komf URL</string>
@@ -1029,8 +1029,8 @@
     <string name="komf_event_listener_libraries">Enable metadata update jobs for libraries</string>
     <string name="komf_event_listener_notifications">Enable notification jobs for libraries</string>
     <string name="komf_settings_library_default">Default</string>
-    <string name="komf_processing_komga">Komga Processing</string>
-    <string name="komf_processing_kavita">Kavita Processing</string>
+    <string name="komf_processing_komga">Komga processing</string>
+    <string name="komf_processing_kavita">Kavita processing</string>
     <string name="komf_processing_none">None</string>
     <string name="komf_processing_update_modes">update Modes</string>
     <string name="komf_processing_library_type">Library type. Affects some options, mainly book name parsing</string>
@@ -1040,7 +1040,7 @@
     <string name="komf_processing_aggregate">Aggregation</string>
     <string name="komf_processing_aggregate_desc">Aggregation</string>
     <string name="komf_processing_merge_genres">Merge genres</string>
-    <string name="komf_processing_merge_genres_desc">if aggregate option is enabled merge genres instead of taking them from first matched result</string>
+    <string name="komf_processing_merge_genres_desc">With the aggregate option on, merges the genres of all matches instead of taking the first match\'s</string>
     <string name="komf_processing_merge_tags">Merge tags</string>
     <string name="komf_processing_merge_tags_desc">Merge tags</string>
     <string name="komf_processing_cover_settings">Cover settings</string>
@@ -1062,7 +1062,7 @@
     <string name="komf_processing_default_values">Default values</string>
     <string name="komf_processing_default_reading_direction">Default series reading direction</string>
     <string name="komf_processing_default_language">Default series language</string>
-    <string name="komf_job_history">Job History</string>
+    <string name="komf_job_history">Job history</string>
     <string name="komf_job_nothing_to_show">Nothing to show</string>
     <string name="komf_job_duration">duration: %1$s</string>
     <string name="komf_job_all">All</string>
@@ -1082,7 +1082,7 @@
     <string name="komf_notification_apprise_failed_to_parse_url">failed to parse URL</string>
     <string name="komf_notification_apprise_failed_to_parse_url_apply">apply anyway</string>
     <string name="komf_notification_apprise_upload_series_cover">Upload series cover</string>
-    <string name="komf_notification_template">Notification Template</string>
+    <string name="komf_notification_template">Notification template</string>
     <string name="komf_notification_apprise_desc">Uses Apprise executable installed on the system.\nTemplates are rendered using Apache Velocity</string>
     <string name="komf_notification_apprise_github">Apprise GitHub page</string>
     <string name="komf_notification_apprise_velocity_link">Velocity Template Language syntax reference</string>
@@ -1116,7 +1116,7 @@
     <string name="komf_notification_discord_template_field_inline">Inline</string>
     <string name="komf_notification_discord_template_field_value">Field value. 1024 characters max</string>
     <string name="komf_notification_context">Notification context</string>
-    <string name="komf_notification_context_preview">Preview Context</string>
+    <string name="komf_notification_context_preview">Preview context</string>
     <string name="komf_notification_context_close">Close</string>
     <string name="komf_notification_context_library">Library</string>
     <string name="komf_notification_context_library_id">ID $library.id</string>
@@ -1173,13 +1173,13 @@
     <string name="komf_providers_comicvine_client_id">ComicVine client id</string>
     <string name="komf_providers_mal_client_id">MyAnimeList client id</string>
     <string name="komf_providers_database_download_date">Download date %1$s</string>
-    <string name="komf_providers_mangabaka_database">MangaBaka Offline Database</string>
+    <string name="komf_providers_mangabaka_database">MangaBaka offline database</string>
     <string name="komf_providers_mangabaka_database_checksum">Checksum %1$s</string>
     <string name="komf_providers_mangabaka_database_update">Update MangaBaka database</string>
     <string name="komf_providers_mangabaka_database_download">Download MangaBaka database</string>
     <string name="komf_providers_mangabaka_database_download_done">Done</string>
     <string name="komf_providers_mangabaka_database_download_close">Close</string>
-    <string name="komf_providers_bookwalker_database">BookWalker Offline Database</string>
+    <string name="komf_providers_bookwalker_database">BookWalker offline database</string>
     <string name="komf_providers_bookwalker_database_update">Update BookWalker database</string>
     <string name="komf_providers_bookwalker_database_download">Download BookWalker database</string>
     <string name="komf_providers_edit">Edit %1$s</string>
@@ -1191,7 +1191,7 @@
     <string name="komf_providers_series_genres">Genres</string>
     <string name="komf_providers_series_links">Links</string>
     <string name="komf_providers_series_publisher">Publisher</string>
-    <string name="komf_providers_series_publisher_original">Use Original Publisher</string>
+    <string name="komf_providers_series_publisher_original">Use original publisher</string>
     <string name="komf_providers_series_publisher_original_desc">Prefer original publisher instead of localizing publisher</string>
     <string name="komf_providers_series_release_date">Release date</string>
     <string name="komf_providers_series_status">Status</string>
@@ -1268,8 +1268,8 @@
     <string name="user_add_roles">Roles</string>
     <string name="user_add_cancel">Cancel</string>
     <string name="user_add_add">Add</string>
-    <string name="user_edit_tab_content_restriction">Content Restriction</string>
-    <string name="user_edit_tab_shared_libraries">Shared Libraries</string>
+    <string name="user_edit_tab_content_restriction">Content restriction</string>
+    <string name="user_edit_tab_shared_libraries">Shared libraries</string>
     <string name="user_edit_tab_roles">Roles</string>
     <string name="user_edit_dialog_title">Edit user</string>
     <string name="user_edit_save">Save changes</string>
@@ -1285,7 +1285,7 @@
     <string name="user_edit_age_restriction_allow_only">Allow only under</string>
     <string name="user_edit_age_restriction_exclude">Exclude over</string>
 
-    <string name="login_title">Komga Login</string>
+    <string name="login_title">Komga login</string>
     <string name="login_with_another_account">Login with another account</string>
     <string name="login_retry">Retry</string>
     <string name="login_go_offline">Go offline</string>
@@ -1306,7 +1306,7 @@
     <string name="login_password">Password</string>
     <string name="login_password_show">Show password</string>
     <string name="login_password_hide">Hide password</string>
-    <string name="login_apikey">API Key</string>
+    <string name="login_apikey">API key</string>
     <string name="login_offline_mode">Offline mode</string>
     <string name="login_login">Log in</string>
     <string name="login_cancel">Cancel login attempt</string>
@@ -1327,7 +1327,7 @@
     <string name="search_no_results_body">Try searching for something else</string>
 
     <string name="topbar_offline">Offline</string>
-    <string name="topbar_go_online">Go Online?</string>
+    <string name="topbar_go_online">Go online?</string>
     <string name="offline_go_online">Go online</string>
     <string name="heartbeat_reconnecting">Server not responding · retrying…</string>
     <string name="heartbeat_reconnecting_with_downloads">Server not responding · retrying. If it stays down, you'll switch to your downloads.</string>

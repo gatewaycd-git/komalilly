@@ -50,7 +50,7 @@ fun ImageReaderSettingsContent(
             checked = loadThumbnailPreviews,
             onCheckedChange = onLoadThumbnailPreviewsChange,
             label = { Text("Load small previews when dragging navigation slider") },
-            supportingText = { Text("can be slow for high resolution images") },
+            supportingText = { Text("Can be slow for high-resolution images.") },
         )
 
         SwitchWithLabel(

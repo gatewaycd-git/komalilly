@@ -728,7 +728,7 @@ private fun TagFilterDropdownContent(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(vertical = 10.dp)
         ) {
-            Text("Other Options")
+            Text("Other options")
             HorizontalDivider(Modifier.padding(start = 10.dp))
         }
 

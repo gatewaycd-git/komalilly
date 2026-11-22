@@ -603,6 +603,9 @@ private class PreviewPin {
  * of the visible height, nearly all of it in two columns); otherwise it scrolls away as before. [floats] is false
  * where nothing passes under it (the two-column layout).
  */
+/** The preview's height with every part at its smallest (the reader strip at 96dp). */
+private val PREVIEW_MIN_HEIGHT = 440.dp
+
 @Composable
 private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Composable () -> Unit) {
     val scroll = LocalSettingsScroll.current
@@ -619,8 +622,10 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
     // the most the preview may take: just under the pinning limit, so a preview that can shrink (the reader strip)
     // does, and still pins on shorter screens; generous while the page's height isn't known yet
     val density = LocalDensity.current
+    // fork: never below the preview's smallest whole size: on a short screen (phone on its side) a lower cap squeezed
+    // its parts on top of each other; there it is too tall to pin and scrolls away with the page instead
     val maxHeight = scroll?.viewportSize?.takeIf { it > 0 }
-        ?.let { with(density) { (it * (limit - 0.01f)).toDp() } } ?: 2000.dp
+        ?.let { with(density) { (it * (limit - 0.01f)).toDp() } }?.coerceAtLeast(PREVIEW_MIN_HEIGHT) ?: 2000.dp
     Box(
         Modifier
             .heightIn(max = maxHeight)

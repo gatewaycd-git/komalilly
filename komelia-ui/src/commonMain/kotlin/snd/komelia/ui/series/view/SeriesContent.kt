@@ -466,7 +466,7 @@ fun KomfSeriesActionsButton(series: KomeliaSeries) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         state = rememberTooltipState(),
-        tooltip = { PlainTooltip { Text("Komf Actions") } }
+        tooltip = { PlainTooltip { Text("Komf actions") } }
     ) {
         IconButton(onClick = { showDropdown = true }) {
             Icon(AppIcons.Outlined.LinkedServices, contentDescription = null)
@@ -492,7 +492,7 @@ fun KomfSeriesActionsButton(series: KomeliaSeries) {
                 }
 
                 DropdownMenuItem(
-                    text = { Text("Reset Metadata") },
+                    text = { Text("Reset metadata") },
                     onClick = { showKomfResetDialog = true },
                 )
             } else if (komfMangaBakaIntegration) {

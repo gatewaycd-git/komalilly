@@ -300,6 +300,11 @@ Changes compared to upstream:
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Settings tidied for phones**: the Appearance preview never squeezes below its smallest whole size (on a phone
+  on its side its parts were drawn on top of each other; there it now scrolls away with the page); every switch
+  keeps a gap from its description (long ones ran into it); labels are in sentence case like the rest of the app
+  ("My account", "Log out", "Title ascending", "Sign-in activity", "EPUB reader"; they were Title Case), and a few
+  lowercase descriptions start with a capital.
 - **Collection and read list pages fit a phone**: their header is two rows (back, "Collection" / "Read list" above
   the name, the menu and edit buttons; then the count and the page size). In one row the page size was pushed off
   a phone's screen and the edit button squeezed to a sliver. Browse in a narrower row (phone on its side, tablet
