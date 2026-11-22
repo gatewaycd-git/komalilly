@@ -17,6 +17,8 @@ import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.search.BookConditionBuilder
+import snd.komga.client.search.allOfBooks
+import snd.komga.client.series.KomgaSeriesId
 
 interface KomgaBookApi {
     suspend fun getOne(bookId: KomgaBookId): KomeliaBook
@@ -33,6 +35,22 @@ interface KomgaBookApi {
     ): Page<KomeliaBook>
 
     suspend fun getLatestBooks(pageRequest: KomgaPageRequest? = null): Page<KomeliaBook>
+
+    /**
+     * fork: the books of [seriesIds] that the server marks deleted ("Unavailable"), whether downloaded or not, so
+     * series counts can leave them out while they are hidden. The device's data overrides this: its book lists
+     * offline hold only downloaded books, which left an unavailable book in "4 of 5 downloaded".
+     */
+    suspend fun getDeletedBooks(seriesIds: List<KomgaSeriesId>): List<KomeliaBook> =
+        if (seriesIds.isEmpty()) emptyList()
+        else getBookList(
+            conditionBuilder = allOfBooks {
+                anyOf { seriesIds.forEach { id -> seriesId { isEqualTo(id) } } }
+                isDeleted()
+            },
+            fullTextSearch = null,
+            pageRequest = KomgaPageRequest(unpaged = true),
+        ).content
     suspend fun getBooksOnDeck(
         libraryIds: List<KomgaLibraryId>? = null,
         pageRequest: KomgaPageRequest? = null,

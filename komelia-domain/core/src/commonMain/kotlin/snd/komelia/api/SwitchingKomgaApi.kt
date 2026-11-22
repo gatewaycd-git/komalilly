@@ -135,6 +135,10 @@ private class SwitchingKomgaBookApi(
     private val hideDeleted: () -> Boolean,
     private val current: () -> KomgaBookApi,
 ) : KomgaBookApi {
+    // fork: straight through; the default would ask this api's own book list, which leaves deleted books out
+    override suspend fun getDeletedBooks(seriesIds: List<KomgaSeriesId>): List<KomeliaBook> =
+        current().getDeletedBooks(seriesIds)
+
     override suspend fun getOne(bookId: KomgaBookId): KomeliaBook =
         current().getOne(bookId)
 
@@ -493,14 +497,7 @@ private class SwitchingKomgaReferentialApi(private val current: () -> KomgaRefer
  */
 internal suspend fun withoutDeletedBookCounts(series: List<KomeliaSeries>, bookApi: KomgaBookApi): List<KomeliaSeries> {
     if (series.isEmpty()) return series
-    val deletedBooks = bookApi.getBookList(
-        conditionBuilder = allOfBooks {
-            anyOf { series.forEach { one -> seriesId { isEqualTo(one.id) } } }
-            isDeleted()
-        },
-        fullTextSearch = null,
-        pageRequest = KomgaPageRequest(unpaged = true),
-    ).content
+    val deletedBooks = bookApi.getDeletedBooks(series.map { it.id })
     if (deletedBooks.isEmpty()) return series
     val bySeries = deletedBooks.groupBy { it.seriesId }
     return series.map { one ->

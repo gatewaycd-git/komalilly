@@ -30,6 +30,8 @@ import snd.komga.client.book.KomgaBookMetadataUpdateRequest
 import snd.komga.client.book.KomgaBookPage
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.book.KomgaBookSearch
+import snd.komga.client.search.allOfBooks
+import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.book.KomgaBookThumbnail
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.book.MediaProfile
@@ -96,6 +98,24 @@ class OfflineBookApi(
             pageRequest = pageRequest ?: KomgaPageRequest(unpaged = true),
             downloadedOnly = downloadedOnly,
         )
+    }
+
+    // fork: every deleted book of the series in this device's data, downloaded or not (offline the book lists
+    // hold only downloaded ones, so an unavailable book that isn't downloaded was never found)
+    override suspend fun getDeletedBooks(seriesIds: List<KomgaSeriesId>): List<KomeliaBook> {
+        if (seriesIds.isEmpty()) return emptyList()
+        return komeliaBookRepository.findAll(
+            userId = userId,
+            search = KomgaBookSearch(
+                condition = allOfBooks {
+                    anyOf { seriesIds.forEach { id -> seriesId { isEqualTo(id) } } }
+                    isDeleted()
+                }.toBookCondition(),
+                fullTextSearch = null,
+            ),
+            pageRequest = KomgaPageRequest(unpaged = true),
+            downloadedOnly = false,
+        ).content
     }
 
     override suspend fun getDownloadedBookList(

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import androidx.compose.material3.FilledTonalIconButton
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_on_device
@@ -437,8 +438,19 @@ private fun HomeTopBar(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 heading(true)
                 pill()
+                // fork: without the chips (offline, server down) Customize is an icon here; on a row of its own it
+                // stood alone under the pill
+                if (localOnly == null) {
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalIconButton(onClick = onEditStart) {
+                        Icon(Icons.Default.Tune, stringResource(Res.string.home_customize))
+                    }
+                }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp)) {
+            if (localOnly != null) Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 12.dp),
+            ) {
                 chips()
                 Spacer(Modifier.weight(1f))
                 customize()

@@ -300,6 +300,11 @@ Changes compared to upstream:
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Offline counts and header**: offline (or with the server down) a series with an unavailable book counts
+  without it too ("4 of 4 downloaded"; the device's data couldn't see that book because offline lists hold only
+  downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
+  Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
+  a second row).
 - **Signing in and reading downloads without a server**: after Log out the sign-in form keeps the server
   address and username (only the password is typed again; both were cleared). "Use offline" / "Read downloads
   offline" with one account on the device goes straight to its downloads; the account picker shows only when

@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.accounts
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts_downloaded
+import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.LocalOfflineMode
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -354,9 +357,14 @@ private fun LibraryLine(
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (shown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // fork: from the device's data (offline or server down) the series are the whole library's copy but
+            // the books only the downloaded ones: "306 series, 0 books" read as an empty library
+            val fromDevice = LocalOfflineMode.current.collectAsState().value ||
+                (LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false)
             val caption = when {
                 !shown -> stringResource(Res.string.accounts_library_hidden)
                 counts == null -> null
+                fromDevice -> stringResource(Res.string.accounts_library_counts_downloaded, counts.first, counts.second)
                 counts.second == 1 -> stringResource(Res.string.accounts_library_counts_one_book, counts.first)
                 else -> stringResource(Res.string.accounts_library_counts, counts.first, counts.second)
             }
