@@ -134,7 +134,9 @@ fun MainView(
     val typography = remember(textSize, platformType, windowWidth, headingFamily) {
         scaledTypography(textScale(textSize, platformType, windowWidth), headingFamily)
     }
-    val pageLayout = remember(platformType, windowWidth) { pageLayout(platformType, windowWidth) }
+    val pageLayout = remember(platformType, windowWidth, windowHeight) {
+        pageLayout(platformType, windowWidth, windowHeight)
+    }
     LaunchedEffect(dependencies) {
         dependencies?.appRepositories?.settingsRepository?.getHideLibraryTools()?.collect { hideLibraryTools = it }
     }

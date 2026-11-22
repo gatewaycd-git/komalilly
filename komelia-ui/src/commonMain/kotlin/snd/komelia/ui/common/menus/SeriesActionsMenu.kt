@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_add_to_collection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_analyze
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_mark_read
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_mark_unread
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_confirm_body
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_downloaded
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download
@@ -155,7 +158,7 @@ fun SeriesActionsMenu(
         val isUnread = remember { series.booksUnreadCount == series.booksCount }
         if (!isRead) {
             DropdownMenuItem(
-                text = { Text("Mark as read") },
+                text = { Text(stringResource(Res.string.series_mark_read)) },
                 onClick = {
                     actions.markAsRead(series)
                     onDismissRequest()
@@ -165,7 +168,7 @@ fun SeriesActionsMenu(
 
         if (!isUnread) {
             DropdownMenuItem(
-                text = { Text("Mark as unread") },
+                text = { Text(stringResource(Res.string.series_mark_unread)) },
                 onClick = {
                     actions.markAsUnread(series)
                     onDismissRequest()
@@ -175,7 +178,7 @@ fun SeriesActionsMenu(
 
         if (showEditOption && canEdit(series.libraryId)) {
             DropdownMenuItem(
-                text = { Text("Edit") },
+                text = { Text(stringResource(Res.string.series_edit)) },
                 onClick = { showEditDialog = true },
             )
         }

@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -66,7 +67,7 @@ fun <T> DescriptionChips(
         ) {
             chipValues.forEach { entry ->
                 NoPaddingChip(onClick = { onChipClick(entry.value) }) {
-                    Text(entry.label, style = MaterialTheme.typography.labelMedium)
+                    ChipText(entry.label)
                     icon?.let { Icon(it, null, modifier = Modifier.size(18.dp)) }
                 }
             }
@@ -74,7 +75,7 @@ fun <T> DescriptionChips(
                 NoPaddingChip(
                     borderColor = MaterialTheme.colorScheme.primary,
                     onClick = { onChipClick(entry.value) }) {
-                    Text(entry.label, style = MaterialTheme.typography.labelMedium)
+                    ChipText(entry.label)
                     icon?.let { Icon(it, null, modifier = Modifier.size(18.dp)) }
                 }
             }
@@ -84,6 +85,11 @@ fun <T> DescriptionChips(
     }
 }
 
+// fork: one line per chip; in a narrow column a long name broke between every few letters ("Jaso / n Aaron")
+@Composable
+private fun ChipText(label: String) {
+    Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
 
 @Composable
 fun NoPaddingChip(

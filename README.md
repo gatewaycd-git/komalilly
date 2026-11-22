@@ -300,6 +300,10 @@ Changes compared to upstream:
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Series and book pages fit a phone on its side**: in a short window the cover is smaller and the writers,
+  tags and other details go below the summary; the full-height cover filled the screen and the details column
+  beside it was so narrow that names broke every few letters ("Jaso / n Aaron"). Detail chips keep their text on
+  one line everywhere. The series menu says "Mark as read / Mark as unread" like the book menu (now translatable).
 - **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events

@@ -196,7 +196,7 @@ fun BookScreenContent(
                         horizontalArrangement = Arrangement.spacedBy(if (page.wide) 32.dp else 24.dp),
                         modifier = Modifier.padding(top = 4.dp),
                     ) {
-                        cover(if (page.wide) 230.dp else 190.dp)
+                        cover(page.cover)
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
                             title()
                             actions()

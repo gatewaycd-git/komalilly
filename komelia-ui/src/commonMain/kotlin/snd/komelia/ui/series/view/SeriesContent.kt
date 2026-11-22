@@ -605,7 +605,7 @@ fun Series(
             SeriesChipTags(series, onFilterClick)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 32.dp else 24.dp)) {
-                cover(if (wide) 230.dp else 190.dp)
+                cover(page.cover)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
                     title()
                     chips()

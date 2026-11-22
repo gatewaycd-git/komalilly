@@ -199,8 +199,8 @@
         <item quantity="one">Download %1$s?</item>
         <item quantity="other">Download %1$s series?</item>
     </plurals>
-    <string name="series_mark_read">Mark read</string>
-    <string name="series_mark_unread">Mark unread</string>
+    <string name="series_mark_read">Mark as read</string>
+    <string name="series_mark_unread">Mark as unread</string>
     <string name="series_add_to_collection">Add to collection</string>
     <string name="series_download">Download series</string>
     <string name="series_download_menu">Download</string>
@@ -361,8 +361,8 @@
     </plurals>
     <string name="book_download">Download</string>
     <string name="book_delete_downloaded">Delete downloaded</string>
-    <string name="book_mark_read">Mark read</string>
-    <string name="book_mark_unread">Mark unread</string>
+    <string name="book_mark_read">Mark as read</string>
+    <string name="book_mark_unread">Mark as unread</string>
     <string name="book_add_to_readlist">Add to read list</string>
     <string name="book_analyze">Analyze</string>
     <string name="book_refresh_metadata">Refresh metadata</string>

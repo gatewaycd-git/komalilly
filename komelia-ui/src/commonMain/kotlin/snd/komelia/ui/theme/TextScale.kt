@@ -99,14 +99,24 @@ fun scaledTypography(scale: TextScale, headingFamily: FontFamily? = null, base: 
         labelMedium = base.labelMedium.scaled(scale.body), labelSmall = base.labelSmall.scaled(scale.body),
     )
 
-/** Page measurements for the screen size: side margins, and how wide long text may run before it wraps. */
-data class PageLayout(val margin: Dp, val readingWidth: Dp, val wide: Boolean)
+/**
+ * Page measurements for the screen size: side margins, how wide long text may run before it wraps, and the cover
+ * width on the series and book pages ([cover], used when the page is not COMPACT wide).
+ */
+data class PageLayout(val margin: Dp, val readingWidth: Dp, val wide: Boolean, val cover: Dp = 190.dp)
 
-fun pageLayout(platform: PlatformType, width: WindowSizeClass): PageLayout = when {
-    platform != PlatformType.MOBILE -> PageLayout(32.dp, 640.dp, wide = width != WindowSizeClass.COMPACT)
+fun pageLayout(platform: PlatformType, width: WindowSizeClass, height: WindowSizeClass): PageLayout = when {
+    // a short window (phone in landscape) is wide but low: a full-height cover filled the screen and squeezed
+    // the details beside the summary into a column one word wide; details go below the summary instead
+    height == WindowSizeClass.COMPACT && width != WindowSizeClass.COMPACT ->
+        PageLayout(24.dp, 640.dp, wide = false, cover = 130.dp)
+
+    platform != PlatformType.MOBILE ->
+        PageLayout(32.dp, 640.dp, wide = width != WindowSizeClass.COMPACT, cover = 230.dp)
+
     width == WindowSizeClass.COMPACT -> PageLayout(16.dp, Dp.Unspecified, wide = false)
     width == WindowSizeClass.MEDIUM -> PageLayout(24.dp, 640.dp, wide = false)
-    else -> PageLayout(32.dp, 640.dp, wide = true)
+    else -> PageLayout(32.dp, 640.dp, wide = true, cover = 230.dp)
 }
 
 val LocalPageLayout = staticCompositionLocalOf { PageLayout(16.dp, Dp.Unspecified, wide = false) }
