@@ -61,7 +61,8 @@ kotlin {
     }
 }
 
-val sqliteExtract: Configuration by configurations.creating
+// fork: create() instead of the deprecated "by configurations.creating" delegate (same configuration)
+val sqliteExtract: Configuration = configurations.create("sqliteExtract")
 dependencies { sqliteExtract(libs.sqlite.xerial.jdbc) }
 tasks.register<Sync>("android-arm64-ExtractSqliteLib") {
     val sqliteJar = configurations.getByName("sqliteExtract").first()

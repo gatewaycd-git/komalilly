@@ -775,3 +775,7 @@ automated tests, they are named.
   matching the desktop installer. Module folders (`komelia-*`), the `snd.komelia` code package, Gradle task names and
   Docker image names keep their Komelia names; users never see them. The CI reads its build image from the Gitea
   repository variable `CI_IMAGE` instead of naming a server.
+- **Build warnings looked at**: one deprecated Gradle call replaced with its direct equivalent
+  (`configurations.create` in `komelia-infra/database/sqlite/build.gradle.kts`). The "internal Kotlin property"
+  warning stays on purpose: Komelia's `enableUnsafeOptimizationsForMultiplatform` switch keeps rebuilds after an edit
+  fast (2 s instead of 29 s for the UI module), and `gradle.properties` now says so.
