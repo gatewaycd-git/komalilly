@@ -306,6 +306,15 @@ Changes compared to upstream:
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
   Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
   a second row).
+- **Download: confirm first, then notifications**: "Download …?" comes first and the system's question about
+  download notifications only once confirmed (it came before, and was asked even when the download was cancelled).
+  One shared dialog for the book page, the series page and the book, series and bulk menus.
+- **Your theme from the first frame** (Android): a copy of the theme settings is kept where it can be read at once,
+  so the loading screen no longer flashes the default colours while the settings database opens.
+- **"Allow insecure connections"** (was "Allow plain HTTP"): no description line on the sign-in form (the red
+  http:// says it); Settings' description loses "only use this at home". An https:// address on a server that only
+  speaks http:// now says "This server doesn't offer a secure (https://) connection. Turn on Allow insecure
+  connections to use http://." instead of "Can't reach the server". Failed sign-ins are logged with their cause.
 - **Back on the sign-in form**: the phone's Back returns to the welcome page (it did nothing), and so does the
   on-screen Back after a failed sign-in (the error kept the form up).
 - **Address scheme follows "Allow plain HTTP"** (sign-in form): switched off, the address shows https:// with a

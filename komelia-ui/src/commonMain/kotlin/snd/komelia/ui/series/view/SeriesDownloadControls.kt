@@ -56,7 +56,7 @@ import snd.komelia.ui.LocalOfflineAvailable
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komelia.ui.dialogs.ConfirmationDialog
-import snd.komelia.ui.dialogs.permissions.DownloadNotificationRequestDialog
+import snd.komelia.ui.dialogs.permissions.DownloadConfirmationDialog
 
 /**
  * Series page counterpart of the book page's download buttons: how many books are downloaded, plus
@@ -90,33 +90,25 @@ fun SeriesDownloadControls(
 
     var showDownloadUnreadDialog by remember { mutableStateOf(false) }
     if (showDownloadUnreadDialog) {
-        var permissionRequested by remember { mutableStateOf(false) }
-        DownloadNotificationRequestDialog { permissionRequested = true }
-        if (permissionRequested) {
-            ConfirmationDialog(
-                pluralStringResource(
-                    Res.plurals.series_download_unread_confirm,
-                    unreadCount,
-                    unreadCount,
-                    series.metadata.title
-                ),
-                onDialogConfirm = { actions.downloadUnread?.invoke(series) },
-                onDialogDismiss = { showDownloadUnreadDialog = false }
-            )
-        }
+        DownloadConfirmationDialog(
+            body = pluralStringResource(
+                Res.plurals.series_download_unread_confirm,
+                unreadCount,
+                unreadCount,
+                series.metadata.title
+            ),
+            onConfirm = { actions.downloadUnread?.invoke(series) },
+            onDismiss = { showDownloadUnreadDialog = false }
+        )
     }
 
     var showDownloadDialog by remember { mutableStateOf(false) }
     if (showDownloadDialog) {
-        var permissionRequested by remember { mutableStateOf(false) }
-        DownloadNotificationRequestDialog { permissionRequested = true }
-        if (permissionRequested) {
-            ConfirmationDialog(
-                stringResource(Res.string.series_download_confirm, series.metadata.title),
-                onDialogConfirm = { actions.download(series) },
-                onDialogDismiss = { showDownloadDialog = false }
-            )
-        }
+        DownloadConfirmationDialog(
+            body = stringResource(Res.string.series_download_confirm, series.metadata.title),
+            onConfirm = { actions.download(series) },
+            onDismiss = { showDownloadDialog = false }
+        )
     }
 
     var showDeleteDialog by remember { mutableStateOf(false) }

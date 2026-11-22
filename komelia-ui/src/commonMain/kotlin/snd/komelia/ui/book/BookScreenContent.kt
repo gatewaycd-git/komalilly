@@ -83,7 +83,7 @@ import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.readIsSupported
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.book.edit.BookEditDialog
-import snd.komelia.ui.dialogs.permissions.DownloadNotificationRequestDialog
+import snd.komelia.ui.dialogs.permissions.DownloadConfirmationDialog
 import snd.komelia.ui.library.SeriesScreenFilter
 import snd.komelia.ui.platform.VerticalScrollbar
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
@@ -418,16 +418,12 @@ fun DownloadButton(
     }
 
     if (showDownloadConfirmation) {
-        var permissionRequested by remember { mutableStateOf(false) }
-        DownloadNotificationRequestDialog { permissionRequested = true }
 
-        if (permissionRequested) {
-            ConfirmationDialog(
-                body = stringResource(Res.string.book_download_confirm, book.metadata.title),
-                onDialogConfirm = onDownload,
-                onDialogDismiss = { showDownloadConfirmation = false }
-            )
-        }
+        DownloadConfirmationDialog(
+            body = stringResource(Res.string.book_download_confirm, book.metadata.title),
+            onConfirm = onDownload,
+            onDismiss = { showDownloadConfirmation = false }
+        )
     }
 
 }
