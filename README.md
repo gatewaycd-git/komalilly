@@ -306,6 +306,8 @@ Changes compared to upstream:
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
   Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
   a second row).
+- **Back on the sign-in form**: the phone's Back returns to the welcome page (it did nothing), and so does the
+  on-screen Back after a failed sign-in (the error kept the form up).
 - **Address scheme follows "Allow plain HTTP"** (sign-in form): switched off, the address shows https:// with a
   closed lock; switched on, it changes to http:// in red with an open lock, as unencrypted. An empty field used to
   show http:// whatever the switch said. The scheme can still be tapped to pick the other one.

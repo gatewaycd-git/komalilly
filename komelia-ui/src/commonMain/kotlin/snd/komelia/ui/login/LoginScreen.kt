@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import snd.komelia.ui.platform.BackPressHandler
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import snd.komelia.ui.settings.local.AddLocalLibraryFlow
@@ -85,6 +86,12 @@ class LoginScreen : Screen {
         // fork: adding a local library from here opens the app on this device's libraries
         var addingLocal by remember { mutableStateOf(false) }
         val addLocal: (() -> Unit)? = viewModel.localLibraries?.let { { addingLocal = true } }
+        // fork: back from the sign-in form to the welcome page, also with the phone's Back. A failed sign-in's
+        // message kept the form up (the welcome page shows only without one), so Back did nothing after an error
+        val backToWelcome = {
+            viewModel.userLoginError.value = null
+            showWelcome = true
+        }
         viewModel.localLibraries?.let { libraries ->
             if (addingLocal) {
                 AddLocalLibraryFlow(
@@ -109,7 +116,11 @@ class LoginScreen : Screen {
                         onAddLocalLibrary = addLocal,
                     )
 
-                    platform == MOBILE || platform == DESKTOP -> LoginContent(
+                    platform == MOBILE || platform == DESKTOP -> {
+                        if (showWelcome.not() && viewModel.autoLoginError.collectAsState().value == null) {
+                            BackPressHandler(backToWelcome)
+                        }
+                        LoginContent(
                         url = viewModel.url.collectAsState().value,
                         onUrlChange = { viewModel.url.value = it },
                         user = viewModel.user.collectAsState().value,
@@ -129,11 +140,10 @@ class LoginScreen : Screen {
                         autoLoginUnreachable = viewModel.autoLoginUnreachable.collectAsState().value,
                         allowPlainHttp = viewModel.allowPlainHttp.collectAsState().value,
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
-                        onBack = if (platform != WEB_KOMF) {
-                            { showWelcome = true }
-                        } else null,
+                        onBack = if (platform != WEB_KOMF) backToWelcome else null,
                         onAddLocalLibrary = addLocal,
-                    )
+                        )
+                    }
 
                     else -> KomfLoginContent(
                         url = viewModel.url.collectAsState().value,
