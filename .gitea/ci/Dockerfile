@@ -15,6 +15,7 @@ ENV PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PA
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         openjdk-21-jdk-headless git curl unzip zip ca-certificates xz-utils \
+        libgl1 libfontconfig1 \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*

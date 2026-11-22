@@ -76,6 +76,14 @@ jobs:
           path: build/reports/detekt
           retention-days: 14
 
+      # The UI tests draw with Skia, whose native library needs libGL and fontconfig even off screen; the CI image
+      # gets them on its next rebuild (.gitea/ci/Dockerfile), until then they're installed here (quick if present).
+      - name: Graphics libraries for the UI tests
+        run: |
+          if ! ldconfig -p | grep -q libGL.so.1; then
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends libgl1 libfontconfig1
+          fi
+
       # A failing test stops the job before the APK is built. Add a module here when it gets its first test.
       - name: Unit tests
         run: >-
