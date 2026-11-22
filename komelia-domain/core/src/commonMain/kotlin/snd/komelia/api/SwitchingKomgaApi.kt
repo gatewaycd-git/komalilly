@@ -92,7 +92,9 @@ class SwitchingKomgaApi(
     override val libraryApi: KomgaLibraryApi = SwitchingKomgaLibraryApi { current.value.libraryApi }
     override val readListApi: KomgaReadListApi = SwitchingKomgaReadListApi(hideDeleted) { current.value.readListApi }
     override val referentialApi: KomgaReferentialApi = SwitchingKomgaReferentialApi { current.value.referentialApi }
-    override val seriesApi: KomgaSeriesApi = SwitchingKomgaSeriesApi(hideDeleted) { current.value.seriesApi }
+    override val seriesApi: KomgaSeriesApi = SwitchingKomgaSeriesApi(hideDeleted, { current.value.bookApi }) {
+        current.value.seriesApi
+    }
     override val settingsApi: KomgaSettingsApi = SwitchingKomgaSettingsApi { current.value.settingsApi }
     override val tasksApi: KomgaTaskApi = SwitchingKomgaTaskApi { current.value.tasksApi }
     override val userApi: KomgaUserApi = SwitchingKomgaUserApi { current.value.userApi }
@@ -479,12 +481,70 @@ private class SwitchingKomgaReferentialApi(private val current: () -> KomgaRefer
         current().getSeriesReleaseDates(libraryIds, collectionId)
 }
 
+/**
+ * [series] with their book counts minus the books Komga marks deleted ("Unavailable"), which the book lists leave
+ * out while they are hidden: a series with one unavailable book said "5 books" and "4 of 5 downloaded" over a list
+ * of 4. One search for the deleted books of all [series] at once; each one's read status takes it off the matching
+ * read / in progress / unread count.
+ */
+internal suspend fun withoutDeletedBookCounts(series: List<KomeliaSeries>, bookApi: KomgaBookApi): List<KomeliaSeries> {
+    if (series.isEmpty()) return series
+    val deletedBooks = bookApi.getBookList(
+        conditionBuilder = allOfBooks {
+            anyOf { series.forEach { one -> seriesId { isEqualTo(one.id) } } }
+            isDeleted()
+        },
+        fullTextSearch = null,
+        pageRequest = KomgaPageRequest(unpaged = true),
+    ).content
+    if (deletedBooks.isEmpty()) return series
+    val bySeries = deletedBooks.groupBy { it.seriesId }
+    return series.map { one ->
+        val gone = bySeries[one.id] ?: return@map one
+        val before = SeriesBookCounts(
+            total = one.booksCount,
+            read = one.booksReadCount,
+            inProgress = one.booksInProgressCount,
+            unread = one.booksUnreadCount,
+        )
+        val counts = before.without(gone.map { it.readProgress?.completed })
+        one.copy(
+            booksCount = counts.total,
+            booksReadCount = counts.read,
+            booksInProgressCount = counts.inProgress,
+            booksUnreadCount = counts.unread,
+        )
+    }
+}
+
+internal data class SeriesBookCounts(val total: Int, val read: Int, val inProgress: Int, val unread: Int) {
+    /** Without the books in [gone], each given as its read progress' completed flag (null: never opened). */
+    fun without(gone: List<Boolean?>): SeriesBookCounts {
+        val goneRead = gone.count { it == true }
+        val goneInProgress = gone.count { it == false }
+        val goneUnread = gone.count { it == null }
+        return SeriesBookCounts(
+            total = (total - gone.size).coerceAtLeast(0),
+            read = (read - goneRead).coerceAtLeast(0),
+            inProgress = (inProgress - goneInProgress).coerceAtLeast(0),
+            unread = (unread - goneUnread).coerceAtLeast(0),
+        )
+    }
+}
+
 private class SwitchingKomgaSeriesApi(
     private val hideDeleted: () -> Boolean,
+    private val bookApi: () -> KomgaBookApi,
     private val current: () -> KomgaSeriesApi,
 ) : KomgaSeriesApi {
+    private suspend fun KomeliaSeries.counted(): KomeliaSeries =
+        if (hideDeleted()) withoutDeletedBookCounts(listOf(this), bookApi()).single() else this
+
+    private suspend fun Page<KomeliaSeries>.counted(): Page<KomeliaSeries> =
+        if (hideDeleted()) copy(content = withoutDeletedBookCounts(content, bookApi())) else this
+
     override suspend fun getOneSeries(seriesId: KomgaSeriesId): KomeliaSeries =
-        current().getOneSeries(seriesId)
+        current().getOneSeries(seriesId).counted()
 
     override suspend fun getSeriesList(
         conditionBuilder: SeriesConditionBuilder,
@@ -494,14 +554,14 @@ private class SwitchingKomgaSeriesApi(
         if (hideDeleted()) current().getSeriesList(
             KomgaSeriesSearch(withoutDeleted(conditionBuilder.toSeriesCondition()), fulltextSearch),
             pageRequest
-        )
+        ).counted()
         else current().getSeriesList(conditionBuilder, fulltextSearch, pageRequest)
 
     override suspend fun getSeriesList(search: KomgaSeriesSearch, pageRequest: KomgaPageRequest?): Page<KomeliaSeries> =
         if (hideDeleted()) current().getSeriesList(
             KomgaSeriesSearch(withoutDeleted(search.condition), search.fullTextSearch),
             pageRequest
-        )
+        ).counted()
         else current().getSeriesList(search, pageRequest)
 
     override suspend fun getNewSeries(
@@ -510,7 +570,7 @@ private class SwitchingKomgaSeriesApi(
         deleted: Boolean?,
         pageRequest: KomgaPageRequest?
     ): Page<KomeliaSeries> =
-        current().getNewSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest)
+        current().getNewSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest).counted()
 
     override suspend fun getUpdatedSeries(
         libraryIds: List<KomgaLibraryId>?,
@@ -518,7 +578,7 @@ private class SwitchingKomgaSeriesApi(
         deleted: Boolean?,
         pageRequest: KomgaPageRequest?
     ): Page<KomeliaSeries> =
-        current().getUpdatedSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest)
+        current().getUpdatedSeries(libraryIds, oneshot, if (hideDeleted()) false else deleted, pageRequest).counted()
 
     override suspend fun analyze(seriesId: KomgaSeriesId) =
         current().analyze(seriesId)

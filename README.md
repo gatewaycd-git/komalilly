@@ -370,6 +370,8 @@ Changes compared to upstream:
 - **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the
   server's trash is emptied) are left out of every list by default; Settings > Library & browsing > "Show unavailable books"
   brings them back.
+  While they are hidden, series counts leave them out too ("4 books", "4 of 4 downloaded", the cards' count
+  badges); Komga's own count includes them, so a series with one unavailable book said 5 over a list of 4.
 - **Prefer downloaded files when online** (on by default; Settings > Offline Mode > Downloads): downloaded books are read from local
   storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time
   notice).
