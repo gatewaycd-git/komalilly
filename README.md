@@ -308,7 +308,8 @@ Changes compared to upstream:
   its name. A book or series added to a read list or collection shows it on its page straight away (it appeared
   only after reopening the page), and series in a collection count without hidden unavailable books.
 - **Dialogs keep off the screen's edges**: every dialog has a 16 dp margin (they ran edge to edge on a phone, the
-  buttons touching the side), and confirmation dialogs line up title, text, checkbox and buttons.
+  buttons touching the side), and confirmation dialogs line up title, text, checkbox and buttons. A menu closes when one of
+  its dialogs opens (the book, series, one-shot, read list and library menus stayed open behind them).
 - **Deleting a downloaded book asks first** on the book and one-shot pages (one tap removed the file; the card
   menus and series already asked), and the download question names the book's title, not its file name.
 - **Readable page errors with Try again**: a comic page that fails to load shows a page-sized card saying what

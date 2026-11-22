@@ -114,7 +114,9 @@ fun OneshotActionsMenu(
                 !showKomfDialog &&
                 !showKomfResetDialog &&
                 !showAddToCollectionDialog &&
-                !showAddToReadListDialog
+                !showAddToReadListDialog &&
+                // fork: also delete downloaded (the menu stayed open behind it)
+                !showDeleteDownloadedDialog
     }
 
     DropdownMenu(

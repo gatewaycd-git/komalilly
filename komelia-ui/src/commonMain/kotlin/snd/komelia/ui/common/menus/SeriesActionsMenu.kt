@@ -119,9 +119,12 @@ fun SeriesActionsMenu(
     }
 
     val showDropdown = derivedStateOf {
+        // fork: also the download dialogs (the menu stayed open behind them)
         expanded &&
                 !showEditDialog &&
-                !showAddToCollectionDialog
+                !showAddToCollectionDialog &&
+                !showDeleteDownloadedDialog &&
+                !showDownloadDialog
     }
     DropdownMenu(
         expanded = showDropdown.value,

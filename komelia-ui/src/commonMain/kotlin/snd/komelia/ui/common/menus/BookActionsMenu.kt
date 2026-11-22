@@ -111,7 +111,10 @@ fun BookActionsMenu(
         }
     }
 
-    val showDropdown = derivedStateOf { expanded && !showEditDialog }
+    // fork: the menu hides while any of its dialogs is open (it stayed open behind most of them)
+    val showDropdown = derivedStateOf {
+        expanded && !showEditDialog && !showAddToReadListDialog && !showDeleteDownloadedDialog && !showDownloadDialog
+    }
     DropdownMenu(
         expanded = showDropdown.value,
         onDismissRequest = onDismissRequest

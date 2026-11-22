@@ -134,7 +134,11 @@ fun LibraryActionsMenu(
 
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
+    // fork: hidden behind the Komf reset dialog (the other items close the menu as they open theirs)
+    DropdownMenu(
+        expanded = expanded && !showKomfResetDialog,
+        onDismissRequest = onDismissRequest,
+    ) {
         if (isAdmin && !isOffline) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.library_scan_files)) },
