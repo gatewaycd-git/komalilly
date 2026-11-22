@@ -631,15 +631,24 @@ class AdvancedSettingsScreen : Screen {
                 )
                 RowDivider()
                 val uriHandler = LocalUriHandler.current
+                // fork: the Komelia release this fork was made from; the link opens the code as it was then
                 HubRow(
                     title = stringResource(Res.string.settings_about_upstream),
-                    description = "github.com/Snd-R/Komelia",
-                    onClick = { uriHandler.openUri("https://github.com/Snd-R/Komelia") },
+                    description = stringResource(
+                        Res.string.settings_about_upstream_version,
+                        UPSTREAM_VERSION,
+                        UPSTREAM_COMMIT,
+                    ),
+                    onClick = { uriHandler.openUri("https://github.com/Snd-R/Komelia/tree/$UPSTREAM_VERSION") },
                 )
             }
         }
     }
 }
+
+/** The Komelia release this fork is based on (its tag on github.com/Snd-R/Komelia) and that tag's commit. */
+private const val UPSTREAM_VERSION = "0.20.0"
+private const val UPSTREAM_COMMIT = "9216fd18"
 
 /** Settings > Advanced > License: the Apache License 2.0 the app is distributed under, in full. */
 class LicenseScreen : Screen {

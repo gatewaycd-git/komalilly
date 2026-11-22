@@ -369,6 +369,8 @@ Changes compared to upstream:
 - **Komf left for a later version**: Settings > Server shows the Komf section greyed out with a note that it is
   under review for a future version; it can't be opened (Komf needs its own separate server). Server's summary reads
   "Users, media, sign-ins" and Settings search no longer finds Komf. The Komf screens are still in the code.
+- **Which Komelia it came from**: Settings > Advanced > "Based on Komelia by Snd-R" shows the release the fork was
+  made from (version 0.20.0, commit 9216fd18) and opens that release's code on GitHub.
 - **Collection and read list pages fit a phone**: their header is two rows (back, "Collection" / "Read list" above
   the name, the menu and edit buttons; then the count and the page size). In one row the page size was pushed off
   a phone's screen and the edit button squeezed to a sliver. Browse in a narrower row (phone on its side, tablet
