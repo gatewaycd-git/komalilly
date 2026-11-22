@@ -11,6 +11,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_start
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_not_secure
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
@@ -32,6 +33,7 @@ import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.heartbeat.ServerHeartbeat
+import snd.komelia.heartbeat.isPlainHttpOnlyServer
 import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.http.PlainHttpNotAllowedException
@@ -91,7 +93,7 @@ class LoginViewModel(
 
     private val hasLanPermission = MutableStateFlow(false)
 
-    /** The "Allow plain HTTP" switch under the address (off by default). */
+    /** The "Allow insecure connections" switch (plain http://) under the address (off by default). */
     val allowPlainHttp = settingsRepository.getAllowPlainHttp()
         .stateIn(screenModelScope, SharingStarted.Eagerly, false)
 
@@ -251,8 +253,12 @@ class LoginViewModel(
                     else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
                 }
 
-                else -> if (isServerUnreachable(e)) getString(Res.string.login_server_unreachable, url.value)
-                else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                else -> when {
+                    // fork: the address is https:// but the server only does http://
+                    isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
+                    isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
+                    else -> getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                }
             }
         }
     }
@@ -288,6 +294,8 @@ class LoginViewModel(
             tryLogin(username, password)
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
+            // fork: the reason, for the logs (the message on screen is a summary)
+            logger.warn(e) { "Sign-in failed" }
             mutableState.value = LoadState.Error(e)
             userLoginError.value = when (e) {
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
@@ -297,8 +305,12 @@ class LoginViewModel(
                     else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
                 }
 
-                else -> if (isServerUnreachable(e)) getString(Res.string.login_server_unreachable, url.value)
-                else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                else -> when {
+                    // fork: the address is https:// but the server only does http://
+                    isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
+                    isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
+                    else -> getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                }
             }
         }
     }

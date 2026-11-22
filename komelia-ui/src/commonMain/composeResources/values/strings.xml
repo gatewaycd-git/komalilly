@@ -1299,13 +1299,12 @@
     <string name="login_server_address">Server address</string>
     <string name="login_back">Back</string>
     <string name="login_read_offline">Read downloads offline</string>
-    <string name="login_plain_http_hint">Plain HTTP is off. Use https://, or turn on Allow plain HTTP below.</string>
-    <string name="login_plain_http_off">This address uses plain HTTP, which is turned off. Use an https:// address, or turn on Allow plain HTTP.</string>
-    <string name="settings_allow_plain_http">Allow plain HTTP</string>
-    <string name="login_allow_plain_http_desc">Unencrypted http:// addresses. Only use this at home.</string>
-    <string name="settings_allow_plain_http_desc">Unencrypted http:// addresses. Your password and books can be read by others on the network, so only use this at home. Off by default.</string>
-    <string name="settings_allow_plain_http_off_title">Turn off plain HTTP?</string>
-    <string name="settings_allow_plain_http_off_body">Your server is at %1$s, which is plain HTTP. Turning this off logs you out; sign in again with an https:// address.</string>
+    <string name="login_plain_http_hint">Insecure connections are off. Use https://, or turn on Allow insecure connections below.</string>
+    <string name="login_plain_http_off">This address isn't secure (http://), and insecure connections are turned off. Use an https:// address, or turn on Allow insecure connections.</string>
+    <string name="settings_allow_plain_http">Allow insecure connections</string>
+    <string name="settings_allow_plain_http_desc">Unencrypted http:// addresses. Your password and books can be read by others on the same network.</string>
+    <string name="settings_allow_plain_http_off_title">Turn off insecure connections?</string>
+    <string name="settings_allow_plain_http_off_body">Your server is at %1$s, which isn't secure (http://). Turning this off logs you out; sign in again with an https:// address.</string>
     <string name="login_username">Username</string>
     <string name="login_password">Password</string>
     <string name="login_password_show">Show password</string>
@@ -1388,6 +1387,7 @@
     <string name="login_startup_read_downloads">Read downloaded books</string>
     <string name="login_startup_try_again">Try again</string>
     <string name="login_startup_other_account">Use another server or account</string>
+    <string name="login_server_not_secure">This server doesn't offer a secure (https://) connection. Turn on Allow insecure connections to use http://.</string>
     <string name="login_server_unreachable">Can't reach the server at %1$s. Check that it's running, or go offline to read your downloaded books.</string>
     <string name="unavailable_title">Not available right now</string>
     <string name="unavailable_book_message">This book isn't downloaded and the server can't be reached.</string>

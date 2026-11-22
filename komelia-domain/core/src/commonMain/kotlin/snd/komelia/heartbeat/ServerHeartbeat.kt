@@ -180,6 +180,21 @@ fun isServerUnreachable(e: Throwable): Boolean = when (e) {
     else -> false
 }
 
+/**
+ * fork: an https:// address answered by a server that only speaks plain http: the secure handshake gets a plain
+ * reply. Android says "Unable to parse TLS packet header" (older versions "WRONG_VERSION_NUMBER"), Java "Unsupported
+ * or unrecognized SSL message". Certificate problems
+ * (self-signed, expired) are other messages and don't count.
+ */
+fun isPlainHttpOnlyServer(e: Throwable): Boolean =
+    generateSequence(e) { it.cause }.take(10).any { cause ->
+        val message = cause.message.orEmpty()
+        "Unable to parse TLS packet header" in message ||
+            "WRONG_VERSION_NUMBER" in message ||
+            "unrecognized SSL message" in message ||
+            "plaintext connection?" in message
+    }
+
 /** Ping often enough to notice an outage within roughly the configured timeout. */
 internal fun intervalFor(timeout: Duration): Duration {
     if (timeout >= DEFAULT_INTERVAL * 2) return DEFAULT_INTERVAL

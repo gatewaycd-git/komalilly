@@ -99,7 +99,6 @@ import snd.komelia.http.needsPlainHttp
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextFieldDefaults
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_allow_plain_http_desc
 import androidx.compose.ui.semantics.Role
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_hint
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
@@ -490,14 +489,12 @@ fun PlainHttpSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.settings_allow_plain_http), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                stringResource(Res.string.login_allow_plain_http_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        // fork: no description line (user): the red http:// on the address already says what this means
+        Text(
+            stringResource(Res.string.settings_allow_plain_http),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
         Switch(checked = checked, onCheckedChange = null)
     }
 }
