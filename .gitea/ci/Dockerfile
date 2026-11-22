@@ -4,6 +4,7 @@
 # without downloading toolchains. Build and push:
 #   docker build -t <gitea-host>/<owner>/komelia-ci:1 .gitea/ci
 #   docker push <gitea-host>/<owner>/komelia-ci:1
+# and set the repository variable CI_IMAGE to that name (the workflow reads it).
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \

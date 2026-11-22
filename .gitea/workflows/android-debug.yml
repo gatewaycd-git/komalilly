@@ -14,7 +14,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: <gitea-host>/<owner>/komelia-ci:1
+      # the CI image (built from .gitea/ci/Dockerfile and pushed to your Gitea registry), set as the repository
+      # variable CI_IMAGE, e.g. <gitea-host>/<owner>/komelia-ci:1
+      image: ${{ vars.CI_IMAGE }}
       credentials:
         username: ${{ gitea.actor }}
         password: ${{ gitea.token }}
