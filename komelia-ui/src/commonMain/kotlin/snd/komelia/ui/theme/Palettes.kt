@@ -26,6 +26,9 @@ data class Palette(
 
 object Palettes {
     val presets = listOf(
+        // fork: the app's own colour, the default for new installs: the soft green of a lily bud before it opens,
+        // with the blush of its tip as the second accent
+        Palette("komalilly", "Komalilly", Color(0xFF79A68A), Tone.TINTED, Color(0xFFE29AAB)),
         Palette("amber", "Marigold", Color(0xFFE39B2E), Tone.NEUTRAL, Color(0xFF5B8DEF)),
         Palette("classic", "Bluebell", Color(0xFF5783D4), Tone.NEUTRAL, Color(0xFFF2A531)),
         Palette("ember", "Ember", Color(0xFFE4572E), Tone.WARM, Color(0xFFF2B33D)),

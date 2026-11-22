@@ -147,8 +147,9 @@ Changes compared to upstream:
 - **Offline library filters fixed (upstream bug)**: offline, "any of" conditions started from TRUE (`TRUE OR x`),
   and the recently added/updated series lists built their library filter as a separate condition that was dropped,
   so Home's series shelves ignored the chosen library. Both fixed (books and series).
-- **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 12 palettes (Marigold by
-  default, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
+- **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System, with 13 palettes (Komalilly by
+  default on new installs, the soft green of a lily bud with its blush as the second accent; installs from before
+  keep their palette; Marigold, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
   (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or
   Black, with a warning when the pick is hard to read). One accent colours buttons, selection, badges and
   progress; "Second accent" gives reading badges and progress their own colour. Every colour is derived from the

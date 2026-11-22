@@ -96,7 +96,8 @@ data class ThemeSettings(
     val interfaceCornerStyle: CornerStyle get() = if (separateInterfaceCorners) interfaceCorners else corners
 
     companion object {
-        const val DEFAULT_PALETTE = "amber"
+        /** New installs only: an existing install keeps the palette it has stored. */
+        const val DEFAULT_PALETTE = "komalilly"
         const val CUSTOM_PALETTE = "custom"
         const val OWN_SECOND_ACCENT = ""
 
