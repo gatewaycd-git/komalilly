@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.readlist
 
 import androidx.compose.runtime.getValue
@@ -92,7 +93,11 @@ class BookReadListsState(
                 is BookChanged -> if (readLists.values.flatten().any { it.id == event.bookId })
                     reloadJobsFlow.tryEmit(Unit)
 
-                is ReadListEvent -> if (readLists.keys.any { it.id == event.readListId })
+                // fork: also a read list this book was just added to (it isn't among the shown ones yet)
+                is ReadListEvent -> if (
+                    readLists.keys.any { it.id == event.readListId } ||
+                    book.value?.id?.let { it in event.bookIds } == true
+                )
                     reloadJobsFlow.tryEmit(Unit)
 
                 else -> {}

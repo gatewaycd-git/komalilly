@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_kind_collection
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_edit
+import snd.komelia.ui.common.components.ListScreenHeader
 import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.foundation.layout.Box
@@ -138,36 +141,14 @@ private fun CollectionToolbar(
     onPageSizeChange: (Int) -> Unit,
 
     ) {
-    Row(
-        // fork: the back arrow lines up with the page margin (16 / 24 / 32dp)
-        modifier = Modifier.padding(
-            start = (LocalPageLayout.current.margin - 12.dp).coerceAtLeast(0.dp),
-            end = LocalPageLayout.current.margin,
-        ),
-        verticalAlignment = Alignment.CenterVertically,
+    // fork: two rows (ListScreenHeader); everything in one row didn't fit a phone
+    ListScreenHeader(
+        kind = stringResource(Res.string.list_kind_collection),
+        name = collection.name,
+        count = pluralStringResource(Res.plurals.collection_series_count, totalSeriesCount, totalSeriesCount),
+        pageSize = pageSize,
+        onPageSizeChange = onPageSizeChange,
     ) {
-        ScreenBackButton()
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(Res.string.collection),
-                style = MaterialTheme.typography.labelMedium,
-                fontStyle = FontStyle.Italic
-            )
-            Spacer(Modifier.width(5.dp))
-            Text(collection.name, style = MaterialTheme.typography.titleMedium)
-        }
-        SuggestionChip(
-            onClick = {},
-            label = {
-                Text(
-                    pluralStringResource(Res.plurals.collection_series_count, totalSeriesCount, totalSeriesCount),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
-            modifier = Modifier.padding(horizontal = 10.dp),
-        )
-
         val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
         if (isAdmin) {
             Box {
@@ -184,11 +165,10 @@ private fun CollectionToolbar(
                 )
             }
 
-            IconButton(onClick = onEditModeEnable) { Icon(Icons.Default.EditNote, null) }
+            IconButton(onClick = onEditModeEnable) {
+                Icon(Icons.Default.EditNote, stringResource(Res.string.list_edit))
+            }
         }
-
-        Spacer(Modifier.weight(1f))
-        PageSizeSelectionDropdown(pageSize, onPageSizeChange)
     }
 }
 

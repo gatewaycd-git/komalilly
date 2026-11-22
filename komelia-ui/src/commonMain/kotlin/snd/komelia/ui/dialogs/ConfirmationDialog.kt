@@ -5,6 +5,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -47,21 +48,26 @@ fun ConfirmationDialog(
     AppDialog(
         onDismissRequest = onDialogDismiss,
         modifier = Modifier.widthIn(max = 600.dp),
-        header = title?.let { { Text(title, fontSize = 20.sp, modifier = Modifier.padding(10.dp)) } },
+        // fork: title, text and buttons share one 24 dp edge (they were 10, 30 and 10 dp in)
+        header = title?.let {
+            { Text(title, fontSize = 20.sp, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp)) }
+        },
         content = {
-            Column(Modifier.padding(10.dp)) {
-                Text(body, modifier = Modifier.padding(20.dp))
+            Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+                Text(body, modifier = Modifier.padding(bottom = 8.dp))
                 if (confirmText != null) {
                     CheckboxWithLabel(
                         checked = confirmed,
                         onCheckedChange = { confirmed = it },
-                        label = { Text(confirmText) }
+                        label = { Text(confirmText) },
+                        // its own 10 dp padding would put the box further in than the text above
+                        modifier = Modifier.offset(x = (-10).dp),
                     )
                 }
             }
         },
         controlButtons = {
-            FlowRow(Modifier.padding(10.dp)) {
+            FlowRow(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 Spacer(Modifier.weight(1f))
                 if (buttonCancel != null) {
                     TextButton(

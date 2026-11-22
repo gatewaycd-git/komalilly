@@ -361,6 +361,7 @@
     </plurals>
     <string name="book_download">Download</string>
     <string name="book_delete_downloaded">Delete downloaded</string>
+    <string name="book_delete_downloaded_confirm">Delete the downloaded copy of "%1$s" from this device? The book stays on the server.</string>
     <string name="book_mark_read">Mark as read</string>
     <string name="book_mark_unread">Mark as unread</string>
     <string name="book_add_to_readlist">Add to read list</string>
@@ -431,6 +432,9 @@
     <string name="series_filter_age_rating">Age rating</string>
 
     <string name="collection">collection</string>
+    <string name="list_kind_collection">Collection</string>
+    <string name="list_kind_readlist">Read list</string>
+    <string name="list_edit">Edit</string>
     <plurals name="collection_series_count">
         <item quantity="one">%1$s series</item>
         <item quantity="other">%1$s series</item>
@@ -462,7 +466,7 @@
     <string name="readlist_remove_selected_books">Remove selected books from this read list?</string>
     <string name="readlist_remove_books">Remove from read list</string>
     <string name="readlist_delete_confirm_title">Delete read list</string>
-    <string name="readlist_delete_confirm_body">Read list %1$s will be removed from this server. Your media files will not be affected. This cannot be undone. Continue?</string>
+    <string name="readlist_delete_confirm_body">Read list "%1$s" will be removed from this server. Your media files will not be affected. This cannot be undone. Continue?</string>
     <string name="readlist_delete_confirm_confirm">Yes, delete read list "%1$s"</string>
     <string name="readlist_edit">Edit</string>
     <string name="readlist_delete">Delete</string>

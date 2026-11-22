@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
+import snd.komelia.ui.book.DeleteDownloadedButton
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.common.canEdit
 import snd.komelia.ui.common.components.ScreenBackButton
@@ -267,14 +268,7 @@ private fun FlowRowScope.OneshotMainInfo(
                 }
             }
 
-            if (book.downloaded) {
-                ElevatedButton(
-                    onClick = onDownloadDelete,
-                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Text(stringResource(Res.string.book_delete_downloaded))
-                }
-            }
+            if (book.downloaded) DeleteDownloadedButton(book, onDownloadDelete)
         }
 
         HorizontalDivider()

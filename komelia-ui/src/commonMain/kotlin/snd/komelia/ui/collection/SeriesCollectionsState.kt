@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
 import androidx.compose.runtime.getValue
@@ -82,7 +83,12 @@ class SeriesCollectionsState(
 
     private suspend fun startKomgaEventListener() {
         events.collect { event ->
-            if (event is CollectionEvent && collections.keys.any { it.id == event.collectionId }) {
+            // fork: also a collection this series was just added to (it isn't among the shown ones yet)
+            if (event is CollectionEvent && (
+                    collections.keys.any { it.id == event.collectionId } ||
+                        series.value?.id?.let { it in event.seriesIds } == true
+                    )
+            ) {
                 reloadJobsFlow.tryEmit(Unit)
             }
         }

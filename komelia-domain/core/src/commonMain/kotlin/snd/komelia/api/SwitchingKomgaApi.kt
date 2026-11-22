@@ -85,9 +85,8 @@ class SwitchingKomgaApi(
         current.value.announcementsApi
     }
     override val bookApi: KomgaBookApi = SwitchingKomgaBookApi(hideDeleted) { current.value.bookApi }
-    override val collectionsApi: KomgaCollectionsApi = SwitchingKomgaCollectionsApi(hideDeleted) {
-        current.value.collectionsApi
-    }
+    override val collectionsApi: KomgaCollectionsApi =
+        SwitchingKomgaCollectionsApi(hideDeleted, { current.value.bookApi }) { current.value.collectionsApi }
     override val fileSystemApi: KomgaFileSystemApi = SwitchingKomgaFileSystemApi { current.value.fileSystemApi }
     override val libraryApi: KomgaLibraryApi = SwitchingKomgaLibraryApi { current.value.libraryApi }
     override val readListApi: KomgaReadListApi = SwitchingKomgaReadListApi(hideDeleted) { current.value.readListApi }
@@ -262,6 +261,7 @@ private class SwitchingKomgaBookApi(
 
 private class SwitchingKomgaCollectionsApi(
     private val hideDeleted: () -> Boolean,
+    private val bookApi: () -> KomgaBookApi,
     private val current: () -> KomgaCollectionsApi,
 ) : KomgaCollectionsApi {
     override suspend fun getAll(
@@ -288,11 +288,15 @@ private class SwitchingKomgaCollectionsApi(
         query: KomgaCollectionQuery?,
         pageRequest: KomgaPageRequest?
     ): Page<KomeliaSeries> =
-        current().getSeriesForCollection(
-            id,
-            if (hideDeleted()) (query ?: KomgaCollectionQuery()).copy(deleted = false) else query,
-            pageRequest
-        )
+        if (hideDeleted()) {
+            val page = current().getSeriesForCollection(
+                id,
+                (query ?: KomgaCollectionQuery()).copy(deleted = false),
+                pageRequest
+            )
+            // fork: counts without the hidden unavailable books, like the other series lists
+            page.copy(content = withoutDeletedBookCounts(page.content, bookApi()))
+        } else current().getSeriesForCollection(id, query, pageRequest)
 
     override suspend fun getDefaultThumbnail(collectionId: KomgaCollectionId): ByteArray? =
         current().getDefaultThumbnail(collectionId)

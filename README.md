@@ -300,6 +300,17 @@ Changes compared to upstream:
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Collection and read list pages fit a phone**: their header is two rows (back, "Collection" / "Read list" above
+  the name, the menu and edit buttons; then the count and the page size). In one row the page size was pushed off
+  a phone's screen and the edit button squeezed to a sliver. Browse in a narrower row (phone on its side, tablet
+  portrait) with Collections or Read lists turns search and filters into the phone's two icons; the tab chips
+  were cut off ("Collectio…"). The Read lists tab counted "1 collection"; deleting a read list showed "%1$s" for
+  its name. A book or series added to a read list or collection shows it on its page straight away (it appeared
+  only after reopening the page), and series in a collection count without hidden unavailable books.
+- **Dialogs keep off the screen's edges**: every dialog has a 16 dp margin (they ran edge to edge on a phone, the
+  buttons touching the side), and confirmation dialogs line up title, text, checkbox and buttons.
+- **Deleting a downloaded book asks first** on the book and one-shot pages (one tap removed the file; the card
+  menus and series already asked), and the download question names the book's title, not its file name.
 - **Readable page errors with Try again**: a comic page that fails to load shows a page-sized card saying what
   went wrong in plain words (can't reach the server; Komga can't find the file; the login wasn't accepted; the
   server is down and the book isn't downloaded; the downloaded copy can't be read), the technical message in small

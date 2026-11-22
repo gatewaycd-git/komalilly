@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.readlist
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_kind_readlist
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_edit
+import snd.komelia.ui.common.components.ListScreenHeader
 import androidx.compose.foundation.layout.widthIn
 import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.common.components.ScreenBackButton
@@ -145,44 +148,14 @@ private fun ReadListToolbar(
     pageSize: Int,
     onPageSizeChange: (Int) -> Unit,
 ) {
-    Row(
-        // fork: the back arrow lines up with the page margin (16 / 24 / 32dp)
-        modifier = Modifier.padding(
-            start = (LocalPageLayout.current.margin - 12.dp).coerceAtLeast(0.dp),
-            end = LocalPageLayout.current.margin,
-        ),
-        verticalAlignment = Alignment.CenterVertically
+    // fork: two rows (ListScreenHeader); everything in one row didn't fit a phone
+    ListScreenHeader(
+        kind = stringResource(Res.string.list_kind_readlist),
+        name = readList.name,
+        count = pluralStringResource(Res.plurals.readlist_book_count, readList.bookIds.size, readList.bookIds.size),
+        pageSize = pageSize,
+        onPageSizeChange = onPageSizeChange,
     ) {
-        ScreenBackButton()
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Text(
-                stringResource(
-                    Res.string.readlist_readlist_name,
-                    readList.name
-                ),
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
-
-        SuggestionChip(
-            onClick = {},
-            label = {
-                Text(
-                    pluralStringResource(
-                        Res.plurals.readlist_book_count,
-                        readList.bookIds.size,
-                        readList.bookIds.size
-                    ),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
-            modifier = Modifier.padding(10.dp, 0.dp),
-        )
-
         val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
         if (isAdmin) {
             Box {
@@ -198,11 +171,10 @@ private fun ReadListToolbar(
                     onDismissRequest = { expandActions = false }
                 )
             }
-            IconButton(onClick = onEditModeEnable) { Icon(Icons.Default.EditNote, null) }
+            IconButton(onClick = onEditModeEnable) {
+                Icon(Icons.Default.EditNote, stringResource(Res.string.list_edit))
+            }
         }
-
-        Spacer(Modifier.weight(1f))
-        PageSizeSelectionDropdown(pageSize, onPageSizeChange)
     }
 }
 

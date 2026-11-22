@@ -63,6 +63,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable_offline
 import snd.komelia.ui.common.cards.isUnavailableOffline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_downloaded_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download_confirm
 import kotlinx.coroutines.flow.filter
@@ -327,12 +328,7 @@ private fun BookMainInfo(
                 }
             }
             if (offlineAvailable && book.downloaded && !isLocalLibrary(book.libraryId)) {
-                ElevatedButton(
-                    onClick = onDownloadDelete,
-                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Text(stringResource(Res.string.book_delete_downloaded))
-                }
+                DeleteDownloadedButton(book, onDownloadDelete)
             }
         }
         // large books stream slowly and load the server: suggest downloading first (online, not downloaded)
@@ -352,6 +348,25 @@ private fun BookMainInfo(
 
 /** Streamed books at least this big get a "download it first" hint on their book page. */
 private const val LARGE_BOOK_BYTES = 500L * 1024 * 1024
+
+/** fork: deletes the book's downloaded copy after asking, as deleting a downloaded series does; one tap removed it. */
+@Composable
+fun DeleteDownloadedButton(book: KomeliaBook, onDelete: () -> Unit) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    ElevatedButton(
+        onClick = { confirmDelete = true },
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
+    ) {
+        Text(stringResource(Res.string.book_delete_downloaded))
+    }
+    if (confirmDelete) ConfirmationDialog(
+        body = stringResource(Res.string.book_delete_downloaded_confirm, book.metadata.title),
+        buttonConfirm = stringResource(Res.string.book_delete_downloaded),
+        buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
+        onDialogConfirm = onDelete,
+        onDialogDismiss = { confirmDelete = false },
+    )
+}
 
 @Composable
 fun DownloadButton(
@@ -408,7 +423,7 @@ fun DownloadButton(
 
         if (permissionRequested) {
             ConfirmationDialog(
-                body = stringResource(Res.string.book_download_confirm, book.name),
+                body = stringResource(Res.string.book_download_confirm, book.metadata.title),
                 onDialogConfirm = onDownload,
                 onDialogDismiss = { showDownloadConfirmation = false }
             )

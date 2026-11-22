@@ -80,6 +80,9 @@ fun BasicAppDialog(
             )
     ) {
         val focusManager = LocalFocusManager.current
+        // fork: a margin round the dialog; with the platform's width off it ran edge to edge on a phone, its
+        // buttons touching the screen's side
+        Box(Modifier.padding(16.dp)) {
         Surface(
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.surfaceContainerHighest),
             shape = cornerShape(12.dp),
@@ -89,6 +92,7 @@ fun BasicAppDialog(
                 .then(dialogAnimateContentSize),
             content = content
         )
+        }
     }
 }
 

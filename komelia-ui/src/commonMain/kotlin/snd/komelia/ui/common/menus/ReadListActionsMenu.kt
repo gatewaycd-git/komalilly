@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
 import androidx.compose.foundation.background
@@ -37,7 +38,7 @@ fun ReadListActionsMenu(
     if (showDeleteDialog) {
         ConfirmationDialog(
             title = stringResource(Res.string.readlist_delete_confirm_title),
-            body = stringResource(Res.string.readlist_delete_confirm_body),
+            body = stringResource(Res.string.readlist_delete_confirm_body, readList.name),
             confirmText = stringResource(Res.string.readlist_delete_confirm_confirm, readList.name),
             onDialogConfirm = {
                 onReadListDelete()

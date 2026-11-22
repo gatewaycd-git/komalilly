@@ -637,24 +637,48 @@ fun LibraryToolBar(
         // fork: a wide row gives the search box its full 320 dp; sharing the leftover with the chips (weight) left
         // the half it couldn't use empty at the end of the row. Narrower rows share, so the chips aren't cut off.
         val wideRow = maxWidth >= 1000.dp
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            title()
-            chips(Modifier.weight(1f))
-            if (search != null) {
+        // fork: with Collections / Read lists too, a narrower row (phone on its side, tablet portrait) cut the chips
+        // off ("Collectio…"); there search and filters are the phone's two icons and the search box opens below
+        val iconSearch = !wideRow && (collectionsCount > 0 || readListsCount > 0)
+        var searchOpen by rememberSaveable { mutableStateOf(false) }
+        val showSearch = search != null && iconSearch && (searchOpen || search.term.isNotEmpty())
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                title()
+                chips(Modifier.weight(1f))
+                if (search != null && iconSearch) {
+                    BrowseSearchIconButton(active = showSearch) {
+                        if (showSearch) {
+                            searchOpen = false
+                            search.onTermChange("")
+                        } else searchOpen = true
+                    }
+                    FiltersButton(search.filterCount, search.onFiltersClick, iconOnly = true)
+                } else if (search != null) {
+                    BrowseSearchField(
+                        term = search.term,
+                        onTermChange = search.onTermChange,
+                        placeholder = search.placeholder,
+                        modifier =
+                            if (wideRow) Modifier.width(320.dp)
+                            else Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
+                    )
+                    FiltersButton(search.filterCount, search.onFiltersClick)
+                }
+                pill()
+            }
+            if (showSearch) {
                 BrowseSearchField(
                     term = search.term,
                     onTermChange = search.onTermChange,
                     placeholder = search.placeholder,
-                    modifier =
-                        if (wideRow) Modifier.width(320.dp)
-                        else Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
+                    autoFocus = searchOpen && search.term.isEmpty(),
+                    modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(top = 6.dp),
                 )
-                FiltersButton(search.filterCount, search.onFiltersClick)
             }
-            pill()
         }
     }
 }
