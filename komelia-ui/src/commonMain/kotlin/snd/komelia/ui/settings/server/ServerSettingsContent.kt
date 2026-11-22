@@ -1,8 +1,6 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
@@ -29,9 +30,13 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_delete_empty_collections
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_delete_empty_read_lists
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_discard
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_group_address
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_group_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_group_sign_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_port
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_remember_me_duration
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_remember_me_key
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_remember_me_key_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_requires_restart
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_save
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server_task_pool_size
@@ -44,11 +49,15 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.OptionsStateHolder
 import snd.komelia.ui.StateHolder
-import snd.komelia.ui.common.components.CheckboxWithLabel
 import snd.komelia.ui.common.components.DropdownChoiceMenu
 import snd.komelia.ui.common.components.LabeledEntry
 import snd.komelia.ui.common.components.withTextFieldNavigation
 import snd.komelia.ui.dialogs.ConfirmationDialog
+import snd.komelia.ui.settings.hub.GroupLabel
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.HubPanel
+import snd.komelia.ui.settings.hub.HubSwitchRow
+import snd.komelia.ui.settings.hub.RowDivider
 import snd.komelia.ui.strings.AppStrings
 import snd.komelia.ui.strings.stringLabels
 import snd.komga.client.settings.KomgaThumbnailSize
@@ -105,7 +114,7 @@ fun ServerSettingsContent(
         onShutdown = onShutdown
     )
 
-    Spacer(Modifier.height(100.dp))
+    Spacer(Modifier.height(24.dp))
 }
 
 @Composable
@@ -120,10 +129,10 @@ fun GeneralSettingsContent(
     serverContextPath: StateHolder<String?>,
     thumbnailSize: OptionsStateHolder<KomgaThumbnailSize>,
 ) {
-
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-
-        Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+    // fork: card groups like the app's own settings pages; nothing is sent until Save changes
+    GroupLabel(stringResource(Res.string.settings_server_group_library))
+    HubGroup {
+        HubPanel {
             DropdownChoiceMenu(
                 selectedOption = LabeledEntry(
                     thumbnailSize.value,
@@ -131,86 +140,108 @@ fun GeneralSettingsContent(
                 ),
                 options = stringLabels(thumbnailSize.options) { AppStrings.forThumbnailSize(it) },
                 onOptionChange = { thumbnailSize.onValueChange(it.value) },
-                label = { Text(stringResource(Res.string.settings_server_thumbnail_size)) }
+                label = { Text(stringResource(Res.string.settings_server_thumbnail_size)) },
+                inputFieldModifier = Modifier.fillMaxWidth(),
             )
         }
-
-        Column {
-            CheckboxWithLabel(
-                checked = deleteEmptyCollections.value,
-                onCheckedChange = deleteEmptyCollections.setValue,
-                label = { Text(stringResource(Res.string.settings_server_delete_empty_collections)) },
-            )
-
-            CheckboxWithLabel(
-                checked = deleteEmptyReadLists.value,
-                onCheckedChange = deleteEmptyReadLists.setValue,
-                label = { Text(stringResource(Res.string.settings_server_delete_empty_read_lists)) },
-            )
-        }
-
-        TextField(
-            value = taskPoolSize.value?.toString() ?: "",
-            onValueChange = { newValue ->
-                if (newValue.isBlank()) taskPoolSize.setValue(null)
-                else newValue.toIntOrNull()?.let { taskPoolSize.setValue(it) }
-            },
-            label = { Text(stringResource(Res.string.settings_server_task_pool_size)) },
-            supportingText = {
-                val error = taskPoolSize.errorMessage
-                if (error != null)
-                    Text(text = error, color = MaterialTheme.colorScheme.error)
-            },
-            modifier = Modifier.fillMaxWidth().withTextFieldNavigation(),
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.settings_server_delete_empty_collections),
+            null,
+            deleteEmptyCollections.value,
+            deleteEmptyCollections.setValue,
         )
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.settings_server_delete_empty_read_lists),
+            null,
+            deleteEmptyReadLists.value,
+            deleteEmptyReadLists.setValue,
+        )
+        RowDivider()
+        HubPanel {
+            NumberField(
+                value = taskPoolSize.value,
+                onValueChange = taskPoolSize.setValue,
+                label = stringResource(Res.string.settings_server_task_pool_size),
+                supporting = taskPoolSize.errorMessage,
+                isError = taskPoolSize.errorMessage != null,
+            )
+        }
+    }
 
-        Column {
+    GroupLabel(stringResource(Res.string.settings_server_group_sign_in))
+    HubGroup {
+        HubPanel {
+            NumberField(
+                value = rememberMeDurationDays.value,
+                onValueChange = rememberMeDurationDays.setValue,
+                label = stringResource(Res.string.settings_server_remember_me_duration),
+                supporting = rememberMeDurationDays.errorMessage
+                    ?: stringResource(Res.string.settings_server_requires_restart),
+                isError = rememberMeDurationDays.errorMessage != null,
+            )
+        }
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.settings_server_remember_me_key),
+            stringResource(Res.string.settings_server_remember_me_key_desc),
+            renewRememberMeKey.value,
+            renewRememberMeKey.setValue,
+        )
+    }
+
+    GroupLabel(stringResource(Res.string.settings_server_group_address))
+    HubGroup {
+        HubPanel {
+            Text(
+                stringResource(Res.string.settings_server_requires_restart),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            NumberField(
+                value = serverPort.value,
+                onValueChange = serverPort.setValue,
+                label = stringResource(Res.string.settings_server_port),
+                placeholder = configServerPort.toString(),
+            )
             TextField(
-                value = rememberMeDurationDays.value?.toString() ?: "",
-                onValueChange = { newValue ->
-                    if (newValue.isBlank()) rememberMeDurationDays.setValue(null)
-                    else newValue.toIntOrNull()?.let { rememberMeDurationDays.setValue(it) }
-
-                },
-                label = { Text(stringResource(Res.string.settings_server_remember_me_duration)) },
-                supportingText = {
-                    val error = rememberMeDurationDays.errorMessage
-                    if (error != null)
-                        Text(text = error, color = MaterialTheme.colorScheme.error)
-                    else Text(stringResource(Res.string.settings_server_requires_restart))
-                },
+                value = serverContextPath.value ?: "",
+                onValueChange = { serverContextPath.setValue(it) },
+                label = { Text(stringResource(Res.string.settings_server_context_path)) },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth().withTextFieldNavigation(),
             )
-
-            CheckboxWithLabel(
-                checked = renewRememberMeKey.value,
-                onCheckedChange = renewRememberMeKey.setValue,
-                label = { Text(stringResource(Res.string.settings_server_remember_me_key)) },
-            )
         }
-
-        TextField(
-            value = serverPort.value?.toString() ?: "",
-            onValueChange = { newValue ->
-                if (newValue.isBlank()) serverPort.setValue(null)
-                else newValue.toIntOrNull()?.let { serverPort.setValue(it) }
-
-            },
-            placeholder = { Text(configServerPort.toString()) },
-            label = { Text(stringResource(Res.string.settings_server_port)) },
-            supportingText = { Text(stringResource(Res.string.settings_server_requires_restart)) },
-            modifier = Modifier.fillMaxWidth().withTextFieldNavigation(),
-        )
-
-        TextField(
-            value = serverContextPath.value ?: "",
-            onValueChange = { serverContextPath.setValue(it) },
-            label = { Text(stringResource(Res.string.settings_server_context_path)) },
-            supportingText = { Text(stringResource(Res.string.settings_server_requires_restart)) },
-            modifier = Modifier.fillMaxWidth().withTextFieldNavigation(),
-        )
-
     }
+}
+
+/** A whole-number field: empty means "not set" (null). */
+@Composable
+private fun NumberField(
+    value: Int?,
+    onValueChange: (Int?) -> Unit,
+    label: String,
+    supporting: String? = null,
+    isError: Boolean = false,
+    placeholder: String? = null,
+) {
+    TextField(
+        value = value?.toString() ?: "",
+        onValueChange = { newValue ->
+            if (newValue.isBlank()) onValueChange(null)
+            else newValue.toIntOrNull()?.let { onValueChange(it) }
+        },
+        label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
+        supportingText = supporting?.let {
+            { Text(it, color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified) }
+        },
+        isError = isError,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth().withTextFieldNavigation(),
+    )
 }
 
 
@@ -232,7 +263,7 @@ fun ChangesConfirmationButton(
     }
 
     Row(
-        modifier = Modifier.padding(10.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 

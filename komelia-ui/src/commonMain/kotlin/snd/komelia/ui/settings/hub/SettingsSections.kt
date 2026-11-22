@@ -102,35 +102,6 @@ internal fun Screen.rememberSettingsVm(): SettingsNavigationViewModel {
     return rememberScreenModel { factory.getSettingsNavigationViewModel(root) }
 }
 
-@Composable
-private fun SwitchRow(
-    title: String,
-    description: String?,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) { onCheckedChange(!checked) }.cursorForHand()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-    ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title)
-            if (description != null) Text(
-                description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme
-                    .onSurfaceVariant
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            enabled = enabled,
-            modifier = Modifier.cursorForHand(),
-        )
-    }
-}
-
 // ---------------------------------------------------------------- Library & browsing
 
 /** What lists and book pages show (card size is in Appearance > Style). */
@@ -140,14 +111,14 @@ class LibrarySettingsScreen : Screen {
         val vm = rememberSettingsVm()
         SettingsScreenContainer(stringResource(Res.string.settings_section_library)) {
             HubGroup {
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.settings_endless_scroll),
                     stringResource(Res.string.settings_endless_scroll_desc),
                     vm.endlessScroll.collectAsState().value,
                     { vm.setEndlessScroll(it) },
                 )
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.settings_hide_library_tools),
                     stringResource(Res.string.settings_hide_library_tools_desc),
                     vm.hideLibraryTools.collectAsState().value,
@@ -155,7 +126,7 @@ class LibrarySettingsScreen : Screen {
                 )
                 if (LocalOfflineAvailable.current) {
                     RowDivider()
-                    SwitchRow(
+                    HubSwitchRow(
                         stringResource(Res.string.settings_hide_local_edit_tools),
                         stringResource(Res.string.settings_hide_local_edit_tools_desc),
                         vm.hideLocalEditTools.collectAsState().value,
@@ -163,7 +134,7 @@ class LibrarySettingsScreen : Screen {
                     )
                 }
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.settings_alphabet_strip),
                     stringResource(Res.string.settings_alphabet_strip_desc),
                     vm.alphabetStrip.collectAsState().value,
@@ -201,14 +172,14 @@ class LibrarySettingsScreen : Screen {
                     }
                 }
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.appearance_show_deleted),
                     stringResource(Res.string.appearance_show_deleted_desc),
                     vm.showDeleted.collectAsState().value,
                     { vm.setShowDeleted(it) },
                 )
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.appearance_show_file_details),
                     stringResource(Res.string.appearance_show_file_details_desc),
                     vm.showFileDetails.collectAsState().value,
@@ -376,7 +347,7 @@ private fun OfflineModeSwitch(vm: OfflineSettingsViewModel) {
     val users = vm.usersState
     val offline = users.isOffline.collectAsState(false).value
     val canGoOffline = users.canGoOffline.collectAsState(false).value
-    SwitchRow(
+    HubSwitchRow(
         stringResource(Res.string.settings_offline_mode_switch),
         if (offline || canGoOffline) stringResource(Res.string.settings_offline_mode_switch_desc)
         else stringResource(Res.string.settings_offline_mode_switch_unavailable),
@@ -434,7 +405,7 @@ class AccountHubScreen : Screen {
             // which of Komga's lookups the filters use: the newer ones are the only ones Komga 2.0 has
             Spacer(Modifier.height(10.dp))
             HubGroup {
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.settings_use_new_lookups),
                     stringResource(Res.string.settings_use_new_lookups_desc),
                     vm.useNewLookups.collectAsState().value,
@@ -443,7 +414,7 @@ class AccountHubScreen : Screen {
                 // plain http:// is refused unless this is on; turning it off with an http:// server logs out
                 RowDivider()
                 val serverUrl = vm.serverUrl.collectAsState().value
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.settings_allow_plain_http),
                     stringResource(Res.string.settings_allow_plain_http_desc),
                     vm.allowPlainHttp.collectAsState().value,
@@ -585,14 +556,14 @@ class AdvancedSettingsScreen : Screen {
             )
             HubGroup {
                 // a search box and quick toggles on top of Settings
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.settings_search_in_settings),
                     stringResource(Res.string.settings_search_in_settings_desc),
                     vm.layout.collectAsState().value == SettingsLayout.SEARCH,
                     { vm.setLayout(if (it) SettingsLayout.SEARCH else SettingsLayout.LIST) },
                 )
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.experimental_separate_library_selectors),
                     stringResource(Res.string.experimental_separate_library_selectors_desc),
                     // stored the other way round: the library button only on Home is the default
@@ -601,7 +572,7 @@ class AdvancedSettingsScreen : Screen {
                 )
                 if (LocalOfflineAvailable.current) {
                     RowDivider()
-                    SwitchRow(
+                    HubSwitchRow(
                         stringResource(Res.string.experimental_add_local_library_in_menu),
                         stringResource(Res.string.experimental_add_local_library_in_menu_desc),
                         vm.addLocalLibraryInMenu.collectAsState().value,
@@ -609,7 +580,7 @@ class AdvancedSettingsScreen : Screen {
                     )
                 }
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.experimental_series_count_total),
                     stringResource(Res.string.experimental_series_count_total_desc),
                     vm.seriesCountTotal.collectAsState().value,
@@ -617,14 +588,14 @@ class AdvancedSettingsScreen : Screen {
                 )
                 // Appearance > Card width: on a screen change keep the covers per row instead of their size
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.experimental_keep_cover_count),
                     stringResource(Res.string.experimental_keep_cover_count_desc),
                     vm.keepCoverCount.collectAsState().value,
                     { vm.setKeepCoverCount(it) },
                 )
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.experimental_interface_corners),
                     stringResource(Res.string.experimental_interface_corners_desc),
                     vm.theme.collectAsState().value.separateInterfaceCorners,
@@ -632,7 +603,7 @@ class AdvancedSettingsScreen : Screen {
                 )
                 // the original app's Search tab: kept as an option, off by default
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.settings_show_search_tab),
                     stringResource(Res.string.settings_show_search_tab_desc),
                     vm.showSearchTab.collectAsState().value,
@@ -640,7 +611,7 @@ class AdvancedSettingsScreen : Screen {
                 )
                 // comics: a tap in the middle can turn into a swipe; open the controls on purpose instead
                 RowDivider()
-                SwitchRow(
+                HubSwitchRow(
                     stringResource(Res.string.experimental_reader_controls_double_tap),
                     stringResource(Res.string.experimental_reader_controls_double_tap_desc),
                     imageVm.controlsByDoubleTap.collectAsState().value,
@@ -648,7 +619,7 @@ class AdvancedSettingsScreen : Screen {
                 )
                 if (keepNext != null) {
                     RowDivider()
-                    SwitchRow(
+                    HubSwitchRow(
                         stringResource(Res.string.experimental_keep_next),
                         stringResource(Res.string.experimental_keep_next_description),
                         keepNext.enabled.collectAsState().value,

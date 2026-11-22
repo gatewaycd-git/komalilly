@@ -14,8 +14,6 @@ import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
-import snd.komelia.updates.AppVersion
-import kotlin.time.Instant
 
 class SettingsRepositoryWrapper(
     private val wrapper: SettingsStateWrapper<AppSettings>,
@@ -92,38 +90,6 @@ class SettingsRepositoryWrapper(
 
     override suspend fun putBrowseShowsBooks(books: Boolean) {
         wrapper.transform { it.copy(browseShowsBooks = books) }
-    }
-
-    override fun getCheckForUpdatesOnStartup(): Flow<Boolean> {
-        return wrapper.state.map { it.checkForUpdatesOnStartup }.distinctUntilChanged()
-    }
-
-    override suspend fun putCheckForUpdatesOnStartup(check: Boolean) {
-        wrapper.transform { it.copy(checkForUpdatesOnStartup = check) }
-    }
-
-    override fun getLastUpdateCheckTimestamp(): Flow<Instant?> {
-        return wrapper.state.map { it.updateLastCheckedTimestamp }.distinctUntilChanged()
-    }
-
-    override suspend fun putLastUpdateCheckTimestamp(timestamp: Instant) {
-        wrapper.transform { it.copy(updateLastCheckedTimestamp = timestamp) }
-    }
-
-    override fun getLastCheckedReleaseVersion(): Flow<AppVersion?> {
-        return wrapper.state.map { it.updateLastCheckedReleaseVersion }.distinctUntilChanged()
-    }
-
-    override suspend fun putLastCheckedReleaseVersion(version: AppVersion) {
-        wrapper.transform { it.copy(updateLastCheckedReleaseVersion = version) }
-    }
-
-    override fun getDismissedVersion(): Flow<AppVersion?> {
-        return wrapper.state.map { it.updateDismissedVersion }.distinctUntilChanged()
-    }
-
-    override suspend fun putDismissedVersion(version: AppVersion) {
-        wrapper.transform { it.copy(updateDismissedVersion = version) }
     }
 
     override fun getAppTheme(): Flow<AppTheme> {

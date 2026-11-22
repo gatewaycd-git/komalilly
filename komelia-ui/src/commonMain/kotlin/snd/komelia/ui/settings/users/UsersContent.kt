@@ -5,6 +5,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.SupervisorAccount
 import androidx.compose.material3.ButtonDefaults
 import snd.komelia.ui.common.components.FilledTonalButton
@@ -35,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +65,10 @@ import snd.komelia.ui.dialogs.user.PasswordChangeDialog
 import snd.komelia.ui.dialogs.user.UserAddDialog
 import snd.komelia.ui.dialogs.user.UserEditDialog
 import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.HubRow
+import snd.komelia.ui.settings.hub.RowDivider
+import snd.komelia.ui.theme.cornerShape
 import snd.komga.client.user.KomgaAuthenticationActivity
 import snd.komga.client.user.KomgaUser
 import snd.komga.client.user.KomgaUserId
@@ -71,10 +80,11 @@ fun UsersContent(
     onUserDelete: (KomgaUserId) -> Unit,
     onUserReloadRequest: () -> Unit,
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        users.forEach { (user, activity) ->
+    // fork: one card group with a row per user, and Add user as the last row
+    var showUserAddDialog by remember { mutableStateOf(false) }
+    HubGroup {
+        users.entries.forEachIndexed { index, (user, activity) ->
+            if (index > 0) RowDivider()
             UserCard(
                 currentUser = currentUser,
                 user = user,
@@ -83,19 +93,17 @@ fun UsersContent(
                 onUserReloadRequest = onUserReloadRequest,
             )
         }
-        var showUserAddDialog by remember { mutableStateOf(false) }
-
-        FilledTonalButton(
+    }
+    Spacer(Modifier.height(12.dp))
+    HubGroup {
+        HubRow(
+            title = stringResource(Res.string.settings_users_add),
+            icon = Icons.Default.PersonAdd,
             onClick = { showUserAddDialog = true },
-            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-
-        ) {
-            Text(stringResource(Res.string.settings_users_add))
-        }
-
-        if (showUserAddDialog) {
-            UserAddDialog(onDismiss = { showUserAddDialog = false }, afterConfirm = onUserReloadRequest)
-        }
+        )
+    }
+    if (showUserAddDialog) {
+        UserAddDialog(onDismiss = { showUserAddDialog = false }, afterConfirm = onUserReloadRequest)
     }
 }
 
@@ -109,22 +117,24 @@ private fun UserCard(
 ) {
     var expandActions by remember { mutableStateOf(false) }
     Column(
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable { expandActions = !expandActions }
             .cursorForHand()
-            .padding(10.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            UserInfo(user, latestActivity)
-
-            Spacer(Modifier.weight(1f))
-            Icon(if (expandActions) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+            UserInfo(user, latestActivity, Modifier.weight(1f))
+            Icon(
+                if (expandActions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
 
-        Column(Modifier.animateContentSize()) {
+        Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (expandActions) {
                 UserRoles(user)
 
@@ -161,25 +171,29 @@ private fun UserRoles(user: KomgaUser) {
 @Composable
 private fun UserInfo(
     user: KomgaUser,
-    latestActivity: KomgaAuthenticationActivity?
+    latestActivity: KomgaAuthenticationActivity?,
+    modifier: Modifier = Modifier,
 ) {
     val isAdmin = remember(user) { user.roleAdmin() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(horizontal = 10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier,
     ) {
-        if (isAdmin)
+        // the same icon tile as the settings rows
+        Box(
+            Modifier.size(36.dp).clip(cornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
-                Icons.Default.SupervisorAccount,
+                if (isAdmin) Icons.Default.SupervisorAccount else Icons.Default.Person,
                 null,
-                tint = MaterialTheme.colorScheme.tertiary
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(20.dp),
             )
-        else
-            Icon(Icons.Default.Person, null)
+        }
 
-        Spacer(Modifier.width(20.dp))
-
-        Column(Modifier.width(300.dp)) {
+        Column(Modifier.weight(1f)) {
             Text(user.email)
 
             val activityText = latestActivity?.let {
@@ -190,7 +204,8 @@ private fun UserInfo(
             } ?: stringResource(Res.string.settings_users_latest_activity_none)
             Text(
                 activityText,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
         }

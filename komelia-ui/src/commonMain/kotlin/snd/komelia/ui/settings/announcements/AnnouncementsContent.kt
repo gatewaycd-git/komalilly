@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.announcements
 
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.HubPanel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -8,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,10 +31,10 @@ import snd.komga.client.announcements.KomgaJsonFeed.KomgaAnnouncement
 
 @Composable
 fun AnnouncementsContent(announcements: List<KomgaAnnouncement>) {
-    Column(verticalArrangement = Arrangement.spacedBy(50.dp)) {
+    // fork: each announcement in its own card, like the other settings pages' card groups
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         announcements.forEach {
-            Announcement(it)
-            HorizontalDivider()
+            HubGroup { HubPanel { Announcement(it) } }
         }
     }
 }
@@ -48,7 +50,9 @@ private fun Announcement(announcement: KomgaAnnouncement) {
         announcement.dateModified?.let {
             Text(
                 it.toLocalDateTime(TimeZone.currentSystemDefault()).format(localDateFormat),
-                modifier = Modifier.padding(vertical = 10.dp)
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
             )
         }
 
@@ -83,9 +87,9 @@ private fun AnnouncementTitle(title: String, url: String?) {
 
     val style =
         if (isHovered.value)
-            MaterialTheme.typography.headlineMedium.copy(textDecoration = TextDecoration.Underline)
+            MaterialTheme.typography.titleLarge.copy(textDecoration = TextDecoration.Underline)
         else
-            MaterialTheme.typography.headlineMedium
+            MaterialTheme.typography.titleLarge
 
     Text(title, style = style, modifier = onClickModifier)
 }

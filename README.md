@@ -357,6 +357,13 @@ Changes compared to upstream:
   keeps a gap from its description (long ones ran into it); labels are in sentence case like the rest of the app
   ("My account", "Log out", "Title ascending", "Sign-in activity", "EPUB reader"; they were Title Case), and a few
   lowercase descriptions start with a capital.
+- **Reading and Server settings in the same style**: Settings > Reading and every Server page (General, Users,
+  Media analysis, Sign-in activity, Announcements, Komf) use the card groups of the other sections. The EPUB reader
+  is a choice of two (each saying what it does) instead of a drop-down; "Clear image cache" says what it clears;
+  Server management's actions are rows with plain descriptions; users, problem books and sign-ins are rows in one
+  card (page buttons only when there is more than one page). Shared rows: `HubSwitchRow`, `HubChoiceRow`,
+  `HubActionRow`, `HubPanel` in `SettingsHub.kt`. The self-updater's leftover settings accessors are gone (the
+  columns stay, no migration).
 - **Collection and read list pages fit a phone**: their header is two rows (back, "Collection" / "Read list" above
   the name, the menu and edit buttons; then the count and the page size). In one row the page size was pushed off
   a phone's screen and the edit button squeezed to a sliver. Browse in a narrower row (phone on its side, tablet

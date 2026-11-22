@@ -1,12 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.ButtonDefaults
-import snd.komelia.ui.common.components.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,13 +9,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.ui.common.components.FilledTonalButton
 import snd.komelia.ui.dialogs.ConfirmationDialog
+import snd.komelia.ui.settings.hub.GroupLabel
+import snd.komelia.ui.settings.hub.HubActionRow
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.RowDivider
 
 @Composable
 fun ServerManagementContent(
@@ -29,97 +28,86 @@ fun ServerManagementContent(
     onCancelAllTasks: () -> Unit,
     onShutdown: () -> Unit
 ) {
-
     var showEmptyTrashDialog by remember { mutableStateOf(false) }
     var showShutdownDialog by remember { mutableStateOf(false) }
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text("Server Management", style = MaterialTheme.typography.titleLarge)
-        HorizontalDivider()
-        Button(
-            title = "Scan all libraries",
-            description = "Check folders for new or removed books.\nUses the last modified time of parent folders",
-            buttonText = "Scan",
+
+    // fork: a card group of action rows (strings moved to resources)
+    GroupLabel(stringResource(Res.string.server_management_title))
+    HubGroup {
+        ActionRow(
+            title = stringResource(Res.string.server_management_scan),
+            description = stringResource(Res.string.server_management_scan_desc),
+            buttonText = stringResource(Res.string.server_management_scan_button),
             level = WarningLevel.NORMAL,
             onClick = { onScanAllLibraries(false) }
         )
-        HorizontalDivider()
-        Button(
-            title = "Deep scan all libraries",
-            description = "Force the scanner to compare all scanned books with the ones stored in the database",
-            buttonText = "Deep Scan",
+        RowDivider()
+        ActionRow(
+            title = stringResource(Res.string.server_management_deep_scan),
+            description = stringResource(Res.string.server_management_deep_scan_desc),
+            buttonText = stringResource(Res.string.server_management_deep_scan_button),
             level = WarningLevel.NORMAL,
             onClick = { onScanAllLibraries(true) }
         )
-        HorizontalDivider()
-        Button(
-            title = "Empty trash for all libraries",
-            description = "Delete items marked as unavailable",
-            buttonText = "Empty",
+        RowDivider()
+        ActionRow(
+            title = stringResource(Res.string.server_management_empty_trash),
+            description = stringResource(Res.string.server_management_empty_trash_desc),
+            buttonText = stringResource(Res.string.server_management_empty_trash_button),
             level = WarningLevel.NORMAL,
             onClick = { showEmptyTrashDialog = true }
         )
-        HorizontalDivider()
-        Button(
-            title = "Cancel all tasks",
-            description = "Cancel all currently running tasks",
-            buttonText = "Cancel",
+        RowDivider()
+        ActionRow(
+            title = stringResource(Res.string.server_management_cancel_tasks),
+            description = stringResource(Res.string.server_management_cancel_tasks_desc),
+            buttonText = stringResource(Res.string.server_management_cancel_tasks_button),
             level = WarningLevel.WARNING,
             onClick = { onCancelAllTasks() }
         )
-        HorizontalDivider()
-        Button(
-            title = "Shutdown",
-            description = "Stop Komga application process",
-            buttonText = "Shutdown",
+        RowDivider()
+        ActionRow(
+            title = stringResource(Res.string.server_management_shut_down),
+            description = stringResource(Res.string.server_management_shut_down_desc),
+            buttonText = stringResource(Res.string.server_management_shut_down_button),
             level = WarningLevel.DANGER,
             onClick = { showShutdownDialog = true }
         )
-        HorizontalDivider()
+    }
 
-        if (showEmptyTrashDialog) {
-            ConfirmationDialog(
-                title = "Empty trash for library",
-                body = "By default the media server doesn't remove information for media right away. " +
-                    "This helps if a drive is temporarily disconnected. " +
-                    "When you empty the trash for a library, all information about missing media is deleted.",
-                buttonConfirm = "Empty",
-                buttonCancel = "Cancel",
-                onDialogConfirm = onEmptyTrash,
-                onDialogDismiss = { showEmptyTrashDialog = false }
-            )
-        }
+    if (showEmptyTrashDialog) {
+        ConfirmationDialog(
+            title = stringResource(Res.string.server_management_empty_trash_dialog_title),
+            body = stringResource(Res.string.server_management_empty_trash_dialog_body),
+            buttonConfirm = stringResource(Res.string.server_management_empty_trash_button),
+            buttonCancel = stringResource(Res.string.dialog_cancel),
+            onDialogConfirm = onEmptyTrash,
+            onDialogDismiss = { showEmptyTrashDialog = false }
+        )
+    }
 
-        if (showShutdownDialog) {
-            ConfirmationDialog(
-                title = "Shut down server",
-                body = "Are you sure you want to stop Komga?",
-                buttonConfirm = "Stop",
-                buttonCancel = "Cancel",
-                buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
-                onDialogConfirm = onShutdown,
-                onDialogDismiss = { showShutdownDialog = false }
-            )
-        }
-
+    if (showShutdownDialog) {
+        ConfirmationDialog(
+            title = stringResource(Res.string.server_management_shut_down_dialog_title),
+            body = stringResource(Res.string.server_management_shut_down_dialog_body),
+            buttonConfirm = stringResource(Res.string.server_management_shut_down_dialog_confirm),
+            buttonCancel = stringResource(Res.string.dialog_cancel),
+            buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
+            onDialogConfirm = onShutdown,
+            onDialogDismiss = { showShutdownDialog = false }
+        )
     }
 }
 
 @Composable
-private fun Button(
+private fun ActionRow(
     title: String,
     description: String,
     buttonText: String,
     level: WarningLevel,
     onClick: () -> Unit
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Bold)
-            Text(description, style = MaterialTheme.typography.labelLarge)
-        }
-
+    HubActionRow(title, description) {
         val colors = when (level) {
             WarningLevel.NORMAL -> ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -144,7 +132,6 @@ private fun Button(
         ) {
             Text(buttonText)
         }
-
     }
 }
 

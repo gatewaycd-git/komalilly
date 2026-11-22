@@ -8,8 +8,6 @@ import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.BooksLayout
-import snd.komelia.updates.AppVersion
-import kotlin.time.Instant
 
 interface CommonSettingsRepository {
     fun getServerUrl(): Flow<String>
@@ -41,17 +39,8 @@ interface CommonSettingsRepository {
     fun getBrowseShowsBooks(): Flow<Boolean>
     suspend fun putBrowseShowsBooks(books: Boolean)
 
-    fun getCheckForUpdatesOnStartup(): Flow<Boolean>
-    suspend fun putCheckForUpdatesOnStartup(check: Boolean)
-
-    fun getLastUpdateCheckTimestamp(): Flow<Instant?>
-    suspend fun putLastUpdateCheckTimestamp(timestamp: Instant)
-
-    fun getLastCheckedReleaseVersion(): Flow<AppVersion?>
-    suspend fun putLastCheckedReleaseVersion(version: AppVersion)
-
-    fun getDismissedVersion(): Flow<AppVersion?>
-    suspend fun putDismissedVersion(version: AppVersion)
+    // fork: the self-updater's settings (check on start-up, last check, dismissed version) were removed with
+    // the updater; their database columns stay so no migration is needed
 
     fun getAppTheme(): Flow<AppTheme>
     suspend fun putAppTheme(theme: AppTheme)

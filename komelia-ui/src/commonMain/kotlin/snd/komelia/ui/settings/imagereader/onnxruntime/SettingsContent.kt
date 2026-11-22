@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
 import snd.komelia.ui.common.components.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +18,10 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_download
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_download_button
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_load_failed
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_panel_detection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_update
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_update_button
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_update_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_upscale_settings
 import io.github.vinceglb.filekit.PlatformFile
@@ -39,6 +39,11 @@ import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider.WEBGPU
 import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.settings.hub.GroupLabel
+import snd.komelia.ui.settings.hub.HubActionRow
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.HubPanel
+import snd.komelia.ui.settings.hub.RowDivider
 import snd.komelia.updates.UpdateProgress
 
 @Composable
@@ -82,68 +87,67 @@ fun OnnxRuntimeSettingsContent(
     val platform = LocalPlatform.current
 
 
+    // fork: in the card-group style of the other settings pages
     val onnxruntimeString = stringResource(Res.string.settings_image_onnxruntime)
     if (!isOnnxRuntimeInstalled() || loadError != null) {
         if (platform == PlatformType.DESKTOP) {
-            Text(onnxruntimeString, style = MaterialTheme.typography.titleLarge)
-            FilledTonalButton(
-                onClick = { showOrtInstallDialog = true },
-            ) { Text(stringResource(Res.string.settings_image_onnxruntime_download)) }
-
-            if (loadError != null)
-                Text(
-                    stringResource(Res.string.settings_image_onnxruntime_load_failed, loadError),
-                    style = MaterialTheme.typography.bodySmall
-                )
+            GroupLabel(onnxruntimeString)
+            HubGroup {
+                HubActionRow(
+                    title = stringResource(Res.string.settings_image_onnxruntime_download),
+                    description = loadError?.let {
+                        stringResource(Res.string.settings_image_onnxruntime_load_failed, it)
+                    },
+                ) {
+                    FilledTonalButton(onClick = { showOrtInstallDialog = true }) {
+                        Text(stringResource(Res.string.settings_image_onnxruntime_download_button))
+                    }
+                }
+            }
         }
     } else {
-        Text("$onnxruntimeString $ortExecutionProvider", style = MaterialTheme.typography.titleLarge)
-        if (platform == PlatformType.DESKTOP) {
-            DeviceSelector(
-                availableDevices = availableDevices,
-                executionProvider = executionProvider,
-                currentDeviceId = deviceId,
-                onDeviceIdChange = onDeviceIdChange
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                FilledTonalButton(
-                    onClick = { showOrtInstallDialog = true },
-                    modifier = Modifier.cursorForHand()
-                ) { Text(stringResource(Res.string.settings_image_onnxruntime_update), maxLines = 1) }
-
-                Text(
+        GroupLabel("$onnxruntimeString $ortExecutionProvider")
+        HubGroup {
+            if (platform == PlatformType.DESKTOP) {
+                HubPanel {
+                    DeviceSelector(
+                        availableDevices = availableDevices,
+                        executionProvider = executionProvider,
+                        currentDeviceId = deviceId,
+                        onDeviceIdChange = onDeviceIdChange
+                    )
+                }
+                RowDivider()
+                HubActionRow(
+                    stringResource(Res.string.settings_image_onnxruntime_update),
                     stringResource(Res.string.settings_image_onnxruntime_update_desc),
-                    style = MaterialTheme.typography.labelLarge
-                )
+                ) {
+                    FilledTonalButton(
+                        onClick = { showOrtInstallDialog = true },
+                        modifier = Modifier.cursorForHand()
+                    ) { Text(stringResource(Res.string.settings_image_onnxruntime_update_button), maxLines = 1) }
+                }
+                RowDivider()
+                HubPanel {
+                    Text(stringResource(Res.string.settings_image_onnxruntime_upscale_settings))
+                    UpscalerSettings(
+                        upscaleMode = upscaleMode,
+                        onModeChange = onUpscaleModeChange,
+                        tileSize = upscalerTileSize,
+                        onTileSizeChange = onUpscalerTileSizeChange,
+                        userModelPath = upscaleModelPath,
+                        onModelPathChange = onUpscaleModelPathChange,
+                        isMangaJaNaiDownloaded = mangaJaNaiIsInstalled,
+                        onMangaJaNaiDownload = onMangaJaNaiDownload
+                    )
+                }
+                RowDivider()
             }
-
-            Text(
-                stringResource(Res.string.settings_image_onnxruntime_upscale_settings),
-                style = MaterialTheme.typography.titleMedium
+            PanelDetectionSettings(
+                isDownloaded = panelModelIsDownloaded,
+                onDownloadRequest = onPanelDetectionModelDownloadRequest
             )
-            UpscalerSettings(
-                upscaleMode = upscaleMode,
-                onModeChange = onUpscaleModeChange,
-                tileSize = upscalerTileSize,
-                onTileSizeChange = onUpscalerTileSizeChange,
-                userModelPath = upscaleModelPath,
-                onModelPathChange = onUpscaleModelPathChange,
-                isMangaJaNaiDownloaded = mangaJaNaiIsInstalled,
-                onMangaJaNaiDownload = onMangaJaNaiDownload
-            )
-            HorizontalDivider()
         }
-        Text(
-            stringResource(Res.string.settings_image_onnxruntime_panel_detection),
-            style = MaterialTheme.typography.titleMedium
-        )
-        PanelDetectionSettings(
-            isDownloaded = panelModelIsDownloaded,
-            onDownloadRequest = onPanelDetectionModelDownloadRequest
-        )
     }
 }
 

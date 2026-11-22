@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_connect
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_connected
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_group
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_kavita
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_kavita_api_key
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_kavita_url
@@ -41,6 +42,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_komga_url
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_komga_username
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_save
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_server_group
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_connection_url
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_enable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_enable_desc
@@ -56,6 +58,12 @@ import snd.komelia.ui.common.components.DropdownMultiChoiceMenu
 import snd.komelia.ui.common.components.LabeledEntry
 import snd.komelia.ui.common.components.SwitchWithLabel
 import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.settings.hub.GroupLabel
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.HubPanel
+import snd.komelia.ui.settings.hub.HubRow
+import snd.komelia.ui.settings.hub.HubSwitchRow
+import snd.komelia.ui.settings.hub.RowDivider
 import snd.komelia.ui.settings.komf.SavableHttpTextField
 import snd.komelia.ui.settings.komf.SavableTextField
 import snd.komf.api.mediaserver.KomfMediaServerLibrary
@@ -72,58 +80,53 @@ fun KomfSettingsContent(
     komgaState: KomgaConnectionState?,
     kavitaState: KavitaConnectionState?,
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        val uriHandler = LocalUriHandler.current
-        val coroutineScope = rememberCoroutineScope()
-        var komfEnabledConfirmed by remember { mutableStateOf(komfEnabled || !integrationToggleEnabled) }
-        if (integrationToggleEnabled) {
-            Column {
-                SwitchWithLabel(
-                    checked = komfEnabled,
-                    onCheckedChange = {
-                        coroutineScope.launch {
-                            onKomfEnabledChange(it)
-                            komfEnabledConfirmed = true
-                        }
-                    },
-                    label = { Text(stringResource(Res.string.komf_enable)) },
-                    supportingText = {
-                        Text(stringResource(Res.string.komf_enable_desc))
-                    }
-                )
+    // fork: card groups like the app's own settings pages
+    val uriHandler = LocalUriHandler.current
+    val coroutineScope = rememberCoroutineScope()
+    if (integrationToggleEnabled) {
+        HubGroup {
+            HubSwitchRow(
+                stringResource(Res.string.komf_enable),
+                stringResource(Res.string.komf_enable_desc),
+                komfEnabled,
+                { coroutineScope.launch { onKomfEnabledChange(it) } },
+            )
+            RowDivider()
+            HubRow(
+                title = stringResource(Res.string.komf_github),
+                description = "github.com/Snd-R/komf",
+                onClick = { uriHandler.openUri("https://github.com/Snd-R/komf") },
+            )
+        }
+    }
 
-                Row {
-                    Spacer(Modifier.weight(1f))
-                    ElevatedButton(
-                        onClick = { uriHandler.openUri("https://github.com/Snd-R/komf") },
-                    ) {
-                        Text(stringResource(Res.string.komf_github))
-                    }
+    AnimatedVisibility(komfEnabled || !integrationToggleEnabled) {
+        Column {
+            GroupLabel(stringResource(Res.string.komf_connection_group))
+            HubGroup {
+                HubPanel {
+                    KomfConnectionDetails(
+                        komfUrl = komfUrl,
+                        onKomfUrlChange = onKomfUrlChange,
+                        komfConnectionError = komfConnectionError
+                    )
                 }
             }
-        }
 
-        AnimatedVisibility(komfEnabled || !integrationToggleEnabled) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                KomfConnectionDetails(
-                    komfUrl = komfUrl,
-                    onKomfUrlChange = onKomfUrlChange,
-                    komfConnectionError = komfConnectionError
-                )
+            AnimatedVisibility(komfConnectionError == null) {
+                Column {
+                    GroupLabel(stringResource(Res.string.komf_connection_server_group))
+                    HubGroup {
+                        HubPanel {
+                            when {
+                                komgaState != null && kavitaState != null -> KomgaAndKavitaConnectionSettings(
+                                    komgaState = komgaState,
+                                    kavitaState = kavitaState
+                                )
 
-                AnimatedVisibility(komfConnectionError == null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                        when {
-                            komgaState != null && kavitaState != null -> KomgaAndKavitaConnectionSettings(
-                                komgaState = komgaState,
-                                kavitaState = kavitaState
-                            )
-
-                            komgaState != null -> KomgaConnectionDetails(komgaState)
-                            kavitaState != null -> KavitaConnectionDetails(kavitaState)
+                                komgaState != null -> KomgaConnectionDetails(komgaState)
+                                kavitaState != null -> KavitaConnectionDetails(kavitaState)
+                            }
                         }
                     }
                 }

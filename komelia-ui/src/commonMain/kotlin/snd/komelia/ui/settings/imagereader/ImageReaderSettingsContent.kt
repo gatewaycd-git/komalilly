@@ -1,28 +1,29 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader
 
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_preload_downloaded_description
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_preload_downloaded
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import snd.komelia.ui.common.components.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_clear_cache
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_clear_cache_button
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_clear_cache_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_preload_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_preload_downloaded_description
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_slider_previews
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_slider_previews_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation_desc
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalPlatform
-import snd.komelia.ui.common.components.SwitchWithLabel
+import snd.komelia.ui.common.components.FilledTonalButton
 import snd.komelia.ui.platform.PlatformType
+import snd.komelia.ui.settings.hub.HubActionRow
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.HubSwitchRow
+import snd.komelia.ui.settings.hub.RowDivider
 import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsContent
 import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeSupported
@@ -42,65 +43,66 @@ fun ImageReaderSettingsContent(
     onCacheClear: () -> Unit,
     onnxRuntimeSettingsState: OnnxRuntimeSettingsState,
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        val platform = LocalPlatform.current
-        SwitchWithLabel(
-            checked = loadThumbnailPreviews,
-            onCheckedChange = onLoadThumbnailPreviewsChange,
-            label = { Text("Load small previews when dragging navigation slider") },
-            supportingText = { Text("Can be slow for high-resolution images.") },
+    // fork: the card-group style of the other settings pages
+    val platform = LocalPlatform.current
+    HubGroup {
+        HubSwitchRow(
+            stringResource(Res.string.settings_image_slider_previews),
+            stringResource(Res.string.settings_image_slider_previews_desc),
+            loadThumbnailPreviews,
+            onLoadThumbnailPreviewsChange,
         )
-
-        SwitchWithLabel(
-            checked = swipeToTurnPages,
-            onCheckedChange = onSwipeToTurnPagesChange,
-            label = { Text(stringResource(Res.string.settings_image_swipe_pages)) },
-            supportingText = { Text(stringResource(Res.string.settings_image_swipe_pages_desc)) },
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.settings_image_swipe_pages),
+            stringResource(Res.string.settings_image_swipe_pages_desc),
+            swipeToTurnPages,
+            onSwipeToTurnPagesChange,
         )
-
         if (platform == PlatformType.MOBILE) {
-            SwitchWithLabel(
-                checked = volumeKeysNavigation,
-                onCheckedChange = onVolumeKeysNavigationChange,
-                label = { Text(stringResource(Res.string.settings_image_volume_key_navigation)) },
-                supportingText = { Text(stringResource(Res.string.settings_image_volume_key_navigation_desc)) },
+            RowDivider()
+            HubSwitchRow(
+                stringResource(Res.string.settings_image_volume_key_navigation),
+                stringResource(Res.string.settings_image_volume_key_navigation_desc),
+                volumeKeysNavigation,
+                onVolumeKeysNavigationChange,
             )
         }
-
-        SwitchWithLabel(
-            checked = preloadDownloaded,
-            onCheckedChange = onPreloadDownloadedChange,
-            label = { Text(stringResource(Res.string.settings_image_preload_downloaded)) },
-            supportingText = { Text(stringResource(Res.string.settings_image_preload_downloaded_description)) },
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.settings_image_preload_downloaded),
+            stringResource(Res.string.settings_image_preload_downloaded_description),
+            preloadDownloaded,
+            onPreloadDownloadedChange,
         )
-
-        FilledTonalButton(
-            onClick = onCacheClear,
-        ) { Text(stringResource(Res.string.settings_image_clear_cache)) }
-
-        if (isOnnxRuntimeSupported()) {
-            HorizontalDivider(Modifier.padding(vertical = 10.dp))
-            OnnxRuntimeSettingsContent(
-                executionProvider = onnxRuntimeSettingsState.currentExecutionProvider,
-                availableDevices = onnxRuntimeSettingsState.availableDevices,
-                deviceId = onnxRuntimeSettingsState.deviceId.collectAsState().value,
-                onDeviceIdChange = onnxRuntimeSettingsState::onDeviceIdChange,
-                upscaleMode = onnxRuntimeSettingsState.upscaleMode.collectAsState().value,
-                onUpscaleModeChange = onnxRuntimeSettingsState::onUpscaleModeChange,
-                upscalerTileSize = onnxRuntimeSettingsState.upscalerTileSize.collectAsState().value,
-                onUpscalerTileSizeChange = onnxRuntimeSettingsState::onTileSizeChange,
-                upscaleModelPath = onnxRuntimeSettingsState.upscaleModelPath.collectAsState().value,
-                onUpscaleModelPathChange = onnxRuntimeSettingsState::onUpscaleModelPathChange,
-                onOrtInstall = onnxRuntimeSettingsState::onInstallRequest,
-                mangaJaNaiIsInstalled = onnxRuntimeSettingsState.mangaJaNaiIsInstalled.collectAsState().value,
-                onMangaJaNaiDownload = onnxRuntimeSettingsState::onMangaJaNaiDownloadRequest,
-                panelModelIsDownloaded = onnxRuntimeSettingsState.panelModelIsDownloaded.collectAsState().value,
-                onPanelDetectionModelDownloadRequest = onnxRuntimeSettingsState::onPanelDetectionModelDownloadRequest
-
-            )
+        RowDivider()
+        HubActionRow(
+            stringResource(Res.string.settings_image_clear_cache),
+            stringResource(Res.string.settings_image_clear_cache_desc),
+        ) {
+            FilledTonalButton(onClick = onCacheClear) {
+                Text(stringResource(Res.string.settings_image_clear_cache_button))
+            }
         }
     }
-}
 
+    if (isOnnxRuntimeSupported()) {
+        OnnxRuntimeSettingsContent(
+            executionProvider = onnxRuntimeSettingsState.currentExecutionProvider,
+            availableDevices = onnxRuntimeSettingsState.availableDevices,
+            deviceId = onnxRuntimeSettingsState.deviceId.collectAsState().value,
+            onDeviceIdChange = onnxRuntimeSettingsState::onDeviceIdChange,
+            upscaleMode = onnxRuntimeSettingsState.upscaleMode.collectAsState().value,
+            onUpscaleModeChange = onnxRuntimeSettingsState::onUpscaleModeChange,
+            upscalerTileSize = onnxRuntimeSettingsState.upscalerTileSize.collectAsState().value,
+            onUpscalerTileSizeChange = onnxRuntimeSettingsState::onTileSizeChange,
+            upscaleModelPath = onnxRuntimeSettingsState.upscaleModelPath.collectAsState().value,
+            onUpscaleModelPathChange = onnxRuntimeSettingsState::onUpscaleModelPathChange,
+            onOrtInstall = onnxRuntimeSettingsState::onInstallRequest,
+            mangaJaNaiIsInstalled = onnxRuntimeSettingsState.mangaJaNaiIsInstalled.collectAsState().value,
+            onMangaJaNaiDownload = onnxRuntimeSettingsState::onMangaJaNaiDownloadRequest,
+            panelModelIsDownloaded = onnxRuntimeSettingsState.panelModelIsDownloaded.collectAsState().value,
+            onPanelDetectionModelDownloadRequest = onnxRuntimeSettingsState::onPanelDetectionModelDownloadRequest
+        )
+    }
+}

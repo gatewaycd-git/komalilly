@@ -1,27 +1,28 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
-import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_media_analysis_nothing_to_show
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_media_analysis_nothing_to_show_desc
 import org.jetbrains.compose.resources.stringResource
+import snd.komelia.ui.settings.hub.HubGroup
+import snd.komelia.ui.settings.hub.HubPanel
+import snd.komelia.ui.settings.hub.RowDivider
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.common.components.Pagination
 import snd.komelia.ui.platform.cursorForHand
@@ -35,75 +36,70 @@ fun MediaAnalysisContent(
     totalPages: Int,
     onPageChange: (Int) -> Unit
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Pagination(
-            totalPages = totalPages,
-            currentPage = currentPage,
-            onPageChange = onPageChange,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-
+    // fork: a card group with a row per book; page buttons only when there is more than one page
+    if (totalPages > 1) Pagination(
+        totalPages = totalPages,
+        currentPage = currentPage,
+        onPageChange = onPageChange,
+        modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)
+    )
+    HubGroup {
         if (books.isEmpty()) {
-            Text(stringResource(Res.string.settings_media_analysis_nothing_to_show))
-        } else {
-            books.forEach {
-                BookAnalysisCard(
-                    book = it,
-                    onBookClick = onBookClick,
-                    modifier = Modifier
+            HubPanel {
+                Text(stringResource(Res.string.settings_media_analysis_nothing_to_show))
+                Text(
+                    stringResource(Res.string.settings_media_analysis_nothing_to_show_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        } else {
+            books.forEachIndexed { index, book ->
+                if (index > 0) RowDivider()
+                BookAnalysisRow(book = book, onBookClick = onBookClick)
+            }
         }
-        Pagination(
-            totalPages = totalPages,
-            currentPage = currentPage,
-            onPageChange = onPageChange,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
     }
+    if (totalPages > 1) Pagination(
+        totalPages = totalPages,
+        currentPage = currentPage,
+        onPageChange = onPageChange,
+        modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)
+    )
 }
 
 @Composable
-private fun BookAnalysisCard(
+private fun BookAnalysisRow(
     book: KomeliaBook,
     onBookClick: (KomeliaBook) -> Unit,
-    modifier: Modifier
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = cornerShape(5.dp),
-        modifier = modifier.fillMaxWidth()
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            val interactionSource = remember { MutableInteractionSource() }
-            Text(
-                book.name,
-                style = MaterialTheme.typography.bodyLarge.copy(textDecoration = TextDecoration.Underline),
-                modifier = Modifier
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = null
-                    ) { onBookClick(book) }
-                    .cursorForHand()
-            )
-            SelectionContainer {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(book.url, style = MaterialTheme.typography.bodyMedium)
-                    Text("${book.media.mediaType} ${book.size}")
-                    val text =
-                        "${book.media.status.name}: ${AppStrings.getMessageStringForCode(book.media.comment)}"
-                    Text(text, color = LocalTheme.current.colors.warning)
-                }
+        Text(
+            book.name,
+            style = MaterialTheme.typography.bodyLarge.copy(textDecoration = TextDecoration.Underline),
+            modifier = Modifier.clickable { onBookClick(book) }.cursorForHand()
+        )
+        SelectionContainer {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    "${book.media.status.name}: ${AppStrings.getMessageStringForCode(book.media.comment)}",
+                    color = LocalTheme.current.colors.warning,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    book.url,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "${book.media.mediaType} · ${book.size}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
-
 }
