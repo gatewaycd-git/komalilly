@@ -315,6 +315,8 @@ Changes compared to upstream:
   http:// says it); Settings' description loses "only use this at home". An https:// address on a server that only
   speaks http:// now says "This server doesn't offer a secure (https://) connection. Turn on Allow insecure
   connections to use http://." instead of "Can't reach the server". Failed sign-ins are logged with their cause.
+  Flipping the switch on no longer flashes "Insecure connections are off" under the address for a frame (the
+  switch counted as on only once saved, after the address had already changed to http://).
 - **Back on the sign-in form**: the phone's Back returns to the welcome page (it did nothing), and so does the
   on-screen Back after a failed sign-in (the error kept the form up).
 - **Address scheme follows "Allow plain HTTP"** (sign-in form): switched off, the address shows https:// with a

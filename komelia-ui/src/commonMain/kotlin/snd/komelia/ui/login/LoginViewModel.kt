@@ -23,6 +23,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -94,10 +96,17 @@ class LoginViewModel(
     private val hasLanPermission = MutableStateFlow(false)
 
     /** The "Allow insecure connections" switch (plain http://) under the address (off by default). */
-    val allowPlainHttp = settingsRepository.getAllowPlainHttp()
-        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+    // fork: changed on screen at once and saved after. Read back from the saved setting, flipping it on changed the
+    // address to http:// a moment before the switch counted as on, and "Insecure connections are off" flashed
+    // under the address (the form grew and shrank)
+    val allowPlainHttp = MutableStateFlow(false)
+
+    init {
+        settingsRepository.getAllowPlainHttp().onEach { allowPlainHttp.value = it }.launchIn(screenModelScope)
+    }
 
     fun setAllowPlainHttp(allow: Boolean) {
+        allowPlainHttp.value = allow
         screenModelScope.launch {
             settingsRepository.putAllowPlainHttp(allow)
             if (allow && userLoginError.value == getString(Res.string.login_plain_http_off)) userLoginError.value = null
