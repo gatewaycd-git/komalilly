@@ -1580,5 +1580,5 @@
     <string name="settings_auth_activity_failed">Failed</string>
     <string name="komf_connection_group">Komf server</string>
     <string name="komf_connection_server_group">Media server</string>
-    <string name="settings_komf_future">Komf (series details from online catalogues, through a separate Komf server) is planned for a future version.</string>
+    <string name="settings_komf_future">Komf (series details from online catalogues, through a separate Komf server) is under review for a future version.</string>
 </resources>
