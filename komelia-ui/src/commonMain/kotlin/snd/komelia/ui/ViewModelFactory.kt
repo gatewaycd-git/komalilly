@@ -108,6 +108,7 @@ import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeriesId
+import snd.komelia.offline.local.LocalDevice
 import snd.komga.client.user.KomgaUser
 
 // One factory method per screen's view model: large because the app has many screens, not because it does much.
@@ -249,6 +250,10 @@ class ViewModelFactory(
             heartbeatActions = getServerHeartbeatState(),
             showingDownloads = dependencies.serverDownFallback,
             dataSource = dependencies.komgaApi,
+            hasKomgaServer = {
+                val servers = dependencies.offlineDependencies?.repositories?.mediaServerRepository
+                servers == null || servers.findAll().any { !LocalDevice.isLocal(it.id) }
+            },
         )
     }
 

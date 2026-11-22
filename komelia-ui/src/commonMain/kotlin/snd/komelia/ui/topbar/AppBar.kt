@@ -66,6 +66,8 @@ fun AppBar(
     onRefreshClick: () -> Unit,
     notificationsState: NotificationsState,
     isOffline: Boolean,
+    /** fork: offline with a Komga server to go back to (not with only local libraries) */
+    showGoOnline: Boolean = isOffline,
     isCheckingServer: Boolean,
     serverReachable: Boolean?,
     onGoOnline: () -> Unit,
@@ -141,7 +143,7 @@ fun AppBar(
                 modifier = Modifier.align(Alignment.End).padding(end = 10.dp),
             )
         }
-        if (isOffline) {
+        if (showGoOnline) {
             GoOnlineButton(
                 isChecking = isCheckingServer,
                 serverReachable = serverReachable,

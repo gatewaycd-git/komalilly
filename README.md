@@ -305,6 +305,12 @@ Changes compared to upstream:
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
   Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
   a second row).
+- **Server dropping and coming back, and no server at all**: Home stays at the top when the server comes back
+  (the Continue reading card, Keep reading and On deck returned above the top of the screen and looked missing);
+  a series page with none of its books downloaded says "None of this series is downloaded to this device"
+  instead of "No books"; a fresh install no longer offers "Use offline" with nothing downloaded (it led to an
+  empty account picker); started with only local libraries, the "Offline · Go online" bar is gone (there is no
+  server to go online to; one is added in Settings > Accounts & libraries).
 - **Signing in and reading downloads without a server**: after Log out the sign-in form keeps the server
   address and username (only the password is typed again; both were cleared). "Use offline" / "Read downloads
   offline" with one account on the device goes straight to its downloads; the account picker shows only when

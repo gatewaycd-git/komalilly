@@ -81,6 +81,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_fil
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_selection_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_books_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_no_books
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_no_books_on_device
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
@@ -242,7 +243,12 @@ private fun LazyGridScope.booksContent(
 ) {
     if (books.isEmpty()) {
         if (showEmptyText) item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(stringResource(Res.string.series_no_books), modifier = Modifier.fillMaxWidth())
+            // fork: offline or with the server down, only downloaded books are listed: a series with none of them
+            // isn't empty, it's just not on this device
+            val offlineData = LocalOfflineMode.current.collectAsState().value ||
+                    (LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false)
+            val text = if (offlineData) Res.string.series_no_books_on_device else Res.string.series_no_books
+            Text(stringResource(text), modifier = Modifier.fillMaxWidth())
         }
     } else
         when (layout) {

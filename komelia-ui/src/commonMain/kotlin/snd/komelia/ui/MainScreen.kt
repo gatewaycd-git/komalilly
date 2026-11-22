@@ -198,6 +198,7 @@ class MainScreen(
                 onRefreshClick = vm::onScreenReload,
                 notificationsState = vm.notificationsState,
                 isOffline = vm.isOffline.collectAsState().value,
+                showGoOnline = vm.showGoOnline.collectAsState().value,
                 isCheckingServer = vm.isCheckingServer.collectAsState().value,
                 serverReachable = vm.serverReachable.collectAsState().value,
                 onGoOnline = vm::goOnline,
@@ -237,7 +238,7 @@ class MainScreen(
                 Column {
                     // the top bar isn't shown on mobile, so the manual "Go online" action lives here
                     if (vm.isOffline.collectAsState().value) {
-                        OfflineBanner(
+                        if (vm.showGoOnline.collectAsState().value) OfflineBanner(
                             isChecking = vm.isCheckingServer.collectAsState().value,
                             serverReachable = vm.serverReachable.collectAsState().value,
                             onGoOnline = vm::goOnline,

@@ -75,6 +75,8 @@ class MainScreenViewModel(
     private val settingsRepository: CommonSettingsRepository,
     /** fork: local libraries, for the library menu's Local/Komga headings and "+ Add local library" */
     val localLibraries: LocalLibraries? = null,
+    /** fork: whether this device has data from any Komga server (not just its own local libraries) */
+    private val hasKomgaServer: suspend () -> Boolean = { true },
 ) : ScreenModel {
     val localLibraryIds: StateFlow<Set<KomgaLibraryId>> = localLibraries?.libraryIds ?: MutableStateFlow(emptySet())
     val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu()
@@ -84,6 +86,15 @@ class MainScreenViewModel(
     val isOffline = offlineSettingsRepository?.getOfflineMode()
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
         ?: MutableStateFlow(false)
+
+    /**
+     * fork: offline with a Komga server to go back to: the "Offline · Go online" bar. Started with only local
+     * libraries ("Add a local library" on the welcome screen) there is no server, and Go online only said
+     * "Server still unreachable"; a server is added in Settings > Accounts & libraries instead.
+     */
+    val showGoOnline: StateFlow<Boolean> = isOffline
+        .map { offline -> offline && hasKomgaServer() }
+        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
 
     /** Latest heartbeat result, for display only; null when unknown. */
     val serverReachable: StateFlow<Boolean?> = serverHeartbeat?.state?.map { it.serverReachable }

@@ -125,11 +125,11 @@ class LoginViewModel(
 
             val offlineUsers = offlineUserRepository?.findAll() ?: emptyList()
             val offlineServer = offlineServerRepository?.findByUrl(url.value)
-            offlineIsAvailable.value = offlineUsers.any { it.id != OfflineUser.ROOT }
-            // (the root user and the local-libraries owner aren't accounts to pick)
-            onlyOfflineAccount.value = offlineUsers
-                .filter { it.id != OfflineUser.ROOT && it.id != LocalDevice.USER_ID }
-                .singleOrNull()
+            // (the root user and the local-libraries owner aren't accounts to pick; counting the owner offered
+            // "Use offline" on a fresh install, leading to an account picker with nothing in it)
+            val accounts = offlineUsers.filter { it.id != OfflineUser.ROOT && it.id != LocalDevice.USER_ID }
+            offlineIsAvailable.value = accounts.isNotEmpty()
+            onlyOfflineAccount.value = accounts.singleOrNull()
             // fork: the account last used offline, or the one last signed in, not just the first stored
             val lastOffline = offlineSettingsRepository?.getUserId()?.first()
             offlineUser.value = offlineServer?.let { offlineUsers.accountOf(it.id, lastOffline, lastSignIn) }

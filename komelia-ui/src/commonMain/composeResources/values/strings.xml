@@ -255,6 +255,7 @@
     <string name="series_tab_books">Books</string>
     <string name="series_tab_collections">Collections</string>
     <string name="series_no_books">No books</string>
+    <string name="series_no_books_on_device">None of this series is downloaded to this device.</string>
     <string name="series_book_selection_mode">Click on items to select or deselect them</string>
     <plurals name="series_books_count">
         <item quantity="one">%1$s book</item>

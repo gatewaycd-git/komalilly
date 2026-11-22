@@ -35,6 +35,9 @@ import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,7 +89,20 @@ fun HomeShelves(
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
 ) {
     val margin = LocalPageLayout.current.margin
-    LazyColumn(contentPadding = PaddingValues(bottom = 50.dp)) {
+    val listState = rememberLazyListState()
+    // fork: the shelves are keyed, so the list keeps its place on the shelf it showed when shelves appear above
+    // it. Coming back from the downloads (server back up), the Continue reading card, Keep reading and On deck
+    // all appeared above the top of the screen and looked missing. A list at the top stays at the top.
+    val firstKey = firstItemKey(hero, unstartedLocal, filters, localOnly)
+    val shownFirstKey = remember { ShownKey(firstKey) }
+    if (firstKey != shownFirstKey.value) {
+        val atTop = Snapshot.withoutReadObservation {
+            listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        }
+        if (atTop) listState.requestScrollToItem(0)
+        shownFirstKey.value = firstKey
+    }
+    LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 50.dp)) {
         if (hero != null) {
             item(key = "hero") {
                 ContinueReadingCard(
@@ -165,6 +181,23 @@ fun HomeShelves(
             }
         }
     }
+}
+
+/** The first shelf a list was showing at its top; a plain holder, as it changes while composing. */
+private class ShownKey(var value: String?)
+
+/** The key of the first item [HomeShelves] shows, in the same order it adds them. */
+internal fun firstItemKey(
+    hero: HomeHero?,
+    unstartedLocal: List<KomeliaBook>,
+    filters: List<HomeFilterData>,
+    localOnly: Boolean,
+): String? {
+    if (hero != null) return "hero"
+    if (unstartedLocal.isNotEmpty()) return "unstarted-local"
+    if (localOnly && filters.all { it.isEmpty() }) return "nothing-local"
+    val firstShelf = filters.firstOrNull { !it.isEmpty() } ?: return null
+    return "shelf-${firstShelf.filter.order}"
 }
 
 private fun HomeFilterData.isEmpty() = when (this) {
