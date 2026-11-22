@@ -123,6 +123,14 @@ class LoginViewModel(
             // the password; they were cleared, and after Log out both had to be typed again
             val cookie = secretsRepository.getCookie(url.value)
 
+            // fork: on a fresh install the stored address and username are upstream's samples
+            // ("http://localhost:25600", "admin@example.org"), shown as if typed; start with empty fields instead
+            // (the address field shows "localhost:25600" as a hint). Anything really used stays filled in.
+            if (cookie == null && url.value == SAMPLE_SERVER_URL && user.value == SAMPLE_USERNAME) {
+                url.value = ""
+                user.value = ""
+            }
+
             val offlineUsers = offlineUserRepository?.findAll() ?: emptyList()
             val offlineServer = offlineServerRepository?.findByUrl(url.value)
             // (the root user and the local-libraries owner aren't accounts to pick; counting the owner offered
@@ -310,3 +318,7 @@ class LoginViewModel(
         mutableState.value = LoadState.Success(Unit)
     }
 }
+
+/** The address and username a fresh install has stored (upstream's samples), never a real sign-in. */
+private const val SAMPLE_SERVER_URL = "http://localhost:25600"
+private const val SAMPLE_USERNAME = "admin@example.org"

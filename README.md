@@ -306,6 +306,9 @@ Changes compared to upstream:
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
   Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
   a second row).
+- **First sign-in starts with empty fields**: a fresh install showed upstream's samples ("localhost:25600",
+  "admin@example.org") in the sign-in form as if typed, to be deleted first; the fields start empty now (the
+  address field still hints "localhost:25600"). An address and username really used stay filled in after Log out.
 - **First scan of a new local library**: each series and each book is written in one go (with its details).
   Written in steps, Home loading during the scan could meet a book without its details and show "Attempt to invoke
   virtual method 'float java.lang.Number.floatValue()' on a null object reference" (seen on a clean install).
