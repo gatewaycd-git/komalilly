@@ -30,7 +30,11 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_exam
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_example_library
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_example_loose
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_example_series
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_files
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_files_archives
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_files_epub
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_files_images
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_files_other
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_files_pdf
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_files_heading
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_safe_heading
@@ -47,11 +51,11 @@ import snd.komelia.ui.common.components.TextButton
 import snd.komelia.ui.dialogs.AppDialog
 
 /**
- * "How local files work": what a local library is, how its folders become series and books, and that the files
+ * "How local libraries work": what a local library is, how its folders become series and books, and that the files
  * are never changed. Opened from the welcome screen, next to "What's Komga?".
  */
 @Composable
-fun LocalFilesHelpDialog(onDismiss: () -> Unit) {
+fun LocalLibrariesHelpDialog(onDismiss: () -> Unit) {
     AppDialog(
         modifier = Modifier.widthIn(max = 560.dp),
         onDismissRequest = onDismiss,
@@ -81,7 +85,13 @@ fun LocalFilesHelpDialog(onDismiss: () -> Unit) {
                 BodyText(Res.string.local_help_safe_saved)
 
                 Heading(Res.string.local_help_files_heading)
-                BodyText(Res.string.local_help_files)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Bullet(Res.string.local_help_files_archives)
+                    Bullet(Res.string.local_help_files_pdf)
+                    Bullet(Res.string.local_help_files_epub)
+                    Bullet(Res.string.local_help_files_images)
+                }
+                BodyText(Res.string.local_help_files_other)
             }
         },
         controlButtons = {
@@ -107,6 +117,14 @@ private fun BodyText(text: StringResource) {
     Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
 }
 
+@Composable
+private fun Bullet(text: StringResource) {
+    Row {
+        Text("•", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(16.dp))
+        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
 /** One line of the example: how deep it sits, folder or file, its name, and what it becomes. */
 private class ExampleEntry(val depth: Int, val folder: Boolean, val name: String, val becomes: StringResource)
 
@@ -118,7 +136,9 @@ private val example = listOf(
     ExampleEntry(2, false, "Saga 02.cbz", Res.string.local_help_example_book),
     ExampleEntry(1, true, "Paper Girls", Res.string.local_help_example_series),
     ExampleEntry(2, false, "Volume 1.pdf", Res.string.local_help_example_book),
+    // straight in the library folder: its own series, named after the library
     ExampleEntry(1, false, "One-off.cbz", Res.string.local_help_example_loose),
+    ExampleEntry(1, false, "Short story.pdf", Res.string.local_help_example_loose),
 )
 
 /** The example library as a small folder tree, each line saying what it becomes in the app. */

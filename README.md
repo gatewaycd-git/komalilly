@@ -311,11 +311,13 @@ Changes compared to upstream:
   without removing it; the folder, its files and reading progress stay. Home and Browse now reload when a library is
   switched on or off (or unavailable books shown or hidden) even if they weren't on screen at the time; before, they
   kept the old lists until pulled to refresh (Komga libraries too).
-- **How local files work** (welcome screen, next to "What's Komga?"): a page that says in plain words what a local
-  library is and how its folders become series: each folder directly inside the library folder is one series, books
-  lying loose in the library folder make one more series named after the library, a folder of images in a series
-  folder is one book, deeper folders are skipped; with a small example folder tree. Also: files are never copied,
-  moved or deleted; edits and progress live in series.json and a hidden .komalilly folder; CBZ, ZIP, PDF, EPUB.
+- **How local libraries work** (welcome screen, next to "What's Komga?"): a page that says in plain words what a
+  local library is and how its folders become series: each folder directly inside the library folder is one series
+  named after it; files put straight into the library folder itself are gathered into a series of their own, named
+  after the library; a folder of images in a series folder is one book; deeper folders are skipped. A small example
+  folder tree shows each case. Also: files are never copied, moved or deleted; edits and progress live in series.json
+  and a hidden .komalilly folder; supported files (CBZ, ZIP, PDF, EPUB, and image folders: JPG, PNG, WebP, AVIF,
+  HEIC, JPEG XL, TIFF, GIF), and that CBR, RAR and 7Z are skipped.
 - **Server dropping and coming back, and no server at all**: Home stays at the top when the server comes back
   (the Continue reading card, Keep reading and On deck returned above the top of the screen and looked missing);
   a series page with none of its books downloaded says "None of this series is downloaded to this device"

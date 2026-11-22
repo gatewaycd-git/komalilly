@@ -105,7 +105,7 @@ fun WelcomeContent(
                 Text(stringResource(Res.string.welcome_use_offline))
             }
         }
-        // fork: "How local files work" next to "What's Komga?" (one under the other when they don't fit)
+        // fork: "How local libraries work" next to "What's Komga?" (one under the other when they don't fit)
         var showLocalHelp by remember { mutableStateOf(false) }
         FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
@@ -117,6 +117,6 @@ fun WelcomeContent(
                 }
             }
         }
-        if (showLocalHelp) LocalFilesHelpDialog(onDismiss = { showLocalHelp = false })
+        if (showLocalHelp) LocalLibrariesHelpDialog(onDismiss = { showLocalHelp = false })
     }
 }
