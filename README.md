@@ -306,6 +306,11 @@ Changes compared to upstream:
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
   Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
   a second row).
+- **Local libraries switch on and off** (Settings > Accounts & libraries): each local library's card has the same
+  switch as a Komga library. Off hides it everywhere in the app (library menu, Home, Browse, Search, On deck)
+  without removing it; the folder, its files and reading progress stay. Home and Browse now reload when a library is
+  switched on or off (or unavailable books shown or hidden) even if they weren't on screen at the time; before, they
+  kept the old lists until pulled to refresh (Komga libraries too).
 - **How local files work** (welcome screen, next to "What's Komga?"): a page that says in plain words what a local
   library is and how its folders become series: each folder directly inside the library folder is one series, books
   lying loose in the library folder make one more series named after the library, a folder of images in a series

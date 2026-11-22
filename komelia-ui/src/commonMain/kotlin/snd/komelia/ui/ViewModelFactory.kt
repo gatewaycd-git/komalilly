@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.Navigator
 import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -155,6 +156,10 @@ class ViewModelFactory(
         notifications = dependencies.appNotifications,
     )
 
+    /** What lists leave out: switched-off libraries (Komga or local) and, unless shown, unavailable books. */
+    private val listScope: Flow<Any> = dependencies.komgaSharedState.hiddenLibraries
+        .combine(showDeleted) { hidden, deleted -> hidden to deleted }
+
     val screenReloadEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = DROP_OLDEST)
 
     init {
@@ -186,6 +191,7 @@ class ViewModelFactory(
             settingsRepository = appRepositories.settingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             refreshKomgaCopy = ::refreshKomgaCopy,
+            listScope = listScope,
         )
     }
 
@@ -201,6 +207,7 @@ class ViewModelFactory(
             downloadedSeries = getDownloadedSeriesCounts()?.counts,
             cardWidthFlow = getGridCardWidth(),
             refreshKomgaCopy = ::refreshKomgaCopy,
+            listScope = listScope,
         )
     }
 

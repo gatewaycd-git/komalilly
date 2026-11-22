@@ -1,6 +1,11 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_show_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_hidden_note
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,7 +75,14 @@ import kotlin.time.Instant
  * dialogs. [tag] is drawn in each card's top right corner (the "This device" mark).
  */
 @Composable
-internal fun LocalLibraryCards(vm: LocalLibrariesViewModel, columns: Int = 1, tag: @Composable () -> Unit) {
+internal fun LocalLibraryCards(
+    vm: LocalLibrariesViewModel,
+    columns: Int = 1,
+    /** fork: local libraries switched off (hidden in the app, like a Komga library); with [onShownChange] */
+    hidden: Set<KomgaLibraryId> = emptySet(),
+    onShownChange: ((KomgaLibraryId, Boolean) -> Unit)? = null,
+    tag: @Composable () -> Unit,
+) {
     val rows = vm.rows.collectAsState().value
     val scans = vm.scans.collectAsState().value
     val relocateProblem = vm.relocateProblem.collectAsState().value
@@ -87,6 +99,8 @@ internal fun LocalLibraryCards(vm: LocalLibrariesViewModel, columns: Int = 1, ta
                     scan = scans[library.libraryId],
                     problem = relocateProblem?.takeIf { it.first == library.libraryId }?.second,
                     tag = tag,
+                    shown = library.libraryId !in hidden,
+                    onShownChange = onShownChange?.let { change -> { shown -> change(library.libraryId, shown) } },
                     onRescan = { vm.rescan(library.libraryId) },
                     onRename = { renaming = library },
                     onRemove = { removing = library },
@@ -124,6 +138,8 @@ private fun LibraryCard(
     scan: LocalLibraries.ScanProgress?,
     problem: LocalLibraries.AddResult?,
     tag: @Composable () -> Unit,
+    shown: Boolean,
+    onShownChange: ((Boolean) -> Unit)?,
     onRescan: () -> Unit,
     onRename: () -> Unit,
     onRemove: () -> Unit,
@@ -142,9 +158,23 @@ private fun LibraryCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // fork: on / off like a Komga library's switch: off hides it everywhere in the app, nothing is removed
+                if (onShownChange != null) {
+                    val showLabel = stringResource(Res.string.accounts_show_library, library.name)
+                    Switch(
+                        checked = shown,
+                        onCheckedChange = onShownChange,
+                        modifier = Modifier.semantics { contentDescription = showLabel },
+                    )
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(library.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        library.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (shown) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text(
                         library.place,
                         style = MaterialTheme.typography.bodySmall,
@@ -201,6 +231,11 @@ private fun LibraryCard(
                 }
 
                 else -> {
+                    if (!shown) Text(
+                        stringResource(Res.string.local_libraries_hidden_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     val counts = stringResource(Res.string.local_libraries_counts, library.series, library.books)
                     Text(
                         library.lastScan?.let { stringResource(Res.string.local_libraries_scanned, counts, ago(it)) }

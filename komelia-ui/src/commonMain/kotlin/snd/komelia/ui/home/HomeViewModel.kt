@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -67,6 +70,11 @@ class HomeViewModel(
     cardWidthFlow: Flow<Dp>,
     /** fork: pull-to-refresh also brings the device's copy of the Komga library up to date */
     private val refreshKomgaCopy: () -> Unit = {},
+    /**
+     * fork: which libraries and books lists leave out (libraries switched off, unavailable books); a change made in
+     * Settings reloads this screen even when it wasn't on screen to hear the reload then
+     */
+    private val listScope: Flow<Any> = emptyFlow(),
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
 
@@ -106,6 +114,7 @@ class HomeViewModel(
 
         load()
         startKomgaEventListener()
+        listScope.distinctUntilChanged().drop(1).onEach { reload() }.launchIn(screenModelScope)
 
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }

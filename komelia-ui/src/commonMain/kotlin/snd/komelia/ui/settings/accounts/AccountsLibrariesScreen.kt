@@ -166,7 +166,12 @@ private fun AccountsLibrariesContent(
                         onLogout = { confirmLogout = true },
                     )
                 }
-                if (localVm != null) LocalLibraryCards(localVm, columns = if (wide) 2 else 1) {
+                if (localVm != null) LocalLibraryCards(
+                    localVm,
+                    columns = if (wide) 2 else 1,
+                    hidden = vm.hidden.collectAsState().value,
+                    onShownChange = { id, shown -> vm.setShown(id, shown) },
+                ) {
                     TypeTag(Icons.Default.TabletAndroid, stringResource(Res.string.accounts_tag_device), komga = false)
                 }
                 AddButton(stringResource(Res.string.accounts_add)) { adding = true }

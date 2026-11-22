@@ -1522,6 +1522,7 @@
     <string name="accounts_account">Account</string>
     <string name="accounts_log_out">Log out</string>
     <string name="accounts_admin">Admin</string>
+    <string name="local_libraries_hidden_note">Switched off: hidden everywhere in this app. The folder, its files and your reading progress stay.</string>
     <string name="accounts_show_library">Show %1$s in the app</string>
     <string name="accounts_library_more">More for %1$s</string>
     <string name="accounts_sum_local_one">1 local library</string>
