@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import android.app.Activity
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import snd.komelia.ui.MainView
+import snd.komelia.ui.platform.StartupThemeCache
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.WindowSizeClass
 
@@ -62,6 +64,10 @@ class MainActivity : AppCompatActivity() {
             window.isNavigationBarContrastEnforced = false
         }
 
+        // fork: the last theme, so the first screen isn't drawn in the default colours while the settings load
+        val themeCache = StartupThemeCache(applicationContext)
+        val startupTheme = themeCache.read()
+
         setContent {
             val windowSize = rememberWindowSize()
             MainView(
@@ -69,7 +75,9 @@ class MainActivity : AppCompatActivity() {
                 windowWidth = WindowSizeClass.fromDp(windowSize.width),
                 windowHeight = WindowSizeClass.fromDp(windowSize.height),
                 platformType = PlatformType.MOBILE,
-                keyEvents = MutableSharedFlow()
+                keyEvents = MutableSharedFlow(),
+                startupTheme = startupTheme,
+                onThemeSettings = themeCache::write,
             )
         }
     }

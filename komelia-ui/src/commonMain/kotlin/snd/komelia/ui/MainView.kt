@@ -89,12 +89,19 @@ fun MainView(
     windowWidth: WindowSizeClass,
     windowHeight: WindowSizeClass,
     platformType: PlatformType,
-    keyEvents: SharedFlow<KeyEvent>
+    keyEvents: SharedFlow<KeyEvent>,
+    /** fork: the theme last used, read at start-up before the settings are ready (null: the default theme) */
+    startupTheme: ThemeSettings? = null,
+    /** fork: told the theme settings each time they're read or change, to keep [startupTheme]'s copy current */
+    onThemeSettings: (ThemeSettings) -> Unit = {},
 ) {
     // the fork's themes are generated from the theme settings (mode, palette, accents); System follows the device
-    var themeSettings by remember { mutableStateOf<ThemeSettings?>(null) }
+    var themeSettings by remember { mutableStateOf(startupTheme) }
     LaunchedEffect(dependencies) {
-        dependencies?.appRepositories?.settingsRepository?.getThemeSettings()?.collect { themeSettings = it }
+        dependencies?.appRepositories?.settingsRepository?.getThemeSettings()?.collect {
+            themeSettings = it
+            onThemeSettings(it)
+        }
     }
     var showFileDetails by remember { mutableStateOf(false) }
     var endlessScroll by remember { mutableStateOf(true) }
