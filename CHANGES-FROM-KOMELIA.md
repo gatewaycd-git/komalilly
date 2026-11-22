@@ -1,0 +1,773 @@
+# Changes from Komelia
+
+Everything Komalilly changed after departing from [Komelia](https://github.com/Snd-R/Komelia) at release 0.20.0
+(commit `9216fd18`, tagged `komelia-0.20.0`; see [README.md](README.md), "About this fork"). Where a change has
+automated tests, they are named.
+
+- **A–Z strip in Browse** (Settings > Library & browsing > "A–Z strip in Browse", on by default): letters down the
+  right edge of Browse > Series and Browse > Books jump to the first series or book starting with that letter (tap, or
+  drag along the strip); letters with nothing are dimmed, "#" holds digits and signs, and "#" goes back to the very
+  top. While it's on, Browse only offers orders letters fit: Series by title (A–Z / Z–A), Books by title or by number
+  (books grouped by series name; the letters then jump by series). Switching it on moves any other order to Title
+  A–Z; date orders stay on Home's shelves, and series pages and Home's Customize keep every order. Switching it off
+  brings all orders back and hides the strip on both tabs. Positions come from counting per first letter (series:
+  sort title; books: title, or their series' sort title for the number order) with the same library, filters and
+  search (Books: only books listed, so offline only downloaded ones); a jump loads everything up to that point in one
+  request (endless scroll) or opens its page. Hidden while selecting books.
+  - **Strip style** (under the switch, only while it's on): **Pill** (default): the letters bunched in the middle on
+    a rounded track, grey, the touched one in an accent circle; or **Letter thumb**: one tab on the edge showing the
+    letter on screen, the letters appearing while it's dragged. Both show a big letter bubble beside the finger
+    (app V40).
+  - **Split by letter**: a chip beside the sort chip on both tabs (remembered per tab, off by default; only while the
+    strip shows). On, each letter (or, in Books' number order, each series' letter) gets a heading that stays pinned
+    while scrolling, and each letter starts a new row; jumps land on the heading. Off, one continuous grid.
+- **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
+  only never-opened books). Settings > Advanced > Experimental > "Count shows total books" (off) makes it count all
+  of the series' books instead (app V39, with the A–Z switch).
+- **Even rows on series pages**: while one book carries the "Up next" / "Reading" label, every card keeps that
+  line's space, so the rows of book covers stay evenly spaced.
+- **Metadata files next to downloads**: every downloaded Komga book gets the same files local libraries use, in its
+  series folder: `.komalilly/<book file>.json` (all of Komga's details for the book, your reading progress, and the
+  Komga server and ids) and `.komalilly/series.json` (the series' details). Every field is marked as set, so a download
+  folder added as a local library later (after a reinstall, say) shows Komga's titles, numbers, authors and summaries
+  and picks up where you were, instead of names made from file names. The files are written after each download,
+  kept current from the app's own changes and Komga's live events (a few seconds later, once per burst), caught up
+  30 seconds after start-up (older downloads too), only rewritten when their content changes, written in the new
+  place when downloads are moved, and removed with their books (the folder with the series' last book).
+- **Accounts & libraries** (Settings, under You; replaces Account and Local libraries): one page with the Komga
+  account as a card (server, email, a "Komga" tag) listing each of the server's libraries with its series and book
+  counts and a **switch**: switched off, a library is hidden in this app only (library menu, Home, Browse, Search, On
+  deck and the new and updated shelves; downloads from it stay, nothing changes on the server). Admins get Komga's own
+  library menu per library and "Scan library files". "Account" opens the old account page (password, sign-in activity,
+  offline accounts, plain HTTP, lookups) and "Log out" signs out. Local libraries follow as cards with a "This device"
+  tag, two to a row on wide screens. "+ Add" opens a sheet: Komga account (one server at a time, so with one signed in
+  it reads "Switch to another server" and signs out first) or Local library (the same add flow as before).
+- **Komga copy for "All libraries"**: the app keeps a details-only copy of every Komga series and
+  book on the device (no covers, no page lists), in the same offline tables as downloads, so "All libraries" can
+  sort, search and page across Komga and local libraries together, and offline every series is listed with books
+  that aren't downloaded greyed out. Groundwork so far (offline migration V13): the switch "Keep a copy of the Komga
+  library list" in Settings > Downloads & offline (on by default) and a table for the copy's sync dates. While the
+  copy is kept, deleting downloads (a book, a series or a library, online or offline) removes only the files and
+  page lists and keeps the books listed with their details and progress; turning the switch off drops every series
+  with nothing downloaded (and libraries left empty), never a download. The 6-hourly refresh of downloaded series no
+  longer asks Komga about series with nothing downloaded.
+  The copy is made after signing in (and when the switch is turned on): every library, series and book the account
+  can see, read a page of 500 at a time, as details only (no covers, page lists or per-book requests; an EPUB's
+  progress is kept without its place in the text), with progress shown under the switch. Downloads are left alone,
+  and reading progress newer than Komga's isn't overwritten. Your library (307 series, 830 books) copied in about
+  10 seconds on the emulator.
+  After that it is caught up on every start-up and on going online, and by pull-to-refresh on Home and Browse: the
+  libraries, then the series and books Komga changed and the books whose reading progress changed since the last
+  catch-up (an hour of overlap for clock differences), newest first, stopping at the first older one, so an
+  unchanged library costs four small requests. Downloaded books get Komga's newer progress too. Komga doesn't date
+  metadata-only edits or deletions; live events and a daily check will cover those.
+  While the app is open and online, Komga's own live events (passed on by the app's existing connection, apart from
+  the app's offline events) keep the copy current: books, series and libraries added, changed (metadata edits
+  included) or deleted, and reading progress made or cleared elsewhere. Events are gathered for a second and each
+  item is fetched once; more than 50 changed books or series at once (a scan) becomes one catch-up instead. A
+  deletion on Komga never deletes a download: downloaded books stay, marked as gone from the server.
+  Once a day (on the first sync after 24 hours) the whole list is read again, as the first copy was: every detail is
+  refreshed (edits made while the app was closed, progress marked unread on Komga) and libraries, series and books
+  Komga no longer has leave the copy, by the same rules as live deletions. Nothing is removed unless the whole list
+  was read and added up (a scan running meanwhile shifts the pages); the check then runs again at the next sync.
+  Local libraries are never touched. Your library took about 10 seconds on the emulator.
+  **"All libraries" reads from the device** (online) when there are local libraries and the copy is kept: Home
+  shelves, Browse Series and Books, counts, filters, search, sorting and paging cover Komga's series and books (every
+  one, downloaded or not) and local ones in one list, each with its own reading progress (local libraries keep theirs
+  under the device's user). Lists naming only Komga libraries or series, collections and read lists still read Komga;
+  without local libraries, or with the copy off, everything reads Komga as before. Covers and opening a Komga series
+  or book still go to Komga. Changes to the copy (catch-up, live events, the daily check) tell Home and Browse to
+  reload. On-device lists now sort titles ignoring case, as Komga does, cover only the signed-in server and this
+  device (not other servers' downloads), and On deck honours the library filter. Offline, a Komga series with nothing
+  downloaded is greyed out ("Not available offline"); local series never are.
+  Searching books on the device matches a book's own title as well as its series' (before, only the series'), and
+  Browse > Books (which asks for "books that can be read here") is mixed like the other lists. Searches read from the
+  device match text anywhere in a title ("Vol 3" finds "Ascender Vol 3" but not "Volume 3"), not Komga's
+  word-by-word full-text search.
+  Tested end to end against the fake Komga server, which now also streams Komga's live events over HTTP: an event
+  travels through the app's own connection (RemoteApi, as the app builds it) to the copy, the app's own offline
+  events never do, and the whole story (copy made, local library added, an edit arriving live, "All libraries"
+  showing both, offline listing every Komga series) runs in one test.
+- **Local libraries (in progress)**: folders on this device will become libraries next to the Komga ones, read in
+  place. Groundwork so far: the offline database has a fixed "this device" server and user and a `LOCAL_LIBRARY`
+  table (offline migration V12). Local libraries are left out of moving downloads, the Downloads and Storage lists and
+  the offline sign-in list, and the app refuses to delete any file inside a local library folder (deleting a download
+  also prunes its emptied folders, so this check sits where files are deleted). A file layer reads library folders in
+  place (plain files on desktop; on Android the picked folder, one query per folder listing), and the folder picker
+  can open anywhere instead of Documents. A scanner turns a library folder into series and books (each folder
+  directly inside is a series, each CBZ/ZIP, PDF or EPUB file in it a book; book files lying in the library folder
+  itself make one more series named after the library, as in Komga, which follows a rename; images there, deeper
+  folders and hidden ones are ignored): pages in natural order (2 before 10), ComicInfo.xml read when present, a cover from the first
+  page, rescans that only read changed files and keep edited fields, and missing files shown as unavailable until
+  they come back. It never writes to the folder. Local EPUBs get the reading map Komga normally builds on the server
+  (manifest, contents from the EPUB 3 nav or EPUB 2 NCX, positions every 1024 bytes or one per fixed-layout page),
+  made from the book's own files; their links use the reader's internal host, so no server is needed. A folder of images
+  inside a series folder is a book too (Series/Book/001.jpg; JPEG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF): its
+  page list stores each image's own location, so pages open directly, and the readers are unchanged (one more page
+  source next to the CBZ one, which refuses any page outside its book's folder).
+  Edits and reading progress are kept in metadata files beside the books, so they survive an uninstall:
+  `Series/.komalilly/<book>.json` (a book's edited fields and progress), `Series/.komalilly/series.json` (the series'
+  edited fields), and Mylar's `Series/series.json`, which Komga also reads and which fills in a series that has no
+  Komalilly file. Only edited ("locked") fields are taken from a file; scans apply files that are new or changed.
+  The app writes these files itself when a local book or series is edited or its reading progress changes (progress
+  at most every 2 seconds per book, the last change always kept), as a temporary file swapped in, and merges series
+  edits into Mylar's series.json keeping its other fields. It only ever writes in `.komalilly` and that series.json.
+  Libraries are added, renamed, rescanned and removed through one service (folders that overlap another library or
+  the download folder are refused); scans run in the background when the app starts and on request, with live
+  progress and a "can't reach this folder" state. Removing a library only removes it from the app: file deletion is
+  refused both when it's queued and when it runs, and the folder is forgotten last. Covers come from the app's own
+  image decoder (every format the readers show), saved as small JPEGs.
+  Everything about a local library, series or book is read from the device as this device's own user, whatever
+  the app otherwise reads (the server, or the downloads while offline): the library list holds both kinds, lists
+  that name only local libraries are read locally, and local reading progress stays separate from Komga accounts.
+  With no local libraries, nothing extra is looked up.
+  **Settings > Accounts & libraries** lists them (where they are, series and books, last scan, live scan progress,
+  "can't reach this folder" with Choose folder again), with Rescan, Rename, Remove and "+ Add local library": the
+  system folder picker (anywhere), then a sheet with the folder, its name, how many series folders it has and what
+  the app does with it. The welcome screen has "Add a local library" and the sign-in screen a "No server?" strip:
+  both open the app on this device's libraries without any server.
+  The library menu on Home and Browse groups the libraries under **Local** and **Komga** headings when there are both
+  kinds (no headings with only one), and Komga's library actions (scan, analyze...) aren't offered for a local
+  library. Experimental (Settings > Advanced, off by default): "Add local library in the library menu" ends the
+  menu with "+ Add local library", which adds the library and switches to it.
+  **Editing local series and books** uses the same Edit dialogs as Komga (Covers, and Sharing for series, are left
+  out for now): the offline edit actions, empty upstream, now apply each field and lock like Komga does, and the
+  edits go to the metadata files. Local items have their own switch, Settings > Library & browsing > "Hide edit
+  tools for local libraries" (off by default, no admin role or server needed); Komga's is now called "Hide Komga
+  edit and library tools" (on by default). Download actions (download, delete downloaded, keep next) aren't offered
+  for local books and series, nor are Komga's analyze, refresh, read lists and collections.
+- **Offline library filters fixed (upstream bug)**: offline, "any of" conditions started from TRUE (`TRUE OR x`),
+  and the recently added/updated series lists built their library filter as a separate condition that was dropped,
+  so Home's series shelves ignored the chosen library. Both fixed (books and series).
+- **Themes** (Settings > Appearance): Light (default), Dark, Black (OLED) or System (in that order on the switch), with 13 palettes (Komalilly by
+  default on new installs, the soft green of a lily bud with its blush as the second accent; installs from before
+  keep their palette; Marigold, Bluebell, Ember, Rose, Plum, Indigo Night, Lagoon, Moss, Sakura, Paper, Storm, Mono) plus Custom colours
+  (any accent, a Neutral / Warm / Cool / Tinted background, and the text colour on accents: Automatic, White or
+  Black, with a warning when the pick is hard to read). One accent colours buttons, selection, badges and
+  progress; "Second accent" gives reading badges and progress their own colour. Every colour is derived from the
+  accent in OKLCH and contrast-checked, and status colours (warning, error, success) stay the same in every palette. A test
+  (`ThemeContrastTest`) checks every text/background pair of every palette in Light, Dark and Black.
+- **Theme controls on the Appearance screen itself**: Mode is a four-way switch (System, Light, Dark, Black) and
+  the palettes are a row of swatches, instead of a sheet and a sub-page; the rainbow swatch is your own colours
+  (opens Custom colours). Switching on "Second accent" opens a second row of swatches to pick it: the palette's own
+  second colour first, then any other palette's colour, then a rainbow swatch for a colour of your own, on any
+  palette. The descriptions under these rows are gone.
+  The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
+  live preview made from your own library: the series you're reading, its books as a shrunk copy of Browse's grid,
+  and the page you're on in the reader. The preview book is the last one you opened in a reader, even without
+  turning a page (else the last one you read, else the first book of the alphabetically first series). Card width is in Appearance > Style (under Text size): the preview's
+  cover row is Browse's grid at that width, as many covers per row as fit this screen ("N covers per row in Browse
+  on this screen"), shrunk to the preview's width in a box of fixed height, so picking a count changes the number and size
+  of the covers without moving the rest of the preview. In two columns (landscape
+  tablets) the preview may take nearly the whole height, so the reader strip is no longer squeezed out.
+  Card width counts covers per row ("N per row"): one pill, like Theme's, with a segment for each count that fits
+  this screen with covers 90 to 420 dp wide, a few large covers on the left and many small ones on the right (a
+  slider until 21 November). The grids work the count out from
+  their own width (Browse's A-Z strip makes its grid a little narrower), so a count never drops a cover. When the
+  screen changes (rotation, another device) the count's place in the range is kept: covers stay about the same size and a
+  wider screen shows more (7 per row in tablet landscape is 4 in portrait). Experimental "Keep the number of
+  covers per row" keeps the count instead, lowered only when the screen can't fit it (never more covers than
+  chosen); turning it off goes back to the position. Until a count is first picked, the width older versions
+  saved decides, shrunk on narrow windows as before, so an existing setting looks the same (migration V42,
+  `CardSize.kt`, `CardSizing.kt`, `CardSizeTest`).
+- **Palette strength** (Settings > Appearance): Subtle (the default, as before), Stronger or Strongest sets how far
+  a palette colours the backgrounds and cards, not only the accent. Stronger doubles the lean and tints Marigold
+  and Bluebell; Strongest also leans every palette toward its own colour (Moss greenish, Rose pinkish). Black
+  keeps a true black background; its cards take the colour. `ThemeContrastTest` covers all three.
+- **Style** (Settings > Appearance): Text size is joined by **Heading typeface** (Bricolage Grotesque, Fraunces,
+  Literata, then System, the device's own, always last; Literata is the default for new installs, existing ones keep
+  their pick; Literata and Fraunces are bundled too, SIL Open Font License, shown on the License page) and
+  **Corners** (Square, Soft, Round, Extra round), which sets how round covers, cards, chips, dialogs, sheets and
+  buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
+  go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
+  Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
+- **Badges** (Settings > Appearance > Style > "Badge position"): Split, All on the left or All on the right, then the
+  four cover badges (Read: the open-book button on books; Count: unread books on series; Downloaded; Downloading) as
+  one list to drag (Split / Left / Right is a three-way switch like Theme's), handle on the left as in Customize Home;
+  each move is saved while the finger is still down, so the "where it lands" lines and the preview follow the drag, each with a line saying where it lands and one
+  three-way button for its look (filled circle Solid, half circle See-through, crossed-out eye Off; the names are
+  read out by screen readers), so every badge is one row on a phone too. In one corner the list is the stack, top first; with Split it alternates left, right, left,
+  right, and a badge keeps its corner when a cover lacks one before it. Split and one corner remember their own
+  orders (defaults: Downloaded, Read, Downloading, Count; and Read, Count, Downloaded, Downloading). The pinned
+  preview's badge examples follow every change. The earlier single "Badges" look carries over to all four (app V38).
+- **Settings changed together are all kept** (`SettingsStateWrapper.kt`): each change saves the whole settings row,
+  so two changes started at once (Card width saves its width and its count together) both began from
+  the same old settings and the second undid the first. Changes now go one at a time (`SettingsStateWrapperTest`).
+- **Nothing offline or local crashes the app for being unbuilt**: Komelia left 20 offline actions as `TODO()`
+  (analyze, refresh metadata, scan, covers, adding a library or user), which crash the whole app when reached. They
+  now fail like any other error, read lists have no next or previous book offline instead of crashing the reader,
+  and collections and read lists show "not available offline" (`OfflineStubsTest`). The Komga library menu (scan,
+  analyze, edit, delete, delete downloads) no longer shows for local libraries, in the desktop's side menu either;
+  their own tools are on their card in Accounts & libraries.
+- **No network requests inside database transactions**: the offline progress sync, every downloaded book's import
+  (pages list, EPUB reading data, cover, progress) and every series' cover used to ask Komga while holding a
+  database transaction, which held up the rest of the app (other downloads, offline lists) until the last answer
+  or timeout. Komga is asked first; the transaction only saves.
+- **Every sign-in syncs**: syncs used to run one after another, and a sign-in made while one was still running
+  (the same user again) was folded into it, so progress read offline in between waited for the next sign-in. Going
+  offline now stops a running sync and each sign-in starts a fresh one
+  (`ReadProgressSyncTest.signingInAgainWhileASyncIsRunningSyncsAgain`).
+- **Failed background tasks are shown**: "Download" on a series lists its books in a background task; when that
+  failed (the server went down just then) it was only written to the offline log, so tapping Download did nothing
+  visible. Background tasks the user asked for (series downloads, deletes) now report failures like any other
+  error (`TaskFailure`, `DownloadQueueTest.aSeriesDownloadThatCannotListItsBooksIsReported`).
+- **The 6-hourly sync asks once per series**: it used to fetch every downloaded series' books one request at a time,
+  then the series' list again for books added since. One list per series now does both; a book missing from it is
+  gone from Komga (kept, marked gone, as before), and an empty list for a series Komga still has changes nothing
+  (`SyncIntegrationTest.theSyncAsksAboutASeriesBooksOnceNotPerBook`).
+- **Upstream #186, reader crash into a shorter next book**: the paged and panel readers looked for the old book's page
+  in the next book while it was being switched (the book changed before the page did), and crashed when the next
+  book was shorter. The page now changes first, as for the previous book, and a missing page opens the first one.
+- **Upstream #113, a new folder for every download**: library, series and book names with characters folders can't
+  have (`\ / : * ? " < > |`) have them replaced by "_" before a folder is looked for or made, as Android does when
+  it makes one. "Comics: English" on an SD card got a new "(1)" folder per download, and on Windows the name came
+  out mangled. Downloads already made keep their paths (`DownloadFolderNameTest`).
+- **Upstream #137, a long tag list crashed the filters**: "Show more" on a few hundred tags (common with Komf) made
+  the menu measure every chip side by side, wider than Compose can represent. The tag rows now have a width limit,
+  the menu's own (`TagsRowTest`, the first test that draws a piece of screen; it reproduced the exact crash).
+- **Upstream #174, users limited to some libraries couldn't download**: saving the user offline listed every library
+  they may see, but only libraries downloaded from are stored offline, so the database refused the rest ("FOREIGN
+  KEY constraint failed") and the download failed. Only stored libraries are listed now; offline doesn't filter by
+  them anyway (`RestrictedUserDownloadTest`, which reproduced the exact error).
+- **Upstream #124, progress out of step between online and offline**: offline progress already goes up at sign-in
+  (unless Komga's is newer). The other way, progress read online went to Komga only, so going offline showed the
+  device's older page until Komga's news of the change arrived, which it never did with the Komga copy switched off
+  or a connection lost right after reading. Now each page Komga accepts for a book kept on the device is also kept
+  there, as the signed-in user (`ProgressMirror`, `LocalFirstBookApiTest`; on the tablet emulator a downloaded book
+  went from page 4 to 7 on the device while read online).
+- **Upstream #178, a pinch threw the continuous reader back through the book**: every finger's movement went into
+  one speed tracker, so a pinch (two fingers moving apart) read as one finger jumping across the screen, and the
+  fling after it scrolled far, often backwards. One finger is followed now, each gesture is measured afresh, and a
+  gesture that had two fingers down doesn't fling (`GestureVelocity`, `GestureVelocityTest`).
+- **Moving downloads to a new folder**: books in a folder whose name merely starts like the new one ("Komelia2" when
+  moving to "Komelia") were taken for already moved and left behind; the check now needs the new folder itself
+  (`DownloadsMoverTest.aFolderWhoseNameStartsLikeTheNewOneStillMoves`). Moved books also get the safe file names
+  downloads get. **Keep next books downloaded** skips books Komga marks unavailable before picking the next ones,
+  so the next readable book is kept instead of one fewer.
+- **Crash sweep**: the continuous reader no longer stops when no page is on screen for a moment; a MangaBaka series
+  without a primary title no longer crashes its page; "Regenerate thumbnails" and bulk "Komf identify" show a
+  failure instead of closing the app; with the server down, the fallback shows the signed-in account's downloads
+  (not whichever account on that server was stored first); AniList's "Tag size limit" box has its own label.
+- **Live updates ask only about your own reading**: Komga announces every user's page turns, and the Komga copy
+  fetched the book again for each one, so on a shared server every open app made a request per page anyone turned.
+  Only the signed-in user's progress is fetched now (`KomgaCopyLiveUpdatesTest.anotherUsersPageTurnAsksKomgaNothing`).
+- **The right offline account on a shared server**: "Go offline", going offline by itself at start-up and the
+  server-down fallback all used whichever account of the server was stored first. They now use the account signed
+  in (or last used offline, or last typed at sign-in) through one rule, `accountOf` (`ServerAccountTest`). The
+  sign-in screen's "Unexpected response for url" message shows the address instead of an internal object name.
+- **Go online from Settings asks the server first**: the Go online buttons in Settings (Offline accounts and
+  Downloads & offline) switched offline mode off and opened the sign-in screen even with the server still down. They
+  now take the same steps as the main screen's Go online (`GoOnline`): with no answer the app stays offline and says
+  so. Deleting an offline server or account there shows a failure instead of closing the app.
+- **Readers restructured, two crashes fixed on the way**: the continuous reader's set-up, visible-page updates and
+  page-size guess, the tiling of large pages, both EPUB readers' set-up and the ttsu reader's chapter building and
+  bookmarks, and saving EPUB progress on the device are split into named steps (same behaviour). Fixed while doing
+  it: the continuous reader stopped when only a "previous/next book" card was on screen (a second spot of the same
+  crash as above); the ttsu reader crashed opening a book whose saved progress names a chapter its list doesn't
+  match (progress from another reader); saving EPUB progress on the device crashed on a position without location
+  data (`ProgressMarkProgressionActionTest`).
+- **Series tags kept on the device are the real tags**: saving a series' details on the device wrote its genres
+  into its tags, so every downloaded, copied or local series showed its genres as tags (offline tag filters too)
+  and lost its own tags (`LocalEditingTest.genresAndTagsAreSavedApart`). A series' tags are corrected the next time
+  it is saved (the daily Komga-copy check, a rescan, an edit). Also restructured, same behaviour: moving downloads,
+  the device's book lists and On deck, saving series details.
+- **Selecting books with endless scrolling keeps the selection**: while selecting books in Browse > Books or a
+  series, the books selected further up were deselected when the next page came in; the selection is now kept
+  across everything shown (`SeriesBooksState`, restructured on the way). Tests keep their temporary folders in each
+  module's `build/test-temp` (emptied every run) instead of the system temp folder, where Windows left ~10,000
+  undeletable test folders behind.
+- **Linter baseline empty**: the last long functions are split into named steps (series filters, Komf identify
+  events, MangaBaka tag tree, colour curves with `CurveTest` pinning their lookup tables to the old output, the
+  histogram's draw order, the desktop title bar, the Komf extension's dialogs). A few that read best whole keep a
+  commented `@Suppress` (a copy of Compose's border drawing, the image loader's dispatcher, the theme builder's
+  tuned numbers, the test server's routing table). Fixed on the way: on desktop the lower part of a title-bar
+  button that doesn't start at the top counted as window-drag area; the picked histogram channel drew lighter
+  for blue (0.6) than for the others (0.7).
+- **Offline mode is a switch in Account**: Settings > Account has an "Offline mode" switch under "Allow plain
+  HTTP" (on: read only what's on the device; off: the checked Go online, which springs back with a notice when the
+  server doesn't answer; greyed out while the account has nothing on the device). It replaces the Offline accounts
+  page and its Go offline / Go online button. What that page also did, signing in offline as another stored account
+  and deleting a server's or an account's data, is "Accounts on this device" in Downloads & offline, shown only when
+  another account or server is stored. The root account stays on the welcome screen ("Use this device").
+- **Phones on their side get a side rail**: in a short window (a phone in landscape) Browse, Home and Settings sit
+  down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
+  row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
+  half it couldn't use empty at the end of the row (tablet landscape).
+- **Offline counts and header**: offline (or with the server down) a series with an unavailable book counts
+  without it too ("4 of 4 downloaded"; the device's data couldn't see that book because offline lists hold only
+  downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
+  Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
+  a second row).
+- **Download: confirm first, then notifications**: "Download …?" comes first and the system's question about
+  download notifications only once confirmed (it came before, and was asked even when the download was cancelled).
+  One shared dialog for the book page, the series page and the book, series and bulk menus.
+- **Your theme from the first frame** (Android): a copy of the theme settings is kept where it can be read at once,
+  so the loading screen no longer flashes the default colours while the settings database opens.
+- **"Allow insecure connections"** (was "Allow plain HTTP"): no description line on the sign-in form (the red
+  http:// says it); Settings' description loses "only use this at home". An https:// address on a server that only
+  speaks http:// now says "This server doesn't offer a secure (https://) connection. Turn on Allow insecure
+  connections to use http://." instead of "Can't reach the server". Failed sign-ins are logged with their cause.
+  Flipping the switch on no longer flashes "Insecure connections are off" under the address for a frame (the
+  switch counted as on only once saved, after the address had already changed to http://).
+- **Back on the sign-in form**: the phone's Back returns to the welcome page (it did nothing), and so does the
+  on-screen Back after a failed sign-in (the error kept the form up).
+- **Address scheme follows "Allow plain HTTP"** (sign-in form): switched off, the address shows https:// with a
+  closed lock; switched on, it changes to http:// in red with an open lock, as unencrypted. An empty field used to
+  show http:// whatever the switch said. The scheme can still be tapped to pick the other one.
+- **First sign-in starts with empty fields**: a fresh install showed upstream's samples ("localhost:25600",
+  "admin@example.org") in the sign-in form as if typed, to be deleted first; the fields start empty now (the
+  address field still hints "localhost:25600"). An address and username really used stay filled in after Log out.
+- **First scan of a new local library**: each series and each book is written in one go (with its details).
+  Written in steps, Home loading during the scan could meet a book without its details and show "Attempt to invoke
+  virtual method 'float java.lang.Number.floatValue()' on a null object reference" (seen on a clean install).
+- **Local libraries switch on and off** (Settings > Accounts & libraries): each local library's card has the same
+  switch as a Komga library. Off hides it everywhere in the app (library menu, Home, Browse, Search, On deck)
+  without removing it; the folder, its files and reading progress stay. Home and Browse now reload when a library is
+  switched on or off (or unavailable books shown or hidden) even if they weren't on screen at the time; before, they
+  kept the old lists until pulled to refresh (Komga libraries too).
+- **How local libraries work** (welcome screen, next to "What's Komga?"): a page that says in plain words what a
+  local library is and how its folders become series: each folder directly inside the library folder is one series
+  named after it; files put straight into the library folder itself are gathered into a series of their own, named
+  after the library; a folder of images in a series folder is one book; deeper folders are skipped. A small example
+  folder tree shows each case. Also: files are never copied, moved or deleted; edits and progress live in series.json
+  and a hidden .komalilly folder; supported files (CBZ, ZIP, PDF, EPUB, and image folders: JPG, PNG, WebP, AVIF,
+  HEIC, JPEG XL, TIFF, GIF), and that CBR, RAR and 7Z are skipped.
+- **Server dropping and coming back, and no server at all**: Home stays at the top when the server comes back
+  (the Continue reading card, Keep reading and On deck returned above the top of the screen and looked missing);
+  a series page with none of its books downloaded says "None of this series is downloaded to this device"
+  instead of "No books"; a fresh install no longer offers "Use offline" with nothing downloaded (it led to an
+  empty account picker); started with only local libraries, the "Offline · Go online" bar is gone (there is no
+  server to go online to; one is added in Settings > Accounts & libraries).
+- **Signing in and reading downloads without a server**: after Log out the sign-in form keeps the server
+  address and username (only the password is typed again; both were cleared). "Use offline" / "Read downloads
+  offline" with one account on the device goes straight to its downloads; the account picker shows only when
+  there are several. The picker says what it is for ("Read your downloads"), keeps addresses on one line, and
+  its buttons read "Read offline" and "Back to sign-in" (they were "login" and "Back to online"); "root" is
+  "Everything on this device". The Log out question says the downloads stay.
+- **Settings tidied for phones**: the Appearance preview never squeezes below its smallest whole size (on a phone
+  on its side its parts were drawn on top of each other; there it now scrolls away with the page); every switch
+  keeps a gap from its description (long ones ran into it); labels are in sentence case like the rest of the app
+  ("My account", "Log out", "Title ascending", "Sign-in activity", "EPUB reader"; they were Title Case), and a few
+  lowercase descriptions start with a capital.
+- **Reading and Server settings in the same style**: Settings > Reading and every Server page (General, Users,
+  Media analysis, Sign-in activity, Announcements, Komf) use the card groups of the other sections. The EPUB reader
+  is a choice of two (each saying what it does) instead of a drop-down; "Clear image cache" says what it clears;
+  Server management's actions are rows with plain descriptions; users, problem books and sign-ins are rows in one
+  card (page buttons only when there is more than one page). Shared rows: `HubSwitchRow`, `HubChoiceRow`,
+  `HubActionRow`, `HubPanel` in `SettingsHub.kt`. The self-updater's leftover settings accessors are gone (the
+  columns stay, no migration).
+- **Introduces itself as Komalilly**: servers see the name "Komalilly" (Komga's Sign-in activity showed
+  "Snd-R/Komelia (https://github.com/Snd-R/Komelia)"); `APP_USER_AGENT` in `UserAgent.kt`.
+- **Komf left for a later version**: Settings > Server shows the Komf section greyed out with a note that it is
+  under review for a future version; it can't be opened (Komf needs its own separate server). Server's summary reads
+  "Users, media, sign-ins" and Settings search no longer finds Komf. The Komf screens are still in the code.
+- **Which Komelia it came from**: Settings > Advanced > "Based on Komelia by Snd-R" shows the release the fork was
+  made from (version 0.20.0, commit 9216fd18) and opens that release's code on GitHub.
+- **Collection and read list pages fit a phone**: their header is two rows (back, "Collection" / "Read list" above
+  the name, the menu and edit buttons; then the count and the page size). In one row the page size was pushed off
+  a phone's screen and the edit button squeezed to a sliver. Browse in a narrower row (phone on its side, tablet
+  portrait) with Collections or Read lists turns search and filters into the phone's two icons; the tab chips
+  were cut off ("Collectio…"). The Read lists tab counted "1 collection"; deleting a read list showed "%1$s" for
+  its name. A book or series added to a read list or collection shows it on its page straight away (it appeared
+  only after reopening the page), and series in a collection count without hidden unavailable books.
+- **Dialogs keep off the screen's edges**: every dialog has a 16 dp margin (they ran edge to edge on a phone, the
+  buttons touching the side), and confirmation dialogs line up title, text, checkbox and buttons. A menu closes when one of
+  its dialogs opens (the book, series, one-shot, read list and library menus stayed open behind them).
+- **Deleting a downloaded book asks first** on the book and one-shot pages (one tap removed the file; the card
+  menus and series already asked), and the download question names the book's title, not its file name.
+- **Readable page errors with Try again**: a comic page that fails to load shows a page-sized card saying what
+  went wrong in plain words (can't reach the server; Komga can't find the file; the login wasn't accepted; the
+  server is down and the book isn't downloaded; the downloaded copy can't be read), the technical message in small
+  print and a Try again button. It was the exception's name and message in red on black, and a failed page stayed
+  failed until the book was reopened (failures were cached). Paged, panel and continuous modes.
+- **No crash at a book boundary when the server drops**: the continuous reader looks up the book after the next one
+  as it crosses into it; when that lookup failed (server gone mid-read) the app crashed. It now carries on into
+  the book with a notice that the one after can't be found yet.
+- **Series and book pages fit a phone on its side**: in a short window the cover is smaller and the writers,
+  tags and other details go below the summary; the full-height cover filled the screen and the details column
+  beside it was so narrow that names broke every few letters ("Jaso / n Aaron"). Detail chips keep their text on
+  one line everywhere. The series menu says "Mark as read / Mark as unread" like the book menu (now translatable).
+- **Swipe to turn pages** (Settings > Reading > "Swipe to turn pages", on by default): in the comic reader's paged
+  and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
+  first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
+  from the page's own pan and zoom. Continuous mode scrolls as before; both EPUB readers already swipe.
+  **Experimental** (Advanced > Experimental > "Reader controls by double tap or swipe up", off): a tap in the middle
+  no longer opens the reader controls; a double tap or a long swipe up does. App migration V34.
+- **Interface corners** (experimental; Settings > Advanced > Experimental > "Interface corners", off by default):
+  adds a second corners setting to Appearance. "Corners" becomes "Cover corners" and only changes covers;
+  "Interface corners" changes cards, chips, dialogs, sheets and buttons. Off, the one Corners setting changes both.
+  Outlines drawn around a cover (the "Up next"/"Reading" accent, the Appearance preview's reading outline, Komf's
+  selected result) follow the cover corners, so they always hug the cover.
+- **The Appearance preview stays in view**: once the page scrolls past it, the preview is pinned at the top and the
+  settings scroll under it, so every change shows as it is made (also on Custom colours). While pinned it floats
+  on a shadow; on a phone-width screen it is also drawn at three quarters of its size (same proportions), so more
+  of the settings show beside and under it. On screens where the
+  preview would take more than 65% of the visible height it scrolls away as before.
+- **Ready for Komga 2.0** (Settings > Account > "Use Komga's newer lookups", on by default): the lists behind
+  filters and edit suggestions (genres, tags, publishers, languages, age ratings, sharing labels, release years,
+  author names and roles) come from Komga's `/api/v2` lookups, which exist since Komga 1.26.0. Komga 2.0 removes
+  the `/api/v1` ones that the client library (and upstream Komelia) still calls. The switch's label says "Only turn
+  off if your Komga server is older than 1.26.0"; if such a server is met with the switch on, the app falls back to
+  the old lookups for the session and shows a notice pointing at the switch. Tested against a stand-in Komga
+  (`LookupsIntegrationTest`).
+- **Plain HTTP is off by default** ("Allow plain HTTP" under the address on the login screen, and Settings >
+  Account): unencrypted `http://` addresses are refused, so passwords, cookies and books don't cross the network
+  readable by anyone on it. The check sits on the app's HTTP clients (`PlainHttpGuard`), so it covers the server,
+  covers, pages, downloads and Komf alike; this device's own addresses (localhost, 127.x) are always allowed, and
+  the web app follows its page's scheme. Upgrading with an `http://` server or Komf already set turns the switch on
+  (app migration V32), so nobody is locked out. Turning it off while signed in to an `http://` server asks first and
+  logs out. `PlainHttpGuardTest` covers it.
+- **Reorganised Settings**: grouped by what you're doing instead of how the code is split: Appearance (with the live
+  preview), Library & browsing (show unavailable books, show file details), Reading (comics and EPUB on one
+  screen), Downloads & offline (replaces Offline Mode's tabs and the separate Downloads/Storage entries), Account
+  (including offline accounts and log out), Server (admins only, with Komf) and Advanced (experimental features, logs,
+  about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
+  the left and the open section on the right. Settings > Advanced > Experimental > "Enable search in Settings" (off by
+  default) adds a search box with quick toggles on top. (An earlier navigation-rail layout was removed.)
+- **Downloading badge on series cards**: while a book of a series is downloading, its card shows a white badge with
+  a download arrow and that book's progress as a ring, next to the downloaded count; the arrow alone while its books
+  are waiting (for Wi-Fi or their turn).
+- **Library button on Home and Browse**: Browse has a real "Browse" title like Home, and both headers carry the same
+  outlined library button (library icon, name, arrow) on the right; phones put it beside the title with the chips
+  below. Each screen keeps its own library, remembered across restarts, and Home's shelves and Continue reading card
+  now follow Home's library. The button is hidden when there is only one library and nothing else to offer. The
+  swipe-in libraries drawer is gone on phones and tablets. By default the button is only on Home and Browse follows
+  Home's choice; Settings > Advanced > Experimental > "Separate library selectors for Home and Browse" gives Browse
+  its own button and its own remembered library.
+- **Search button off the bottom bar** (Settings > Advanced > Experimental > "Search button on the bottom bar", off by
+  default): Browse already has a search box, so the bar is Browse, Home and Settings; the switch brings Search back.
+- **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide edit and library tools"):
+  the edit buttons, Analyze / Refresh metadata on series, book and one-shot pages, and the library actions (scan,
+  analyze, refresh metadata, empty trash) and Add library in Browse are hidden for a calmer reading app; turn the
+  switch off to manage the library from the app (admins).
+- **File details hidden**: a book page's size, format and file path only show with Settings > Library & browsing > "Show file
+  details" (off by default); ISBN and the rest of the metadata stay.
+- **Text size** (Settings > Appearance): Automatic makes text a little bigger on tablets (about 8% on medium widths,
+  12% on wide ones; phones and desktop unchanged), or pick Small, Medium or Large.
+- **EPUB readers follow the theme**: the Komga EPUB reader's toolbars and menus, and the ッツ (ttsu) reader's header
+  bar, menus, settings page, dialogs, option buttons and tooltips, use the app's light/dark mode, accent and surfaces
+  (both readers ask the app through `getAppTheme`; ttsu waits up to half a second for it before showing, and keeps
+  its own colours with an older app). Their own reading themes for the page itself are unchanged. The ttsu changes
+  are in its Svelte/Tailwind sources (BSD 3-Clause; each changed file says so at the top). (The reader bundles are
+  built with `./gradlew buildEpubReaders`, which now keeps the bundled license file; build the APK in a separate
+  Gradle run afterwards, or it can package the previous bundle.)
+- **Unavailable books hidden**: books and series Komga marks deleted (files gone, shown as "Unavailable" until the
+  server's trash is emptied) are left out of every list by default; Settings > Library & browsing > "Show unavailable books"
+  brings them back.
+  While they are hidden, series counts leave them out too ("4 books", "4 of 4 downloaded", the cards' count
+  badges); Komga's own count includes them, so a series with one unavailable book said 5 over a list of 4.
+- **Prefer downloaded files when online** (on by default; Settings > Offline Mode > Downloads): downloaded books are read from local
+  storage instead of being streamed, falling back to the server if the local copy can't be read (with a one-time
+  notice).
+- **Book source indicator**: in the reader controls and on the book page's Read button, a tablet icon means the
+  book opens from the copy on this device, a cloud means it streams from the server. The tablet also marks
+  downloaded books on covers (states, not actions: nothing looks like a download button). Series covers show how many of
+  their books are downloaded: the same tablet, with the count on its screen. While a book or a page loads, the
+  reader shows the same icon (tablet: "Loading…", cloud: "Downloading…"; also on the "Processing…" placeholder),
+  and no icon until it knows where the book comes from, so a downloaded book never flashes the cloud.
+- **Local PDF rendering** for downloaded books: Android's built-in PdfRenderer and Apache PDFBox on desktop.
+- **Server heartbeat**: offers offline mode when the server stops responding for a configurable time and goes offline
+  automatically at startup when the server is unreachable. It never asks to go back online by itself.
+- **Go online button**: while offline, a one-tap "Go online" button (top bar on desktop, a slim bar above the bottom
+  navigation on phones and tablets) checks the server first and stays offline with a notice if it still isn't
+  answering. It also shows when the server is reachable again.
+- **Quick return after waking up**: when the app went offline by itself because the server didn't answer at start-up
+  (typically Android restarted it while Wi-Fi was still reconnecting after the device woke), it now goes back online
+  by itself as soon as the server answers, with a short "The server is back" notice. Offline mode you chose yourself
+  (Go offline, offline accounts) still stays until you go back online. And whenever the app comes back in front, it
+  checks the server at once and then every 3 seconds for half a minute, instead of waiting up to 30 seconds. On the
+  tablet emulator (offline over a minute, screen off, network back, screen on) it was online again within 2 seconds.
+- **Browse**: the bottom bar's Libraries button is now Browse, which opens the server's first library (or
+  the one last picked this session), with a fixed
+  Series | Books switch at the top (Books lists the books of the library, or of all libraries, with a book counter
+  like the Series counter, sorted by series and then issue number so each series stays together; offline it lists
+  only downloaded books, while series pages keep showing the greyed-out rest of a series). Long-press a series or
+  book to select several and download them (or mark read, etc.) from the bar at the bottom. Browse reopens on
+  whichever of Series or Books you chose last. The
+  library is picked from a hamburger at the top of Browse (labelled "Library - <name>"; "All libraries" only when the server has none), and the library's actions (scan, refresh metadata,
+  ...) are only in one place, not in the Browse toolbars. **Library picker**: the library name at the top of Browse
+  ("Comics ▾") is a dropdown with the libraries ("All libraries" when there are several), "Library actions…" and
+  "Add library" (admins); with more than six libraries it falls back to the ☰ drawer.
+- **Endless scrolling in Browse** (on by default; Settings > Library & browsing > "Endless scrolling"): Series and
+  Books load more as you scroll, instead of page numbers (and the page size choice is gone there). Turned off, Browse
+  shows page numbers and the page size choice again. Series pages, collections and search keep their pages.
+- **Calmer error pages**: an icon, a short title ("Can't reach the server" / "Something went wrong"), the details,
+  and Try again / Go back buttons, matching the "Waiting for the server" page. The offline timeout setting says
+  what happens at the timeout: "Switch to downloads after..." or "Ask about going offline after...".
+- **Volume keys navigation explained**: the setting now says what it does (volume down = next page or scroll on,
+  volume up = previous; the buttons stop changing the volume while reading comics).
+- **Server unreachable timer defaults to 15 seconds** (was 30): the app switches to downloads (or asks) sooner when
+  the server stops answering. Installs still on 30 move to 15 once (offline migration V11); 30 s and longer can
+  still be picked in Settings > Downloads & offline.
+- **One "Sort & filter" button** on series pages: the book list shows the count plus a single Sort & filter button
+  (with an orange dot when filters are on) instead of a filter icon, page size menu and layout toggles; page size
+  and Grid/List moved into the filter sheet, which slides up from the bottom like Browse's Filters sheet (it was a
+  dialog in the middle of the screen).
+- **Browse: search in the open, filters behind one button**: Browse's header has a search box (on phones a
+  magnifier that opens a search row) and a "Filters" button, in the same style as Home's Customize, with the
+  number of filters applied. Filters opens a sheet (Reset, and "Show 12 series" with a live count). Under the
+  header: the result count, a Sort chip, one removable chip per applied filter and "Clear all". The search follows
+  you between Series and Books; Books can now be searched at all (it had no search). Also fixes an upstream bug:
+  the books filter compared itself with the series filter's defaults, so it always counted as changed.
+- **Books sorts and filters closer to Series**: Browse > Books (and the book list on series pages) can sort by
+  number, title, date added, release date or most recently read, like Series' title/date orders. Only the number
+  orders keep each series together on Browse > Books; the others are one list across series. Browse > Books also
+  gets the Release year and One-shots filters (Komga's book search and the offline database both support them; the
+  year list comes from the library's series, since Komga has no book release-year lookup). Series-only filters
+  (genres, publisher, language, age rating, publication status, complete) stay on Series: Komga's book search
+  doesn't know them. Also fixed: Browse > Books listed unavailable (deleted) books even with "Show unavailable
+  books" off; `HideDeletedTest` now covers that list too.
+- **Downloads skip unavailable books**: downloading a whole series no longer queues the books Komga marks deleted
+  ("Unavailable": their files are gone, so the download could only fail). The same goes for "Keep next books
+  downloaded" and for Download on a multi-book selection. `DownloadIntegrationTest` downloads a series with one
+  unavailable book against the stand-in Komga and checks that book's file is never requested.
+- **Up next on series pages**: the book the Continue button opens gets an orange outline, labelled "Reading" (in progress) or "Up next"
+  (first unread),
+  so you can see where you are at a glance (finished books keep their ✓; covers are never faded for being read,
+  since grey means "not available right now").
+- **Downloads screen**: each entry shows its cover, live progress (orange bar), and the size once done, grouped
+  under its series.
+- **Reader**: the page label shows the total ("12 / 28"), and the settings button is a plain icon instead of a
+  filled circle that looked like a white blob.
+- **Search results as a cover grid**: the same cards (and badges) as Browse, sized by the card width setting,
+  instead of tall rows that fit about five results per screen.
+- **One set of cover badges**: downloaded = white badge top left (red when the copy is outdated); top right = an
+  orange open-book button that opens the reader right away; under the title "New" (unread, orange) or "Read";
+  in progress = a thin orange bar along the bottom; series show their
+  unread count as a rounded orange pill. Replaces the folded corner, the blue pin and the square counter.
+- **Series page: read first**: a big "Continue #3" / "Start #1" / "Read #1 again" button opens the book you're
+  reading (the most recently read unfinished one; otherwise the first unread one) (hidden when that book can't be read here, e.g. offline and not downloaded). The download
+  choices (Download series, Download unread, Delete downloaded series) moved into one "Download ▾" menu, with
+  "x of y downloaded" next to it.
+- **Back button on series, book, collection and read list pages** (phones/tablets): a back arrow next to the title returns to the
+  Browse, Home or Search page you came from, at the same scroll position. Search no longer re-runs the
+  search or pops up the keyboard when you come back to its results.
+- **Server down = downloads**: when the server stops answering while online, the app switches to your
+  downloaded books on its own, using the same rules as offline mode (not-downloaded books greyed out, nothing
+  leads to an error page). The red bar reads "Server unreachable · showing downloads", and everything switches
+  back as soon as the server answers; read progress made meanwhile syncs then. This follows the "Go offline
+  automatically" switch (Settings > Offline, on by default): turned off, the app instead asks whether to go
+  offline after the retry phase, and the red bar keeps a "Go offline" button. While it already shows the
+  downloads, no "Go offline" button is offered.
+- **Friendlier startup when the server is down** (with "Go offline automatically" off): instead of red error text
+  and three equal buttons, a calm page - "Can't reach your server", what it means in plain words, a main
+  **Read downloaded books** button, **Try again**, and a small "Use another server or account" link.
+- **Offline shows only downloads**: in offline mode (and while showing downloads because the server is down) every
+  list - Home, Browse, series pages, search, On deck - shows only downloaded books; no greyed-out covers. Series
+  pages count the downloaded books and still say "x of y downloaded". Greyed covers are only for the online
+  "retrying"/server-down state.
+- **Greyed out while retrying**: from the first failed server check (the amber "retrying" bar), not only after
+  the timeout, books and series that need the server grey out ("Not available right now") and can't be opened,
+  and Download buttons are hidden; downloaded books stay usable. Everything comes back when the server answers.
+- **Reconnecting hint**: as soon as a server check fails, a quiet amber "Server not responding · retrying" bar
+  (a "Reconnecting…" chip on desktop) explains the wait and what happens next, instead of pages just spinning
+  until the timeout; it disappears if the server answers, or turns into the red server-down bar.
+- **Waiting for the server** (when "Go offline automatically" is off): after the retry phase the app asks
+  "Can't reach the server" with Go offline / Keep waiting. Keep waiting leaves a red "Waiting for the server…"
+  bar whose "Go offline…" brings that dialog back. Pages that need the server show a calm "Waiting for the
+  server…" placeholder instead of an error (no raw "Failed to connect" pop-ups) and reload by themselves when it
+  answers; settings, navigation and downloaded books keep working. The dialog never interrupts the settings or
+  a downloaded book you're reading: a short notice says the server is unreachable and the dialog waits until you
+  leave (it does show while reading a streamed book, which needs the server).
+- **No dead ends while the server is down**: opening a book that isn't downloaded while the server can't be
+  reached shows "Can't open this book" (OK goes back, Go offline switches to your downloads) instead of a raw
+  connection error, and pages that need the server say "Can't reach the server" in plain words (the login screen too,
+  when it can't connect at startup). Book and
+  series cards go further: while the server is unreachable, books that aren't downloaded are greyed out like in
+  offline mode, and tapping one (or a series with nothing downloaded) shows "Not available right now" and stays
+  on the current page instead of opening a page that can't load. The same holds while the app shows downloads
+  because the server is down (the message then no longer offers "Go offline") and in offline mode ("Not available
+  offline · Go online to open it"): only what's on this device opens, downloaded books and series with downloads,
+  and everything in a local library.
+- **No raw connection errors**: a page load that can't reach the server wakes the app's server check at once, so
+  the amber "Server not responding" bar appears instead of "Failed to connect to …" messages piling up before the
+  next regular check. Other errors still show.
+- **Smarter preloading** (on by default; Settings > Image Reader): downloaded books preload 4 pages ahead for
+  instant page turns, while streamed books keep the minimal 1 page ahead to go easy on the server.
+- **Large-file hint**: the book page of a streamed book of 500 MiB or more suggests downloading it first for
+  smoother reading.
+- **Gentler streaming**: at most two page requests in flight, with one retry on server errors, to avoid overloading
+  memory-constrained Komga servers.
+- **More robust downloads**: downloads go to a temporary file and only replace an existing copy once complete and
+  size-checked; Android downloads wait for a network connection and retry network failures
+  (one notification per book, cleared once the retry succeeds).
+- **Downloads screen** (Settings > Downloads): everything downloading, waiting (e.g. for Wi-Fi), failed or done
+  this session, with cancel, retry for failed or cancelled downloads, and clear.
+- **Download location picker** (Android): opens in Documents, explains which folders Android won't allow, and
+  cancelling it no longer leaves "Change location" unresponsive.
+- **Storage overview** (Settings > Storage): space used by downloads in total and per series, with **Free up space**
+  to delete the downloaded books you've already read (they stay on the server), per series or all at once.
+- **No self-updates**: upstream's updater (the startup check, Settings > Updates, downloading and installing new
+  APKs from the official Komelia releases) is removed, along with the `REQUEST_INSTALL_PACKAGES` permission it needed,
+  so the app no longer appears under Android's "Install unknown apps". Updates come from the store the app was
+  installed from (F-Droid, Google Play). The download helper stays for the upscaling models; the old update settings
+  stay in the database, unused.
+- **License in the app**: Settings > Advanced > About shows the Apache License 2.0 in full and credits Komelia by
+  Snd-R with a link to it.
+- **Open-source licenses** (Settings > Advanced > About): every piece of other people's software the app ships,
+  each with its full license text:
+  - the native image and system libraries (libvips, GLib, libheif and the rest), with their versions and a link to
+    the exact source commit, as the LGPL asks; hand-kept in
+    `komelia-ui/src/commonMain/composeResources/files/licenses/notices.json` with the license files beside it, taken
+    from the `third_party` submodules (the pins are unchanged since upstream 0.20.0, which built the shipped binaries);
+  - the Kotlin and Android libraries, generated by the AboutLibraries Gradle plugin: `aboutlibraries.json` (Android)
+    and `aboutlibraries-desktop.json` (desktop). After changing dependencies run
+    `./gradlew :komelia-app:androidApp:exportLibraryDefinitionsRelease :komelia-app:desktopApp:exportLibraryDefinitions`;
+  - the two EPUB readers and the npm packages actually inside each bundle, written by their build
+    (`komelia-epub-reader/bundled-licenses.mjs`, a small Vite plugin);
+  - the bundled typefaces (moved here from the License page).
+  MIT and BSD libraries whose generated text is only a template get their own license file with the real copyright
+  line. `OpenSourceLicensesTest` fails when a listed file is missing or a library has only a template text.
+- **Experimental settings** (Settings > Experimental): features being tried out, off by default.
+- **Keep next books downloaded** (experimental, off by default; enable under Settings > Experimental): a per-series switch on the series page keeps the next unfinished books (2 by
+  default, 1-5 chosen per series on its page) downloaded automatically as you read, refreshed when you
+  turn it on, when the app connects and when reading progress changes. Nothing is deleted automatically.
+- **Wi-Fi-only downloads** (Android, on by default): downloads wait for Wi-Fi instead of using mobile data; turn it
+  off under Settings > Offline Mode > Downloads. Library and series
+  folders include the Komga id (e.g. `Series Name [0S0FQR6A2ZWK9]`) so different series with the same name never
+  overwrite each other's files; re-downloading a book stored under the old layout moves it to the new folder.
+- **Outdated download check** (optional, off by default): when opening a downloaded book that is older than the
+  server's version, offers to download the update or open the downloaded copy, also when the reader moves on to
+  the next book.
+- **Unavailable books shown offline**: when a book is downloaded, the other books of its series are stored too (cover,
+  metadata and read progress, no file). In offline mode they appear with a grey overlay over the cover and a
+  "Not available offline" caption and can't be opened (in the cover grid and the list view); next/previous book
+  skips them. Deleting a download keeps the
+  book listed as unavailable while the series has other downloads; deleting a series' last download removes the
+  series from offline mode entirely (no empty series left behind). Series downloaded before this existed are
+  filled in automatically the next time the app syncs online, and a partly downloaded series refreshes its list
+  whenever its page is opened online.
+- **Series download buttons**: the series page shows how many books are downloaded ("2 of 12 downloaded") with
+  **Download series** and **Delete downloaded series** buttons next to the cover, matching the book page; the series
+  actions menu uses the same names. Also shown under the MangaBaka-style series header. A **Download unread**
+  button next to Download series fetches only the books you haven't finished (unread or in progress).
+- **Show/hide password** toggle (eye icon) on the Komga login screen.
+- **Login screen in the welcome page's style**: the Komalilly mark, a "Sign in to Komga" heading and a line of
+  explanation, then the form in one rounded card (server address with the plain HTTP hint right under it, the
+  "Allow plain HTTP" switch in a tinted box, username, password, a full-width "Log in" button). "Back" (to the
+  welcome page) and "Read downloads offline" are links under the card; on wide screens the heading sits beside it.
+- **Nicer dropdowns everywhere** (filters, Settings, library and user editing): fields are rounded (following the
+  Corners setting) and outlined; menus are rounded cards and the current choice is highlighted with a tick. Filter
+  fields show their choices as small chips with "+N" for the rest (excluded tags struck through in red) instead of
+  a cut-off comma list, and a filter that is in use gets the accent outline. Three or more years in a row show as
+  one range ("2012 – 2014"). Menus where several things can be picked end with Clear and Done, and the Filters
+  sheet's heading has "Reset all (N)" while filters are on (it replaces the Reset button at the bottom). The sort
+  menu above Browse uses the same highlighted rows.
+- **Next up card**: the end-of-book page in the paged and panel readers shows the next book's cover, whether it's
+  on the device (tablet icon) or streamed (cloud), and a one-tap **Continue** button.
+- **Welcome screen**: with no saved login (first launch, or after logging out of the last account) the app opens on
+  a short welcome page with **Connect to a server**, **Use offline** (when books are downloaded) and a "What's Komga?"
+  link, instead of going straight to the login form.
+- **New Home**: a Continue reading card on top with your most recent unfinished book, whether it's on
+  this device or streams, its page, Continue and Book details, and the next three books of its series. Below it each
+  Home filter is a shelf you scroll sideways at your card width; See all opens it as a full grid with a back arrow.
+  The opened shelf's header keeps every button at full size (the title shortens instead; tablet portrait puts the
+  chips and Customize on a second row) and no longer repeats the shelf's name above the grid.
+  Step 2: an **Everything / On this device** switch next to the title (hidden offline and on the web, where
+  there's nothing to switch). On this device keeps only downloaded books and series with downloads, puts your most
+  recent downloaded book on the card, greys up-next books that aren't downloaded ("Not on this device") and adds a
+  **Downloaded, not started** shelf.
+  Step 3: **Customize** opens a sheet listing the shelves: turn each on or off (a turned-off filter is kept, just
+  not shown or loaded) and drag them into order; Continue reading stays first. "Edit or add filters…" opens the
+  full filter editor, which keeps the on/off choice.
+- **Move downloads with the storage location** (Settings > Downloads & offline, on by default): changing the
+  location (or Reset to internal) moves every downloaded book into the same server / library / series folders there,
+  one at a time: copied, saved with its new path, then removed from the old place, so a failure leaves that book
+  readable where it was. It runs in the background (leaving Settings doesn't stop it) with "Moving downloads: 3 of
+  17" and a bar under the buttons. Off: books stay put and only new downloads go to the new folder. The page no
+  longer repeats the download list at its bottom (the Downloads screen at its top shows it).
+- **Waiting for Wi-Fi notice** (Android): starting a download on mobile data while Download over Wi-Fi only is on
+  shows why it's waiting and how to change it; **Open setting** goes straight to Settings > Downloads & offline, where
+  the switch pulses three times. Shown at most once a minute, so queuing a whole series asks once.
+- **Fix: offline Browse > Series was empty**: the offline database read true/false conditions backwards (an
+  upstream bug), so "not deleted", which hiding unavailable books adds, matched nothing, and oneshot filters were
+  flipped. Offline series, books and Home shelves now list what's downloaded.
+- **Headings in their own typeface**: screen titles, book and series names and shelf titles use the heading
+  typeface (Literata by default, first Bricolage Grotesque; bundled, SIL Open Font License; the licences follow the
+  app's on the Licence page); everything else stays Roboto.
+- **Sizes per screen** (Text size: Automatic): phones as designed; tablets grow body text a little and headings more
+  (portrait +6% / +12%, landscape +10% / +20%); desktop grows headings 10%. Small, Medium and Large set the body size
+  and keep the screen's heading proportion. Home, Browse, the series page, the book page, Search, the Collections and
+  Read lists tabs and the collection and read list pages use page margins that grow with the screen (16 / 24 / 32dp)
+  and Browse's 15dp gaps between covers, and long text (a read list's summary too) keeps a reading width.
+- **Series page laid out for the screen**: the series name is a heading beside a rounded cover; on wide screens the
+  description keeps a reading width (about 70 characters a line) with publisher, genres and people in a column beside
+  it; tablet portrait puts the details below; phones show a smaller cover beside the name with buttons and description
+  full width. Page margins follow the screen. The books section has only the Sort & filter button (the duplicate
+  Ascending / Read status dropdowns on wide screens are gone).
+  The book page follows the same rules: title as a heading beside the cover, description at reading width with the
+  credits and file details beside it on wide screens, everything stacked on phones.
+- **Rounded covers**: covers are rounded on all four corners (10dp) and sit slightly above the page with a soft
+  shadow (they were rounded only at the top).
+- **Cover badges one size**: the downloaded tablet, the download count, the read tick, the unread count and the
+  quick-read button on covers are all the same 30dp, so the two top corners of a cover match.
+- Build fixes for Android and web targets.
+- **Own name and app ID**: the fork is called Komalilly and installs as `app.komalilly` (it was "Komelia Fork",
+  `io.github.snd_r.komelia.fork`), so it sits beside upstream Komelia instead of replacing it. The desktop installer
+  has its own identity too. Data doesn't carry over from the old fork install: sign in and download again. Its icon is a
+  closed lily bud on its stem with one leaf, cut out of a white disc; the welcome screen shows the same mark in the
+  accent colour; Settings > Advanced shows it at the end of the About line.
+- **Automatic debug builds**: a Gitea Actions workflow (`.gitea/workflows/android-debug.yml`) builds a debug APK on
+  every push to the working branch, in a CI image with the JDK, Node and Android SDK (`.gitea/ci/Dockerfile`). The
+  prebuilt native libraries come from a package on the same Gitea server, since they aren't in git.
+- **Linter, run on every push**: detekt (`./gradlew detekt`, rules in `config/detekt/detekt.yml`) checks all of the
+  app's own Kotlin before the tests. The findings that were already there when it was added (mostly upstream code)
+  are recorded in `config/detekt/baseline.xml` and don't fail the build; a new one does. It also enforces a fork
+  rule: screens must use the fork's `Button` wrappers, not Material's. `./gradlew detektBaseline` re-records the
+  baseline. Clean-up of every file, upstream ones included, is under way (738 findings at the start): long lines
+  are wrapped where a reader would pause (named values instead of tangled one-liners), Ktor wildcard imports are
+  explicit, and small rules (empty constructors, constants, a stray `printStackTrace`) are fixed. Unused
+  parameters that were leftovers are gone (Appearance's copies of two Library & browsing switches, the unused
+  "dim read books" flag); the ones the linter can't see used (inside `js("...")` code on the web) or that belong to
+  offline actions not implemented yet (`TODO()` stubs) are suppressed per file with the reason. Empty overrides are
+  allowed (a no-op on purpose); the three empty web-only functions say why they're empty. Names follow Kotlin's
+  conventions: constants are UPPER_SNAKE, grid-building helpers that aren't composables start lower-case
+  (`seriesBooksContent`), files are named after their one class (or the class moved into its own file:
+  `HomeHero`, `SettingsSection`, `SettingsHighlight`), and the Chrome API bindings sit in folders matching their
+  packages. Error handling: catching broadly is allowed at the app's boundaries (network, files, background jobs,
+  user actions) as long as the error is logged or reported and coroutine cancellation passes through; all 54 such
+  catches were checked and three that treated cancellation as an ordinary error were fixed. Fallbacks that drop an
+  exception on purpose name it `ignored`. Early-exit guard clauses and simple `when` tables no longer count
+  against a function; a few `continue`s at the top of a loop and up to four returns are allowed (they read
+  better than nested ifs); long conditions got named values (`clickedOutside`, `canRead`, `nothingOnDevice`).
+  The dependency-wiring functions and `ViewModelFactory` are long by nature and say so. What's left in the
+  baseline (37 findings) are long or complex functions, mostly in the readers and image code; they're restructured
+  during the debugging pass, where that code gets read and tested closely anyway.
+- **Fewer database and server calls**: the download badges on series covers used to re-count by walking every
+  series (about 600 queries with the Komga copy, after every finished download or Komga change); they now read the
+  downloaded books in one query (`findAllDownloaded`). Settings > Storage used the same walk plus one server request
+  per downloaded book; it now asks once per series. The book grid and list, Home's "See all", search results,
+  collections and read lists keep their items by id, so a list that changes only redraws what changed. Covers are
+  still only cached in memory (the disk cache is never written): left for the release build, since it needs a rule
+  for covers Komga changes while the app is closed.
+- **Unit tests, run on every push**: the same workflow runs the fork's JVM unit tests before it builds the APK, and a
+  failing test stops the build (the test reports are kept as an artifact). They cover where a book's pages come
+  from when downloaded copies are preferred and the fall-back to the server (`LocalFirstBookApiTest`), the server
+  heartbeat on a virtual clock: retry phase, server-down, offline pings, the "Go online" check
+  (`ServerHeartbeatTest`, `HeartbeatTrackerTest`), moving downloads to a new location (`DownloadsMoverTest`), safe
+  download files (`DownloadTargetTest`), hidden unavailable books (`HideDeletedTest`), offline PDF pages
+  (`PdfBoxExtractorTest`), palette contrast (`ThemeContrastTest`) and the "Go online" steps: stays offline with a
+  notice when the server is silent, quietly when it was the automatic return, a second tap while checking is
+  ignored (`GoOnlineTest`). Run them locally with
+  `./gradlew :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-ui:jvmTest
+  :komelia-infra:database:sqlite:jvmTest`.
+- **Integration tests**: downloads and sync run end to end against a real SQLite database (created by the real
+  migrations) and a small fake Komga server over HTTP (`komelia-infra/database/sqlite/src/jvmTest`). They check
+  that a finished download is on disk and readable offline, that a dropped connection or a failed import leaves
+  neither a partial file nor a book that claims to be downloaded, that a failed re-download keeps the working
+  copy, what deleting does, and that the sign-in sync keeps books that are gone from the server
+  (`DownloadIntegrationTest`, `SyncIntegrationTest`). The download queue works through every queued book, one
+  that fails doesn't hold up the rest, the same book queued twice is fetched once, and a download cut short by the
+  app closing carries on at the next start (`DownloadQueueTest`). Reading progress made offline goes up at the next
+  sign-in, finished books as read, without overwriting newer progress on the server (`ReadProgressSyncTest`).
+  `DatabaseSetupTest` checks that every migration file is
+  registered, a new install's defaults, and that changed settings survive a restart.
+- **Sync keeps working after a failed sync**: a server error or lost connection during the sign-in sync used to stop
+  all syncing until the app was restarted, so read progress made offline wasn't sent back. The failure is now
+  logged (also in the offline log) and the next sign-in syncs again.
+- **Offline progress that failed to go up is sent again**: if sending a book's offline reading progress failed
+  (server error, connection lost), the next sync only looked at progress changed after that failed attempt, so it
+  never reached the server unless the book was read again. The sync now only moves on when everything went up.
+- **Going back online by itself can't crash at start-up**: the automatic return could run before the main screen
+  had set up its navigation and stop with "navigator is not initialized"; it now waits for it. The Go online steps
+  live in `GoOnline.kt`.
