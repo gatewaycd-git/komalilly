@@ -1,13 +1,13 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-# Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to the working
-# branch (or on demand).
+# Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to main
+# (or on demand). Work happens on short-lived branches that go into main.
 # The job runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
 # komelia-jnilibs generic package (they are not in git).
 name: Android debug APK
 
 on:
   push:
-    branches: [local-copy-indicator]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
