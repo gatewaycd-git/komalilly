@@ -13,7 +13,7 @@ verbatim copies of other projects' licence texts carry no notice.
 **Point of departure:** Komelia release **0.20.0**, commit
 [`9216fd18`](https://github.com/Snd-R/Komelia/commit/9216fd18dec1a36ba42e7d810f47210a41d8ad99) (26 September 2026),
 tagged `komelia-0.20.0` in this repository. Everything after it is this fork's own work and nothing from upstream has
-been merged since. Its code is not kept in a state that could be merged back into Komelia.
+been merged since. No effort is made to keep the code mergeable with Komelia.
 The app shows the same point of departure in Settings > Advanced > "Based on Komelia by Snd-R".
 
 Changes compared to upstream:
