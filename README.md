@@ -3,7 +3,13 @@
 ## About this fork
 
 Komalilly (app ID `app.komalilly`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R, distributed under the same
-[Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the upstream project. Files changed from
+[Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the upstream project.
+
+**Point of departure:** Komelia release **0.20.0**, commit
+[`9216fd18`](https://github.com/Snd-R/Komelia/commit/9216fd18dec1a36ba42e7d810f47210a41d8ad99) (26 September 2026),
+tagged `komelia-0.20.0` in this repository. Everything after it is this fork's own work; nothing from upstream has
+been merged since, and no merge back is planned. The app shows the same in Settings > Advanced > "Based on Komelia by
+Snd-R". Files changed from
 upstream carry a "Modified in this fork" notice at the top; files added by the fork are new work under the same
 license and are marked "Added in this fork". Exceptions: database migrations already shipped (the offline database's
 V2 to V5) stay byte for byte as they first ran, because the database checks each applied migration's checksum and
