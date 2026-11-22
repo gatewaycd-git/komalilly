@@ -305,6 +305,11 @@ Changes compared to upstream:
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's
   Customize sits beside the library button as an icon when Everything | On device isn't shown (it stood alone on
   a second row).
+- **How local files work** (welcome screen, next to "What's Komga?"): a page that says in plain words what a local
+  library is and how its folders become series: each folder directly inside the library folder is one series, books
+  lying loose in the library folder make one more series named after the library, a folder of images in a series
+  folder is one book, deeper folders are skipped; with a small example folder tree. Also: files are never copied,
+  moved or deleted; edits and progress live in series.json and a hidden .komalilly folder; CBZ, ZIP, PDF, EPUB.
 - **Server dropping and coming back, and no server at all**: Home stays at the top when the server comes back
   (the Continue reading card, Keep reading and On deck returned above the top of the screen and looked missing);
   a series page with none of its books downloaded says "None of this series is downloaded to this device"

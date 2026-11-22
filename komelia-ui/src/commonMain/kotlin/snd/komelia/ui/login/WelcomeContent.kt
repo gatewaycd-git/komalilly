@@ -28,6 +28,12 @@ import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_link
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -99,8 +105,18 @@ fun WelcomeContent(
                 Text(stringResource(Res.string.welcome_use_offline))
             }
         }
-        TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
-            Text(stringResource(Res.string.welcome_whats_komga))
+        // fork: "How local files work" next to "What's Komga?" (one under the other when they don't fit)
+        var showLocalHelp by remember { mutableStateOf(false) }
+        FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
+                Text(stringResource(Res.string.welcome_whats_komga))
+            }
+            if (onAddLocalLibrary != null) {
+                TextButton(onClick = { showLocalHelp = true }) {
+                    Text(stringResource(Res.string.local_help_link))
+                }
+            }
         }
+        if (showLocalHelp) LocalFilesHelpDialog(onDismiss = { showLocalHelp = false })
     }
 }
