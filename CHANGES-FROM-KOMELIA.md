@@ -779,3 +779,9 @@ automated tests, they are named.
   (`configurations.create` in `komelia-infra/database/sqlite/build.gradle.kts`). The "internal Kotlin property"
   warning stays on purpose: Komelia's `enableUnsafeOptimizationsForMultiplatform` switch keeps rebuilds after an edit
   fast (2 s instead of 29 s for the UI module), and `gradle.properties` now says so.
+- **Deprecated calls replaced** (a clean rebuild of every module showed 8 in our code): the four bottom sheets use
+  `rememberExpandedSheetState()` (`SheetState.kt`, on Material's `rememberBottomSheetState`; same full-height sheet),
+  the book download loop reads with `readBuffer` instead of `readRemaining`, and `TagsRowTest` uses the v2
+  `runComposeUiTest`. Left as they are: copying an error's details uses the old clipboard API (the new one needs
+  separate code for Android, desktop and web); the Komf browser extension's live-events session (Komf is set aside);
+  a deprecation inside the Android Gradle plugin and two in the `compose-sonner` submodule (not our code).

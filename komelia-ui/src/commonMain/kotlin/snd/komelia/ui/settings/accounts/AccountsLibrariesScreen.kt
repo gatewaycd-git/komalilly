@@ -35,7 +35,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import snd.komelia.ui.common.components.rememberExpandedSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -191,7 +191,7 @@ private fun AccountsLibrariesContent(
     if (adding) {
         ModalBottomSheet(
             onDismissRequest = { adding = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = rememberExpandedSheetState(),
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),

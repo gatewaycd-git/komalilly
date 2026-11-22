@@ -25,7 +25,7 @@ import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import snd.komelia.ui.common.components.rememberExpandedSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -64,7 +64,7 @@ fun HomeCustomizeSheet(
     val rows = remember(filters) {
         mutableStateListOf<HomeScreenFilter>().apply { addAll(filters.sortedBy { it.order }) }
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberExpandedSheetState()
     val listState = rememberLazyListState()
     // keys are the filters' saved order numbers, unique and stable while the sheet is open
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->

@@ -16,7 +16,7 @@ import io.ktor.utils.io.core.discard
 import io.ktor.utils.io.core.writePacket
 import io.ktor.utils.io.counted
 import io.ktor.utils.io.discard
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readBuffer
 import io.ktor.utils.io.totalBytesRead
 import io.ktor.utils.io.writePacket
 import kotlinx.coroutines.currentCoroutineContext
@@ -148,7 +148,7 @@ class BookDownloadService(
                 val channel = response.bodyAsChannel().counted()
 
                 while (!channel.isClosedForRead) {
-                    output.writePacket(channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong()))
+                    output.writePacket(channel.readBuffer(DEFAULT_BUFFER_SIZE.toLong()))
                     emit(BookDownloadProgress(book, length, channel.totalBytesRead))
                 }
 
