@@ -63,7 +63,7 @@ import snd.komelia.db.settings.ExposedImageReaderSettingsRepository
 import snd.komelia.db.settings.ExposedKomfSettingsRepository
 import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.fonts.fontsDirectory
-import snd.komelia.http.KOMELIA_USER_AGENT
+import snd.komelia.http.APP_USER_AGENT
 import snd.komelia.image.AndroidPanelDetector
 import snd.komelia.image.AndroidReaderImageFactory
 import snd.komelia.image.KomeliaImageDecoder
@@ -242,7 +242,7 @@ class AndroidAppModule(
             expectSuccess = true
 
             install(UserAgent) {
-                agent = KOMELIA_USER_AGENT
+                agent = APP_USER_AGENT
             }
             install(HttpTimeout) {
                 requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS

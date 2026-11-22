@@ -61,7 +61,7 @@ import snd.komelia.db.settings.ExposedEpubReaderSettingsRepository
 import snd.komelia.db.settings.ExposedImageReaderSettingsRepository
 import snd.komelia.db.settings.ExposedKomfSettingsRepository
 import snd.komelia.db.settings.ExposedSettingsRepository
-import snd.komelia.http.KOMELIA_USER_AGENT
+import snd.komelia.http.APP_USER_AGENT
 import snd.komelia.image.DesktopOnnxRuntimeUpscaler
 import snd.komelia.image.DesktopPanelDetector
 import snd.komelia.image.DesktopReaderImageFactory
@@ -255,7 +255,7 @@ class DesktopAppModule(
             expectSuccess = true
 
             install(UserAgent) {
-                agent = KOMELIA_USER_AGENT
+                agent = APP_USER_AGENT
             }
             install(HttpTimeout) {
                 requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
