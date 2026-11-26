@@ -27,6 +27,11 @@ class LocalLibrariesViewModel(
     val rows: StateFlow<List<LocalLibraries.Overview>?> = mutableRows.asStateFlow()
     val scans = libraries.scans
 
+    /** fork: folders of libraries, each with its libraries (which [rows] has too, with their groupId). */
+    private val mutableGroups = MutableStateFlow<List<LocalLibraries.GroupOverview>>(emptyList())
+    val groups: StateFlow<List<LocalLibraries.GroupOverview>> = mutableGroups.asStateFlow()
+    val groupScans = libraries.groupScans
+
     /** A refusal from "choose folder again", shown under that library. */
     val relocateProblem = MutableStateFlow<Pair<KomgaLibraryId, LocalLibraries.AddResult>?>(null)
 
@@ -35,10 +40,30 @@ class LocalLibrariesViewModel(
         events.filter { it is KomgaEvent.LibraryEvent }.onEach { refresh() }.launchIn(screenModelScope)
         // a finished scan changes the counts
         scans.onEach { refresh() }.launchIn(screenModelScope)
+        groupScans.onEach { refresh() }.launchIn(screenModelScope)
     }
 
     private suspend fun refresh() {
         mutableRows.value = libraries.overview()
+        mutableGroups.value = libraries.groupOverview()
+    }
+
+    fun rescanGroup(id: String) {
+        libraries.rescanGroup(id)
+    }
+
+    fun removeGroup(id: String) = notifications.runCatchingToNotifications(screenModelScope) {
+        libraries.removeGroup(id)
+        refresh()
+    }
+
+    /** A refusal from "choose folder again" on a folder of libraries. */
+    val relocateGroupProblem = MutableStateFlow<Pair<String, LocalLibraries.AddResult>?>(null)
+
+    fun relocateGroup(id: String, folder: PlatformFile) = notifications.runCatchingToNotifications(screenModelScope) {
+        val result = libraries.relocateGroup(id, folder)
+        relocateGroupProblem.value = if (result is LocalLibraries.AddResult.GroupAdded) null else id to result
+        refresh()
     }
 
     fun rescan(id: KomgaLibraryId) {

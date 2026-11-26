@@ -9,6 +9,18 @@ object LocalLibraryTable : Table("LOCAL_LIBRARY") {
     val addedDate = long("added_date")
     val lastScanDate = long("last_scan_date").nullable()
     val status = text("status")
+    val groupId = text("group_id").nullable()
+    val rootFilesOnly = bool("root_files_only")
 
     override val primaryKey = PrimaryKey(libraryId)
+}
+
+object LocalLibraryGroupTable : Table("LOCAL_LIBRARY_GROUP") {
+    val id = text("id")
+    val folder = text("folder")
+    val addedDate = long("added_date")
+    val lastScanDate = long("last_scan_date").nullable()
+    val status = text("status")
+
+    override val primaryKey = PrimaryKey(id)
 }

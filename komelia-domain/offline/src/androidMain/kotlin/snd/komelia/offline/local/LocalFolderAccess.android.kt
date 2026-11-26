@@ -41,10 +41,12 @@ actual class LocalFolderAccess actual constructor() {
             val folder = File(folderKey)
             return@withContext folder.isDirectory && folder.canRead()
         }
-        val tree = Uri.parse(folderKey)
+        val uri = Uri.parse(folderKey)
+        // fork: a library inside a folder of libraries is a document of that folder's tree, which holds the access
+        val tree = treeOf(uri)
         val permitted = resolver.persistedUriPermissions.any { it.uri == tree && it.isReadPermission }
         permitted && runCatching {
-            resolver.query(documentUri(tree), MIME, null, null, null)?.use { c ->
+            resolver.query(documentUri(uri), MIME, null, null, null)?.use { c ->
                 c.moveToFirst() && c.getString(0) == Document.MIME_TYPE_DIR
             } == true
         }.getOrDefault(false)

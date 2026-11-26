@@ -2,6 +2,20 @@
 package snd.komelia.ui.settings.local
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.Role
+import org.jetbrains.compose.resources.pluralStringResource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_and_more
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_group_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_layout_many
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_layout_many_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_layout_one
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_layout_one_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_libraries_found
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,11 +74,14 @@ import snd.komga.client.library.KomgaLibraryId
  * Adding a local library: the system folder picker (anywhere, not only Documents), then a sheet with the folder,
  * its name (the folder's own, editable), how many series folders it has, and what the app will and won't do with
  * it. Used by Settings, the welcome and sign-in screens, and the library menu.
+ *
+ * fork: a folder can also be added as a folder of libraries (one per folder inside); the sheet offers both and
+ * picks the one the folder's layout suggests. [onAdded] gets the new library, or null for a folder of libraries.
  */
 @Composable
 fun AddLocalLibraryFlow(
     libraries: LocalLibraries,
-    onAdded: (KomgaLibraryId) -> Unit,
+    onAdded: (KomgaLibraryId?) -> Unit,
     onCancel: () -> Unit,
 ) {
     var folder by remember { mutableStateOf<PlatformFile?>(null) }
@@ -93,13 +110,14 @@ private fun AddLocalLibrarySheet(
     libraries: LocalLibraries,
     folder: PlatformFile,
     onChangeFolder: () -> Unit,
-    onAdded: (KomgaLibraryId) -> Unit,
+    onAdded: (KomgaLibraryId?) -> Unit,
     onCancel: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var name by remember(folder) { mutableStateOf("") }
     var folderName by remember(folder) { mutableStateOf("") }
-    var seriesFound by remember(folder) { mutableStateOf<Int?>(null) }
+    var layout by remember(folder) { mutableStateOf<LocalLibraries.FolderLayout?>(null) }
+    var asGroup by remember(folder) { mutableStateOf(false) }
     var refusal by remember(folder) { mutableStateOf<AddResult?>(null) }
     var adding by remember { mutableStateOf(false) }
     val place = remember(folder) { libraries.placeOf(folder) ?: "" }
@@ -107,8 +125,11 @@ private fun AddLocalLibrarySheet(
     LaunchedEffect(folder) {
         folderName = libraries.suggestedName(folder) ?: ""
         name = folderName
-        seriesFound = runCatching { libraries.countSeries(folder) }.getOrDefault(0)
+        layout = runCatching { libraries.inspect(folder) }.getOrNull()
+            ?: LocalLibraries.FolderLayout(0, emptyList(), looksLikeFolderOfLibraries = false)
+        asGroup = layout?.looksLikeFolderOfLibraries == true
     }
+    val seriesFound = layout?.seriesAsOneLibrary
 
     val sheetState = rememberExpandedSheetState()
     ModalBottomSheet(onDismissRequest = onCancel, sheetState = sheetState) {
@@ -137,7 +158,25 @@ private fun AddLocalLibrarySheet(
                 }
                 TextButton(onClick = onChangeFolder) { Text(stringResource(Res.string.local_libraries_change_folder)) }
             }
-            OutlinedTextField(
+            // fork: one library, or one per folder inside (only offered when there are folders inside)
+            val inside = layout?.librariesInside.orEmpty()
+            if ((layout?.folders ?: 0) > 0) {
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LayoutChoice(
+                        selected = !asGroup,
+                        title = stringResource(Res.string.local_libraries_layout_one),
+                        description = stringResource(Res.string.local_libraries_layout_one_desc),
+                        onClick = { asGroup = false; refusal = null },
+                    )
+                    LayoutChoice(
+                        selected = asGroup,
+                        title = stringResource(Res.string.local_libraries_layout_many),
+                        description = stringResource(Res.string.local_libraries_layout_many_desc),
+                        onClick = { asGroup = true; refusal = null },
+                    )
+                }
+            }
+            if (!asGroup) OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text(stringResource(Res.string.local_libraries_name)) },
@@ -145,7 +184,17 @@ private fun AddLocalLibrarySheet(
                 shape = cornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
-            seriesFound?.let { count ->
+            if (asGroup) {
+                val shown = inside.take(4).joinToString(", ")
+                val names = if (inside.size > 4) {
+                    stringResource(Res.string.local_libraries_and_more, shown, inside.size - 4)
+                } else shown
+                Note(
+                    Icons.Default.CheckCircle,
+                    pluralStringResource(Res.plurals.local_libraries_libraries_found, inside.size, inside.size, names) +
+                        " " + stringResource(Res.string.local_libraries_group_desc, folderName),
+                )
+            } else seriesFound?.let { count ->
                 if (count > 0) {
                     Note(
                         Icons.Default.CheckCircle,
@@ -161,12 +210,14 @@ private fun AddLocalLibrarySheet(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 TextButton(onClick = onCancel) { Text(stringResource(Res.string.dialog_cancel)) }
                 Button(
-                    enabled = !adding && name.isNotBlank(),
+                    enabled = !adding && layout != null && (asGroup || name.isNotBlank()),
                     onClick = {
                         adding = true
                         scope.launch {
-                            when (val result = libraries.add(folder, name)) {
+                            val result = if (asGroup) libraries.addGroup(folder) else libraries.add(folder, name)
+                            when (result) {
                                 is AddResult.Added -> onAdded(result.libraryId)
+                                is AddResult.GroupAdded -> onAdded(null)
                                 else -> refusal = result
                             }
                             adding = false
@@ -182,7 +233,37 @@ private fun AddLocalLibrarySheet(
 fun refusalText(result: AddResult): String = when (result) {
     is AddResult.Overlaps -> stringResource(Res.string.local_libraries_overlaps, result.libraryName)
     AddResult.Downloads -> stringResource(Res.string.local_libraries_is_downloads)
-    AddResult.NotAFolder, is AddResult.Added -> stringResource(Res.string.local_libraries_not_a_folder)
+    AddResult.NotAFolder, is AddResult.Added, is AddResult.GroupAdded ->
+        stringResource(Res.string.local_libraries_not_a_folder)
+}
+
+/** fork: one of the two ways to add a folder, as a radio row in an outlined box. */
+@Composable
+private fun LayoutChoice(selected: Boolean, title: String, description: String, onClick: () -> Unit) {
+    Surface(
+        shape = cornerShape(14.dp),
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier.fillMaxWidth().selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 4.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+        ) {
+            RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(horizontal = 10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 @Composable

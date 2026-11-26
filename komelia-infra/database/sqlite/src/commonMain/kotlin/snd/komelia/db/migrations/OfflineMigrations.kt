@@ -21,6 +21,7 @@ class OfflineMigrations : MigrationResourcesProvider() {
         "V11__unreachable_timeout_15s.sql",
         "V12__local_libraries.sql",
         "V13__komga_copy.sql",
+        "V14__local_library_groups.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

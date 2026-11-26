@@ -1444,7 +1444,11 @@
     <string name="local_libraries_summary_none">Folders on this device</string>
     <string name="local_libraries_summary">%1$d libraries · %2$d books</string>
     <string name="local_libraries_summary_one">1 library · %1$d books</string>
-    <string name="local_libraries_counts">%1$d series · %2$d books</string>
+    <string name="local_libraries_counts">%1$d series · %2$s</string>
+    <plurals name="local_libraries_book_count">
+        <item quantity="one">1 book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
     <string name="local_libraries_scanned">%1$s · scanned %2$s</string>
     <string name="local_libraries_never_scanned">%1$s · not scanned yet</string>
     <string name="local_libraries_scanning">Scanning… %1$d of %2$d series</string>
@@ -1470,6 +1474,26 @@
     <string name="local_libraries_overlaps">This folder is already part of the library %1$s.</string>
     <string name="local_libraries_is_downloads">This is where downloads are kept, so its books would be listed twice. Pick another folder.</string>
     <string name="local_libraries_not_a_folder">That can't be used as a folder. Pick another one.</string>
+    <!-- fork: a folder of libraries -->
+    <string name="local_libraries_layout_one">One library</string>
+    <string name="local_libraries_layout_one_desc">Each folder inside is a series.</string>
+    <string name="local_libraries_layout_many">A library per folder</string>
+    <string name="local_libraries_layout_many_desc">Each folder inside is a library with its own series folders.</string>
+    <plurals name="local_libraries_libraries_found">
+        <item quantity="one">1 library found: %2$s.</item>
+        <item quantity="other">%1$d libraries found: %2$s.</item>
+    </plurals>
+    <string name="local_libraries_and_more">%1$s and %2$d more</string>
+    <string name="local_libraries_group_desc">Each folder directly inside %1$s becomes a library, and books lying in it directly make one more, named after it. A new folder becomes a library at the next scan, and a library goes when its folder does.</string>
+    <plurals name="local_libraries_group_count">
+        <item quantity="one">1 library</item>
+        <item quantity="other">%1$d libraries</item>
+    </plurals>
+    <string name="local_libraries_group_note">Libraries come and go with the folders inside at each scan. Switch one off to hide it.</string>
+    <string name="local_libraries_group_empty">No libraries yet. Each folder inside becomes one at the next scan.</string>
+    <string name="local_libraries_remove_group_title">Remove %1$s and its libraries?</string>
+    <string name="local_libraries_remove_group_body">Its libraries, with their series, books and reading progress, leave Komalilly. Nothing in the folder is deleted, and your edits and progress stay in its .komalilly folders, so adding the folder again brings them back.</string>
+    <string name="local_libraries_rename_library">Rename %1$s</string>
     <string name="welcome_add_local_library">Add a local library</string>
     <string name="local_help_link">How local libraries work</string>
     <string name="local_help_title">How local libraries work</string>

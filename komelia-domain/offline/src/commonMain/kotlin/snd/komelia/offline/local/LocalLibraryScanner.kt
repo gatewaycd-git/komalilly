@@ -93,7 +93,9 @@ class LocalLibraryScanner(
         val now = clock.now()
         val existingSeries = seriesRepository.findAllByLibraryId(library.libraryId).associateBy { it.url }
         val children = access.list(library.folder).filterNot { LocalNames.isHidden(it.name) }
-        val seriesFolders = children.filter { it.isDirectory }.sortedWith(compareBy(NaturalOrder) { it.name })
+        // fork: the loose-books library of a folder of libraries: its folders are libraries of their own
+        val seriesFolders = if (library.rootFilesOnly) emptyList()
+        else children.filter { it.isDirectory }.sortedWith(compareBy(NaturalOrder) { it.name })
         val rootSeries = rootSeriesEntry(library, libraryName, children)
         val all = listOfNotNull(rootSeries) + seriesFolders
 

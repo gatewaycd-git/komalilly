@@ -18,6 +18,26 @@ data class LocalLibrary(
     val addedDate: Instant,
     val lastScanDate: Instant? = null,
     val status: LocalLibraryStatus = LocalLibraryStatus.READY,
+    /** The folder of libraries this one is part of ([LocalLibraryGroup.id]), or null for a folder added on its own. */
+    val groupId: String? = null,
+    /**
+     * Reads only the book files lying in [folder] itself, not its folders: the library a folder of libraries makes
+     * of its loose books (its folders are libraries of their own).
+     */
+    val rootFilesOnly: Boolean = false,
+)
+
+/**
+ * A folder added as a folder of libraries: each folder inside it is a [LocalLibrary] (with [LocalLibrary.groupId]),
+ * and book files lying in it directly make one more. Scans add a library for a new folder and remove the library of
+ * a folder that's gone. [folder] is a location key like [LocalLibrary.folder].
+ */
+data class LocalLibraryGroup(
+    val id: String,
+    val folder: String,
+    val addedDate: Instant,
+    val lastScanDate: Instant? = null,
+    val status: LocalLibraryStatus = LocalLibraryStatus.READY,
 )
 
 enum class LocalLibraryStatus {

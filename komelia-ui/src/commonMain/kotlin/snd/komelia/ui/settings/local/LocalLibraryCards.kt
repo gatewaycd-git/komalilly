@@ -45,6 +45,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_choose_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_counts
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_book_count
+import org.jetbrains.compose.resources.pluralStringResource
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_name
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_never_scanned
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove
@@ -90,8 +92,18 @@ internal fun LocalLibraryCards(
     var removing by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
     var relocating by remember { mutableStateOf<KomgaLibraryId?>(null) }
 
+    // fork: folders of libraries, one card each with their libraries inside
+    LocalLibraryGroupCards(
+        vm = vm,
+        columns = columns,
+        hidden = hidden,
+        onShownChange = onShownChange,
+        onRename = { renaming = it },
+        tag = tag,
+    )
+
     // several to a row on wide screens; a row's cards share its height
-    rows.orEmpty().chunked(columns).forEach { row ->
+    rows.orEmpty().filter { it.groupId == null }.chunked(columns).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
             row.forEach { library ->
                 LibraryCard(
@@ -236,7 +248,11 @@ private fun LibraryCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    val counts = stringResource(Res.string.local_libraries_counts, library.series, library.books)
+                    val counts = stringResource(
+                        Res.string.local_libraries_counts,
+                        library.series,
+                        pluralStringResource(Res.plurals.local_libraries_book_count, library.books, library.books),
+                    )
                     Text(
                         library.lastScan?.let { stringResource(Res.string.local_libraries_scanned, counts, ago(it)) }
                             ?: stringResource(Res.string.local_libraries_never_scanned, counts),

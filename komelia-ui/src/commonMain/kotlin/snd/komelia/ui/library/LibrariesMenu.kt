@@ -143,7 +143,7 @@ fun LibraryPill(
     if (addingLocal && kinds.service != null) {
         AddLocalLibraryFlow(
             libraries = kinds.service,
-            onAdded = { id -> addingLocal = false; onSelect(id) },
+            onAdded = { id -> addingLocal = false; id?.let(onSelect) },
             onCancel = { addingLocal = false },
         )
     }

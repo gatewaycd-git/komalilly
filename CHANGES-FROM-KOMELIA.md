@@ -293,6 +293,16 @@ automated tests, they are named.
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **A folder of local libraries**: after picking a folder, the add sheet offers "One library" (each folder inside is
+  a series, as before) or "A library per folder" (each folder inside is a library with its own series folders),
+  and picks the one the folder's layout suggests, listing the libraries it found. Book files lying in the folder
+  itself make one more library, named after it. At each scan (app start or Rescan) a new folder becomes a library
+  and a library whose folder is gone is removed; its metadata files stay with the folder, so a renamed folder comes
+  back with its edits and progress. Settings › Accounts & libraries shows the folder as one card like the Komga
+  card: a line per library with its on/off switch and a rename button, then Rescan and Remove for the whole folder
+  (Choose folder again when it can't be reached; the libraries are matched by folder name and keep their switches).
+  New offline migration V14 (LOCAL_LIBRARY_GROUP, LOCAL_LIBRARY.group_id / root_files_only). Local library cards
+  say "1 book", not "1 books".
 - **Tablets on their side keep the tablet layout**: a "short window" (side rail, small cover with the details
   below) is now under 480 dp tall, Material's limit for short windows. It was under 600 dp, the width limit, which
   also caught many tablets in landscape (a 1200 px tall screen at 240 dpi is 500 dp) and gave them the phone

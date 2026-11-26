@@ -1,0 +1,290 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.settings.local
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_show_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_choose_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_counts
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_book_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_group_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_group_empty
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_group_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove_group_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove_group_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_rename_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_rescan
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_scanning
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_scanning_start
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_unreachable
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.offline.local.LocalLibraries
+import snd.komelia.offline.local.model.LocalLibraryStatus
+import snd.komelia.ui.common.components.Button
+import snd.komelia.ui.common.components.OutlinedButton
+import snd.komelia.ui.dialogs.ConfirmationDialog
+import snd.komelia.ui.dialogs.permissions.StoragePermissionRequestDialog
+import snd.komelia.ui.theme.cornerShape
+import snd.komga.client.library.KomgaLibraryId
+
+/**
+ * The folders of libraries in Settings › Accounts & libraries, laid out like the Komga card: the folder at the top,
+ * a line per library with its on/off switch, then Rescan and Remove for the whole folder. Libraries come and go
+ * with the folders inside it, so a single one is switched off rather than removed.
+ */
+@Composable
+internal fun LocalLibraryGroupCards(
+    vm: LocalLibrariesViewModel,
+    columns: Int,
+    hidden: Set<KomgaLibraryId>,
+    onShownChange: ((KomgaLibraryId, Boolean) -> Unit)?,
+    onRename: (LocalLibraries.Overview) -> Unit,
+    tag: @Composable () -> Unit,
+) {
+    val groups = vm.groups.collectAsState().value
+    val scans = vm.scans.collectAsState().value
+    val groupScans = vm.groupScans.collectAsState().value
+    val problem = vm.relocateGroupProblem.collectAsState().value
+    var removing by remember { mutableStateOf<LocalLibraries.GroupOverview?>(null) }
+    var relocating by remember { mutableStateOf<String?>(null) }
+
+    groups.forEach { group ->
+        GroupCard(
+            group = group,
+            columns = columns,
+            scans = scans,
+            scanning = group.id in groupScans,
+            problem = problem?.takeIf { it.first == group.id }?.second,
+            hidden = hidden,
+            onShownChange = onShownChange,
+            onRename = onRename,
+            onRescan = { vm.rescanGroup(group.id) },
+            onRemove = { removing = group },
+            onChooseAgain = { relocating = group.id },
+            tag = tag,
+        )
+    }
+
+    removing?.let { group ->
+        ConfirmationDialog(
+            title = stringResource(Res.string.local_libraries_remove_group_title, group.name),
+            body = stringResource(Res.string.local_libraries_remove_group_body),
+            buttonConfirm = stringResource(Res.string.local_libraries_remove),
+            onDialogConfirm = { vm.removeGroup(group.id) },
+            onDialogDismiss = { removing = null },
+        )
+    }
+    relocating?.let { id ->
+        StoragePermissionRequestDialog(startInDocuments = false) { folder ->
+            relocating = null
+            folder?.let { vm.relocateGroup(id, it) }
+        }
+    }
+}
+
+@Composable
+private fun GroupCard(
+    group: LocalLibraries.GroupOverview,
+    columns: Int,
+    scans: Map<KomgaLibraryId, LocalLibraries.ScanProgress>,
+    scanning: Boolean,
+    problem: LocalLibraries.AddResult?,
+    hidden: Set<KomgaLibraryId>,
+    onShownChange: ((KomgaLibraryId, Boolean) -> Unit)?,
+    onRename: (LocalLibraries.Overview) -> Unit,
+    onRescan: () -> Unit,
+    onRemove: () -> Unit,
+    onChooseAgain: () -> Unit,
+    tag: @Composable () -> Unit,
+) {
+    val unreachable = group.status == LocalLibraryStatus.UNREACHABLE
+    Surface(
+        shape = cornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(
+            1.dp,
+            if (unreachable) MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
+            else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(group.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        pluralStringResource(
+                            Res.plurals.local_libraries_group_count,
+                            group.libraries.size,
+                            group.libraries.size,
+                        ) + " · " + group.place,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                tag()
+            }
+
+            if (unreachable) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(
+                        Icons.Default.Warning,
+                        null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        stringResource(Res.string.local_libraries_unreachable),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                problem?.let {
+                    Text(
+                        refusalText(it),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+
+            if (group.libraries.isEmpty()) {
+                if (scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
+                else Text(
+                    stringResource(Res.string.local_libraries_group_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    group.libraries.chunked(columns).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            row.forEach { library ->
+                                MemberLine(
+                                    library = library,
+                                    scan = scans[library.libraryId],
+                                    shown = library.libraryId !in hidden,
+                                    onShownChange = onShownChange?.let { change ->
+                                        { shown: Boolean -> change(library.libraryId, shown) }
+                                    },
+                                    onRename = { onRename(library) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+                Text(
+                    stringResource(Res.string.local_libraries_group_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (unreachable) {
+                    Button(onClick = onChooseAgain) { Text(stringResource(Res.string.local_libraries_choose_again)) }
+                } else {
+                    OutlinedButton(onClick = onRescan, enabled = !scanning) {
+                        Text(stringResource(Res.string.local_libraries_rescan))
+                    }
+                }
+                OutlinedButton(onClick = onRemove) {
+                    Text(stringResource(Res.string.local_libraries_remove), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+    }
+}
+
+/** One library of a folder of libraries: switch, name, counts or scan progress, and a rename button. */
+@Composable
+private fun MemberLine(
+    library: LocalLibraries.Overview,
+    scan: LocalLibraries.ScanProgress?,
+    shown: Boolean,
+    onShownChange: ((Boolean) -> Unit)?,
+    onRename: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.padding(vertical = 6.dp),
+    ) {
+        if (onShownChange != null) {
+            val showLabel = stringResource(Res.string.accounts_show_library, library.name)
+            Switch(
+                checked = shown,
+                onCheckedChange = onShownChange,
+                modifier = Modifier.semantics { contentDescription = showLabel },
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                library.name,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (shown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                when {
+                    scan != null && scan.total > 0 ->
+                        stringResource(Res.string.local_libraries_scanning, scan.done, scan.total)
+                    scan != null || library.status == LocalLibraryStatus.SCANNING ->
+                        stringResource(Res.string.local_libraries_scanning_start)
+                    else -> stringResource(
+                        Res.string.local_libraries_counts,
+                        library.series,
+                        pluralStringResource(Res.plurals.local_libraries_book_count, library.books, library.books),
+                    )
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        val renameLabel = stringResource(Res.string.local_libraries_rename_library, library.name)
+        IconButton(onClick = onRename, modifier = Modifier.semantics { contentDescription = renameLabel }) {
+            Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

@@ -8,8 +8,10 @@ import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.upsert
 import snd.komelia.db.ExposedRepository
+import snd.komelia.db.offline.tables.LocalLibraryGroupTable
 import snd.komelia.db.offline.tables.LocalLibraryTable
 import snd.komelia.offline.local.model.LocalLibrary
+import snd.komelia.offline.local.model.LocalLibraryGroup
 import snd.komelia.offline.local.model.LocalLibraryStatus
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komga.client.library.KomgaLibraryId
@@ -17,6 +19,7 @@ import kotlin.time.Instant
 
 class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(database), LocalLibraryRepository {
     private val table = LocalLibraryTable
+    private val groups = LocalLibraryGroupTable
 
     override suspend fun save(library: LocalLibrary) {
         transaction {
@@ -26,6 +29,8 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
                 it[table.addedDate] = library.addedDate.toEpochMilliseconds()
                 it[table.lastScanDate] = library.lastScanDate?.toEpochMilliseconds()
                 it[table.status] = library.status.name
+                it[table.groupId] = library.groupId
+                it[table.rootFilesOnly] = library.rootFilesOnly
             }
         }
     }
@@ -48,11 +53,47 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
         }
     }
 
+    override suspend fun saveGroup(group: LocalLibraryGroup) {
+        transaction {
+            groups.upsert {
+                it[groups.id] = group.id
+                it[groups.folder] = group.folder
+                it[groups.addedDate] = group.addedDate.toEpochMilliseconds()
+                it[groups.lastScanDate] = group.lastScanDate?.toEpochMilliseconds()
+                it[groups.status] = group.status.name
+            }
+        }
+    }
+
+    override suspend fun findGroup(id: String): LocalLibraryGroup? = transaction {
+        groups.selectAll().where { groups.id.eq(id) }.firstOrNull()?.toGroup()
+    }
+
+    override suspend fun findAllGroups(): List<LocalLibraryGroup> = transaction {
+        groups.selectAll().map { it.toGroup() }
+    }
+
+    override suspend fun deleteGroup(id: String) {
+        transaction {
+            groups.deleteWhere { groups.id.eq(id) }
+        }
+    }
+
+    private fun ResultRow.toGroup() = LocalLibraryGroup(
+        id = this[groups.id],
+        folder = this[groups.folder],
+        addedDate = Instant.fromEpochMilliseconds(this[groups.addedDate]),
+        lastScanDate = this[groups.lastScanDate]?.let { Instant.fromEpochMilliseconds(it) },
+        status = runCatching { LocalLibraryStatus.valueOf(this[groups.status]) }.getOrDefault(LocalLibraryStatus.READY),
+    )
+
     private fun ResultRow.toModel() = LocalLibrary(
         libraryId = KomgaLibraryId(this[table.libraryId]),
         folder = this[table.folder],
         addedDate = Instant.fromEpochMilliseconds(this[table.addedDate]),
         lastScanDate = this[table.lastScanDate]?.let { Instant.fromEpochMilliseconds(it) },
         status = runCatching { LocalLibraryStatus.valueOf(this[table.status]) }.getOrDefault(LocalLibraryStatus.READY),
+        groupId = this[table.groupId],
+        rootFilesOnly = this[table.rootFilesOnly],
     )
 }

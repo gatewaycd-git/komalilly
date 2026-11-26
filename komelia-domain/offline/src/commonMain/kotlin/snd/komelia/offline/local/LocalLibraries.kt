@@ -20,18 +20,23 @@ import kotlinx.coroutines.withContext
 import snd.komelia.offline.library.actions.LibraryDeleteAction
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.local.model.LocalLibrary
+import snd.komelia.offline.local.model.LocalLibraryGroup
 import snd.komelia.offline.local.model.LocalLibraryStatus
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.sse.KomgaEvent
 import kotlin.time.Clock
+import kotlin.uuid.Uuid
 
 private val logger = KotlinLogging.logger { }
 
 /**
  * Adding, renaming, removing and scanning local libraries. Removing one only removes it from the app: its files
  * (books and metadata) stay exactly where they are.
+ *
+ * fork: a folder can also be added as a folder of libraries ([LocalLibraryGroup]): each folder inside it is a library,
+ * and its loose book files make one more, named after it. Scans keep the libraries in step with the folders.
  */
 class LocalLibraries(
     private val access: LocalFolderAccess,
@@ -50,6 +55,9 @@ class LocalLibraries(
 
     sealed interface AddResult {
         data class Added(val libraryId: KomgaLibraryId) : AddResult
+
+        /** A folder of libraries was added; its libraries appear as its first scan finds them. */
+        data class GroupAdded(val groupId: String) : AddResult
         data object NotAFolder : AddResult
 
         /** The folder is already a library, or is inside one or holds one. */
@@ -87,6 +95,30 @@ class LocalLibraries(
         val books: Int,
         val status: LocalLibraryStatus,
         val lastScan: kotlin.time.Instant?,
+        /** The folder of libraries it's part of, or null when it was added on its own. */
+        val groupId: String? = null,
+    )
+
+    /** A folder of libraries as Settings lists it, with its libraries. */
+    data class GroupOverview(
+        val id: String,
+        val name: String,
+        val place: String,
+        val status: LocalLibraryStatus,
+        val lastScan: kotlin.time.Instant?,
+        val libraries: List<Overview>,
+    )
+
+    /** What a picked folder holds, for the add sheet. */
+    data class FolderLayout(
+        /** Series when added as one library: its folders, plus one for loose book files. */
+        val seriesAsOneLibrary: Int,
+        /** Library names when added as a folder of libraries: its folders, plus its own name for loose book files. */
+        val librariesInside: List<String>,
+        /** Whether it looks like a folder of libraries (its folders hold series folders, not book files). */
+        val looksLikeFolderOfLibraries: Boolean,
+        /** Folders directly inside it: with none, it can only be one library. */
+        val folders: Int = 0,
     )
 
     suspend fun overview(): List<Overview> = localLibraries.findAll().mapNotNull { local ->
@@ -100,8 +132,24 @@ class LocalLibraries(
             books = seriesHere.sumOf { it.bookCount },
             status = local.status,
             lastScan = local.lastScanDate,
+            groupId = local.groupId,
         )
     }.sortedBy { it.name.lowercase() }
+
+    /** The folders of libraries, each with its libraries ([overview] lists them too, with their groupId). */
+    suspend fun groupOverview(): List<GroupOverview> {
+        val all = overview()
+        return localLibraries.findAllGroups().map { group ->
+            GroupOverview(
+                id = group.id,
+                name = access.displayName(group.folder) ?: access.displayPath(group.folder),
+                place = access.displayPath(group.folder),
+                status = group.status,
+                lastScan = group.lastScanDate,
+                libraries = all.filter { it.groupId == group.id },
+            )
+        }.sortedBy { it.name.lowercase() }
+    }
 
     /** A display path for a folder the user just picked (the add sheet shows it). */
     fun placeOf(folder: PlatformFile): String? = access.keyOf(folder)?.let { access.displayPath(it) }
@@ -114,9 +162,12 @@ class LocalLibraries(
         val local = localLibraries.find(libraryId)
         val key = access.keyOf(folder)
         if (local == null || key == null) return AddResult.NotAFolder
+        // a library inside a folder of libraries moves with that folder
+        local.groupId?.let { return AddResult.NotAFolder }
         val path = access.comparablePath(key)
-        val clash = localLibraries.findAll().filter { it.libraryId != libraryId }
-            .map { access.comparablePath(it.folder) }
+        val clash = (localLibraries.findAll().filter { it.libraryId != libraryId }.map { it.folder } +
+            localLibraries.findAllGroups().map { it.folder })
+            .map { access.comparablePath(it) }
             .firstOrNull { LocalFolderGuard.isInside(path, it) || LocalFolderGuard.isInside(it, path) }
         return clash?.let { AddResult.Overlaps(it) } ?: moveTo(local, key)
     }
@@ -149,6 +200,190 @@ class LocalLibraries(
         return refusal(key) ?: addFolder(key, name)
     }
 
+    /**
+     * What a picked folder holds, both ways it could be added. It looks like a folder of libraries when most of the
+     * folders inside it hold folders with books (series) rather than book files; a few are sampled.
+     */
+    suspend fun inspect(folder: PlatformFile): FolderLayout? {
+        val key = access.keyOf(folder) ?: return null
+        val children = access.list(key).filterNot { LocalNames.isHidden(it.name) }
+        val folders = children.filter { it.isDirectory }.sortedWith(compareBy(NaturalOrder) { it.name })
+        val looseBooks = children.any { !it.isDirectory && LocalNames.bookKind(it.name) != null }
+        val ownName = access.displayName(key) ?: ""
+        val libraryLike = folders.take(LAYOUT_SAMPLE).count { holdsSeriesFolders(it.key) }
+        return FolderLayout(
+            seriesAsOneLibrary = folders.size + if (looseBooks) 1 else 0,
+            librariesInside = folders.map { it.name } + if (looseBooks) listOf(ownName) else emptyList(),
+            looksLikeFolderOfLibraries = folders.isNotEmpty() && libraryLike * 2 > folders.take(LAYOUT_SAMPLE).size,
+            folders = folders.size,
+        )
+    }
+
+    /**
+     * Whether a folder holds series folders (folders with book files or folders of their own) rather than being a
+     * series itself. A folder of image-folder books holds folders of images only, so it counts as a series.
+     */
+    private suspend fun holdsSeriesFolders(key: String): Boolean {
+        val children = access.list(key).filterNot { LocalNames.isHidden(it.name) }
+        if (children.any { !it.isDirectory && LocalNames.bookKind(it.name) != null }) return false
+        return children.filter { it.isDirectory }.take(LAYOUT_SAMPLE).any { inner ->
+            access.list(inner.key).any {
+                !LocalNames.isHidden(it.name) && (it.isDirectory || LocalNames.bookKind(it.name) != null)
+            }
+        }
+    }
+
+    /** Adds [folder] as a folder of libraries: one per folder inside it, plus one for its loose book files. */
+    suspend fun addGroup(folder: PlatformFile): AddResult {
+        val key = access.keyOf(folder) ?: return AddResult.NotAFolder
+        refusal(key)?.let { return it }
+        val group = LocalLibraryGroup(id = Uuid.random().toHexDashString(), folder = key, addedDate = clock.now())
+        localLibraries.saveGroup(group)
+        rescanGroup(group.id)
+        return AddResult.GroupAdded(group.id)
+    }
+
+    /**
+     * Brings a folder of libraries in step with its folders, then scans its libraries: a new folder gets a library,
+     * a library whose folder is gone is removed (its metadata files stay with the folder, so a renamed folder comes
+     * back with its edits and progress). After "choose folder again" the libraries are matched by folder name, so
+     * they keep their names and switches.
+     */
+    fun rescanGroup(groupId: String): Job = scope.launch {
+        mutableGroupScans.update { it + groupId }
+        try {
+            val members = groupLock.withLock { syncGroup(groupId) }
+            members.forEach { rescan(it).join() }
+            localLibraries.findGroup(groupId)?.let { localLibraries.saveGroup(it.copy(lastScanDate = clock.now())) }
+        } finally {
+            mutableGroupScans.update { it - groupId }
+        }
+    }
+
+    private val groupLock = Mutex()
+    private val mutableGroupScans = MutableStateFlow<Set<String>>(emptySet())
+
+    /** Folders of libraries being scanned (their libraries' own progress is in [scans]). */
+    val groupScans: StateFlow<Set<String>> = mutableGroupScans.asStateFlow()
+
+    /** Adds and removes the group's libraries to match its folders; returns the libraries to scan. */
+    private suspend fun syncGroup(groupId: String): List<KomgaLibraryId> {
+        val group = localLibraries.findGroup(groupId) ?: return emptyList()
+        val members = localLibraries.findAll().filter { it.groupId == groupId }
+        if (!access.isReachable(group.folder)) {
+            localLibraries.saveGroup(group.copy(status = LocalLibraryStatus.UNREACHABLE))
+            return members.map { it.libraryId } // each is marked unreachable by its own scan
+        }
+        localLibraries.saveGroup(group.copy(status = LocalLibraryStatus.READY))
+        val children = access.list(group.folder).filterNot { LocalNames.isHidden(it.name) }
+        val folders = children.filter { it.isDirectory }
+        val looseBooks = children.any { !it.isDirectory && LocalNames.bookKind(it.name) != null }
+
+        val unmatched = members.filterNot { it.rootFilesOnly }.toMutableList()
+        val kept = listOfNotNull(syncLooseBooks(group, members.firstOrNull { it.rootFilesOnly }, looseBooks))
+            .toMutableList()
+
+        val byKey = unmatched.associateBy { it.folder }
+        val newFolders = mutableListOf<LocalEntry>()
+        for (folder in folders) {
+            val member = byKey[folder.key]
+            if (member != null) {
+                unmatched.remove(member)
+                kept += member.libraryId
+            } else newFolders += folder
+        }
+        // the same folder under a new key (the folder was chosen again): match by name
+        for (folder in newFolders) {
+            val member = unmatched.firstOrNull { folderName(it.folder) == folder.name }
+            if (member != null) {
+                unmatched.remove(member)
+                localLibraries.save(member.copy(folder = folder.key, status = LocalLibraryStatus.READY))
+                libraries.find(member.libraryId)?.let { libraries.save(it.copy(root = folder.key)) }
+                kept += member.libraryId
+            } else kept += addMember(group, folder.key, LocalNames.seriesName(folder.name), rootOnly = false)
+        }
+        unmatched.forEach { removeMember(it) }
+        return kept
+    }
+
+    /** The library of the group's loose book files: kept, added or removed; returns it when there is one. */
+    private suspend fun syncLooseBooks(
+        group: LocalLibraryGroup,
+        member: LocalLibrary?,
+        looseBooks: Boolean,
+    ): KomgaLibraryId? = when {
+        !looseBooks -> {
+            member?.let { removeMember(it) }
+            null
+        }
+
+        member == null -> addMember(
+            group,
+            group.folder,
+            access.displayName(group.folder) ?: "Local library",
+            rootOnly = true,
+        )
+
+        else -> {
+            if (member.folder != group.folder) localLibraries.save(member.copy(folder = group.folder))
+            member.libraryId
+        }
+    }
+
+    /** The last part of a folder's path: its name, also for an old key that can't be read any more. */
+    private fun folderName(key: String) =
+        access.comparablePath(key).trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
+
+    private suspend fun addMember(
+        group: LocalLibraryGroup,
+        key: String,
+        name: String,
+        rootOnly: Boolean,
+    ): KomgaLibraryId {
+        val library = LocalDevice.newLibrary(name, key)
+        libraries.save(library)
+        localLibraries.save(
+            LocalLibrary(library.id, key, clock.now(), groupId = group.id, rootFilesOnly = rootOnly)
+        )
+        refreshIds()
+        events.emit(KomgaEvent.LibraryAdded(library.id))
+        return library.id
+    }
+
+    /** Removes a library of a folder of libraries; the folder's access stays (the group holds it). */
+    private suspend fun removeMember(member: LocalLibrary) = lockFor(member.libraryId).withLock {
+        libraryDelete.execute(member.libraryId)
+        localLibraries.delete(member.libraryId)
+        refreshIds()
+    }
+
+    /** Forgets a folder of libraries and all its libraries; nothing on disk changes. */
+    suspend fun removeGroup(groupId: String) {
+        val group = localLibraries.findGroup(groupId) ?: return
+        groupLock.withLock {
+            localLibraries.findAll().filter { it.groupId == groupId }.forEach { removeMember(it) }
+            localLibraries.deleteGroup(groupId)
+        }
+        withContext(localIoDispatcher) { access.release(group.folder) }
+    }
+
+    /** Points an unreachable folder of libraries at a folder picked again; its libraries are matched by name. */
+    suspend fun relocateGroup(groupId: String, folder: PlatformFile): AddResult {
+        val group = localLibraries.findGroup(groupId)
+        val key = access.keyOf(folder)
+        if (group == null || key == null) return AddResult.NotAFolder
+        val path = access.comparablePath(key)
+        val clash = (localLibraries.findAll().filter { it.groupId != groupId }.map { it.folder } +
+            localLibraries.findAllGroups().filter { it.id != groupId }.map { it.folder })
+            .map { access.comparablePath(it) }
+            .firstOrNull { LocalFolderGuard.isInside(path, it) || LocalFolderGuard.isInside(it, path) }
+        if (clash != null) return AddResult.Overlaps(clash)
+        if (group.folder != key) withContext(localIoDispatcher) { access.release(group.folder) }
+        localLibraries.saveGroup(group.copy(folder = key, status = LocalLibraryStatus.READY))
+        rescanGroup(groupId)
+        return AddResult.GroupAdded(groupId)
+    }
+
     /** Why a folder can't be a new library, or null when it can. */
     private suspend fun refusal(key: String): AddResult? {
         val path = access.comparablePath(key)
@@ -169,11 +404,17 @@ class LocalLibraries(
         return AddResult.Added(library.id)
     }
 
-    private suspend fun overlapping(path: String): String? = localLibraries.findAll().firstNotNullOfOrNull { other ->
-        val otherPath = access.comparablePath(other.folder)
-        if (LocalFolderGuard.isInside(path, otherPath) || LocalFolderGuard.isInside(otherPath, path)) {
-            libraries.find(other.libraryId)?.name ?: other.folder
-        } else null
+    private suspend fun overlapping(path: String): String? {
+        fun clashes(other: String): Boolean {
+            val otherPath = access.comparablePath(other)
+            return LocalFolderGuard.isInside(path, otherPath) || LocalFolderGuard.isInside(otherPath, path)
+        }
+        localLibraries.findAllGroups().firstOrNull { clashes(it.folder) }?.let { group ->
+            return access.displayName(group.folder) ?: group.folder
+        }
+        return localLibraries.findAll().firstNotNullOfOrNull { other ->
+            if (clashes(other.folder)) libraries.find(other.libraryId)?.name ?: other.folder else null
+        }
     }
 
     suspend fun rename(libraryId: KomgaLibraryId, name: String) {
@@ -193,7 +434,8 @@ class LocalLibraries(
         libraryDelete.execute(libraryId)
         localLibraries.delete(libraryId)
         refreshIds()
-        withContext(localIoDispatcher) { access.release(local.folder) }
+        // a library of a folder of libraries reads through the group's access, which stays
+        if (local.groupId == null) withContext(localIoDispatcher) { access.release(local.folder) }
     }
 
     /** Scans one library in the background; a second request waits for the first. */
@@ -203,7 +445,9 @@ class LocalLibraries(
 
     /** Checks every library (reachable or not) and scans the reachable ones: run when the app starts. */
     fun rescanAll(): Job = scope.launch {
-        localLibraries.findAll().forEach { rescan(it.libraryId).join() }
+        val onTheirOwn = localLibraries.findAll().filter { it.groupId == null }
+        localLibraries.findAllGroups().forEach { rescanGroup(it.id).join() }
+        onTheirOwn.forEach { rescan(it.libraryId).join() }
     }
 
     private suspend fun scanNow(libraryId: KomgaLibraryId) {
@@ -236,4 +480,9 @@ class LocalLibraries(
 
     private suspend fun lockFor(libraryId: KomgaLibraryId): Mutex =
         locksGuard.withLock { scanLocks.getOrPut(libraryId) { Mutex() } }
+
+    private companion object {
+        /** Folders looked into when guessing a picked folder's layout. */
+        const val LAYOUT_SAMPLE = 6
+    }
 }

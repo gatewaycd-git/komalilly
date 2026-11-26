@@ -124,4 +124,127 @@ class LocalLibrariesTest {
         assertNull(runBlocking { repos.libraryRepository.find(id) })
         assertEquals(before, comics.walkTopDown().map { it.relativeTo(comics).path }.toSet())
     }
+
+    // folders of libraries
+
+    private val shelf = temp.resolve("Shelf").apply { mkdirs() }
+
+    /** Shelf/Comics/{Bone,Saga}, Shelf/Manga/Akira and a loose Shelf/Oneshot.cbz. */
+    private fun shelfOfLibraries() {
+        cbz(shelf.resolve("Comics/Bone/Bone 01.cbz"))
+        cbz(shelf.resolve("Comics/Saga/Saga 01.cbz"))
+        cbz(shelf.resolve("Manga/Akira/Akira 01.cbz"))
+        cbz(shelf.resolve("Oneshot.cbz"))
+    }
+
+    private fun addShelf() = runBlocking {
+        val id = assertIs<AddResult.GroupAdded>(local.addGroup(PlatformFile(shelf))).groupId
+        local.rescanGroup(id).join() // waits for the first scan, which started on adding
+        id
+    }
+
+    /** Library name -> its series names, for the group's libraries. */
+    private fun shelfContents(groupId: String): Map<String, Set<String>> = runBlocking {
+        local.rescanGroup(groupId).join()
+        repos.localLibraryRepository.findAll().filter { it.groupId == groupId }.associate { member ->
+            repos.libraryRepository.get(member.libraryId).name to
+                repos.seriesRepository.findAllByLibraryId(member.libraryId).filterNot { it.deleted }
+                    .map { it.name }.toSet()
+        }
+    }
+
+    @Test
+    fun aPickedFolderIsRecognisedAsAFolderOfLibraries() {
+        shelfOfLibraries()
+        val layout = runBlocking { local.inspect(PlatformFile(shelf)) }!!
+        assertTrue(layout.looksLikeFolderOfLibraries)
+        assertEquals(listOf("Comics", "Manga", "Shelf"), layout.librariesInside)
+        assertEquals(3, layout.seriesAsOneLibrary)
+    }
+
+    @Test
+    fun anOrdinaryLibraryIsNotTakenForAFolderOfLibraries() {
+        cbz(comics.resolve("Bone/Bone 01.cbz"))
+        // a series of image-folder books: folders of images inside a series folder
+        comics.resolve("Photos/Day 1").mkdirs()
+        comics.resolve("Photos/Day 1/001.jpg").writeText("image")
+        assertEquals(false, runBlocking { local.inspect(PlatformFile(comics)) }!!.looksLikeFolderOfLibraries)
+    }
+
+    @Test
+    fun eachFolderIsALibraryAndLooseBooksMakeOneMore() {
+        shelfOfLibraries()
+        val id = addShelf()
+        assertEquals(
+            mapOf("Comics" to setOf("Bone", "Saga"), "Manga" to setOf("Akira"), "Shelf" to setOf("Shelf")),
+            shelfContents(id),
+        )
+        val listed = runBlocking { env.offline.komgaApi.libraryApi.getLibraries() }.map { it.name }
+        assertTrue(listed.containsAll(listOf("Comics", "Manga", "Shelf")))
+    }
+
+    @Test
+    fun librariesFollowTheFoldersAtEachScan() {
+        shelfOfLibraries()
+        val id = addShelf()
+        val manga = runBlocking { repos.localLibraryRepository.findAll() }
+            .first { runBlocking { repos.libraryRepository.get(it.libraryId) }.name == "Manga" }.libraryId
+
+        cbz(shelf.resolve("Magazines/Heavy Metal/Heavy Metal 01.cbz"))
+        shelf.resolve("Comics").deleteRecursively()
+        shelf.resolve("Oneshot.cbz").delete()
+
+        assertEquals(
+            mapOf("Manga" to setOf("Akira"), "Magazines" to setOf("Heavy Metal")),
+            shelfContents(id),
+        )
+        // the folder that stayed kept its library
+        assertTrue(runBlocking { repos.localLibraryRepository.find(manga) } != null)
+    }
+
+    @Test
+    fun foldersInsideOrAroundAFolderOfLibrariesAreRefused() {
+        shelfOfLibraries()
+        addShelf()
+        assertIs<AddResult.Overlaps>(add(shelf))
+        assertIs<AddResult.Overlaps>(add(shelf.resolve("Comics")))
+        assertIs<AddResult.Overlaps>(add(temp))
+        assertIs<AddResult.Overlaps>(runBlocking { local.addGroup(PlatformFile(shelf)) })
+    }
+
+    @Test
+    fun removingAFolderOfLibrariesRemovesItsLibrariesAndNoFiles() {
+        shelfOfLibraries()
+        val id = addShelf()
+        val before = shelf.walkTopDown().map { it.relativeTo(shelf).path }.toSet()
+
+        runBlocking {
+            local.removeGroup(id)
+            delay(1_000) // any delete-files task would have run by now
+        }
+
+        assertTrue(runBlocking { repos.localLibraryRepository.findAll() }.isEmpty())
+        assertNull(runBlocking { repos.localLibraryRepository.findGroup(id) })
+        val left = runBlocking { env.offline.komgaApi.libraryApi.getLibraries() }.map { it.name }
+        assertTrue(left.none { it in setOf("Comics", "Manga", "Shelf") })
+        // the library files' metadata folders may have been written; the books are all still there
+        assertTrue(shelf.walkTopDown().map { it.relativeTo(shelf).path }.toSet().containsAll(before))
+    }
+
+    @Test
+    fun aFolderOfLibrariesChosenAgainKeepsItsLibraries() {
+        shelfOfLibraries()
+        val id = addShelf()
+        val idsBefore = runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet()
+        val moved = temp.resolve("Moved shelf")
+        assertTrue(shelf.renameTo(moved))
+        runBlocking { local.rescanGroup(id).join() }
+        assertEquals(LocalLibraryStatus.UNREACHABLE, runBlocking { repos.localLibraryRepository.findGroup(id) }?.status)
+
+        runBlocking { local.relocateGroup(id, PlatformFile(moved)) }
+        runBlocking { local.rescanGroup(id).join() }
+
+        assertEquals(idsBefore, runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet())
+        assertEquals(LocalLibraryStatus.READY, runBlocking { repos.localLibraryRepository.findGroup(id) }?.status)
+    }
 }
