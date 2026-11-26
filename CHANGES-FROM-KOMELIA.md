@@ -300,6 +300,8 @@ automated tests, they are named.
   and a local library's book never asks for its file to be deleted at all. A scan that can't list the folder of
   libraries (or finds it empty) changes nothing, and a library is only removed when its own folder is really gone;
   each library inside says when its folder can't be reached. Giving back folder access is logged.
+- **The add-library sheet scrolls**: on a phone on its side the "Add and scan" button was below the edge of the
+  sheet and couldn't be reached.
 - **A folder of local libraries**: after picking a folder, the add sheet offers "One library" (each folder inside is
   a series, as before) or "A library per folder" (each folder inside is a library with its own series folders),
   and picks the one the folder's layout suggests, listing the libraries it found. Book files lying in the folder

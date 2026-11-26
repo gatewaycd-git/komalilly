@@ -2,6 +2,8 @@
 package snd.komelia.ui.settings.local
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -134,7 +136,9 @@ private fun AddLocalLibrarySheet(
     val sheetState = rememberExpandedSheetState()
     ModalBottomSheet(onDismissRequest = onCancel, sheetState = sheetState) {
         Column(
+            // fork: scrolls, so the buttons stay reachable on a phone on its side
             modifier = Modifier.fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 20.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
