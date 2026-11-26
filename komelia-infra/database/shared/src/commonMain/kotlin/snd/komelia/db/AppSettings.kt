@@ -67,6 +67,10 @@ data class AppSettings(
     val allowPlainHttp: Boolean = false,
     /** fork: up to 256 MB of covers kept on the device instead of 64 MB (V43). */
     val largeCoverCache: Boolean = false,
+    /** fork: "Find details" on (V44); off by default. */
+    val findDetailsEnabled: Boolean = false,
+    /** fork: the Find details sources switched on (V44), by FinderSource name. */
+    val findDetailsSources: Set<String> = setOf("ANILIST", "MANGAUPDATES", "COMICVINE"),
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

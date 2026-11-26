@@ -227,6 +227,7 @@ fun MainView(
                 LocalOfflineMode provides dependencies.isOffline,
                 LocalKomgaState provides dependencies.komgaSharedState,
                 LocalOfflineAvailable provides (dependencies.offlineDependencies != null),
+                LocalFindDetailsAvailable provides (dependencies.findDetails != null),
                 LocalServerAvailability provides viewModelFactory.getServerAvailability(),
                 // fixed-key screens rebuild their view model when the data source switches. A counter, not the
                 // api's identity: the offline api is one long-lived instance, so switching back to it would

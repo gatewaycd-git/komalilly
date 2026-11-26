@@ -51,6 +51,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V41__last_opened_book.sql",
         "V42__card_size_by_count.sql",
         "V43__large_cover_cache.sql",
+        "V44__find_details.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

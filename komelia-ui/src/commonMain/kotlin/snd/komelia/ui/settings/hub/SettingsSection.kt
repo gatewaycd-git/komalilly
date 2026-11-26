@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.ManageSearch
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Science
@@ -23,6 +24,8 @@ enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
     LIBRARY(Icons.Default.GridView, Res.string.settings_section_library),
     READING(Icons.AutoMirrored.Filled.MenuBook, Res.string.settings_section_reading),
     OFFLINE(Icons.Default.Download, Res.string.settings_section_offline),
+    // fork: looking up series details online (desktop and Android)
+    FIND_DETAILS(Icons.Default.ManageSearch, Res.string.find_details_title),
     // fork: Account and Local libraries in one (Accounts & libraries); the Account page is a button on the Komga card
     ACCOUNT(Icons.Default.Person, Res.string.accounts_libraries_title),
     SERVER(Icons.Default.Dns, Res.string.settings_section_server),
@@ -33,6 +36,7 @@ enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
         LIBRARY -> LibrarySettingsScreen()
         READING -> ReadingSettingsScreen()
         OFFLINE -> DownloadsOfflineSettingsScreen()
+        FIND_DETAILS -> snd.komelia.ui.settings.finddetails.FindDetailsSettingsScreen()
         ACCOUNT -> AccountsLibrariesScreen()
         SERVER -> ServerHubScreen()
         ADVANCED -> AdvancedSettingsScreen()

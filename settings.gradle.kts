@@ -26,6 +26,7 @@ include(":komelia-app:shared")
 include(":komelia-domain:core")
 include(":komelia-domain:offline")
 include(":komelia-domain:komga-api")
+include(":komelia-domain:finder")
 include(":komelia-ui")
 
 include(":komelia-infra:database:transaction")

@@ -58,6 +58,9 @@ object AppSettingsTable : Table("AppSettings") {
     val useNewLookups = bool("use_new_lookups")
     val allowPlainHttp = bool("allow_plain_http")
     val largeCoverCache = bool("large_cover_cache")
+    val findDetailsEnabled = bool("find_details_enabled")
+    // source names separated by commas
+    val findDetailsSources = text("find_details_sources")
     val textSize = text("text_size")
     val themeCustomTextOnAccent = text("theme_custom_text_on_accent")
     // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)

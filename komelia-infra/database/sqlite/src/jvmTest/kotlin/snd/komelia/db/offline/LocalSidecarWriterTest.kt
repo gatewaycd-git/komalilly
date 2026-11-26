@@ -82,7 +82,14 @@ class LocalSidecarWriterTest {
 
         fun theBook() = runBlocking {
             val series = repos.seriesRepository.findAllByLibraryId(library.libraryId).single()
-            repos.bookRepository.findAll(series.id).single()
+            val books = repos.bookRepository.findAll(series.id)
+            // CI once (26 Nov, run 146) found two books for one file here; say what they were if it happens again
+            check(books.size == 1) {
+                "expected one book, found ${books.size}: " +
+                    books.joinToString { "${it.name} | ${it.url} | ${it.id.value} | created ${it.created}" } +
+                    "; folder has ${root.resolve("Bone").list()?.toList()}"
+            }
+            books.single()
         }
 
         fun theSeriesId() = runBlocking { repos.seriesRepository.findAllByLibraryId(library.libraryId).single().id }

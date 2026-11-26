@@ -81,11 +81,13 @@ fun visibleSections(vm: SettingsNavigationViewModel): List<SettingsSection> {
     val user = vm.user.collectAsState().value
     val offline = vm.offline.collectAsState().value
     val offlineAvailable = LocalOfflineAvailable.current
+    val findDetailsAvailable = snd.komelia.ui.LocalFindDetailsAvailable.current
     val isAdmin = user?.roleAdmin() ?: true
     return SettingsSection.entries.filter {
         when (it) {
             SettingsSection.SERVER -> isAdmin && !offline
             SettingsSection.OFFLINE -> offlineAvailable
+            SettingsSection.FIND_DETAILS -> findDetailsAvailable
             else -> true
         }
     }
@@ -130,6 +132,17 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
                 else Res.string.settings_sum_stream)
         )
 
+        SettingsSection.FIND_DETAILS -> {
+            val names = vm.findDetailsSources.collectAsState().value
+            val on = snd.komelia.finder.FinderSource.entries.filter { it.name in names }
+                .joinToString(", ") { it.displayName }
+            when {
+                !vm.findDetailsEnabled.collectAsState().value -> stringResource(Res.string.find_details_sum_off)
+                on.isEmpty() -> stringResource(Res.string.find_details_sum_no_sources)
+                else -> stringResource(Res.string.find_details_sum_on, on)
+            }
+        }
+
         SettingsSection.ACCOUNT -> {
             // the server (or Offline), then how many local libraries
             val user = vm.user.collectAsState().value
@@ -168,7 +181,7 @@ fun SettingsHubList(
         val groups = listOf(
             Res.string.settings_group_app to listOf(
                 SettingsSection.APPEARANCE, SettingsSection.LIBRARY,
-                SettingsSection.READING, SettingsSection.OFFLINE
+                SettingsSection.READING, SettingsSection.OFFLINE, SettingsSection.FIND_DETAILS,
             ),
             Res.string.settings_group_you to listOf(SettingsSection.ACCOUNT),
             Res.string.settings_group_server to listOf(SettingsSection.SERVER),
@@ -317,6 +330,8 @@ private fun searchIndex(): List<SearchEntry> {
             ),
             stringResource(Res.string.downloads_title), stringResource(Res.string.storage_title),
             stringResource(Res.string.settings_account_offline_accounts)))
+        addAll(e(SettingsSection.FIND_DETAILS, stringResource(Res.string.find_details_title),
+            stringResource(Res.string.find_details_switch), stringResource(Res.string.find_details_key_label)))
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.settings_navigation_my_account),
             stringResource(Res.string.settings_navigation_my_auth_activity),
             stringResource(Res.string.settings_offline_mode_switch),

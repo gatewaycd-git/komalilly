@@ -102,6 +102,14 @@ interface CommonSettingsRepository {
     fun getLargeCoverCache(): Flow<Boolean>
     suspend fun putLargeCoverCache(large: Boolean)
 
+    /** "Find details" is on (off by default: it sends series names to the sources). */
+    fun getFindDetailsEnabled(): Flow<Boolean>
+    suspend fun putFindDetailsEnabled(enabled: Boolean)
+
+    /** The Find details sources switched on, by name (FinderSource names). */
+    fun getFindDetailsSources(): Flow<Set<String>>
+    suspend fun putFindDetailsSources(sources: Set<String>)
+
     fun getShowSearchTab(): Flow<Boolean>
     suspend fun putShowSearchTab(show: Boolean)
 

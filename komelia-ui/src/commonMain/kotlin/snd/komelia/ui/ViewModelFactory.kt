@@ -943,6 +943,9 @@ class ViewModelFactory(
         )
     }
 
+    fun getFindDetailsSettingsViewModel() =
+        snd.komelia.ui.settings.finddetails.FindDetailsSettingsViewModel(checkNotNull(dependencies.findDetails))
+
     fun getOfflineModeSettingsViewModel(): OfflineSettingsViewModel {
         val offlineDependencies = checkNotNull(dependencies.offlineDependencies)
         return OfflineSettingsViewModel(

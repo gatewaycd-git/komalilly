@@ -81,6 +81,9 @@ class SettingsNavigationViewModel(
     // what the Settings hub shows next to each section, and its quick toggles
     val theme = settingsRepository.getThemeSettings().stateIn(screenModelScope, Eagerly, ThemeSettings())
     val showDeleted = settingsRepository.getShowDeleted().stateIn(screenModelScope, Eagerly, false)
+    // fork: for the Find details row's summary
+    val findDetailsEnabled = settingsRepository.getFindDetailsEnabled().stateIn(screenModelScope, Eagerly, false)
+    val findDetailsSources = settingsRepository.getFindDetailsSources().stateIn(screenModelScope, Eagerly, emptySet())
     val layout = settingsRepository.getSettingsLayout().stateIn(screenModelScope, Eagerly, SettingsLayout.LIST)
     val wifiOnly = (offlineSettingsRepository?.getWifiOnlyDownloads() ?: flowOf(true))
         .stateIn(screenModelScope, Eagerly, true)

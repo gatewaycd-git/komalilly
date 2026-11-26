@@ -13,4 +13,12 @@ interface SecretsRepository {
     suspend fun setApiKey(url: String, apiKey: String)
     suspend fun deleteApiKey(url: String)
 
+    /**
+     * fork: other secrets by name, such as the ComicVine key for Find details. Kept where the sign-in cookie is:
+     * the app's private storage on Android, the system keyring on desktop. Not kept on the web app.
+     */
+    suspend fun getSecret(name: String): String?
+    suspend fun setSecret(name: String, value: String)
+    suspend fun deleteSecret(name: String)
+
 }

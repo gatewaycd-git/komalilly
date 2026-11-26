@@ -27,4 +27,9 @@ class WasmJsSecretsRepository : SecretsRepository {
     override suspend fun deleteApiKey(url: String) {
         return localStorage.removeItem(API_KEY_KEY)
     }
+
+    // fork: nothing on the web app uses named secrets (Find details isn't there)
+    override suspend fun getSecret(name: String): String? = null
+    override suspend fun setSecret(name: String, value: String) = Unit
+    override suspend fun deleteSecret(name: String) = Unit
 }

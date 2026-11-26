@@ -65,5 +65,8 @@ val LocalReloadEvents = staticCompositionLocalOf<SharedFlow<Unit>> { error("Relo
 val LocalBookDownloadEvents =
     staticCompositionLocalOf<SharedFlow<DownloadEvent>?> { error("Book download event flow was not initialized") }
 val LocalOfflineAvailable = compositionLocalOf { false }
+
+/** fork: "Find details" exists in this app (desktop and Android, not the web app). */
+val LocalFindDetailsAvailable = compositionLocalOf { false }
 val LocalOfflineMode = staticCompositionLocalOf<StateFlow<Boolean>> { error("offline mode flow was not initialized") }
 val LocalKomgaState = staticCompositionLocalOf<KomgaAuthenticationState> { error("komga state was not initialized") }

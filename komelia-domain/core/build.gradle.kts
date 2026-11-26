@@ -38,6 +38,7 @@ kotlin {
         }
         commonMain.dependencies {
             api(projects.komeliaDomain.komgaApi)
+            api(projects.komeliaDomain.finder)
             api(projects.komeliaDomain.offline)
             api(projects.komeliaInfra.database.transaction)
             api(projects.komeliaInfra.imageDecoder.shared)

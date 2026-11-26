@@ -829,3 +829,14 @@ automated tests, they are named.
   covers. Covers saved before this change are used offline once they've been shown online again. Settings › Downloads & offline ›
   "Keep more covers" (off by default, V43) makes the cache 256 MB instead of 64 MB from the next start. Coil's own
   disk cache is gone: our fetchers hand Coil decoded images, so it was never written, only cleared at every start.
+- **Find details, step 1 (in progress, on branch metadata-finder): sources and settings.** A new module
+  (`komelia-domain/finder`) asks AniList, MangaUpdates and ComicVine for series, all at once; one that is down,
+  slow or refusing never holds up the others. Each request waits its turn under the source's limits
+  (`RequestGate`: AniList 25 a minute, MangaUpdates 30, ComicVine 180 an hour, at least 1-1.5 s apart), gives up
+  after 15 s, and every failure becomes a plain reason: no connection (a Wi-Fi login page counts as one), timed out,
+  too many requests (a short wait is waited out once), key refused, server trouble, or an answer the app doesn't
+  understand. Answers are kept in memory for a day. The ComicVine key is kept with the sign-in cookie (new named
+  secrets in `SecretsRepository`) and never appears in a log or error message. Settings › Find details (off by
+  default, V44): the switch, the three sources, the ComicVine key (saved, then checked with ComicVine at once),
+  "What is this?" and "How do I get a key?" dialogs, and what gets sent. Not on the web app. The series menu entry
+  and the search sheet come in steps 2 and 3.

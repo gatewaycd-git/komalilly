@@ -209,6 +209,22 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(largeCoverCache = large) }
     }
 
+    override fun getFindDetailsEnabled(): Flow<Boolean> {
+        return wrapper.state.map { it.findDetailsEnabled }.distinctUntilChanged()
+    }
+
+    override suspend fun putFindDetailsEnabled(enabled: Boolean) {
+        wrapper.transform { it.copy(findDetailsEnabled = enabled) }
+    }
+
+    override fun getFindDetailsSources(): Flow<Set<String>> {
+        return wrapper.state.map { it.findDetailsSources }.distinctUntilChanged()
+    }
+
+    override suspend fun putFindDetailsSources(sources: Set<String>) {
+        wrapper.transform { it.copy(findDetailsSources = sources) }
+    }
+
     override fun getShowSearchTab(): Flow<Boolean> {
         return wrapper.state.map { it.showSearchTab }.distinctUntilChanged()
     }

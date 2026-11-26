@@ -1,0 +1,93 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.finder
+
+import io.ktor.client.HttpClient
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import snd.komelia.http.APP_USER_AGENT
+import snd.komelia.settings.CommonSettingsRepository
+import snd.komelia.settings.SecretsRepository
+
+/** What checking a ComicVine key found. */
+enum class KeyCheck { WORKS, REFUSED, NO_CONNECTION, COULD_NOT_CHECK }
+
+/**
+ * "Find details" as the app sees it: whether it's on, which sources are used, the ComicVine key, and the [finder]
+ * that searches them. Off by default, and while off nothing is sent anywhere. Not on the web app.
+ */
+class FindDetails(
+    private val settings: CommonSettingsRepository,
+    private val secrets: SecretsRepository,
+    httpClient: HttpClient,
+) {
+    private val http = SourceHttp(httpClient, APP_USER_AGENT)
+    private val comicVine = ComicVineSource(http, apiKey = { secrets.getSecret(COMICVINE_KEY) })
+
+    val finder = Finder(
+        sources = listOf(AniListSource(http), MangaUpdatesSource(http), comicVine),
+        isEnabled = { settings.getFindDetailsEnabled().first() },
+        enabledSources = { sources.first() },
+    )
+
+    val enabled: Flow<Boolean> = settings.getFindDetailsEnabled()
+    val sources: Flow<Set<FinderSource>> = settings.getFindDetailsSources()
+        .map { names -> FinderSource.entries.filter { it.name in names }.toSet() }
+
+    private val _hasComicVineKey = MutableStateFlow(false)
+
+    /** A ComicVine key is saved (its value never leaves this class except to ComicVine). */
+    val hasComicVineKey: StateFlow<Boolean> = _hasComicVineKey.asStateFlow()
+
+    suspend fun initialize() {
+        _hasComicVineKey.value = !secrets.getSecret(COMICVINE_KEY).isNullOrBlank()
+    }
+
+    suspend fun setEnabled(enabled: Boolean) = settings.putFindDetailsEnabled(enabled)
+
+    suspend fun setSourceEnabled(source: FinderSource, enabled: Boolean) {
+        val now = sources.first()
+        val next = if (enabled) now + source else now - source
+        settings.putFindDetailsSources(next.map { it.name }.toSet())
+    }
+
+    /** Saves [key] (trimmed) and checks it with ComicVine straight away. A blank key removes the saved one. */
+    suspend fun saveComicVineKey(key: String): KeyCheck? {
+        val k = key.trim()
+        if (k.isEmpty()) {
+            removeComicVineKey()
+            return null
+        }
+        secrets.setSecret(COMICVINE_KEY, k)
+        _hasComicVineKey.value = true
+        finder.forget()
+        return check(k)
+    }
+
+    suspend fun removeComicVineKey() {
+        secrets.deleteSecret(COMICVINE_KEY)
+        _hasComicVineKey.value = false
+        finder.forget()
+    }
+
+    /** Checks the saved key again (null when none is saved). */
+    suspend fun checkComicVineKey(): KeyCheck? = secrets.getSecret(COMICVINE_KEY)?.let { check(it) }
+
+    private suspend fun check(key: String): KeyCheck = try {
+        comicVine.checkKey(key)
+        KeyCheck.WORKS
+    } catch (e: SourceProblem) {
+        when (e) {
+            is SourceProblem.BadKey -> KeyCheck.REFUSED
+            is SourceProblem.Offline, is SourceProblem.TimedOut -> KeyCheck.NO_CONNECTION
+            else -> KeyCheck.COULD_NOT_CHECK
+        }
+    }
+
+    private companion object {
+        const val COMICVINE_KEY = "find-details.comicvine-key"
+    }
+}

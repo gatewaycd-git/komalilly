@@ -30,4 +30,16 @@ class AndroidSecretsRepository(
 
     override suspend fun deleteApiKey(url: String) {
     }
+
+    override suspend fun getSecret(name: String): String? = preferences.getString(SECRET_PREFIX + name, null)
+
+    override suspend fun setSecret(name: String, value: String) {
+        preferences.edit { putString(SECRET_PREFIX + name, value) }
+    }
+
+    override suspend fun deleteSecret(name: String) {
+        preferences.edit { remove(SECRET_PREFIX + name) }
+    }
 }
+
+private const val SECRET_PREFIX = "secret:"
