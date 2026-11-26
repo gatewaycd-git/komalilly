@@ -110,8 +110,7 @@ class TaskHandler(
             is TaskData.DownloadBookCancel -> downloadManager.cancelBookDownload(task.bookId)
             is TaskData.DeleteBookFiles -> {
                 // never delete anything inside a local library folder (deleting also prunes emptied parent folders)
-                val localFolders = localLibraryRepository.findAll().map { it.folder }
-                if (LocalFolderGuard.isInside(task.file.locationKey(), localFolders)) {
+                if (LocalFolderGuard.isInside(task.file.locationKey(), localLibraryRepository.allLocalFolders())) {
                     logger.warn { "Refusing to delete ${task.file}: it is inside a local library folder" }
                 } else {
                     actions.get<BookDeleteFilesAction>().execute(task.file)

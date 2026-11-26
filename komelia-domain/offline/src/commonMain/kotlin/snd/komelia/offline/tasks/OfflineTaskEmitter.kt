@@ -121,10 +121,12 @@ class OfflineTaskEmitter(
     suspend fun deleteBookFiles(
         file: PlatformFile,
         priority: Int = DEFAULT_PRIORITY,
+        /** fork: the book's library: a local library's book files are never deleted, wherever they are */
+        libraryId: KomgaLibraryId? = null,
     ) {
+        if (libraryId != null && localLibraryRepository?.find(libraryId) != null) return
         // fork: checked here too, while the library is still known (removing a local library forgets its folder)
-        val localFolders = localLibraryRepository?.findAll()?.map { it.folder }.orEmpty()
-        if (LocalFolderGuard.isInside(file.locationKey(), localFolders)) return
+        if (LocalFolderGuard.isInside(file.locationKey(), localLibraryRepository.allLocalFolders())) return
         submitTask(
             TaskEntry(
                 priority = priority,
@@ -204,3 +206,7 @@ class OfflineTaskEmitter(
     }
 
 }
+
+/** fork: every folder the app reads in place: local libraries and folders of libraries. */
+suspend fun LocalLibraryRepository?.allLocalFolders(): List<String> =
+    if (this == null) emptyList() else findAll().map { it.folder } + findAllGroups().map { it.folder }

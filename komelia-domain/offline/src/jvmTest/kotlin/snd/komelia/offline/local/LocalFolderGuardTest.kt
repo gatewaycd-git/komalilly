@@ -24,6 +24,19 @@ class LocalFolderGuardTest {
     }
 
     @Test
+    fun documentInsideALibraryOfAFolderOfLibrariesIsProtected() {
+        // the library's folder is a document inside the picked tree; its files continue with an encoded separator
+        val tree = "content://com.android.externalstorage.documents/tree/primary%3ABooks%2FShelf"
+        val library = "$tree/document/primary%3ABooks%2FShelf%2FComics%202"
+        val book = "$library%2FBone%2FBone%2001.cbz"
+        assertTrue(LocalFolderGuard.isInside(book, library))
+        assertTrue(LocalFolderGuard.isInside("$library%2fBone%2fBone%2001.cbz", library))
+        assertTrue(LocalFolderGuard.isInside(book, tree))
+        // a sibling with the same start is still not inside
+        assertFalse(LocalFolderGuard.isInside("$tree/document/primary%3ABooks%2FShelf%2FComics%2020%2Fa.cbz", library))
+    }
+
+    @Test
     fun siblingFolderWithTheSamePrefixIsNotProtected() {
         assertFalse(LocalFolderGuard.isInside("/books/Comics2/Bone 01.cbz", "/books/Comics"))
         assertFalse(

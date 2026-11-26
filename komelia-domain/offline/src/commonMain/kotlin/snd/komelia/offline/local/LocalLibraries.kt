@@ -142,7 +142,8 @@ class LocalLibraries(
         return localLibraries.findAllGroups().map { group ->
             GroupOverview(
                 id = group.id,
-                name = access.displayName(group.folder) ?: access.displayPath(group.folder),
+                // a folder that can't be read has no name to ask for: its path still ends with it
+                name = access.displayName(group.folder) ?: folderName(group.folder),
                 place = access.displayPath(group.folder),
                 status = group.status,
                 lastScan = group.lastScanDate,
@@ -252,7 +253,15 @@ class LocalLibraries(
     fun rescanGroup(groupId: String): Job = scope.launch {
         mutableGroupScans.update { it + groupId }
         try {
-            val members = groupLock.withLock { syncGroup(groupId) }
+            val members = groupLock.withLock {
+                // a folder that can't be listed right now changes nothing: its libraries stay and scan as usual
+                // (each one shows as unreachable if its own folder can't be read)
+                runCatching { syncGroup(groupId) }.getOrElse { e ->
+                    if (e is CancellationException) throw e
+                    logger.warn(e) { "Couldn't list the folder of libraries $groupId" }
+                    localLibraries.findAll().filter { it.groupId == groupId }.map { it.libraryId }
+                }
+            }
             members.forEach { rescan(it).join() }
             localLibraries.findGroup(groupId)?.let { localLibraries.saveGroup(it.copy(lastScanDate = clock.now())) }
         } finally {
@@ -276,6 +285,9 @@ class LocalLibraries(
         }
         localLibraries.saveGroup(group.copy(status = LocalLibraryStatus.READY))
         val children = access.list(group.folder).filterNot { LocalNames.isHidden(it.name) }
+        // nothing at all where there were libraries: more likely a storage hiccup than an emptied folder, so
+        // nothing is removed (each library shows as unreachable if its folder really is gone)
+        if (children.isEmpty() && members.isNotEmpty()) return members.map { it.libraryId }
         val folders = children.filter { it.isDirectory }
         val looseBooks = children.any { !it.isDirectory && LocalNames.bookKind(it.name) != null }
 
@@ -302,7 +314,11 @@ class LocalLibraries(
                 kept += member.libraryId
             } else kept += addMember(group, folder.key, LocalNames.seriesName(folder.name), rootOnly = false)
         }
-        unmatched.forEach { removeMember(it) }
+        // only a library whose own folder really can't be read is removed: a listing that missed a folder
+        // (a slow storage provider) must not take a library with it
+        for (member in unmatched) {
+            if (access.isReachable(member.folder)) kept += member.libraryId else removeMember(member)
+        }
         return kept
     }
 

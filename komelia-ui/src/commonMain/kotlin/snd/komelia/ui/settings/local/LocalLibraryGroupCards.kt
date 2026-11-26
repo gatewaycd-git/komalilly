@@ -41,6 +41,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_group_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_group_empty
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_group_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_member_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove_group_body
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove_group_title
@@ -197,6 +198,8 @@ private fun GroupCard(
                             row.forEach { library ->
                                 MemberLine(
                                     library = library,
+                                    // when the whole folder is gone the card says so once, above the lines
+                                    groupUnreachable = unreachable,
                                     scan = scans[library.libraryId],
                                     shown = library.libraryId !in hidden,
                                     onShownChange = onShownChange?.let { change ->
@@ -241,6 +244,7 @@ private fun GroupCard(
 @Composable
 private fun MemberLine(
     library: LocalLibraries.Overview,
+    groupUnreachable: Boolean,
     scan: LocalLibraries.ScanProgress?,
     shown: Boolean,
     onShownChange: ((Boolean) -> Unit)?,
@@ -266,8 +270,10 @@ private fun MemberLine(
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (shown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val unreachable = library.status == LocalLibraryStatus.UNREACHABLE && scan == null && !groupUnreachable
             Text(
                 when {
+                    unreachable -> stringResource(Res.string.local_libraries_member_unreachable)
                     scan != null && scan.total > 0 ->
                         stringResource(Res.string.local_libraries_scanning, scan.done, scan.total)
                     scan != null || library.status == LocalLibraryStatus.SCANNING ->
@@ -279,7 +285,8 @@ private fun MemberLine(
                     )
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (unreachable) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         val renameLabel = stringResource(Res.string.local_libraries_rename_library, library.name)

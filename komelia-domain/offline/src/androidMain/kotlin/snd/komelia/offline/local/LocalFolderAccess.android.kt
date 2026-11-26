@@ -4,6 +4,7 @@ package snd.komelia.offline.local
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import io.github.vinceglb.filekit.AndroidFile
@@ -143,6 +144,8 @@ actual class LocalFolderAccess actual constructor() {
         if (!isContent(folderKey)) return
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         runCatching { resolver.releasePersistableUriPermission(Uri.parse(folderKey), flags) }
+            .onSuccess { Log.i(TAG, "Gave back access to $folderKey") }
+            .onFailure { Log.w(TAG, "Couldn't give back access to $folderKey", it) }
     }
 
     actual fun locationKey(file: PlatformFile): String = when (val f = file.androidFile) {
@@ -210,3 +213,5 @@ actual class LocalFolderAccess actual constructor() {
         )
     }
 }
+
+private const val TAG = "LocalFolderAccess"

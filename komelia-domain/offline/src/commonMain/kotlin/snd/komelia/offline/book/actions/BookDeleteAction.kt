@@ -43,7 +43,7 @@ class BookDeleteAction(
                 // the series is still partly downloaded: keep listing this book offline, as unavailable
                 bookRepository.save(existing.toMetadataOnly())
                 komgaEvents.emit(BookChanged(existing.id, existing.seriesId, existing.libraryId))
-                taskEmitter.deleteBookFiles(existing.fileDownloadPath)
+                taskEmitter.deleteBookFiles(existing.fileDownloadPath, libraryId = existing.libraryId)
                 return
             }
             // last downloaded book of the series: its metadata-only siblings go with it
@@ -68,7 +68,7 @@ class BookDeleteAction(
         } else {
             komgaEvents.emit(BookChanged(book.id, book.seriesId, book.libraryId))
         }
-        if (book.fileDownloaded) taskEmitter.deleteBookFiles(book.fileDownloadPath)
+        if (book.fileDownloaded) taskEmitter.deleteBookFiles(book.fileDownloadPath, libraryId = book.libraryId)
 
         // that was the series' last book (download and listed siblings are gone): drop the empty series too
         if (bookRepository.findAll(book.seriesId).isEmpty()) {

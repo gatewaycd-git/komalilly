@@ -293,6 +293,13 @@ automated tests, they are named.
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Removing a folder of libraries can't delete books**: on Android, removing a folder of libraries (first build,
+  86eec9f0) deleted some of its book files. The guard that refuses deleting inside a local library didn't recognise
+  files inside a library that is itself a folder within the picked folder (their addresses continue with an encoded
+  "%2F", not "/"). Now three checks: the guard understands encoded separators, it also covers folders of libraries,
+  and a local library's book never asks for its file to be deleted at all. A scan that can't list the folder of
+  libraries (or finds it empty) changes nothing, and a library is only removed when its own folder is really gone;
+  each library inside says when its folder can't be reached. Giving back folder access is logged.
 - **A folder of local libraries**: after picking a folder, the add sheet offers "One library" (each folder inside is
   a series, as before) or "A library per folder" (each folder inside is a library with its own series folders),
   and picks the one the folder's layout suggests, listing the libraries it found. Book files lying in the folder

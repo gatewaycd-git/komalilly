@@ -1494,6 +1494,7 @@
     <string name="local_libraries_remove_group_title">Remove %1$s and its libraries?</string>
     <string name="local_libraries_remove_group_body">Its libraries, with their series, books and reading progress, leave Komalilly. Nothing in the folder is deleted, and your edits and progress stay in its .komalilly folders, so adding the folder again brings them back.</string>
     <string name="local_libraries_rename_library">Rename %1$s</string>
+    <string name="local_libraries_member_unreachable">Can't reach its folder. Its books stay listed but can't be opened. Rescan once it's back.</string>
     <string name="welcome_add_local_library">Add a local library</string>
     <string name="local_help_link">How local libraries work</string>
     <string name="local_help_title">How local libraries work</string>

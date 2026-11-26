@@ -247,4 +247,42 @@ class LocalLibrariesTest {
         assertEquals(idsBefore, runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet())
         assertEquals(LocalLibraryStatus.READY, runBlocking { repos.localLibraryRepository.findGroup(id) }?.status)
     }
+
+    @Test
+    fun anEmptiedFolderOfLibrariesRemovesNothing() {
+        shelfOfLibraries()
+        val id = addShelf()
+        val idsBefore = runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet()
+        // everything inside gone at once: more likely a storage hiccup than meant
+        shelf.listFiles()!!.forEach { it.deleteRecursively() }
+
+        runBlocking { local.rescanGroup(id).join() }
+
+        val members = runBlocking { repos.localLibraryRepository.findAll() }
+        assertEquals(idsBefore, members.map { it.libraryId }.toSet())
+        // the libraries whose folders are gone say so; the loose-books one reads the (still there) group folder
+        assertTrue(members.filterNot { it.rootFilesOnly }.all { it.status == LocalLibraryStatus.UNREACHABLE })
+    }
+
+    @Test
+    fun aFolderOfLibrariesThatComesBackKeepsItsLibraries() {
+        shelfOfLibraries()
+        val id = addShelf()
+        val idsBefore = runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet()
+        val away = temp.resolve("away")
+        assertTrue(shelf.renameTo(away))
+
+        runBlocking { local.rescanGroup(id).join() }
+        val whileGone = runBlocking { repos.localLibraryRepository.findAll() }
+        assertEquals(idsBefore, whileGone.map { it.libraryId }.toSet(), "an unreachable folder removes nothing")
+        assertTrue(whileGone.all { it.status == LocalLibraryStatus.UNREACHABLE })
+
+        assertTrue(away.renameTo(shelf)) // the drive is plugged in again
+        assertEquals(
+            mapOf("Comics" to setOf("Bone", "Saga"), "Manga" to setOf("Akira"), "Shelf" to setOf("Shelf")),
+            shelfContents(id),
+        )
+        assertEquals(idsBefore, runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet())
+        assertTrue(runBlocking { repos.localLibraryRepository.findAll() }.all { it.status == LocalLibraryStatus.READY })
+    }
 }

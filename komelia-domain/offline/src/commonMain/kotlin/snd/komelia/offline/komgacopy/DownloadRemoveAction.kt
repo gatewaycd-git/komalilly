@@ -48,7 +48,7 @@ class DownloadRemoveAction(
         // the page list and reading map are only needed to read the file
         mediaRepository.find(bookId)?.let { mediaRepository.save(it.copy(pages = emptyList(), extension = null)) }
         komgaEvents.emit(KomgaEvent.BookChanged(book.id, book.seriesId, book.libraryId))
-        taskEmitter.deleteBookFiles(book.fileDownloadPath)
+        taskEmitter.deleteBookFiles(book.fileDownloadPath, libraryId = book.libraryId)
     }
 
     suspend fun removeSeries(seriesId: KomgaSeriesId) {

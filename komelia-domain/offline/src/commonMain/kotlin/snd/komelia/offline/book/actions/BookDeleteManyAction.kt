@@ -38,7 +38,7 @@ class BookDeleteManyAction(
 
         books.forEach { book ->
             komgaEvents.emit(BookDeleted(book.id, book.seriesId, book.libraryId))
-            if (book.fileDownloaded) taskEmitter.deleteBookFiles(book.fileDownloadPath)
+            if (book.fileDownloaded) taskEmitter.deleteBookFiles(book.fileDownloadPath, libraryId = book.libraryId)
         }
     }
 }
