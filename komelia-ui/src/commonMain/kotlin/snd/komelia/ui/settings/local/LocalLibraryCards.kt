@@ -221,7 +221,13 @@ private fun LibraryCard(
                         Button(onClick = onChooseAgain) {
                             Text(stringResource(Res.string.local_libraries_choose_again))
                         }
-                        OutlinedButton(onClick = onRemove) { Text(stringResource(Res.string.local_libraries_remove)) }
+                        OutlinedButton(onClick = onRemove) {
+                            // fork: red like the folder card's Remove and the Komga card's Log out
+                            Text(
+                                stringResource(Res.string.local_libraries_remove),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
 
@@ -262,7 +268,13 @@ private fun LibraryCard(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onRescan) { Text(stringResource(Res.string.local_libraries_rescan)) }
                         OutlinedButton(onClick = onRename) { Text(stringResource(Res.string.local_libraries_rename)) }
-                        OutlinedButton(onClick = onRemove) { Text(stringResource(Res.string.local_libraries_remove)) }
+                        OutlinedButton(onClick = onRemove) {
+                            // fork: red like the folder card's Remove and the Komga card's Log out
+                            Text(
+                                stringResource(Res.string.local_libraries_remove),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
             }

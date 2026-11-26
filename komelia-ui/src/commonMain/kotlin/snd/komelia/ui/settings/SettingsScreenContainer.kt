@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -48,23 +50,43 @@ import snd.komelia.ui.platform.VerticalScrollbar
  *  (Appearance > Palette) can bring the main page back to where it was. */
 val LocalSettingsScroll = compositionLocalOf<ScrollState?> { null }
 
+/**
+ * fork: [bottomBar] stays at the bottom of the page while [content] scrolls above it (Accounts & libraries keeps
+ * its Add button and note there).
+ */
 @Composable
 fun SettingsScreenContainer(
     title: String,
+    bottomBar: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val platform = LocalPlatform.current
     when {
         // fork: a section shown in the right-hand pane of the tablet Settings
-        platform == MOBILE && LocalSettingsInPane.current -> PaneContainer(title, content)
-        platform == MOBILE -> MobileContainer(title, content)
-        else -> DesktopContainer(title, content)
+        platform == MOBILE && LocalSettingsInPane.current -> PaneContainer(title, bottomBar, content)
+        platform == MOBILE -> MobileContainer(title, bottomBar, content)
+        else -> DesktopContainer(title, bottomBar, content)
     }
+}
+
+/** fork: the pinned area under a page's scrolling content, with a line above it. */
+@Composable
+private fun PinnedBottom(horizontalPadding: Dp, bottomBar: @Composable ColumnScope.() -> Unit) {
+    HorizontalDivider()
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        content = bottomBar,
+    )
 }
 
 /** A Settings section in the tablet's right-hand pane: back arrow only on pages opened from the section. */
 @Composable
-private fun PaneContainer(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun PaneContainer(
+    title: String,
+    bottomBar: (@Composable ColumnScope.() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val navigator = LocalNavigator.currentOrThrow
     val paneScroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
@@ -79,18 +101,24 @@ private fun PaneContainer(title: String, content: @Composable ColumnScope.() -> 
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
         }
         Column(
-            modifier = Modifier.weight(1f, false).imePadding().verticalScroll(paneScroll)
+            // fork: with a pinned bottom the content takes all the room above it, so the bottom stays at the bottom
+            modifier = Modifier.weight(1f, fill = bottomBar != null).imePadding().verticalScroll(paneScroll)
                 .padding(horizontal = 16.dp, vertical = 6.dp).widthIn(max = 1400.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             CompositionLocalProvider(LocalSettingsScroll provides paneScroll) { content() }
         }
+        bottomBar?.let { PinnedBottom(16.dp, it) }
     }
     if (navigator.canPop) BackPressHandler { navigator.pop() }
 }
 
 @Composable
-private fun MobileContainer(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun MobileContainer(
+    title: String,
+    bottomBar: (@Composable ColumnScope.() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val navigator = LocalNavigator.currentOrThrow
     val mobileScroll = rememberScrollState()
     Column(Modifier.padding()) {
@@ -109,11 +137,13 @@ private fun MobileContainer(title: String, content: @Composable ColumnScope.() -
         HorizontalDivider()
 
         Column(
-            modifier = Modifier.weight(1f, false).imePadding().verticalScroll(mobileScroll).padding(10.dp),
+            modifier = Modifier.weight(1f, fill = bottomBar != null).imePadding().verticalScroll(mobileScroll)
+                .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             CompositionLocalProvider(LocalSettingsScroll provides mobileScroll) { content() }
         }
+        bottomBar?.let { PinnedBottom(10.dp, it) }
 
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
     }
@@ -121,13 +151,22 @@ private fun MobileContainer(title: String, content: @Composable ColumnScope.() -
 }
 
 @Composable
-private fun DesktopContainer(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun DesktopContainer(
+    title: String,
+    bottomBar: (@Composable ColumnScope.() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val scrollState = rememberScrollState()
-    Box(Modifier.background(MaterialTheme.colorScheme.surface)) {
-        Box(Modifier.fillMaxSize().verticalScroll(scrollState)) {
-            CompositionLocalProvider(LocalSettingsScroll provides scrollState) { DesktopContent(title, content) }
+    Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
+        Box(Modifier.weight(1f)) {
+            Box(Modifier.fillMaxSize().verticalScroll(scrollState)) {
+                CompositionLocalProvider(LocalSettingsScroll provides scrollState) { DesktopContent(title, content) }
+            }
+            VerticalScrollbar(scrollState, Modifier.align(Alignment.TopEnd))
         }
-        VerticalScrollbar(scrollState, Modifier.align(Alignment.TopEnd))
+        if (bottomBar != null) {
+            Column(Modifier.widthIn(max = settingsDesktopContentWidth)) { PinnedBottom(30.dp, bottomBar) }
+        }
     }
 }
 

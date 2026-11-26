@@ -47,7 +47,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_use_off
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_whats_komga
 import org.jetbrains.compose.resources.stringResource
 
-private const val KOMGA_URL = "https://komga.org"
+// fork: also linked from Settings > Accounts & libraries
+internal const val KOMGA_URL = "https://komga.org"
 
 /**
  * First thing shown when there's no saved login (first launch, or after logging out of the last account),

@@ -12,6 +12,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalUriHandler
+import snd.komelia.ui.common.components.TextButton
+import snd.komelia.ui.login.KOMGA_URL
+import snd.komelia.ui.login.LocalLibrariesHelpDialog
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_whats_komga
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_help_link
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -144,14 +150,39 @@ private fun AccountsLibrariesContent(
     var confirmLogout by remember { mutableStateOf(false) }
     var confirmSwitch by remember { mutableStateOf(false) }
 
-    SettingsScreenContainer(stringResource(Res.string.accounts_libraries_title)) {
+    var showLocalHelp by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
+    SettingsScreenContainer(
+        title = stringResource(Res.string.accounts_libraries_title),
+        // fork: the Add button and the note stay at the bottom while the cards scroll
+        bottomBar = {
+            AddButton(stringResource(Res.string.accounts_add)) { adding = true }
+            if (localVm != null) {
+                Text(
+                    stringResource(Res.string.accounts_footer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
+        },
+    ) {
         Text(
             stringResource(Res.string.accounts_libraries_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
-        Spacer(Modifier.height(12.dp))
+        // fork: the welcome screen's two explainers
+        FlowRow {
+            TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
+                Text(stringResource(Res.string.welcome_whats_komga))
+            }
+            if (localVm != null) TextButton(onClick = { showLocalHelp = true }) {
+                Text(stringResource(Res.string.local_help_link))
+            }
+        }
+        Spacer(Modifier.height(4.dp))
         BoxWithConstraints {
             val wide = maxWidth >= 640.dp
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -174,19 +205,10 @@ private fun AccountsLibrariesContent(
                 ) {
                     TypeTag(Icons.Default.TabletAndroid, stringResource(Res.string.accounts_tag_device), komga = false)
                 }
-                AddButton(stringResource(Res.string.accounts_add)) { adding = true }
             }
         }
-        if (localVm != null) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(Res.string.accounts_footer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-        }
     }
+    if (showLocalHelp) LocalLibrariesHelpDialog(onDismiss = { showLocalHelp = false })
 
     if (adding) {
         ModalBottomSheet(

@@ -300,6 +300,14 @@ automated tests, they are named.
   and a local library's book never asks for its file to be deleted at all. A scan that can't list the folder of
   libraries (or finds it empty) changes nothing, and a library is only removed when its own folder is really gone;
   each library inside says when its folder can't be reached. Giving back folder access is logged.
+- **"How local libraries work" rewritten**: a full guide written for people at home with files but not technical:
+  adding a library, both ways a folder can be set up (one library, or a library per folder, each with an example
+  folder tree), books and pages, rescans and missing books, that files are never changed and where edits and
+  progress are kept, what happens when a folder can't be reached, supported files, and what can't be added.
+- **Accounts & libraries**: "What's Komga?" and "How local libraries work" sit under the page's introduction (as on
+  the welcome screen); the Add button and the note under it stay pinned at the bottom while the cards scroll
+  (SettingsScreenContainer takes a pinned bottomBar on phones, the tablet pane and desktop); Remove is red on
+  every local library card, like Log out.
 - **The add-library sheet scrolls**: on a phone on its side the "Add and scan" button was below the edge of the
   sheet and couldn't be reached.
 - **A folder of local libraries**: after picking a folder, the add sheet offers "One library" (each folder inside is
