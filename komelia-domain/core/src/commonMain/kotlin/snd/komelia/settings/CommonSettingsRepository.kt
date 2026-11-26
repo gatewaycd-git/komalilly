@@ -98,6 +98,10 @@ interface CommonSettingsRepository {
     fun getAllowPlainHttp(): Flow<Boolean>
     suspend fun putAllowPlainHttp(allow: Boolean)
 
+    /** Keep up to 256 MB of covers on the device instead of 64 MB. Read once at start-up. */
+    fun getLargeCoverCache(): Flow<Boolean>
+    suspend fun putLargeCoverCache(large: Boolean)
+
     fun getShowSearchTab(): Flow<Boolean>
     suspend fun putShowSearchTab(show: Boolean)
 

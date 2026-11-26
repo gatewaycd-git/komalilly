@@ -201,6 +201,14 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(allowPlainHttp = allow) }
     }
 
+    override fun getLargeCoverCache(): Flow<Boolean> {
+        return wrapper.state.map { it.largeCoverCache }.distinctUntilChanged()
+    }
+
+    override suspend fun putLargeCoverCache(large: Boolean) {
+        wrapper.transform { it.copy(largeCoverCache = large) }
+    }
+
     override fun getShowSearchTab(): Flow<Boolean> {
         return wrapper.state.map { it.showSearchTab }.distinctUntilChanged()
     }

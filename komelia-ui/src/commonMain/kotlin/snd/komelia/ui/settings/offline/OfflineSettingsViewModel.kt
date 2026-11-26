@@ -6,6 +6,7 @@ import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import kotlinx.coroutines.flow.first
+import snd.komelia.settings.CommonSettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import cafe.adriel.voyager.core.model.ScreenModel
@@ -45,9 +46,18 @@ class OfflineSettingsViewModel(
     private val komgaCopySync: KomgaCopySync?,
     /** fork: Go online asks the server first */
     private val serverHeartbeat: ServerHeartbeat?,
+    private val settingsRepository: CommonSettingsRepository,
 ) : ScreenModel {
     /** How far a copy being made is (null when none is). */
     val komgaCopyProgress = komgaCopySync?.progress
+
+    /** fork: "Keep more covers": a 256 MB cover cache instead of 64 MB, used from the next start (off by default) */
+    val largeCoverCache = settingsRepository.getLargeCoverCache()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+
+    fun onLargeCoverCacheChange(large: Boolean) = appNotifications.runCatchingToNotifications(screenModelScope) {
+        settingsRepository.putLargeCoverCache(large)
+    }
 
     /** fork: "Keep a copy of the Komga library list" (on by default) */
     val komgaCopyEnabled = offlineSettingsRepository.getKomgaCopyEnabled()

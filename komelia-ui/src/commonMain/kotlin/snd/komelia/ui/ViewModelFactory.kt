@@ -939,7 +939,6 @@ class ViewModelFactory(
             onnxModelDownloader = dependencies.onnxModelDownloader,
 
             coilMemoryCache = dependencies.coilImageLoader.memoryCache,
-            coilDiskCache = dependencies.coilImageLoader.diskCache,
             readerDiskCache = dependencies.bookImageLoader.diskCache,
         )
     }
@@ -963,6 +962,7 @@ class ViewModelFactory(
             komgaCopyDropAction = offlineDependencies.actions.get(),
             komgaCopySync = offlineDependencies.komgaCopySync,
             serverHeartbeat = dependencies.serverHeartbeat,
+            settingsRepository = dependencies.appRepositories.settingsRepository,
         )
     }
 

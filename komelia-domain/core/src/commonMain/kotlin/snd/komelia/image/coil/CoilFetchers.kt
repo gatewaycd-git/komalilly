@@ -43,8 +43,10 @@ class KomgaBookDefaultThumbnailFetcher(
     private val bookId: KomgaBookId,
     decoder: CoilAwareDecoder,
     options: Options,
+    private val savedCovers: SavedCovers? = null,
 ) : CoilFetcher(decoder, options) {
-    override suspend fun fetchBytes() = bookApi.getDefaultThumbnail(bookId)
+    // fork: no cover of its own (a Komga book not downloaded, offline): the one saved when it was last shown online
+    override suspend fun fetchBytes() = bookApi.getDefaultThumbnail(bookId) ?: savedCovers?.book(bookId)
 }
 
 class KomgaBookThumbnailFetcher(
@@ -62,8 +64,10 @@ class KomgaSeriesDefaultThumbnailFetcher(
     private val seriesId: KomgaSeriesId,
     decoder: CoilAwareDecoder,
     options: Options,
+    private val savedCovers: SavedCovers? = null,
 ) : CoilFetcher(decoder, options) {
-    override suspend fun fetchBytes() = seriesApi.getDefaultThumbnail(seriesId)
+    // fork: no cover of its own (a Komga series not downloaded, offline): the one saved when it was last shown online
+    override suspend fun fetchBytes() = seriesApi.getDefaultThumbnail(seriesId) ?: savedCovers?.series(seriesId)
 }
 
 class KomgaSeriesThumbnailFetcher(

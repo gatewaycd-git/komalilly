@@ -65,6 +65,8 @@ data class AppSettings(
     val useNewLookups: Boolean = true,
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */
     val allowPlainHttp: Boolean = false,
+    /** fork: up to 256 MB of covers kept on the device instead of 64 MB (V43). */
+    val largeCoverCache: Boolean = false,
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

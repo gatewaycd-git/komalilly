@@ -73,6 +73,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[hiddenLibraries] = settings.hiddenLibraries.sorted().joinToString(",").ifEmpty { null }
                 it[useNewLookups] = settings.useNewLookups
                 it[allowPlainHttp] = settings.allowPlainHttp
+                it[largeCoverCache] = settings.largeCoverCache
                 it[textSize] = settings.textSize.name
                 it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
@@ -143,6 +144,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             lastOpenedBookId = get(AppSettingsTable.lastOpenedBookId),
             useNewLookups = get(AppSettingsTable.useNewLookups),
             allowPlainHttp = get(AppSettingsTable.allowPlainHttp),
+            largeCoverCache = get(AppSettingsTable.largeCoverCache),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let(::instantOrNull),

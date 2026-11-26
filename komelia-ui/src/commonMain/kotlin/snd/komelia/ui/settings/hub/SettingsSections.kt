@@ -77,6 +77,7 @@ import snd.komelia.ui.settings.imagereader.ImageReaderSettingsContent
 import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
 import snd.komelia.ui.settings.offline.downloads.DownloadsScreen
 import snd.komelia.ui.settings.offline.downloads.KomgaCopySwitch
+import snd.komelia.ui.settings.offline.downloads.LargeCoverCacheSwitch
 import snd.komelia.ui.settings.offline.downloads.OfflineDownloadsContent
 import snd.komelia.ui.settings.offline.logs.OfflineLogsContent
 import snd.komelia.ui.settings.offline.storage.StorageScreen
@@ -277,6 +278,10 @@ class DownloadsOfflineSettingsScreen : Screen {
                 enabled = vm.komgaCopyEnabled.collectAsState().value,
                 onChange = vm::onKomgaCopyChange,
                 progress = vm.komgaCopyProgress?.collectAsState()?.value,
+            )
+            LargeCoverCacheSwitch(
+                enabled = vm.largeCoverCache.collectAsState().value,
+                onChange = vm::onLargeCoverCacheChange,
             )
         }
     }

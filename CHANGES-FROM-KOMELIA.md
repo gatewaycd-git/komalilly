@@ -819,3 +819,13 @@ automated tests, they are named.
   `runComposeUiTest`. Left as they are: copying an error's details uses the old clipboard API (the new one needs
   separate code for Android, desktop and web); the Komf browser extension's live-events session (Komf is set aside);
   a deprecation inside the Android Gradle plugin and two in the `compose-sonner` submodule (not our code).
+- **Covers when the server is down, and a bigger cover cache**: covers are kept by the HTTP client's disk cache;
+  Komga marks them "check before reusing" (each cover shown asks "changed?" and gets a short "no" when it hasn't).
+  Komga's "must-revalidate" is dropped from cover answers before they're saved, and when the server doesn't answer
+  (or answers 5xx) a cover is taken from the cache alone (`SavedCoverFallback.kt`), so cards keep their covers;
+  everything else still fails as before so the app notices the server is down. Offline (where a server that is
+  down sends the app), a Komga series or book that isn't downloaded takes its saved cover from the cache too
+  (`SavedCovers.kt`, a client that asks the cache only and never the network), so greyed-out cards keep their
+  covers. Covers saved before this change are used offline once they've been shown online again. Settings › Downloads & offline ›
+  "Keep more covers" (off by default, V43) makes the cache 256 MB instead of 64 MB from the next start. Coil's own
+  disk cache is gone: our fetchers hand Coil decoded images, so it was never written, only cleared at every start.

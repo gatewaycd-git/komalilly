@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.onEach
@@ -64,6 +65,10 @@ import snd.komelia.image.coil.CoilAwareDecoder
 import snd.komelia.image.coil.CoilDecoder
 import snd.komelia.image.coil.FileMapper
 import snd.komelia.image.coil.KomeliaFetcherFactory
+import snd.komelia.image.coil.SavedCovers
+import io.ktor.client.plugins.DefaultRequest
+import io.ktor.client.request.header
+import io.ktor.http.HttpHeaders
 import snd.komelia.image.processing.ColorCorrectionStep
 import snd.komelia.image.processing.CropBordersStep
 import snd.komelia.image.processing.ImageProcessingPipeline
@@ -111,7 +116,11 @@ abstract class AppModule {
             if (!enforcePlainHttpSetting) this
             else config { install(PlainHttpGuard) { isAllowed = { allowPlainHttp.value } } }
         }
-        val ktor = createKtorClient().guardPlainHttp()
+        // fork: covers live in the HTTP client's disk cache; "Keep more covers" makes it bigger (read at start-up)
+        val coverCacheBytes =
+            if (appRepositories.settingsRepository.getLargeCoverCache().first()) LARGE_COVER_CACHE_BYTES
+            else COVER_CACHE_BYTES
+        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp()
         val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp()
 
         val updateClient = UpdateClient(
@@ -152,6 +161,23 @@ abstract class AppModule {
             .cookieStorage(cookiesStorage)
             .apiKey { apiKeyStore.apiKey }
             .build()
+
+        // fork: the same client asking the HTTP cache only, never the network: covers saved while online, for
+        // Komga series and books that have none offline (see SavedCovers)
+        val savedCovers = if (!hasCoverCache) null else {
+            val cacheOnly = KomgaClientFactory.Builder()
+                .ktor(ktor.config {
+                    install(DefaultRequest) { header(HttpHeaders.CacheControl, "only-if-cached, max-stale=2147483647") }
+                })
+                .baseUrl { baseUrl.value }
+                .cookieStorage(cookiesStorage)
+                .apiKey { apiKeyStore.apiKey }
+                .build()
+            SavedCovers(
+                seriesCover = { cacheOnly.seriesClient().getDefaultThumbnail(it) },
+                bookCover = { cacheOnly.bookClient().getDefaultThumbnail(it) },
+            )
+        }
 
         val komfClientFactory = KomfClientFactory.Builder()
             .baseUrl { komfUrl.value }
@@ -348,12 +374,12 @@ abstract class AppModule {
             komfMangaBaka = komfClientFactory.mangaBaka(),
             context = androidContext,
             decoder = imageDecoder,
+            savedCovers = savedCovers,
         )
 
         val komgaEvents = ManagedKomgaEvents(
             komgaApi = komgaApi,
             memoryCache = coil.memoryCache,
-            diskCache = coil.diskCache,
             libraryApi = komgaApi.map { it.libraryApi },
             komgaSharedState = komgaSharedState
         )
@@ -402,6 +428,8 @@ abstract class AppModule {
 
     /** False where the platform decides the scheme itself (the web app runs on the server's own page). */
     protected open val enforcePlainHttpSetting: Boolean = true
+    /** fork: covers are kept by our HTTP client's disk cache (not the web app, where the browser caches). */
+    protected open val hasCoverCache: Boolean = true
     protected open suspend fun beforeInit() = Unit
     protected open suspend fun afterInit(dependencies: DependencyContainer) = Unit
 
@@ -470,26 +498,22 @@ abstract class AppModule {
         komfMangaBaka: KomfMangaBakaClient,
         context: PlatformContext,
         decoder: KomeliaImageDecoder,
+        savedCovers: SavedCovers?,
     ): ImageLoader {
 
         val timed = measureTimedValue {
-            val diskCache = getCoilCacheDirectory()?.let { kotlinxPath ->
-                DiskCache.Builder()
-                    // kotlinx -> okio path
-                    .directory(kotlinxPath.toString().toPath())
-                    .build()
-            }
-            diskCache?.clear()
             val coilAwareDecoder = CoilAwareDecoder(decoder)
 
             ImageLoader.Builder(context)
                 .components {
                     add(FileMapper())
                     add(CoilDecoder.Factory(coilAwareDecoder))
-                    add(KomeliaFetcherFactory(komgaApi, komfMangaBaka, coilAwareDecoder))
+                    add(KomeliaFetcherFactory(komgaApi, komfMangaBaka, coilAwareDecoder, savedCovers))
                 }
                 .memoryCache(createCoilMemoryCache())
-                .diskCache { diskCache }
+                // fork: no Coil disk cache. Our fetchers hand Coil decoded images, which it never writes to disk;
+                // the cover bytes are kept by the HTTP client's cache instead (see createKtorClient)
+                .diskCache { null }
                 .build()
                 .also { loader -> SingletonImageLoader.setSafe { loader } }
         }
@@ -529,7 +553,8 @@ abstract class AppModule {
 
     protected abstract suspend fun createAppRepositories(): AppRepositories
     protected abstract suspend fun createOfflineRepositories(): OfflineRepositories?
-    protected abstract fun createKtorClient(): HttpClient
+    /** [coverCacheBytes]: size of the HTTP disk cache, where covers are kept (ignored where the browser caches). */
+    protected abstract fun createKtorClient(coverCacheBytes: Long): HttpClient
     protected abstract fun createKtorClientWithoutCache(): HttpClient
 
 
@@ -573,7 +598,6 @@ abstract class AppModule {
         settings: ImageReaderSettingsRepository,
     ): KomeliaPanelDetector?
 
-    protected abstract fun getCoilCacheDirectory(): Path?
     protected abstract fun createCoilMemoryCache(): MemoryCache?
     protected abstract fun getReaderCacheDirectory(): Path?
 
@@ -585,3 +609,6 @@ abstract class AppModule {
         komgaClientFactory: KomgaClientFactory,
     ): OfflineModule?
 }
+
+private const val COVER_CACHE_BYTES = 64 * 1024L * 1024L
+private const val LARGE_COVER_CACHE_BYTES = 256 * 1024L * 1024L

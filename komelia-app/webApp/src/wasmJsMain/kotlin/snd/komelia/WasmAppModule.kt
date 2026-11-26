@@ -52,6 +52,7 @@ class WasmAppModule(
 
     // the browser page's own scheme decides; the app's plain-HTTP switch is for the Android and desktop apps
     override val enforcePlainHttpSetting = false
+    override val hasCoverCache = false
 
 
     override suspend fun afterInit(dependencies: DependencyContainer) {
@@ -103,7 +104,7 @@ class WasmAppModule(
         return null
     }
 
-    override fun createKtorClient(): HttpClient {
+    override fun createKtorClient(coverCacheBytes: Long): HttpClient {
         return HttpClient(Js) {
             expectSuccess = true
             followRedirects = false
@@ -172,10 +173,6 @@ class WasmAppModule(
         modelDownloader: OnnxModelDownloader,
         settings: ImageReaderSettingsRepository
     ): KomeliaPanelDetector? {
-        return null
-    }
-
-    override fun getCoilCacheDirectory(): Path? {
         return null
     }
 

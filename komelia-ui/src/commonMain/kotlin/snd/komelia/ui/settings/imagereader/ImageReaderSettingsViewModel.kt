@@ -31,7 +31,6 @@ class ImageReaderSettingsViewModel(
     private val panelDetector: KomeliaPanelDetector?,
     private val onnxModelDownloader: OnnxModelDownloader?,
     private val coilMemoryCache: MemoryCache?,
-    private val coilDiskCache: DiskCache?,
     private val readerDiskCache: DiskCache?,
 ) : ScreenModel {
 
@@ -119,7 +118,6 @@ class ImageReaderSettingsViewModel(
 
     private fun clearImageCache() {
         coilMemoryCache?.clear()
-        coilDiskCache?.clear()
         readerDiskCache?.clear()
         upscaler?.clearCache()
     }

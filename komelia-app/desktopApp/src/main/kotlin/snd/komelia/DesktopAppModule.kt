@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.io.files.Path
 import okhttp3.Cache
+import snd.komelia.http.SavedCoverFallback
+import snd.komelia.http.savedCoverCacheControl
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import snd.komelia.AppDirectories.onnxRuntimeWorkingDir
@@ -118,12 +120,6 @@ class DesktopAppModule(
         .addInterceptor(HttpLoggingInterceptor { okHttpLogger.info { it } }
             .setLevel(HttpLoggingInterceptor.Level.BASIC))
         .build()
-    private val okHttpClient = okHttpClientWithoutCache.newBuilder().cache(
-        Cache(
-            directory = AppDirectories.okHttpCachePath.createDirectories().toFile(),
-            maxSize = 64 * 1024L * 1024L // 64 MiB
-        )
-    ).build()
 
     override suspend fun beforeInit() {
         if (DesktopPlatform.Current != DesktopPlatform.Linux) {
@@ -241,8 +237,21 @@ class DesktopAppModule(
         )
     }
 
-    override fun createKtorClient(): HttpClient {
-        return configureKtor(okHttpClient)
+    override fun createKtorClient(coverCacheBytes: Long): HttpClient {
+        val okHttpClient = okHttpClientWithoutCache.newBuilder()
+            .cache(Cache(AppDirectories.okHttpCachePath.createDirectories().toFile(), coverCacheBytes))
+            // fork: covers are saved without Komga's "must-revalidate", so SavedCoverFallback can use them offline
+            .addNetworkInterceptor { chain ->
+                val response = chain.proceed(chain.request())
+                val path = chain.request().url.encodedPath
+                when (val cacheControl = savedCoverCacheControl(path, response.header("Cache-Control"))) {
+                    null -> response
+                    else -> response.newBuilder().header("Cache-Control", cacheControl).build()
+                }
+            }
+            .build()
+        // fork: covers from the cache when the server doesn't answer
+        return configureKtor(okHttpClient).config { install(SavedCoverFallback) }
     }
 
     override fun createKtorClientWithoutCache(): HttpClient {
@@ -343,10 +352,6 @@ class DesktopAppModule(
         detector.initialize()
 
         return detector
-    }
-
-    override fun getCoilCacheDirectory(): Path {
-        return Path(AppDirectories.coilCachePath.toString())
     }
 
     override fun createCoilMemoryCache(): MemoryCache {

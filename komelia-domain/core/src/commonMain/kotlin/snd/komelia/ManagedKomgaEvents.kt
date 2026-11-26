@@ -1,6 +1,5 @@
 package snd.komelia
 
-import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineScope
@@ -43,7 +42,6 @@ class ManagedKomgaEvents(
     private val komgaSharedState: KomgaAuthenticationState,
 
     private val memoryCache: MemoryCache?,
-    private val diskCache: DiskCache?,
 ) {
     private val manageScope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
     private val broadcastScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -110,22 +108,18 @@ class ManagedKomgaEvents(
 
     private fun removeSeriesThumbnailCache(seriesId: KomgaSeriesId) {
         removeMemCacheValues(seriesId.value)
-        diskCache?.remove((seriesId.value))
     }
 
     private fun removeBookThumbnailCache(bookId: KomgaBookId) {
         removeMemCacheValues(bookId.value)
-        diskCache?.remove((bookId.value))
     }
 
     private fun removeCollectionThumbnailCache(collectionId: KomgaCollectionId) {
         removeMemCacheValues(collectionId.value)
-        diskCache?.remove((collectionId.value))
     }
 
     private fun removeReadListThumbnailCache(readListId: KomgaReadListId) {
         removeMemCacheValues(readListId.value)
-        diskCache?.remove((readListId.value))
 
     }
 

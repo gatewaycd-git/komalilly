@@ -57,6 +57,7 @@ object AppSettingsTable : Table("AppSettings") {
     val lastOpenedBookId = text("last_opened_book_id").nullable()
     val useNewLookups = bool("use_new_lookups")
     val allowPlainHttp = bool("allow_plain_http")
+    val largeCoverCache = bool("large_cover_cache")
     val textSize = text("text_size")
     val themeCustomTextOnAccent = text("theme_custom_text_on_accent")
     // column named for the first version of this setting; holds Browse's last chosen tab (true = Books)

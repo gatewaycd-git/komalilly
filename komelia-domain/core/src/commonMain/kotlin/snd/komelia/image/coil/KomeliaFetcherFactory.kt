@@ -19,6 +19,8 @@ class KomeliaFetcherFactory(
     private val komgaApi: StateFlow<KomgaApi>,
     private val komfMangaBaka: KomfMangaBakaClient,
     private val decoder: CoilAwareDecoder,
+    /** fork: covers saved by the HTTP cache, for Komga series and books with none offline (null on the web) */
+    private val savedCovers: SavedCovers? = null,
 ) : Fetcher.Factory<Any> {
 
     // fork: long but flat, one branch per kind of picture; split up it would read worse
@@ -33,7 +35,8 @@ class KomeliaFetcherFactory(
                 bookApi = komgaApi.value.bookApi,
                 bookId = data.bookId,
                 decoder = decoder,
-                options = options
+                options = options,
+                savedCovers = savedCovers,
             )
 
             is BookThumbnailRequest -> KomgaBookThumbnailFetcher(
@@ -48,7 +51,8 @@ class KomeliaFetcherFactory(
                 seriesApi = komgaApi.value.seriesApi,
                 seriesId = data.seriesId,
                 decoder = decoder,
-                options = options
+                options = options,
+                savedCovers = savedCovers,
             )
 
             is SeriesThumbnailRequest -> KomgaSeriesThumbnailFetcher(
