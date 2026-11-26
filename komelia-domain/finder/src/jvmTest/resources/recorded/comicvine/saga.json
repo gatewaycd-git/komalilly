@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 405,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 72,
+   "id": 46568,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/10/108980/2260155-saga__1__2012_.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/10/108980/2260155-saga__1__2012_.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/10/108980/2260155-saga__1__2012_.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/10/108980/2260155-saga__1__2012_.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/10/108980/2260155-saga__1__2012_.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/10/108980/2260155-saga__1__2012_.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/10/108980/2260155-saga__1__2012_.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/10/108980/2260155-saga__1__2012_.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/10/108980/2260155-saga__1__2012_.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/saga/4050-46568/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 52845,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3504250-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3504250-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3504250-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3504250-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3504250-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3504250-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3504250-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3504250-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3504250-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/saga/4050-52845/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 110032,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/6392032-sag1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/6392032-sag1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/6392032-sag1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/6392032-sag1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/6392032-sag1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/6392032-sag1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/6392032-sag1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/6392032-sag1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/6392032-sag1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/saga/4050-110032/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 10,
+   "id": 140385,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8284396-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8284396-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8284396-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8284396-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8284396-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8284396-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8284396-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8284396-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8284396-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4788/",
+    "id": 4788,
+    "name": "Urban Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/saga/4050-140385/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 104760,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11112/111121983/6079359-3070237579-saga-.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111121983/6079359-3070237579-saga-.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11112/111121983/6079359-3070237579-saga-.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11112/111121983/6079359-3070237579-saga-.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11112/111121983/6079359-3070237579-saga-.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11112/111121983/6079359-3070237579-saga-.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11112/111121983/6079359-3070237579-saga-.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11112/111121983/6079359-3070237579-saga-.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11112/111121983/6079359-3070237579-saga-.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/saga/4050-104760/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 142195,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8443127-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8443127-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8443127-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8443127-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8443127-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8443127-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8443127-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8443127-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8443127-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2010/",
+    "id": 2010,
+    "name": "Elvifrance"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/saga/4050-142195/",
+   "start_year": "1976",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "ヴィンランド･サガ\r\nVinrando Saga",
+   "count_of_issues": 29,
+   "id": 44141,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11154/111541464/8201477-9784063144239_w.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11154/111541464/8201477-9784063144239_w.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11154/111541464/8201477-9784063144239_w.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11154/111541464/8201477-9784063144239_w.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11154/111541464/8201477-9784063144239_w.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11154/111541464/8201477-9784063144239_w.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11154/111541464/8201477-9784063144239_w.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11154/111541464/8201477-9784063144239_w.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11154/111541464/8201477-9784063144239_w.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vinland Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2259/",
+    "id": 2259,
+    "name": "Kodansha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vinland-saga/4050-44141/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Сага про Вінланд\nVinland Saga",
+   "count_of_issues": 10,
+   "id": 163046,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/15776/9671932-vinlandsaga.png",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/15776/9671932-vinlandsaga.png",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/15776/9671932-vinlandsaga.png",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/15776/9671932-vinlandsaga.png",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/15776/9671932-vinlandsaga.png",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/9671932-vinlandsaga.png",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/15776/9671932-vinlandsaga.png",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/15776/9671932-vinlandsaga.png",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/9671932-vinlandsaga.png",
+    "image_tags": "All Images"
+   },
+   "name": "Saga pro Vinland",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-11270/",
+    "id": 11270,
+    "name": "Nasha idea"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/saga-pro-vinland/4050-163046/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "バキ特別編 SAGA",
+   "count_of_issues": 1,
+   "id": 169934,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11145/111450787/9953590-8551687064-91ipT.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Baki Tokubetsu-Hen: Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1977/",
+    "id": 1977,
+    "name": "Akita Shoten"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/baki-tokubetsu-hen-saga/4050-169934/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Strangers Annual\r\nThe Strangers: The Pilgrim Conundrum Saga - Part II",
+   "count_of_issues": 1,
+   "id": 20478,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3664/302331-20478-122584-1-the-strangers-annual.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Strangers: The Pilgrim Conundrum Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-447/",
+    "id": 447,
+    "name": "Malibu"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-strangers-the-pilgrim-conundrum-saga/4050-20478/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The WormWorld Saga: The Journey Begins",
+   "count_of_issues": 1,
+   "id": 110648,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6414021-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6414021-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6414021-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6414021-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6414021-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6414021-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6414021-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6414021-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6414021-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "FCBD 2018 The Wormworld Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4936/",
+    "id": 4936,
+    "name": "Lion Forge Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/fcbd-2018-the-wormworld-saga/4050-110648/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "ゾンビランドサガ\nZombieland SAGA",
+   "count_of_issues": 1,
+   "id": 117167,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6805377-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6805377-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6805377-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6805377-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6805377-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6805377-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6805377-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6805377-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6805377-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Zombie Land Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2259/",
+    "id": 2259,
+    "name": "Kodansha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/zombie-land-saga/4050-117167/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "グイン・サーガ七人の魔道師\nThe Guin Saga Manga: The Seven Magi",
+   "count_of_issues": 3,
+   "id": 51484,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2547899-01_cropped.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2547899-01_cropped.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2547899-01_cropped.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2547899-01_cropped.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2547899-01_cropped.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2547899-01_cropped.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2547899-01_cropped.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2547899-01_cropped.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2547899-01_cropped.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Guin Saga: Shichinin no Madōshi",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3169/",
+    "id": 3169,
+    "name": "Media Factory"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/guin-saga-shichinin-no-madoshi/4050-51484/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 97,
+   "id": 3837,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/2173562-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/2173562-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/2173562-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/2173562-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/2173562-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/2173562-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/2173562-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/2173562-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/2173562-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Conan Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/conan-saga/4050-3837/",
+   "start_year": "1987",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 36,
+   "id": 127988,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7426072-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7426072-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7426072-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7426072-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7426072-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7426072-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7426072-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7426072-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7426072-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Macross Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-macross-saga/4050-127988/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 17,
+   "id": 114123,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/6635134-con1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/6635134-con1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/6635134-con1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/6635134-con1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/6635134-con1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/6635134-con1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/6635134-con1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/6635134-con1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/6635134-con1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Conan Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2094/",
+    "id": 2094,
+    "name": "Abril"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/conan-saga/4050-114123/",
+   "start_year": "1993",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 150546,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8949516-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8949516-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8949516-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8949516-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8949516-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8949516-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8949516-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8949516-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8949516-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Marvel Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2350/",
+    "id": 2350,
+    "name": "Panini Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/marvel-saga/4050-150546/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 9,
+   "id": 142754,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8477272-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8477272-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8477272-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8477272-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8477272-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8477272-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8477272-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8477272-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8477272-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Marvel Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2338/",
+    "id": 2338,
+    "name": "Panini España"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/marvel-saga/4050-142754/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 21613,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/11307/393541-21613-130528-1-soul-saga.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Soul Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/soul-saga/4050-21613/",
+   "start_year": "2000",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 99195,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5719931-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5719931-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5719931-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5719931-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5719931-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5719931-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5719931-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5719931-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5719931-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Romsen Saga",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3691/",
+    "id": 3691,
+    "name": "Square Enix"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/romsen-saga/4050-99195/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

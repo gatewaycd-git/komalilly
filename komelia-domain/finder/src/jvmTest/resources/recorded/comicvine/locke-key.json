@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 102,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 61779,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/119711/3057239-locke26key1willkommeninlovecraft_866.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key/4050-61779/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Locke & Key",
+   "count_of_issues": 3,
+   "id": 68879,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11113/111131276/3420490-lik_drkw_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11113/111131276/3420490-lik_drkw_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11113/111131276/3420490-lik_drkw_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11113/111131276/3420490-lik_drkw_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11113/111131276/3420490-lik_drkw_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11113/111131276/3420490-lik_drkw_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11113/111131276/3420490-lik_drkw_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11113/111131276/3420490-lik_drkw_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11113/111131276/3420490-lik_drkw_1.jpg",
+    "image_tags": "All Images,Lokot i Ključ"
+   },
+   "name": "Lokot i Ključ",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4794/",
+    "id": 4794,
+    "name": "Darkwood"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/lokot-i-kljuc/4050-68879/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Locke & Key: Welcome To Lovecraft #1: 15th Anniversary Edition",
+   "count_of_issues": 1,
+   "id": 156738,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11137/111370804/9264265-1334324016-idw-p.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key 15th Anniversary - Only Bad Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-and-key-15th-anniversary-only-bad-edition/4050-156738/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 25426,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9241/676649-locke_001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9241/676649-locke_001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9241/676649-locke_001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9241/676649-locke_001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9241/676649-locke_001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9241/676649-locke_001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9241/676649-locke_001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9241/676649-locke_001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9241/676649-locke_001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Head Games",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-head-games/4050-25426/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 29689,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/5/50638/1024094-999061__16_super.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/50638/1024094-999061__16_super.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/5/50638/1024094-999061__16_super.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/5/50638/1024094-999061__16_super.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/5/50638/1024094-999061__16_super.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/5/50638/1024094-999061__16_super.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/5/50638/1024094-999061__16_super.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/5/50638/1024094-999061__16_super.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/5/50638/1024094-999061__16_super.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Crown of Shadows",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-crown-of-shadows/4050-29689/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 110249,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6400323-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6400323-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6400323-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6400323-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6400323-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6400323-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6400323-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6400323-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6400323-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key Master Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-master-edition/4050-110249/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 54615,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/13/136525/2744974-2.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/13/136525/2744974-2.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/13/136525/2744974-2.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/13/136525/2744974-2.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/13/136525/2744974-2.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/13/136525/2744974-2.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/13/136525/2744974-2.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/13/136525/2744974-2.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/13/136525/2744974-2.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Head Games",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-head-games/4050-54615/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 97057,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5601622-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5601622-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5601622-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5601622-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5601622-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5601622-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5601622-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5601622-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5601622-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Small World",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-small-world/4050-97057/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 98856,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5699025-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5699025-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5699025-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5699025-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5699025-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5699025-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5699025-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5699025-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5699025-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Small World",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-small-world/4050-98856/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 103492,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6006563-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6006563-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6006563-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6006563-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6006563-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6006563-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6006563-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6006563-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6006563-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Heaven and Earth",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-heaven-and-earth/4050-103492/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 139142,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8169744-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8169744-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8169744-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8169744-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8169744-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8169744-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8169744-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8169744-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8169744-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Bienvenidos a Lovecraft",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-and-key-bienvenidos-a-lovecraft/4050-139142/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 34853,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/1333497-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/1333497-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/1333497-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/1333497-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/1333497-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/1333497-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/1333497-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/1333497-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1333497-1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Keys to the Kingdom",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-keys-to-the-kingdom/4050-34853/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 65630,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3192730-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3192730-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3192730-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3192730-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3192730-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3192730-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3192730-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3192730-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3192730-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key Treasury Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-treasury-edition/4050-65630/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 65941,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3513826-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3513826-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3513826-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3513826-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3513826-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3513826-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3513826-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3513826-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3513826-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Crown of Shadows",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-crown-of-shadows/4050-65941/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 65942,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/118064/3207997-keystothekingdom.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/118064/3207997-keystothekingdom.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/118064/3207997-keystothekingdom.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/118064/3207997-keystothekingdom.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/118064/3207997-keystothekingdom.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/118064/3207997-keystothekingdom.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/118064/3207997-keystothekingdom.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/118064/3207997-keystothekingdom.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/118064/3207997-keystothekingdom.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Keys to the Kingdom",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-keys-to-the-kingdom/4050-65942/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 132506,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7708492-00.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7708492-00.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7708492-00.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7708492-00.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7708492-00.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7708492-00.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7708492-00.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7708492-00.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7708492-00.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key/The Sandman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-and-keythe-sandman/4050-132506/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 137771,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8073858-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8073858-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8073858-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8073858-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8073858-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8073858-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8073858-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8073858-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8073858-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Keyhouse Compendium",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-and-key-keyhouse-compendium/4050-137771/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 20701,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2189040-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2189040-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2189040-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2189040-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2189040-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2189040-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2189040-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2189040-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2189040-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Welcome to Lovecraft",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-welcome-to-lovecraft/4050-20701/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 41484,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1925839-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1925839-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1925839-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1925839-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1925839-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1925839-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1925839-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1925839-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1925839-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Clockworks",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-clockworks/4050-41484/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 53936,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3504193-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3504193-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3504193-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3504193-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3504193-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3504193-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3504193-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3504193-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3504193-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Locke & Key: Omega",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/locke-key-omega/4050-53936/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

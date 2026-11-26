@@ -1,0 +1,347 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 33299,
+     "siteUrl": "https://anilist.co/manga/33299",
+     "format": "MANGA",
+     "volumes": 16,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2007
+     },
+     "title": {
+      "english": "Spice & Wolf",
+      "romaji": "Ookami to Koushinryou",
+      "native": "狼と香辛料"
+     },
+     "synonyms": [
+      "Okami to Koshinryo",
+      "Spice and Wolf",
+      "Волчица и пряности",
+      "狼與辛香料"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx33299-nUzvmDAp3fvA.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Keito Koume"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Isuna Hasekura"
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Juu Ayakura"
+         }
+        }
+       },
+       {
+        "role": "Lettering (English: vols 11-12)",
+        "node": {
+         "name": {
+          "full": "Lys Blakeslee"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 39115,
+     "siteUrl": "https://anilist.co/manga/39115",
+     "format": "NOVEL",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2006
+     },
+     "title": {
+      "english": "Spice & Wolf",
+      "romaji": "Ookami to Koushinryou",
+      "native": "狼と香辛料"
+     },
+     "synonyms": [
+      "Okami to Koshinryo",
+      "Spice and Wolf",
+      "Волчица и пряности",
+      "สาวหมาป่ากับนายเครื่องเทศ",
+      "狼與辛香料",
+      "狼与香辛料",
+      "Вовчиця і прянощі"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx39115-2uLgBuM30i1b.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Isuna Hasekura"
+         }
+        }
+       },
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Juu Ayakura"
+         }
+        }
+       },
+       {
+        "role": "Translator (English: vols 1-14)",
+        "node": {
+         "name": {
+          "full": "Paul Starr"
+         }
+        }
+       },
+       {
+        "role": "Translator (English: vols 15-17)",
+        "node": {
+         "name": {
+          "full": "Jeremiah Bourque"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 183802,
+     "siteUrl": "https://anilist.co/manga/183802",
+     "format": "MANGA",
+     "volumes": 3,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": null,
+      "romaji": "Ookami to Koushinryou: Spring Log",
+      "native": "狼と香辛料　Spring Log"
+     },
+     "synonyms": [
+      "Spice & Wolf: Spring Log",
+      "Spice and Wolf: Spring Log"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx183802-Fa4QubCaKHxh.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Isuna Hasekura"
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Juu Ayakura"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Ku ga Futatsu"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 183801,
+     "siteUrl": "https://anilist.co/manga/183801",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": "Spice and Wolf Diner: Gourmet Exploration",
+      "romaji": "Ookami to Koushinryoutei: Gourmet Tanbouki",
+      "native": "狼と香辛料亭　グルメ探訪記"
+     },
+     "synonyms": [
+      "Spice & Wolf Restaurant: Gourmet Exploration",
+      "Spice and Wolf Restaurant: Gourmet Exploration"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx183801-pZEt3febc3iH.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Isuna Hasekura"
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Juu Ayakura"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Sera Murase"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 100685,
+     "siteUrl": "https://anilist.co/manga/100685",
+     "format": "NOVEL",
+     "volumes": 13,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2016
+     },
+     "title": {
+      "english": "Wolf & Parchment: New Theory Spice & Wolf",
+      "romaji": "Shinsetsu Ookami to Koushinryou: Ookami to Youhishi",
+      "native": "新説 狼と香辛料 狼と羊皮紙"
+     },
+     "synonyms": [
+      "新說 狼與辛香料 狼與羊皮紙"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx100685-TxOPiWV8xx1q.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Isuna Hasekura"
+         }
+        }
+       },
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Juu Ayakura"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Jasmine Bernhardt"
+         }
+        }
+       },
+       {
+        "role": "Translator (Chinese)",
+        "node": {
+         "name": {
+          "full": "Songyan Wu"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 115750,
+     "siteUrl": "https://anilist.co/manga/115750",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2019
+     },
+     "title": {
+      "english": "Wolf & Parchment",
+      "romaji": "Shinsetsu Ookami to Koushinryou: Ookami to Youhishi",
+      "native": "新説 狼と香辛料 狼と羊皮紙"
+     },
+     "synonyms": [
+      "Wolf on the Parchment",
+      "Wolf & Parchment: New Theory Spice & Wolf",
+      "Spice & Wolf: Die Abenteuer von Col und Miyuri"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx115750-pVB35wmQyMaZ.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Isuna Hasekura"
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Juu Ayakura"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Hidori"
+         }
+        }
+       },
+       {
+        "role": "Lettering (English)",
+        "node": {
+         "name": {
+          "full": "Chiho Christie"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

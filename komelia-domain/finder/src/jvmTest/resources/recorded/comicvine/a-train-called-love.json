@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 1371,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 10,
+   "id": 85145,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4838326-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4838326-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4838326-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4838326-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4838326-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4838326-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4838326-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4838326-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4838326-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "A Train Called Love",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/a-train-called-love/4050-85145/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 98077,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5658759-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5658759-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5658759-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5658759-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5658759-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5658759-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5658759-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5658759-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5658759-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "A Train Called Love",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/a-train-called-love/4050-98077/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 29770,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/3/38919/1026515-train_train_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/38919/1026515-train_train_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/3/38919/1026515-train_train_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/3/38919/1026515-train_train_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/3/38919/1026515-train_train_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/3/38919/1026515-train_train_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/3/38919/1026515-train_train_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/3/38919/1026515-train_train_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/3/38919/1026515-train_train_1.jpg",
+    "image_tags": "All Images,Covers"
+   },
+   "name": "Train Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2242/",
+    "id": 2242,
+    "name": "Digital Manga Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/train-train/4050-29770/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 17,
+   "id": 125430,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7266078-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7266078-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7266078-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7266078-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7266078-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7266078-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7266078-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7266078-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7266078-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "A Condition Called Love",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/a-condition-called-love/4050-125430/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 147424,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11139/111391600/8781705-2e0afcc9-9169-44ac-af2d-5e99b550e47f.jpeg",
+    "image_tags": "All Images"
+   },
+   "name": "A Fragrance Called Love",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6694/",
+    "id": 6694,
+    "name": "FAKKU Books"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/a-fragrance-called-love/4050-147424/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 40410,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1835843-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1835843-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1835843-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1835843-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1835843-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1835843-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1835843-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1835843-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1835843-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Train + Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2947/",
+    "id": 2947,
+    "name": "Go! Comi"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/train-train/4050-40410/",
+   "start_year": "2005",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 77986,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4202420-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4202420-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4202420-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4202420-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4202420-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4202420-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4202420-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4202420-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4202420-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2181/",
+    "id": 2181,
+    "name": "Conundrum Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-train/4050-77986/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 126631,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111168846/7359103-orphan%201-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111168846/7359103-orphan%201-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111168846/7359103-orphan%201-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111168846/7359103-orphan%201-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111168846/7359103-orphan%201-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111168846/7359103-orphan%201-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111168846/7359103-orphan%201-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111168846/7359103-orphan%201-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111168846/7359103-orphan%201-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Orphan Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3111/",
+    "id": 3111,
+    "name": "Piredda Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/orphan-train/4050-126631/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 162186,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111615891/9614718-cover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111615891/9614718-cover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111615891/9614718-cover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111615891/9614718-cover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111615891/9614718-cover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/9614718-cover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111615891/9614718-cover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111615891/9614718-cover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111615891/9614718-cover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Kill Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7385/",
+    "id": 7385,
+    "name": "Mad Cave Studios"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/kill-train/4050-162186/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 32042,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/5/51078/1157748-freed1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/51078/1157748-freed1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/5/51078/1157748-freed1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/5/51078/1157748-freed1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/5/51078/1157748-freed1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/5/51078/1157748-freed1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/5/51078/1157748-freed1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/5/51078/1157748-freed1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/5/51078/1157748-freed1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Freedom Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-46/",
+    "id": 46,
+    "name": "Street and Smith"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/freedom-train/4050-32042/",
+   "start_year": "1948",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 113130,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/7/70215/6586428-wt%201.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/7/70215/6586428-wt%201.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/7/70215/6586428-wt%201.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/7/70215/6586428-wt%201.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/7/70215/6586428-wt%201.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/7/70215/6586428-wt%201.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/7/70215/6586428-wt%201.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/7/70215/6586428-wt%201.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/7/70215/6586428-wt%201.jpg",
+    "image_tags": "All Images,GC Singles,Single Issues"
+   },
+   "name": "Wagon Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-8572/",
+    "id": 8572,
+    "name": "Gwandanaland Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wagon-train/4050-113130/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 37939,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1588668-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1588668-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1588668-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1588668-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1588668-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1588668-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1588668-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1588668-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1588668-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Wagon Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-178/",
+    "id": 178,
+    "name": "Western Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wagon-train/4050-37939/",
+   "start_year": "1964",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 162181,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111615891/9614646-cover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111615891/9614646-cover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111615891/9614646-cover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111615891/9614646-cover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111615891/9614646-cover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/9614646-cover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111615891/9614646-cover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111615891/9614646-cover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111615891/9614646-cover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blood Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blood-train/4050-162181/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 172640,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/10090761-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/10090761-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/10090761-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/10090761-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/10090761-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/10090761-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/10090761-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/10090761-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/10090761-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Life Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6438/",
+    "id": 6438,
+    "name": "Alpha Polis"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/life-train/4050-172640/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 10,
+   "id": 37941,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1588698-04.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1588698-04.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1588698-04.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1588698-04.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1588698-04.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1588698-04.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1588698-04.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1588698-04.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1588698-04.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Wagon Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4/",
+    "id": 4,
+    "name": "Dell"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wagon-train/4050-37941/",
+   "start_year": "1960",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 164570,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9732393-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9732393-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9732393-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9732393-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9732393-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9732393-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9732393-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9732393-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9732393-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Virgin Train",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10496/",
+    "id": 10496,
+    "name": "IDP"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/virgin-train/4050-164570/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 163979,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9707335-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9707335-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9707335-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9707335-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9707335-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9707335-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9707335-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9707335-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9707335-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Called Game",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/called-game/4050-163979/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 37270,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1545559-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1545559-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1545559-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1545559-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1545559-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1545559-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1545559-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1545559-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1545559-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "A Girl Called... Willow!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2400/",
+    "id": 2400,
+    "name": "Angel Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/a-girl-called-willow/4050-37270/",
+   "start_year": "1996",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 75894,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3978842-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3978842-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3978842-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3978842-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3978842-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3978842-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3978842-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3978842-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3978842-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "In Clothes Called Fat",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2491/",
+    "id": 2491,
+    "name": "Vertical Inc."
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/in-clothes-called-fat/4050-75894/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 81509,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4527055-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4527055-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4527055-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4527055-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4527055-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4527055-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4527055-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4527055-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4527055-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "A Town Called Dragon",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3046/",
+    "id": 3046,
+    "name": "Legendary Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/a-town-called-dragon/4050-81509/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

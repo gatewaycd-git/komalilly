@@ -1,0 +1,517 @@
+{
+ "total_hits": 10000,
+ "page": 1,
+ "per_page": 10,
+ "results": [
+  {
+   "record": {
+    "series_id": 63951351680,
+    "title": "Ookami to Koushinryou",
+    "url": "https://www.mangaupdates.com/series/tdmzerk/ookami-to-koushinryou",
+    "description": "From Yen Press:\n\nKraft Lawrence has been walking the lonely path of the itinerant merchant for seven years. His life changes forever when he meets Holo, the Wolf-God of the harvest, and the two begin traveling together. Soon they discover a unique business opportunity, but their plans go awry when a competing organization captures Holo and threatens to turn her over to the oppressive, monotheistic Church. Can Lawrence rescue his companion, and will the pair become more than just friends?\n\nVol 1-6 fully adapt: LN 1-2 and LN 7, Chap 2.   \nVol 7-16 abridge: LN 4, 6, 8-9, 14-16 and LN 17, Chap 1.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i519405.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i519405.png"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "type": "Manga",
+    "year": "2007",
+    "bayesian_rating": 8.41,
+    "rating_votes": 711,
+    "genres": [
+     {
+      "genre": "Adventure"
+     },
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Fantasy"
+     },
+     {
+      "genre": "Romance"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Slice of Life"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1787907800,
+     "as_rfc3339": "2026-08-28T02:03:20-07:00",
+     "as_string": "August 28th, 2026 2:03am PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 23186504592,
+    "title": "Ookami to Koushinryou dj - Ookami to Ookamiotoko",
+    "url": "https://www.mangaupdates.com/series/angn9g0/ookami-to-koushinryou-dj-ookami-to-ookamiotoko",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i33493.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i33493.jpg"
+     },
+     "height": 226,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2008",
+    "bayesian_rating": 6.15,
+    "rating_votes": 9,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1255116782,
+     "as_rfc3339": "2009-10-09T12:33:02-07:00",
+     "as_string": "October 9th, 2009 12:33pm PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - Wolf and Werewolf",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 17690897220,
+    "title": "Ookami to Koushinryou (Novel)",
+    "url": "https://www.mangaupdates.com/series/84kpbno/ookami-to-koushinryou-novel",
+    "description": "From Yen Press:  \nThe life of a traveling merchant is a lonely one, a fact with which Kraft Lawrence is well acquainted. Wandering from town to town with just his horse, cart, and whatever wares have come his way, the peddler has pretty well settled into his routine-that is, until the night Lawrence finds a wolf goddess asleep in his cart. Taking the form of a fetching girl with wolf ears and a tail, Holo has wearied of tending to harvests in the countryside and strikes up a bargain with the merchant to lend him the cunning of “Holo the Wisewolf” to increase his profits in exchange for taking her along on his travels. What kind of businessman could turn down such an offer? Lawrence soon learns, though, that having an ancient goddess as a traveling companion can be a bit of a mixed blessing. Will this wolf girl turn out to be too wild to tame?",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i403556.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i403556.jpg"
+     },
+     "height": 221,
+     "width": 160
+    },
+    "type": "Novel",
+    "year": "2006",
+    "bayesian_rating": 8.7,
+    "rating_votes": 232,
+    "genres": [
+     {
+      "genre": "Adventure"
+     },
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Fantasy"
+     },
+     {
+      "genre": "Romance"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Slice of Life"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1795509130,
+     "as_rfc3339": "2026-11-24T00:32:10-08:00",
+     "as_string": "November 24th, 2026 12:32am PST"
+    }
+   },
+   "hit_title": "Spice and Wolf (Novel)",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 63212240887,
+    "title": "Ookami to Koushinryou dj - Ookami to Mitsu Ringo",
+    "url": "https://www.mangaupdates.com/series/t1exp87/ookami-to-koushinryou-dj-ookami-to-mitsu-ringo",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i183245.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i183245.jpg"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2009",
+    "bayesian_rating": 6.5,
+    "rating_votes": 7,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1475521779,
+     "as_rfc3339": "2016-10-03T12:09:39-07:00",
+     "as_string": "October 3rd, 2016 12:09pm PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - Wolf and Honey Apples",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 49000176257,
+    "title": "Ookami to Koushinryou dj - Harvest",
+    "url": "https://www.mangaupdates.com/series/midftz5/ookami-to-koushinryou-dj-harvest",
+    "description": "A heartwarming look at what awaits Horo and Lawrence after their tales end in the light novel series \n\n**Note**: Contains Spoilers.\n\n- **Volume 2**: *Ookami to Koushinryou dj - Harvest II*  \nContains Adult Content (R-18 Adults Only)\n\n- Also there was a third mini doujinshi given to people who purchased the 2nd book entitled *Ookami to Koushinryou dj - Wacchi to Nyohhira Hon* which also contains adult content. (Was included in the Volume 2 scanlation)",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i191046.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i191046.jpg"
+     },
+     "height": 222,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2011",
+    "bayesian_rating": 6.97,
+    "rating_votes": 16,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Hentai"
+     },
+     {
+      "genre": "Romance"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1717613573,
+     "as_rfc3339": "2024-06-05T11:52:53-07:00",
+     "as_string": "June 5th, 2024 11:52am PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - Harvest",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 77331240027,
+    "title": "Ookami to Koushinryou dj - McenRoe",
+    "url": "https://www.mangaupdates.com/series/zix0uor/ookami-to-koushinryou-dj-mcenroe",
+    "description": "Nothing more enjoyable than romping through the grass and being one in nature....that is if you include doing it with a wolf girl in said grass.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i539062.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i539062.jpg"
+     },
+     "height": 400,
+     "width": 282
+    },
+    "type": "Doujinshi",
+    "year": "2008",
+    "bayesian_rating": 6.03,
+    "rating_votes": 11,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1790387577,
+     "as_rfc3339": "2026-09-25T18:52:57-07:00",
+     "as_string": "September 25th, 2026 6:52pm PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - McenRoe",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 34957434625,
+    "title": "D.L. Action",
+    "url": "https://www.mangaupdates.com/series/g24r56p/d-l-action",
+    "description": "D.L. Action Series List:  \n[Title] - [Parody]  \n**Translated**\n\nD.L. Action 01 - Kizuato   \nD.L. Action 02-03 - Hikaru no Go  \nD.L. Action 04-10 - Ukagaka   \n**D.L. Action 11-13 - Ragnarok Online**  \nD.L. Action 14 - Ragnarok Online  \n**D.L. Action 15-17 - Ragnarok Online**  \nD.L. Action 18 - Ragnarok Online  \n**D.L. Action 19 - Ragnarok Online**  \nD.L. Action 20 - Ragnarok Online  \n**D.L. Action 21 - Ragnarok Online**  \nD.L. Action 22-24 - Ragnarok Online  \n**D.L. Action 25-26 - Ragnarok Online**  \n**D.L. Action 27 - Fate/Stay Night**  \nD.L. Action 28 - Ragnarok Online  \n**D.L. Action 29-30 - Ragnarok Online**  \nD.L. Action 31 - Ragnarok Online  \n**D.L. Action 32 - Ragnarok Online**  \nD.L. Action 33 - Ragnarok Online  \n**D.L. Action 34 - Ragnarok Online**  \nD.L. Action 35 - Ragnarok Online  \n**D.L. Action 36-39 - Suzumiya Haruhi no Yuuutsu**   \n**D.L. Action 40 - Trauma Center**   \nD.L. Action 41 - Ragnarok Online  \nD.L. Action 42 - Dennou Coil    \n**D.L. Action 43 - Ookami to Koushinryou  \nD.L. Action 44 - Code Geass  \nD.L. Action 45-47 - To Aru Majutsu no Index  \nD.L. Action 48 - K-ON!**  \n**D.L. Action 49 - Neon Genesis Evangelion**  \n**D.L. Action 50 - To Aru Majutsu no Index**  \n**D.L. Action 51 - To Aru Kagaku no Choudenjibou**  \n**D.L. Action 52 - Baka to Test to Shoukanjuu**  \n**D.L. Action 53 - To Aru Kagaku no Choudenjibou**  \n**D.L. Action 54 - To Aru Majutsu no Index**  \n**D.L. Action 55-57 - Ore no Imouto ga Konna ni Kawaii Wake ga Nai**  \n**D.L. Action 58 - To Aru Majutsu no Index**  \n**D.L. Action 59-61 - Ore no Imouto ga Konna ni Kawaii Wake ga Nai**  \n**D.L. Action 62 - Boku wa Tomodachi ga Sukunai**  \n**D.L. Action 63 - Ore no Imouto ga Konna ni Kawaii Wake ga Nai**  \n**D.L. Action 64-65 - Boku wa Tomodachi ga Sukunai**  \n**D.L. Action 66 - Ore no Imouto ga Konna ni Kawaii Wake ga Nai**  \n**D.L. Action 67-68 - Accel World**  \n**D.L. Action 69 - Ore no Imouto ga Konna ni Kawaii Wake ga Nai**  \n**D.L. Action 70-72 - Sword Art Online**  \n**D.L. Action 73 - Ore no Imouto ga Konna ni Kawaii Wake ga Nai**  \n**D.L. Action 74 - Sword Art Online**  \n**D.L. Action 75 - Ore no Imouto ga Konna ni Kawaii Wake ga Nai**  \n**D.L. Action 76-78 - Toaru Majutsu no Index**  \n**D.L. Action 79 - Bakemonogatari**  \n**D.L. Action 80 - Toaru Majutsu no Index**  \n**D.L. Action 81-82 - Kantai Collection -KanColle-**  \n**D.L. Action 83 - Sword Art Online**  \n**D.L. Action 84-85 - Kantai Collection -KanColle-**  \n**D.L. Action 86 - Mahouka Koukou no Rettousei**  \n**D.L. Action 87-90 - Kantai Collection -KanColle-**  \n**D.L. Action 91-93 - The Idolm@ster - Cinderella Girls**  \n**D.L. Action 94 - Kantai Collection -KanColle-**  \n**D.L. Action 95-96 - The Idolm@ster - Cinderella Girls**  \n**D.L. Action 97 - Kantai Collection -KanColle-**  \n**D.L. Action 98-99 - The Idolm@ster - Cinderella Girls**  \n**D.L. Action 100 - Kantai Collection -KanColle-**  \n**D.L. Action 101 - Granblue Fantasy**  \n**D.L. Action 102 - The Idolm@ster - Cinderella Girls**  \n**D.L. Action 103-107 - Kantai Collection -KanColle-**  \nD.L. Action 108 - Kantai Collection -KanColle-  \n**D.L. Action 109 - Re:Zero Kara Hajimeru Isekai Seikatsu**  \n**D.L. Action 125 - Fate/Grand Order**",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i190018.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i190018.jpg"
+     },
+     "height": 226,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2000",
+    "bayesian_rating": 7.26,
+    "rating_votes": 40,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1711848534,
+     "as_rfc3339": "2024-03-30T18:28:54-07:00",
+     "as_string": "March 30th, 2024 6:28pm PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - D.L.action 43",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 70985188945,
+    "title": "Ookami to Koushinryou dj - Bitter Apple",
+    "url": "https://www.mangaupdates.com/series/wlyqyc1/ookami-to-koushinryou-dj-bitter-apple",
+    "description": null,
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i424566.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i424566.png"
+     },
+     "height": 226,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2008",
+    "bayesian_rating": 0,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Romance"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Smut"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1691775879,
+     "as_rfc3339": "2023-08-11T10:44:39-07:00",
+     "as_string": "August 11th, 2023 10:44am PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - Bitter Apple",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 62746543539,
+    "title": "Ookami to Koushinryou dj - Smalt Leather",
+    "url": "https://www.mangaupdates.com/series/stpo6ur/ookami-to-koushinryou-dj-smalt-leather",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i195174.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i195174.jpg"
+     },
+     "height": 225,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2009",
+    "bayesian_rating": 6.29,
+    "rating_votes": 5,
+    "genres": [
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1618186347,
+     "as_rfc3339": "2021-04-11T17:12:27-07:00",
+     "as_string": "April 11th, 2021 5:12pm PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - Smalt Leather",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 67044107775,
+    "title": "Ookami to Koushinryou dj - wolf's regret",
+    "url": "https://www.mangaupdates.com/series/ussbwn3/ookami-to-koushinryou-dj-wolf-s-regret",
+    "description": null,
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i424767.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i424767.jpg"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2008",
+    "bayesian_rating": 0,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1691902535,
+     "as_rfc3339": "2023-08-12T21:55:35-07:00",
+     "as_string": "August 12th, 2023 9:55pm PDT"
+    }
+   },
+   "hit_title": "Spice and Wolf dj - wolf's regret",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  }
+ ]
+}

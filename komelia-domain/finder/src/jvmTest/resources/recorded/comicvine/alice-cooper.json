@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 194,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 76737,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4079266-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4079266-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4079266-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4079266-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4079266-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4079266-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4079266-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4079266-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4079266-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice-cooper/4050-76737/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 154044,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110802/9128412-alicecooper.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110802/9128412-alicecooper.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110802/9128412-alicecooper.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110802/9128412-alicecooper.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110802/9128412-alicecooper.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110802/9128412-alicecooper.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110802/9128412-alicecooper.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110802/9128412-alicecooper.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110802/9128412-alicecooper.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice-cooper/4050-154044/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Alice Cooper/Chaos",
+   "count_of_issues": 6,
+   "id": 84407,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4790270-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4790270-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4790270-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4790270-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4790270-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4790270-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4790270-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4790270-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4790270-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice Cooper Vs. Chaos!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice-cooper-vs-chaos/4050-84407/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 31196,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/3/38826/1103393-0coop.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/38826/1103393-0coop.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/3/38826/1103393-0coop.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/3/38826/1103393-0coop.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/3/38826/1103393-0coop.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/3/38826/1103393-0coop.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/3/38826/1103393-0coop.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/3/38826/1103393-0coop.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/3/38826/1103393-0coop.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Compleat Alice Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-compleat-alice-cooper/4050-31196/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 92727,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5355894-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5355894-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5355894-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5355894-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5355894-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5355894-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5355894-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5355894-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5355894-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice Cooper Vs. Chaos!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice-cooper-vs-chaos/4050-92727/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 76922,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4092308-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4092308-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4092308-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4092308-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4092308-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4092308-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4092308-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4092308-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4092308-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Orbit: Alice Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1978/",
+    "id": 1978,
+    "name": "TidalWave Productions"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/orbit-alice-cooper/4050-76922/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 135324,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7909966-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7909966-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7909966-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7909966-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7909966-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7909966-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7909966-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7909966-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7909966-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Where Is Alice Cooper?",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-9090/",
+    "id": 9090,
+    "name": "Fantoons"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/where-is-alice-cooper/4050-135324/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 83939,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4751317-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4751317-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4751317-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4751317-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4751317-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4751317-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4751317-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4751317-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4751317-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice Cooper: Welcome To My Nightmare",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice-cooper-welcome-to-my-nightmare/4050-83939/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 72063,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/3671387-ali1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/3671387-ali1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/3671387-ali1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/3671387-ali1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/3671387-ali1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/3671387-ali1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/3671387-ali1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/3671387-ali1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/3671387-ali1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-559/",
+    "id": 559,
+    "name": "Jochen Enterprises"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice/4050-72063/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 41,
+   "id": 35375,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27783/1380944-dan_cooper_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27783/1380944-dan_cooper_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27783/1380944-dan_cooper_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27783/1380944-dan_cooper_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27783/1380944-dan_cooper_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27783/1380944-dan_cooper_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27783/1380944-dan_cooper_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27783/1380944-dan_cooper_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27783/1380944-dan_cooper_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Dan Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2320/",
+    "id": 2320,
+    "name": "Le Lombard"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/dan-cooper/4050-35375/",
+   "start_year": "1955",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 13,
+   "id": 114926,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/6666716-dan1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/6666716-dan1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/6666716-dan1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/6666716-dan1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/6666716-dan1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/6666716-dan1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/6666716-dan1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/6666716-dan1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/6666716-dan1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Dan Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-596/",
+    "id": 596,
+    "name": "Splitter"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/dan-cooper/4050-114926/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 26196,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27783/765546-alice_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27783/765546-alice_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27783/765546-alice_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27783/765546-alice_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27783/765546-alice_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27783/765546-alice_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27783/765546-alice_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27783/765546-alice_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27783/765546-alice_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-131/",
+    "id": 131,
+    "name": "Ziff-Davis"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice/4050-26196/",
+   "start_year": "1951",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 72061,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/3671329-ali1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/3671329-ali1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/3671329-ali1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/3671329-ali1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/3671329-ali1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/3671329-ali1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/3671329-ali1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/3671329-ali1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/3671329-ali1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Alice",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2030/",
+    "id": 2030,
+    "name": "Dargaud"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/alice/4050-72061/",
+   "start_year": "1985",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 28074,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/4/45797/964362-betty_cooper_confidential___page_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Betty Cooper: Confidential",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-101/",
+    "id": 101,
+    "name": "Archie Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/betty-cooper-confidential/4050-28074/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 135092,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11119/111191703/7896522-dchs1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11119/111191703/7896522-dchs1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11119/111191703/7896522-dchs1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11119/111191703/7896522-dchs1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11119/111191703/7896522-dchs1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11119/111191703/7896522-dchs1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11119/111191703/7896522-dchs1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11119/111191703/7896522-dchs1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11119/111191703/7896522-dchs1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Dan Cooper - Hors séries",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10173/",
+    "id": 10173,
+    "name": "Hibou"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/dan-cooper-hors-series/4050-135092/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 23622,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/3/30515/606877-untitled.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/30515/606877-untitled.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/3/30515/606877-untitled.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/3/30515/606877-untitled.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/3/30515/606877-untitled.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/3/30515/606877-untitled.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/3/30515/606877-untitled.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/3/30515/606877-untitled.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/3/30515/606877-untitled.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Adventures of Sly Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-adventures-of-sly-cooper/4050-23622/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 63883,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3118933-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3118933-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3118933-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3118933-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3118933-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3118933-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3118933-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3118933-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3118933-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Political Power: Anderson Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1978/",
+    "id": 1978,
+    "name": "TidalWave Productions"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/political-power-anderson-cooper/4050-63883/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 35393,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27783/1383049-dan_cooper_pocket_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Dan Cooper: Pocket Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10185/",
+    "id": 10185,
+    "name": "Éditions Presses Internationales"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/dan-cooper-pocket-edition/4050-35393/",
+   "start_year": "1991",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 123191,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/7/71975/7166639-2717097456-STL128476",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/7/71975/7166639-2717097456-STL128476",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/7/71975/7166639-2717097456-STL128476",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/7/71975/7166639-2717097456-STL128476",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/7/71975/7166639-2717097456-STL128476",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/7/71975/7166639-2717097456-STL128476",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/7/71975/7166639-2717097456-STL128476",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/7/71975/7166639-2717097456-STL128476",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/7/71975/7166639-2717097456-STL128476",
+    "image_tags": "All Images"
+   },
+   "name": "Pillowy: The Art of Dave Cooper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7733/",
+    "id": 7733,
+    "name": "Cernunnos"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/pillowy-the-art-of-dave-cooper/4050-123191/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 135091,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11119/111191703/7896515-dcm.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11119/111191703/7896515-dcm.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11119/111191703/7896515-dcm.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11119/111191703/7896515-dcm.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11119/111191703/7896515-dcm.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11119/111191703/7896515-dcm.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11119/111191703/7896515-dcm.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11119/111191703/7896515-dcm.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11119/111191703/7896515-dcm.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Dan Cooper - Missions",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10173/",
+    "id": 10173,
+    "name": "Hibou"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/dan-cooper-missions/4050-135091/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

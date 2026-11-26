@@ -39,7 +39,8 @@ class FinderNetworkTest {
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/") { ex ->
             hits.incrementAndGet()
-            val path = ex.requestURI.path
+            // routed by the first path segment: /anilist, /mu/..., /cv/...
+            val path = "/" + ex.requestURI.path.trim('/').substringBefore('/')
             lastBody[path] = ex.requestBody.readBytes().decodeToString()
             lastQuery[path] = ex.requestURI.rawQuery ?: ""
             try {
@@ -81,7 +82,7 @@ class FinderNetworkTest {
         if (bytes.isNotEmpty()) ex.responseBody.use { it.write(bytes) }
     }
 
-    private fun normal(ex: HttpExchange) = when (ex.requestURI.path) {
+    private fun normal(ex: HttpExchange) = when ("/" + ex.requestURI.path.trim('/').substringBefore('/')) {
         "/anilist" -> send(ex, 200, ANILIST_ANSWER)
         "/mu" -> send(ex, 200, MU_ANSWER)
         "/cv" -> send(ex, 200, CV_ANSWER)

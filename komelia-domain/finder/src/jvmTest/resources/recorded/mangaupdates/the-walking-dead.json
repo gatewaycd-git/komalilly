@@ -1,0 +1,499 @@
+{
+ "total_hits": 10000,
+ "page": 1,
+ "per_page": 10,
+ "results": [
+  {
+   "record": {
+    "series_id": 38348208364,
+    "title": "The Walking Dead dj - Play",
+    "url": "https://www.mangaupdates.com/series/hm7j6y4/the-walking-dead-dj-play",
+    "description": "Pairing: Rick x Daryl",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i309213.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i309213.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2015",
+    "bayesian_rating": 6.3,
+    "rating_votes": 2,
+    "genres": [
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Yaoi"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1728623273,
+     "as_rfc3339": "2024-10-10T22:07:53-07:00",
+     "as_string": "October 10th, 2024 10:07pm PDT"
+    }
+   },
+   "hit_title": "The Walking Dead dj - Play",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 5567641834,
+    "title": "Zombies March at Dawn",
+    "url": "https://www.mangaupdates.com/series/2k2tvxm/zombies-march-at-dawn",
+    "description": "The zombie apocalypse suddenly descended. As the virus spreads among everyone and they are faced with countless walking corpses. How should they handle it? And how do they survive?\n\n[Original Manhua](https://manga.bilibili.com/detail/mc28522)\n\n**Official English:**    \n[Coolmic](https://coolmic.me/titles/6669) ",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i346523.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i346523.jpg"
+     },
+     "height": 213,
+     "width": 160
+    },
+    "type": "Manhua",
+    "year": "2020",
+    "bayesian_rating": null,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Horror"
+     },
+     {
+      "genre": "Psychological"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1763401453,
+     "as_rfc3339": "2025-11-17T09:44:13-08:00",
+     "as_string": "November 17th, 2025 9:44am PST"
+    }
+   },
+   "hit_title": "The Walking Dead in the White Night",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 44825002276,
+    "title": "Dead Girl Walking",
+    "url": "https://www.mangaupdates.com/series/klbnd44/dead-girl-walking",
+    "description": "What if your crush, who died in a tragic accident, suddenly returned? Yeongjin is stunned when Haon mysteriously reappears a year after the fire that took her life, revealing she traveled through time to meet him. With ten tickets to the future, can they change her fate and find their happily ever after?\n\n**Original Webtoon:**  \n[KakaoPage](https://page.kakao.com/content/62548040), [Daum](https://webtoon.kakao.com/content/%EC%9C%A0%EB%A0%B9%EC%82%B0%EC%B1%85/3825), [Ridibooks](https://ridibooks.com/books/4116005666), [Naver Series](https://series.naver.com/comic/detail.series?productNo=13687396), [MrBlue](https://www.mrblue.com/webtoon/wt_000076740)\n\n**Official Translations:**  \n[English](https://manta.net/en/series/dead-girl-walking?seriesId=2929), [Japanese](https://www.amazon.co.jp/-/en/dp/B0DL7W8WP3/) ",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i471166.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i471166.jpg"
+     },
+     "height": 400,
+     "width": 280
+    },
+    "type": "Manhwa",
+    "year": "2023",
+    "bayesian_rating": 6.38,
+    "rating_votes": 2,
+    "genres": [
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Mystery"
+     },
+     {
+      "genre": "Romance"
+     },
+     {
+      "genre": "School Life"
+     },
+     {
+      "genre": "Shoujo"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1784687721,
+     "as_rfc3339": "2026-07-21T19:35:21-07:00",
+     "as_string": "July 21st, 2026 7:35pm PDT"
+    }
+   },
+   "hit_title": "Dead Girl Walking",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 33819703788,
+    "title": "Inu ga Arukeba",
+    "url": "https://www.mangaupdates.com/series/fjbdmgc/inu-ga-arukeba",
+    "description": "Dog lover Shinri wants to be a guide dog trainer. Unfortunately, dogs seem to hate him and co-worker Iruka never lets him forget it. But things change for the better with the arrival of new dog Wakame.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i109788.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i109788.png"
+     },
+     "height": 235,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "1997",
+    "bayesian_rating": 6.37,
+    "rating_votes": 6,
+    "genres": [
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Shoujo"
+     },
+     {
+      "genre": "Slice of Life"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1470877316,
+     "as_rfc3339": "2016-08-10T18:01:56-07:00",
+     "as_string": "August 10th, 2016 6:01pm PDT"
+    }
+   },
+   "hit_title": "Walking the Dog",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 5721200334,
+    "title": "Mizukami Satoshi Tanpenshuu",
+    "url": "https://www.mangaupdates.com/series/2mm96fi/mizukami-satoshi-tanpenshuu",
+    "description": "Collection of short stories:\n\nVolume 1: Gekogeko\n\nVolume 2: Piyopiyo\n\nVolume 3: Uchuu Taitei Ginga Thunder no Bouken  \nWani Onii-san (Crocodile Brother): Onii-san has turned into a crocodile! How is his sister, who has a brother complex, going to use love to overcome this forbidden interspecies obstacle?\n\nVolume 4: Hourou Sekai / Wandering World  \n1. Takeyashiki Shimai, Miyaburareru (竹屋敷姉妹、みやぶられる)  \n2. Matsuri Connection (まつりコネクション)  \nAbout a shut-in girl and a dwarf alien, who lives on her head.  \n3. 3. Imasara Fantasy (今更ファンタジー, Too Late for Fantasy)  \nWhen given a magic lamp, 37-year-old Tohru Sugamo wishes for his childhood dream to come true and gains all the powers he thought up once upon a time as a wannabe novelist, but it turns out an eighth grader's ideas aren't the most original - or the kinds of things you'd want causing havoc in your married life.  \n4. Enigma Viking (エニグマバイキング)  \n5. Kyomu wo Yuku (虚無をゆく, Walking the Void)  \nWhen Amada Yuu was a child, the apartments were his entire world. When he learned the truth, the infinite void stretching outside would come to reside inside him as well.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i85509.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i85509.jpg"
+     },
+     "height": 223,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2004",
+    "bayesian_rating": 7.07,
+    "rating_votes": 46,
+    "genres": [
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Slice of Life"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1724615010,
+     "as_rfc3339": "2024-08-25T12:43:30-07:00",
+     "as_string": "August 25th, 2024 12:43pm PDT"
+    }
+   },
+   "hit_title": "Walking the Void",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 73010899062,
+    "title": "Osanpo Masters",
+    "url": "https://www.mangaupdates.com/series/xjgsy9i/osanpo-masters",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i338361.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i338361.jpg"
+     },
+     "height": 226,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2020",
+    "bayesian_rating": null,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Slice of Life"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1615053227,
+     "as_rfc3339": "2021-03-06T09:53:47-08:00",
+     "as_string": "March 6th, 2021 9:53am PST"
+    }
+   },
+   "hit_title": "The Walking Masters",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 74466361265,
+    "title": "Adashino-san wa Sude ni Shinderu.",
+    "url": "https://www.mangaupdates.com/series/y7jck35/adashino-san-wa-sude-ni-shinderu",
+    "description": "An advertising company's newcomer, Adashino Ayano, is a zombie girl. A little strange girl who often trips, loses hands, feet and eyeballs, and loves zombie jokes. Dullahan salesman, vampire chairman, clerk with zombie mania; surrounded by distinctive members, Adashino will work hard today!\n\n(Source: Takeshobo)",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i291668.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i291668.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2015",
+    "bayesian_rating": 6.19,
+    "rating_votes": 14,
+    "genres": [
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Slice of Life"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1711281168,
+     "as_rfc3339": "2024-03-24T04:52:48-07:00",
+     "as_string": "March 24th, 2024 4:52am PDT"
+    }
+   },
+   "hit_title": "The Working Dead",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 40685281173,
+    "title": "San Ren Xing",
+    "url": "https://www.mangaupdates.com/series/iouyrv9/san-ren-xing",
+    "description": "[Original Webcomic](https://www.kuaikanmanhua.com/web/topic/3849/)",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i364714.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i364714.jpg"
+     },
+     "height": 211,
+     "width": 160
+    },
+    "type": "Manhua",
+    "year": "2019",
+    "bayesian_rating": null,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Shounen"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 0,
+     "as_rfc3339": null,
+     "as_string": null
+    }
+   },
+   "hit_title": "The Three Walking Together",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 25535491877,
+    "title": "Suffering and Belief",
+    "url": "https://www.mangaupdates.com/series/bqb67mt/suffering-and-belief",
+    "description": "Xiyu, who has risen from poverty, has a handsome face. As chance would have it, he becomes an idol star. But the reality, far from being glamorous, is not what it looks like on the stage. After going viral for the \"assaulting fans\" incident, Xiyu is attacked by netizens. Abandoned by his own management company, he goes back to school and lives a life of being cold-shouldered and even attacked by his classmates... Can he overcome these difficulties and make a comeback?\n\n*Original Web Manhua:*  \n[KuaiKan Manhua](https://www.kuaikanmanhua.com/web/topic/1353/), [BiliBili Manhua](https://manga.bilibili.com/detail/mc30082)\n\n*Official English Translation:*  \n[Comikey](https://comikey.com/comics/walking-in-the-rain-webtoon/339/), [INKR Comics](https://inkr.com/ik-title-846), [Webcomics](https://www.webcomicsapp.com/comic/Walking-in-the-Rain/60dadc3c8c252b17827f758a)",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i378444.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i378444.png"
+     },
+     "height": 213,
+     "width": 160
+    },
+    "type": "Manhua",
+    "year": "2017",
+    "bayesian_rating": 6.26,
+    "rating_votes": 1,
+    "genres": [
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Psychological"
+     },
+     {
+      "genre": "School Life"
+     },
+     {
+      "genre": "Shounen Ai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1678638912,
+     "as_rfc3339": "2023-03-12T09:35:12-07:00",
+     "as_string": "March 12th, 2023 9:35am PDT"
+    }
+   },
+   "hit_title": "Walking in the Rain",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 44110584525,
+    "title": "Kaiki! Shinin Shoujo",
+    "url": "https://www.mangaupdates.com/series/k9iawul/kaiki-shinin-shoujo",
+    "description": "A Shoujo version of The Living Corpse that was later adapted into the film \"Dead Girl Walking\".\n\nOn her yearly health checkup Yuri Ohara receives a terrifying diagnosis: she has zero brainwave activity, no respiratory function, and no pulse. She is dead...but she is still alive...\n",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i206250.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i206250.jpg"
+     },
+     "height": 244,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "1987",
+    "bayesian_rating": 6.24,
+    "rating_votes": 2,
+    "genres": [
+     {
+      "genre": "Horror"
+     },
+     {
+      "genre": "Shoujo"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1757920382,
+     "as_rfc3339": "2025-09-15T00:13:02-07:00",
+     "as_string": "September 15th, 2025 12:13am PDT"
+    }
+   },
+   "hit_title": "Dead Girl Walking (HINO Hideshi)",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  }
+ ]
+}

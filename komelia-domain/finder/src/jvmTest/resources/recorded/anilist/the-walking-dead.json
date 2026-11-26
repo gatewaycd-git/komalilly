@@ -1,0 +1,80 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 205048,
+     "siteUrl": "https://anilist.co/manga/205048",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "CN",
+     "startDate": {
+      "year": 2020
+     },
+     "title": {
+      "english": "Zombies March At Dawn",
+      "romaji": "Bai Ye Xing Shi",
+      "native": "白夜行尸"
+     },
+     "synonyms": [
+      "The Walking Dead in the White Night"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx205048-BqajwljBeUlx.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "north0023"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 192430,
+     "siteUrl": "https://anilist.co/manga/192430",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2023
+     },
+     "title": {
+      "english": "Dead Girl Walking",
+      "romaji": "Yuryeongsanchaek",
+      "native": "유령산책"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx192430-5GnNM7vdCif1.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Ju-Hui Jo"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Dodo"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

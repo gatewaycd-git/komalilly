@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 1048,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": "Attack on Titan Gratis Comic Tag",
+   "count_of_issues": 1,
+   "id": 73785,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4695905-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4695905-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4695905-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4695905-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4695905-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4695905-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4695905-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4695905-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4695905-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-174/",
+    "id": 174,
+    "name": "Carlsen Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan/4050-73785/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 34,
+   "id": 49866,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3506326-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3506326-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3506326-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3506326-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3506326-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3506326-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3506326-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3506326-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3506326-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan/4050-49866/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 34,
+   "id": 72459,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3714510-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3714510-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3714510-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3714510-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3714510-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3714510-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3714510-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3714510-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3714510-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-174/",
+    "id": 174,
+    "name": "Carlsen Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan/4050-72459/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 76996,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4163550-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4163550-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4163550-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4163550-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4163550-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4163550-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4163550-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4163550-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4163550-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan Guidebook",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-guidebook/4050-76996/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 94979,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5489201-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5489201-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5489201-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5489201-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5489201-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5489201-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5489201-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5489201-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5489201-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan Anthology",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-anthology/4050-94979/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 83924,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4749515-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4749515-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4749515-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4749515-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4749515-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4749515-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4749515-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4749515-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4749515-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Science of Attack on Titan",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-science-of-attack-on-titan/4050-83924/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 105147,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6101185-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6101185-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6101185-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6101185-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6101185-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6101185-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6101185-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6101185-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6101185-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan Anthologie",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-174/",
+    "id": 174,
+    "name": "Carlsen Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-anthologie/4050-105147/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 139672,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8205748-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8205748-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8205748-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8205748-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8205748-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8205748-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8205748-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8205748-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8205748-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan Omnibus",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-omnibus/4050-139672/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 7,
+   "id": 74342,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3850148-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3850148-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3850148-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3850148-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3850148-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3850148-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3850148-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3850148-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3850148-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan Colossal Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-colossal-edition/4050-74342/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 72288,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3690603-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3690603-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3690603-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3690603-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3690603-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3690603-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3690603-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3690603-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3690603-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan: Junior High",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-junior-high/4050-72288/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 105150,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6101189-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6101189-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6101189-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6101189-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6101189-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6101189-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6101189-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6101189-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6101189-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan - No Regrets",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-174/",
+    "id": 174,
+    "name": "Carlsen Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-no-regrets/4050-105150/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 100804,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5808887-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5808887-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5808887-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5808887-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5808887-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5808887-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5808887-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5808887-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5808887-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan: The Anime Guide",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-the-anime-guide/4050-100804/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 17,
+   "id": 105148,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6101187-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6101187-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6101187-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6101187-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6101187-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6101187-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6101187-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6101187-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6101187-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan - Before the Fall",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-174/",
+    "id": 174,
+    "name": "Carlsen Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-before-the-fall/4050-105148/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 112146,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6505687-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6505687-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6505687-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6505687-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6505687-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6505687-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6505687-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6505687-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6505687-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan Character Encyclopedia",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-character-encyclopedia/4050-112146/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Attack on Titan\r\n進撃の巨人",
+   "count_of_issues": 34,
+   "id": 71291,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3599837-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3599837-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3599837-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3599837-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3599837-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3599837-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3599837-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3599837-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3599837-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Shingeki no Kyojin",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2259/",
+    "id": 2259,
+    "name": "Kodansha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/shingeki-no-kyojin/4050-71291/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "進擊的巨人\r\nAttack on Titan",
+   "count_of_issues": 34,
+   "id": 64955,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3151921-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3151921-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3151921-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3151921-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3151921-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3151921-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3151921-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3151921-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3151921-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Jìnjī de Jùrén",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4310/",
+    "id": 4310,
+    "name": "Tong Li Publishing Co."
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/jinji-de-juren/4050-64955/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Attack on Titan",
+   "count_of_issues": 5,
+   "id": 80569,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11113/111131276/4436951-nati_drkw_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11113/111131276/4436951-nati_drkw_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11113/111131276/4436951-nati_drkw_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11113/111131276/4436951-nati_drkw_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11113/111131276/4436951-nati_drkw_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11113/111131276/4436951-nati_drkw_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11113/111131276/4436951-nati_drkw_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11113/111131276/4436951-nati_drkw_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11113/111131276/4436951-nati_drkw_1.jpg",
+    "image_tags": "All Images,Napad Titana"
+   },
+   "name": "Napad Titana",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4794/",
+    "id": 4794,
+    "name": "Darkwood"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/napad-titana/4050-80569/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 17,
+   "id": 72287,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3690602-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3690602-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3690602-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3690602-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3690602-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3690602-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3690602-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3690602-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3690602-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan: Before the Fall",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-before-the-fall/4050-72287/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 75157,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3914130-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3914130-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3914130-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3914130-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3914130-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3914130-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3914130-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3914130-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3914130-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan: No Regrets",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-no-regrets/4050-75157/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 93632,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5408195-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5408195-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5408195-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5408195-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5408195-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5408195-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5408195-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5408195-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5408195-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Attack on Titan: Lost Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3317/",
+    "id": 3317,
+    "name": "Kodansha Comics USA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/attack-on-titan-lost-girls/4050-93632/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

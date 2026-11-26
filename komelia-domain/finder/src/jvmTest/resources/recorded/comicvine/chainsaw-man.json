@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 3257,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": "チェンソーマン\nChainsawman",
+   "count_of_issues": 24,
+   "id": 117318,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6818656-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6818656-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6818656-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6818656-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6818656-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6818656-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6818656-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6818656-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6818656-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1867/",
+    "id": 1867,
+    "name": "Shueisha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-117318/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 22,
+   "id": 130799,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7597895-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7597895-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7597895-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7597895-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7597895-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7597895-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7597895-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7597895-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7597895-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-130799/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 145408,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/10237436-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/10237436-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/10237436-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/10237436-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/10237436-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/10237436-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/10237436-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/10237436-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/10237436-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10606/",
+    "id": 10606,
+    "name": "Crew"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-145408/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 21,
+   "id": 155485,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9203171-chainsawman-c001%28v01%29-p000%28cover%29%28porlacazaneymasked%29.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-155485/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 21,
+   "id": 167946,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9901127-www.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9901127-www.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9901127-www.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9901127-www.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9901127-www.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9901127-www.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9901127-www.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9901127-www.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9901127-www.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3158/",
+    "id": 3158,
+    "name": "Crunchyroll SAS"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-167946/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 117623,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11156/111569227/9138211-1596058559-nxbtr.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2888/",
+    "id": 2888,
+    "name": "NXB Trẻ"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-117623/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 21,
+   "id": 137488,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11137/111378594/8060195-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11137/111378594/8060195-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11137/111378594/8060195-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11137/111378594/8060195-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11137/111378594/8060195-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11137/111378594/8060195-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11137/111378594/8060195-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11137/111378594/8060195-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11137/111378594/8060195-1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2515/",
+    "id": 2515,
+    "name": "Egmont Ehapa Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-137488/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "체인소 맨",
+   "count_of_issues": 1,
+   "id": 129821,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11156/111569227/9133899-1443457052-k4628.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11156/111569227/9133899-1443457052-k4628.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11156/111569227/9133899-1443457052-k4628.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11156/111569227/9133899-1443457052-k4628.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11156/111569227/9133899-1443457052-k4628.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11156/111569227/9133899-1443457052-k4628.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11156/111569227/9133899-1443457052-k4628.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11156/111569227/9133899-1443457052-k4628.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11156/111569227/9133899-1443457052-k4628.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6628/",
+    "id": 6628,
+    "name": "Haksan"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-man/4050-129821/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 147530,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11156/111567728/8789745-tatsukifujimotobeforechainsawman%282023%29.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Tatsuki Fujimoto Before Chainsaw Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/tatsuki-fujimoto-before-chainsaw-man/4050-147530/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 52125,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/7/79265/2590259-nsp02620.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/7/79265/2590259-nsp02620.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/7/79265/2590259-nsp02620.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/7/79265/2590259-nsp02620.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/7/79265/2590259-nsp02620.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/7/79265/2590259-nsp02620.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/7/79265/2590259-nsp02620.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/7/79265/2590259-nsp02620.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/7/79265/2590259-nsp02620.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Vigilante",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1121/",
+    "id": 1121,
+    "name": "New England Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-vigilante/4050-52125/",
+   "start_year": "1993",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 121193,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7065741-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7065741-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7065741-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7065741-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7065741-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7065741-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7065741-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7065741-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7065741-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Reindeer",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3183/",
+    "id": 3183,
+    "name": "Action Lab"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-reindeer/4050-121193/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 61395,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/3044377-man1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/3044377-man1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/3044377-man1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/3044377-man1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/3044377-man1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/3044377-man1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/3044377-man1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/3044377-man1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/3044377-man1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Man-Eating Cow & the Chainsaw Vigilante: The Complete Works",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1121/",
+    "id": 1121,
+    "name": "New England Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/man-eating-cow-the-chainsaw-vigilante-the-complete/4050-61395/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 21295,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/11307/366160-21295-128391-1-texas-chainsaw-massa.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Texas Chainsaw Massacre: The Grind",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-718/",
+    "id": 718,
+    "name": "Avatar Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/texas-chainsaw-massacre-the-grind/4050-21295/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 25446,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/3/33224/680175-texas_chainsaw_massacre_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Texas Chainsaw Massacre",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/texas-chainsaw-massacre/4050-25446/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 18740,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/308/137971-18740-110759-1-the-texas-chainsaw-m.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Texas Chainsaw Massacre: Cut!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/texas-chainsaw-massacre-cut/4050-18740/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 50924,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/10/100239/2499826-chainsaw_vigilante_bonanza___page_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chainsaw Vigilante Bonanza",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1121/",
+    "id": 1121,
+    "name": "New England Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chainsaw-vigilante-bonanza/4050-50924/",
+   "start_year": "1996",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 87014,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/4975678-neg1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/4975678-neg1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/4975678-neg1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/4975678-neg1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/4975678-neg1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/4975678-neg1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/4975678-neg1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/4975678-neg1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/4975678-neg1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Negative happy chainsaw edge",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3808/",
+    "id": 3808,
+    "name": "Tokyopop GmbH"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/negative-happy-chainsaw-edge/4050-87014/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "血まみれスケバンチェーンソー\r\nBloody Delinquent Chainsaw\r\nBloody Delinquent Girl Chainsaw\r\nThe Bloody Sukeban Chainsaw",
+   "count_of_issues": 13,
+   "id": 96858,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5594810-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5594810-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5594810-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5594810-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5594810-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5594810-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5594810-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5594810-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5594810-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Chimamire Sukeban Chainsaw",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2729/",
+    "id": 2729,
+    "name": "Enterbrain"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/chimamire-sukeban-chainsaw/4050-96858/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 34673,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/3/38919/1319679-ned_the_chainsaw_guy_1.jpg",
+    "image_tags": "All Images,Covers"
+   },
+   "name": "Ned the Chainsaw Guy",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2496/",
+    "id": 2496,
+    "name": "Big Dog Ink"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/ned-the-chainsaw-guy/4050-34673/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 21294,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/11307/366097-21294-128390-1-texas-chainsaw-massa.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Texas Chainsaw Massacre: Fearbook",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-718/",
+    "id": 718,
+    "name": "Avatar Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/texas-chainsaw-massacre-fearbook/4050-21294/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

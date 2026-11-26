@@ -1,0 +1,196 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 118586,
+     "siteUrl": "https://anilist.co/manga/118586",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2020
+     },
+     "title": {
+      "english": "Frieren: Beyond Journey’s End",
+      "romaji": "Sousou no Frieren",
+      "native": "葬送のフリーレン"
+     },
+     "synonyms": [
+      "Frieren at the Funeral",
+      "장송의 프리렌",
+      "Frieren: Oltre la Fine del Viaggio",
+      "คำอธิษฐานในวันที่จากลา Frieren",
+      "Frieren e a Jornada para o Além",
+      "Frieren – Nach dem Ende der Reise",
+      "葬送的芙莉蓮",
+      "Frieren After \"The End\"",
+      "Frieren: Remnants of the Departed",
+      "Frieren. U kresu drogi",
+      "Frieren",
+      "FRIEREN: Más allá del fin del viaje",
+      "Проводжальниця Фрірен",
+      "Frieren: Ved reisens ende",
+      "Frieren - Pháp sư tiễn táng"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx118586-CXKgWikBFQgS.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Kanehito Yamada"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Tsukasa Abe"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Géraldine Oudin"
+         }
+        }
+       },
+       {
+        "role": "Lettering (English)",
+        "node": {
+         "name": {
+          "full": "Annaliese Christman"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 173310,
+     "siteUrl": "https://anilist.co/manga/173310",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2023
+     },
+     "title": {
+      "english": null,
+      "romaji": "Sousou no Frieren Anthology",
+      "native": "葬送のフリーレン アンソロジ"
+     },
+     "synonyms": [
+      "Sousou no Frieren Anthology",
+      "Frieren: Beyond Journey’s End Anthology",
+      "Antología Frieren"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx173310-IWXoTriCztvp.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Kanehito Yamada"
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Tsukasa Abe"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Géraldine Oudin"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kazumi Yamaguchi"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 179850,
+     "siteUrl": "https://anilist.co/manga/179850",
+     "format": "NOVEL",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": "Frieren: Beyond Journey’s End ~Prelude~",
+      "romaji": "Shousetsu Sousou no Frieren ~Zensou～",
+      "native": "小説 葬送のフリーレン　～前奏～"
+     },
+     "synonyms": [
+      "Frieren – Nach dem Ende der Reise: Präludium",
+      "Frieren - Más allá del final - : Preludio"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx179850-zraVuNgk4XCI.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Kanehito Yamada"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Mei Hachimoku "
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Tsukasa Abe"
+         }
+        }
+       },
+       {
+        "role": "Translator (German)",
+        "node": {
+         "name": {
+          "full": "Nana Umino"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

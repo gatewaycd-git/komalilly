@@ -1,0 +1,522 @@
+{
+ "total_hits": 14,
+ "page": 1,
+ "per_page": 10,
+ "results": [
+  {
+   "record": {
+    "series_id": 62774509478,
+    "title": "Vagabond",
+    "url": "https://www.mangaupdates.com/series/su6blie/vagabond",
+    "description": "From Viz:  \nAt seventeen years of age, Miyamoto Musashi, still known by his childhood name, Shinmen Takezō was a wild young brute just setting out along the way of the sword.  \nIn the aftermath of the epic Battle of Sekigahara, Takezō finds himself a fugitive survivor on the losing side of the war. Takezō's vicious nature has made him an outcast even in his own village, and he is hunted down like an animal. At this crucial crossroads in Takezō's life, an eccentric monk and a childhood friend are the only ones who can help him find his way.\n\nNote: Won the 24th Kodansha Manga Award in the general category in 2000. Won the Tezuka Osamu Cultural Prize in 2002 and was nominated for the 2003 Eisner Award in the Best Writer/Artist category.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i426098.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i426098.png"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "1998",
+    "bayesian_rating": 8.96,
+    "rating_votes": 1945,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Adventure"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Martial Arts"
+     },
+     {
+      "genre": "Mature"
+     },
+     {
+      "genre": "Psychological"
+     },
+     {
+      "genre": "Seinen"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1792456324,
+     "as_rfc3339": "2026-10-19T17:32:04-07:00",
+     "as_string": "October 19th, 2026 5:32pm PDT"
+    }
+   },
+   "hit_title": "Vagabond",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 57565321902,
+    "title": "Sensai Vagabond",
+    "url": "https://www.mangaupdates.com/series/qg0wmni/sensai-vagabond",
+    "description": "What will the cruel fate of Michi and his friends be, living as they do in the debris left by the war?",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i308511.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i308511.jpg"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2020",
+    "bayesian_rating": 6.16,
+    "rating_votes": 6,
+    "genres": [
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Psychological"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Slice of Life"
+     },
+     {
+      "genre": "Tragedy"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1744482749,
+     "as_rfc3339": "2025-04-12T11:32:29-07:00",
+     "as_string": "April 12th, 2025 11:32am PDT"
+    }
+   },
+   "hit_title": "Sensai Vagabond",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 31219424446,
+    "title": "Girls Be Vagabond",
+    "url": "https://www.mangaupdates.com/series/ecb8m2m/girls-be-vagabond",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i277451.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i277451.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2008",
+    "bayesian_rating": null,
+    "rating_votes": 0,
+    "genres": [],
+    "last_updated": {
+     "timestamp": 0,
+     "as_rfc3339": null,
+     "as_string": null
+    }
+   },
+   "hit_title": "Girls Be Vagabond",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 27600766235,
+    "title": "Vagabond Illustration Collection",
+    "url": "https://www.mangaupdates.com/series/cogs7iz/vagabond-illustration-collection",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i233028.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i233028.jpg"
+     },
+     "height": 118,
+     "width": 160
+    },
+    "type": "Artbook",
+    "year": "2008",
+    "bayesian_rating": 8.75,
+    "rating_votes": 209,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Adventure"
+     },
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Martial Arts"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1766177418,
+     "as_rfc3339": "2025-12-19T12:50:18-08:00",
+     "as_string": "December 19th, 2025 12:50pm PST"
+    }
+   },
+   "hit_title": "Vagabond Illustration Collection",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 36164756587,
+    "title": "Rurouni Kenshin",
+    "url": "https://www.mangaupdates.com/series/gm3k8rv/rurouni-kenshin",
+    "description": "From Viz:  \nOne hundred and forty years ago in Kyoto, with the coming of the American \"Black Ships,\" there arose a warrior who, felling men with his bloodstained blade, gained the name Hitokiri, manslayer! His killer blade helped close the turbulent Bakumatsu era and slashed open the progressive age known as Meiji. Then he vanished, and with the flow of years, became legend.\n\n**Official Japanese:**  [Jump Comics](https://www.shueisha.co.jp/books/items/contents.html?isbn=4-08-871499-7), [Jump Comics DIGITAL](https://www.s-manga.net/items/contents.html?jdcn=08871499871499325501), [Shonen Jump Plus](https://shounenjumpplus.com/episode/10833519556325021824), [Yangjiang+](https://ynjn.jp/comicList/2690), [Zebrack Comic](https://zebrack-comic.shueisha.co.jp/title/70)\n   \n**Official English:** [Manga Plus](https://mangaplus.shueisha.co.jp/titles/100023), [Viz](https://www.viz.com/manga-books/rurouni-kenshin/series/14/section/62313/more)\n\nVol 1 includes the pilot *Meiji Swordsman Romantic Story 1*.  \nVol 3 includes the pilot *Meiji Swordsman Romantic Story 2*.  \nVol 6 includes the prequel *Crescent Moon in the Warring States*.  \nVol 28 includes the epilogue *Yahiko's Reversed-Edge Sword* and the oneshot *Meteor Strike*.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i527485.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i527485.jpg"
+     },
+     "height": 400,
+     "width": 255
+    },
+    "type": "Manga",
+    "year": "1994",
+    "bayesian_rating": 8.67,
+    "rating_votes": 2045,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Martial Arts"
+     },
+     {
+      "genre": "Mature"
+     },
+     {
+      "genre": "Romance"
+     },
+     {
+      "genre": "Shounen"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1780762632,
+     "as_rfc3339": "2026-06-06T09:17:12-07:00",
+     "as_string": "June 6th, 2026 9:17am PDT"
+    }
+   },
+   "hit_title": "Kenshin Le Vagabond (French)",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 70065387251,
+    "title": "Akujo ni Naritai",
+    "url": "https://www.mangaupdates.com/series/w6r4esz/akujo-ni-naritai",
+    "description": "At twenty-six with no experience in love and living in the middle of nowhere, Kirby's starting to panic. One day the most handsome man she's ever seen shows up at her door, and he's none other than the famous millionaire James Nash, voted sexiest man in America! He's the perfect man with money, brains, a sense of adventure?and he knows how to please a woman, too. So why is he so interested in Kirby? He's the perfect person to lose her virginity to, but is he the man she wished upon a star for all those years ago?",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i185534.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i185534.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2013",
+    "bayesian_rating": null,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Josei"
+     },
+     {
+      "genre": "Romance"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1494739722,
+     "as_rfc3339": "2017-05-13T22:28:42-07:00",
+     "as_string": "May 13th, 2017 10:28pm PDT"
+    }
+   },
+   "hit_title": "The Virgin and the Vagabond",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 50957523626,
+    "title": "Dokudami-Sou",
+    "url": "https://www.mangaupdates.com/series/neqskve/dokudami-sou",
+    "description": "Yoshio Hori is 22 and unlucky, with a hair in his hand so no job, lots of fantasies but no girlfriend. Yet he persists in living in his filthy room in the dubiously named Dokudami residence (Dokudami means bad seed in Japanese).\n\nThe Drifter of Tokyo is a humorous portrait of a loser who wanders from setback to setback. In the course of his encounters, the entire population of Tokyo's underworld comes to light, ridiculous, petty and endearing. Unlucky Yoshio finds himself in the clutches of gorgeous creatures, not-so-gorgeous ones, itinerant noodle vendors, yakuza and even transvestites...",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i222169.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i222169.jpg"
+     },
+     "height": 233,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "1980",
+    "bayesian_rating": 6.18,
+    "rating_votes": 3,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Romance"
+     },
+     {
+      "genre": "Seinen"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1712427155,
+     "as_rfc3339": "2024-04-06T11:12:35-07:00",
+     "as_string": "April 6th, 2024 11:12am PDT"
+    }
+   },
+   "hit_title": "Le Vagabond de Tokyo (French)",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 1673617060,
+    "title": "Exhibition Catalog INOUENO: Mangetsu Edition",
+    "url": "https://www.mangaupdates.com/series/0roff6s/exhibition-catalog-inoueno-mangetsu-edition",
+    "description": "This is the exhibition catalog that contains all the works from the \"Inoue Takehiko: The LAST Manga Exhibition\" held at the Ueno Royal Museum in 2008. Along with readers' impressions and a documentary of the creation process, it three-dimensionally recreates the unique space of the manga exhibition that was limited to that time and place.\n\nThe second part of two exhibition catalogues (Crescent Moon and Full Moon).\n\nhttps://www.flow-er.co.jp/nshop/detail/42",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i465128.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i465128.png"
+     },
+     "height": 160,
+     "width": 160
+    },
+    "type": "Artbook",
+    "year": "2008",
+    "bayesian_rating": 8.82,
+    "rating_votes": 195,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Martial Arts"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1766177854,
+     "as_rfc3339": "2025-12-19T12:57:34-08:00",
+     "as_string": "December 19th, 2025 12:57pm PST"
+    }
+   },
+   "hit_title": "Vagabond - The LAST Manga Exhibition - Exhibition Catalog INOUENO: Mangetsu Edition",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 51112371886,
+    "title": "Exhibition Catalog INOUENO: Mikazuki Edition",
+    "url": "https://www.mangaupdates.com/series/nhazijy/exhibition-catalog-inoueno-mikazuki-edition",
+    "description": "An exhibition catalog that details the background of the \"Inoue Takehiko: The LAST Manga Exhibition,\" held in the early summer of 2008 at the Ueno Royal Museum, through photos and text. It reveals why the exhibition was held at this time, and unveils Takehiko Inoue’s struggles and resolve.\n\nThe first of two exhibition catalogues (Crescent Moon and Full Moon).\n\nhttps://www.flow-er.co.jp/nshop/detail/38",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i481354.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i481354.jpg"
+     },
+     "height": 297,
+     "width": 300
+    },
+    "type": "Artbook",
+    "year": "2008",
+    "bayesian_rating": 0,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Martial Arts"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1766177966,
+     "as_rfc3339": "2025-12-19T12:59:26-08:00",
+     "as_string": "December 19th, 2025 12:59pm PST"
+    }
+   },
+   "hit_title": "Vagabond - Inoue Takehiko: The LAST Manga Exhibition - Catalog INOUENO: Mikazuki Edition",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 56763868078,
+    "title": "Hanashippanashi",
+    "url": "https://www.mangaupdates.com/series/q2rqoxa/hanashippanashi",
+    "description": "A collection of short stories about supernatural occurrences that take place in our everyday…",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i450670.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i450670.jpg"
+     },
+     "height": 226,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "1994",
+    "bayesian_rating": 7.2,
+    "rating_votes": 70,
+    "genres": [
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Slice of Life"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1765352136,
+     "as_rfc3339": "2025-12-09T23:35:36-08:00",
+     "as_string": "December 9th, 2025 11:35pm PST"
+    }
+   },
+   "hit_title": "Racconti vagabondi",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 3397,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 127643,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7405099-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7405099-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7405099-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7405099-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7405099-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7405099-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7405099-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7405099-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7405099-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy x Family",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-x-family/4050-127643/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 160372,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11136/111367398/9507071-9782380710243_1_75.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy x Family",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4277/",
+    "id": 4277,
+    "name": "Kurokawa"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-x-family/4050-160372/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 15,
+   "id": 137886,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11137/111378594/8077998-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11137/111378594/8077998-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11137/111378594/8077998-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11137/111378594/8077998-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11137/111378594/8077998-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11137/111378594/8077998-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11137/111378594/8077998-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11137/111378594/8077998-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11137/111378594/8077998-1.png",
+    "image_tags": "All Images"
+   },
+   "name": "Spy x Family",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4206/",
+    "id": 4206,
+    "name": "Crunchyroll SA"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-x-family/4050-137886/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 153881,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11160/111607459/9119951-spyxfamily-theofficialguide-eyesonly-c000%231%28v01%29-p000%5Bvizmedia%5D%5Bdigital%5D%5B1r0n%5D.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy x Family: The Official Guide—Eyes Only",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-x-family-the-official-guide-eyes-only/4050-153881/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 162585,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11154/111547112/9647275-9164816311-81AO8.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Four Lives Remain: Tatsuya Endo Before Spy x Family",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/four-lives-remain-tatsuya-endo-before-spy-x-family/4050-162585/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "สปาย × แฟมิลี",
+   "count_of_issues": 1,
+   "id": 120742,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11156/111569227/9138443-untitled.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11156/111569227/9138443-untitled.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11156/111569227/9138443-untitled.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11156/111569227/9138443-untitled.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11156/111569227/9138443-untitled.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11156/111569227/9138443-untitled.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11156/111569227/9138443-untitled.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11156/111569227/9138443-untitled.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11156/111569227/9138443-untitled.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy × Family",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4060/",
+    "id": 4060,
+    "name": "Siam Inter"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-x-family/4050-120742/",
+   "start_year": null,
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "SPY×FAMILY\nSpy × Family\nスパイファミリー",
+   "count_of_issues": 18,
+   "id": 119963,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6989122-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6989122-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6989122-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6989122-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6989122-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6989122-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6989122-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6989122-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6989122-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy×Family",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1867/",
+    "id": 1867,
+    "name": "Shueisha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spyxfamily/4050-119963/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "間諜家家酒",
+   "count_of_issues": 16,
+   "id": 154106,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11155/111559613/9131452-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11155/111559613/9131452-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11155/111559613/9131452-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11155/111559613/9131452-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11155/111559613/9131452-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11155/111559613/9131452-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11155/111559613/9131452-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11155/111559613/9131452-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11155/111559613/9131452-1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy × Family: Jiàn​dié Jiā​jiā​jiǔ",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4310/",
+    "id": 4310,
+    "name": "Tong Li Publishing Co."
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-x-family-jian-die-jia-jia-jiu/4050-154106/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 116395,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6753315-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6753315-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6753315-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6753315-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6753315-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6753315-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6753315-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6753315-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6753315-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "X-23: Family Album",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/x-23-family-album/4050-116395/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 31527,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/1125239-svsmom.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/1125239-svsmom.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/1125239-svsmom.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/1125239-svsmom.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/1125239-svsmom.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/1125239-svsmom.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/1125239-svsmom.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/1125239-svsmom.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/1125239-svsmom.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy vs Spy Missions of Madness",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2562/",
+    "id": 2562,
+    "name": "Watson-Guptill Publications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-vs-spy-missions-of-madness/4050-31527/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 45936,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2205596-05_spy_school_confidential.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2205596-05_spy_school_confidential.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2205596-05_spy_school_confidential.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2205596-05_spy_school_confidential.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2205596-05_spy_school_confidential.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2205596-05_spy_school_confidential.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2205596-05_spy_school_confidential.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2205596-05_spy_school_confidential.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2205596-05_spy_school_confidential.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "SpyBoy: Spy-School Confidential",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-364/",
+    "id": 364,
+    "name": "Dark Horse Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spyboy-spy-school-confidential/4050-45936/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 119579,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6961048-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6961048-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6961048-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6961048-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6961048-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6961048-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6961048-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6961048-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6961048-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Family",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2026/",
+    "id": 2026,
+    "name": "self published"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-family/4050-119579/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 28360,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/980666-svscc1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/980666-svscc1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/980666-svscc1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/980666-svscc1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/980666-svscc1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/980666-svscc1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/980666-svscc1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/980666-svscc1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/980666-svscc1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy vs. Spy : The Complete Casebook",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2562/",
+    "id": 2562,
+    "name": "Watson-Guptill Publications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-vs-spy-the-complete-casebook/4050-28360/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 31526,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/1125238-svsmom.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/1125238-svsmom.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/1125238-svsmom.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/1125238-svsmom.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/1125238-svsmom.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/1125238-svsmom.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/1125238-svsmom.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/1125238-svsmom.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/1125238-svsmom.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy vs Spy Masters of Mayhem",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2562/",
+    "id": 2562,
+    "name": "Watson-Guptill Publications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-vs-spy-masters-of-mayhem/4050-31526/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 19,
+   "id": 1433,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/5/54649/1062890-spy_cases_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/54649/1062890-spy_cases_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/5/54649/1062890-spy_cases_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/5/54649/1062890-spy_cases_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/5/54649/1062890-spy_cases_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/5/54649/1062890-spy_cases_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/5/54649/1062890-spy_cases_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/5/54649/1062890-spy_cases_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/5/54649/1062890-spy_cases_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy Cases",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-cases/4050-1433/",
+   "start_year": "1950",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 15,
+   "id": 1434,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/58214-1434-91209-1-spy-fighters.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy Fighters",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-fighters/4050-1434/",
+   "start_year": "1951",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 21926,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/22413/432569-spysmash_01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/22413/432569-spysmash_01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/22413/432569-spysmash_01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/22413/432569-spysmash_01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/22413/432569-spysmash_01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/22413/432569-spysmash_01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/22413/432569-spysmash_01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/22413/432569-spysmash_01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/22413/432569-spysmash_01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy Smasher",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-34/",
+    "id": 34,
+    "name": "Fawcett Publications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-smasher/4050-21926/",
+   "start_year": "1941",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 25600,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/695418-spygoddess.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/695418-spygoddess.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/695418-spygoddess.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/695418-spygoddess.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/695418-spygoddess.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/695418-spygoddess.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/695418-spygoddess.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/695418-spygoddess.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/695418-spygoddess.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy Goddess",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1337/",
+    "id": 1337,
+    "name": "Tokyopop"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-goddess/4050-25600/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 134749,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7881367-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7881367-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7881367-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7881367-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7881367-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7881367-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7881367-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7881367-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7881367-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spy Island",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-364/",
+    "id": 364,
+    "name": "Dark Horse Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spy-island/4050-134749/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 147446,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11156/111567728/8782956-superspy%282022%29.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11156/111567728/8782956-superspy%282022%29.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11156/111567728/8782956-superspy%282022%29.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11156/111567728/8782956-superspy%282022%29.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11156/111567728/8782956-superspy%282022%29.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11156/111567728/8782956-superspy%282022%29.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11156/111567728/8782956-superspy%282022%29.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11156/111567728/8782956-superspy%282022%29.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11156/111567728/8782956-superspy%282022%29.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Super Spy",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-364/",
+    "id": 364,
+    "name": "Dark Horse Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/super-spy/4050-147446/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 22,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 37,
+   "id": 38885,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2938558-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2938558-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2938558-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2938558-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2938558-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2938558-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2938558-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2938558-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2938558-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-38885/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 32,
+   "id": 87910,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/5039973-vag1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/5039973-vag1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/5039973-vag1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/5039973-vag1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/5039973-vag1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/5039973-vag1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/5039973-vag1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/5039973-vag1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/5039973-vag1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2515/",
+    "id": 2515,
+    "name": "Egmont Ehapa Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-87910/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 49356,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2938686-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2938686-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2938686-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2938686-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2938686-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2938686-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2938686-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2938686-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2938686-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-49356/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 53,
+   "id": 149524,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9202542-vagabond_n.01_001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9202542-vagabond_n.01_001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9202542-vagabond_n.01_001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9202542-vagabond_n.01_001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9202542-vagabond_n.01_001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9202542-vagabond_n.01_001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9202542-vagabond_n.01_001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9202542-vagabond_n.01_001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9202542-vagabond_n.01_001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2350/",
+    "id": 2350,
+    "name": "Panini Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-149524/",
+   "start_year": "2000",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "バガボンド\r\nBagabondo",
+   "count_of_issues": 37,
+   "id": 33228,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3415656-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3415656-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3415656-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3415656-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3415656-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3415656-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3415656-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3415656-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3415656-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2259/",
+    "id": 2259,
+    "name": "Kodansha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-33228/",
+   "start_year": "1999",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 37,
+   "id": 96554,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5581016-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5581016-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5581016-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5581016-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5581016-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5581016-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5581016-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5581016-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5581016-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2813/",
+    "id": 2813,
+    "name": "Tonkam"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-96554/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 37,
+   "id": 161945,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9590763-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9590763-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9590763-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9590763-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9590763-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9590763-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9590763-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9590763-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9590763-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7898/",
+    "id": 7898,
+    "name": "Editorial Ivrea"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-161945/",
+   "start_year": "2003",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 78297,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4232460-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4232460-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4232460-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4232460-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4232460-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4232460-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4232460-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4232460-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4232460-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2026/",
+    "id": 2026,
+    "name": "self published"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-vagabond/4050-78297/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 23046,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/26751/543348-vaga1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/26751/543348-vaga1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/26751/543348-vaga1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/26751/543348-vaga1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/26751/543348-vaga1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/26751/543348-vaga1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/26751/543348-vaga1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/26751/543348-vaga1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/543348-vaga1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-23046/",
+   "start_year": "2000",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 129935,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7545201-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7545201-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7545201-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7545201-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7545201-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7545201-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7545201-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7545201-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7545201-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-9802/",
+    "id": 9802,
+    "name": "vagabondcomix"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond/4050-129935/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 25,
+   "id": 148894,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8866798-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8866798-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8866798-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8866798-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8866798-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8866798-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8866798-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8866798-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8866798-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond Deluxe",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2350/",
+    "id": 2350,
+    "name": "Panini Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond-deluxe/4050-148894/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 79604,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4344301-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4344301-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4344301-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4344301-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4344301-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4344301-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4344301-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4344301-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4344301-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bremen: The Vagabond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6352/",
+    "id": 6352,
+    "name": "Darkeye Studios"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bremen-the-vagabond/4050-79604/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 93806,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/5416793-vag1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/5416793-vag1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/5416793-vag1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/5416793-vag1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/5416793-vag1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/5416793-vag1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/5416793-vag1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/5416793-vag1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/5416793-vag1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond Comics",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7655/",
+    "id": 7655,
+    "name": "Vagabond Comic Collective"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond-comics/4050-93806/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 48182,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2305387-vaga1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2305387-vaga1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2305387-vaga1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2305387-vaga1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2305387-vaga1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2305387-vaga1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2305387-vaga1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2305387-vaga1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2305387-vaga1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Vagabond of Limbo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2030/",
+    "id": 2030,
+    "name": "Dargaud"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-vagabond-of-limbo/4050-48182/",
+   "start_year": "1981",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 116273,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/7/71975/6745175-2746878634-STL098416",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/7/71975/6745175-2746878634-STL098416",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/7/71975/6745175-2746878634-STL098416",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/7/71975/6745175-2746878634-STL098416",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/7/71975/6745175-2746878634-STL098416",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/7/71975/6745175-2746878634-STL098416",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/7/71975/6745175-2746878634-STL098416",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/7/71975/6745175-2746878634-STL098416",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/7/71975/6745175-2746878634-STL098416",
+    "image_tags": "All Images"
+   },
+   "name": "The Vagabond Valise",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2181/",
+    "id": 2181,
+    "name": "Conundrum Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-vagabond-valise/4050-116273/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 122256,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7119151-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7119151-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7119151-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7119151-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7119151-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7119151-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7119151-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7119151-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7119151-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Le Vagabond des Étoiles",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2000/",
+    "id": 2000,
+    "name": "Soleil"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/le-vagabond-des-etoiles/4050-122256/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 31,
+   "id": 47542,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/9/99729/2275113-vdl1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/9/99729/2275113-vdl1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/9/99729/2275113-vdl1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/9/99729/2275113-vdl1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/9/99729/2275113-vdl1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/9/99729/2275113-vdl1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/9/99729/2275113-vdl1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/9/99729/2275113-vdl1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/9/99729/2275113-vdl1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Le Vagabond des Limbes",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2498/",
+    "id": 2498,
+    "name": "Hachette"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/le-vagabond-des-limbes/4050-47542/",
+   "start_year": "1975",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 10,
+   "id": 170407,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9976471-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9976471-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9976471-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9976471-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9976471-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9976471-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9976471-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9976471-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9976471-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond Master Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2515/",
+    "id": 2515,
+    "name": "Egmont Ehapa Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond-master-edition/4050-170407/",
+   "start_year": "2024",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 93801,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/5416748-vag1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/5416748-vag1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/5416748-vag1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/5416748-vag1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/5416748-vag1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/5416748-vag1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/5416748-vag1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/5416748-vag1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/5416748-vag1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Le vagabond de Tokyo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7551/",
+    "id": 7551,
+    "name": "Le Lézard Noir"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/le-vagabond-de-tokyo/4050-93801/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 166709,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9854406-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9854406-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9854406-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9854406-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9854406-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9854406-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9854406-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9854406-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9854406-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Vagabond Definitive Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/vagabond-definitive-edition/4050-166709/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

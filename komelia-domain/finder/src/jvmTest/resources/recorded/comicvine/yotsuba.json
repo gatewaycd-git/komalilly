@@ -1,0 +1,323 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 12,
+ "number_of_total_results": 12,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 57849,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/13/138105/2889167-yotsuba__1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/13/138105/2889167-yotsuba__1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/13/138105/2889167-yotsuba__1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/13/138105/2889167-yotsuba__1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/13/138105/2889167-yotsuba__1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/13/138105/2889167-yotsuba__1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/13/138105/2889167-yotsuba__1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/13/138105/2889167-yotsuba__1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/13/138105/2889167-yotsuba__1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4014/",
+    "id": 4014,
+    "name": "Palma Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsuba/4050-57849/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 66680,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3260133-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3260133-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3260133-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3260133-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3260133-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3260133-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3260133-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3260133-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3260133-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba&!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2546/",
+    "id": 2546,
+    "name": "ADV Manga"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsuba/4050-66680/",
+   "start_year": "2005",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 15,
+   "id": 146337,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11139/111391600/8729314-e9802c13-d657-4d56-8f8e-1894be00c826.jpeg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba&!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10893/",
+    "id": 10893,
+    "name": "Punainen jättiläinen"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsubaand/4050-146337/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 55025,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2768635-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2768635-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2768635-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2768635-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2768635-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2768635-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2768635-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2768635-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2768635-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba&!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3808/",
+    "id": 3808,
+    "name": "Tokyopop GmbH"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsuba/4050-55025/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 39168,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/4/40363/1691627-01.gif",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/4/40363/1691627-01.gif",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/4/40363/1691627-01.gif",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/4/40363/1691627-01.gif",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/4/40363/1691627-01.gif",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/4/40363/1691627-01.gif",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/4/40363/1691627-01.gif",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/4/40363/1691627-01.gif",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/4/40363/1691627-01.gif",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba&!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2342/",
+    "id": 2342,
+    "name": "Yen Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsuba/4050-39168/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "よつばと!",
+   "count_of_issues": 16,
+   "id": 53904,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2697874-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2697874-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2697874-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2697874-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2697874-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2697874-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2697874-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2697874-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2697874-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba to!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2824/",
+    "id": 2824,
+    "name": "ASCII Media Works"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsuba-to/4050-53904/",
+   "start_year": "2003",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 79951,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4378142-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4378142-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4378142-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4378142-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4378142-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4378142-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4378142-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4378142-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4378142-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4277/",
+    "id": 4277,
+    "name": "Kurokawa"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsuba/4050-79951/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 54081,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2709335-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2709335-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2709335-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2709335-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2709335-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2709335-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2709335-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2709335-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2709335-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsuba/4050-54081/",
+   "start_year": "2005",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 154723,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9167415-yotsuba%26%21-vol01000cover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Yotsuba&!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10119/",
+    "id": 10119,
+    "name": "Dynamic Italia"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/yotsubaand/4050-154723/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "大正四葉セレナーデ",
+   "count_of_issues": 2,
+   "id": 99711,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5743988-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5743988-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5743988-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5743988-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5743988-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5743988-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5743988-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5743988-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5743988-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Taishou Yotsuba Serenade",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3496/",
+    "id": 3496,
+    "name": "Takeshobo"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/taishou-yotsuba-serenade/4050-99711/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "きみは四葉のクローバー",
+   "count_of_issues": 11,
+   "id": 161487,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11159/111591275/9556863-5372166095-B0DK6.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Kimi wa Yotsuba no Clover",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1977/",
+    "id": 1977,
+    "name": "Akita Shoten"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/kimi-wa-yotsuba-no-clover/4050-161487/",
+   "start_year": "2024",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "魔法科高校の劣等生 四葉継承編",
+   "count_of_issues": 3,
+   "id": 138220,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11130/111303210/8100485-p00001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11130/111303210/8100485-p00001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11130/111303210/8100485-p00001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11130/111303210/8100485-p00001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11130/111303210/8100485-p00001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11130/111303210/8100485-p00001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11130/111303210/8100485-p00001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11130/111303210/8100485-p00001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11130/111303210/8100485-p00001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Mahōka Kōkō no Rettōsei: Yotsuba Keishō Hen",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3691/",
+    "id": 3691,
+    "name": "Square Enix"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/mahoka-koko-no-rettosei-yotsuba-keisho-hen/4050-138220/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

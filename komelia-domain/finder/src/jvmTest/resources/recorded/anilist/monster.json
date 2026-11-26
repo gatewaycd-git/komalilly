@@ -1,0 +1,433 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 30001,
+     "siteUrl": "https://anilist.co/manga/30001",
+     "format": "MANGA",
+     "volumes": 18,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1994
+     },
+     "title": {
+      "english": "Monster",
+      "romaji": "MONSTER",
+      "native": "MONSTER"
+     },
+     "synonyms": [
+      "몬스터"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30001-Knby7l1jevE7.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Naoki Urasawa"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Yasushi Hoshino"
+         }
+        }
+       },
+       {
+        "role": "Supervisor",
+        "node": {
+         "name": {
+          "full": "Takashi Nagasaki"
+         }
+        }
+       },
+       {
+        "role": "Translator (Spanish)",
+        "node": {
+         "name": {
+          "full": "Marc Bernabé"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 179625,
+     "siteUrl": "https://anilist.co/manga/179625",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "CN",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": null,
+      "romaji": "Tong Lei",
+      "native": "同类"
+     },
+     "synonyms": [
+      "Our Similarities",
+      "Monster"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx179625-Ai6veGhImMRc.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Mo You"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Ci Shen"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 139395,
+     "siteUrl": "https://anilist.co/manga/139395",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": null,
+      "romaji": "MONSTER",
+      "native": "몬스터"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx139395-PmrFUa2t5RMZ.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Eun-Jae Lee"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 193438,
+     "siteUrl": "https://anilist.co/manga/193438",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "Monster",
+      "native": "モンスター"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx193438-ZGtyQfuZE8gW.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Hatch"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 153797,
+     "siteUrl": "https://anilist.co/manga/153797",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2022
+     },
+     "title": {
+      "english": "Monster",
+      "romaji": "Kaibutsu",
+      "native": "怪物"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx153797-U1NCDJ7nAEiN.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "1 Oku-nen Wakusei"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 104707,
+     "siteUrl": "https://anilist.co/manga/104707",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "CN",
+     "startDate": {
+      "year": 2017
+     },
+     "title": {
+      "english": null,
+      "romaji": "Long Yin",
+      "native": "龙隐"
+     },
+     "synonyms": [
+      "Monster"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx104707-YkwiijYtxR6U.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "W.P"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Wait"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Pi Xin Mu"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 93285,
+     "siteUrl": "https://anilist.co/manga/93285",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "Otome no Wareme",
+      "native": "乙女のわれめ"
+     },
+     "synonyms": [
+      "SexG",
+      "Aisaki Natsumi 14-sai Debut",
+      "Monster",
+      "Yureru 2-dan Bed"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/93285-mnjMdil9LnNT.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Hatch"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 94320,
+     "siteUrl": "https://anilist.co/manga/94320",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2010
+     },
+     "title": {
+      "english": null,
+      "romaji": "Koisuru Doutei",
+      "native": "恋する童貞"
+     },
+     "synonyms": [
+      "Monster",
+      "Hatsukoi no Hito",
+      "Ambush",
+      "Tomioka-san no Blog",
+      "Natsu Taiken Monogatari 7",
+      "Hand Down",
+      "Kyouken to Yobareta Onna",
+      "Detour",
+      "Haru no Kokoro"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/94320-tWCI0oqEZ16U.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Jun Nitta"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 85780,
+     "siteUrl": "https://anilist.co/manga/85780",
+     "format": "MANGA",
+     "volumes": 3,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "Monster x Monster",
+      "native": "MONSTER×MONSTER"
+     },
+     "synonyms": [
+      "MxM"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/55780-PyC74kEE9ogJ.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Nikiichi Tobita"
+         }
+        }
+       },
+       {
+        "role": "Translator (Portuguese)",
+        "node": {
+         "name": {
+          "full": "Fernando Mucioli"
+         }
+        }
+       },
+       {
+        "role": "Editing (Portuguese)",
+        "node": {
+         "name": {
+          "full": "Diógenes Dih"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 96617,
+     "siteUrl": "https://anilist.co/manga/96617",
+     "format": "MANGA",
+     "volumes": 6,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2015
+     },
+     "title": {
+      "english": "Monster Musume: I Heart Monster Girls",
+      "romaji": "Monster Musume no Iru Nichijou 4-koma Anthology",
+      "native": "モンスター娘のいる日常 4コマアンソロジー"
+     },
+     "synonyms": [
+      "Monster Musume: I ♥ Monster Girls",
+      "Monster Musume: I Heart Monster Girls"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx96617-2YK8JkmsxgfB.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Takemaru Inui"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Mato Shiraha"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Horitomo"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Mayuru Shidou"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

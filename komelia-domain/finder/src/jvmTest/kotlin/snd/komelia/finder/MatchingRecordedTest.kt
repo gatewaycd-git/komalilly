@@ -1,0 +1,196 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.finder
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.net.InetSocketAddress
+import java.net.URLDecoder
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * How often the search puts the right series first, measured on real answers from AniList, MangaUpdates and
+ * ComicVine recorded on 26 November 2026 (src/jvmTest/resources/recorded; no key in them). A fake source on this
+ * machine plays them back, so this runs without the internet. Target: the right series first in at least 9 cases
+ * in 10, and "good match" never on a wrong one.
+ */
+class MatchingRecordedTest {
+    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/") { ex -> ex.use { answer(it) } }
+        start()
+    }
+    private val base = "http://127.0.0.1:${server.address.port}"
+    private val client = HttpClient(OkHttp)
+    private val http = SourceHttp(client, "Komalilly", timeout = 5.seconds)
+    private fun gate() = RequestGate(minGap = 0.seconds, perWindow = 1000, window = 1.minutes)
+    private val finder = Finder(
+        listOf(
+            AniListSource(http, gate(), "$base/anilist"),
+            MangaUpdatesSource(http, gate(), "$base/mu"),
+            ComicVineSource(http, { "test-key" }, gate(), "$base/cv"),
+        ),
+        isEnabled = { true },
+        enabledSources = { FinderSource.entries.toSet() },
+    )
+    private val search = DetailsSearch(finder)
+
+    @AfterTest
+    fun tearDown() {
+        server.stop(0)
+        client.close()
+    }
+
+    /** One series as it might sit in a library, and the entries that are right for it ("source:id"). */
+    private class Case(val clues: SeriesClues, vararg val right: String, val ambiguous: Boolean = false)
+
+    private fun west(name: String, books: Int, vararg right: String, publisher: String? = null) =
+        Case(SeriesClues(listOf(name), bookCount = books, publisher = publisher), *right)
+
+    private fun manga(name: String, books: Int, vararg right: String, novels: Boolean = false) =
+        Case(SeriesClues(listOf(name), bookCount = books, novels = novels), *right)
+
+    private val cases = listOf(
+        west("Saga (2012)", 54, "COMICVINE:46568"),
+        west("Watchmen (1986)", 12, "COMICVINE:3622"),
+        west("Watchmen", 12, "COMICVINE:3622", publisher = "DC Comics"),
+        west("Y - The Last Man (2002)", 60, "COMICVINE:9419"),
+        west("East of West (2013)", 45, "COMICVINE:59366"),
+        west("Southern Bastards (2014)", 20, "COMICVINE:73392"),
+        west("Wytches (2014)", 6, "COMICVINE:77403"),
+        west("Paper Girls (2015)", 30, "COMICVINE:85128"),
+        west("Monstress (2015)", 50, "COMICVINE:85776"),
+        west("Bone (1991)", 55, "COMICVINE:4691"),
+        west("Invincible (2003)", 144, "COMICVINE:17993"),
+        west("Walking Dead, The (2003)", 193, "COMICVINE:18166"),
+        west("Batman (1940)", 700, "COMICVINE:796"),
+        west("20th Century Men (2022)", 6, "COMICVINE:144584"),
+        west("Above Snakes (2022)", 5, "COMICVINE:144032"),
+        west("Alice Cooper (2014)", 6, "COMICVINE:76737"),
+        west("A Train Called Love (2015)", 10, "COMICVINE:85145"),
+        // IDW's first Locke & Key series isn't among ComicVine's first 20 answers: must not be a "good match"
+        Case(SeriesClues(listOf("Locke & Key"), bookCount = 37), ambiguous = true),
+        manga("Berserk", 41, "ANILIST:30002", "MANGAUPDATES:51239621230"),
+        manga("One Piece v01-v105", 105, "ANILIST:30013", "MANGAUPDATES:55099564912"),
+        manga("Vagabond", 37, "ANILIST:30656", "MANGAUPDATES:62774509478"),
+        manga("Chainsaw Man", 18, "ANILIST:105778", "MANGAUPDATES:75336092483"),
+        manga("Spy x Family", 12, "ANILIST:108556", "MANGAUPDATES:67814124606"),
+        manga("Solo Leveling", 10, "ANILIST:105398", "MANGAUPDATES:15180124327"),
+        manga("Monster", 18, "ANILIST:30001", "MANGAUPDATES:72274276213"),
+        manga("20th Century Boys", 22, "ANILIST:30003", "MANGAUPDATES:45334600346"),
+        manga("Yotsuba&!", 15, "ANILIST:30104", "MANGAUPDATES:23606352927"),
+        manga("Attack on Titan", 34, "ANILIST:53390", "MANGAUPDATES:23393951235"),
+        manga("Frieren", 12, "ANILIST:118586", "MANGAUPDATES:66296374554"),
+        manga("Mushishi", 10, "ANILIST:30418", "MANGAUPDATES:71516477271"),
+        manga("Spice and Wolf", 16, "ANILIST:33299", "MANGAUPDATES:63951351680"),
+        manga("Spice and Wolf", 24, "ANILIST:39115", "MANGAUPDATES:17690897220", novels = true),
+    )
+
+    @Test
+    fun `the right series comes first in at least 9 cases in 10, and a good match is never wrong`() = runBlocking {
+        var right = 0
+        var counted = 0
+        val wrongGood = mutableListOf<String>()
+        val report = StringBuilder("\nFind details, recorded answers:\n")
+        for (case in cases) {
+            val outcome = search.search(case.clues)
+            val top = outcome.matches.firstOrNull()
+            val topKey = top?.let { "${it.series.source}:${it.series.id}" }
+            val ok = topKey in case.right
+            if (!case.ambiguous) {
+                counted++
+                if (ok) right++
+            }
+            if (top?.confidence == Confidence.GOOD && !ok) wrongGood += "${case.clues.names.first()} -> $topKey"
+            report.append(
+                "  ${if (case.ambiguous) "~" else if (ok) "+" else "-"} ${case.clues.names.first()}: " +
+                    "${top?.series?.title} (${top?.series?.source} ${top?.series?.id}, ${top?.series?.startYear}, " +
+                    "${top?.series?.publisher ?: top?.series?.format}) ${top?.confidence} score ${top?.score}; " +
+                    "next: ${outcome.matches.drop(1).take(2).joinToString { brief(it) }}; " +
+                    "searched ${outcome.searched}\n"
+            )
+        }
+        report.append("  right first: $right of $counted\n")
+        println(report)
+        assertTrue(wrongGood.isEmpty(), "good match on a wrong series: $wrongGood\n$report")
+        assertTrue(right * 10 >= counted * 9, "right first only $right of $counted$report")
+    }
+
+    @Test
+    fun `a link on the series is fetched exactly and shown first`() = runBlocking {
+        val clues = SeriesClues(listOf("Berserk"), links = listOf("https://anilist.co/manga/30002/Berserk"))
+        val first = search.search(clues).matches.first()
+        assertEquals(Confidence.LINKED, first.confidence)
+        assertEquals("30002", first.series.id)
+
+        val mu = SeriesClues(listOf("x"), links = listOf("https://www.mangaupdates.com/series/njeqwry/berserk"))
+        val m = search.search(mu).matches.first()
+        assertEquals(Confidence.LINKED, m.confidence)
+        assertEquals("51239621230", m.series.id)
+        assertTrue("Берсерк" in m.series.alternativeTitles, "MangaUpdates' other names come with the exact entry")
+    }
+
+    @Test
+    fun `a pasted ComicVine link or id gives that entry only`() = runBlocking {
+        val outcome = search.search(SeriesClues(listOf("Something else")), typed = "4050-46568")
+        assertEquals(listOf("46568"), outcome.matches.map { it.series.id })
+        assertEquals(Confidence.LINKED, outcome.matches.single().confidence)
+        assertEquals(emptyList(), outcome.searched)
+    }
+
+    @Test
+    fun `when nothing is a good match the main title and other names are tried too`() = runBlocking {
+        val outcome = search.search(SeriesClues(listOf("Locke & Key: Welcome to Lovecraft", "Locke & Key")))
+        assertEquals(listOf("Locke & Key: Welcome to Lovecraft", "Locke & Key"), outcome.searched)
+    }
+
+    private fun brief(m: Match) = "${m.series.title}/${m.series.source}/${m.score}"
+
+    // ---- the fake source: the recorded answer for each request, or an empty one
+
+    private fun slug(q: String) = q.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
+    private fun recorded(path: String): String? =
+        javaClass.classLoader.getResource("recorded/$path.json")?.readText()
+
+    private fun answer(ex: HttpExchange) {
+        val path = ex.requestURI.path
+        val body = ex.requestBody.readBytes().decodeToString()
+        val query = (ex.requestURI.rawQuery ?: "").split("&").associate {
+            it.substringBefore("=") to URLDecoder.decode(it.substringAfter("="), Charsets.UTF_8)
+        }
+        val text = when {
+            path.startsWith("/anilist") -> {
+                val vars = Json.parseToJsonElement(body).jsonObject["variables"]!!.jsonObject
+                vars["search"]?.let { recorded("anilist/" + slug(it.jsonPrimitive.content)) }
+                    ?: vars["id"]?.let { recorded("anilist/id-" + it.jsonPrimitive.content) }
+                    ?: """{"data":{"Page":{"media":[]}}}"""
+            }
+            path == "/mu/series/search" -> {
+                val search = Json.parseToJsonElement(body).jsonObject["search"]!!.jsonPrimitive.content
+                recorded("mangaupdates/" + slug(search)) ?: """{"results":[]}"""
+            }
+            path.startsWith("/mu/series/") -> recorded("mangaupdates/id-" + path.substringAfterLast('/'))
+            path == "/cv/search/" ->
+                recorded("comicvine/" + slug(query["query"] ?: "")) ?: """{"status_code":1,"results":[]}"""
+            path.startsWith("/cv/volume/4050-") ->
+                recorded("comicvine/volume-" + path.removePrefix("/cv/volume/4050-").trim('/'))
+            path.startsWith("/cv/issue/4000-") ->
+                recorded("comicvine/issue-" + path.removePrefix("/cv/issue/4000-").trim('/'))
+            else -> null
+        }
+        val bytes = (text ?: """{"status_code":101,"error":"Object Not Found"}""").toByteArray()
+        ex.responseHeaders.add("Content-Type", "application/json")
+        ex.sendResponseHeaders(if (text == null) 404 else 200, bytes.size.toLong())
+        ex.responseBody.use { it.write(bytes) }
+    }
+}

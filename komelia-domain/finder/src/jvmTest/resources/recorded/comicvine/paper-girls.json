@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 528,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 30,
+   "id": 85128,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4842128-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4842128-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4842128-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4842128-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4842128-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4842128-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4842128-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4842128-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4842128-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls/4050-85128/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 110365,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6401440-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6401440-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6401440-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6401440-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6401440-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6401440-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6401440-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6401440-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6401440-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4788/",
+    "id": 4788,
+    "name": "Urban Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls/4050-110365/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 89304,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5123672-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5123672-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5123672-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5123672-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5123672-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5123672-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5123672-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5123672-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5123672-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls/4050-89304/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 124394,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11112/111121983/7216787-4846967307-porta.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111121983/7216787-4846967307-porta.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11112/111121983/7216787-4846967307-porta.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11112/111121983/7216787-4846967307-porta.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11112/111121983/7216787-4846967307-porta.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11112/111121983/7216787-4846967307-porta.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11112/111121983/7216787-4846967307-porta.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11112/111121983/7216787-4846967307-porta.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11112/111121983/7216787-4846967307-porta.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls/4050-124394/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 105770,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6123840-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6123840-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6123840-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6123840-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6123840-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6123840-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6123840-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6123840-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6123840-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls/4050-105770/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 25,
+   "id": 124267,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11112/111121983/7212224-7501421647-porta.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111121983/7212224-7501421647-porta.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11112/111121983/7212224-7501421647-porta.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11112/111121983/7212224-7501421647-porta.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11112/111121983/7212224-7501421647-porta.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11112/111121983/7212224-7501421647-porta.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11112/111121983/7212224-7501421647-porta.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11112/111121983/7212224-7501421647-porta.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11112/111121983/7212224-7501421647-porta.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls/4050-124267/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 96077,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5557495-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5557495-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5557495-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5557495-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5557495-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5557495-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5557495-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5557495-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5557495-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Image Firsts: Paper Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/image-firsts-paper-girls/4050-96077/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 139843,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8223208-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8223208-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8223208-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8223208-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8223208-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8223208-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8223208-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8223208-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8223208-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls: The Complete Story",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls-the-complete-story/4050-139843/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 148945,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111168846/8872283-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111168846/8872283-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111168846/8872283-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111168846/8872283-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111168846/8872283-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111168846/8872283-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111168846/8872283-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111168846/8872283-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111168846/8872283-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls - Die komplette Geschichte",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls-die-komplette-geschichte/4050-148945/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 110578,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11112/111121983/6412340-gct2017_paper_girls_cover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Girls: Gratis Comic Tag 2017",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-girls-gratis-comic-tag-2017/4050-110578/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 154759,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11154/111543045/9169035-0.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11154/111543045/9169035-0.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11154/111543045/9169035-0.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11154/111543045/9169035-0.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11154/111543045/9169035-0.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11154/111543045/9169035-0.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11154/111543045/9169035-0.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11154/111543045/9169035-0.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11154/111543045/9169035-0.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Empire",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2026/",
+    "id": 2026,
+    "name": "self published"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-empire/4050-154759/",
+   "start_year": "1984",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 54407,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/15776/9047798-papertheater.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/15776/9047798-papertheater.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/15776/9047798-papertheater.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/15776/9047798-papertheater.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/15776/9047798-papertheater.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/9047798-papertheater.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/15776/9047798-papertheater.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/15776/9047798-papertheater.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/9047798-papertheater.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Theater",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3068/",
+    "id": 3068,
+    "name": "Alternative Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-theater/4050-54407/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 119921,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6983420-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6983420-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6983420-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6983420-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6983420-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6983420-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6983420-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6983420-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6983420-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Peril",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-309/",
+    "id": 309,
+    "name": "Fantagraphics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-peril/4050-119921/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 148246,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11172/111726117/8816764-paper-planes-cover-750x1063-1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Planes",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7385/",
+    "id": 7385,
+    "name": "Mad Cave Studios"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-planes/4050-148246/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 52576,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/8/85763/2620507-bogpaper1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/85763/2620507-bogpaper1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/8/85763/2620507-bogpaper1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/8/85763/2620507-bogpaper1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/8/85763/2620507-bogpaper1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/8/85763/2620507-bogpaper1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/8/85763/2620507-bogpaper1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/8/85763/2620507-bogpaper1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/8/85763/2620507-bogpaper1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bog Paper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2812/",
+    "id": 2812,
+    "name": "Marvel UK/Panini UK"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bog-paper/4050-52576/",
+   "start_year": "1989",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 77526,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4149756-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4149756-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4149756-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4149756-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4149756-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4149756-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4149756-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4149756-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4149756-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "A Paper Marriage",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4411/",
+    "id": 4411,
+    "name": "Harlequin Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/a-paper-marriage/4050-77526/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 26,
+   "id": 161481,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/9556710-boy1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/9556710-boy1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/9556710-boy1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/9556710-boy1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/9556710-boy1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/9556710-boy1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/9556710-boy1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/9556710-boy1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/9556710-boy1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Boys' Paper",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6408/",
+    "id": 6408,
+    "name": "Feature Productions"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/boys-paper/4050-161481/",
+   "start_year": "1947",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 84204,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4772941-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4772941-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4772941-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4772941-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4772941-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4772941-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4772941-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4772941-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4772941-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Paper Tiger",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6830/",
+    "id": 6830,
+    "name": "Suspended Animation"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/paper-tiger/4050-84204/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 38188,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/8/83113/1608871-pu_the_paper_man_00fc.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Paper Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-321/",
+    "id": 321,
+    "name": "Catalan Communications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-paper-man/4050-38188/",
+   "start_year": "1986",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 92535,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5340563-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5340563-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5340563-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5340563-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5340563-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5340563-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5340563-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5340563-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5340563-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/girls/4050-92535/",
+   "start_year": "2005",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

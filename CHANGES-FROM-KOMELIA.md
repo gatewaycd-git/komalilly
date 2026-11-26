@@ -840,3 +840,15 @@ automated tests, they are named.
   default, V44): the switch, the three sources, the ComicVine key (saved, then checked with ComicVine at once),
   "What is this?" and "How do I get a key?" dialogs, and what gets sent. Not on the web app. The series menu entry
   and the search sheet come in steps 2 and 3.
+- **Find details, step 2 (in progress, on branch metadata-finder): search and matching.** `DetailsSearch` finds
+  the right series strongest clues first: a link pasted into the search box, or links on the series and in its
+  books (AniList, MangaUpdates, ComicVine series or issue), fetch that exact entry. Otherwise the name is cleaned
+  (`SeriesNames`: "(2012)", "[Digital]", "Vol. 3", "v01-v12", "#1-12", TPB/Omnibus out, "Walking Dead, The" turned
+  round; the year and "collected edition" kept as clues), searched on every source switched on, and, when nothing
+  is a good match, the main title and the other names are tried (three searches at most). `MatchScorer` scores
+  each result with reasons: title both ways (and the part before a subtitle), year, how many issues or volumes,
+  publisher, writer, format (fan works and novels where they don't fit lose points), and editions in other
+  languages; manga on ComicVine (when AniList and MangaUpdates both list it) ranks below those two. "Good match"
+  only for the same title, nothing contradicting it, and clearly ahead (the same series on another source isn't a
+  rival). Measured on real answers from all three sources for 32 cases, recorded 26 November (no key in them):
+  the right series first in 31 of 31, no wrong "good match".

@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 114,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 145,
+   "id": 17993,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2185533-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2185533-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2185533-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2185533-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2185533-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2185533-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2185533-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2185533-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2185533-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-17993/",
+   "start_year": "2003",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 25,
+   "id": 39340,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111615891/9184051-5238424126-Invin.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111615891/9184051-5238424126-Invin.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111615891/9184051-5238424126-Invin.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111615891/9184051-5238424126-Invin.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111615891/9184051-5238424126-Invin.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/9184051-5238424126-Invin.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111615891/9184051-5238424126-Invin.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111615891/9184051-5238424126-Invin.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111615891/9184051-5238424126-Invin.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-39340/",
+   "start_year": "2003",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 67,
+   "id": 150392,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8943075-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8943075-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8943075-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8943075-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8943075-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8943075-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8943075-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8943075-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8943075-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10921/",
+    "id": 10921,
+    "name": "Saldapress"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-150392/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 113410,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6604278-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6604278-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6604278-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6604278-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6604278-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6604278-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6604278-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6604278-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6604278-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7446/",
+    "id": 7446,
+    "name": "Europe Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-113410/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 25,
+   "id": 91662,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5277120-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5277120-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5277120-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5277120-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5277120-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5277120-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5277120-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5277120-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5277120-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2923/",
+    "id": 2923,
+    "name": "Delcourt"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-91662/",
+   "start_year": "2005",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 25,
+   "id": 150390,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8942875-starman001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8942875-starman001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8942875-starman001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8942875-starman001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8942875-starman001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8942875-starman001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8942875-starman001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8942875-starman001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8942875-starman001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10921/",
+    "id": 10921,
+    "name": "Saldapress"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-150390/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 133785,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111168846/7813064-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111168846/7813064-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111168846/7813064-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111168846/7813064-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111168846/7813064-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111168846/7813064-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111168846/7813064-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111168846/7813064-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111168846/7813064-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-133785/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "インビンシブル",
+   "count_of_issues": 5,
+   "id": 143566,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11144/111442876/8531755-715lydt7v3s.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11144/111442876/8531755-715lydt7v3s.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11144/111442876/8531755-715lydt7v3s.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11144/111442876/8531755-715lydt7v3s.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11144/111442876/8531755-715lydt7v3s.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11144/111442876/8531755-715lydt7v3s.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11144/111442876/8531755-715lydt7v3s.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11144/111442876/8531755-715lydt7v3s.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11144/111442876/8531755-715lydt7v3s.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2259/",
+    "id": 2259,
+    "name": "Kodansha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible/4050-143566/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Mr. Invincible",
+   "count_of_issues": 1,
+   "id": 128940,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7485045-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7485045-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7485045-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7485045-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7485045-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7485045-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7485045-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7485045-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7485045-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Mister Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-5643/",
+    "id": 5643,
+    "name": "Magnetic Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/mister-invincible/4050-128940/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Invincible Iron Man",
+   "count_of_issues": 62,
+   "id": 21487,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2185976-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2185976-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2185976-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2185976-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2185976-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2185976-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2185976-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2185976-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2185976-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible Iron Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible-iron-man/4050-21487/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 59705,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/66303/2968457-prv15958_cov.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/66303/2968457-prv15958_cov.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/66303/2968457-prv15958_cov.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/66303/2968457-prv15958_cov.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/66303/2968457-prv15958_cov.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/66303/2968457-prv15958_cov.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/66303/2968457-prv15958_cov.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/66303/2968457-prv15958_cov.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/66303/2968457-prv15958_cov.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible Universe",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible-universe/4050-59705/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 7,
+   "id": 137560,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8063622-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8063622-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8063622-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8063622-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8063622-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8063622-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8063622-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8063622-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8063622-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Invincible Shovel",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2451/",
+    "id": 2451,
+    "name": "Seven Seas Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-invincible-shovel/4050-137560/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 36443,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27783/1486352-ibis_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27783/1486352-ibis_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27783/1486352-ibis_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27783/1486352-ibis_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27783/1486352-ibis_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27783/1486352-ibis_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27783/1486352-ibis_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27783/1486352-ibis_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27783/1486352-ibis_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Ibis the Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-34/",
+    "id": 34,
+    "name": "Fawcett Publications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/ibis-the-invincible/4050-36443/",
+   "start_year": "1943",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 54479,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6782348-6118165339-45649.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6782348-6118165339-45649.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6782348-6118165339-45649.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6782348-6118165339-45649.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6782348-6118165339-45649.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6782348-6118165339-45649.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6782348-6118165339-45649.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6782348-6118165339-45649.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6782348-6118165339-45649.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible Compendium",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible-compendium/4050-54479/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 126733,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7366997-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7366997-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7366997-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7366997-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7366997-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7366997-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7366997-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7366997-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7366997-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Mister Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-5643/",
+    "id": 5643,
+    "name": "Magnetic Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/mister-invincible/4050-126733/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 137109,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8045486-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8045486-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8045486-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8045486-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8045486-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8045486-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8045486-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8045486-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8045486-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Jupiter Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6244/",
+    "id": 6244,
+    "name": "Rattapallax"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/jupiter-invincible/4050-137109/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 71395,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3614101-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3614101-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3614101-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3614101-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3614101-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3614101-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3614101-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3614101-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3614101-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Captain Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1887/",
+    "id": 1887,
+    "name": "Lone Star Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/captain-invincible/4050-71395/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 129119,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/12/124613/7493083-ibistheinvincible006%281948%29pagecover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Ibis The Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3373/",
+    "id": 3373,
+    "name": "Arnold Book Company (ABC)"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/ibis-the-invincible/4050-129119/",
+   "start_year": "1950",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 159064,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111168846/9424741-invincibleuniverse01-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Invincible Universe ",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/invincible-universe/4050-159064/",
+   "start_year": "2024",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 19,
+   "id": 19449,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/7834/315956-19449-123788-1-dagar-the-invincible.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Dagar the Invincible",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-178/",
+    "id": 178,
+    "name": "Western Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/dagar-the-invincible/4050-19449/",
+   "start_year": "1972",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

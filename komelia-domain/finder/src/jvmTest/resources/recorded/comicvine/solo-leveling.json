@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 78,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 15,
+   "id": 134064,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7831705-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7831705-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7831705-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7831705-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7831705-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7831705-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7831705-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7831705-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7831705-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo Leveling",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2342/",
+    "id": 2342,
+    "name": "Yen Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-leveling/4050-134064/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 20,
+   "id": 167623,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9891334-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9891334-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9891334-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9891334-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9891334-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9891334-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9891334-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9891334-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9891334-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo Leveling",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2923/",
+    "id": 2923,
+    "name": "Delcourt"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-leveling/4050-167623/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 14,
+   "id": 156426,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11180/111806918/9248926-2776486808-solo-.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11180/111806918/9248926-2776486808-solo-.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11180/111806918/9248926-2776486808-solo-.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11180/111806918/9248926-2776486808-solo-.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11180/111806918/9248926-2776486808-solo-.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11180/111806918/9248926-2776486808-solo-.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11180/111806918/9248926-2776486808-solo-.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11180/111806918/9248926-2776486808-solo-.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11180/111806918/9248926-2776486808-solo-.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo Leveling",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-8995/",
+    "id": 8995,
+    "name": "Altraverse"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-leveling/4050-156426/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 13,
+   "id": 164267,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9719176-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9719176-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9719176-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9719176-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9719176-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9719176-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9719176-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9719176-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9719176-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo Leveling",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-leveling/4050-164267/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 178149,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/10240653-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/10240653-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/10240653-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/10240653-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/10240653-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/10240653-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/10240653-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/10240653-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/10240653-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo Leveling",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10606/",
+    "id": 10606,
+    "name": "Crew"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-leveling/4050-178149/",
+   "start_year": "2024",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 138449,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8116369-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8116369-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8116369-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8116369-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8116369-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8116369-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8116369-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8116369-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8116369-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo Leveling Free Preview",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2342/",
+    "id": 2342,
+    "name": "Yen Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-leveling-free-preview/4050-138449/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 94818,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5479433-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5479433-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5479433-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5479433-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5479433-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5479433-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5479433-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5479433-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5479433-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo/4050-94818/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 39343,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/574/1718288-solo_01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/574/1718288-solo_01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/574/1718288-solo_01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/574/1718288-solo_01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/574/1718288-solo_01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/574/1718288-solo_01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/574/1718288-solo_01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/574/1718288-solo_01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/574/1718288-solo_01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-364/",
+    "id": 364,
+    "name": "Dark Horse Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo/4050-39343/",
+   "start_year": "1996",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 11239,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6497058-9631058140-69629.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6497058-9631058140-69629.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6497058-9631058140-69629.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6497058-9631058140-69629.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6497058-9631058140-69629.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6497058-9631058140-69629.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6497058-9631058140-69629.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6497058-9631058140-69629.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6497058-9631058140-69629.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo/4050-11239/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 90904,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111165226/5239446-9145904974-album.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111165226/5239446-9145904974-album.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111165226/5239446-9145904974-album.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111165226/5239446-9145904974-album.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111165226/5239446-9145904974-album.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111165226/5239446-9145904974-album.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111165226/5239446-9145904974-album.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111165226/5239446-9145904974-album.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111165226/5239446-9145904974-album.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2923/",
+    "id": 2923,
+    "name": "Delcourt"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo/4050-90904/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 25,
+   "id": 46240,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/8/85763/2227143-solo1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/85763/2227143-solo1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/8/85763/2227143-solo1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/8/85763/2227143-solo1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/8/85763/2227143-solo1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/8/85763/2227143-solo1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/8/85763/2227143-solo1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/8/85763/2227143-solo1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/8/85763/2227143-solo1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3280/",
+    "id": 3280,
+    "name": "City Magazines Ltd"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo/4050-46240/",
+   "start_year": "1967",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 79689,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11120/111202620/4353151-solotimsale01_01g.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo/4050-79689/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 5325,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/47661-5325-57049-1-solo.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/47661-5325-57049-1-solo.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/47661-5325-57049-1-solo.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/47661-5325-57049-1-solo.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/47661-5325-57049-1-solo.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/47661-5325-57049-1-solo.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/47661-5325-57049-1-solo.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/47661-5325-57049-1-solo.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/47661-5325-57049-1-solo.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo/4050-5325/",
+   "start_year": "1994",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 119450,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6950889-4550393244-97839.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6950889-4550393244-97839.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6950889-4550393244-97839.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6950889-4550393244-97839.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6950889-4550393244-97839.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6950889-4550393244-97839.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6950889-4550393244-97839.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6950889-4550393244-97839.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6950889-4550393244-97839.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Juan Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-596/",
+    "id": 596,
+    "name": "Splitter"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/juan-solo/4050-119450/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 159553,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11130/111304730/9460536-6635792211-Couv_.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo: Alphas",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2923/",
+    "id": 2923,
+    "name": "Delcourt"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-alphas/4050-159553/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 20,
+   "id": 3859,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/5/56044/1771316-solo_avengers__1987__1.jpeg",
+    "image_tags": "All Images"
+   },
+   "name": "Solo Avengers",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/solo-avengers/4050-3859/",
+   "start_year": "1987",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 43648,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/10/105039/2060832-prv10172_cov.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/10/105039/2060832-prv10172_cov.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/10/105039/2060832-prv10172_cov.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/10/105039/2060832-prv10172_cov.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/10/105039/2060832-prv10172_cov.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/10/105039/2060832-prv10172_cov.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/10/105039/2060832-prv10172_cov.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/10/105039/2060832-prv10172_cov.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/10/105039/2060832-prv10172_cov.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Avengers: Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/avengers-solo/4050-43648/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 91286,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5264016-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5264016-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5264016-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5264016-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5264016-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5264016-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5264016-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5264016-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5264016-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Han Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/han-solo/4050-91286/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 34935,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2971188-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2971188-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2971188-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2971188-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2971188-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2971188-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2971188-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2971188-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2971188-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "KISS Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/kiss-solo/4050-34935/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 66325,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3237255-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3237255-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3237255-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3237255-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3237255-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3237255-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3237255-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3237255-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3237255-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "KISS Solo",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1190/",
+    "id": 1190,
+    "name": "IDW Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/kiss-solo/4050-66325/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

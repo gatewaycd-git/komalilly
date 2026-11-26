@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 62,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 20,
+   "id": 73392,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3790664-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3790664-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3790664-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3790664-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3790664-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3790664-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3790664-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3790664-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3790664-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards/4050-73392/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 84995,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4826123-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4826123-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4826123-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4826123-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4826123-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4826123-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4826123-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4826123-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4826123-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards/4050-84995/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 150781,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11139/111391600/8962181-4a8c48d9-6a53-4741-bdae-25c7c7000cf1.jpeg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-11089/",
+    "id": 11089,
+    "name": "Marmara Çizgi"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards/4050-150781/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 110391,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6401555-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6401555-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6401555-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6401555-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6401555-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6401555-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6401555-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6401555-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6401555-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4788/",
+    "id": 4788,
+    "name": "Urban Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards/4050-110391/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 92202,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5328354-03.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5328354-03.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5328354-03.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5328354-03.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5328354-03.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5328354-03.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5328354-03.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5328354-03.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5328354-03.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards: Homecoming",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards-homecoming/4050-92202/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 79325,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4318745-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4318745-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4318745-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4318745-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4318745-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4318745-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4318745-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4318745-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4318745-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Image Firsts: Southern Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/image-firsts-southern-bastards/4050-79325/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 81843,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4553009-02.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4553009-02.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4553009-02.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4553009-02.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4553009-02.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4553009-02.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4553009-02.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4553009-02.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4553009-02.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards: Gridiron",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards-gridiron/4050-81843/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 111698,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6477326-04.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6477326-04.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6477326-04.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6477326-04.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6477326-04.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6477326-04.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6477326-04.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6477326-04.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6477326-04.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards: Gut Check",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards-gut-check/4050-111698/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 77267,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4133605-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4133605-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4133605-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4133605-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4133605-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4133605-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4133605-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4133605-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4133605-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Bastards: Here Was A Man",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-bastards-here-was-a-man/4050-77267/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 9,
+   "id": 133184,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7759310-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7759310-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7759310-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7759310-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7759310-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7759310-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7759310-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7759310-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7759310-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Space Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7332/",
+    "id": 7332,
+    "name": "Humanoids"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/space-bastards/4050-133184/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 7,
+   "id": 139070,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8162661-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8162661-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8162661-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8162661-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8162661-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8162661-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8162661-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8162661-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8162661-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Space Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1346/",
+    "id": 1346,
+    "name": "Les Humanoïdes Associés"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/space-bastards/4050-139070/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 103490,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6006552-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6006552-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6006552-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6006552-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6006552-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6006552-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6006552-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6006552-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6006552-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bastard's Waltz",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6455/",
+    "id": 6455,
+    "name": "Darby Pop"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bastards-waltz/4050-103490/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 125172,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7252560-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7252560-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7252560-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7252560-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7252560-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7252560-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7252560-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7252560-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7252560-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Savage Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7385/",
+    "id": 7385,
+    "name": "Mad Cave Studios"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/savage-bastards/4050-125172/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 28348,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/3/38919/980455-hybrid_bastards_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/38919/980455-hybrid_bastards_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/3/38919/980455-hybrid_bastards_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/3/38919/980455-hybrid_bastards_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/3/38919/980455-hybrid_bastards_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/3/38919/980455-hybrid_bastards_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/3/38919/980455-hybrid_bastards_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/3/38919/980455-hybrid_bastards_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/3/38919/980455-hybrid_bastards_1.jpg",
+    "image_tags": "All Images,Covers"
+   },
+   "name": "Hybrid Bastards!",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1971/",
+    "id": 1971,
+    "name": "Archaia"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/hybrid-bastards/4050-28348/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Unholy Bastards vs. the Future!",
+   "count_of_issues": 1,
+   "id": 131573,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7661637-7828644730-90230.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7661637-7828644730-90230.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7661637-7828644730-90230.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7661637-7828644730-90230.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7661637-7828644730-90230.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7661637-7828644730-90230.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7661637-7828644730-90230.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7661637-7828644730-90230.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7661637-7828644730-90230.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Unholy Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2521/",
+    "id": 2521,
+    "name": "Exploding Albatross Funnybooks"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/unholy-bastards/4050-131573/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 58128,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/15/150358/2901145-schaefer___page_1.png",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/15/150358/2901145-schaefer___page_1.png",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/15/150358/2901145-schaefer___page_1.png",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/15/150358/2901145-schaefer___page_1.png",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/15/150358/2901145-schaefer___page_1.png",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/15/150358/2901145-schaefer___page_1.png",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/15/150358/2901145-schaefer___page_1.png",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/15/150358/2901145-schaefer___page_1.png",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/15/150358/2901145-schaefer___page_1.png",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Cumfort",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-823/",
+    "id": 823,
+    "name": "Eros Comix"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-cumfort/4050-58128/",
+   "start_year": "1996",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 24919,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/26751/647208-southern1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/26751/647208-southern1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/26751/647208-southern1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/26751/647208-southern1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/26751/647208-southern1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/26751/647208-southern1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/26751/647208-southern1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/26751/647208-southern1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/647208-southern1.jpg",
+    "image_tags": "All Images,Indipendant Comics"
+   },
+   "name": "Southern Blood",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2834/",
+    "id": 2834,
+    "name": "JM Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-blood/4050-24919/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 79124,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/118064/4294685-tpb.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/118064/4294685-tpb.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/118064/4294685-tpb.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/118064/4294685-tpb.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/118064/4294685-tpb.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/118064/4294685-tpb.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/118064/4294685-tpb.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/118064/4294685-tpb.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/118064/4294685-tpb.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Southern Nightgown",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6292/",
+    "id": 6292,
+    "name": "JP Roth / Rothic Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/southern-nightgown/4050-79124/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 9,
+   "id": 102117,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5897078-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5897078-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5897078-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5897078-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5897078-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5897078-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5897078-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5897078-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5897078-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Jimmy's Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2104/",
+    "id": 2104,
+    "name": "Aftershock Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/jimmys-bastards/4050-102117/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 83787,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/4736669-lit1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/4736669-lit1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/4736669-lit1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/4736669-lit1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/4736669-lit1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/4736669-lit1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/4736669-lit1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/4736669-lit1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/4736669-lit1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Little Bastards",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6721/",
+    "id": 6721,
+    "name": "XEX Graphix"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/little-bastards/4050-83787/",
+   "start_year": "1985",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

@@ -1,0 +1,502 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 30013,
+     "siteUrl": "https://anilist.co/manga/30013",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1997
+     },
+     "title": {
+      "english": "One Piece",
+      "romaji": "ONE PIECE",
+      "native": "ONE PIECE"
+     },
+     "synonyms": [
+      "원피스",
+      "וואן פיס ",
+      "One Piece - Большой куш",
+      "ワンピース",
+      "ONE PIECE～航海王～",
+      "วันพีซ"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Assistant (former)",
+        "node": {
+         "name": {
+          "full": "Tatsuma Eijiri"
+         }
+        }
+       },
+       {
+        "role": "Assistant (Former)",
+        "node": {
+         "name": {
+          "full": "Shinya Suzuki"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Mikio Itou"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 95552,
+     "siteUrl": "https://anilist.co/manga/95552",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2015
+     },
+     "title": {
+      "english": null,
+      "romaji": "Wan Piece",
+      "native": "わんぴいす"
+     },
+     "synonyms": [
+      "One Piece",
+      "The dogs bark, but the caravan goes on."
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx95552-UbNjuCvgmBBM.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Quzilax"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 102533,
+     "siteUrl": "https://anilist.co/manga/102533",
+     "format": "MANGA",
+     "volumes": 7,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "One Piece Party",
+      "native": "ワンピース パーティー"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx102533-YLT9eI1BH2a1.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Ei Andou"
+         }
+        }
+       },
+       {
+        "role": "Translator (German)",
+        "node": {
+         "name": {
+          "full": "Antje Bockel"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Djamel Rabahi"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 155103,
+     "siteUrl": "https://anilist.co/manga/155103",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2017
+     },
+     "title": {
+      "english": null,
+      "romaji": "Boku no One Piece",
+      "native": "ぼくのワンピース"
+     },
+     "synonyms": [
+      "My Dress Your Dress"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx155103-zxpi6s6QBmOm.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Akira Sugano"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Mutsuki Yamada"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 104664,
+     "siteUrl": "https://anilist.co/manga/104664",
+     "format": "NOVEL",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2018
+     },
+     "title": {
+      "english": "One Piece: Ace's Story",
+      "romaji": "ONE PIECE novel A",
+      "native": "ONE PIECE novel A"
+     },
+     "synonyms": [
+      "One Piece Novel Ace",
+      "ワンピース novel エース",
+      "ONE PIECE novel A 원피스 노벨 에이스"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx104664-SzR4e85Xjrk9.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Tatsuya Hamazaki"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Shou Hinata"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 110233,
+     "siteUrl": "https://anilist.co/manga/110233",
+     "format": "MANGA",
+     "volumes": 13,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2018
+     },
+     "title": {
+      "english": "ONE PIECE in Love",
+      "romaji": "Koisuru ONE PIECE",
+      "native": "恋するワンピース"
+     },
+     "synonyms": [
+      "航海王谈恋爱",
+      "航海王談戀愛",
+      "One Piece in Love"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx110233-7Z79ZksUA043.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Daiki Ihara"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 110715,
+     "siteUrl": "https://anilist.co/manga/110715",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2019
+     },
+     "title": {
+      "english": "ONE PIECE ACADEMY",
+      "romaji": "ONE PIECE Gakuen!!",
+      "native": "ONE PIECE学園!!"
+     },
+     "synonyms": [
+      "ONE PIECE Academy",
+      "원피스 학원"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx110715-IqObMH5zGdOM.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Souhei Kouji"
+         }
+        }
+       },
+       {
+        "role": "Translator (Portuguese)",
+        "node": {
+         "name": {
+          "full": "Felipe Monte"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 183896,
+     "siteUrl": "https://anilist.co/manga/183896",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1989
+     },
+     "title": {
+      "english": null,
+      "romaji": "Noroi no One Piece",
+      "native": "呪いのワンピース"
+     },
+     "synonyms": [
+      "雨の日は嫌い",
+      "由起子ちゃんは雑草の中",
+      "部分",
+      "Bubun",
+      "Yukiko-chan wa Zassou no Naka",
+      "Ame no Hi wa Kirai",
+      "The Living Dress"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b183896-dvmUExfSg77A.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Shungiku Uchida"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 113686,
+     "siteUrl": "https://anilist.co/manga/113686",
+     "format": "NOVEL",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2019
+     },
+     "title": {
+      "english": "One Piece: Heroines",
+      "romaji": "ONE PIECE novel HEROINES",
+      "native": "ONE PIECE novel HEROINES"
+     },
+     "synonyms": [
+      "episode: NAMI - The shoe must go on!",
+      "episode: ROBIN - Unscramble egg of the archeologists.",
+      "episode: VIVI - The blue rose and the writingale.",
+      "episode: PERONA - Nightmare after Nagashidaru.",
+      "episode: HANCOCK - This is why Nyon-baa passed out.",
+      "episode: TASHIGI - There is something about her",
+      "episode: UTA - Where the wind goes.",
+      "One Piece - Heroines"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx113686-DyVNjetsbnQh.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Cover Illustration",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Jun Esaka"
+         }
+        }
+       },
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Suwa Sayaka"
+         }
+        }
+       },
+       {
+        "role": "Translator (German)",
+        "node": {
+         "name": {
+          "full": "Antje Bockel"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 117802,
+     "siteUrl": "https://anilist.co/manga/117802",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2020
+     },
+     "title": {
+      "english": "One Piece: Ace’s Story—The Manga",
+      "romaji": "ONE PIECE episode A",
+      "native": "ONE PIECE episode A"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx117802-CsCjUyuG4lSB.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Tatsuya Hamazaki"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Boichi"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Shou Hinata"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

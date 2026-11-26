@@ -1,0 +1,462 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 85890,
+     "siteUrl": "https://anilist.co/manga/85890",
+     "format": "MANGA",
+     "volumes": 11,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": "New Saga",
+      "romaji": "Tsuyokute New Saga",
+      "native": "強くてニューサーガ"
+     },
+     "synonyms": [
+      "Be Stronger! New Saga"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx85890-hgayXfVZrZz8.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Jun Miura"
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Ryuuta Fuse"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Masayuki Abe"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 45150,
+     "siteUrl": "https://anilist.co/manga/45150",
+     "format": "MANGA",
+     "volumes": 6,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2007
+     },
+     "title": {
+      "english": null,
+      "romaji": "Guin Saga",
+      "native": "グイン・サーガ"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx45150-HOG7XTeSSky2.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Kaoru Kurimoto"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Hajime Sawada"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 30306,
+     "siteUrl": "https://anilist.co/manga/30306",
+     "format": "MANGA",
+     "volumes": 5,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1996
+     },
+     "title": {
+      "english": "Dream Saga",
+      "romaji": "Mugen Densetsu Takamagahara",
+      "native": "夢幻伝説 タカマガハラ"
+     },
+     "synonyms": [
+      "Fairy Tale Legend of Takamagahara",
+      "Takamagahara. Legenda z Krainy Snów"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30306-vB0XjyGLcDpV.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Megumi Tachikawa"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 30695,
+     "siteUrl": "https://anilist.co/manga/30695",
+     "format": "MANGA",
+     "volumes": 27,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1996
+     },
+     "title": {
+      "english": "Excel Saga",
+      "romaji": "Excel Saga",
+      "native": "エクセル・サーガ"
+     },
+     "synonyms": [
+      "エクセルサーガ",
+      "Excel♥Saga",
+      "エクセル♥サーガ",
+      "Ekuseru Saga",
+      "엑셀 사가"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30695-KhH7Lck0THjz.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Koushi Rikudo"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 95110,
+     "siteUrl": "https://anilist.co/manga/95110",
+     "format": "NOVEL",
+     "volumes": 6,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "Runal Saga",
+      "native": "ルナル・サーガ"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx95110-Ltqt4ID3Bt97.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Hiroyuki Nishimura"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Shou Tomono"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 38777,
+     "siteUrl": "https://anilist.co/manga/38777",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1990
+     },
+     "title": {
+      "english": null,
+      "romaji": "Mazin Saga",
+      "native": "マジンサーガ"
+     },
+     "synonyms": [
+      "Majinsaga"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/8777.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Gou Nagai"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 144602,
+     "siteUrl": "https://anilist.co/manga/144602",
+     "format": "MANGA",
+     "volumes": 5,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2012
+     },
+     "title": {
+      "english": null,
+      "romaji": "Beast Saga",
+      "native": "ビーストサーガ"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx144602-2zEqbrDaRnVq.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Manabu Honjo"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 30642,
+     "siteUrl": "https://anilist.co/manga/30642",
+     "format": "MANGA",
+     "volumes": 29,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2005
+     },
+     "title": {
+      "english": "Vinland Saga",
+      "romaji": "Vinland Saga",
+      "native": "ヴィンランド・サガ"
+     },
+     "synonyms": [
+      "Saga Winlandzka",
+      "Сага о Винланде",
+      "Сага про Вінланд",
+      "海盜戰記VINLAND SAGA",
+      "빈란드 사가",
+      "冰海战记"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30642-0mjRDkf4THpo.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Makoto Yukimura"
+         }
+        }
+       },
+       {
+        "role": "Lettering (English)",
+        "node": {
+         "name": {
+          "full": "Scott Brown"
+         }
+        }
+       },
+       {
+        "role": "Translator (Spanish)",
+        "node": {
+         "name": {
+          "full": "Marc Bernabé"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Stephen Paul"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 30885,
+     "siteUrl": "https://anilist.co/manga/30885",
+     "format": "MANGA",
+     "volumes": 5,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1992
+     },
+     "title": {
+      "english": "The Cain Saga",
+      "romaji": "Hakushaku Cain Series",
+      "native": "伯爵カインシリーズ"
+     },
+     "synonyms": [
+      "Earl Cain",
+      "Count Cain",
+      "Wasurerareta Juliet",
+      "Forgotten Juliet",
+      "忘れられたジュリエット",
+      "赤い羊の刻印",
+      "カフカ",
+      "伯爵カイン",
+      "Kafka",
+      "Shounen no Fukasuru Oto",
+      "Akai Hitsuji no Kokuin",
+      "La saga de Cain"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30885-TqcRzQM881nV.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kaori Yuki"
+         }
+        }
+       },
+       {
+        "role": "Translator (Spanish)",
+        "node": {
+         "name": {
+          "full": "Marta Gallego"
+         }
+        }
+       },
+       {
+        "role": "Translator (English: vol 5)",
+        "node": {
+         "name": {
+          "full": "Yuko Sawada"
+         }
+        }
+       },
+       {
+        "role": "Translator (English: vols 1-4)",
+        "node": {
+         "name": {
+          "full": "Akira Watanabe"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 145566,
+     "siteUrl": "https://anilist.co/manga/145566",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2003
+     },
+     "title": {
+      "english": "Mermaid Saga",
+      "romaji": "Yaksha no Hitomi",
+      "native": "夜叉の瞳"
+     },
+     "synonyms": [
+      "Yasha no Hitomi",
+      "Mermaid's Gaze",
+      "高橋留美子♦人魚シリーズ♦",
+      "人魚シリーズ",
+      "Những câu chuyện về người cá - Con mắt Dạ xoa",
+      "Syrenie opowieści"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx145566-j7JczXb1Engj.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Rumiko Takahashi"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Rachel Thorn"
+         }
+        }
+       },
+       {
+        "role": "Translator (Vietnamese)",
+        "node": {
+         "name": {
+          "full": "Huong"
+         }
+        }
+       },
+       {
+        "role": "Translator (Polish)",
+        "node": {
+         "name": {
+          "full": "Dominika Krupczak"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 37,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 144032,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11143/111431054/8575029-abovesnakes001-000.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Above Snakes",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/above-snakes/4050-144032/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 157444,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11178/111784480/9313944-abovesnakes-0000.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Above Snakes",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/above-snakes/4050-157444/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 106308,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6153019-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6153019-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6153019-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6153019-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6153019-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6153019-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6153019-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6153019-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6153019-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Snakes and Ladders",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-5422/",
+    "id": 5422,
+    "name": "Epicenter Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/snakes-and-ladders/4050-106308/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 115094,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6676209-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6676209-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6676209-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6676209-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6676209-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6676209-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6676209-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6676209-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6676209-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "WaterSnakes",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4936/",
+    "id": 4936,
+    "name": "Lion Forge Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/watersnakes/4050-115094/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 34664,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/62444/1318396-5b57225b9da02a1f7c7c0110.l.jpg",
+    "image_tags": "All Images,book covers"
+   },
+   "name": "Snakes & Ladders",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2684/",
+    "id": 2684,
+    "name": "Eddie Campbell Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/snakes-ladders/4050-34664/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 7,
+   "id": 75432,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3936981-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3936981-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3936981-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3936981-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3936981-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3936981-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3936981-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3936981-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3936981-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "From Above",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2026/",
+    "id": 2026,
+    "name": "self published"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/from-above/4050-75432/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 83895,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4748815-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4748815-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4748815-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4748815-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4748815-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4748815-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4748815-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4748815-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4748815-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "From Above",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2026/",
+    "id": 2026,
+    "name": "self published"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/from-above/4050-83895/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 51068,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5954287-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5954287-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5954287-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5954287-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5954287-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5954287-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5954287-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5954287-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5954287-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Clouds Above",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-309/",
+    "id": 309,
+    "name": "Fantagraphics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/clouds-above/4050-51068/",
+   "start_year": "2005",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 105294,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6103641-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6103641-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6103641-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6103641-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6103641-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6103641-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6103641-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6103641-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6103641-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Above and Beyond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-573/",
+    "id": 573,
+    "name": "Caliber Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/above-and-beyond/4050-105294/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 7,
+   "id": 90630,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5221317-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5221317-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5221317-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5221317-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5221317-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5221317-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5221317-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5221317-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5221317-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Above the Clouds",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2026/",
+    "id": 2026,
+    "name": "self published"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/above-the-clouds/4050-90630/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 137409,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/25703/8057951-abovethetimberline-page1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/25703/8057951-abovethetimberline-page1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/25703/8057951-abovethetimberline-page1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/25703/8057951-abovethetimberline-page1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/25703/8057951-abovethetimberline-page1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/25703/8057951-abovethetimberline-page1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/25703/8057951-abovethetimberline-page1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/25703/8057951-abovethetimberline-page1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/25703/8057951-abovethetimberline-page1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Above the Timberline",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-8235/",
+    "id": 8235,
+    "name": "Saga Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/above-the-timberline/4050-137409/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 7,
+   "id": 154974,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11135/111359134/9181205-thegreatsnake%27sbride%231%282023%29-page1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Great Snake's Bride",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2451/",
+    "id": 2451,
+    "name": "Seven Seas Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-great-snakes-bride/4050-154974/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 51816,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/15776/9874987-snakes-plane1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/15776/9874987-snakes-plane1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/15776/9874987-snakes-plane1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/15776/9874987-snakes-plane1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/15776/9874987-snakes-plane1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/9874987-snakes-plane1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/15776/9874987-snakes-plane1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/15776/9874987-snakes-plane1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/9874987-snakes-plane1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Snakes on a Plane",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/snakes-on-a-plane/4050-51816/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 91512,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5274540-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5274540-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5274540-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5274540-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5274540-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5274540-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5274540-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5274540-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5274540-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "I Hate Snakes",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7521/",
+    "id": 7521,
+    "name": "Explore Comics, LLC"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/i-hate-snakes/4050-91512/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 11878,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/15776/8552978-space-gauntlet1a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/15776/8552978-space-gauntlet1a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/15776/8552978-space-gauntlet1a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/15776/8552978-space-gauntlet1a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/15776/8552978-space-gauntlet1a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/8552978-space-gauntlet1a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/15776/8552978-space-gauntlet1a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/15776/8552978-space-gauntlet1a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/8552978-space-gauntlet1a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Space: Above And Beyond - The Gauntlet",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-519/",
+    "id": 519,
+    "name": "Topps Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/space-above-and-beyond-the-gauntlet/4050-11878/",
+   "start_year": "1996",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 102809,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/15776/8688192-abovetopsecret1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/15776/8688192-abovetopsecret1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/15776/8688192-abovetopsecret1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/15776/8688192-abovetopsecret1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/15776/8688192-abovetopsecret1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/8688192-abovetopsecret1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/15776/8688192-abovetopsecret1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/15776/8688192-abovetopsecret1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/8688192-abovetopsecret1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Above Top Secret Comics",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7955/",
+    "id": 7955,
+    "name": "Eyes Only Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/above-top-secret-comics/4050-102809/",
+   "start_year": null,
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 46857,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/2252001-www.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/2252001-www.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/2252001-www.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/2252001-www.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/2252001-www.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/2252001-www.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/2252001-www.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/2252001-www.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/2252001-www.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "From Up Above",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2242/",
+    "id": 2242,
+    "name": "Digital Manga Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/from-up-above/4050-46857/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 80958,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4471802-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4471802-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4471802-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4471802-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4471802-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4471802-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4471802-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4471802-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4471802-01.jpg",
+    "image_tags": "All Images,Music homages"
+   },
+   "name": "Above Us Only Sky",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2026/",
+    "id": 2026,
+    "name": "self published"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/above-us-only-sky/4050-80958/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 30408,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7696268-5653672728-90221.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7696268-5653672728-90221.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7696268-5653672728-90221.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7696268-5653672728-90221.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7696268-5653672728-90221.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7696268-5653672728-90221.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7696268-5653672728-90221.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7696268-5653672728-90221.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7696268-5653672728-90221.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Avengers: Above and Beyond",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/avengers-above-and-beyond/4050-30408/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 84315,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4779003-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4779003-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4779003-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4779003-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4779003-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4779003-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4779003-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4779003-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4779003-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Fires Above Hyperion",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-375/",
+    "id": 375,
+    "name": "NBM"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/fires-above-hyperion/4050-84315/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

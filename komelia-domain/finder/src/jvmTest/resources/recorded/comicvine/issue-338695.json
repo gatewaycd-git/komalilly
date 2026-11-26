@@ -1,0 +1,20 @@
+{
+ "error": "OK",
+ "limit": 1,
+ "offset": 0,
+ "number_of_page_results": 1,
+ "number_of_total_results": 1,
+ "status_code": 1,
+ "results": {
+  "id": 338695,
+  "issue_number": "58",
+  "name": null,
+  "volume": {
+   "api_detail_url": "https://comicvine.gamespot.com/api/volume/4050-78243/",
+   "id": 78243,
+   "name": "Batman",
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-78243/"
+  }
+ },
+ "version": "1.0"
+}

@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 22,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": "ベルセルク\r\nBeruseruku",
+   "count_of_issues": 43,
+   "id": 50270,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2452303-01_cropped.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2452303-01_cropped.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2452303-01_cropped.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2452303-01_cropped.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2452303-01_cropped.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2452303-01_cropped.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2452303-01_cropped.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2452303-01_cropped.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2452303-01_cropped.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2303/",
+    "id": 2303,
+    "name": "Hakusensha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-50270/",
+   "start_year": "1990",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 26,
+   "id": 178203,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/10242275-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/10242275-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/10242275-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/10242275-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/10242275-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/10242275-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/10242275-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/10242275-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/10242275-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10606/",
+    "id": 10606,
+    "name": "Crew"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-178203/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 42,
+   "id": 18867,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5971776-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5971776-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5971776-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5971776-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5971776-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5971776-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5971776-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5971776-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5971776-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-364/",
+    "id": 364,
+    "name": "Dark Horse Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-18867/",
+   "start_year": "2003",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 42,
+   "id": 41910,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1954784-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1954784-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1954784-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1954784-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1954784-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1954784-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1954784-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1954784-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1954784-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-41910/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 42,
+   "id": 95884,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5551133-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5551133-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5551133-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5551133-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5551133-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5551133-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5551133-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5551133-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5551133-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2338/",
+    "id": 2338,
+    "name": "Panini España"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-95884/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 42,
+   "id": 156879,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111615891/9271903-3832250002-91DHR.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2691/",
+    "id": 2691,
+    "name": "Éditions Glénat"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-156879/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 21,
+   "id": 163140,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9677135-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9677135-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9677135-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9677135-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9677135-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9677135-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9677135-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9677135-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9677135-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-11361/",
+    "id": 11361,
+    "name": "MangaLine Ediciones"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-163140/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 148415,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11172/111728095/8826251-8450447958-99.jp.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4947/",
+    "id": 4947,
+    "name": "Japonica Polonica Fantastica"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk/4050-148415/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "烙印勇士\nBerserk",
+   "count_of_issues": 43,
+   "id": 62799,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3083649-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3083649-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3083649-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3083649-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3083649-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3083649-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3083649-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3083649-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3083649-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Làoyìn Yǒngshì",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4310/",
+    "id": 4310,
+    "name": "Tong Li Publishing Co."
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/laoyin-yongshi/4050-62799/",
+   "start_year": "1994",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 14,
+   "id": 134062,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7831681-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7831681-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7831681-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7831681-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7831681-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7831681-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7831681-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7831681-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7831681-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk of Gluttony",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2451/",
+    "id": 2451,
+    "name": "Seven Seas Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk-of-gluttony/4050-134062/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 133374,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/7775342-har1975.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/7775342-har1975.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/7775342-har1975.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/7775342-har1975.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/7775342-har1975.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/7775342-har1975.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/7775342-har1975.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/7775342-har1975.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/7775342-har1975.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Hårek Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2508/",
+    "id": 2508,
+    "name": "Allers Forlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/harek-berserk/4050-133374/",
+   "start_year": "1975",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 133456,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/7784038-har1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/7784038-har1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/7784038-har1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/7784038-har1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/7784038-har1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/7784038-har1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/7784038-har1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/7784038-har1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/7784038-har1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Hårek Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2508/",
+    "id": 2508,
+    "name": "Allers Forlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/harek-berserk/4050-133456/",
+   "start_year": "1976",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 21,
+   "id": 41911,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1954887-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1954887-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1954887-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1954887-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1954887-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1954887-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1954887-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1954887-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1954887-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk Max",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk-max/4050-41911/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 150020,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8929408-berserk-vol01000coverita.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk Collection",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2350/",
+    "id": 2350,
+    "name": "Panini Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk-collection/4050-150020/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 133510,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/7788815-har1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/7788815-har1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/7788815-har1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/7788815-har1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/7788815-har1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/7788815-har1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/7788815-har1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/7788815-har1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/7788815-har1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Harek berserk ",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2508/",
+    "id": 2508,
+    "name": "Allers Forlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/harek-berserk/4050-133510/",
+   "start_year": "1977",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 14,
+   "id": 117309,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6818216-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6818216-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6818216-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6818216-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6818216-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6818216-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6818216-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6818216-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6818216-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk Deluxe Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-364/",
+    "id": 364,
+    "name": "Dark Horse Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk-deluxe-edition/4050-117309/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 4284,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/28497-4284-31635-1-badger-goes-berserk.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Badger Goes Berserk",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-324/",
+    "id": 324,
+    "name": "First"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/badger-goes-berserk/4050-4284/",
+   "start_year": "1989",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 170690,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9999384-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9999384-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9999384-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9999384-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9999384-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9999384-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9999384-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9999384-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9999384-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk Édition Prestige",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2691/",
+    "id": 2691,
+    "name": "Éditions Glénat"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk-edition-prestige/4050-170690/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 119692,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11112/111121983/6969370-0344748352-Berse.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111121983/6969370-0344748352-Berse.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11112/111121983/6969370-0344748352-Berse.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11112/111121983/6969370-0344748352-Berse.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11112/111121983/6969370-0344748352-Berse.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11112/111121983/6969370-0344748352-Berse.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11112/111121983/6969370-0344748352-Berse.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11112/111121983/6969370-0344748352-Berse.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11112/111121983/6969370-0344748352-Berse.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk: Ultimative Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk-ultimative-edition/4050-119692/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 113681,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6614110-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6614110-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6614110-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6614110-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6614110-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6614110-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6614110-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6614110-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6614110-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Berserk Official Guidebook",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-364/",
+    "id": 364,
+    "name": "Dark Horse Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/berserk-official-guidebook/4050-113681/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

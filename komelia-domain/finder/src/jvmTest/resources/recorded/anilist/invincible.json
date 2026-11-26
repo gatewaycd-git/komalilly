@@ -1,0 +1,411 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 139474,
+     "siteUrl": "https://anilist.co/manga/139474",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2015
+     },
+     "title": {
+      "english": null,
+      "romaji": "Gwonwangmujeok",
+      "native": "권왕무적"
+     },
+     "synonyms": [
+      "Invincible"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx139474-GvaHgf8Or7xm.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Cho-U"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Dae-Jin Kim"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 129051,
+     "siteUrl": "https://anilist.co/manga/129051",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": null,
+      "romaji": "Invincible",
+      "native": "インビンシブル"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx129051-qdXSfmo0eyr2.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Takeshi Seshimo"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 86999,
+     "siteUrl": "https://anilist.co/manga/86999",
+     "format": "MANGA",
+     "volumes": 4,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2015
+     },
+     "title": {
+      "english": null,
+      "romaji": "Muteki no Hito",
+      "native": "無敵の人"
+     },
+     "synonyms": [
+      "Invincible Man"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx86999-KrPAiMwoE7RJ.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Shinobu Kaitani"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 123690,
+     "siteUrl": "https://anilist.co/manga/123690",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1998
+     },
+     "title": {
+      "english": null,
+      "romaji": "Chain Laid",
+      "native": "CHAIN LAID"
+     },
+     "synonyms": [
+      "Night Control",
+      "ACCIDENTS",
+      "Foreigners Gaiden",
+      "Invincible Girl",
+      "Uchuu Kaijo"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx123690-T0p0pt1GNl4j.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Satsuki Minazuki"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 220174,
+     "siteUrl": "https://anilist.co/manga/220174",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2026
+     },
+     "title": {
+      "english": null,
+      "romaji": "Mumu Mujeok",
+      "native": "무무 무적"
+     },
+     "synonyms": [
+      "Invincible Mumu"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx220174-Sy3fzuS2E7df.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Kyeong-Il Yang"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Hanjungwollya"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "584"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 41238,
+     "siteUrl": "https://anilist.co/manga/41238",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2000
+     },
+     "title": {
+      "english": null,
+      "romaji": "Muteki no WING!",
+      "native": "無敵のWING!"
+     },
+     "synonyms": [
+      "Muteki no Wing",
+      "Invincible Wing!"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx41238-fC1e8xBNXYgD.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yukako Iisaka"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 168185,
+     "siteUrl": "https://anilist.co/manga/168185",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2022
+     },
+     "title": {
+      "english": null,
+      "romaji": "Moojokja",
+      "native": "무적자"
+     },
+     "synonyms": [
+      "The Invincible Man",
+      "無籍者"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx168185-R5qrfedgjaNg.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Gyeong-Chan No"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Hwi"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Jun-Wook Lim"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 145642,
+     "siteUrl": "https://anilist.co/manga/145642",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "CN",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": "When Did I Become Unbeatable?",
+      "romaji": "Wo Shenme Shihou Wudile",
+      "native": "我什么时候无敌了"
+     },
+     "synonyms": [
+      "Am I Invincible",
+      "When Did I Become Invincible?"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx145642-Ei2EPh4t46IS.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Xi Liu Xiansheng"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Fanbaiyan De Mao"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Jun Jun"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 188073,
+     "siteUrl": "https://anilist.co/manga/188073",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": "Maybe Undefeatable",
+      "romaji": "Amado Mujeokbulpae",
+      "native": "아마도 무적불패"
+     },
+     "synonyms": [
+      "Perhaps Invincible",
+      "据说天下无敌"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx188073-aPY0qh4myEhB.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "2Poet"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 146712,
+     "siteUrl": "https://anilist.co/manga/146712",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2022
+     },
+     "title": {
+      "english": "Jack Be Invincible",
+      "romaji": "Hujakgaui Yeokdaegeup Mangnaeadeul",
+      "native": "후작가의 역대급 막내아들"
+     },
+     "synonyms": [
+      "Legendary Youngest Son of the Marquis House",
+      "The Margravial Household's Phenomenal Youngest Son",
+      "The Marquess's Youngest Son",
+      "The Youngest Son of a Marquis"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx146712-mxMLu7boE3W3.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kay"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Neogulhi"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

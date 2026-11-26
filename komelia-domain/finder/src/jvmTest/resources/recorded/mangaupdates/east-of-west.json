@@ -1,0 +1,517 @@
+{
+ "total_hits": 10000,
+ "page": 1,
+ "per_page": 10,
+ "results": [
+  {
+   "record": {
+    "series_id": 33974179882,
+    "title": "Saiyuki dj - East <=> West",
+    "url": "https://www.mangaupdates.com/series/flvckyy/saiyuki-dj-east-west",
+    "description": "Pairing: Sanzo x Goku",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i91428.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i91428.jpg"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "",
+    "bayesian_rating": 5.99,
+    "rating_votes": 3,
+    "genres": [
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Shounen Ai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1287347153,
+     "as_rfc3339": "2010-10-17T13:25:53-07:00",
+     "as_string": "October 17th, 2010 1:25pm PDT"
+    }
+   },
+   "hit_title": "Saiyuki dj - East West",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 24885726058,
+    "title": "Higashi wa Minami Nishi wa Kita",
+    "url": "https://www.mangaupdates.com/series/bfkbh4a/higashi-wa-minami-nishi-wa-kita",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i140918.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i140918.jpg"
+     },
+     "height": 247,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "1983",
+    "bayesian_rating": null,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Fantasy"
+     },
+     {
+      "genre": "Romance"
+     },
+     {
+      "genre": "Shoujo"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1572754265,
+     "as_rfc3339": "2019-11-02T21:11:05-07:00",
+     "as_string": "November 2nd, 2019 9:11pm PDT"
+    }
+   },
+   "hit_title": "East is South, West is North",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 3119244155,
+    "title": "Hetalia dj - Taiyou no Higashi Tsuki no Nishi",
+    "url": "https://www.mangaupdates.com/series/1fl486z/hetalia-dj-taiyou-no-higashi-tsuki-no-nishi",
+    "description": "Pairing: England x Japan\n\nScenes from the Anglo-Japanese Alliance.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i104323.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i104323.jpg"
+     },
+     "height": 225,
+     "width": 160
+    },
+    "type": "Doujinshi",
+    "year": "2011",
+    "bayesian_rating": 6.05,
+    "rating_votes": 2,
+    "genres": [
+     {
+      "genre": "Doujinshi"
+     },
+     {
+      "genre": "Yaoi"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1572249328,
+     "as_rfc3339": "2019-10-28T00:55:28-07:00",
+     "as_string": "October 28th, 2019 12:55am PDT"
+    }
+   },
+   "hit_title": "Hetalia dj - East of the Sun & West of the Moon",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 30561409230,
+    "title": "138°E",
+    "url": "https://www.mangaupdates.com/series/e1fh2a6/138-e",
+    "description": "A compilation artbook/manga anthology, by Range Murata, with contributions by various artists.\n\nThe title aims to harness talents from global creative hotbeds like London, Paris and New York and create something more than the average manga artbook through collaborations with American and European creatives.  \nEvery issue will reveal the huge variety of talent the Japanese illustration and manga worlds have to offer, giving insight into their work and thought processes through various features.\n\n[Official PV.](http://www.youtube.com/watch?v=40qtsHJbZ_4)",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i226921.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i226921.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2012",
+    "bayesian_rating": 6.35,
+    "rating_votes": 10,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Horror"
+     },
+     {
+      "genre": "Mature"
+     },
+     {
+      "genre": "Sci-fi"
+     },
+     {
+      "genre": "Seinen"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1723507105,
+     "as_rfc3339": "2024-08-12T16:58:25-07:00",
+     "as_string": "August 12th, 2024 4:58pm PDT"
+    }
+   },
+   "hit_title": "138° east of Greenwich",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 34510924420,
+    "title": "Dicang Dongfang",
+    "url": "https://www.mangaupdates.com/series/fuqwvpg/dicang-dongfang",
+    "description": "The Northern warlords were at war. Various foreign forces colluded with one another to set their eyes on the Chinese cultural treasure, resulting in the destruction of numerous cultural relics and heritage artifacts lost at sea. The last generation of the tomb masters in the Cao family, Cao Nanwu, stepped up and led Feng Shui servant Xia Kuxue, stele servant Wengzhong and tomb beast Ami to protect the national treasure. Fighting ruthless battles with mysterious organisations such as the Never Night Lights, the Hall of Longevity, and the Black Cicada Society... (Source: [Wizard Scans](https://www.mangaupdates.com/groups.html?id=7372441186))\n\n[Original Webcomic](https://www.iqiyi.com/manhua/detail_1aovz5u0pmd.html)",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i390003.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i390003.jpg"
+     },
+     "height": 239,
+     "width": 160
+    },
+    "type": "Manhua",
+    "year": "2022",
+    "bayesian_rating": 0,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Fantasy"
+     },
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Martial Arts"
+     },
+     {
+      "genre": "Shounen"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1722716418,
+     "as_rfc3339": "2024-08-03T13:20:18-07:00",
+     "as_string": "August 3rd, 2024 1:20pm PDT"
+    }
+   },
+   "hit_title": "Ksitigarbha of the East",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 28363757310,
+    "title": "King of the East",
+    "url": "https://www.mangaupdates.com/series/d131r7i/king-of-the-east",
+    "description": "It was an era of terror, a time in history where 10 suns shone as the world below burned under its mantle. As a result, Yae, a legendary warrior, was summoned and commanded by Chunjae, the father of these 10 suns, to shoots down all but one sun. But of course, the suns’ mother, Hwaehwa, did not take this news well and, in vengeance, swore to revive her dead sons. After a long time, Hwaehwa returns and challenges Chunjae to a game of Baduk. She brings Hanbal with her, who was once Chunjae’s follower and releases a thousand demons down to earth, proclaiming that they are a symbol of her Baduk stones. Now, in order for Chunjae to gather his stones, he searches for Dong Bangsak and provides one of Yae’s followers, Hangah Dong Gun (東君) to watch over him as he embarks on his journey to seal these demons...!\n\n**Original Webtoon:**  \n[No Color](https://page.kakao.com/content/50434937), [Full Color](https://page.kakao.com/content/56503032)\n\n**Official Translations:**  \n[English](https://www.webtoons.com/en/action/king-of-the-east/list?title_no=4081), [Thai](https://www.webtoons.com/th/fantasy/east-lord/list?title_no=3631)",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i283811.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i283811.jpg"
+     },
+     "height": 223,
+     "width": 160
+    },
+    "type": "Manhwa",
+    "year": "2017",
+    "bayesian_rating": 6.59,
+    "rating_votes": 6,
+    "genres": [
+     {
+      "genre": "Action"
+     },
+     {
+      "genre": "Adventure"
+     },
+     {
+      "genre": "Comedy"
+     },
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Fantasy"
+     },
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Martial Arts"
+     },
+     {
+      "genre": "Shounen"
+     },
+     {
+      "genre": "Supernatural"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1781490100,
+     "as_rfc3339": "2026-06-14T19:21:40-07:00",
+     "as_string": "June 14th, 2026 7:21pm PDT"
+    }
+   },
+   "hit_title": "King of the East",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 54674112765,
+    "title": "Nishi no Majo",
+    "url": "https://www.mangaupdates.com/series/p47jzel/nishi-no-majo",
+    "description": "Son of famous thief is healed by daughter of famous witch",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i47024.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i47024.jpg"
+     },
+     "height": 233,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2008",
+    "bayesian_rating": 6.4,
+    "rating_votes": 16,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Gender Bender"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1394994684,
+     "as_rfc3339": "2014-03-16T11:31:24-07:00",
+     "as_string": "March 16th, 2014 11:31am PDT"
+    }
+   },
+   "hit_title": "Witch of the West",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 66770907292,
+    "title": "West",
+    "url": "https://www.mangaupdates.com/series/uo9o9ss/west",
+    "description": "",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i138400.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i138400.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2002",
+    "bayesian_rating": 6.19,
+    "rating_votes": 1,
+    "genres": [
+     {
+      "genre": "Adult"
+     },
+     {
+      "genre": "Hentai"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1392019957,
+     "as_rfc3339": "2014-02-10T00:12:37-08:00",
+     "as_string": "February 10th, 2014 12:12am PST"
+    }
+   },
+   "hit_title": "West",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 29201807006,
+    "title": "Color of the Far East",
+    "url": "https://www.mangaupdates.com/series/dey02hq/color-of-the-far-east",
+    "description": "A struggling painter comes across a mysterious girl from Japan at his doorsteps. A short, exotic oneshot drawn in pencil.",
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i273743.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i273743.png"
+     },
+     "height": 231,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2011",
+    "bayesian_rating": 6.3,
+    "rating_votes": 4,
+    "genres": [
+     {
+      "genre": "Historical"
+     },
+     {
+      "genre": "Seinen"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1590153651,
+     "as_rfc3339": "2020-05-22T06:20:51-07:00",
+     "as_string": "May 22nd, 2020 6:20am PDT"
+    }
+   },
+   "hit_title": "Color of the Far East",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  },
+  {
+   "record": {
+    "series_id": 53700440445,
+    "title": "Toppazure no Rondo",
+    "url": "https://www.mangaupdates.com/series/oo3ut19/toppazure-no-rondo",
+    "description": null,
+    "image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i423216.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i423216.jpg"
+     },
+     "height": 90,
+     "width": 160
+    },
+    "type": "Manga",
+    "year": "2023",
+    "bayesian_rating": 0,
+    "rating_votes": 0,
+    "genres": [
+     {
+      "genre": "Drama"
+     },
+     {
+      "genre": "Sports"
+     }
+    ],
+    "last_updated": {
+     "timestamp": 1708618247,
+     "as_rfc3339": "2024-02-22T08:10:47-08:00",
+     "as_string": "February 22nd, 2024 8:10am PST"
+    }
+   },
+   "hit_title": "Rondo the End of East",
+   "metadata": {
+    "user_list": {
+     "list_type": null,
+     "list_icon": null,
+     "status": {
+      "volume": null,
+      "chapter": null
+     }
+    },
+    "user_genre_highlights": []
+   }
+  }
+ ]
+}

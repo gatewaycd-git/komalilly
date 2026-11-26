@@ -1,0 +1,141 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 5,
+ "number_of_total_results": 5,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 13,
+   "id": 147577,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8792322-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8792322-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8792322-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8792322-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8792322-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8792322-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8792322-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8792322-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8792322-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Frieren",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/frieren/4050-147577/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 15,
+   "id": 147576,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8792310-000.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8792310-000.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8792310-000.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8792310-000.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8792310-000.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8792310-000.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8792310-000.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8792310-000.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8792310-000.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Frieren",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2983/",
+    "id": 2983,
+    "name": "Ki-oon"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/frieren/4050-147576/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "葬送のフリーレン",
+   "count_of_issues": 15,
+   "id": 130685,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11143/111435323/7594854-frieren1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11143/111435323/7594854-frieren1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11143/111435323/7594854-frieren1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11143/111435323/7594854-frieren1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11143/111435323/7594854-frieren1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11143/111435323/7594854-frieren1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11143/111435323/7594854-frieren1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11143/111435323/7594854-frieren1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11143/111435323/7594854-frieren1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Sōsō no Frieren",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2781/",
+    "id": 2781,
+    "name": "Shogakukan"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/soso-no-frieren/4050-130685/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 14,
+   "id": 140167,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11156/111567728/8251674-955826._sx1280_ql80_ttd_.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Frieren: Beyond Journey's End",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/frieren-beyond-journeys-end/4050-140167/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 178109,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/10239680-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/10239680-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/10239680-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/10239680-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/10239680-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/10239680-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/10239680-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/10239680-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/10239680-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Frieren - Když Jedna Cesta Končí",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10606/",
+    "id": 10606,
+    "name": "Crew"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/frieren-kdyz-jedna-cesta-konci/4050-178109/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

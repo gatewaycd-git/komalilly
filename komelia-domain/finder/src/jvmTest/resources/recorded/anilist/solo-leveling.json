@@ -1,0 +1,176 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 105398,
+     "siteUrl": "https://anilist.co/manga/105398",
+     "format": "MANGA",
+     "volumes": 15,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2018
+     },
+     "title": {
+      "english": "Solo Leveling",
+      "romaji": "Na Honjaman Level Up",
+      "native": "나 혼자만 레벨업"
+     },
+     "synonyms": [
+      "I Level Up Alone",
+      "Only I Level Up",
+      "俺だけレベルアップな件",
+      "我獨自升級",
+      "Ore dake Level Up na Ken",
+      "Поднятие уровня в одиночку",
+      "Тільки я візьму новий рівень",
+      "Вебтун. Поднятие уровня в одиночку. Solo Leveling"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105398-b673Vt5ZSuz3.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Art (chs 1-179)",
+        "node": {
+         "name": {
+          "full": "Seong-Rak Jang"
+         }
+        }
+       },
+       {
+        "role": "Story (chs 1-92)",
+        "node": {
+         "name": {
+          "full": "So-Ryeong Gi"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Chu-Gong"
+         }
+        }
+       },
+       {
+        "role": "Story (chs 93-201)",
+        "node": {
+         "name": {
+          "full": "Hyeon-Gun"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 201652,
+     "siteUrl": "https://anilist.co/manga/201652",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": "The Privilege of the Second Life is Power Leveling",
+      "romaji": "Insaeng 2-hoechaui Teukgwoneun Pokpung Rebereop",
+      "native": "인생 2회차의 특권은 폭풍 레벨업"
+     },
+     "synonyms": [
+      "Aiming for Maximal Level in a Post-Apocalyptic World",
+      "Aiming For Maximal Volume in the Apocalypse",
+      "Apocalypse Reborn Leveling Like Mad",
+      "Solo Leveling in Apocalypse",
+      "末日重生后我疯狂升级",
+      "終末世界でレベルカンストを狙います"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx201652-Y5UtAmjHjAQL.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Yi Cheng"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Hetao"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 179445,
+     "siteUrl": "https://anilist.co/manga/179445",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": "Solo Leveling: Ragnarok",
+      "romaji": "Na Honjaman Level Up: Ragnarok",
+      "native": "나 혼자만 레벨업 : 라그나로크"
+     },
+     "synonyms": [
+      "俺だけレベルアップな件〜ラグナロク〜",
+      "我独自升级 : 诸神黄昏"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx179445-ho0nb7baJ1a5.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "REDICE"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Daul"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Do Dang"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "JIN"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 349,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 22,
+   "id": 143178,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8513388-20thcb~1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8513388-20thcb~1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8513388-20thcb~1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8513388-20thcb~1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8513388-20thcb~1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8513388-20thcb~1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8513388-20thcb~1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8513388-20thcb~1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8513388-20thcb~1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20th Century Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20th-century-boys/4050-143178/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 21,
+   "id": 41627,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1942167-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1942167-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1942167-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1942167-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1942167-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1942167-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1942167-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1942167-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1942167-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20th Century Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20th-century-boys/4050-41627/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 155319,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9194638-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9194638-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9194638-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9194638-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9194638-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9194638-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9194638-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9194638-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9194638-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20th Century Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20th-century-boys/4050-155319/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 22,
+   "id": 34961,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3543731-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3543731-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3543731-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3543731-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3543731-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3543731-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3543731-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3543731-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3543731-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Naoki Urasawa's 20th Century Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/naoki-urasawas-20th-century-boys/4050-34961/",
+   "start_year": "2009",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 113680,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6614105-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6614105-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6614105-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6614105-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6614105-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6614105-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6614105-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6614105-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6614105-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20th Century Boys: The Perfect Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20th-century-boys-the-perfect-edition/4050-113680/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 11,
+   "id": 119468,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11112/111121983/6952880-0110081900-20THC.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111121983/6952880-0110081900-20THC.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11112/111121983/6952880-0110081900-20THC.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11112/111121983/6952880-0110081900-20THC.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11112/111121983/6952880-0110081900-20THC.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11112/111121983/6952880-0110081900-20THC.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11112/111121983/6952880-0110081900-20THC.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11112/111121983/6952880-0110081900-20THC.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11112/111121983/6952880-0110081900-20THC.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20th Century Boys: Ultimative Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20th-century-boys-ultimative-edition/4050-119468/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "20世紀少年\n20th Century Boys",
+   "count_of_issues": 22,
+   "id": 64950,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3151685-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3151685-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3151685-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3151685-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3151685-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3151685-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3151685-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3151685-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3151685-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20-Shìjì Shàonián",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4310/",
+    "id": 4310,
+    "name": "Tong Li Publishing Co."
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20-shiji-shaonian/4050-64950/",
+   "start_year": "2000",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "20th Century Boys\n20世紀少年",
+   "count_of_issues": 22,
+   "id": 47558,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2276217-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2276217-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2276217-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2276217-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2276217-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2276217-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2276217-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2276217-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2276217-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20-Seiki Shōnen",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2781/",
+    "id": 2781,
+    "name": "Shogakukan"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20-seiki-shonen/4050-47558/",
+   "start_year": "2000",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 144584,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11143/111431054/8622459-20th-century-men-01-%280f-06%29-%282022%29-%28digital%29-%28mephisto-empire%29-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20th Century Men",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20th-century-men/4050-144584/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 44051,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3485646-03.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3485646-03.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3485646-03.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3485646-03.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3485646-03.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3485646-03.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3485646-03.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3485646-03.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3485646-03.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Planetary: Leaving the 20th Century",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/planetary-leaving-the-20th-century/4050-44051/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 153573,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111169820/9098612-9302244580-large.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111169820/9098612-9302244580-large.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111169820/9098612-9302244580-large.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111169820/9098612-9302244580-large.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111169820/9098612-9302244580-large.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111169820/9098612-9302244580-large.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111169820/9098612-9302244580-large.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111169820/9098612-9302244580-large.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111169820/9098612-9302244580-large.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "20th Century Men",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/20th-century-men/4050-153573/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 143183,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8513485-21thcb~1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8513485-21thcb~1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8513485-21thcb~1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8513485-21thcb~1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8513485-21thcb~1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8513485-21thcb~1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8513485-21thcb~1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8513485-21thcb~1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8513485-21thcb~1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "21st Century Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/21st-century-boys/4050-143183/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 61898,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3060046-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3060046-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3060046-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3060046-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3060046-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3060046-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3060046-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3060046-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3060046-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "21st Century Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/21st-century-boys/4050-61898/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 55947,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3543775-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3543775-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3543775-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3543775-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3543775-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3543775-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3543775-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3543775-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3543775-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Naoki Urasawa's 21st Century Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/naoki-urasawas-21st-century-boys/4050-55947/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 136895,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8024535-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8024535-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8024535-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8024535-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8024535-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8024535-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8024535-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8024535-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8024535-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "21st Century Boys: The Perfect Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/21st-century-boys-the-perfect-edition/4050-136895/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 146153,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111610434/8722037-6572658578-21-st.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111610434/8722037-6572658578-21-st.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111610434/8722037-6572658578-21-st.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111610434/8722037-6572658578-21-st.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111610434/8722037-6572658578-21-st.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111610434/8722037-6572658578-21-st.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111610434/8722037-6572658578-21-st.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111610434/8722037-6572658578-21-st.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111610434/8722037-6572658578-21-st.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "21st Century Boys - Perfect Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2245/",
+    "id": 2245,
+    "name": "Panini France"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/21st-century-boys-perfect-edition/4050-146153/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 146152,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111610434/8721994-6758172484-21st-.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111610434/8721994-6758172484-21st-.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111610434/8721994-6758172484-21st-.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111610434/8721994-6758172484-21st-.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111610434/8721994-6758172484-21st-.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111610434/8721994-6758172484-21st-.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111610434/8721994-6758172484-21st-.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111610434/8721994-6758172484-21st-.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111610434/8721994-6758172484-21st-.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "21st Century Boys - Ultimative Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/21st-century-boys-ultimative-edition/4050-146152/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 28554,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/990484-0.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/990484-0.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/990484-0.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/990484-0.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/990484-0.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/990484-0.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/990484-0.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/990484-0.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/990484-0.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Century",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/century/4050-28554/",
+   "start_year": "1996",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 13,
+   "id": 62088,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/119711/3065955-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/119711/3065955-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/119711/3065955-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/119711/3065955-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/119711/3065955-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/119711/3065955-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/119711/3065955-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/119711/3065955-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/119711/3065955-1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-boys/4050-62088/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 72,
+   "id": 18033,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/22773/584980-theboys01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/22773/584980-theboys01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/22773/584980-theboys01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/22773/584980-theboys01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/22773/584980-theboys01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/22773/584980-theboys01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/22773/584980-theboys01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/22773/584980-theboys01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/22773/584980-theboys01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Boys",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1859/",
+    "id": 1859,
+    "name": "Dynamite Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-boys/4050-18033/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

@@ -1,0 +1,71 @@
+{
+ "data": {
+  "Media": {
+   "id": 30002,
+   "siteUrl": "https://anilist.co/manga/30002",
+   "format": "MANGA",
+   "volumes": null,
+   "countryOfOrigin": "JP",
+   "startDate": {
+    "year": 1989
+   },
+   "title": {
+    "english": "Berserk",
+    "romaji": "Berserk",
+    "native": "ベルセルク"
+   },
+   "synonyms": [
+    "بيرسيرك",
+    "Beruseruku",
+    "Берсерк",
+    "ברזרק",
+    "برزرک",
+    "เบอร์เซิร์ก",
+    "烙印勇士",
+    "烙印战士",
+    "베르세르크",
+    "Berserk Max",
+    "烙印戰士"
+   ],
+   "coverImage": {
+    "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-Cul4OeN7bYtn.jpg"
+   },
+   "staff": {
+    "edges": [
+     {
+      "role": "Story & Art (vols 1-41)",
+      "node": {
+       "name": {
+        "full": "Kentarou Miura"
+       }
+      }
+     },
+     {
+      "role": "Supervisor (vols 41- )",
+      "node": {
+       "name": {
+        "full": "Kouji Mori"
+       }
+      }
+     },
+     {
+      "role": "Story & Art (vols 41- )",
+      "node": {
+       "name": {
+        "full": "Studio Gaga"
+       }
+      }
+     },
+     {
+      "role": "Translator (Spanish)",
+      "node": {
+       "name": {
+        "full": "Marc Bernabé"
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

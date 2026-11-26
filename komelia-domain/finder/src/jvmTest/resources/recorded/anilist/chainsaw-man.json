@@ -1,0 +1,250 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 105778,
+     "siteUrl": "https://anilist.co/manga/105778",
+     "format": "MANGA",
+     "volumes": 24,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2018
+     },
+     "title": {
+      "english": "Chainsaw Man",
+      "romaji": "Chainsaw Man",
+      "native": "チェンソーマン"
+     },
+     "synonyms": [
+      "CSM",
+      "رجل المنشار",
+      "Человек-бензопила",
+      "체인소 맨",
+      "鏈鋸人",
+      "电锯人",
+      "มนุษย์เลื่อยยนต์",
+      "Testere Adam"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105778-euxXZEIfDY2u.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tatsuki Fujimoto"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Hanachika Toyama"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Norihito Sasaki"
+         }
+        }
+       },
+       {
+        "role": "Lettering (English)",
+        "node": {
+         "name": {
+          "full": "Sabrina Heep"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 138829,
+     "siteUrl": "https://anilist.co/manga/138829",
+     "format": "NOVEL",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": "Chainsaw Man: Buddy Stories",
+      "romaji": "Chainsaw Man: Buddy Stories",
+      "native": "チェンソーマン バディ・ストーリーズ"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx138829-NthKwJR53d9O.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Tatsuki Fujimoto"
+         }
+        }
+       },
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Tatsuki Fujimoto"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Sakaku Hishikawa"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Jean-Baptiste Flamin"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 139855,
+     "siteUrl": "https://anilist.co/manga/139855",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": "Tatsuki Fujimoto Before Chainsaw Man: 17-21",
+      "romaji": "Fujimoto Tatsuki Tanpenshuu: 17-21",
+      "native": "藤本タツキ短編集 17－21"
+     },
+     "synonyms": [
+      "Histórias Curtas de Tatsuki Fujimoto 17-21",
+      "Tatsuki Fujimoto Short Stories 17-21",
+      "후지모토 타츠키 단편집 17-21",
+      "Niwa ni wa Niwa Niwatori ga Ita",
+      "Sasaki-kun ga Juudan Tometa",
+      "Koi wa Moumoku",
+      "Tatsuki Fujimoto - Zbiór opowiadań 17-21"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx139855-dQnn5sPNrNLk.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tatsuki Fujimoto"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Sébastien Ludmann"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Amanda Haley"
+         }
+        }
+       },
+       {
+        "role": "Translator (Portuguese)",
+        "node": {
+         "name": {
+          "full": "Felipe Monte"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 141157,
+     "siteUrl": "https://anilist.co/manga/141157",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": "Tatsuki Fujimoto Before Chainsaw Man: 22-26",
+      "romaji": "Fujimoto Tatsuki Tanpenshuu: 22-26",
+      "native": "藤本タツキ短編集 22-26"
+     },
+     "synonyms": [
+      "Histórias Curtas de Tatsuki Fujimoto 22-26",
+      "Tatsuki Fujimoto Short Stories 22-26",
+      "후지모토 타츠키 단편집 22-26",
+      "Tatsuki Fujimoto - Zbiór opowiadań 22-26"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx141157-ILmgH9puHckH.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tatsuki Fujimoto"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Sébastien Ludmann"
+         }
+        }
+       },
+       {
+        "role": "Translator (Portuguese)",
+        "node": {
+         "name": {
+          "full": "Felipe Monte"
+         }
+        }
+       },
+       {
+        "role": "Lettering (Spanish)",
+        "node": {
+         "name": {
+          "full": "Oliva Osanz"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

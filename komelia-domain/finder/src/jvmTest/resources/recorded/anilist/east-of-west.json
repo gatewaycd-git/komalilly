@@ -1,0 +1,115 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 90813,
+     "siteUrl": "https://anilist.co/manga/90813",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1976
+     },
+     "title": {
+      "english": "They Were 11! Continued: Horizon of the East, Eternity of the West",
+      "romaji": "Zoku 11-nin Iru!: Higashi no Chihei, Nishi no Towa",
+      "native": "続・11人いる! 東の地平・西の永遠"
+     },
+     "synonyms": [
+      "Horizon of the East",
+      "Eternity of the West",
+      "Zoku Juuichinin Iru!",
+      "Było ich jedenaścioro: Horyzont na wschodzie, wieczność na zachodzie "
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx90813-CktUqHq1IfOK.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Moto Hagio"
+         }
+        }
+       },
+       {
+        "role": "Translator (Polish) ",
+        "node": {
+         "name": {
+          "full": "Paweł Dybała"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 150533,
+     "siteUrl": "https://anilist.co/manga/150533",
+     "format": "NOVEL",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1994
+     },
+     "title": {
+      "english": "The Twelve Kingdoms: The Vast Spread of the Seas",
+      "romaji": "Higashi no Watatsumi Minami no Soukai",
+      "native": "東の海神 西の滄海"
+     },
+     "synonyms": [
+      "十二国記",
+      "Juuni Kokuki",
+      "The Twelve Kingdoms",
+      "十二國記：東之海神．西之滄海",
+      "Les 12 Royaumes : la majesté des mers",
+      "The Twelve Kingdoms Book 4 – Sea God in the East, Vast Sea in the West",
+      "The Twelve Kingdoms: Sea God in the East, Vast Sea in the West"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b150533-0NmbNnv1p74o.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Fuyumi Ono"
+         }
+        }
+       },
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Akihiro Yamada"
+         }
+        }
+       },
+       {
+        "role": "Translator (Chinese, Shinchosa ed.)",
+        "node": {
+         "name": {
+          "full": "Yunjie Wang"
+         }
+        }
+       },
+       {
+        "role": "Translator (Chinese)",
+        "node": {
+         "name": {
+          "full": "Huili Chen"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

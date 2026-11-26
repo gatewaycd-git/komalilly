@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 233,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 62163,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3067119-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3067119-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3067119-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3067119-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3067119-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3067119-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3067119-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3067119-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3067119-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spice & Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spice-wolf/4050-62163/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 41325,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1924061-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1924061-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1924061-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1924061-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1924061-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1924061-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1924061-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1924061-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1924061-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spice and Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2342/",
+    "id": 2342,
+    "name": "Yen Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spice-and-wolf/4050-41325/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 162593,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9647406-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9647406-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9647406-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9647406-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9647406-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9647406-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9647406-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9647406-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9647406-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spice and Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2338/",
+    "id": 2338,
+    "name": "Panini España"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spice-and-wolf/4050-162593/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "狼と香辛料\r\nSpice & Wolf\r\nSpice and Wolf",
+   "count_of_issues": 16,
+   "id": 102007,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5885469-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5885469-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5885469-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5885469-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5885469-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5885469-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5885469-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5885469-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5885469-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Ōkami to Kōshinryō",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2824/",
+    "id": 2824,
+    "name": "ASCII Media Works"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/okami-to-koshinryo/4050-102007/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 169878,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9953026-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9953026-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9953026-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9953026-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9953026-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9953026-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9953026-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9953026-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9953026-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spice & Wolf: Collector's Edition",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2342/",
+    "id": 2342,
+    "name": "Yen Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spice-and-wolf-collectors-edition/4050-169878/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 7,
+   "id": 165960,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9805678-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9805678-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9805678-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9805678-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9805678-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9805678-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9805678-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9805678-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9805678-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Spice & Wolf Deluxe",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spice-and-wolf-deluxe/4050-165960/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 131878,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7664526-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7664526-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7664526-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7664526-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7664526-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7664526-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7664526-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7664526-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7664526-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Keito Koume Illustrations Spice & Wolf: The Tenth Year Calvados",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2342/",
+    "id": 2342,
+    "name": "Yen Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/keito-koume-illustrations-spice-and-wolf-the-tenth/4050-131878/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 160610,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/114926/9521619-trekker%2319%282024%29-page1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Trekker: Spice",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-11306/",
+    "id": 11306,
+    "name": "Scufprint Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/trekker-spice/4050-160610/",
+   "start_year": "2024",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 5,
+   "id": 25351,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/26751/667972-carto1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/26751/667972-carto1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/26751/667972-carto1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/26751/667972-carto1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/26751/667972-carto1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/26751/667972-carto1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/26751/667972-carto1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/26751/667972-carto1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/667972-carto1.jpg",
+    "image_tags": "All Images,Indipendant Comics"
+   },
+   "name": "Cartoon Spice",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-125/",
+    "id": 125,
+    "name": "Charlton"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/cartoon-spice/4050-25351/",
+   "start_year": "1957",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 24781,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/26751/643592-spice1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/26751/643592-spice1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/26751/643592-spice1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/26751/643592-spice1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/26751/643592-spice1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/26751/643592-spice1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/26751/643592-spice1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/26751/643592-spice1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/643592-spice1.jpg",
+    "image_tags": "All Images,Indipendant Comics"
+   },
+   "name": "Spice Capades",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-309/",
+    "id": 309,
+    "name": "Fantagraphics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/spice-capades/4050-24781/",
+   "start_year": "1999",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 88287,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/5057275-wol1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/5057275-wol1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/5057275-wol1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/5057275-wol1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/5057275-wol1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/5057275-wol1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/5057275-wol1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/5057275-wol1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/5057275-wol1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3400/",
+    "id": 3400,
+    "name": "Uitgeverij Bee Dee"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wolf/4050-88287/",
+   "start_year": "2003",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 9,
+   "id": 83476,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4698770-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4698770-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4698770-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4698770-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4698770-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4698770-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4698770-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4698770-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4698770-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wolf/4050-83476/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 84694,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4813618-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4813618-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4813618-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4813618-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4813618-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4813618-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4813618-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4813618-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4813618-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-309/",
+    "id": 309,
+    "name": "Fantagraphics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wolf/4050-84694/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 124585,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7223949-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7223949-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7223949-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7223949-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7223949-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7223949-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7223949-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7223949-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7223949-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-9272/",
+    "id": 9272,
+    "name": "Swordhammer Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-wolf/4050-124585/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 146606,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8738410-wolf-imagesfromthebookofforbidden_0001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2714/",
+    "id": 2714,
+    "name": "SQP"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wolf/4050-146606/",
+   "start_year": "1997",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 114661,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6696726-5789734624-73388.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6696726-5789734624-73388.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6696726-5789734624-73388.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6696726-5789734624-73388.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6696726-5789734624-73388.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6696726-5789734624-73388.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6696726-5789734624-73388.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6696726-5789734624-73388.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6696726-5789734624-73388.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2909/",
+    "id": 2909,
+    "name": "SelfMadeHero"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/wolf/4050-114661/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 122907,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7150544-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7150544-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7150544-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7150544-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7150544-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7150544-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7150544-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7150544-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7150544-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Days of Sugar and Spice",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7446/",
+    "id": 7446,
+    "name": "Europe Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/days-of-sugar-and-spice/4050-122907/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "公道ウルフ",
+   "count_of_issues": 20,
+   "id": 155062,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11159/111590043/9184331-7488372944-B08BZ.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Kōdō Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1977/",
+    "id": 1977,
+    "name": "Akita Shoten"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/kodo-wolf/4050-155062/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 8,
+   "id": 167820,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111615891/9897777-cover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111615891/9897777-cover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111615891/9897777-cover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111615891/9897777-cover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111615891/9897777-cover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/9897777-cover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111615891/9897777-cover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111615891/9897777-cover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111615891/9897777-cover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "War Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-7385/",
+    "id": 7385,
+    "name": "Mad Cave Studios"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/war-wolf/4050-167820/",
+   "start_year": "2025",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 73128,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3762743-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3762743-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3762743-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3762743-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3762743-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3762743-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3762743-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3762743-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3762743-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Ghost Wolf",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3755/",
+    "id": 3755,
+    "name": "Amigo Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/ghost-wolf/4050-73128/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

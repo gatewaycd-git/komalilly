@@ -34,11 +34,24 @@ class Finder(
     /** Drops the kept answers (the key changed, or the user asked to search again). */
     suspend fun forget() = cache.clear()
 
-    private suspend fun searchOne(s: SeriesSource, query: String): SourceResult {
-        val key = s.source.name + "\u0000" + query.lowercase()
+    /**
+     * The entry [ref] names (a link), from its source: null when the feature is off or that source is switched
+     * off; an empty [SourceResult.Found] when the source has no such entry.
+     */
+    suspend fun lookUp(ref: SourceRef): SourceResult? {
+        if (!isEnabled() || ref.source !in enabledSources()) return null
+        val s = sources.firstOrNull { it.source == ref.source } ?: return null
+        return ask(s, "ref\u0000${ref.kind}\u0000${ref.id}") { listOfNotNull(s.byRef(ref)) }
+    }
+
+    private suspend fun searchOne(s: SeriesSource, query: String): SourceResult =
+        ask(s, "q\u0000" + query.lowercase()) { s.search(query) }
+
+    private suspend fun ask(s: SeriesSource, what: String, request: suspend () -> List<SourceSeries>): SourceResult {
+        val key = s.source.name + "\u0000" + what
         cache.get(key)?.let { return SourceResult.Found(s.source, it) }
         return try {
-            val found = s.search(query)
+            val found = request()
             cache.put(key, found)
             SourceResult.Found(s.source, found)
         } catch (e: SourceProblem) {

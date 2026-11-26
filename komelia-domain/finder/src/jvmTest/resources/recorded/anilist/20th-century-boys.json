@@ -1,0 +1,145 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 30003,
+     "siteUrl": "https://anilist.co/manga/30003",
+     "format": "MANGA",
+     "volumes": 22,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1999
+     },
+     "title": {
+      "english": "20th Century Boys",
+      "romaji": "20 Seiki Shounen",
+      "native": "20世紀少年"
+     },
+     "synonyms": [
+      "Nijuu Seiki Shounen",
+      "Nijuusseiki Shounen",
+      "20thCB",
+      "20th Century Boys - Chłopaki z dwudziestego wieku",
+      "فتيان القرن 20"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30003-E84fwIh22LAQ.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Naoki Urasawa"
+         }
+        }
+       },
+       {
+        "role": "Translator (Spanish)",
+        "node": {
+         "name": {
+          "full": "Marc Bernabé"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Akemi Wegmüller"
+         }
+        }
+       },
+       {
+        "role": "Translator (German)",
+        "node": {
+         "name": {
+          "full": "Josef Shanel"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 95353,
+     "siteUrl": "https://anilist.co/manga/95353",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2008
+     },
+     "title": {
+      "english": null,
+      "romaji": "20 Seiki Shounen Tanteidan",
+      "native": "20世紀少年探偵団"
+     },
+     "synonyms": [
+      "20th Century Detective Boys"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/95353-EJZ7rNed84i8.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Naoki Urasawa"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kentarou Takekuma"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 45691,
+     "siteUrl": "https://anilist.co/manga/45691",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2009
+     },
+     "title": {
+      "english": null,
+      "romaji": "20 Seiki Shounen: Ujiko Ujio Sakuhinshuu",
+      "native": "20世紀少年の脇役 ウジコウジオ作品集"
+     },
+     "synonyms": [
+      "20th Century Boys: Ujiko Ujio's Mangari Michi",
+      "20th Century Boys Spinoff - Ujiko Ujio Sakuhinshu",
+      "20th Century Boys: La raccolta delle opere di Ujiko Ujio"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx45691-GZ5F27dNRcHi.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Naoki Urasawa"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

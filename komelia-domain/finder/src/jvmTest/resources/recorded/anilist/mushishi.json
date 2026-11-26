@@ -1,0 +1,252 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 30418,
+     "siteUrl": "https://anilist.co/manga/30418",
+     "format": "MANGA",
+     "volumes": 10,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1999
+     },
+     "title": {
+      "english": "Mushishi",
+      "romaji": "Mushishi",
+      "native": "蟲師"
+     },
+     "synonyms": [
+      "Mushi-shi",
+      "Bug Master",
+      "Знаток муси",
+      "Trùng Sư"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30418-8unnG2Y01lXX.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yuki Urushibara"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "William Flanagan"
+         }
+        }
+       },
+       {
+        "role": "Translator (Spanish)",
+        "node": {
+         "name": {
+          "full": "Olinda Cordukes"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 96036,
+     "siteUrl": "https://anilist.co/manga/96036",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1992
+     },
+     "title": {
+      "english": null,
+      "romaji": "Bio Luminescence",
+      "native": "バイオ・ルミネッセンス"
+     },
+     "synonyms": [
+      "Kaseki no Ie: Mineral Kingdom",
+      "Yuki no Kanmuri: White Kingdom",
+      "Shoukei Zacchou",
+      "Kusahibari",
+      "Mushishi",
+      "Mar-man",
+      "Crown of Snow",
+      "House of Fossils",
+      "Filament",
+      "Urushibara Yuki Sakuhinshuu"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx96036-ZdS5djDezOrv.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yuki Urushibara"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 217702,
+     "siteUrl": "https://anilist.co/manga/217702",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2026
+     },
+     "title": {
+      "english": null,
+      "romaji": "Mushishi",
+      "native": "蟲"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx217702-fXkf2TlAdfTD.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kurage Asazuke"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 95343,
+     "siteUrl": "https://anilist.co/manga/95343",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "Mushishi Gaitanshuu",
+      "native": "蟲師 外譚集"
+     },
+     "synonyms": [
+      "Shimmering of the Sea"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/95343-FmjXrOoLEZ06.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Hitoshi Ashinano"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Motoi Yoshida"
+         }
+        }
+       },
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Yuki Urushibara"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Takatoshi Kumakura"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 85168,
+     "siteUrl": "https://anilist.co/manga/85168",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2013
+     },
+     "title": {
+      "english": "Mushishi Special: Sun-Eating Shade",
+      "romaji": "Mushishi Tokubetsu-hen: Hihamukage",
+      "native": "蟲師 特別篇「日蝕む翳」"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b85168-3mwj5lDuk1lq.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yuki Urushibara"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 131873,
+     "siteUrl": "https://anilist.co/manga/131873",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": null,
+      "romaji": "Mushishi Bangai-hen: Jikakeru Kage",
+      "native": "蟲師番外短編 地翔る影"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx131873-jYO1NzL8UY95.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yuki Urushibara"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

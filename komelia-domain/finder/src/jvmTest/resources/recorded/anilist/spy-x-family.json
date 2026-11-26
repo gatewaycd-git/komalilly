@@ -1,0 +1,217 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 108556,
+     "siteUrl": "https://anilist.co/manga/108556",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2019
+     },
+     "title": {
+      "english": "SPY x FAMILY",
+      "romaji": "SPY×FAMILY",
+      "native": "SPY×FAMILY"
+     },
+     "synonyms": [
+      "SxF",
+      "스파이 패밀리",
+      "SPY×FAMILY: WJ Special Extra Mission!!",
+      "间谍过家家",
+      "スパイファミリー",
+      "Семья шпиона",
+      "SPY×FAMILY 間諜家家酒"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx108556-NHjkz0BNJhLx.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tatsuya Endou"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Mafuyu Konishi"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Hikari Suehiru"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Itsuchi Yosuga"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 134119,
+     "siteUrl": "https://anilist.co/manga/134119",
+     "format": "NOVEL",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2021
+     },
+     "title": {
+      "english": "Spy x Family: Family Portrait",
+      "romaji": "SPYxFAMILY: Kazoku no Shouzou",
+      "native": "SPY×FAMILY 家族の肖像"
+     },
+     "synonyms": [
+      "SPY X FAMILY ภาพเหมือนครอบครัว",
+      "SPY x FAMILY tiểu thuyết: Bức chân dung gia đình",
+      "SPY X FAMILY: Portret rodzinny",
+      "Spy x Family: Retratos de Família"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx134119-GTpNndLXDSfV.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Tatsuya Endou"
+         }
+        }
+       },
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Tatsuya Endou"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Aya Yajima"
+         }
+        }
+       },
+       {
+        "role": "Translator (German)",
+        "node": {
+         "name": {
+          "full": "Lasse Christiansen"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 188785,
+     "siteUrl": "https://anilist.co/manga/188785",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2019
+     },
+     "title": {
+      "english": "SPY x FAMILY: EXTRA MISSION",
+      "romaji": "SPY×FAMILY EXTRA MISSION",
+      "native": "SPY×FAMILY EXTRA MISSION"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx188785-KDLZEWTPearT.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tatsuya Endou"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124019,
+     "siteUrl": "https://anilist.co/manga/124019",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2008
+     },
+     "title": {
+      "english": "Four Lives Remain: Tatsuya Endo Before Spy x Family",
+      "romaji": "Shihou Yuugi: Endou Tatsuya Tanpenshuu",
+      "native": "四方遊戯 遠藤達哉短編集"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx124019-wfrlvarJF5Wf.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tatsuya Endou"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Casey Loe"
+         }
+        }
+       },
+       {
+        "role": "Lettering (English)",
+        "node": {
+         "name": {
+          "full": "Phil Christie"
+         }
+        }
+       },
+       {
+        "role": "Editing (English)",
+        "node": {
+         "name": {
+          "full": "Kristin Eade"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

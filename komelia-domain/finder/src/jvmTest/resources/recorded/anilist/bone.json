@@ -1,0 +1,407 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 91418,
+     "siteUrl": "https://anilist.co/manga/91418",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "Majin Bone",
+      "native": "マジンボーン"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx91418-3OkiYVbMIvst.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Naoya Sugita"
+         }
+        }
+       },
+       {
+        "role": "Original Creator",
+        "node": {
+         "name": {
+          "full": "Izumi Toudou"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 91840,
+     "siteUrl": "https://anilist.co/manga/91840",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2016
+     },
+     "title": {
+      "english": "Mango's Bone",
+      "romaji": "Mango-ui Ppyeo",
+      "native": "망고의 뼈"
+     },
+     "synonyms": [
+      "Manggoui Ppyeo"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx91840-3LAaOsKVX5Hc.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Gold Kiwi"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Tired Vagabond"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 80543,
+     "siteUrl": "https://anilist.co/manga/80543",
+     "format": "MANGA",
+     "volumes": 3,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2012
+     },
+     "title": {
+      "english": null,
+      "romaji": "2 x Bone",
+      "native": "2×BONE"
+     },
+     "synonyms": [
+      "2 x Bone",
+      "Two Bone"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/50543.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Koushiro Shimizu"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 117958,
+     "siteUrl": "https://anilist.co/manga/117958",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2020
+     },
+     "title": {
+      "english": "Bone Collection",
+      "romaji": "Bone Collection",
+      "native": "ボーンコレクション"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx117958-x8AXXcQOfIOD.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Jun Kirarazaka"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Junko Goda"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 78563,
+     "siteUrl": "https://anilist.co/manga/78563",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2012
+     },
+     "title": {
+      "english": null,
+      "romaji": "Kurubushi no Hone",
+      "native": "くるぶしの骨"
+     },
+     "synonyms": [
+      "Ankle Bone"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/48563.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Saika Kunieda"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 205725,
+     "siteUrl": "https://anilist.co/manga/205725",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2023
+     },
+     "title": {
+      "english": "Funny Bone",
+      "romaji": "Kokkei na Love",
+      "native": "滑稽なラブ"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx205725-DtuugeosOGxs.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Arakata"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Mei Amaki"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 99386,
+     "siteUrl": "https://anilist.co/manga/99386",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2013
+     },
+     "title": {
+      "english": null,
+      "romaji": "Bone and Flesh",
+      "native": "뼈와 살"
+     },
+     "synonyms": [
+      "骨と肉"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx99386-JBa2ATCDrRSa.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Studio Sibo"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Hanheun"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Yong-Hyeon"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 212073,
+     "siteUrl": "https://anilist.co/manga/212073",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2026
+     },
+     "title": {
+      "english": null,
+      "romaji": "Ppyeosamchon",
+      "native": "뼈삼촌"
+     },
+     "synonyms": [
+      "The Bone Uncle"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx212073-NrFwW4xkQeTP.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kkangjunchi"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 180073,
+     "siteUrl": "https://anilist.co/manga/180073",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "KR",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": "Pale Bones and Blossoms",
+      "romaji": "Ppyeowa Kkochip",
+      "native": "뼈와 꽃잎"
+     },
+     "synonyms": [
+      "Bones and Petals",
+      "Bone Flower",
+      "骨と花片〜囚われた吸血鬼は自由を夢見る〜",
+      "D'os et de pétales",
+      "骨頭與花瓣"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx180073-kQvEKHd8AXAQ.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "MIRO"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 116378,
+     "siteUrl": "https://anilist.co/manga/116378",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2006
+     },
+     "title": {
+      "english": null,
+      "romaji": "BONE CRUSHER",
+      "native": "ボーンクラッシャー"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx116378-3Fzk7VlM1rev.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Nobuteru Yuuki"
+         }
+        }
+       },
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Shinya Kaneko"
+         }
+        }
+       },
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Hajime Ueda"
+         }
+        }
+       },
+       {
+        "role": "Illustration",
+        "node": {
+         "name": {
+          "full": "Yasuhiro Nightow"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

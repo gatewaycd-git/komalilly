@@ -1,0 +1,318 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 94561,
+     "siteUrl": "https://anilist.co/manga/94561",
+     "format": "MANGA",
+     "volumes": 3,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1966
+     },
+     "title": {
+      "english": "Bat-Manga!",
+      "romaji": "Batman",
+      "native": "バットマン"
+     },
+     "synonyms": [
+      "The BatManga Jiro Kuwata Edition",
+      "Batman de Jiro Kuwata: BATMANGA"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx94561-yLsNc64Txl9q.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Jirou Kuwata"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 177300,
+     "siteUrl": "https://anilist.co/manga/177300",
+     "format": "MANGA",
+     "volumes": 13,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1991
+     },
+     "title": {
+      "english": null,
+      "romaji": "Itoshi no Batman",
+      "native": "愛しのバットマン"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx177300-c4rOlLw1wMb4.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Fujihiko Hosono"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 103053,
+     "siteUrl": "https://anilist.co/manga/103053",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2018
+     },
+     "title": {
+      "english": null,
+      "romaji": "Ninja Batman",
+      "native": "ニンジャバットマン"
+     },
+     "synonyms": [
+      "Batman Ninja"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx103053-66YjqB3MwcH0.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Masato Hisa"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Rodolphe Gicquel"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 95906,
+     "siteUrl": "https://anilist.co/manga/95906",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2003
+     },
+     "title": {
+      "english": null,
+      "romaji": "Hashi no Shita no Batman",
+      "native": "橋の下のバットマン"
+     },
+     "synonyms": [
+      "Batman Under the Bridge"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/95906-gj2IBF5dSUgi.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yuuji Terajima"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 127334,
+     "siteUrl": "https://anilist.co/manga/127334",
+     "format": "MANGA",
+     "volumes": 4,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2020
+     },
+     "title": {
+      "english": "Batman: Justice Buster",
+      "romaji": "BATMAN: JUSTICE BUSTER",
+      "native": "BATMAN JUSTICE BUSTER"
+     },
+     "synonyms": [
+      "Batman. Pogromca sprawiedliwości",
+      "Batman: Justicia Absoluta"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx127334-AjYdWQoqvzE1.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Eiichi Shimizu"
+         }
+        }
+       },
+       {
+        "role": "Art",
+        "node": {
+         "name": {
+          "full": "Tomohiro Shimoguchi"
+         }
+        }
+       },
+       {
+        "role": "Translator (Polish)",
+        "node": {
+         "name": {
+          "full": "Paweł Dybała"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 99166,
+     "siteUrl": "https://anilist.co/manga/99166",
+     "format": "MANGA",
+     "volumes": 4,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2017
+     },
+     "title": {
+      "english": "Batman and Justice League",
+      "romaji": "BATMAN and JUSTICE LEAGUE",
+      "native": "バットマン アンド ジャスティスリーグ"
+     },
+     "synonyms": [
+      "Batman und die Justice League"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx99166-UchuWOWR0zwr.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Shiori Teshirogi"
+         }
+        }
+       },
+       {
+        "role": "Translator (Spanish)",
+        "node": {
+         "name": {
+          "full": "Carlos Mingo"
+         }
+        }
+       },
+       {
+        "role": "Translator (Spanish)",
+        "node": {
+         "name": {
+          "full": "Irene Telleria"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Rodolphe Gicquel"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 35756,
+     "siteUrl": "https://anilist.co/manga/35756",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2008
+     },
+     "title": {
+      "english": "Batman: Death Mask",
+      "romaji": "Batman: Death Mask",
+      "native": null
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/5756.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yoshinori Natsume"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 31057,
+     "siteUrl": "https://anilist.co/manga/31057",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2000
+     },
+     "title": {
+      "english": "Batman: Child of Dreams",
+      "romaji": "Batman: The Child of Dreams",
+      "native": "Batman: The Child of Dreams"
+     },
+     "synonyms": [
+      "Batman Child of Dreams"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31057-EDwAOiuva0PZ.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kia Asamiya"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

@@ -33,6 +33,9 @@ class FindDetails(
         enabledSources = { sources.first() },
     )
 
+    /** Finding the right series for a series' clues (step 2): links first, then the cleaned-up names, scored. */
+    val search = DetailsSearch(finder)
+
     val enabled: Flow<Boolean> = settings.getFindDetailsEnabled()
     val sources: Flow<Set<FinderSource>> = settings.getFindDetailsSources()
         .map { names -> FinderSource.entries.filter { it.name in names }.toSet() }

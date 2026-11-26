@@ -27,6 +27,8 @@ data class SourceSeries(
     val coverUrl: String? = null,
     /** The series' page on the source's site (shown as the link back). */
     val url: String? = null,
+    /** Main writers and artists, when the source lists them with its search results (AniList). */
+    val people: List<String> = emptyList(),
 )
 
 /**

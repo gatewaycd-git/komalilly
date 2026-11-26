@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 2238,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 1287,
+   "id": 126840,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/7371178-untitled-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/7371178-untitled-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/7371178-untitled-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/7371178-untitled-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/7371178-untitled-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/7371178-untitled-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/7371178-untitled-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/7371178-untitled-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/7371178-untitled-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2365/",
+    "id": 2365,
+    "name": "Editorial Novaro"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-126840/",
+   "start_year": "1954",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 716,
+   "id": 796,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/10/103530/3421824-2.png",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/10/103530/3421824-2.png",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/10/103530/3421824-2.png",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/10/103530/3421824-2.png",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/10/103530/3421824-2.png",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/10/103530/3421824-2.png",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/10/103530/3421824-2.png",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/10/103530/3421824-2.png",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/10/103530/3421824-2.png",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-796/",
+   "start_year": "1940",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 175,
+   "id": 77146,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4119464-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4119464-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4119464-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4119464-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4119464-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4119464-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4119464-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4119464-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4119464-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2538/",
+    "id": 2538,
+    "name": "Grupo Editorial Vid"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-77146/",
+   "start_year": "1987",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 130,
+   "id": 49597,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2396374-batman1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2396374-batman1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2396374-batman1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2396374-batman1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2396374-batman1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2396374-batman1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2396374-batman1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2396374-batman1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2396374-batman1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3432/",
+    "id": 3432,
+    "name": "ECC Ediciones"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-49597/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 114,
+   "id": 41807,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/1946579-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/1946579-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/1946579-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/1946579-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/1946579-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/1946579-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/1946579-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/1946579-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/1946579-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2205/",
+    "id": 2205,
+    "name": "Panini Brasil"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-41807/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 111,
+   "id": 74828,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/3891093-bat1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/3891093-bat1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/3891093-bat1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/3891093-bat1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/3891093-bat1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/3891093-bat1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/3891093-bat1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/3891093-bat1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/3891093-bat1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-5802/",
+    "id": 5802,
+    "name": "Epucol"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-74828/",
+   "start_year": "1970",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 103,
+   "id": 74832,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/3892695-bat1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/3892695-bat1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/3892695-bat1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/3892695-bat1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/3892695-bat1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/3892695-bat1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/3892695-bat1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/3892695-bat1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/3892695-bat1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6369/",
+    "id": 6369,
+    "name": "Editions Interpresse S.A."
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-74832/",
+   "start_year": "1972",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 79,
+   "id": 109498,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11112/111121983/6357932-6890116094-BATMA.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-109498/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 72,
+   "id": 78252,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11120/111202620/4230544-p00001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11120/111202620/4230544-p00001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11120/111202620/4230544-p00001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11120/111202620/4230544-p00001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11120/111202620/4230544-p00001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11120/111202620/4230544-p00001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11120/111202620/4230544-p00001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11120/111202620/4230544-p00001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11120/111202620/4230544-p00001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2903/",
+    "id": 2903,
+    "name": "Ediciones Zinco"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-78252/",
+   "start_year": "1987",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 111,
+   "id": 135845,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/12/124613/7949190-5.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/12/124613/7949190-5.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/12/124613/7949190-5.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/12/124613/7949190-5.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/12/124613/7949190-5.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/12/124613/7949190-5.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/12/124613/7949190-5.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/12/124613/7949190-5.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/12/124613/7949190-5.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2378/",
+    "id": 2378,
+    "name": "Murray Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-135845/",
+   "start_year": "1950",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 59,
+   "id": 60760,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3020703-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3020703-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3020703-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3020703-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3020703-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3020703-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3020703-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3020703-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3020703-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-60760/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 82,
+   "id": 60431,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/14/148518/3009597-batman1990_01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/14/148518/3009597-batman1990_01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/14/148518/3009597-batman1990_01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/14/148518/3009597-batman1990_01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/14/148518/3009597-batman1990_01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/14/148518/3009597-batman1990_01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/14/148518/3009597-batman1990_01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/14/148518/3009597-batman1990_01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/14/148518/3009597-batman1990_01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4215/",
+    "id": 4215,
+    "name": "TM-Semic"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-60431/",
+   "start_year": "1990",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 25,
+   "id": 78254,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11120/111202620/4231649-batman%20v1%20%231%20%28de%2025%29%20%281998%29%20-%20p%C3%A1gina%201.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-78254/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 24,
+   "id": 41845,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4145935-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4145935-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4145935-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4145935-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4145935-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4145935-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4145935-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4145935-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4145935-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-41845/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 23,
+   "id": 57809,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2888133-bat198901.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2888133-bat198901.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2888133-bat198901.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2888133-bat198901.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2888133-bat198901.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2888133-bat198901.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2888133-bat198901.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2888133-bat198901.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2888133-bat198901.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2957/",
+    "id": 2957,
+    "name": "SatellitFörlaget"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-57809/",
+   "start_year": "1989",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 72,
+   "id": 137396,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/8056930-bat1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/8056930-bat1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/8056930-bat1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/8056930-bat1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/8056930-bat1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/8056930-bat1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/8056930-bat1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/8056930-bat1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/8056930-bat1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2903/",
+    "id": 2903,
+    "name": "Ediciones Zinco"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-137396/",
+   "start_year": "1987",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 14,
+   "id": 52040,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2585338-bat1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2585338-bat1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2585338-bat1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2585338-bat1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2585338-bat1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2585338-bat1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2585338-bat1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2585338-bat1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2585338-bat1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3166/",
+    "id": 3166,
+    "name": "Editions Héritage"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-52040/",
+   "start_year": "1982",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 13,
+   "id": 97898,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5640098-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5640098-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5640098-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5640098-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5640098-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5640098-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5640098-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5640098-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5640098-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-97898/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 63,
+   "id": 44423,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/113060/2154909-batman__dino__1___seite_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2561/",
+    "id": 2561,
+    "name": "Dino Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-44423/",
+   "start_year": "1997",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 10,
+   "id": 48729,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/7/71975/2334383-978_1_4012_3541_3.jpeg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman/4050-48729/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

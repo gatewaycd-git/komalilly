@@ -1,0 +1,321 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 30656,
+     "siteUrl": "https://anilist.co/manga/30656",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1998
+     },
+     "title": {
+      "english": "Vagabond",
+      "romaji": "Vagabond",
+      "native": "バガボンド"
+     },
+     "synonyms": [
+      "배가본드"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30656-9mW113O7rDnA.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Takehiko Inoue"
+         }
+        }
+       },
+       {
+        "role": "Story",
+        "node": {
+         "name": {
+          "full": "Eiji Yoshikawa"
+         }
+        }
+       },
+       {
+        "role": "Assistant (Background)",
+        "node": {
+         "name": {
+          "full": "Yasuhisa Hara"
+         }
+        }
+       },
+       {
+        "role": "Assistant (Former)",
+        "node": {
+         "name": {
+          "full": "Katsumi Tatsuzawa"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 125401,
+     "siteUrl": "https://anilist.co/manga/125401",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2020
+     },
+     "title": {
+      "english": null,
+      "romaji": "Sensai Vagabond",
+      "native": "戦災バガボン"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx125401-lm1YSwXLZxFS.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Suehiro Maruo"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 134281,
+     "siteUrl": "https://anilist.co/manga/134281",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1994
+     },
+     "title": {
+      "english": null,
+      "romaji": "Burai Heiya",
+      "native": "無頼平野"
+     },
+     "synonyms": [
+      "つげ忠男漫画傑作集",
+      "Tadao Tsuge Manga Masterpiece Collection",
+      "Vagabond Plain",
+      "Unrequited Plain"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx134281-9HoYs5iDmfUJ.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tadao Tsuge"
+         }
+        }
+       },
+       {
+        "role": "Translator (English: chs 2-4)",
+        "node": {
+         "name": {
+          "full": "Ryan Holmberg"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 134273,
+     "siteUrl": "https://anilist.co/manga/134273",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1975
+     },
+     "title": {
+      "english": "Vagabond Plain",
+      "romaji": "Burai Heiya",
+      "native": "無頼平野"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx134273-IfM71Y4HedBx.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tadao Tsuge"
+         }
+        }
+       },
+       {
+        "role": "Translator (English)",
+        "node": {
+         "name": {
+          "full": "Ryan Holmberg"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 30022,
+     "siteUrl": "https://anilist.co/manga/30022",
+     "format": "MANGA",
+     "volumes": 28,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 1994
+     },
+     "title": {
+      "english": "Rurouni Kenshin",
+      "romaji": "Rurouni Kenshin: Meiji Kenkaku Romantan",
+      "native": "るろうに剣心 -明治剣客浪漫譚-"
+     },
+     "synonyms": [
+      "Rurouni Kenshin: Meiji Swordsman Romantic Story",
+      "Samurai X",
+      "Sengoku no Mikazuki",
+      "Crescent Moon in the Warring States",
+      "Rurouni Kenshin - Η ρομαντική ιστορία του ξιφομάχου της εποχής Μέιτζι",
+      "Kenshin, o Samurai Errante",
+      "Kenshin le Vagabond",
+      "Kenshin - Samurai vagabondo",
+      "Kenshin "
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30022-jxTlViun1o10.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Eiichirou Oda"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Nobuhiro Watsuki"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Hiroyuki Takei"
+         }
+        }
+       },
+       {
+        "role": "Assistant",
+        "node": {
+         "name": {
+          "full": "Shinya Suzuki"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 135129,
+     "siteUrl": "https://anilist.co/manga/135129",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2008
+     },
+     "title": {
+      "english": null,
+      "romaji": "Vagabond: Saigo no Manga-ten",
+      "native": "バガボンド 最後のマンガ展"
+     },
+     "synonyms": [
+      "Vagabond: The Last Manga Exhibition",
+      "いのうえの 三日月篇",
+      "いのうえの 満月篇"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b135129-rbQyUsPfUZTj.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Takehiko Inoue"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 72001,
+     "siteUrl": "https://anilist.co/manga/72001",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "CN",
+     "startDate": {
+      "year": 2011
+     },
+     "title": {
+      "english": null,
+      "romaji": "Chang Ge Xing",
+      "native": "長歌行"
+     },
+     "synonyms": [
+      "Choukakou",
+      "Chang Ge's Journey",
+      "March of the Long Song",
+      "The Chinese Princess",
+      "La Princesse Vagabonde",
+      "Trường Ca Hành",
+      "Jang Ga Haeng",
+      "Singing All Along",
+      "Путешествия Чангэ",
+      "Song of the Long March"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx72001-ovt706Sru0FP.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Da Xia"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

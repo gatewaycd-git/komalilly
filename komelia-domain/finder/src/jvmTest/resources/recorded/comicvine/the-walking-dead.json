@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 867,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": "ウォーキング・デッド\nThe Walking Dead",
+   "count_of_issues": 7,
+   "id": 87143,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4982352-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4982352-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4982352-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4982352-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4982352-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4982352-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4982352-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4982352-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4982352-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-9874/",
+    "id": 9874,
+    "name": "Asukashinsha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/walking-dead/4050-87143/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 193,
+   "id": 18166,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/308/90420-18166-106379-1-walking-dead.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-18166/",
+   "start_year": "2003",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 33,
+   "id": 50564,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2472063-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2472063-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2472063-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2472063-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2472063-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2472063-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2472063-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2472063-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2472063-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2923/",
+    "id": 2923,
+    "name": "Delcourt"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/walking-dead/4050-50564/",
+   "start_year": "2007",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 32,
+   "id": 44425,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/115351/2865378-twd1g.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/115351/2865378-twd1g.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/115351/2865378-twd1g.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/115351/2865378-twd1g.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/115351/2865378-twd1g.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/115351/2865378-twd1g.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/115351/2865378-twd1g.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/115351/2865378-twd1g.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/115351/2865378-twd1g.jpg",
+    "image_tags": "All Images,The Walking Dead"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-44425/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 20,
+   "id": 48847,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2339023-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2339023-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2339023-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2339023-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2339023-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2339023-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2339023-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2339023-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2339023-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2895/",
+    "id": 2895,
+    "name": "Silvester Strips"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/walking-dead/4050-48847/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 43871,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/77/2074380-the_walking_dead_vol1_cover_swe_rgb_med.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3057/",
+    "id": 3057,
+    "name": "Apart Förlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/walking-dead/4050-43871/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 46672,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2245295-walk1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2245295-walk1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2245295-walk1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2245295-walk1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2245295-walk1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2245295-walk1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2245295-walk1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2245295-walk1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2245295-walk1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead?",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1894/",
+    "id": 1894,
+    "name": "Chick Publications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-46672/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 177226,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/10199911-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/10199911-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/10199911-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/10199911-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/10199911-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/10199911-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/10199911-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/10199911-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/10199911-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2897/",
+    "id": 2897,
+    "name": "Fahrenheit"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-177226/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 16,
+   "id": 52411,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3390592-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3390592-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3390592-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3390592-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3390592-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3390592-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3390592-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3390592-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3390592-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-52411/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 19273,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/10162/215388-19273-115691-1-the-walking-dead.JPG",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-824/",
+    "id": 824,
+    "name": "Aircel Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-19273/",
+   "start_year": "1989",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 60,
+   "id": 49473,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2385710-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2385710-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2385710-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2385710-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2385710-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2385710-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2385710-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2385710-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2385710-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3464/",
+    "id": 3464,
+    "name": "Ovni Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-49473/",
+   "start_year": "2010",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 32,
+   "id": 30345,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/65423/1404799-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/65423/1404799-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/65423/1404799-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/65423/1404799-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/65423/1404799-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/65423/1404799-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/65423/1404799-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/65423/1404799-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/65423/1404799-1.jpg",
+    "image_tags": "All Images,Covers"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-30345/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 32,
+   "id": 150393,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8943312-thewalkingdeadvol.01%28saldapress%29%28c2c%29%282012%290000.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10921/",
+    "id": 10921,
+    "name": "Saldapress"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-150393/",
+   "start_year": "2005",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 14,
+   "id": 49475,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2385814-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2385814-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2385814-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2385814-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2385814-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2385814-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2385814-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2385814-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2385814-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3464/",
+    "id": 3464,
+    "name": "Ovni Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-49475/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 48896,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2340211-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2340211-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2340211-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2340211-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2340211-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2340211-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2340211-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2340211-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2340211-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead/4050-48896/",
+   "start_year": "2012",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Walking Dead Omnibus",
+   "count_of_issues": 8,
+   "id": 64796,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/12/124613/3148540-the%20walking%20dead%20hardcover%20001%20%282006%29%20pagecover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead Hardcover",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead-hardcover/4050-64796/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Best of the Official The Walking Dead Magazine",
+   "count_of_issues": 2,
+   "id": 97985,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5643522-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5643522-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5643522-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5643522-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5643522-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5643522-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5643522-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5643522-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5643522-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead Comics Companion",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead-comics-companion/4050-97985/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Walking Dead En Espanol",
+   "count_of_issues": 4,
+   "id": 67452,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3317921-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3317921-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3317921-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3317921-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3317921-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3317921-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3317921-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3317921-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3317921-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Walking Dead En Español",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-walking-dead-en-espanol/4050-67452/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Walking Dead",
+   "count_of_issues": 9,
+   "id": 67510,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11113/111131276/3320353-om_drkw_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11113/111131276/3320353-om_drkw_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11113/111131276/3320353-om_drkw_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11113/111131276/3320353-om_drkw_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11113/111131276/3320353-om_drkw_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11113/111131276/3320353-om_drkw_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11113/111131276/3320353-om_drkw_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11113/111131276/3320353-om_drkw_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11113/111131276/3320353-om_drkw_1.jpg",
+    "image_tags": "All Images,The Walking Dead"
+   },
+   "name": "Okružen Mrtvima",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4794/",
+    "id": 4794,
+    "name": "Darkwood"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/okruzen-mrtvima/4050-67510/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Walking Dead",
+   "count_of_issues": 1,
+   "id": 78183,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11113/111131276/4224011-om_fb_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11113/111131276/4224011-om_fb_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11113/111131276/4224011-om_fb_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11113/111131276/4224011-om_fb_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11113/111131276/4224011-om_fb_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11113/111131276/4224011-om_fb_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11113/111131276/4224011-om_fb_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11113/111131276/4224011-om_fb_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11113/111131276/4224011-om_fb_1.jpg",
+    "image_tags": "All Images,The Walking Dead"
+   },
+   "name": "Živi Mrtvaci",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6199/",
+    "id": 6199,
+    "name": "Fibra"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/zivi-mrtvaci/4050-78183/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

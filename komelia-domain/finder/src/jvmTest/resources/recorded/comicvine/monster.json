@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 513,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": "몬스터",
+   "count_of_issues": 9,
+   "id": 147520,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11139/111391600/8788856-20d02a55-9f6d-4e40-9f15-b9632f26ac42.jpeg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4121/",
+    "id": 4121,
+    "name": "Seoul Munhwasa"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-147520/",
+   "start_year": null,
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 11348,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/5/58993/2644737-monster_1cgc6.0.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/58993/2644737-monster_1cgc6.0.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/5/58993/2644737-monster_1cgc6.0.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/5/58993/2644737-monster_1cgc6.0.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/5/58993/2644737-monster_1cgc6.0.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/5/58993/2644737-monster_1cgc6.0.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/5/58993/2644737-monster_1cgc6.0.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/5/58993/2644737-monster_1cgc6.0.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/5/58993/2644737-monster_1cgc6.0.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-8/",
+    "id": 8,
+    "name": "Fiction House"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-11348/",
+   "start_year": "1953",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 52601,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2623175-mons1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2623175-mons1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2623175-mons1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2623175-mons1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2623175-mons1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2623175-mons1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2623175-mons1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2623175-mons1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2623175-mons1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1894/",
+    "id": 1894,
+    "name": "Chick Publications"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-monster/4050-52601/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 89700,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/5155498-mon1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/5155498-mon1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/5155498-mon1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/5155498-mon1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/5155498-mon1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/5155498-mon1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/5155498-mon1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/5155498-mon1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/5155498-mon1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4090/",
+    "id": 4090,
+    "name": "Sherpa"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-89700/",
+   "start_year": "1999",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 93389,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6603711-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6603711-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6603711-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6603711-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6603711-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6603711-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6603711-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6603711-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6603711-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2019/",
+    "id": 2019,
+    "name": "Rebellion"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-93389/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 143920,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111168846/8560448-monster-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111168846/8560448-monster-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111168846/8560448-monster-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111168846/8560448-monster-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111168846/8560448-monster-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111168846/8560448-monster-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111168846/8560448-monster-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111168846/8560448-monster-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111168846/8560448-monster-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2855/",
+    "id": 2855,
+    "name": "Cross Cult"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-143920/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 36,
+   "id": 138827,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8149049-mt01_001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8149049-mt01_001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8149049-mt01_001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8149049-mt01_001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8149049-mt01_001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8149049-mt01_001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8149049-mt01_001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8149049-mt01_001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8149049-mt01_001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2319/",
+    "id": 2319,
+    "name": "Planeta DeAgostini"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-138827/",
+   "start_year": "2001",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "モンスター",
+   "count_of_issues": 18,
+   "id": 101874,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/13/136525/5882532-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/13/136525/5882532-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/13/136525/5882532-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/13/136525/5882532-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/13/136525/5882532-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/13/136525/5882532-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/13/136525/5882532-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/13/136525/5882532-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/13/136525/5882532-1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2781/",
+    "id": 2781,
+    "name": "Shogakukan"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-101874/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 18,
+   "id": 158166,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11181/111815567/9360566-monster_cover_band1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11181/111815567/9360566-monster_cover_band1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11181/111815567/9360566-monster_cover_band1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11181/111815567/9360566-monster_cover_band1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11181/111815567/9360566-monster_cover_band1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11181/111815567/9360566-monster_cover_band1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11181/111815567/9360566-monster_cover_band1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11181/111815567/9360566-monster_cover_band1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11181/111815567/9360566-monster_cover_band1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2515/",
+    "id": 2515,
+    "name": "Egmont Ehapa Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-158166/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 4,
+   "id": 4661,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/2541300-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2541300-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/2541300-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/2541300-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/2541300-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/2541300-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/2541300-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/2541300-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/2541300-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-375/",
+    "id": 375,
+    "name": "NBM"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-4661/",
+   "start_year": "2011",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 59275,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2941171-mon1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2941171-mon1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2941171-mon1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2941171-mon1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2941171-mon1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2941171-mon1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2941171-mon1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2941171-mon1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2941171-mon1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-383/",
+    "id": 383,
+    "name": "SLG Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-59275/",
+   "start_year": "1997",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 85468,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/7/71975/4865533-9139114445-81d-h.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/7/71975/4865533-9139114445-81d-h.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/7/71975/4865533-9139114445-81d-h.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/7/71975/4865533-9139114445-81d-h.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/7/71975/4865533-9139114445-81d-h.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/7/71975/4865533-9139114445-81d-h.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/7/71975/4865533-9139114445-81d-h.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/7/71975/4865533-9139114445-81d-h.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/7/71975/4865533-9139114445-81d-h.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-785/",
+    "id": 785,
+    "name": "HarperCollins"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster/4050-85468/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "MONSTER×MONSTER\nモンスター×モンスター",
+   "count_of_issues": 3,
+   "id": 82643,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/4624314-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/4624314-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/4624314-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/4624314-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/4624314-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4624314-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/4624314-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/4624314-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4624314-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster × Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2781/",
+    "id": 2781,
+    "name": "Shogakukan"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster-x-monster/4050-82643/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Monster Musume: I Heart Monster Girls",
+   "count_of_issues": 6,
+   "id": 90505,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5210549-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5210549-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5210549-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5210549-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5210549-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5210549-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5210549-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5210549-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5210549-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster Musume: I ♥ Monster Girls",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2451/",
+    "id": 2451,
+    "name": "Seven Seas Entertainment"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster-musume-i-monster-girls/4050-90505/",
+   "start_year": "2016",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Monster Allergy Gratis Comic Tag",
+   "count_of_issues": 1,
+   "id": 61070,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/3035236-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3035236-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/3035236-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/3035236-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/3035236-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/3035236-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/3035236-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/3035236-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3035236-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Monster Allergy",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4250/",
+    "id": 4250,
+    "name": "Dani Books"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/monster-allergy/4050-61070/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Monster of Frankenstein",
+   "count_of_issues": 18,
+   "id": 2635,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/8/84205/4028706-2981082-frankenstein1nm9m125.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "The Frankenstein Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/the-frankenstein-monster/4050-2635/",
+   "start_year": "1973",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "リ・モンスター\r\nReincarnated: Monster",
+   "count_of_issues": 14,
+   "id": 107881,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6231165-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6231165-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6231165-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6231165-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6231165-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6231165-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6231165-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6231165-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6231165-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Re:Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-6438/",
+    "id": 6438,
+    "name": "Alpha Polis"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/re-monster/4050-107881/",
+   "start_year": "2015",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "初恋モンスター\r\n初恋Monster\r\nFirst Love Monster",
+   "count_of_issues": 8,
+   "id": 97266,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5609699-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5609699-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5609699-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5609699-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5609699-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5609699-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5609699-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5609699-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5609699-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Hatsukoi Monster",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2259/",
+    "id": 2259,
+    "name": "Kodansha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/hatsukoi-monster/4050-97266/",
+   "start_year": "2013",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "怪物体質～monster-ism～",
+   "count_of_issues": 3,
+   "id": 102004,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/5885340-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/5885340-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/5885340-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/5885340-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/5885340-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/5885340-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/5885340-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/5885340-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5885340-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Kaibutsu Taishitsu: monster-ism",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2729/",
+    "id": 2729,
+    "name": "Enterbrain"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/kaibutsu-taishitsu-monsterism/4050-102004/",
+   "start_year": "2017",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Dark Moon Rising - Batman & the Monster Men",
+   "count_of_issues": 6,
+   "id": 22773,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27470/518748-1_1mmen.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27470/518748-1_1mmen.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27470/518748-1_1mmen.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27470/518748-1_1mmen.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27470/518748-1_1mmen.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27470/518748-1_1mmen.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27470/518748-1_1mmen.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27470/518748-1_1mmen.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27470/518748-1_1mmen.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Batman: The Monster Men",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+    "id": 10,
+    "name": "DC Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/batman-the-monster-men/4050-22773/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

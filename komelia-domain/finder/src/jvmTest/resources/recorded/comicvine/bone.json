@@ -1,0 +1,531 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 78,
+ "status_code": 1,
+ "results": [
+  {
+   "aliases": null,
+   "count_of_issues": 27,
+   "id": 5665,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/5/58047/1091192-bone_1.gif",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/58047/1091192-bone_1.gif",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/5/58047/1091192-bone_1.gif",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/5/58047/1091192-bone_1.gif",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/5/58047/1091192-bone_1.gif",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/5/58047/1091192-bone_1.gif",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/5/58047/1091192-bone_1.gif",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/5/58047/1091192-bone_1.gif",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/5/58047/1091192-bone_1.gif",
+    "image_tags": "All Images"
+   },
+   "name": "Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone/4050-5665/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 6,
+   "id": 85646,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/4880841-bon1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/4880841-bon1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/4880841-bon1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/4880841-bon1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/4880841-bon1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/4880841-bon1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/4880841-bon1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/4880841-bon1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/4880841-bon1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3808/",
+    "id": 3808,
+    "name": "Tokyopop GmbH"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone/4050-85646/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 7484,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/45432-7484-52772-1-bone.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/45432-7484-52772-1-bone.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/45432-7484-52772-1-bone.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/45432-7484-52772-1-bone.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/45432-7484-52772-1-bone.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/45432-7484-52772-1-bone.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/45432-7484-52772-1-bone.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/45432-7484-52772-1-bone.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/45432-7484-52772-1-bone.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-808/",
+    "id": 808,
+    "name": "Bonnier Carlsen"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone/4050-7484/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 55,
+   "id": 4691,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/30861-4691-34352-1-bone.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/30861-4691-34352-1-bone.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/30861-4691-34352-1-bone.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/30861-4691-34352-1-bone.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/30861-4691-34352-1-bone.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/30861-4691-34352-1-bone.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/30861-4691-34352-1-bone.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/30861-4691-34352-1-bone.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/30861-4691-34352-1-bone.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-490/",
+    "id": 490,
+    "name": "Cartoon Books"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone/4050-4691/",
+   "start_year": "1991",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 9,
+   "id": 42089,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27994/1961018-bone_1_out_from_boneville_000.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-244/",
+    "id": 244,
+    "name": "Scholastic Book Services"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone/4050-42089/",
+   "start_year": "2004",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 9,
+   "id": 85866,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/4896643-bone1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/4896643-bone1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/4896643-bone1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/4896643-bone1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/4896643-bone1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/4896643-bone1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/4896643-bone1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/4896643-bone1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/4896643-bone1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-3808/",
+    "id": 3808,
+    "name": "Tokyopop GmbH"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone/4050-85866/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 9,
+   "id": 143681,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/8539512-bonec_t01_001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/8539512-bonec_t01_001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/8539512-bonec_t01_001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/8539512-bonec_t01_001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/8539512-bonec_t01_001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/8539512-bonec_t01_001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/8539512-bonec_t01_001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/8539512-bonec_t01_001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8539512-bonec_t01_001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-5457/",
+    "id": 5457,
+    "name": "Astiberri Ediciones"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone/4050-143681/",
+   "start_year": "2006",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "Meat & Bone",
+   "count_of_issues": 1,
+   "id": 119265,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/7/71975/6937234-4048415926-STL116825",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/7/71975/6937234-4048415926-STL116825",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/7/71975/6937234-4048415926-STL116825",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/7/71975/6937234-4048415926-STL116825",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/7/71975/6937234-4048415926-STL116825",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/7/71975/6937234-4048415926-STL116825",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/7/71975/6937234-4048415926-STL116825",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/7/71975/6937234-4048415926-STL116825",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/7/71975/6937234-4048415926-STL116825",
+    "image_tags": "All Images"
+   },
+   "name": "Meat and Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2181/",
+    "id": 2181,
+    "name": "Conundrum Press"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/meat-and-bone/4050-119265/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "The Bone Orchard Mythos: Tenement",
+   "count_of_issues": 10,
+   "id": 151620,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11144/111444410/8991477-boneorchard-tenement001-000.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Orchard: Tenement",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-orchard-tenement/4050-151620/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 12,
+   "id": 112437,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/6527871-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/6527871-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/6527871-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/6527871-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/6527871-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6527871-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/6527871-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/6527871-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6527871-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Parish",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1868/",
+    "id": 1868,
+    "name": "Boom! Studios"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-parish/4050-112437/",
+   "start_year": "2018",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 154511,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9154674-image000.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9154674-image000.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9154674-image000.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9154674-image000.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9154674-image000.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9154674-image000.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9154674-image000.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9154674-image000.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9154674-image000.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Parish",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-parish/4050-154511/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 49249,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2363909-bone1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2363909-bone1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2363909-bone1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2363909-bone1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2363909-bone1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2363909-bone1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2363909-bone1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2363909-bone1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2363909-bone1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Heads",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-823/",
+    "id": 823,
+    "name": "Eros Comix"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-heads/4050-49249/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 22391,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/25970/469919-cover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/25970/469919-cover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/25970/469919-cover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/25970/469919-cover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/25970/469919-cover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/25970/469919-cover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/25970/469919-cover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/25970/469919-cover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/25970/469919-cover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "BoneDaddy",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2007/",
+    "id": 2007,
+    "name": "DeadBox Art Studio"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bonedaddy/4050-22391/",
+   "start_year": "2008",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 49096,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/2355863-dad1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/2355863-dad1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/2355863-dad1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/2355863-dad1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/2355863-dad1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/2355863-dad1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/2355863-dad1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/2355863-dad1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/2355863-dad1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Dad to the Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-438/",
+    "id": 438,
+    "name": "Andrews McMeel Publishing"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/dad-to-the-bone/4050-49096/",
+   "start_year": "2002",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 51075,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/10/100239/2514117-bone_sourcebook__1995____page_1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Sourcebook",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-513/",
+    "id": 513,
+    "name": "Image"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-sourcebook/4050-51075/",
+   "start_year": "1995",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 86169,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/3125/4916003-bon1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/4916003-bon1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/3125/4916003-bon1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/3125/4916003-bon1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/3125/4916003-bon1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/3125/4916003-bon1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/3125/4916003-bon1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/3125/4916003-bon1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/3125/4916003-bon1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Special",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-174/",
+    "id": 174,
+    "name": "Carlsen Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-special/4050-86169/",
+   "start_year": "2000",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 3,
+   "id": 127092,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7380610-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7380610-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7380610-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7380610-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7380610-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7380610-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7380610-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7380610-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7380610-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Parish",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2923/",
+    "id": 2923,
+    "name": "Delcourt"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-parish/4050-127092/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": "マジンボーン",
+   "count_of_issues": 2,
+   "id": 91628,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/13/136525/5276180-1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/13/136525/5276180-1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/13/136525/5276180-1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/13/136525/5276180-1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/13/136525/5276180-1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/13/136525/5276180-1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/13/136525/5276180-1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/13/136525/5276180-1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/13/136525/5276180-1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Majin Bone",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-1867/",
+    "id": 1867,
+    "name": "Shueisha"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/majin-bone/4050-91628/",
+   "start_year": "2014",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 2,
+   "id": 139247,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8175549-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8175549-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8175549-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8175549-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8175549-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8175549-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8175549-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8175549-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8175549-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Collection",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-428/",
+    "id": 428,
+    "name": "Viz"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-collection/4050-139247/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "aliases": null,
+   "count_of_issues": 1,
+   "id": 43343,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/2046984-1992.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/2046984-1992.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/2046984-1992.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/2046984-1992.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/2046984-1992.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/2046984-1992.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/2046984-1992.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/2046984-1992.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/2046984-1992.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Bone Saw",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-481/",
+    "id": 481,
+    "name": "Tundra"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/bone-saw/4050-43343/",
+   "start_year": "1992",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

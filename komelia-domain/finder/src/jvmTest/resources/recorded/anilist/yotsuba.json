@@ -1,0 +1,394 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 30104,
+     "siteUrl": "https://anilist.co/manga/30104",
+     "format": "MANGA",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2003
+     },
+     "title": {
+      "english": "Yotsuba&!",
+      "romaji": "Yotsuba to!",
+      "native": "よつばと！"
+     },
+     "synonyms": [
+      "Yotsuba and!",
+      "Yotsuba!",
+      "Yotsubato",
+      "Ёцуба!",
+      "요츠바랑!",
+      "四葉妹妹!"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30104-sUVzNlTWZ5cu.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kiyohiko Azuma"
+         }
+        }
+       },
+       {
+        "role": "Translator (English: vols 2, 3, 10-)",
+        "node": {
+         "name": {
+          "full": "Stephen Paul"
+         }
+        }
+       },
+       {
+        "role": "Translator (English: vols 1, 4-9)",
+        "node": {
+         "name": {
+          "full": "Amy Forsyth"
+         }
+        }
+       },
+       {
+        "role": "Translator (French)",
+        "node": {
+         "name": {
+          "full": "Eve Chauviré"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 36604,
+     "siteUrl": "https://anilist.co/manga/36604",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2001
+     },
+     "title": {
+      "english": "Try! Try! Try!",
+      "romaji": "Try! Try! Try!",
+      "native": "Try! Try! Try!"
+     },
+     "synonyms": [
+      "Yotsuba&! Pilot"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/36604-UnTtD0zWaSPC.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Kiyohiko Azuma"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 117316,
+     "siteUrl": "https://anilist.co/manga/117316",
+     "format": "ONE_SHOT",
+     "volumes": null,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2020
+     },
+     "title": {
+      "english": null,
+      "romaji": "Yotsuba wo Kimi ni",
+      "native": "四つ葉を君に"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx117316-NOH1hNKLTKjP.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Shiho Komiyuno"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 127033,
+     "siteUrl": "https://anilist.co/manga/127033",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2012
+     },
+     "title": {
+      "english": null,
+      "romaji": "Onajikaera de Dekite Iru",
+      "native": "同じかけらでできている"
+     },
+     "synonyms": [
+      "Mo Ichido Waratte",
+      "Wan! Fine Day!",
+      "Kazehiki Johnny",
+      "Fujunai Prelude",
+      "Fujunai Rhapsody",
+      "Onaji Kakera de Dekiteiru",
+      "Akiramesasete",
+      "Only Lonely",
+      "Yotsuba-shi Dayori"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx127033-tRpFoDpUrU7C.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Koma Kawakami"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 120444,
+     "siteUrl": "https://anilist.co/manga/120444",
+     "format": "MANGA",
+     "volumes": 3,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2014
+     },
+     "title": {
+      "english": null,
+      "romaji": "Yotsuba Danshiryou Sensen",
+      "native": "よつば男子寮戦線"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx120444-1a7WgRufq8jG.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Youko Tamotsu"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 180647,
+     "siteUrl": "https://anilist.co/manga/180647",
+     "format": "MANGA",
+     "volumes": 12,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2024
+     },
+     "title": {
+      "english": "You are a Four Leaf Clover",
+      "romaji": "Kimi wa Yotsuba no Clover",
+      "native": "きみは四葉のクローバー"
+     },
+     "synonyms": [
+      "You Are A Four Leaf Clover"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx180647-ZCIbt1OXUExw.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Koushi"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 101620,
+     "siteUrl": "https://anilist.co/manga/101620",
+     "format": "MANGA",
+     "volumes": 2,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2015
+     },
+     "title": {
+      "english": null,
+      "romaji": "Taishou Yotsuba Serenade",
+      "native": "大正四葉セレナーデ"
+     },
+     "synonyms": [],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx101620-SsN0fcugcT6l.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Yura Kouhi"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 102132,
+     "siteUrl": "https://anilist.co/manga/102132",
+     "format": "MANGA",
+     "volumes": 1,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2015
+     },
+     "title": {
+      "english": null,
+      "romaji": "Yonbiku: Yotsuba Koukou Pikushibu",
+      "native": "よんぴく－四つ葉高校ぴくし部－"
+     },
+     "synonyms": [
+      "Pixi-bu",
+      "The After School Illustration Activity!"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx102132-FLQCgNyNF25g.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Sawa Shiramori"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 120995,
+     "siteUrl": "https://anilist.co/manga/120995",
+     "format": "MANGA",
+     "volumes": 4,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2019
+     },
+     "title": {
+      "english": "Delinquent Daddy and Tender Teacher: Four-Leaf Clovers",
+      "romaji": "Motoyan Papa to Hitsuji-sensei: Yotsuba",
+      "native": "元ヤンパパ と ヒツジ先生 よつば"
+     },
+     "synonyms": [
+      "Moto Yankee Papa to Hitsuji-sensei: Yotsuba"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx120995-8rAaQgQWc569.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tama Mizuki"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 126065,
+     "siteUrl": "https://anilist.co/manga/126065",
+     "format": "MANGA",
+     "volumes": 3,
+     "countryOfOrigin": "JP",
+     "startDate": {
+      "year": 2019
+     },
+     "title": {
+      "english": null,
+      "romaji": "Mahouka Koukou no Rettousei: Yotsuba Keishou-hen",
+      "native": "魔法科高校の劣等生 四葉継承編"
+     },
+     "synonyms": [
+      "The Irregular at Magic High School: Yotsuba Succession Arc"
+     ],
+     "coverImage": {
+      "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx126065-ZliNY3TswZ0J.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Storyboard Composition",
+        "node": {
+         "name": {
+          "full": "Fumino Hayashi"
+         }
+        }
+       },
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Tsuna Kitaumi"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Tsutomu Satou"
+         }
+        }
+       },
+       {
+        "role": "Character Design",
+        "node": {
+         "name": {
+          "full": "Kana Ishida"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
