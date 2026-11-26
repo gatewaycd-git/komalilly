@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import androidx.compose.runtime.collectAsState
@@ -26,7 +27,7 @@ fun main() {
     val dependencies = MutableStateFlow<DependencyContainer?>(null)
     val keyEvents = MutableSharedFlow<KeyEvent>()
     val windowWidth = MutableStateFlow(WindowSizeClass.fromDp(window.innerWidth.dp))
-    val windowHeight = MutableStateFlow(WindowSizeClass.fromDp(window.innerHeight.dp))
+    val windowHeight = MutableStateFlow(WindowSizeClass.fromHeightDp(window.innerHeight.dp))
     initScope.launch {
         val database = getIndexedDb()
         val module = WasmAppModule(database)
@@ -34,6 +35,7 @@ fun main() {
     }
     window.addEventListener("resize") {
         windowWidth.value = WindowSizeClass.fromDp(window.innerWidth.dp)
+        windowHeight.value = WindowSizeClass.fromHeightDp(window.innerHeight.dp)
     }
     document.addEventListener("keydown") { event ->
         initScope.launch { keyEvents.emit((event as KeyboardEvent).toComposeEvent()) }

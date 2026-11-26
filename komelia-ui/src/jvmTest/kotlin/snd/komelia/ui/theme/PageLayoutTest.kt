@@ -4,6 +4,7 @@ package snd.komelia.ui.theme
 import androidx.compose.ui.unit.dp
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
+import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import snd.komelia.ui.platform.WindowSizeClass.EXPANDED
 import snd.komelia.ui.platform.WindowSizeClass.MEDIUM
@@ -41,5 +42,12 @@ class PageLayoutTest {
         val layout = pageLayout(DESKTOP, width = MEDIUM, height = MEDIUM)
         assertTrue(layout.wide)
         assertEquals(230.dp, layout.cover)
+    }
+
+    @Test
+    fun onlyAPhoneOnItsSideIsAShortWindow() {
+        assertEquals(COMPACT, WindowSizeClass.fromHeightDp(411.dp)) // phone, 1080 px at 420 dpi
+        assertEquals(MEDIUM, WindowSizeClass.fromHeightDp(500.dp)) // tablet, 1200 px at 240 dpi
+        assertEquals(MEDIUM, WindowSizeClass.fromHeightDp(800.dp)) // Pixel Tablet
     }
 }

@@ -293,6 +293,13 @@ automated tests, they are named.
   down the left edge instead of along the bottom, where they took a fifth of the height. Browse's header in a wide
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
+- **Tablets on their side keep the tablet layout**: a "short window" (side rail, small cover with the details
+  below) is now under 480 dp tall, Material's limit for short windows. It was under 600 dp, the width limit, which
+  also caught many tablets in landscape (a 1200 px tall screen at 240 dpi is 500 dp) and gave them the phone
+  layout. The web app now also notices height changes when the browser window is resized.
+- **Appearance in two columns on 1200 dp tablets**: Settings > Appearance puts the preview beside the settings
+  from a pane 800 dp wide (was 860). A 1200 dp wide tablet on its side leaves 827 dp beside the Settings list, so it
+  got the single phone-style column.
 - **Offline counts and header**: offline (or with the server down) a series with an unavailable book counts
   without it too ("4 of 4 downloaded"; the device's data couldn't see that book because offline lists hold only
   downloads); the Accounts card says "306 series, 0 books downloaded" instead of "306 series, 0 books"; Home's

@@ -206,7 +206,7 @@ private fun ApplicationScope.MainAppContent(
         val verticalInsets = remember { window.insets.left + window.insets.right }
         val horizontalInsets = remember { window.insets.top + window.insets.bottom }
         val widthClass = WindowSizeClass.fromDp(windowState.size.width - verticalInsets.dp)
-        val heightClass = WindowSizeClass.fromDp(windowState.size.height - horizontalInsets.dp)
+        val heightClass = WindowSizeClass.fromHeightDp(windowState.size.height - horizontalInsets.dp)
 
         CompositionLocalProvider(
             LocalWindow provides window,

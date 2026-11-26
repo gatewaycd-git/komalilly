@@ -73,7 +73,7 @@ class MainActivity : AppCompatActivity() {
             MainView(
                 dependencies = dependencies.collectAsState().value,
                 windowWidth = WindowSizeClass.fromDp(windowSize.width),
-                windowHeight = WindowSizeClass.fromDp(windowSize.height),
+                windowHeight = WindowSizeClass.fromHeightDp(windowSize.height),
                 platformType = PlatformType.MOBILE,
                 keyEvents = MutableSharedFlow(),
                 startupTheme = startupTheme,

@@ -229,8 +229,9 @@ fun AppearanceSettingsContent(
     BoxWithConstraints {
     // where the page's content starts: the preview stays pinned here once the page scrolls past it
     Spacer(Modifier.onGloballyPositioned { pin.anchorY = it.positionInRoot().y })
-    // wide panes (landscape tablets, desktop): the live preview on the left, the settings on the right
-    val twoColumns = page == AppearancePage.MAIN && maxWidth >= 860.dp
+    // wide panes (landscape tablets, desktop): the live preview on the left, the settings on the right. 800 dp:
+    // a 1200 dp wide tablet on its side leaves 827 dp beside the Settings list (860 put it in one column, like a phone)
+    val twoColumns = page == AppearancePage.MAIN && maxWidth >= 800.dp
     Column(
         modifier = Modifier.widthIn(max = if (twoColumns) 1400.dp else 720.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
