@@ -106,6 +106,9 @@ class BookDetailsSaver(
 
     suspend fun undoCopy(seriesId: KomgaSeriesId): BooksUndoCopy? = read(storeFor(seriesId), seriesId)
 
+    /** The undo copy lives in the app (a Komga series), not next to the books: an uninstall loses it. */
+    suspend fun keptInApp(seriesId: KomgaSeriesId): Boolean = !storeFor(seriesId).isLocal
+
     /** Saves [changes] on [seriesId]'s books. Throws [DetailsSaveProblem]. */
     suspend fun save(seriesId: KomgaSeriesId, changes: List<BookChange>, source: String) = mutex.withLock {
         if (changes.isEmpty()) return@withLock

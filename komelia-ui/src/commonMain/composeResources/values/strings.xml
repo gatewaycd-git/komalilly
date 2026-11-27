@@ -1690,7 +1690,8 @@
     <string name="find_details_undo_anyway">Undo anyway</string>
     <string name="find_details_cancel">Cancel</string>
     <string name="find_details_problem_folder">The series’ folder can’t be reached (a card or drive taken out, or the app’s access to it removed). Nothing was changed.</string>
-    <string name="find_details_saved_body_komga">What the series had before is kept on this device, so you can put it back now, or later by opening Find details on this series again.</string>
+    <string name="find_details_saved_body_komga">What the series had before is kept in this app on this device, so you can put it back now, or later by opening Find details on this series again. Uninstalling or reinstalling the app loses it.</string>
+    <string name="find_details_undo_komga_note">Komga’s Undo is kept in this app on this device: uninstalling or reinstalling the app loses it.</string>
     <string name="find_details_block_not_available">Saving isn’t available here.</string>
     <string name="find_details_block_offline">Saving to a Komga series needs the server, and the app is offline. The comparison is still here to look at.</string>
     <string name="find_details_block_not_admin">Only an admin can save details on Komga series. The comparison is still here to look at.</string>

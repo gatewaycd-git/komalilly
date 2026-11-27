@@ -50,8 +50,11 @@ class FindDetailsRunViewModel(
     sealed interface Saving {
         data object Idle : Saving
         data class Working(val done: Int, val total: Int) : Saving
-        /** [saved] series written; [skipped] couldn't be (each keeps what it had). */
-        data class Saved(val saved: Int, val books: Int, val skipped: Int) : Saving
+        /**
+         * [saved] series written; [skipped] couldn't be (each keeps what it had). [keptInApp]: some were Komga's,
+         * whose undo is kept in the app (lost on an uninstall).
+         */
+        data class Saved(val saved: Int, val books: Int, val skipped: Int, val keptInApp: Boolean = false) : Saving
         data class Undone(val count: Int, val skipped: Int) : Saving
     }
 
@@ -97,12 +100,16 @@ class FindDetailsRunViewModel(
         scope.launch {
             var books = 0
             var skipped = 0
+            var keptInApp = false
             val saved = mutableListOf<String>()
             ticked.forEachIndexed { i, item ->
                 mutableSaving.value = Saving.Working(i, ticked.size)
                 try {
                     books += saveOne(item, s.withBooks)
                     saved += item.seriesId
+                    if (saverFor(KomgaSeriesId(item.seriesId)) !is snd.komelia.offline.local.LocalSeriesDetails) {
+                        keptInApp = true
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -111,7 +118,7 @@ class FindDetailsRunViewModel(
                 }
             }
             run.saved(saved)
-            mutableSaving.value = Saving.Saved(saved.size, books, skipped)
+            mutableSaving.value = Saving.Saved(saved.size, books, skipped, keptInApp)
         }
     }
 

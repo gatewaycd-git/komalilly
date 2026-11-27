@@ -158,8 +158,9 @@ internal fun BooksButtons(vm: FindDetailsBooksViewModel, onBack: () -> Unit, onD
                             ),
                         )
                     }
+                    // one book: its own window is the tick, the comparison below says what changes
                     val count = (books as? FindDetailsBooksViewModel.Books.Ready)
-                        ?.rows?.count { it.ticked && it.candidate != null } ?: 0
+                        ?.rows?.count { (it.ticked || vm.single) && it.candidate != null } ?: 0
                     // one book: only when its comparison has something ticked that would change it
                     val changes = !vm.single || (open as? FindDetailsBooksViewModel.Open.Ready)
                         ?.choices?.any { it.ticked && !it.locked && !it.same } == true
@@ -385,6 +386,13 @@ private fun SavedBooks(saved: FindDetailsBooksViewModel.Saving.Saved, vm: FindDe
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (vm.keptInApp.collectAsState().value) {
+            Text(
+                stringResource(Res.string.find_details_undo_komga_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (saved.coverTooBig) ErrorNote(stringResource(Res.string.find_details_books_cover_too_big))
         problem?.let { ErrorNote(saveProblemText(it)) }
     }

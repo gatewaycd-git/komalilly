@@ -291,15 +291,24 @@ private fun WaitLine(wait: Duration) {
 @Composable
 private fun SavingNote(saving: FindDetailsRunViewModel.Saving) {
     when (saving) {
-        is FindDetailsRunViewModel.Saving.Saved -> InfoNote(
-            if (saving.skipped == 0) {
-                stringResource(Res.string.find_details_run_saved, saving.saved, saving.books)
-            } else {
-                stringResource(
-                    Res.string.find_details_run_saved_skipped, saving.saved, saving.books, saving.skipped,
+        is FindDetailsRunViewModel.Saving.Saved -> {
+            InfoNote(
+                if (saving.skipped == 0) {
+                    stringResource(Res.string.find_details_run_saved, saving.saved, saving.books)
+                } else {
+                    stringResource(
+                        Res.string.find_details_run_saved_skipped, saving.saved, saving.books, saving.skipped,
+                    )
+                },
+            )
+            if (saving.keptInApp) {
+                Text(
+                    stringResource(Res.string.find_details_undo_komga_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            },
-        )
+            }
+        }
         is FindDetailsRunViewModel.Saving.Undone -> InfoNote(
             if (saving.skipped == 0) stringResource(Res.string.find_details_run_undone, saving.count)
             else stringResource(Res.string.find_details_run_undone_skipped, saving.count, saving.skipped),

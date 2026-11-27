@@ -972,3 +972,8 @@ automated tests, they are named.
   series), instead of showing "Locked: kept as it is". A book's own window says "Save", is greyed out when nothing
   ticked would change, and its saved message is about the one book. A matched issue's date is now the date that
   would be saved (ComicVine's on-sale date, not the cover's month).
+- **Find details: Komga's Undo is said to stay with the app.** After a save on a Komga series, its books, one book
+  or a library run, the window says that Komga's Undo is kept in the app on this device, so uninstalling or
+  reinstalling the app loses it (a local library's Undo is kept next to its books and survives). Also fixed: after a
+  book was put back, Save stayed greyed out in its own window, and a book left unticked on the Books tab couldn't be
+  saved from its own window.

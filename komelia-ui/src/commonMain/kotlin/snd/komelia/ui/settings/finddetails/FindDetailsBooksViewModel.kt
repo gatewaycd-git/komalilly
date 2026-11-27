@@ -113,6 +113,9 @@ class FindDetailsBooksViewModel(
     /** The last Undo put the books back: said above the list. */
     val undone = MutableStateFlow(false)
 
+    /** The books are Komga's: their undo copy is kept in the app, and goes with it on an uninstall. */
+    val keptInApp = MutableStateFlow(false)
+
     /** Opened from a book's own menu: that book's part of the undo copy, when it has details saved. */
     val bookUndo = MutableStateFlow<BookUndo?>(null)
 
@@ -126,7 +129,10 @@ class FindDetailsBooksViewModel(
 
     init {
         load(collected = null)
-        scope.launch { refreshUndo() }
+        scope.launch {
+            keptInApp.value = runCatching { saver.keptInApp(seriesId) }.getOrDefault(false)
+            refreshUndo()
+        }
         scope.launch {
             while (true) {
                 usage.value = runCatching { findDetails.comicVineUsage() }.getOrNull()
@@ -246,7 +252,9 @@ class FindDetailsBooksViewModel(
             saving.value = Saving.Working
             undone.value = false
             saving.value = try {
-                val changes = ready.rows.filter { it.ticked && it.candidate != null }.mapNotNull { changeFor(it) }
+                // one book: its own window is the tick
+                val changes = ready.rows.filter { (it.ticked || single) && it.candidate != null }
+                    .mapNotNull { changeFor(it) }
                 val tooBig = saveRetryingWithoutCovers(changes)
                 afterChange()
                 Saving.Saved(changes.size, coverTooBig = tooBig)
@@ -351,8 +359,14 @@ class FindDetailsBooksViewModel(
             rows = ready.rows.map { r ->
                 val book = fresh[r.book.id] ?: r.book
                 val saved = isSaved(book)
-                // just saved: unticked, so a second Save doesn't go over them again; put back: as it was
-                r.copy(book = book, saved = saved, ticked = if (saved) false else r.ticked)
+                // just saved: unticked, so a second Save doesn't go over them again; just put back: ticked as at
+                // the start (a good match)
+                val ticked = when {
+                    saved -> false
+                    r.saved -> r.quality == Confidence.GOOD && r.candidate != null
+                    else -> r.ticked
+                }
+                r.copy(book = book, saved = saved, ticked = ticked)
             },
         )
         chosen.clear()
