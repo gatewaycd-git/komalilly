@@ -69,10 +69,17 @@ fun FindDetailsBookSheet(book: KomeliaBook, onDismiss: () -> Unit) {
         NotSetUpDialog(onTurnOn = { scope.launch { factory.turnOnFindDetails() } }, onDismiss = onDismiss)
         return
     }
-    // null while it's being set up; a missing view model once tried: no series match
+    // null while it's being set up; a missing view model once tried: no series match, so the book looks for its own
+    // entry (an event collected as one series is several ComicVine entries)
     var setup by remember(book.id) { mutableStateOf<Pair<FindDetailsBooksViewModel?, Boolean>?>(null) }
-    LaunchedEffect(book.id) { setup = factory.getFindDetailsBookViewModel(book, scope) to true }
-    val vm = setup?.first
+    var search by remember(book.id) { mutableStateOf<FindDetailsBookSearch?>(null) }
+    LaunchedEffect(book.id) {
+        val linked = factory.getFindDetailsBookViewModel(book, scope)
+        if (linked == null) search = factory.getFindDetailsBookSearch(book, scope)
+        setup = linked to true
+    }
+    val chosen = search?.chosen?.collectAsState()?.value
+    val vm = setup?.first ?: chosen
     AppDialog(
         modifier = Modifier.widthIn(max = 720.dp),
         onDismissRequest = onDismiss,
@@ -88,15 +95,21 @@ fun FindDetailsBookSheet(book: KomeliaBook, onDismiss: () -> Unit) {
         },
         content = {
             Column(Modifier.padding(horizontal = 24.dp)) {
+                val s = search
                 when {
                     setup == null -> CircularProgressIndicator(Modifier.padding(16.dp).size(24.dp))
-                    vm == null -> InfoNote(stringResource(Res.string.find_details_book_no_series))
-                    else -> BooksContent(vm)
+                    vm != null -> BooksContent(vm)
+                    s != null -> BookSearchContent(s)
+                    else -> InfoNote(stringResource(Res.string.find_details_book_no_series))
                 }
             }
         },
         controlButtons = {
-            if (vm != null) {
+            val s = search
+            if (vm != null && s != null && chosen != null) {
+                // the book's own entry: back to the search results
+                BooksButtons(vm, onBack = s::back, onDone = onDismiss, backLabel = Res.string.find_details_compare_back)
+            } else if (vm != null) {
                 BooksButtons(vm, onBack = onDismiss, onDone = onDismiss)
             } else Row(
                 horizontalArrangement = Arrangement.End,
@@ -106,6 +119,28 @@ fun FindDetailsBookSheet(book: KomeliaBook, onDismiss: () -> Unit) {
             }
         },
     )
+}
+
+/** A book looking for its own ComicVine entry: what this is, then the search box and what it found. */
+@Composable
+private fun BookSearchContent(search: FindDetailsBookSearch) {
+    val query by search.query.collectAsState()
+    val results by search.results.collectAsState()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(Res.string.find_details_book_own_entry),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SearchFields(
+            query = query,
+            onQueryChange = { search.query.value = it },
+            onSearch = { search.query.value = it; search.search(it) },
+            results = results,
+            askedSources = 1,
+            onChoose = search::choose,
+        )
+    }
 }
 
 /** The Books tab of the sheet: the list, or one book's comparison when one is open. */
@@ -132,7 +167,12 @@ internal fun BooksContent(vm: FindDetailsBooksViewModel) {
 
 /** The Books tab's buttons, with a failed save said right above them (where it can't be scrolled away). */
 @Composable
-internal fun BooksButtons(vm: FindDetailsBooksViewModel, onBack: () -> Unit, onDone: () -> Unit) {
+internal fun BooksButtons(
+    vm: FindDetailsBooksViewModel,
+    onBack: () -> Unit,
+    onDone: () -> Unit,
+    backLabel: StringResource? = null,
+) {
     val saving by vm.saving.collectAsState()
     val open by vm.open.collectAsState()
     val books by vm.books.collectAsState()
@@ -165,7 +205,9 @@ internal fun BooksButtons(vm: FindDetailsBooksViewModel, onBack: () -> Unit, onD
                     TextButton(onClick = { vm.dismissProblem(); onBack() }) {
                         Text(
                             stringResource(
-                                if (vm.single) Res.string.find_details_cancel else Res.string.find_details_compare_back,
+                                backLabel
+                                    ?: if (vm.single) Res.string.find_details_cancel
+                                    else Res.string.find_details_compare_back,
                             ),
                         )
                     }

@@ -525,10 +525,30 @@ internal fun NotSetUpDialog(onTurnOn: () -> Unit, onDismiss: () -> Unit) {
 private fun SearchContent(vm: FindDetailsSheetViewModel) {
     val query by vm.query.collectAsState()
     val results by vm.results.collectAsState()
+    SearchFields(
+        query = query,
+        onQueryChange = { vm.query.value = it },
+        onSearch = { vm.query.value = it; vm.search(it) },
+        results = results,
+        askedSources = vm.askedSources,
+        onChoose = vm::choose,
+    )
+}
+
+/** The search box and what it found: the series window's, and a book's own when it looks for its own entry. */
+@Composable
+internal fun SearchFields(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSearch: (String) -> Unit,
+    results: FindDetailsSheetViewModel.Results,
+    askedSources: Int,
+    onChoose: (Match) -> Unit,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = query,
-            onValueChange = { vm.query.value = it },
+            onValueChange = onQueryChange,
             label = {
                 Text(
                     stringResource(Res.string.find_details_search_label),
@@ -537,10 +557,10 @@ private fun SearchContent(vm: FindDetailsSheetViewModel) {
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { vm.search(query) }),
+            keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
             modifier = Modifier.weight(1f),
         )
-        Button(onClick = { vm.search(query) }) { Text(stringResource(Res.string.find_details_search_button)) }
+        Button(onClick = { onSearch(query) }) { Text(stringResource(Res.string.find_details_search_button)) }
     }
     when (val r = results) {
         FindDetailsSheetViewModel.Results.Idle -> {}
@@ -555,7 +575,7 @@ private fun SearchContent(vm: FindDetailsSheetViewModel) {
         is FindDetailsSheetViewModel.Results.Done -> {
             Problems(r.outcome.problems)
             // when no source answered, the lines above say why; "nothing found" would suggest another name
-            val someAnswered = r.outcome.problems.size < vm.askedSources
+            val someAnswered = r.outcome.problems.size < askedSources
             if (r.outcome.matches.isEmpty() && someAnswered) {
                 Text(
                     stringResource(Res.string.find_details_nothing),
@@ -563,11 +583,11 @@ private fun SearchContent(vm: FindDetailsSheetViewModel) {
                     modifier = Modifier.padding(vertical = 16.dp),
                 )
             }
-            Suggestions(r.outcome.suggestions) { vm.query.value = it; vm.search(it) }
+            Suggestions(r.outcome.suggestions, onSearch)
             Column(Modifier.padding(top = 8.dp)) {
                 r.outcome.matches.take(MAX_RESULTS).forEachIndexed { i, match ->
                     if (i > 0) HorizontalDivider()
-                    ResultRow(match, onClick = { vm.choose(match) })
+                    ResultRow(match, onClick = { onChoose(match) })
                 }
             }
         }

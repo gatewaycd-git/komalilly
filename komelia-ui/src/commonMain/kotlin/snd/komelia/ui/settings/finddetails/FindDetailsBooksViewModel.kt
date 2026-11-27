@@ -46,6 +46,11 @@ class FindDetailsBooksViewModel(
     val saveBlock: StateFlow<FindDetailsSheetViewModel.SaveBlock?>,
     private val scope: CoroutineScope,
     private val onlyBook: KomgaBookId? = null,
+    /**
+     * [onlyBook] found its own entry (its series is several ComicVine entries, like an event): it is matched alone,
+     * as this issue of [match] (from its title, "1 of Three"; 1 for a one-shot).
+     */
+    private val ownEntryNumber: String? = null,
     /** The books' covers changed (saved or undone): drop the cached ones so every screen shows the new ones. */
     private val onCoversChanged: () -> Unit = {},
 ) {
@@ -151,11 +156,12 @@ class FindDetailsBooksViewModel(
             books.value = try {
                 // which books already have details saved, before the ticks are decided
                 undoCopy.value = runCatching { saver.undoCopy(seriesId) }.getOrNull()
-                val list = seriesBooks()
+                // a book in its own entry is matched alone: the series' other books belong to other entries
+                val list = seriesBooks().filter { ownEntryNumber == null || it.id == onlyBook }
                 val clues = list.map { b ->
                     BookClues(
                         id = b.id.value,
-                        number = b.metadata.number,
+                        number = ownEntryNumber ?: b.metadata.number,
                         title = b.metadata.title,
                         year = b.metadata.releaseDate?.year,
                         pages = b.media.pagesCount,

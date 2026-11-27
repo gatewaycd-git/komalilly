@@ -1084,6 +1084,32 @@ class ViewModelFactory(
     }
 
     /**
+     * A book's own Find details when its series has no ComicVine link: it searches for its own entry (an event
+     * collected as one series is several entries). Null without Find details or a place for undo copies.
+     */
+    suspend fun getFindDetailsBookSearch(
+        book: snd.komelia.komga.api.model.KomeliaBook,
+        scope: kotlinx.coroutines.CoroutineScope,
+    ): snd.komelia.ui.settings.finddetails.FindDetailsBookSearch? {
+        val findDetails = dependencies.findDetails ?: return null
+        if (appRepositories.findDetailsCopiesRepository == null) return null
+        val series = runCatching { komgaApi.seriesApi.getOneSeries(book.seriesId) }.getOrNull() ?: return null
+        val local = dependencies.offlineDependencies?.localSeriesDetails?.isLocal(series.id) == true
+        val block: kotlinx.coroutines.flow.StateFlow<FindDetailsBlock?> =
+            if (local) kotlinx.coroutines.flow.MutableStateFlow(null) else findDetailsKomgaBlock(scope)
+        return snd.komelia.ui.settings.finddetails.FindDetailsBookSearch(
+            book = book,
+            findDetails = findDetails,
+            open = { match, number ->
+                getFindDetailsBooksViewModel(
+                    series.id, series.libraryId, match, block, scope, onlyBook = book.id, ownEntryNumber = number,
+                )
+            },
+            scope = scope,
+        )
+    }
+
+    /**
      * Find details book by book for [seriesId], matched to [match]; null where the books' undo copies have nowhere
      * to go (the web app).
      */
@@ -1094,6 +1120,7 @@ class ViewModelFactory(
         saveBlock: kotlinx.coroutines.flow.StateFlow<FindDetailsBlock?>,
         scope: kotlinx.coroutines.CoroutineScope,
         onlyBook: snd.komga.client.book.KomgaBookId? = null,
+        ownEntryNumber: String? = null,
     ): snd.komelia.ui.settings.finddetails.FindDetailsBooksViewModel? {
         val saver = bookDetailsSaver() ?: return null
         return snd.komelia.ui.settings.finddetails.FindDetailsBooksViewModel(
@@ -1105,6 +1132,7 @@ class ViewModelFactory(
             saveBlock = saveBlock,
             scope = scope,
             onlyBook = onlyBook,
+            ownEntryNumber = ownEntryNumber,
             onCoversChanged = {
                 dependencies.komgaEvents.emitEvent(
                     snd.komga.client.sse.KomgaEvent.SeriesChanged(seriesId = seriesId, libraryId = libraryId),

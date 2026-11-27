@@ -26,7 +26,8 @@ data class SearchOutcome(
  */
 class DetailsSearch(private val finder: Finder) {
 
-    suspend fun search(clues: SeriesClues, typed: String? = null): SearchOutcome {
+    /** [only]: just these sources (a book looking for its own entry asks only those that know books). */
+    suspend fun search(clues: SeriesClues, typed: String? = null, only: Set<FinderSource>? = null): SearchOutcome {
         val typedText = typed?.trim()?.ifEmpty { null }
         val typedRef = typedText?.let { SourceLinks.parse(it) }
         if (typedRef != null) return exact(listOf(typedRef))
@@ -41,7 +42,7 @@ class DetailsSearch(private val finder: Finder) {
         var ranked = emptyList<Match>()
         for (query in queries.take(MAX_SEARCHES)) {
             searched += query
-            for (result in finder.search(query)) when (result) {
+            for (result in finder.search(query, only)) when (result) {
                 is SourceResult.Found -> {
                     problems.remove(result.source)
                     result.series.forEach { found.getOrPut(it.source to it.id) { it } }

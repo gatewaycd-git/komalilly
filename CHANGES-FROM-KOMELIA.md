@@ -983,3 +983,10 @@ automated tests, they are named.
   stops on "Put back as it was…" (series), "The books are back as they were." or "This book is back as it was.", with
   Done to close and a smaller "Look again" for choosing again. The library run's list does the same: after its Undo
   the series put back are unticked and the buttons are Look again and Done, not Save.
+- **Find details: a book finds its own entry when its series has none.** A book's own "Find details…" used to say
+  "find details for the series first" when its series had no ComicVine link, a dead end for an event collected as one
+  series (your "Swords of Sorrow - The Complete Saga" is the main 6-issue series plus several mini-series and
+  one-shots, each its own ComicVine entry). It now explains that and searches ComicVine for the book's own entry,
+  from its title ("…Dejah Thoris and Irene Adler 1 of Three" searches that entry for issue 1; a one-shot is issue 1).
+  Picking an entry opens the book's comparison as usual (Back to results, Save, Undo). A linked series works as
+  before. (`BookNames`, `FindDetailsBookSearch`; the search can now ask only the sources that know books.)
