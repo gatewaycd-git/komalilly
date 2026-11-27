@@ -1,0 +1,251 @@
+{
+ "error": "OK",
+ "limit": 100,
+ "offset": 0,
+ "number_of_page_results": 12,
+ "number_of_total_results": 12,
+ "status_code": 1,
+ "results": [
+  {
+   "cover_date": "2019-08-01",
+   "id": 713829,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7009129-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7009129-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7009129-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7009129-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7009129-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7009129-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7009129-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7009129-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7009129-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "1",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-1/4000-713829/",
+   "store_date": "2019-07-17"
+  },
+  {
+   "cover_date": "2019-09-01",
+   "id": 716865,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7047192-02a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7047192-02a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7047192-02a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7047192-02a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7047192-02a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7047192-02a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7047192-02a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7047192-02a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7047192-02a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "2",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-2/4000-716865/",
+   "store_date": "2019-08-21"
+  },
+  {
+   "cover_date": "2019-10-01",
+   "id": 719406,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7075835-03a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7075835-03a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7075835-03a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7075835-03a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7075835-03a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7075835-03a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7075835-03a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7075835-03a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7075835-03a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "3",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-3/4000-719406/",
+   "store_date": "2019-09-18"
+  },
+  {
+   "cover_date": "2019-11-01",
+   "id": 721733,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7100289-04a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7100289-04a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7100289-04a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7100289-04a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7100289-04a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7100289-04a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7100289-04a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7100289-04a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7100289-04a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "4",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-4/4000-721733/",
+   "store_date": "2019-10-09"
+  },
+  {
+   "cover_date": "2019-12-01",
+   "id": 731413,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7183517-05a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7183517-05a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7183517-05a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7183517-05a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7183517-05a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7183517-05a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7183517-05a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7183517-05a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7183517-05a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "5",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-5/4000-731413/",
+   "store_date": "2019-12-18"
+  },
+  {
+   "cover_date": "2020-03-01",
+   "id": 737891,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7252509-06a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7252509-06a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7252509-06a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7252509-06a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7252509-06a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7252509-06a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7252509-06a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7252509-06a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7252509-06a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "6",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-6/4000-737891/",
+   "store_date": "2020-02-19"
+  },
+  {
+   "cover_date": "2020-04-01",
+   "id": 743391,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7293680-07a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7293680-07a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7293680-07a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7293680-07a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7293680-07a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7293680-07a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7293680-07a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7293680-07a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7293680-07a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "7",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-7/4000-743391/",
+   "store_date": "2020-03-25"
+  },
+  {
+   "cover_date": "2020-08-01",
+   "id": 784508,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7492956-08a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7492956-08a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7492956-08a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7492956-08a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7492956-08a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7492956-08a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7492956-08a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7492956-08a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7492956-08a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "8",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-8/4000-784508/",
+   "store_date": "2020-07-29"
+  },
+  {
+   "cover_date": "2020-09-01",
+   "id": 796220,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7540427-09a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7540427-09a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7540427-09a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7540427-09a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7540427-09a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7540427-09a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7540427-09a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7540427-09a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7540427-09a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "9",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-9/4000-796220/",
+   "store_date": "2020-08-26"
+  },
+  {
+   "cover_date": "2020-10-01",
+   "id": 803069,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7583899-10a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7583899-10a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7583899-10a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7583899-10a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7583899-10a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7583899-10a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7583899-10a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7583899-10a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7583899-10a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "10",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-10/4000-803069/",
+   "store_date": "2020-09-23"
+  },
+  {
+   "cover_date": "2020-11-01",
+   "id": 813109,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7629280-11a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7629280-11a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7629280-11a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7629280-11a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7629280-11a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7629280-11a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7629280-11a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7629280-11a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7629280-11a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "11",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-11/4000-813109/",
+   "store_date": "2020-10-21"
+  },
+  {
+   "cover_date": "2020-12-01",
+   "id": 818969,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7676589-12a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7676589-12a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7676589-12a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7676589-12a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7676589-12a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7676589-12a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7676589-12a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7676589-12a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7676589-12a.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "12",
+   "name": null,
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-12/4000-818969/",
+   "store_date": "2020-11-18"
+  }
+ ],
+ "version": "1.0"
+}

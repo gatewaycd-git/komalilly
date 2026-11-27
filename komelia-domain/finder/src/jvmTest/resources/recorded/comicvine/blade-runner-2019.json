@@ -1,0 +1,511 @@
+{
+ "error": "OK",
+ "limit": 20,
+ "offset": 0,
+ "number_of_page_results": 20,
+ "number_of_total_results": 347,
+ "status_code": 1,
+ "results": [
+  {
+   "count_of_issues": 12,
+   "id": 120232,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7009129-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7009129-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7009129-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7009129-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7009129-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7009129-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7009129-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7009129-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7009129-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019/4050-120232/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 3,
+   "id": 130624,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111168846/7590372-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111168846/7590372-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111168846/7590372-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111168846/7590372-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111168846/7590372-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111168846/7590372-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111168846/7590372-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111168846/7590372-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111168846/7590372-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019/4050-130624/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 2,
+   "id": 130423,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7578184-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7578184-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7578184-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7578184-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7578184-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7578184-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7578184-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7578184-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7578184-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2923/",
+    "id": 2923,
+    "name": "Delcourt"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019/4050-130423/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 122978,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7153270-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7153270-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7153270-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7153270-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7153270-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7153270-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7153270-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7153270-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7153270-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019: Los Angeles",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-los-angeles/4050-122978/",
+   "start_year": "2019",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 130387,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7572476-02.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7572476-02.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7572476-02.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7572476-02.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7572476-02.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7572476-02.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7572476-02.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7572476-02.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7572476-02.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019: Off-World",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-off-world/4050-130387/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 134026,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7829175-03.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7829175-03.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7829175-03.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7829175-03.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7829175-03.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7829175-03.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7829175-03.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7829175-03.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7829175-03.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019: Home Again, Home Again",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-home-again-home-again/4050-134026/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 133433,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7780355-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7780355-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7780355-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7780355-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7780355-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7780355-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7780355-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7780355-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7780355-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019 Artists Edition: Los Angeles",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-artists-edition-los-angeles/4050-133433/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 129517,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7521681-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7521681-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7521681-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7521681-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7521681-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7521681-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7521681-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7521681-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7521681-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2019: Free Comic Book Day Issue",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-free-comic-book-day-issue/4050-129517/",
+   "start_year": "2020",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 2,
+   "id": 3133,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/20173-3133-22509-1-blade-runner.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner/4050-3133/",
+   "start_year": "1982",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 127353,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/7393930-img-101.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/7393930-img-101.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/7393930-img-101.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/7393930-img-101.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/7393930-img-101.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/7393930-img-101.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/7393930-img-101.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/7393930-img-101.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/7393930-img-101.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2505/",
+    "id": 2505,
+    "name": "JuniorPress BV"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner/4050-127353/",
+   "start_year": "1982",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 4,
+   "id": 144639,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/15776/8885397-brbl1a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/15776/8885397-brbl1a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/15776/8885397-brbl1a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/15776/8885397-brbl1a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/15776/8885397-brbl1a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/8885397-brbl1a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/15776/8885397-brbl1a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/15776/8885397-brbl1a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/8885397-brbl1a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner: Black Lotus",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-black-lotus/4050-144639/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 3,
+   "id": 163936,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9706352-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9706352-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9706352-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9706352-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9706352-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9706352-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9706352-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9706352-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9706352-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2039",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2039/4050-163936/",
+   "start_year": "2023",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 138392,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/8114375-01.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/8114375-01.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/8114375-01.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/8114375-01.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/8114375-01.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/8114375-01.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/8114375-01.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/8114375-01.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8114375-01.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner Origins: Products",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-origins-products/4050-138392/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 148743,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11135/111359134/8849975-bladerunneroriginsscrapv2-page1.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner Origins: Scrap",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-origins-scrap/4050-148743/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 1,
+   "id": 151702,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11142/111426427/8995754-bladerunner2029redemption.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2029: Redemption",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2029-redemption/4050-151702/",
+   "start_year": "2022",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 12,
+   "id": 132618,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7721055-01a.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7721055-01a.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7721055-01a.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7721055-01a.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7721055-01a.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7721055-01a.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7721055-01a.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7721055-01a.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7721055-01a.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2029",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2029/4050-132618/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 4,
+   "id": 159129,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11161/111615891/9430781-cover.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11161/111615891/9430781-cover.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11161/111615891/9430781-cover.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11161/111615891/9430781-cover.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11161/111615891/9430781-cover.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/9430781-cover.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11161/111615891/9430781-cover.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11161/111615891/9430781-cover.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11161/111615891/9430781-cover.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner Tokyo Nexus",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4212/",
+    "id": 4212,
+    "name": "Titan Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-tokyo-nexus/4050-159129/",
+   "start_year": "2024",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 3,
+   "id": 141676,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11116/111168846/8382371-bladerunner202901-001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2029 ",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2328/",
+    "id": 2328,
+    "name": "Panini Verlag"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2029/4050-141676/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 3,
+   "id": 160260,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9501104-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9501104-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9501104-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9501104-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9501104-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9501104-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9501104-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9501104-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9501104-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner Origini",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2350/",
+    "id": 2350,
+    "name": "Panini Comics"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-origini/4050-160260/",
+   "start_year": "2024",
+   "resource_type": "volume"
+  },
+  {
+   "count_of_issues": 3,
+   "id": 164292,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9720784-0001.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9720784-0001.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9720784-0001.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9720784-0001.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9720784-0001.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9720784-0001.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9720784-0001.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9720784-0001.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9720784-0001.jpg",
+    "image_tags": "All Images"
+   },
+   "name": "Blade Runner 2029",
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-2569/",
+    "id": 2569,
+    "name": "Norma Editorial"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2029/4050-164292/",
+   "start_year": "2021",
+   "resource_type": "volume"
+  }
+ ],
+ "version": "1.0"
+}

@@ -1,0 +1,156 @@
+{
+ "error": "OK",
+ "limit": 1,
+ "offset": 0,
+ "number_of_page_results": 1,
+ "number_of_total_results": 1,
+ "status_code": 1,
+ "results": {
+  "associated_images": [
+   {
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7009137-01b.jpg",
+    "id": 7009137,
+    "caption": null,
+    "image_tags": "All Images"
+   },
+   {
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7009136-01c.jpg",
+    "id": 7009136,
+    "caption": null,
+    "image_tags": "All Images"
+   },
+   {
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7009135-01d.jpg",
+    "id": 7009135,
+    "caption": null,
+    "image_tags": "All Images"
+   },
+   {
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7009134-01e.jpg",
+    "id": 7009134,
+    "caption": null,
+    "image_tags": "All Images"
+   }
+  ],
+  "cover_date": "2019-08-01",
+  "deck": " ",
+  "description": "<p><em>A new Blade Runner series arrives in the first comic to tell original stories set in the Blade Runner universe!</em></p><p><em>In the new-noir city of Los Angeles, 2019, veteran Blade Runner Detective Ash has a new case, a billionaire's child, kidnapped by bioengineered Replicants…</em></p><p><em>From Oscar-nominated screenwriter Michael Green (Blade Runner 2049, Logan, American Gods, Supergirl), with longtime co-writer Mike Johnson (Batman/Superman, Star Trek) and illustrated by Andres Guinaldo (Justice League Dark, Captain America).</em></p><p><em>The first comic to tell original, in-canon stories set in the Blade Runner universe!</em></p><h4>List of covers and their creators:</h4><table data-max-width=\"true\"><thead><tr><th scope=\"col\">Cover</th><th scope=\"col\">Name</th><th scope=\"col\">Creator(s)</th><th scope=\"col\">Sidebar Location</th></tr></thead><tbody><tr><td>A</td><td>Cover A</td><td>Artgerm</td><td>1</td></tr><tr><td>B</td><td>Cover B</td><td>Syd Mead</td><td>2</td></tr><tr><td>C</td><td>Cover C</td><td>Andres Guinaldo</td><td>3</td></tr><tr><td>D</td><td>Cover D</td><td>John Royale</td><td>4</td></tr><tr><td>E</td><td>Blank Cover E</td><td>None</td><td>5</td></tr><tr><td>RE</td><td>San Diego Comic-Con Exclusive Variant Cover (Virgin)</td><td>Artgerm</td><td>Missing</td></tr><tr><td>RE</td><td>Forbidden Planet Exclusive Variant Cover</td><td>Ben Oliver</td><td>Missing</td></tr><tr><td>RE</td><td>Forbidden Planet Exclusive Variant Cover</td><td>Andres Guinaldo</td><td>Missing</td></tr><tr><td>LE</td><td>Limited Edition Comix Exclusive Variant Cover (Virgin)</td><td>Dan Quintana</td><td>Missing</td></tr><tr><td>RE</td><td>KRS Comics Exclusive Variant Cover (Virgin)</td><td>Warren Louw</td><td>Missing</td></tr><tr><td>RE</td><td>The Comic Mint Exclusive Variant Cover (Virgin)</td><td>John Gallagher</td><td>Missing</td></tr></tbody></table><div data-embed-type=\"video\" data-src=\"http://www.youtube.com/watch?v=Wtb16MuK6eU\" data-width=\"100%\" data-height=\"100%\">          <iframe src=\"https://www.youtube-nocookie.com/embed/Wtb16MuK6eU\" height=\"100%\" width=\"100%\" scrolling=\"no\" frameborder=\"\" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe></div><p> </p>",
+  "id": 713829,
+  "image": {
+   "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7009129-01a.jpg",
+   "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7009129-01a.jpg",
+   "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7009129-01a.jpg",
+   "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7009129-01a.jpg",
+   "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7009129-01a.jpg",
+   "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7009129-01a.jpg",
+   "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7009129-01a.jpg",
+   "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7009129-01a.jpg",
+   "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7009129-01a.jpg",
+   "image_tags": "All Images"
+  },
+  "issue_number": "1",
+  "name": null,
+  "person_credits": [
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57175/",
+    "id": 57175,
+    "name": "Andres Guinaldo",
+    "site_detail_url": "https://comicvine.gamespot.com/andres-guinaldo/4040-57175/",
+    "role": "artist, cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-42775/",
+    "id": 42775,
+    "name": "Ben Oliver",
+    "site_detail_url": "https://comicvine.gamespot.com/ben-oliver/4040-42775/",
+    "role": "cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-100971/",
+    "id": 100971,
+    "name": "Dan Quintana",
+    "site_detail_url": "https://comicvine.gamespot.com/dan-quintana/4040-100971/",
+    "role": "cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-42838/",
+    "id": 42838,
+    "name": "David Leach",
+    "site_detail_url": "https://comicvine.gamespot.com/david-leach/4040-42838/",
+    "role": "editor"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-50802/",
+    "id": 50802,
+    "name": "Jim Campbell",
+    "site_detail_url": "https://comicvine.gamespot.com/jim-campbell/4040-50802/",
+    "role": "letterer"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-61426/",
+    "id": 61426,
+    "name": "John Gallagher",
+    "site_detail_url": "https://comicvine.gamespot.com/john-gallagher/4040-61426/",
+    "role": "cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-46132/",
+    "id": 46132,
+    "name": "John Royale",
+    "site_detail_url": "https://comicvine.gamespot.com/john-royale/4040-46132/",
+    "role": "cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-79274/",
+    "id": 79274,
+    "name": "Marco Lesko",
+    "site_detail_url": "https://comicvine.gamespot.com/marco-lesko/4040-79274/",
+    "role": "colorist"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-45823/",
+    "id": 45823,
+    "name": "Michael Green",
+    "site_detail_url": "https://comicvine.gamespot.com/michael-green/4040-45823/",
+    "role": "writer"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-51394/",
+    "id": 51394,
+    "name": "Mike Johnson",
+    "site_detail_url": "https://comicvine.gamespot.com/mike-johnson/4040-51394/",
+    "role": "writer"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57165/",
+    "id": 57165,
+    "name": "Stanley Lau",
+    "site_detail_url": "https://comicvine.gamespot.com/stanley-lau/4040-57165/",
+    "role": "cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-105749/",
+    "id": 105749,
+    "name": "Syd Mead",
+    "site_detail_url": "https://comicvine.gamespot.com/syd-mead/4040-105749/",
+    "role": "cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-60472/",
+    "id": 60472,
+    "name": "Warren Louw",
+    "site_detail_url": "https://comicvine.gamespot.com/warren-louw/4040-60472/",
+    "role": "cover"
+   }
+  ],
+  "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-1/4000-713829/",
+  "store_date": "2019-07-17",
+  "volume": {
+   "api_detail_url": "https://comicvine.gamespot.com/api/volume/4050-120232/",
+   "id": 120232,
+   "name": "Blade Runner 2019",
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019/4050-120232/"
+  }
+ },
+ "version": "1.0"
+}

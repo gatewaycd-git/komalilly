@@ -1,0 +1,89 @@
+{
+ "error": "OK",
+ "limit": 1,
+ "offset": 0,
+ "number_of_page_results": 1,
+ "number_of_total_results": 1,
+ "status_code": 1,
+ "results": {
+  "associated_images": [],
+  "cover_date": "2019-11-21",
+  "deck": " ",
+  "description": "<p><em>The first original comic set in this iconic sci-fi world, from the Oscar-winning writer of BLADE RUNNER 2049!</em></p><p><em>Blade Runner Ashina hunts down a Replicant conspiracy!</em></p><p><em>Collects Blade Runner 2019 #1-4.</em></p>",
+  "id": 728398,
+  "image": {
+   "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7153270-01.jpg",
+   "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7153270-01.jpg",
+   "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7153270-01.jpg",
+   "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7153270-01.jpg",
+   "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7153270-01.jpg",
+   "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7153270-01.jpg",
+   "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7153270-01.jpg",
+   "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7153270-01.jpg",
+   "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7153270-01.jpg",
+   "image_tags": "All Images"
+  },
+  "issue_number": "1",
+  "name": "Volume 1",
+  "person_credits": [
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57175/",
+    "id": 57175,
+    "name": "Andres Guinaldo",
+    "site_detail_url": "https://comicvine.gamespot.com/andres-guinaldo/4040-57175/",
+    "role": "artist, cover"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-90123/",
+    "id": 90123,
+    "name": "Andrew Leung",
+    "site_detail_url": "https://comicvine.gamespot.com/andrew-leung/4040-90123/",
+    "role": "designer"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-42838/",
+    "id": 42838,
+    "name": "David Leach",
+    "site_detail_url": "https://comicvine.gamespot.com/david-leach/4040-42838/",
+    "role": "editor"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-50802/",
+    "id": 50802,
+    "name": "Jim Campbell",
+    "site_detail_url": "https://comicvine.gamespot.com/jim-campbell/4040-50802/",
+    "role": "letterer"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-79274/",
+    "id": 79274,
+    "name": "Marco Lesko",
+    "site_detail_url": "https://comicvine.gamespot.com/marco-lesko/4040-79274/",
+    "role": "colorist"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-45823/",
+    "id": 45823,
+    "name": "Michael Green",
+    "site_detail_url": "https://comicvine.gamespot.com/michael-green/4040-45823/",
+    "role": "writer"
+   },
+   {
+    "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-51394/",
+    "id": 51394,
+    "name": "Mike Johnson",
+    "site_detail_url": "https://comicvine.gamespot.com/mike-johnson/4040-51394/",
+    "role": "writer"
+   }
+  ],
+  "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-los-angeles-1-volume-1/4000-728398/",
+  "store_date": "2019-11-20",
+  "volume": {
+   "api_detail_url": "https://comicvine.gamespot.com/api/volume/4050-122978/",
+   "id": 122978,
+   "name": "Blade Runner 2019: Los Angeles",
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-los-angeles/4050-122978/"
+  }
+ },
+ "version": "1.0"
+}

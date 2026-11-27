@@ -14,6 +14,7 @@ import java.net.URLDecoder
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -194,6 +195,78 @@ class MatchingRecordedTest {
         assertTrue(d.coverUrl!!.contains("/scale_large/"), d.coverUrl)
     }
 
+    @Test
+    fun `ComicVine lists a series' books in order`() = runBlocking {
+        val br = SourceSeries(FinderSource.COMICVINE, "120232", "Blade Runner 2019")
+        val issues = finder.issues(br)
+        assertEquals((1..12).map { "$it" }, issues.map { it.number })
+        assertEquals("2019-08-01", issues.first().coverDate)
+        assertTrue(issues.all { it.seriesId == "120232" && it.url != null })
+    }
+
+    @Test
+    fun `ComicVine book details give plain text, the sale date, credits and covers in the large size`() =
+        runBlocking {
+            val issue = SourceIssue(FinderSource.COMICVINE, "713829", "120232", number = "1")
+            val d = finder.issueDetails(issue)
+            val summary = d.summary!!
+            assertTrue(summary.startsWith("A new Blade Runner series") && "<" !in summary, summary)
+            assertEquals("2019-07-17", d.releaseDate)
+            assertTrue(d.people.any { it.name == "Andres Guinaldo" && it.role!!.contains("artist") })
+            // main cover first, then the variants; never the multi-MB originals Komga may refuse
+            assertTrue(d.covers.size >= 2, "${d.covers}")
+            assertTrue(d.covers.all { "/scale_large/" in it }, "${d.covers}")
+        }
+
+    private val bladeRunner = SourceSeries(
+        FinderSource.COMICVINE, "120232", "Blade Runner 2019", startYear = 2019, publisher = "Titan Comics", count = 12,
+    )
+
+    /** The user's own three books of Blade Runner 2019, as their Komga has them. */
+    private val bladeRunnerBooks = listOf(
+        BookClues("b1", "1", "Blade Runner 2019: Volume 1: Los Angeles", year = 2020, pages = 116),
+        BookClues("b2", "2", "Blade Runner 2019: Volume 2: Off World", year = 2020, pages = 116),
+        BookClues("b3", "3", "Blade Runner 2019: Volume 3: Home Again, Home Again", year = 2021, pages = 116),
+    )
+
+    @Test
+    fun `collected books are matched to ComicVine's collected editions, all three good`() = runBlocking {
+        val m = BookFinder(finder).match(bladeRunner, bladeRunnerBooks)
+        assertTrue(m.collected)
+        assertEquals(
+            listOf("Los Angeles", "Off-World", "Home Again, Home Again"),
+            m.matches.map { (it.candidate as BookCandidate.Collected).edition.title.substringAfter(": ") },
+        )
+        assertTrue(m.matches.all { it.quality == Confidence.GOOD }, "${m.matches.map { it.reasons }}")
+    }
+
+    @Test
+    fun `switched to single issues, the books meet issues 1 to 3 by number only`() = runBlocking {
+        val m = BookFinder(finder).match(bladeRunner, bladeRunnerBooks, collected = false)
+        assertFalse(m.collected)
+        assertEquals(12, m.candidates.size)
+        assertEquals(listOf("1", "2", "3"), m.matches.map { it.candidate?.number })
+        assertTrue(m.matches.all { it.quality == Confidence.MAYBE })
+    }
+
+    @Test
+    fun `a collected edition's details come from its one issue, named after the edition`() = runBlocking {
+        val bf = BookFinder(finder)
+        val first = bf.match(bladeRunner, bladeRunnerBooks).matches.first().candidate!!
+        val d = bf.details(first)
+        assertEquals("Los Angeles", d.title)
+        assertEquals("2019-11-20", d.releaseDate)
+        assertTrue(d.summary!!.startsWith("The first original comic set in this iconic sci-fi world"))
+        assertTrue(d.people.size >= 5)
+    }
+
+    @Test
+    fun `only ComicVine knows books one by one`() {
+        assertTrue(finder.knowsBooks(FinderSource.COMICVINE))
+        assertFalse(finder.knowsBooks(FinderSource.ANILIST))
+        assertFalse(finder.knowsBooks(FinderSource.MANGAUPDATES))
+    }
+
     private fun brief(m: Match) = "${m.series.title}/${m.series.source}/${m.score}"
 
     // ---- the fake source: the recorded answer for each request, or an empty one
@@ -243,8 +316,13 @@ class MatchingRecordedTest {
             val kind = if ("description" in (query["field_list"] ?: "")) "details" else "volume"
             recorded("comicvine/$kind-$id")
         }
-        path.startsWith("/cv/issue/4000-") ->
-            recorded("comicvine/issue-" + path.removePrefix("/cv/issue/4000-").trim('/'))
+        path == "/cv/issues/" ->
+            recorded("comicvine/issues-" + (query["filter"] ?: "").removePrefix("volume:"))
+        path.startsWith("/cv/issue/4000-") -> {
+            val id = path.removePrefix("/cv/issue/4000-").trim('/')
+            val kind = if ("description" in (query["field_list"] ?: "")) "issue-details" else "issue"
+            recorded("comicvine/$kind-$id")
+        }
         else -> null
     }
 }

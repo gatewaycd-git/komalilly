@@ -294,7 +294,7 @@ class ComicVineSource(
     private val apiKey: suspend () -> String?,
     private val gate: RequestGate = RequestGate.comicVine(),
     private val base: String = "https://comicvine.gamespot.com/api",
-) : SeriesSource {
+) : SeriesSource, IssueSource {
     override val source = FinderSource.COMICVINE
 
     /**
@@ -346,6 +346,56 @@ class ComicVineSource(
         )
     }
 
+    override suspend fun issues(seriesId: String): List<SourceIssue> {
+        val key = key()
+        val found = mutableListOf<SourceIssue>()
+        // a hundred an answer; a long run (a thousand issues) is ten requests, and no more are made
+        for (page in 0 until MAX_ISSUE_PAGES) {
+            val json = get("issues/", key, ISSUE_FIELDS) {
+                parameter("filter", "volume:$seriesId")
+                parameter("sort", "cover_date:asc")
+                parameter("limit", ISSUES_PER_PAGE)
+                parameter("offset", page * ISSUES_PER_PAGE)
+            } ?: break
+            val results = json["results"].requireList("results")
+            results.mapNotNullTo(found) { parseIssue(it, seriesId) }
+            val total = json["number_of_total_results"].int() ?: 0
+            if (results.size < ISSUES_PER_PAGE || (page + 1) * ISSUES_PER_PAGE >= total) break
+        }
+        return found
+    }
+
+    override suspend fun issueDetails(issue: SourceIssue): IssueDetails {
+        val json = get("issue/4000-${issue.id}/", key(), ISSUE_DETAILS)
+            ?: throw SourceProblem.BadAnswer("no such entry")
+        val v = json["results"]
+        val found = parseIssue(v, issue.seriesId) ?: throw SourceProblem.BadAnswer("no issue")
+        val variants = v["associated_images"].arr().orEmpty().mapNotNull { largeSize(it["original_url"].str()) }
+        val main = v["image"]["super_url"].str() ?: largeSize(v["image"]["original_url"].str())
+        return IssueDetails(
+            issue = found,
+            title = found.title,
+            summary = SummaryText.plain(v["description"].str()) ?: SummaryText.plain(v["deck"].str()),
+            releaseDate = found.storeDate ?: found.coverDate,
+            people = v["person_credits"].arr().orEmpty().mapNotNull { p ->
+                p["name"].str()?.let { Person(it, p["role"].str()) }
+            },
+            covers = (listOfNotNull(main) + variants).distinct(),
+        )
+    }
+
+    private fun parseIssue(v: JsonElement?, seriesId: String): SourceIssue? = SourceIssue(
+        source = source,
+        id = v["id"].str() ?: return null,
+        seriesId = v["volume"]["id"].str() ?: seriesId,
+        number = v["issue_number"].str()?.trim()?.ifEmpty { null },
+        title = v["name"].str()?.trim()?.ifEmpty { null },
+        coverDate = v["cover_date"].str(),
+        storeDate = v["store_date"].str(),
+        coverUrl = v["image"]["medium_url"].str() ?: v["image"]["small_url"].str(),
+        url = v["site_detail_url"].str(),
+    )
+
     private suspend fun key(): String = apiKey()?.trim()?.ifEmpty { null } ?: throw SourceProblem.BadKey(missing = true)
 
     private suspend fun get(
@@ -395,6 +445,17 @@ class ComicVineSource(
     private companion object {
         const val FIELDS = "id,name,aliases,start_year,publisher,count_of_issues,image,site_detail_url"
         const val DETAILS = "$FIELDS,deck,description"
+        const val ISSUE_FIELDS = "id,issue_number,name,cover_date,store_date,image,site_detail_url,volume"
+        const val ISSUE_DETAILS = "$ISSUE_FIELDS,deck,description,person_credits,associated_images"
+        const val ISSUES_PER_PAGE = 100
+        const val MAX_ISSUE_PAGES = 10
+
+        /**
+         * ComicVine's large size of an image it only gives as the original (the variant covers): the same address
+         * with "scale_large" for "original". Originals can be several MB, more than Komga takes as an upload.
+         */
+        internal fun largeSize(original: String?): String? =
+            original?.replace("/uploads/original/", "/uploads/scale_large/")
 
         /** Twenty: same-name editions in other languages often come first. */
         const val LIMIT = 20

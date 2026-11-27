@@ -1,0 +1,37 @@
+{
+ "error": "OK",
+ "limit": 100,
+ "offset": 0,
+ "number_of_page_results": 1,
+ "number_of_total_results": 1,
+ "status_code": 1,
+ "results": [
+  {
+   "cover_date": "2021-02-26",
+   "id": 829749,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/67663/7829175-03.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/7829175-03.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/67663/7829175-03.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/67663/7829175-03.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/67663/7829175-03.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/7829175-03.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/67663/7829175-03.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/67663/7829175-03.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7829175-03.jpg",
+    "image_tags": "All Images"
+   },
+   "issue_number": "1",
+   "name": "Volume 3",
+   "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-home-again-home-again-1-volume-3/4000-829749/",
+   "store_date": "2021-02-24",
+   "volume": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/volume/4050-134026/",
+    "id": 134026,
+    "name": "Blade Runner 2019: Home Again, Home Again",
+    "site_detail_url": "https://comicvine.gamespot.com/blade-runner-2019-home-again-home-again/4050-134026/"
+   }
+  }
+ ],
+ "version": "1.0"
+}
