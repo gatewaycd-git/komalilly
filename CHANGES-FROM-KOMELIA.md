@@ -966,7 +966,8 @@ automated tests, they are named.
 - **Find details: a series' books and its Undo, tidied up.** Found trying a series save with its books: the
   series' Undo put back only the series, taking away the ComicVine link its books were matched by, so their own
   Undo could no longer be reached; it now puts the books back too (books first; if they can't be, the series is
-  left alone), and its line says so ("…, with 4 books."). Restore default does the same. In the Books tab, a book that
+  left alone, with the books keeping their undo; `BookDetailsSaver.undoWithSeries`, tested), and its line says so
+  ("…, with 4 books."). Restore default does the same. In the Books tab, a book that
   already has details from Find details says so and starts unticked, so "Save books (5)" no longer counts books it
   wouldn't change. In a book's comparison, the fields Find details locked itself can be replaced again (as for
   series), instead of showing "Locked: kept as it is". A book's own window says "Save", is greyed out when nothing

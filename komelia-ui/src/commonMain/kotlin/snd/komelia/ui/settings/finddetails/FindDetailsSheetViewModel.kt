@@ -321,8 +321,7 @@ class FindDetailsSheetViewModel(
                 if (!force && !check.isClear) {
                     Undoing.Asking(check)
                 } else {
-                    putBackBooks()
-                    local.undo(series.id)
+                    withBooks { local.undo(series.id) }
                     afterPutBack(local)
                     Undoing.Done(restored = false)
                 }
@@ -349,8 +348,7 @@ class FindDetailsSheetViewModel(
         scope.launch {
             undoing.value = Undoing.Working
             undoing.value = try {
-                putBackBooks()
-                local.restoreOriginal(series.id)
+                withBooks { local.restoreOriginal(series.id) }
                 afterPutBack(local)
                 Undoing.Done(restored = true)
             } catch (_: DetailsSaveProblem.NothingToUndo) {
@@ -387,17 +385,10 @@ class FindDetailsSheetViewModel(
         booksSaved.value = runCatching { books?.undoCopy(series.id)?.books?.size }.getOrNull() ?: 0
     }
 
-    /**
-     * The books first: they were matched within the entry the series is linked to, and once the series' Undo takes
-     * that link away their own Undo can't be reached any more. If they can't be put back the series is left alone.
-     */
-    private suspend fun putBackBooks() {
-        val saver = books ?: return
-        try {
-            saver.undo(series.id)
-        } catch (_: DetailsSaveProblem.NothingToUndo) {
-            // no books saved
-        }
+    /** The series' Undo or Restore default with its books put back first (see BookDetailsSaver.undoWithSeries). */
+    private suspend fun withBooks(putBackSeries: suspend () -> Unit) {
+        val saver = books ?: return putBackSeries()
+        saver.undoWithSeries(series.id, putBackSeries)
     }
 
     private suspend fun afterPutBack(local: DetailsSaver) {

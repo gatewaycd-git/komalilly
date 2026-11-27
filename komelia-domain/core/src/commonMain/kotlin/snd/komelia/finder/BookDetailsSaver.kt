@@ -232,6 +232,20 @@ class BookDetailsSaver(
         store.delete(seriesId)
     }
 
+    /**
+     * The series' own Undo (or Restore default), [series], with its books: they were matched within the entry the
+     * series is linked to, and once the series' Undo takes that link away their own Undo can't be reached. So the
+     * books go back first, and if they can't (server down, ...) the series is left alone and the problem thrown.
+     */
+    suspend fun undoWithSeries(seriesId: KomgaSeriesId, series: suspend () -> Unit) {
+        try {
+            undo(seriesId)
+        } catch (_: DetailsSaveProblem.NothingToUndo) {
+            // no books saved
+        }
+        series()
+    }
+
     /** The undo entry for one book (found by its file, as ids change on a reinstall), or null when it has none. */
     suspend fun undoOf(seriesId: KomgaSeriesId, bookId: KomgaBookId): BookUndo? {
         val store = storeFor(seriesId)

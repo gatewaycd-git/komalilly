@@ -232,6 +232,39 @@ class BookDetailsSaverTest {
     }
 
     @Test
+    fun `the series' Undo puts its books back first, then the series`() {
+        val before = server.metadata.toMap()
+        save(changes(cover = true))
+        var seriesBack = false
+        runBlocking { saver.undoWithSeries(series) { seriesBack = true } }
+        assertTrue(seriesBack)
+        assertEquals(before, server.metadata.toMap())
+        assertEquals("gen-b1", server.selected("b1"))
+        assertNull(store.text)
+    }
+
+    @Test
+    fun `the series' Undo with no books saved just puts the series back`() {
+        var seriesBack = false
+        runBlocking { saver.undoWithSeries(series) { seriesBack = true } }
+        assertTrue(seriesBack)
+    }
+
+    @Test
+    fun `books that can't be put back leave the series alone and keep their undo`() {
+        save()
+        val copy = store.text
+        server.downAfter = server.calls
+        var seriesBack = false
+        assertFailsWith<DetailsSaveProblem.ServerUnreachable> {
+            runBlocking { saver.undoWithSeries(series) { seriesBack = true } }
+        }
+        assertTrue(!seriesBack)
+        assertEquals(copy, store.text)
+        assertEquals("First", server.metadata.getValue("b1").summary)
+    }
+
+    @Test
     fun `a book changed on the server since the comparison stops the save before anything is written`() {
         val seen = server.metadata.getValue("b2")
         server.metadata["b2"] = seen.copy(summary = "edited meanwhile")
