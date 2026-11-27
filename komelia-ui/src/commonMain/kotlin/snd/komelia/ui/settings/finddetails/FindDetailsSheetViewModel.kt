@@ -442,33 +442,7 @@ class FindDetailsSheetViewModel(
      * where ComicTagger puts a ComicVine address), year, book count, publisher, writers, and whether it reads
      * like manga or its books are EPUBs.
      */
-    private suspend fun cluesFor(series: KomeliaSeries): SeriesClues {
-        val firstBook = try {
-            bookApi.getBookList(
-                allOfBooks { seriesId { isEqualTo(series.id) } },
-                pageRequest = KomgaPageRequest(size = 1),
-            ).content.firstOrNull()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null // the clues just have one fewer
-        }
-        val m = series.metadata
-        return SeriesClues(
-            names = (snd.komelia.finder.SeriesNames.searchNames(m.title, series.name, series.url) +
-                m.alternateTitles.map { it.title }).filter { it.isNotBlank() }.distinct(),
-            links = m.links.map { it.url } + firstBook?.metadata?.links.orEmpty().map { it.url },
-            year = series.booksMetadata.releaseDate?.year,
-            bookCount = series.booksCount,
-            publisher = m.publisher.ifBlank { null },
-            writers = series.booksMetadata.authors.filter { it.role.equals("writer", true) }.map { it.name },
-            kind = when (m.readingDirection) {
-                KomgaReadingDirection.RIGHT_TO_LEFT, KomgaReadingDirection.WEBTOON -> SeriesClues.Kind.MANGA
-                else -> SeriesClues.Kind.UNKNOWN
-            },
-            novels = firstBook?.media?.mediaType?.contains("epub") == true,
-        )
-    }
+    private suspend fun cluesFor(series: KomeliaSeries): SeriesClues = seriesCluesOf(series, bookApi)
 }
 
 /** Komga's answer to an upload over its size limit. */
