@@ -468,6 +468,7 @@ abstract class OfflineModule(
             taskFailures = taskFailures,
             localSeriesDetails = localSeriesDetails,
             startupScan = startupScan,
+            localBookCopies = snd.komelia.offline.local.LocalBookCopyStore(localAccess, repositories.seriesRepository),
         )
     }
 

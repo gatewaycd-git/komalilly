@@ -49,6 +49,8 @@ data class OfflineDependencies(
     val taskFailures: SharedFlow<TaskFailure>? = null,
     /** fork: Find details saving on local series, with undo (see [LocalSeriesDetails]) */
     val localSeriesDetails: LocalSeriesDetails? = null,
+    /** fork: where Find details keeps local series' book undo copies (next to the books) */
+    val localBookCopies: snd.komelia.offline.local.BookCopyStore? = null,
     /** fork: the scan of every local library started with the app; tests wait for it before adding their own */
     val startupScan: Job? = null,
 )
