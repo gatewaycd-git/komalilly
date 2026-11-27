@@ -11,6 +11,7 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CancellationException
@@ -39,6 +40,9 @@ class SourceAnswer(val status: Int, val json: JsonElement)
  * Other statuses (401, 404...) come back as a [SourceAnswer] for the source to interpret.
  * Nothing here logs or reports the request's address: a ComicVine address holds the user's key.
  */
+/** The biggest cover taken from a source (theirs are well under 1 MB). */
+const val MAX_IMAGE_BYTES = 15 * 1024 * 1024
+
 class SourceHttp(
     private val client: HttpClient,
     private val userAgent: String,
@@ -67,6 +71,52 @@ class SourceHttp(
             return SourceAnswer(status, readJson(source, response.first, response.second))
         }
         throw SourceProblem.RateLimited(null)
+    }
+
+    /**
+     * A cover image from [url] (the sources' image servers, which have no request limit of their own). Anything that
+     * isn't an image (a Wi-Fi login page) is [SourceProblem.Offline]; one over [maxImageBytes] is refused.
+     */
+    suspend fun image(source: FinderSource, url: String, maxImageBytes: Int = MAX_IMAGE_BYTES): ByteArray {
+        try {
+            return withTimeout(timeout * 2) {
+                val response = client.request(url) {
+                    expectSuccess = false
+                    header(HttpHeaders.UserAgent, userAgent)
+                    header(HttpHeaders.Accept, "image/*")
+                }
+                checkImageAnswer(source, response, maxImageBytes)
+                readImage(response, maxImageBytes)
+            }
+        } catch (_: TimeoutCancellationException) {
+            throw SourceProblem.TimedOut()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SourceProblem) {
+            throw e
+        } catch (e: Exception) {
+            throw transportProblem(source, e)
+        }
+    }
+
+    private suspend fun readImage(response: HttpResponse, maxImageBytes: Int): ByteArray {
+        val bytes = response.bodyAsBytes()
+        if (bytes.isEmpty() || bytes.size > maxImageBytes) throw SourceProblem.BadAnswer("cover of ${bytes.size} bytes")
+        return bytes
+    }
+
+    /** A cover answer that isn't a usable image becomes the matching [SourceProblem]. */
+    private fun checkImageAnswer(source: FinderSource, response: HttpResponse, maxImageBytes: Int) {
+        val status = response.status.value
+        if (status >= 500) throw SourceProblem.ServerDown(status)
+        if (status !in 200..299) throw SourceProblem.BadAnswer("cover status $status")
+        val type = response.headers[HttpHeaders.ContentType]?.lowercase() ?: ""
+        if (!type.startsWith("image/")) {
+            logger.info { "${source.displayName}: cover isn't an image ($type), treated as no connection" }
+            throw SourceProblem.Offline()
+        }
+        val length = response.headers[HttpHeaders.ContentLength]?.toLongOrNull()
+        if (length != null && length > maxImageBytes) throw SourceProblem.BadAnswer("cover too big")
     }
 
     private suspend fun exchange(

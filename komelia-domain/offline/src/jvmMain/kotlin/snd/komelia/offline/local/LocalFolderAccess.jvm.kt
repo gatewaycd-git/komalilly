@@ -68,4 +68,27 @@ actual class LocalFolderAccess actual constructor() {
     actual fun fileOf(key: String): PlatformFile = PlatformFile(File(key))
 
     actual fun readBytes(key: String): ByteArray = File(key).readBytes()
+
+    actual fun deleteFile(folderKey: String, name: String) {
+        val file = File(folderKey, name)
+        if (file.isFile) check(file.delete()) { "Can't delete $file" }
+    }
+
+    actual fun sha256(key: String): String? {
+        val file = File(key)
+        if (!file.isFile) return null
+        return file.inputStream().use { sha256Of(it) }
+    }
+}
+
+/** Reads [stream] in 64 KB pieces, so a book of any size needs no more memory than that. */
+private fun sha256Of(stream: java.io.InputStream): String {
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val read = stream.read(buffer)
+        if (read < 0) break
+        digest.update(buffer, 0, read)
+    }
+    return digest.digest().joinToString("") { b -> (b.toInt() and 0xFF).toString(16).padStart(2, '0') }
 }

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.local.LocalSeriesDetails
 import snd.komelia.offline.local.DownloadSidecarWriter
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -45,4 +46,6 @@ data class OfflineDependencies(
     val downloadSidecars: DownloadSidecarWriter? = null,
     /** fork: background tasks that failed (see [TaskFailure]) */
     val taskFailures: SharedFlow<TaskFailure>? = null,
+    /** fork: Find details saving on local series, with undo (see [LocalSeriesDetails]) */
+    val localSeriesDetails: LocalSeriesDetails? = null,
 )

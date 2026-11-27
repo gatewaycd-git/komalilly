@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import coil3.memory.MemoryCache
@@ -97,6 +98,12 @@ class ManagedKomgaEvents(
     }
 
     fun emitEvent(event: KomgaEvent) {
+        // fork: a cover the app changed itself (Find details on a local series) drops the cached one too
+        when (event) {
+            is ThumbnailSeriesAdded -> removeSeriesThumbnailCache(event.seriesId)
+            is ThumbnailSeriesDeleted -> removeSeriesThumbnailCache(event.seriesId)
+            else -> {}
+        }
         broadcastScope.launch { _events.emit(event) }
     }
 

@@ -19,4 +19,6 @@ actual class LocalFolderAccess actual constructor() {
     actual fun parentOf(key: String): String? = null
     actual fun fileOf(key: String): PlatformFile = error("Local libraries aren't available in the web app")
     actual fun readBytes(key: String): ByteArray = error("Local libraries aren't available in the web app")
+    actual fun deleteFile(folderKey: String, name: String) = Unit
+    actual fun sha256(key: String): String? = null
 }

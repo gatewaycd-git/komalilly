@@ -49,6 +49,16 @@ class FindDetails(
         _hasComicVineKey.value = !secrets.getSecret(COMICVINE_KEY).isNullOrBlank()
     }
 
+    /**
+     * The cover [details] point to, from its source's image server. Throws [SourceProblem]; nothing is sent while
+     * Find details is off.
+     */
+    suspend fun cover(details: SeriesDetails): ByteArray {
+        val url = details.coverUrl ?: throw SourceProblem.BadAnswer("no cover")
+        if (!settings.getFindDetailsEnabled().first()) throw SourceProblem.Offline()
+        return http.image(details.series.source, url)
+    }
+
     suspend fun setEnabled(enabled: Boolean) = settings.putFindDetailsEnabled(enabled)
 
     suspend fun setSourceEnabled(source: FinderSource, enabled: Boolean) {

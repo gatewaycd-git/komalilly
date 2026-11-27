@@ -98,6 +98,27 @@ actual class LocalFolderAccess actual constructor() {
         checkNotNull(DocumentsContract.renameDocument(resolver, temp, name)) { "Can't rename $tempName" }
     }
 
+    actual fun deleteFile(folderKey: String, name: String) {
+        if (!isContent(folderKey)) {
+            val file = File(folderKey, name)
+            if (file.isFile) check(file.delete()) { "Can't delete $file" }
+            return
+        }
+        listNow(folderKey).filter { !it.isDirectory && it.name == name }.forEach { delete(it) }
+    }
+
+    actual fun sha256(key: String): String? {
+        if (!isContent(key)) {
+            val file = File(key)
+            return if (file.isFile) file.inputStream().use { sha256Of(it) } else null
+        }
+        val uri = Uri.parse(key)
+        val type = resolver.getType(uri)
+        if (type == Document.MIME_TYPE_DIR) return null
+        val stream = resolver.openInputStream(uri) ?: error("Can't open $key")
+        return stream.use { sha256Of(it) }
+    }
+
     private fun listNow(folderKey: String): List<LocalEntry> {
         if (!isContent(folderKey)) return listFiles(folderKey)
         val uri = Uri.parse(folderKey)
@@ -215,3 +236,15 @@ actual class LocalFolderAccess actual constructor() {
 }
 
 private const val TAG = "LocalFolderAccess"
+
+/** Reads [stream] in 64 KB pieces, so a book of any size needs no more memory than that. */
+private fun sha256Of(stream: java.io.InputStream): String {
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val read = stream.read(buffer)
+        if (read < 0) break
+        digest.update(buffer, 0, read)
+    }
+    return digest.digest().joinToString("") { b -> (b.toInt() and 0xFF).toString(16).padStart(2, '0') }
+}

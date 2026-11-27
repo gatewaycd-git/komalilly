@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
+import snd.komelia.ui.settings.finddetails.FindDetailsPreview
 import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -100,7 +101,11 @@ class SeriesScreen(
 
                 else -> {
                     SeriesContent(
-                        series = vm.series.collectAsState().value,
+                        // fork: what Find details would change, shown live behind its sheet
+                        series = vm.series.collectAsState().value?.let { s ->
+                            FindDetailsPreview.state.collectAsState().value[s.id]
+                                ?.let { s.copy(metadata = it.metadata) } ?: s
+                        },
                         mangaBaka = vm.mangaBakaState.collectAsState().value,
                         library = vm.library.collectAsState().value,
                         onLibraryClick = { navigator.push(LibraryScreen(it.id)) },

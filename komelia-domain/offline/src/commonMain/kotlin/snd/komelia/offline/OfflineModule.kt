@@ -110,6 +110,7 @@ import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.local.LocalLibraryScanner
 import snd.komelia.offline.local.LocalFolderPages
 import snd.komelia.offline.local.LocalSidecarSync
+import snd.komelia.offline.local.LocalSeriesDetails
 import snd.komelia.offline.local.DownloadSidecarSync
 import snd.komelia.offline.local.DownloadSidecarWriter
 import snd.komelia.offline.local.LocalSidecarWriter
@@ -376,18 +377,29 @@ abstract class OfflineModule(
             komgaCopySync = komgaCopySync,
         )
         // fork: keep local libraries' metadata files (edits, reading progress) current
-        LocalSidecarSync(
-            writer = LocalSidecarWriter(
-                access = LocalFolderAccess(),
-                localLibraries = repositories.localLibraryRepository,
-                books = repositories.bookRepository,
-                bookMetadata = repositories.bookMetadataRepository,
-                series = repositories.seriesRepository,
-                seriesMetadata = repositories.seriesMetadataRepository,
-                progress = repositories.readProgressRepository,
-            ),
+        val localSidecarWriter = LocalSidecarWriter(
+            access = LocalFolderAccess(),
+            localLibraries = repositories.localLibraryRepository,
+            books = repositories.bookRepository,
+            bookMetadata = repositories.bookMetadataRepository,
+            series = repositories.seriesRepository,
+            seriesMetadata = repositories.seriesMetadataRepository,
+            progress = repositories.readProgressRepository,
+        )
+        LocalSidecarSync(writer = localSidecarWriter, scope = moduleScope).start(komgaEvents)
+        // fork: Find details saving on local series, with undo
+        val localSeriesDetails = LocalSeriesDetails(
+            access = LocalFolderAccess(),
+            localLibraries = repositories.localLibraryRepository,
+            series = repositories.seriesRepository,
+            seriesMetadata = repositories.seriesMetadataRepository,
+            books = repositories.bookRepository,
+            thumbnails = repositories.thumbnailSeriesRepository,
+            updateMetadata = actions.get(),
+            writer = localSidecarWriter,
+            events = komgaEvents,
             scope = moduleScope,
-        ).start(komgaEvents)
+        )
         // fork: downloaded Komga books get the same metadata files, so a download folder can become a local library
         val downloadSidecars = DownloadSidecarWriter(
             access = LocalFolderAccess(),
@@ -429,6 +441,7 @@ abstract class OfflineModule(
                 readProgressRepository = repositories.readProgressRepository,
                 aggregateSeries = { actions.get<SeriesAggregateBookMetadataAction>().execute(it) },
                 transactionTemplate = repositories.transactionTemplate,
+                seriesThumbnails = repositories.thumbnailSeriesRepository,
             ),
             libraryDelete = actions.get(),
             downloadsDirectory = repositories.offlineSettingsRepository.getDownloadDirectory(),
@@ -453,6 +466,7 @@ abstract class OfflineModule(
             komgaServerEvents = komgaServerEvents,
             downloadSidecars = downloadSidecars,
             taskFailures = taskFailures,
+            localSeriesDetails = localSeriesDetails,
         )
     }
 

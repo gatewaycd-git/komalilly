@@ -53,10 +53,13 @@ class LocalSidecarWriter(
         val sidecar = BookSidecar(
             metadata = bookMetadata.find(bookId)?.toSidecar()?.takeIf { it.locked.isNotEmpty() },
             progress = progress.find(bookId, LocalDevice.USER_ID)?.toSidecar(),
+            file = book.fileHash.ifBlank { null }?.let {
+                SidecarFile(it, book.sizeBytes, book.localFileLastModified.toString())
+            },
         )
         val name = access.displayName(book.url) ?: return@withLock
         val fileName = LocalSidecars.bookFileName(name)
-        val hasContent = sidecar.metadata != null || sidecar.progress != null
+        val hasContent = sidecar.metadata != null || sidecar.progress != null || sidecar.file != null
         withContext(io) {
             // nothing edited and nothing read: no file, unless one is there to bring up to date
             if (!hasContent && !exists(seriesFolder, fileName)) return@withContext

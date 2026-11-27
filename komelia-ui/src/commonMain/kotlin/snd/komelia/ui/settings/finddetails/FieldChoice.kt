@@ -5,6 +5,11 @@ import snd.komelia.finder.DetailsStatus
 import snd.komelia.finder.SeriesDetails
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komga.client.common.KomgaReadingDirection
+import snd.komga.client.common.KomgaWebLink
+import snd.komga.client.common.PatchValue
+import snd.komga.client.series.KomgaAlternativeTitle
+import snd.komga.client.series.KomgaSeriesMetadata
+import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 import snd.komga.client.series.KomgaSeriesStatus
 
 /**
@@ -36,8 +41,7 @@ data class FieldChoice(
                 list += FieldChoice(field, current, found, ticked = current.isBlank() && !locked, locked = locked)
             }
             add(Field.TITLE, m.title, details.title, m.titleLock)
-            val newTitles = details.alternativeTitles
-                .filter { t -> m.alternateTitles.none { it.title == t } && t != m.title }
+            val newTitles = newAlternativeTitles(series, details)
             if (newTitles.isNotEmpty()) list += FieldChoice(
                 Field.ALTERNATIVE_TITLES, m.alternateTitles.joinToString(", ") { it.title },
                 newTitles.joinToString(", "), ticked = false, locked = m.alternateTitlesLock,
@@ -76,6 +80,65 @@ data class FieldChoice(
             if (m.links.any { it.url == url }) return null
             return FieldChoice(
                 Field.LINK, m.links.joinToString(", ") { it.label }, url, ticked = !m.linksLock, locked = m.linksLock,
+            )
+        }
+
+        /** The source's other titles the series doesn't have yet. */
+        fun newAlternativeTitles(series: KomeliaSeries, details: SeriesDetails): List<String> {
+            val m = series.metadata
+            return details.alternativeTitles.filter { t -> m.alternateTitles.none { it.title == t } && t != m.title }
+        }
+
+        /**
+         * The edit for the [ticked] fields: each takes the found value; other titles and the link are added to what
+         * the series has (labelled with the source's name). The cover isn't part of it (it's saved on its own).
+         */
+        fun request(
+            series: KomeliaSeries,
+            details: SeriesDetails,
+            ticked: Set<Field>,
+        ): KomgaSeriesMetadataUpdateRequest {
+            val m = series.metadata
+            val sourceName = details.series.source.displayName
+            fun <T> pick(field: Field, value: T?): PatchValue<T> =
+                if (field in ticked && value != null) PatchValue.Some(value) else PatchValue.Unset
+            return KomgaSeriesMetadataUpdateRequest(
+                title = pick(Field.TITLE, details.title),
+                summary = pick(Field.SUMMARY, details.summary),
+                status = pick(Field.STATUS, details.status?.toKomga()),
+                publisher = pick(Field.PUBLISHER, details.publisher),
+                genres = pick(Field.GENRES, details.genres),
+                tags = pick(Field.TAGS, details.tags),
+                totalBookCount = pick(Field.TOTAL_BOOK_COUNT, details.totalCount),
+                readingDirection = pick(
+                    Field.READING_DIRECTION,
+                    details.readingDirection?.let { d -> KomgaReadingDirection.entries.firstOrNull { it.name == d } },
+                ),
+                alternateTitles = pick(
+                    Field.ALTERNATIVE_TITLES,
+                    m.alternateTitles +
+                        newAlternativeTitles(series, details).map { KomgaAlternativeTitle(sourceName, it) },
+                ),
+                links = pick(Field.LINK, details.series.url?.let { m.links + KomgaWebLink(sourceName, it) }),
+            )
+        }
+
+        /** The series' details as they'd be with the [ticked] fields taken: what the page shows behind the sheet. */
+        fun preview(series: KomeliaSeries, details: SeriesDetails, ticked: Set<Field>): KomgaSeriesMetadata {
+            val m = series.metadata
+            val r = request(series, details, ticked)
+            fun <T> PatchValue<T>.or(current: T): T = if (this is PatchValue.Some) value else current
+            return m.copy(
+                title = r.title.or(m.title),
+                summary = r.summary.or(m.summary),
+                status = r.status.or(m.status),
+                publisher = r.publisher.or(m.publisher),
+                genres = r.genres.or(m.genres),
+                tags = r.tags.or(m.tags),
+                totalBookCount = (r.totalBookCount as? PatchValue.Some)?.value ?: m.totalBookCount,
+                readingDirection = (r.readingDirection as? PatchValue.Some)?.value ?: m.readingDirection,
+                alternateTitles = r.alternateTitles.or(m.alternateTitles),
+                links = r.links.or(m.links),
             )
         }
 

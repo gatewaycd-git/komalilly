@@ -113,6 +113,8 @@ data class BookSidecar(
     val progress: SidecarProgress? = null,
     /** Where a downloaded book came from; absent for local library books. */
     val komga: SidecarKomgaSource? = null,
+    /** The book file's fingerprint, so saved details only ever apply to this same file (see [SidecarFile]). */
+    val file: SidecarFile? = null,
 ) {
     companion object {
         const val FORMAT = "komalilly-book"
@@ -133,6 +135,13 @@ data class BookSidecarMetadata(
     /** The fields the user edited: title, summary, number, numberSort, releaseDate, authors, tags, isbn, links. */
     val locked: List<String> = emptyList(),
 )
+
+/**
+ * A book file's fingerprint: its SHA-256 with the size and date it had when that was worked out. A file with the same
+ * size and date is taken to be the same file without reading it again; any other is a different file.
+ */
+@Serializable
+data class SidecarFile(val sha256: String, val size: Long, val modified: String)
 
 @Serializable
 data class SidecarAuthor(val name: String, val role: String)

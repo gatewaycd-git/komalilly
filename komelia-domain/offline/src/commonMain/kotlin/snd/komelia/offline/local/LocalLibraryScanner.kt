@@ -27,6 +27,8 @@ import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.book.MediaProfile
 import snd.komga.client.common.KomgaAuthor
+import snd.komelia.offline.series.model.OfflineThumbnailSeries
+import snd.komelia.offline.series.repository.OfflineThumbnailSeriesRepository
 import snd.komga.client.common.KomgaThumbnailId
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesStatus
@@ -71,6 +73,8 @@ class LocalLibraryScanner(
      * floatValue() on a null object", its number for sorting missing).
      */
     private val transactionTemplate: TransactionTemplate = TransactionTemplate.NONE,
+    /** Where a cover saved by Find details (`.komalilly/cover.*`) is taken back in after a reinstall. */
+    private val seriesThumbnails: OfflineThumbnailSeriesRepository? = null,
 ) {
     data class Result(
         val series: Int = 0,
@@ -194,6 +198,8 @@ class LocalLibraryScanner(
         val sidecarFolder = children.firstOrNull { it.isDirectory && it.name == LocalSidecars.FOLDER }
         val sidecars = sidecarFolder?.let { access.list(it.key) }.orEmpty().associateBy { it.name }
         applySeriesSidecar(seriesId, existingSeries, children, sidecars)
+        sidecars.values.firstOrNull { !it.isDirectory && LocalCoverFile.isCover(it.name) }
+            ?.let { restoreCover(seriesId, it) }
         if (sidecars.isEmpty()) return
 
         val booksNow = bookRepository.findAll(seriesId).associateBy { it.url }
@@ -216,6 +222,30 @@ class LocalLibraryScanner(
         seriesMetadataRepository.find(seriesId)?.let { seriesMetadataRepository.save(it.withSidecar(found.second)) }
     }
 
+    /** A saved cover the app doesn't have (a reinstall, or another device's save) becomes the series' cover. */
+    private suspend fun restoreCover(seriesId: KomgaSeriesId, file: LocalEntry) {
+        val repository = seriesThumbnails ?: return
+        val uploaded = repository.findAllBySeriesIdAndType(seriesId, OfflineThumbnailSeries.Type.USER_UPLOADED)
+        if (uploaded.isNotEmpty()) return
+        val bytes = runCatching { access.readBytes(file.key) }
+            .onFailure { logger.warn(it) { "Can't read ${file.name}" } }
+            .getOrNull() ?: return
+        val thumbnail = OfflineThumbnailSeries(
+            id = KomgaThumbnailId(newId()),
+            seriesId = seriesId,
+            type = OfflineThumbnailSeries.Type.USER_UPLOADED,
+            selected = true,
+            mediaType = "image/" + LocalSeriesDetails.imageExtension(bytes).replace("jpg", "jpeg"),
+            fileSize = bytes.size.toLong(),
+            width = 0,
+            height = 0,
+            url = null,
+            thumbnail = bytes,
+        )
+        repository.save(thumbnail)
+        repository.markSelected(thumbnail)
+    }
+
     /** Applied when the book was (re)read in this scan or its file changed since the last scan. */
     private suspend fun applyBookSidecar(book: OfflineBook, before: OfflineBook?, file: LocalEntry) {
         val rescanned = before == null || book.lastModified != before.lastModified
@@ -227,6 +257,15 @@ class LocalLibraryScanner(
         }
         val fileTime = file.lastModified.toInstantOr(clock.now())
         sidecar?.progress?.let { restoreProgress(book, it.toReadProgress(book.id, fileTime)) }
+        sidecar?.file?.let { restoreFingerprint(book, it) }
+    }
+
+    /** A fingerprint saved for this very file (same size and date, to the second) needn't be worked out again. */
+    private suspend fun restoreFingerprint(book: OfflineBook, saved: SidecarFile) {
+        if (book.fileHash.isNotBlank() || saved.size != book.sizeBytes) return
+        val savedTime = runCatching { Instant.parse(saved.modified) }.getOrNull() ?: return
+        if (savedTime.epochSeconds != book.localFileLastModified.epochSeconds) return
+        bookRepository.save(book.copy(fileHash = saved.sha256))
     }
 
     /** The newer of the file's progress and the database's wins. */

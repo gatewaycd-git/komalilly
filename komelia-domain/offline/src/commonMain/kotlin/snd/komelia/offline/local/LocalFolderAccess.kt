@@ -72,4 +72,16 @@ expect class LocalFolderAccess() {
 
     /** Blocking: call it off the main thread. Page reads use it from the readers' IO threads. */
     fun readBytes(key: String): ByteArray
+
+    /**
+     * Removes the file [name] from [folderKey] if it's there. Only used for metadata files (.komalilly). Blocking:
+     * call it off the main thread.
+     */
+    fun deleteFile(folderKey: String, name: String)
+
+    /**
+     * The SHA-256 of the file [key] as lowercase hex, read in small pieces (a book can be gigabytes), or null when
+     * [key] isn't a file (a folder of images). Blocking, and slow for big files: call it off the main thread.
+     */
+    fun sha256(key: String): String?
 }

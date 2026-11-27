@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -56,7 +57,11 @@ import snd.komelia.finder.Match
 import snd.komelia.finder.MatchReason
 import snd.komelia.finder.SourceProblem
 import snd.komelia.finder.SourceResult
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import snd.komelia.komga.api.model.KomeliaSeries
+import snd.komelia.offline.local.UndoCheck
+import kotlin.time.Instant
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.Button
 import snd.komelia.ui.common.components.TextButton
@@ -73,6 +78,7 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
     val factory = LocalViewModelFactory.current
     val scope = rememberCoroutineScope()
     val vm = remember(series.id) { factory.getFindDetailsSheetViewModel(series, scope) }
+    DisposableEffect(vm) { onDispose { vm.closed() } }
     val enabled by vm.enabled.collectAsState()
     if (!enabled) {
         NotSetUpDialog(onTurnOn = vm::turnOn, onDismiss = onDismiss)
@@ -80,6 +86,12 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
     }
     LaunchedEffect(Unit) { if (vm.results.value is FindDetailsSheetViewModel.Results.Idle) vm.search() }
     val compare by vm.compare.collectAsState()
+    val saving by vm.saving.collectAsState()
+    val canSave by vm.canSave.collectAsState()
+    val undoing by vm.undoing.collectAsState()
+    (undoing as? FindDetailsSheetViewModel.Undoing.Asking)?.let { asking ->
+        UndoAskDialog(asking.check, onUndo = { vm.undo(force = true) }, onCancel = vm::cancelUndo)
+    }
     AppDialog(
         modifier = Modifier.widthIn(max = 720.dp),
         onDismissRequest = onDismiss,
@@ -87,7 +99,8 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp)) {
                 Text(stringResource(Res.string.find_details_title), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    series.metadata.title,
+                    // the sheet's own series (the page behind may be showing the preview)
+                    vm.series.metadata.title,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -95,9 +108,19 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
         },
         content = {
             Column(Modifier.padding(horizontal = 24.dp)) {
-                when (val c = compare) {
-                    FindDetailsSheetViewModel.Compare.None -> SearchContent(vm)
-                    else -> CompareContent(c, vm::toggle)
+                when {
+                    saving is FindDetailsSheetViewModel.Saving.Saved ->
+                        SavedContent((saving as FindDetailsSheetViewModel.Saving.Saved).source, undoing)
+                    compare is FindDetailsSheetViewModel.Compare.None -> {
+                        UndoLine(vm)
+                        SearchContent(vm)
+                    }
+                    else -> {
+                        CompareContent(compare, canSave, vm::toggle)
+                        (saving as? FindDetailsSheetViewModel.Saving.Failed)?.let { failed ->
+                            ErrorNote(saveProblemText(failed.problem), Modifier.padding(top = 12.dp))
+                        }
+                    }
                 }
             }
         },
@@ -107,17 +130,175 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
             ) {
-                if (compare is FindDetailsSheetViewModel.Compare.None) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(Res.string.find_details_off_back)) }
-                } else {
-                    TextButton(onClick = vm::backToResults) {
-                        Text(stringResource(Res.string.find_details_compare_back))
+                when {
+                    saving is FindDetailsSheetViewModel.Saving.Saved -> {
+                        if (undoing !is FindDetailsSheetViewModel.Undoing.Done) {
+                            TextButton(
+                                onClick = { vm.undo() },
+                                enabled = undoing !is FindDetailsSheetViewModel.Undoing.Working,
+                            ) { Text(stringResource(Res.string.find_details_undo)) }
+                        }
+                        Button(onClick = onDismiss) { Text(stringResource(Res.string.find_details_done)) }
                     }
-                    // saving is step 4 (local series) and 5 (Komga)
-                    Button(onClick = {}, enabled = false) { Text(stringResource(Res.string.find_details_compare_save)) }
+                    compare is FindDetailsSheetViewModel.Compare.None ->
+                        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.find_details_off_back)) }
+                    else -> {
+                        TextButton(onClick = { vm.dismissSaveProblem(); vm.backToResults() }) {
+                            Text(stringResource(Res.string.find_details_compare_back))
+                        }
+                        SaveButton(compare, canSave, saving is FindDetailsSheetViewModel.Saving.Working, vm::save)
+                    }
                 }
             }
         },
+    )
+}
+
+@Composable
+private fun SaveButton(
+    compare: FindDetailsSheetViewModel.Compare,
+    canSave: Boolean,
+    working: Boolean,
+    onSave: () -> Unit,
+) {
+    val ready = compare as? FindDetailsSheetViewModel.Compare.Ready
+    val anyTicked = ready?.fields?.any { it.ticked && !it.locked && !it.same } == true
+    Button(onClick = onSave, enabled = canSave && anyTicked && !working) {
+        if (working) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(stringResource(Res.string.find_details_save_working), Modifier.padding(start = 8.dp))
+        } else Text(stringResource(Res.string.find_details_compare_save))
+    }
+}
+
+// ---------------------------------------------------------------- saved, and undo
+
+@Composable
+private fun SavedContent(source: String, undoing: FindDetailsSheetViewModel.Undoing) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+        if (undoing is FindDetailsSheetViewModel.Undoing.Done) {
+            Text(stringResource(Res.string.find_details_undone), style = MaterialTheme.typography.titleMedium)
+            return@Column
+        }
+        Text(stringResource(Res.string.find_details_saved_title, source), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(Res.string.find_details_saved_body), style = MaterialTheme.typography.bodyMedium)
+        UndoProgressOrProblem(undoing)
+    }
+}
+
+/** At the top of the search: the last save on this series, with Undo (also after a restart). */
+@Composable
+private fun UndoLine(vm: FindDetailsSheetViewModel) {
+    val undo by vm.undoCopy.collectAsState()
+    val undoing by vm.undoing.collectAsState()
+    if (undoing is FindDetailsSheetViewModel.Undoing.Done) {
+        InfoNote(stringResource(Res.string.find_details_undone), Modifier.padding(bottom = 12.dp))
+        return
+    }
+    val copy = undo ?: return
+    Column(Modifier.padding(bottom = 12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerLow, cornerShape(14.dp))
+                .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        ) {
+            Text(
+                stringResource(Res.string.find_details_undo_card, copy.source, dateText(copy.savedAt)),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { vm.undo() }, enabled = undoing !is FindDetailsSheetViewModel.Undoing.Working) {
+                Text(stringResource(Res.string.find_details_undo))
+            }
+        }
+        UndoProgressOrProblem(undoing)
+    }
+}
+
+@Composable
+private fun UndoProgressOrProblem(undoing: FindDetailsSheetViewModel.Undoing) {
+    when (undoing) {
+        FindDetailsSheetViewModel.Undoing.Working -> CircularProgressIndicator(Modifier.padding(top = 8.dp).size(20.dp))
+        is FindDetailsSheetViewModel.Undoing.Failed ->
+            ErrorNote(saveProblemText(undoing.problem), Modifier.padding(top = 8.dp))
+        else -> {}
+    }
+}
+
+@Composable
+private fun UndoAskDialog(check: UndoCheck, onUndo: () -> Unit, onCancel: () -> Unit) {
+    AppDialog(
+        modifier = Modifier.widthIn(max = 520.dp),
+        onDismissRequest = onCancel,
+        header = {
+            Text(
+                stringResource(Res.string.find_details_undo_ask_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
+            )
+        },
+        content = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 24.dp)) {
+                if (check.changedFields.isNotEmpty()) {
+                    val names = check.changedFields.map { stringResource(undoFieldName(it)) }.joinToString(", ")
+                    Text(stringResource(Res.string.find_details_undo_ask_fields, names))
+                }
+                if (check.changedBooks > 0) {
+                    Text(stringResource(Res.string.find_details_undo_ask_books, check.changedBooks))
+                }
+            }
+        },
+        controlButtons = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            ) {
+                TextButton(onClick = onCancel) { Text(stringResource(Res.string.find_details_cancel)) }
+                Button(onClick = onUndo) { Text(stringResource(Res.string.find_details_undo_anyway)) }
+            }
+        },
+    )
+}
+
+/** The undo copy's field names (as in the series' metadata file) in words. */
+private fun undoFieldName(field: String): StringResource = when (field) {
+    "title" -> Res.string.find_details_field_title
+    "summary" -> Res.string.find_details_field_summary
+    "status" -> Res.string.find_details_field_status
+    "readingDirection" -> Res.string.find_details_field_direction
+    "publisher" -> Res.string.find_details_field_publisher
+    "genres" -> Res.string.find_details_field_genres
+    "tags" -> Res.string.find_details_field_tags
+    "totalBookCount" -> Res.string.find_details_field_total
+    "alternateTitles" -> Res.string.find_details_field_alternative_titles
+    else -> Res.string.find_details_field_links
+}
+
+@Composable
+private fun saveProblemText(problem: FindDetailsSheetViewModel.SaveProblem): String = when (problem) {
+    FindDetailsSheetViewModel.SaveProblem.FolderMissing -> stringResource(Res.string.find_details_problem_folder)
+    FindDetailsSheetViewModel.SaveProblem.CantWrite -> stringResource(Res.string.find_details_problem_write)
+    is FindDetailsSheetViewModel.SaveProblem.Cover ->
+        stringResource(Res.string.find_details_problem_cover, problemText(problem.source, problem.problem))
+}
+
+/** "26 Nov 2026" in this device's time zone; the text as it is if it can't be read. */
+private fun dateText(iso: String): String = runCatching {
+    val date = Instant.parse(iso).toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val month = date.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
+    "${date.day} $month ${date.year}"
+}.getOrDefault(iso.take(10))
+
+@Composable
+private fun ErrorNote(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer, cornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     )
 }
 
@@ -389,7 +570,11 @@ private fun Cover(url: String?, width: Int) {
 // ---------------------------------------------------------------- the comparison
 
 @Composable
-private fun CompareContent(state: FindDetailsSheetViewModel.Compare, onToggle: (FieldChoice.Field, Boolean) -> Unit) {
+private fun CompareContent(
+    state: FindDetailsSheetViewModel.Compare,
+    canSave: Boolean,
+    onToggle: (FieldChoice.Field, Boolean) -> Unit,
+) {
     val uriHandler = LocalUriHandler.current
     val match = when (state) {
         is FindDetailsSheetViewModel.Compare.Loading -> state.match
@@ -458,7 +643,9 @@ private fun CompareContent(state: FindDetailsSheetViewModel.Compare, onToggle: (
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            InfoNote(stringResource(Res.string.find_details_compare_save_soon), Modifier.padding(top = 12.dp))
+            if (!canSave) {
+                InfoNote(stringResource(Res.string.find_details_compare_save_soon), Modifier.padding(top = 12.dp))
+            }
         }
         FindDetailsSheetViewModel.Compare.None -> {}
     }

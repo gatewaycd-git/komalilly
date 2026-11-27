@@ -862,3 +862,16 @@ automated tests, they are named.
   first), genres, best-ranked or most-voted tags, volume count, reading direction, cover, creators without
   translators) and compares them field by field: only empty fields are ticked to start with, locked fields are
   kept, fields already the same say so. Saving comes in step 4 (the button is there, switched off).
+- **Find details, step 4 (in progress, on branch metadata-finder): saving on local series, with undo.** Save takes
+  the ticked fields through the normal edit path (so they're edits, kept in `.komalilly/series.json` and Mylar's
+  `series.json`) and the cover into `.komalilly/cover.jpg|png|webp` and the app (`LocalSeriesDetails`). Before
+  anything changes, what the series had is written to `.komalilly/find-details-undo.json`; if anything fails after
+  that, what was done is put back and the undo copy removed, so a missing folder, a full card or a failed cover
+  download leaves the series exactly as it was, with a plain message. Undo goes back one save, also after a restart
+  or a reinstall: the sheet shows "Last saved from AniList on 26 Nov 2026 · Undo", and asks first when a saved field
+  was changed since or a book file was replaced. A reinstall takes the saved cover back in (the scanner reads
+  `.komalilly/cover.*`). Book fingerprints (SHA-256 with size and date) are worked out in the background after a
+  save, read in 64 KB pieces, kept in each book's `.komalilly/<book>.json` and taken back after a reinstall without
+  reading the file again. While the sheet is open the series page behind it shows the ticked fields and cover live;
+  only Save keeps them. A cover the app changes itself now drops the cached image, so it shows at once. Komga series
+  can't be saved yet (step 5).
