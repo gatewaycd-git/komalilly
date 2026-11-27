@@ -88,7 +88,8 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { if (vm.results.value is FindDetailsSheetViewModel.Results.Idle) vm.search() }
     val compare by vm.compare.collectAsState()
     val saving by vm.saving.collectAsState()
-    val canSave by vm.canSave.collectAsState()
+    val saveBlock by vm.saveBlock.collectAsState()
+    val canSave = saveBlock == null
     val undoing by vm.undoing.collectAsState()
     (undoing as? FindDetailsSheetViewModel.Undoing.Asking)?.let { asking ->
         UndoAskDialog(asking.check, onUndo = { vm.undo(force = true) }, onCancel = vm::cancelUndo)
@@ -117,7 +118,7 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
             Column(Modifier.padding(horizontal = 24.dp)) {
                 when {
                     saving is FindDetailsSheetViewModel.Saving.Saved ->
-                        SavedContent((saving as FindDetailsSheetViewModel.Saving.Saved).source, undoing)
+                        SavedContent((saving as FindDetailsSheetViewModel.Saving.Saved).source, undoing, vm.isKomga)
                     compare is FindDetailsSheetViewModel.Compare.None -> {
                         UndoLine(vm)
                         SearchContent(vm)
@@ -127,7 +128,7 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
                         (undoing as? FindDetailsSheetViewModel.Undoing.Done)?.let { done ->
                             InfoNote(stringResource(doneText(done)), Modifier.padding(bottom = 12.dp))
                         }
-                        CompareContent(compare, canSave, vm::toggle)
+                        CompareContent(compare, saveBlock, vm::toggle)
                         (saving as? FindDetailsSheetViewModel.Saving.Failed)?.let { failed ->
                             ErrorNote(saveProblemText(failed.problem), Modifier.padding(top = 12.dp))
                         }
@@ -190,14 +191,19 @@ private fun SaveButton(
 // ---------------------------------------------------------------- saved, and undo
 
 @Composable
-private fun SavedContent(source: String, undoing: FindDetailsSheetViewModel.Undoing) {
+private fun SavedContent(source: String, undoing: FindDetailsSheetViewModel.Undoing, isKomga: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
         if (undoing is FindDetailsSheetViewModel.Undoing.Done) {
             Text(stringResource(doneText(undoing)), style = MaterialTheme.typography.titleMedium)
             return@Column
         }
         Text(stringResource(Res.string.find_details_saved_title, source), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(Res.string.find_details_saved_body), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(
+                if (isKomga) Res.string.find_details_saved_body_komga else Res.string.find_details_saved_body,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         UndoProgressOrProblem(undoing)
     }
 }
@@ -339,8 +345,19 @@ private fun undoFieldName(field: String): StringResource = when (field) {
 private fun saveProblemText(problem: FindDetailsSheetViewModel.SaveProblem): String = when (problem) {
     FindDetailsSheetViewModel.SaveProblem.FolderMissing -> stringResource(Res.string.find_details_problem_folder)
     FindDetailsSheetViewModel.SaveProblem.CantWrite -> stringResource(Res.string.find_details_problem_write)
+    FindDetailsSheetViewModel.SaveProblem.ServerUnreachable -> stringResource(Res.string.find_details_problem_server)
+    FindDetailsSheetViewModel.SaveProblem.NotAllowed -> stringResource(Res.string.find_details_problem_not_allowed)
+    FindDetailsSheetViewModel.SaveProblem.ChangedOnServer -> stringResource(Res.string.find_details_problem_changed)
+    FindDetailsSheetViewModel.SaveProblem.PartlySaved -> stringResource(Res.string.find_details_problem_partly)
     is FindDetailsSheetViewModel.SaveProblem.Cover ->
         stringResource(Res.string.find_details_problem_cover, problemText(problem.source, problem.problem))
+}
+
+/** Why Save is off, in words. */
+private fun saveBlockText(block: FindDetailsSheetViewModel.SaveBlock): StringResource = when (block) {
+    FindDetailsSheetViewModel.SaveBlock.NOT_AVAILABLE -> Res.string.find_details_block_not_available
+    FindDetailsSheetViewModel.SaveBlock.OFFLINE -> Res.string.find_details_block_offline
+    FindDetailsSheetViewModel.SaveBlock.NOT_ADMIN -> Res.string.find_details_block_not_admin
 }
 
 /** "26 Nov 2026" in this device's time zone; the text as it is if it can't be read. */
@@ -632,7 +649,7 @@ private fun Cover(url: String?, width: Int) {
 @Composable
 private fun CompareContent(
     state: FindDetailsSheetViewModel.Compare,
-    canSave: Boolean,
+    saveBlock: FindDetailsSheetViewModel.SaveBlock?,
     onToggle: (FieldChoice.Field, Boolean) -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -703,8 +720,8 @@ private fun CompareContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!canSave) {
-                InfoNote(stringResource(Res.string.find_details_compare_save_soon), Modifier.padding(top = 12.dp))
+            saveBlock?.let { block ->
+                InfoNote(stringResource(saveBlockText(block)), Modifier.padding(top = 12.dp))
             }
         }
         FindDetailsSheetViewModel.Compare.None -> {}

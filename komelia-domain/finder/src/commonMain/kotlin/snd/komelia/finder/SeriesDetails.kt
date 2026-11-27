@@ -45,9 +45,13 @@ object SummaryText {
     )
     private val numeric = Regex("""&#(x?)([0-9a-fA-F]+);""")
 
+    // "[Official English Translation](https://...)" in MangaUpdates' summaries: the words stay, the address goes
+    private val markdownLink = Regex("""\[([^\]]+)\]\(https?://[^)\s]+\)""")
+
     fun plain(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
         var t = breaks.replace(raw, "\n")
+        t = markdownLink.replace(t) { it.groupValues[1] }
         t = tags.replace(t, "")
         t = bbCode.replace(t, "")
         entities.forEach { (k, v) -> t = t.replace(k, v) }

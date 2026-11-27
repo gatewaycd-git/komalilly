@@ -29,6 +29,7 @@ import snd.komga.client.common.KomgaWebLink
 import snd.komga.client.common.PatchValue
 import snd.komga.client.series.KomgaAlternativeTitle
 import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.series.KomgaSeriesMetadata
 import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 import snd.komga.client.series.KomgaSeriesStatus
 import snd.komga.client.sse.KomgaEvent
@@ -37,16 +38,60 @@ import kotlin.uuid.Uuid
 
 private val logger = KotlinLogging.logger { }
 
-/** Why details couldn't be saved to (or put back on) a local series. Nothing was changed. */
-sealed class LocalSaveProblem(message: String) : Exception(message) {
+/**
+ * Why Find details couldn't save (or put back) details on a series. Nothing was changed, except for
+ * [PartlySaved].
+ */
+sealed class DetailsSaveProblem(message: String) : Exception(message) {
     /** The library's folder isn't there: a card or drive taken out, or the app's access to it removed. */
-    class FolderMissing : LocalSaveProblem("The series folder can't be reached")
+    class FolderMissing : DetailsSaveProblem("The series folder can't be reached")
 
     /** Writing next to the books failed: the storage is full or read-only. */
-    class CantWrite(cause: Throwable) : LocalSaveProblem("Can't write in the series folder: ${cause.message}")
+    class CantWrite(cause: Throwable) : DetailsSaveProblem("Can't write in the series folder: ${cause.message}")
 
     /** There's no undo copy (already undone, or never saved). */
-    class NothingToUndo : LocalSaveProblem("Nothing to undo")
+    class NothingToUndo : DetailsSaveProblem("Nothing to undo")
+
+    /** Komga didn't answer (down, or no connection). */
+    class ServerUnreachable : DetailsSaveProblem("The server can't be reached")
+
+    /** Komga refused: the signed-in user isn't (or is no longer) an admin. */
+    class NotAllowed : DetailsSaveProblem("Only an admin can change series on this server")
+
+    /** Someone changed the series on the server since the comparison was made: look again first. */
+    class ChangedOnServer : DetailsSaveProblem("The series was changed on the server meanwhile")
+
+    /**
+     * Komga stopped answering halfway and what was done couldn't be put back: the series may be partly changed. The
+     * undo copy is kept, so Undo puts it right once the server answers again.
+     */
+    class PartlySaved : DetailsSaveProblem("The series may be partly changed")
+}
+
+/**
+ * Saving found details on a series, with undo and restore: [LocalSeriesDetails] for local libraries (copies next to
+ * the books), `KomgaSeriesDetails` for Komga series (copies in the app's database). Each throws [DetailsSaveProblem].
+ */
+interface DetailsSaver {
+    suspend fun undoCopy(seriesId: KomgaSeriesId): DetailsUndoCopy?
+    suspend fun originalCopy(seriesId: KomgaSeriesId): DetailsUndoCopy?
+
+    /**
+     * Saves [request] (the ticked fields) and [cover]. [seen] is the series' details the comparison was made with:
+     * a Komga series changed since by someone else isn't overwritten ([DetailsSaveProblem.ChangedOnServer]).
+     */
+    suspend fun save(
+        seriesId: KomgaSeriesId,
+        request: KomgaSeriesMetadataUpdateRequest,
+        cover: ByteArray?,
+        source: String,
+        sourceUrl: String?,
+        seen: KomgaSeriesMetadata? = null,
+    )
+
+    suspend fun checkUndo(seriesId: KomgaSeriesId): UndoCheck
+    suspend fun undo(seriesId: KomgaSeriesId)
+    suspend fun restoreOriginal(seriesId: KomgaSeriesId)
 }
 
 /**
@@ -70,6 +115,8 @@ data class DetailsUndoCopy(
     val books: List<UndoBook> = emptyList(),
     /** This save was the series' first Find details save: undoing it leaves nothing to restore either. */
     val first: Boolean = false,
+    /** In an original copy of a Komga series: every cover Find details uploaded since, removed by restore. */
+    val addedCoverIds: List<String> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "komalilly-details-undo"
@@ -117,7 +164,7 @@ class LocalSeriesDetails(
     private val scope: CoroutineScope,
     private val clock: Clock = Clock.System,
     private val io: CoroutineDispatcher = localIoDispatcher,
-) {
+) : DetailsSaver {
     private val mutex = Mutex()
     private val fingerprintMutex = Mutex()
 
@@ -128,7 +175,7 @@ class LocalSeriesDetails(
     }
 
     /** The undo copy of the last Find details save on the series, or null. */
-    suspend fun undoCopy(seriesId: KomgaSeriesId): DetailsUndoCopy? {
+    override suspend fun undoCopy(seriesId: KomgaSeriesId): DetailsUndoCopy? {
         val found = series.find(seriesId) ?: return null
         return withContext(io) { readCopy(found, UNDO_FILE) }
     }
@@ -138,25 +185,26 @@ class LocalSeriesDetails(
      * had), with [DetailsUndoCopy.fields] grown to every field any save since changed. Null when Find details never
      * saved on it, or it was restored or the first save undone.
      */
-    suspend fun originalCopy(seriesId: KomgaSeriesId): DetailsUndoCopy? {
+    override suspend fun originalCopy(seriesId: KomgaSeriesId): DetailsUndoCopy? {
         val found = series.find(seriesId) ?: return null
         return withContext(io) { readCopy(found, ORIGINAL_FILE) }
     }
 
     /**
      * Saves [request] (the ticked fields) and [cover] on the series. [source] and [sourceUrl] say where they came from.
-     * Throws [LocalSaveProblem] with nothing changed.
+     * Throws [DetailsSaveProblem] with nothing changed.
      */
-    suspend fun save(
+    override suspend fun save(
         seriesId: KomgaSeriesId,
         request: KomgaSeriesMetadataUpdateRequest,
         cover: ByteArray?,
         source: String,
         sourceUrl: String?,
+        seen: KomgaSeriesMetadata?,
     ) = mutex.withLock {
-        val found = series.find(seriesId) ?: throw LocalSaveProblem.FolderMissing()
+        val found = series.find(seriesId) ?: throw DetailsSaveProblem.FolderMissing()
         val metadata = checkNotNull(seriesMetadata.find(seriesId)) { "Series $seriesId has no details" }
-        if (!access.isReachable(found.url)) throw LocalSaveProblem.FolderMissing()
+        if (!access.isReachable(found.url)) throw DetailsSaveProblem.FolderMissing()
         val bookList = books.findAllNotDeleted(seriesId)
 
         // 1. the undo copy, before anything changes
@@ -197,7 +245,7 @@ class LocalSeriesDetails(
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             logger.warn(e) { "Find details: saving failed, putting the series back" }
-            runCatching { putBack(found, undo, metadata) }.onFailure { logger.warn(it) { "Can't put the series back" } }
+            runCatching { putBack(found, undo) }.onFailure { logger.warn(it) { "Can't put the series back" } }
             // nothing was saved, so there's nothing to undo, and the original copy stays as it was
             runCatching {
                 withContext(io) {
@@ -206,16 +254,17 @@ class LocalSeriesDetails(
                     else writeCopy(folder, ORIGINAL_FILE, originalBefore)
                 }
             }
-            throw e as? LocalSaveProblem ?: LocalSaveProblem.CantWrite(e)
+            throw e as? DetailsSaveProblem ?: DetailsSaveProblem.CantWrite(e)
         }
         events.emit(KomgaEvent.SeriesChanged(seriesId, found.libraryId))
         scope.launch { fingerprint(seriesId) }
+        Unit
     }
 
     /** What changed since the save: fields edited again, and books whose files were replaced. */
-    suspend fun checkUndo(seriesId: KomgaSeriesId): UndoCheck {
-        val found = series.find(seriesId) ?: throw LocalSaveProblem.NothingToUndo()
-        val undo = withContext(io) { readCopy(found, UNDO_FILE) } ?: throw LocalSaveProblem.NothingToUndo()
+    override suspend fun checkUndo(seriesId: KomgaSeriesId): UndoCheck {
+        val found = series.find(seriesId) ?: throw DetailsSaveProblem.NothingToUndo()
+        val undo = withContext(io) { readCopy(found, UNDO_FILE) } ?: throw DetailsSaveProblem.NothingToUndo()
         val now = seriesMetadata.find(seriesId)?.snapshot()
         val changedFields = undo.after?.let { after ->
             if (now == null) emptyList() else undo.fields.filter { valueOf(now, it) != valueOf(after, it) }
@@ -230,13 +279,13 @@ class LocalSeriesDetails(
     }
 
     /** Puts back what the series had before the last Find details save, cover included, and drops the undo copy. */
-    suspend fun undo(seriesId: KomgaSeriesId) = mutex.withLock {
-        val found = series.find(seriesId) ?: throw LocalSaveProblem.NothingToUndo()
-        if (!access.isReachable(found.url)) throw LocalSaveProblem.FolderMissing()
-        val undo = withContext(io) { readCopy(found, UNDO_FILE) } ?: throw LocalSaveProblem.NothingToUndo()
+    override suspend fun undo(seriesId: KomgaSeriesId) = mutex.withLock {
+        val found = series.find(seriesId) ?: throw DetailsSaveProblem.NothingToUndo()
+        if (!access.isReachable(found.url)) throw DetailsSaveProblem.FolderMissing()
+        val undo = withContext(io) { readCopy(found, UNDO_FILE) } ?: throw DetailsSaveProblem.NothingToUndo()
         val metadata = checkNotNull(seriesMetadata.find(seriesId)) { "Series $seriesId has no details" }
         try {
-            putBack(found, undo, metadata)
+            putBack(found, undo)
             val folder = writeOrFail { metadataFolder(found) }
             writeOrFail {
                 access.deleteFile(folder, UNDO_FILE)
@@ -245,7 +294,7 @@ class LocalSeriesDetails(
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            throw e as? LocalSaveProblem ?: LocalSaveProblem.CantWrite(e)
+            throw e as? DetailsSaveProblem ?: DetailsSaveProblem.CantWrite(e)
         }
         events.emit(KomgaEvent.SeriesChanged(seriesId, found.libraryId))
     }
@@ -254,13 +303,13 @@ class LocalSeriesDetails(
      * Restore default: every field any Find details save changed goes back to what it was before the first one, the
      * covers Find details saved are removed (the cover from before comes back), and both copies are dropped.
      */
-    suspend fun restoreOriginal(seriesId: KomgaSeriesId) = mutex.withLock {
-        val found = series.find(seriesId) ?: throw LocalSaveProblem.NothingToUndo()
-        if (!access.isReachable(found.url)) throw LocalSaveProblem.FolderMissing()
-        val original = withContext(io) { readCopy(found, ORIGINAL_FILE) } ?: throw LocalSaveProblem.NothingToUndo()
+    override suspend fun restoreOriginal(seriesId: KomgaSeriesId) = mutex.withLock {
+        val found = series.find(seriesId) ?: throw DetailsSaveProblem.NothingToUndo()
+        if (!access.isReachable(found.url)) throw DetailsSaveProblem.FolderMissing()
+        val original = withContext(io) { readCopy(found, ORIGINAL_FILE) } ?: throw DetailsSaveProblem.NothingToUndo()
         val metadata = checkNotNull(seriesMetadata.find(seriesId)) { "Series $seriesId has no details" }
         try {
-            if (original.fields.isNotEmpty()) updateMetadata.run(seriesId, restoreRequest(original, metadata))
+            if (original.fields.isNotEmpty()) updateMetadata.run(seriesId, original.restoreRequest())
             // a local series' own cover can only have come from Find details
             val keep = original.cover?.previousThumbnailId
             thumbnails.findAllBySeriesIdAndType(seriesId, OfflineThumbnailSeries.Type.USER_UPLOADED)
@@ -279,7 +328,7 @@ class LocalSeriesDetails(
             writeOrFail { writer.writeSeries(seriesId) }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            throw e as? LocalSaveProblem ?: LocalSaveProblem.CantWrite(e)
+            throw e as? DetailsSaveProblem ?: DetailsSaveProblem.CantWrite(e)
         }
         events.emit(KomgaEvent.SeriesChanged(seriesId, found.libraryId))
     }
@@ -297,8 +346,8 @@ class LocalSeriesDetails(
         )
 
     /** The undo copy's fields and cover put back, as far as they were applied. */
-    private suspend fun putBack(found: OfflineSeries, undo: DetailsUndoCopy, now: OfflineSeriesMetadata) {
-        if (undo.fields.isNotEmpty()) updateMetadata.run(found.id, restoreRequest(undo, now))
+    private suspend fun putBack(found: OfflineSeries, undo: DetailsUndoCopy) {
+        if (undo.fields.isNotEmpty()) updateMetadata.run(found.id, undo.restoreRequest())
         undo.cover?.let { putBackCover(found, it) }
         writeOrFail { writer.writeSeries(found.id) }
     }
@@ -334,44 +383,6 @@ class LocalSeriesDetails(
         }
     }
 
-    /** A request that puts each changed field back as it was, edited ("locked") or not. */
-    private fun restoreRequest(undo: DetailsUndoCopy, now: OfflineSeriesMetadata): KomgaSeriesMetadataUpdateRequest {
-        val b = undo.before
-        val f = undo.fields.toSet()
-        fun lock(field: String) = if (field in f) PatchValue.Some(field in b.locked) else PatchValue.Unset
-        fun <T> value(field: String, v: T?): PatchValue<T> = when {
-            field !in f -> PatchValue.Unset
-            v == null -> PatchValue.None
-            else -> PatchValue.Some(v)
-        }
-        return KomgaSeriesMetadataUpdateRequest(
-            title = value("title", b.title ?: now.title),
-            titleLock = lock("title"),
-            summary = value("summary", b.summary),
-            summaryLock = lock("summary"),
-            status = value("status", b.status?.let { s -> KomgaSeriesStatus.entries.firstOrNull { it.name == s } }),
-            statusLock = lock("status"),
-            readingDirection = value(
-                "readingDirection",
-                b.readingDirection?.let { d -> KomgaReadingDirection.entries.firstOrNull { it.name == d } },
-            ),
-            readingDirectionLock = lock("readingDirection"),
-            publisher = value("publisher", b.publisher),
-            publisherLock = lock("publisher"),
-            genres = value("genres", b.genres.orEmpty()),
-            genresLock = lock("genres"),
-            tags = value("tags", b.tags.orEmpty()),
-            tagsLock = lock("tags"),
-            totalBookCount = value("totalBookCount", b.totalBookCount),
-            totalBookCountLock = lock("totalBookCount"),
-            alternateTitles = value(
-                "alternateTitles", b.alternateTitles.orEmpty().map { KomgaAlternativeTitle(it.label, it.title) },
-            ),
-            alternateTitlesLock = lock("alternateTitles"),
-            links = value("links", b.links.orEmpty().map { KomgaWebLink(it.label, it.url) }),
-            linksLock = lock("links"),
-        )
-    }
 
     /** Works out the fingerprints the series' books don't have yet, one book at a time, and keeps them. */
     suspend fun fingerprint(seriesId: KomgaSeriesId) = fingerprintMutex.withLock {
@@ -435,7 +446,7 @@ class LocalSeriesDetails(
 
     private suspend fun metadataFolder(found: OfflineSeries): String = withContext(io) {
         access.childFolder(found.url, LocalSidecars.FOLDER, create = true)
-    } ?: throw LocalSaveProblem.CantWrite(IllegalStateException("can't make the .komalilly folder"))
+    } ?: throw DetailsSaveProblem.CantWrite(IllegalStateException("can't make the .komalilly folder"))
 
     private suspend fun readCopy(found: OfflineSeries, name: String): DetailsUndoCopy? {
         val folder = access.childFolder(found.url, LocalSidecars.FOLDER, create = false) ?: return null
@@ -450,12 +461,12 @@ class LocalSeriesDetails(
         access.writeFile(folder, name, text.encodeToByteArray())
     }
 
-    /** File work on the IO threads; any failure is a [LocalSaveProblem.CantWrite]. */
+    /** File work on the IO threads; any failure is a [DetailsSaveProblem.CantWrite]. */
     private suspend fun <T> writeOrFail(block: suspend () -> T): T = try {
         withContext(io) { block() }
     } catch (e: Exception) {
-        if (e is CancellationException || e is LocalSaveProblem) throw e
-        throw LocalSaveProblem.CantWrite(e)
+        if (e is CancellationException || e is DetailsSaveProblem) throw e
+        throw DetailsSaveProblem.CantWrite(e)
     }
 
     private fun OfflineSeriesMetadata.snapshot(): SeriesSidecarMetadata =
@@ -497,6 +508,45 @@ class LocalSeriesDetails(
             else -> "jpg"
         }
     }
+}
+
+/** A request that puts each changed field back as it was, edited ("locked") or not. */
+fun DetailsUndoCopy.restoreRequest(): KomgaSeriesMetadataUpdateRequest {
+    val b = before
+    val f = fields.toSet()
+    fun lock(field: String) = if (field in f) PatchValue.Some(field in b.locked) else PatchValue.Unset
+    fun <T> value(field: String, v: T?): PatchValue<T> = when {
+        field !in f -> PatchValue.Unset
+        v == null -> PatchValue.None
+        else -> PatchValue.Some(v)
+    }
+    return KomgaSeriesMetadataUpdateRequest(
+        title = value("title", b.title),
+        titleLock = lock("title"),
+        summary = value("summary", b.summary),
+        summaryLock = lock("summary"),
+        status = value("status", b.status?.let { s -> KomgaSeriesStatus.entries.firstOrNull { it.name == s } }),
+        statusLock = lock("status"),
+        readingDirection = value(
+            "readingDirection",
+            b.readingDirection?.let { d -> KomgaReadingDirection.entries.firstOrNull { it.name == d } },
+        ),
+        readingDirectionLock = lock("readingDirection"),
+        publisher = value("publisher", b.publisher),
+        publisherLock = lock("publisher"),
+        genres = value("genres", b.genres.orEmpty()),
+        genresLock = lock("genres"),
+        tags = value("tags", b.tags.orEmpty()),
+        tagsLock = lock("tags"),
+        totalBookCount = value("totalBookCount", b.totalBookCount),
+        totalBookCountLock = lock("totalBookCount"),
+        alternateTitles = value(
+            "alternateTitles", b.alternateTitles.orEmpty().map { KomgaAlternativeTitle(it.label, it.title) },
+        ),
+        alternateTitlesLock = lock("alternateTitles"),
+        links = value("links", b.links.orEmpty().map { KomgaWebLink(it.label, it.url) }),
+        linksLock = lock("links"),
+    )
 }
 
 /** The cover Find details keeps in a series' `.komalilly` folder: `cover.jpg`, `cover.png` or `cover.webp`. */

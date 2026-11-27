@@ -29,4 +29,6 @@ data class AppRepositories(
     val secretsRepository: SecretsRepository,
     val komfSettingsRepository: KomfSettingsRepository,
     val homeScreenFilterRepository: HomeScreenFilterRepository,
+    /** fork: Find details' copies for Komga series; null where Find details isn't available (the web app). */
+    val findDetailsCopiesRepository: snd.komelia.finder.FindDetailsCopiesRepository? = null,
 )

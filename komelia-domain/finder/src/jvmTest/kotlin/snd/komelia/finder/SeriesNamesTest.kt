@@ -67,4 +67,15 @@ class SeriesNamesTest {
         assertTrue(s("spy x family", "spy family") > 0.7, "close spellings stay close")
         assertTrue(s("one piece", "one peice") > 0.5, "a small typo stays close")
     }
+
+    @Test
+    fun `summaries keep a link's words, not its address`() {
+        assertEquals(
+            "They're not on the same page.\n\nOfficial English Translation",
+            SummaryText.plain(
+                "They're not on the same page.\n\n[Official English Translation](https://mangaplanet.com/comic/642b)",
+            ),
+        )
+        assertEquals("[not a link]", SummaryText.plain("[not a link]"))
+    }
 }

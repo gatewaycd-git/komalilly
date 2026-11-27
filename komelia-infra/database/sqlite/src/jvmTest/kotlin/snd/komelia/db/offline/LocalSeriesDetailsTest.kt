@@ -7,7 +7,7 @@ import snd.komelia.offline.local.LocalArchiveReader
 import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.local.LocalFolderAccess
 import snd.komelia.offline.local.LocalLibraryScanner
-import snd.komelia.offline.local.LocalSaveProblem
+import snd.komelia.offline.local.DetailsSaveProblem
 import snd.komelia.offline.local.LocalSeriesDetails
 import snd.komelia.offline.local.LocalSidecars
 import snd.komelia.offline.local.model.LocalLibrary
@@ -219,7 +219,7 @@ class LocalSeriesDetailsTest {
         val app = Install()
         val before = app.metadata()
         seriesFolder.deleteRecursively()
-        assertFailsWith<LocalSaveProblem.FolderMissing> { app.save(cover = jpeg) }
+        assertFailsWith<DetailsSaveProblem.FolderMissing> { app.save(cover = jpeg) }
         assertEquals(before, app.metadata())
         assertNull(app.selectedCover())
     }
@@ -231,7 +231,7 @@ class LocalSeriesDetailsTest {
         val before = app.metadata()
         // a file where the .komalilly folder should be: the folder can't be made
         meta.writeText("in the way")
-        assertFailsWith<LocalSaveProblem.CantWrite> { app.save(cover = jpeg) }
+        assertFailsWith<DetailsSaveProblem.CantWrite> { app.save(cover = jpeg) }
         assertEquals(before, app.metadata())
         assertNull(app.selectedCover())
     }
@@ -243,7 +243,7 @@ class LocalSeriesDetailsTest {
         val before = app.metadata()
         // the cover can't be written: a non-empty folder is in its place
         meta.resolve("cover.jpg").apply { mkdirs() }.resolve("x").writeText("x")
-        assertFailsWith<LocalSaveProblem.CantWrite> { app.save(cover = jpeg) }
+        assertFailsWith<DetailsSaveProblem.CantWrite> { app.save(cover = jpeg) }
         assertEquals(before, app.metadata())
         assertNull(app.selectedCover())
         assertFalse(undoFile().exists(), "nothing was saved, so nothing to undo")
@@ -342,7 +342,7 @@ class LocalSeriesDetailsTest {
         app.save()
         val text = originalFile().readText()
         meta.resolve("cover.jpg").apply { mkdirs() }.resolve("x").writeText("x")
-        assertFailsWith<LocalSaveProblem.CantWrite> {
+        assertFailsWith<DetailsSaveProblem.CantWrite> {
             app.save(request = KomgaSeriesMetadataUpdateRequest(tags = PatchValue.Some(listOf("x"))), cover = jpeg)
         }
         assertEquals(text, originalFile().readText())

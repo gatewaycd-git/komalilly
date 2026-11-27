@@ -889,3 +889,15 @@ automated tests, they are named.
   old one); an ISBN needs a correct check digit; language must be a code such as en or zh-Hant; age rating 0 or
   more; total books 1 or more; links need a web address. Each problem shows under its field and Save stays off
   until it's fixed (book, series, one-shot and series bulk edit dialogs; `MetadataChecks`).
+- **Find details, step 5 (on branch metadata-finder): saving on Komga series, with undo and restore.** For admins
+  while online (otherwise the sheet says why Save is off). `KomgaSeriesDetails` reads the series fresh first: if
+  someone changed it on the server since the comparison was made, nothing is written and the comparison is redone
+  from the server's version. Then the undo copy is kept on this device (new table `FindDetailsCopies`, V46, per
+  server and series), the cover is uploaded and the ticked fields written, each locked so a Komga refresh doesn't
+  replace them. A failure puts back what was done (only what actually differs on the server); if the server stops
+  answering even for that, the save is reported as partly done and the undo copy kept, so Undo puts it right once
+  the server is back. Undo selects the old cover again and removes the uploaded one; Restore default (before Find
+  details) removes every cover Find details uploaded. Local and Komga saving share one `DetailsSaver` interface and
+  `DetailsSaveProblem`. Also: fields Find details locked itself can be replaced by a later Find details save
+  (unticked to start; the user's own locks stay protected), and "[words](https://…)" links in summaries become
+  just the words.

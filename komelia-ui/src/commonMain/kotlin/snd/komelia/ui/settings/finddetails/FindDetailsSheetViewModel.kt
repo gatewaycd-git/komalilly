@@ -12,7 +12,8 @@ import kotlinx.coroutines.launch
 import snd.komelia.finder.FindDetails
 import snd.komelia.finder.FinderSource
 import snd.komelia.offline.local.DetailsUndoCopy
-import snd.komelia.offline.local.LocalSaveProblem
+import snd.komelia.offline.local.DetailsSaveProblem
+import snd.komelia.offline.local.DetailsSaver
 import snd.komelia.offline.local.LocalSeriesDetails
 import snd.komelia.offline.local.UndoCheck
 import snd.komelia.finder.Match
@@ -37,6 +38,10 @@ class FindDetailsSheetViewModel(
     private val seriesApi: KomgaSeriesApi,
     /** Saving on local series; null without the offline part (the web app). */
     private val localDetails: LocalSeriesDetails?,
+    /** Saving on Komga series; null without a place for its copies (the web app). */
+    private val komgaDetails: DetailsSaver?,
+    /** Why a Komga series can't be saved to right now (offline, not an admin), or null when it can. */
+    private val komgaBlock: StateFlow<SaveBlock?>,
     initial: KomeliaSeries,
     private val scope: CoroutineScope,
     /** The series' cover changed (saved or undone): drop the cached one so every screen shows the new one. */
@@ -72,8 +77,16 @@ class FindDetailsSheetViewModel(
 
     val compare = MutableStateFlow<Compare>(Compare.None)
 
-    /** Whether the series is in a local library: only those can be saved to yet (Komga series: step 5). */
-    val canSave = MutableStateFlow(false)
+    /** Why Save is off for this series, or null when it can be saved (a local series, or Komga as an admin). */
+    val saveBlock = MutableStateFlow<SaveBlock?>(SaveBlock.NOT_AVAILABLE)
+
+    enum class SaveBlock { NOT_AVAILABLE, OFFLINE, NOT_ADMIN }
+
+    /** The local or Komga saver for this series, once known. */
+    private var saver: DetailsSaver? = null
+
+    /** A Komga series: its copies are kept on this device, not next to the books. */
+    val isKomga: Boolean get() = saver != null && saver !is LocalSeriesDetails
 
     /** The undo copy of the last save on this series, shown at the top of the sheet. */
     val undoCopy = MutableStateFlow<DetailsUndoCopy?>(null)
@@ -91,6 +104,10 @@ class FindDetailsSheetViewModel(
     sealed interface SaveProblem {
         data object FolderMissing : SaveProblem
         data object CantWrite : SaveProblem
+        data object ServerUnreachable : SaveProblem
+        data object NotAllowed : SaveProblem
+        data object ChangedOnServer : SaveProblem
+        data object PartlySaved : SaveProblem
         data class Cover(val source: FinderSource, val problem: SourceProblem) : SaveProblem
     }
 
@@ -128,9 +145,17 @@ class FindDetailsSheetViewModel(
             }
         }
         scope.launch {
-            val local = localDetails ?: return@launch
-            canSave.value = local.isLocal(series.id)
-            if (canSave.value) reloadCopies(local)
+            val local = localDetails?.takeIf { it.isLocal(series.id) }
+            if (local != null) {
+                saver = local
+                saveBlock.value = null
+                reloadCopies(local)
+                return@launch
+            }
+            val komga = komgaDetails ?: return@launch
+            saver = komga
+            launch { komgaBlock.collect { saveBlock.value = it } }
+            runCatching { reloadCopies(komga) }
         }
     }
 
@@ -159,7 +184,7 @@ class FindDetailsSheetViewModel(
             compare.value = Compare.Loading(match)
             compare.value = try {
                 val details = findDetails.finder.details(match.series)
-                Compare.Ready(match, details, FieldChoice.compare(series, details))
+                Compare.Ready(match, details, compareWith(details))
             } catch (e: SourceProblem) {
                 Compare.Failed(match, e)
             }
@@ -177,8 +202,8 @@ class FindDetailsSheetViewModel(
      */
     fun save() {
         val c = compare.value as? Compare.Ready ?: return
-        val local = localDetails ?: return
-        if (saving.value is Saving.Working) return
+        val saver = saver ?: return
+        if (saving.value is Saving.Working || saveBlock.value != null) return
         scope.launch {
             saving.value = Saving.Working
             val ticked = c.fields.filter { it.ticked && !it.locked && !it.same }.map { it.field }.toSet()
@@ -192,20 +217,28 @@ class FindDetailsSheetViewModel(
                 }
             } else null
             saving.value = try {
-                local.save(
+                saver.save(
                     seriesId = series.id,
                     request = FieldChoice.request(series, c.details, ticked),
                     cover = cover,
                     source = source.displayName,
                     sourceUrl = c.match.series.url,
+                    seen = series.metadata,
                 )
-                reloadCopies(local)
+                reloadCopies(saver)
                 refreshSeries()
                 // the page now shows the saved details themselves
                 FindDetailsPreview.clear(series.id)
                 if (cover != null) onCoverChanged()
                 Saving.Saved(source.displayName)
-            } catch (e: LocalSaveProblem) {
+            } catch (e: DetailsSaveProblem) {
+                when (e) {
+                    // look again: the comparison now starts from the series as it is on the server
+                    is DetailsSaveProblem.ChangedOnServer -> { refreshSeries(); afterUndo() }
+                    // Undo is offered to put it right once the server answers
+                    is DetailsSaveProblem.PartlySaved -> runCatching { reloadCopies(saver) }
+                    else -> {}
+                }
                 Saving.Failed(problemOf(e))
             }
         }
@@ -217,7 +250,7 @@ class FindDetailsSheetViewModel(
 
     /** Undo: puts back what the series had before the last save; asks first when something changed since. */
     fun undo(force: Boolean = false) {
-        val local = localDetails ?: return
+        val local = saver ?: return
         if (undoing.value is Undoing.Working) return
         scope.launch {
             undoing.value = Undoing.Working
@@ -230,10 +263,10 @@ class FindDetailsSheetViewModel(
                     afterPutBack(local)
                     Undoing.Done(restored = false)
                 }
-            } catch (_: LocalSaveProblem.NothingToUndo) {
+            } catch (_: DetailsSaveProblem.NothingToUndo) {
                 reloadCopies(local)
                 Undoing.Idle
-            } catch (e: LocalSaveProblem) {
+            } catch (e: DetailsSaveProblem) {
                 Undoing.Failed(problemOf(e))
             }
         }
@@ -247,17 +280,17 @@ class FindDetailsSheetViewModel(
 
     /** Puts back what the series had before Find details first changed it, and drops both copies. */
     fun restore() {
-        val local = localDetails ?: return
+        val local = saver ?: return
         scope.launch {
             undoing.value = Undoing.Working
             undoing.value = try {
                 local.restoreOriginal(series.id)
                 afterPutBack(local)
                 Undoing.Done(restored = true)
-            } catch (_: LocalSaveProblem.NothingToUndo) {
+            } catch (_: DetailsSaveProblem.NothingToUndo) {
                 reloadCopies(local)
                 Undoing.Idle
-            } catch (e: LocalSaveProblem) {
+            } catch (e: DetailsSaveProblem) {
                 Undoing.Failed(problemOf(e))
             }
         }
@@ -267,18 +300,28 @@ class FindDetailsSheetViewModel(
     fun canRestore(undo: DetailsUndoCopy?, original: DetailsUndoCopy?): Boolean =
         original != null && (undo == null || !undo.first)
 
-    private suspend fun reloadCopies(local: LocalSeriesDetails) {
+    private suspend fun reloadCopies(local: DetailsSaver) {
         undoCopy.value = local.undoCopy(series.id)
         originalCopy.value = local.originalCopy(series.id)
     }
 
-    private suspend fun afterPutBack(local: LocalSeriesDetails) {
+    private suspend fun afterPutBack(local: DetailsSaver) {
         FindDetailsPreview.clear(series.id)
         onCoverChanged()
         reloadCopies(local)
         refreshSeries()
         afterUndo()
         saving.value = Saving.Idle
+    }
+
+    /**
+     * The comparison with [details]. Fields Find details locked itself (changed since before its first save, and not
+     * locked then) can be replaced again; locks the user set are kept.
+     */
+    private fun compareWith(details: SeriesDetails): List<FieldChoice> {
+        val original = originalCopy.value
+        val own = original?.let { o -> o.fields.filter { it !in o.before.locked }.toSet() }.orEmpty()
+        return FieldChoice.compare(FieldChoice.withoutOwnLocks(series, own), details)
     }
 
     private suspend fun refreshSeries() {
@@ -296,7 +339,7 @@ class FindDetailsSheetViewModel(
     private fun afterUndo() {
         val c = compare.value
         when {
-            c is Compare.Ready -> compare.value = c.copy(fields = FieldChoice.compare(series, c.details))
+            c is Compare.Ready -> compare.value = c.copy(fields = compareWith(c.details))
             results.value is Results.Done -> search(query.value)
         }
     }
@@ -305,8 +348,12 @@ class FindDetailsSheetViewModel(
         undoing.value = Undoing.Idle
     }
 
-    private fun problemOf(e: LocalSaveProblem): SaveProblem = when (e) {
-        is LocalSaveProblem.FolderMissing -> SaveProblem.FolderMissing
+    private fun problemOf(e: DetailsSaveProblem): SaveProblem = when (e) {
+        is DetailsSaveProblem.FolderMissing -> SaveProblem.FolderMissing
+        is DetailsSaveProblem.ServerUnreachable -> SaveProblem.ServerUnreachable
+        is DetailsSaveProblem.NotAllowed -> SaveProblem.NotAllowed
+        is DetailsSaveProblem.ChangedOnServer -> SaveProblem.ChangedOnServer
+        is DetailsSaveProblem.PartlySaved -> SaveProblem.PartlySaved
         else -> SaveProblem.CantWrite
     }
 

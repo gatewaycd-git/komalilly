@@ -164,6 +164,7 @@ class AndroidAppModule(
                 )
             },
             fontsRepository = ExposedUserFontsRepository(databases.app),
+            findDetailsCopiesRepository = snd.komelia.db.finddetails.ExposedFindDetailsCopiesRepository(databases.app),
             colorCurvesPresetsRepository = ExposedColorCurvesPresetRepository(databases.app),
             colorLevelsPresetRepository = ExposedColorLevelsPresetRepository(databases.app),
             bookColorCorrectionRepository = ExposedBookColorCorrectionRepository(databases.app),

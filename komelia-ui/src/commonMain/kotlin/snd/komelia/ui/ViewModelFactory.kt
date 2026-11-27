@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.settings.finddetails.FindDetailsSheetViewModel.SaveBlock as FindDetailsBlock
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filterNotNull
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.ui.settings.local.LocalLibrariesViewModel
@@ -951,6 +954,26 @@ class ViewModelFactory(
         bookApi = komgaApi.bookApi,
         seriesApi = komgaApi.seriesApi,
         localDetails = dependencies.offlineDependencies?.localSeriesDetails,
+        komgaDetails = appRepositories.findDetailsCopiesRepository?.let { copies ->
+            snd.komelia.finder.KomgaSeriesDetails(
+                seriesApi = komgaApi.seriesApi,
+                bookApi = komgaApi.bookApi,
+                copies = copies,
+                server = { appRepositories.settingsRepository.getServerUrl().first() },
+            )
+        },
+        komgaBlock = kotlinx.coroutines.flow.combine(
+            dependencies.isOffline,
+            dependencies.serverDownFallback,
+            dependencies.komgaSharedState.authenticatedUser,
+        ) { offline, serverDown, user ->
+            // Komga series are saved on the server, by an admin
+            when {
+                offline || serverDown -> FindDetailsBlock.OFFLINE
+                user?.roleAdmin() != true -> FindDetailsBlock.NOT_ADMIN
+                else -> null
+            }
+        }.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null),
         initial = series,
         scope = scope,
         onCoverChanged = {

@@ -83,6 +83,29 @@ data class FieldChoice(
             )
         }
 
+        /**
+         * The series with the locks Find details set itself taken off ([fields], by their names in the copies), so a
+         * later Find details save can replace those fields too (unticked to start); locks the user set stay.
+         */
+        fun withoutOwnLocks(series: KomeliaSeries, fields: Set<String>): KomeliaSeries {
+            if (fields.isEmpty()) return series
+            val m = series.metadata
+            return series.copy(
+                metadata = m.copy(
+                    titleLock = m.titleLock && "title" !in fields,
+                    summaryLock = m.summaryLock && "summary" !in fields,
+                    statusLock = m.statusLock && "status" !in fields,
+                    readingDirectionLock = m.readingDirectionLock && "readingDirection" !in fields,
+                    publisherLock = m.publisherLock && "publisher" !in fields,
+                    genresLock = m.genresLock && "genres" !in fields,
+                    tagsLock = m.tagsLock && "tags" !in fields,
+                    totalBookCountLock = m.totalBookCountLock && "totalBookCount" !in fields,
+                    alternateTitlesLock = m.alternateTitlesLock && "alternateTitles" !in fields,
+                    linksLock = m.linksLock && "links" !in fields,
+                ),
+            )
+        }
+
         /** The source's other titles the series doesn't have yet. */
         fun newAlternativeTitles(series: KomeliaSeries, details: SeriesDetails): List<String> {
             val m = series.metadata
