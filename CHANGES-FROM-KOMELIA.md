@@ -977,3 +977,7 @@ automated tests, they are named.
   reinstalling the app loses it (a local library's Undo is kept next to its books and survives). Also fixed: after a
   book was put back, Save stayed greyed out in its own window, and a book left unticked on the Books tab couldn't be
   saved from its own window.
+- **Find details: Undo ends the job.** After Undo (or Restore default) the window went back to the comparison with
+  Save ready, which looked like a step still to do and would have written back what had just been put back. It now
+  stops on "Put back as it was…" (series), "The books are back as they were." or "This book is back as it was.", with
+  Done to close and a smaller "Look again" for choosing again.

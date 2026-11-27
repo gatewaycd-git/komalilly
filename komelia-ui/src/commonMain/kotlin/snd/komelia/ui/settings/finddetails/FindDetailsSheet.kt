@@ -136,13 +136,14 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
                         UndoLine(vm)
                         SearchContent(vm)
                     }
-                    else -> {
-                        // after Undo or Restore default from the saved screen, say so above the comparison
-                        (undoing as? FindDetailsSheetViewModel.Undoing.Done)?.let { done ->
-                            InfoNote(stringResource(doneText(done)), Modifier.padding(bottom = 12.dp))
-                        }
-                        CompareContent(compare, saveBlock, vm::toggle)
-                    }
+                    // after Undo or Restore default from the saved screen: say so and stop there, not on a comparison
+                    // ready to save again (which would write back what was just put back)
+                    undoing is FindDetailsSheetViewModel.Undoing.Done -> Text(
+                        stringResource(doneText(undoing as FindDetailsSheetViewModel.Undoing.Done)),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                    else -> CompareContent(compare, saveBlock, vm::toggle)
                 }
             }
         },
@@ -180,6 +181,12 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
                         }
                         compare is FindDetailsSheetViewModel.Compare.None ->
                             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.find_details_off_back)) }
+                        undoing is FindDetailsSheetViewModel.Undoing.Done -> {
+                            TextButton(onClick = vm::cancelUndo) {
+                                Text(stringResource(Res.string.find_details_look_again))
+                            }
+                            Button(onClick = onDismiss) { Text(stringResource(Res.string.find_details_done)) }
+                        }
                         else -> {
                             TextButton(onClick = { vm.dismissSaveProblem(); vm.backToResults() }) {
                                 Text(stringResource(Res.string.find_details_compare_back))

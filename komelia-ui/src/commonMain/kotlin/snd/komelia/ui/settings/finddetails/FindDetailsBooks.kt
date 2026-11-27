@@ -118,6 +118,13 @@ internal fun BooksContent(vm: FindDetailsBooksViewModel) {
     when {
         saving is FindDetailsBooksViewModel.Saving.Saved ->
             SavedBooks(saving as FindDetailsBooksViewModel.Saving.Saved, vm)
+        saving is FindDetailsBooksViewModel.Saving.Undone -> Text(
+            stringResource(
+                if (vm.single) Res.string.find_details_book_undone else Res.string.find_details_books_undone,
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(vertical = 8.dp),
+        )
         open != null -> BookCompare(vm, open!!)
         else -> BookList(vm)
     }
@@ -145,6 +152,10 @@ internal fun BooksButtons(vm: FindDetailsBooksViewModel, onBack: () -> Unit, onD
                     TextButton(onClick = vm::undo, enabled = !undoing && block == null) {
                         Text(stringResource(Res.string.find_details_undo))
                     }
+                    Button(onClick = onDone) { Text(stringResource(Res.string.find_details_done)) }
+                }
+                saving is FindDetailsBooksViewModel.Saving.Undone -> {
+                    TextButton(onClick = vm::lookAgain) { Text(stringResource(Res.string.find_details_look_again)) }
                     Button(onClick = onDone) { Text(stringResource(Res.string.find_details_done)) }
                 }
                 open != null && !vm.single -> Button(onClick = vm::closeBook) {

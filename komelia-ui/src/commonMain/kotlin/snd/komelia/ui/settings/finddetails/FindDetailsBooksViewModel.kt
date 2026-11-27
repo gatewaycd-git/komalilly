@@ -100,6 +100,8 @@ class FindDetailsBooksViewModel(
 
     sealed interface Saving {
         data object Idle : Saving
+        /** Undo put the books back: the window says so and stops there, rather than offering to save them again. */
+        data object Undone : Saving
         data object Working : Saving
         data class Saved(val count: Int, val coverTooBig: Boolean = false) : Saving
         data class Failed(val problem: FindDetailsSheetViewModel.SaveProblem) : Saving
@@ -316,7 +318,7 @@ class FindDetailsBooksViewModel(
                 // from a book's own menu just that book goes back; the others saved with it keep their undo
                 if (onlyBook != null) saver.undoBook(seriesId, onlyBook) else saver.undo(seriesId)
                 afterChange()
-                saving.value = Saving.Idle
+                saving.value = Saving.Undone
                 undone.value = true
                 null
             } catch (_: DetailsSaveProblem.NothingToUndo) {
@@ -327,6 +329,11 @@ class FindDetailsBooksViewModel(
             }
             undoing.value = false
         }
+    }
+
+    /** From the "put back" screen, to the books (or the book) again. */
+    fun lookAgain() {
+        if (saving.value is Saving.Undone) saving.value = Saving.Idle
     }
 
     fun dismissProblem() {
