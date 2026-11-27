@@ -125,35 +125,83 @@ class BookDetailsSaver(
                 previousThumbnailId = selected.takeIf { c.cover != null },
             )
         }
-        // 2. the undo copy
-        var undo = BooksUndoCopy(savedAt = clock.now().toString(), source = source, books = fresh)
-        write(store, seriesId, undo)
+        // 2. the undo copy: added to the one already there (books saved earlier, from the series or one by one), so
+        // their undo isn't lost; a book saved again keeps what it had before the first save
+        val earlier = read(store, seriesId)
+        val savedAt = clock.now().toString()
+        val done = fresh.toMutableList()
+        fun merged() = merge(earlier, done, savedAt, source)
+        write(store, seriesId, merged())
 
         // 3. book by book
         try {
             changes.forEachIndexed { i, c ->
-                var entry = undo.books[i]
+                var entry = done[i]
                 if (c.cover != null) {
                     val name = "cover." + coverExtension(c.cover)
                     val added = call(store) { books.uploadThumbnail(c.bookId, c.cover, name, selected = true) }
                     entry = entry.copy(newThumbnailId = added.id.value)
-                    undo = undo.withBook(i, entry)
-                    write(store, seriesId, undo)
+                    done[i] = entry
+                    write(store, seriesId, merged())
                 }
                 if (entry.fields.isNotEmpty()) {
                     call(store) { books.updateMetadata(c.bookId, c.request.lockingWhatItSets()) }
                 }
                 val after = call(store) { books.getOne(c.bookId) }.metadata.snapshot()
-                undo = undo.withBook(i, entry.copy(after = after))
+                done[i] = entry.copy(after = after)
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             logger.warn { "Find details: saving books failed (${e::class.simpleName}), putting them back" }
-            if (runCatching { putBack(store, seriesId, undo) }.isFailure) throw DetailsSaveProblem.PartlySaved()
-            store.delete(seriesId)
+            // only this save's books, to how they were just before it; the earlier undo copy is kept as it was
+            if (runCatching { putBack(store, seriesId, done) }.isFailure) throw DetailsSaveProblem.PartlySaved()
+            if (earlier == null) store.delete(seriesId) else write(store, seriesId, earlier)
             throw e as? DetailsSaveProblem ?: DetailsSaveProblem.CantWrite(e)
         }
-        write(store, seriesId, undo)
+        write(store, seriesId, merged())
+    }
+
+    /** [earlier]'s books with this save's [fresh] ones added; a book in both keeps its first "before". */
+    private fun merge(earlier: BooksUndoCopy?, fresh: List<BookUndo>, savedAt: String, source: String): BooksUndoCopy {
+        val byFile = fresh.associateBy { it.file }
+        val kept = earlier?.books.orEmpty().map { old -> byFile[old.file]?.let { combine(old, it) } ?: old }
+        val keptFiles = kept.map { it.file }.toSet()
+        return BooksUndoCopy(
+            savedAt = savedAt,
+            source = source,
+            books = kept + fresh.filter { it.file !in keptFiles },
+        )
+    }
+
+    /**
+     * A book saved twice: undo puts back what it had before the first save for the fields that save took, and what it
+     * had before this one for the rest. The cover shown before the first cover change comes back.
+     */
+    private fun combine(old: BookUndo, new: BookUndo): BookUndo {
+        val fields = (old.fields + new.fields).distinct()
+        return new.copy(
+            fields = fields,
+            before = beforeOf(old, new.before),
+            after = new.after,
+            previousThumbnailId = if (old.newThumbnailId != null) old.previousThumbnailId else new.previousThumbnailId,
+            newThumbnailId = new.newThumbnailId ?: old.newThumbnailId,
+        )
+    }
+
+    /** [base] with [old]'s fields (and their locks) as they were before [old]'s save. */
+    private fun beforeOf(old: BookUndo, base: BookSidecarMetadata): BookSidecarMetadata {
+        val o = old.before
+        val f = old.fields
+        return base.copy(
+            title = if ("title" in f) o.title else base.title,
+            summary = if ("summary" in f) o.summary else base.summary,
+            releaseDate = if ("releaseDate" in f) o.releaseDate else base.releaseDate,
+            authors = if ("authors" in f) o.authors else base.authors,
+            tags = if ("tags" in f) o.tags else base.tags,
+            isbn = if ("isbn" in f) o.isbn else base.isbn,
+            links = if ("links" in f) o.links else base.links,
+            locked = base.locked.filter { it !in f } + o.locked.filter { it in f },
+        )
     }
 
     /** What changed since the save: fields edited again, and book files replaced. */
@@ -173,12 +221,31 @@ class BookDetailsSaver(
         return UndoCheck(changedFields.toList(), changedBooks)
     }
 
-    /** Puts every book of the last save back as it was, covers included, and drops the undo copy. */
+    /** Puts every book in the undo copy back as it was, covers included, and drops the undo copy. */
     suspend fun undo(seriesId: KomgaSeriesId) = mutex.withLock {
         val store = storeFor(seriesId)
         val undo = read(store, seriesId) ?: throw DetailsSaveProblem.NothingToUndo()
-        putBack(store, seriesId, undo)
+        putBack(store, seriesId, undo.books)
         store.delete(seriesId)
+    }
+
+    /** The undo entry for one book (found by its file, as ids change on a reinstall), or null when it has none. */
+    suspend fun undoOf(seriesId: KomgaSeriesId, bookId: KomgaBookId): BookUndo? {
+        val store = storeFor(seriesId)
+        val undo = read(store, seriesId) ?: return null
+        val file = call(store) { books.getOne(bookId) }.url
+        return undo.books.firstOrNull { it.file == file }
+    }
+
+    /** Puts just [bookId] back as it was; the other books keep their undo. */
+    suspend fun undoBook(seriesId: KomgaSeriesId, bookId: KomgaBookId) = mutex.withLock {
+        val store = storeFor(seriesId)
+        val undo = read(store, seriesId) ?: throw DetailsSaveProblem.NothingToUndo()
+        val file = call(store) { books.getOne(bookId) }.url
+        val entry = undo.books.firstOrNull { it.file == file } ?: throw DetailsSaveProblem.NothingToUndo()
+        putBack(store, seriesId, listOf(entry))
+        val rest = undo.books - entry
+        if (rest.isEmpty()) store.delete(seriesId) else write(store, seriesId, undo.copy(books = rest))
     }
 
     /**
@@ -187,9 +254,9 @@ class BookDetailsSaver(
      * left alone: its details now belong to a different file. Books are found by their file, as a reinstall gives
      * every local book a new id.
      */
-    private suspend fun putBack(store: BookCopyStore, seriesId: KomgaSeriesId, undo: BooksUndoCopy) {
+    private suspend fun putBack(store: BookCopyStore, seriesId: KomgaSeriesId, entries: List<BookUndo>) {
         val current = currentBooks(store, seriesId)
-        for (b in undo.books.asReversed()) {
+        for (b in entries.asReversed()) {
             val now = current[b.file] ?: continue
             val id = now.id
             if (fileChanged(b, now.sizeBytes, now.fileHash)) continue
@@ -262,8 +329,6 @@ class BookDetailsSaver(
     } catch (e: Exception) {
         throw DetailsSaveProblem.CantWrite(e)
     }
-
-    private fun BooksUndoCopy.withBook(i: Int, b: BookUndo) = copy(books = books.toMutableList().also { it[i] = b })
 
     private fun valueOf(snapshot: BookSidecarMetadata, field: String) =
         json.encodeToJsonElement(BookSidecarMetadata.serializer(), snapshot).jsonObject[field]

@@ -955,3 +955,11 @@ automated tests, they are named.
   list sorts them into Good (ticked), Maybe and None; one Save writes every ticked series' empty fields (no covers)
   and, when asked, their well-matched books, and one Undo puts them all back. Nothing is saved until Save. If the
   library's series can't be counted, the window says so with Try again. (`FindDetailsRun`, `FindDetailsRunDialog`.)
+- **Find details: a book's own Undo, and earlier book saves no longer lose theirs.** A book's own "Find details…"
+  opened straight on its comparison, where there was no Undo, so a book that had been given details (from the
+  series' Books tab or its own menu) couldn't be put back from there. It now shows "This book has details saved by
+  Find details." with an Undo that puts back just that book; the series' Books tab still has Undo for all of them.
+  Saving books also used to replace the series' book undo copy, so saving one book threw away the undo of books saved
+  before it; saves now add to the copy (a book saved twice goes back to what it had before the first save), and a
+  failed save puts back only its own books, leaving the earlier undo as it was. Komga books' undo copies stay on the
+  device that saved them. (`BookDetailsSaver.undoBook`.)

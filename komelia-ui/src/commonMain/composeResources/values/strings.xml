@@ -1753,6 +1753,8 @@
     <string name="find_details_books_cover_too_big">The server wouldn’t take covers that big, so the covers were left as they were. Everything else was saved.</string>
     <string name="find_details_books_undo_line">Last books save from %1$s on %2$s.</string>
     <string name="find_details_books_undone">The books are back as they were.</string>
+    <string name="find_details_book_undo_line">This book has details saved by Find details.</string>
+    <string name="find_details_book_undone">This book is back as it was.</string>
     <string name="find_details_books_usage">ComicVine: %1$d of %2$d lookups used this hour</string>
     <string name="find_details_books_usage_full">ComicVine: all %1$d lookups used this hour. Next lookups in %2$s</string>
     <string name="find_details_books_pick_title">Which one is this book?</string>

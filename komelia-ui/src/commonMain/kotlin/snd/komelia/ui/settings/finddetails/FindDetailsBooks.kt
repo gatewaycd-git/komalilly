@@ -180,7 +180,7 @@ private fun BookList(vm: FindDetailsBooksViewModel) {
     val undone by vm.undone.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (undone) InfoNote(stringResource(Res.string.find_details_books_undone))
-        BooksUndoLine(vm)
+        if (!vm.single) BooksUndoLine(vm)
         usage?.let { UsageLine(it) }
         when (val b = books) {
             FindDetailsBooksViewModel.Books.Loading -> Row(
@@ -338,7 +338,10 @@ private fun BooksUndoLine(vm: FindDetailsBooksViewModel) {
     val undoing by vm.undoing.collectAsState()
     val problem by vm.undoProblem.collectAsState()
     val block by vm.saveBlock.collectAsState()
+    val bookUndo by vm.bookUndo.collectAsState()
     val copy = undo ?: return
+    // a book's own sheet: only when this book has something to put back, and Undo is for it alone
+    if (vm.single && bookUndo == null) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
@@ -346,7 +349,8 @@ private fun BooksUndoLine(vm: FindDetailsBooksViewModel) {
             .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
     ) {
         Text(
-            stringResource(Res.string.find_details_books_undo_line, copy.source, dateText(copy.savedAt)),
+            if (vm.single) stringResource(Res.string.find_details_book_undo_line)
+            else stringResource(Res.string.find_details_books_undo_line, copy.source, dateText(copy.savedAt)),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
@@ -385,7 +389,13 @@ private fun BookCompare(vm: FindDetailsBooksViewModel, open: FindDetailsBooksVie
     }
     val books by vm.books.collectAsState()
     val row = (books as? FindDetailsBooksViewModel.Books.Ready)?.rows?.firstOrNull { it.book.id == bookId }
+    val undone by vm.undone.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // a book's own sheet opens here, so its Undo is here too (fork: it had none once the book was saved)
+        if (vm.single) {
+            if (undone) InfoNote(stringResource(Res.string.find_details_book_undone))
+            BooksUndoLine(vm)
+        }
         row?.let { r ->
             Text(r.book.metadata.title, style = MaterialTheme.typography.titleMedium)
             r.candidate?.let { Text("→ ${candidateName(it)}", style = small, color = muted) }

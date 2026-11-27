@@ -176,6 +176,62 @@ class BookDetailsSaverTest {
     }
 
     @Test
+    fun `saving one book after another keeps the earlier book's undo`() {
+        val before = server.metadata.toMap()
+        save(changes().take(1))
+        save(changes().drop(1))
+        val undo = assertNotNull(runBlocking { saver.undoCopy(series) })
+        assertEquals(listOf("b1", "b2"), undo.books.map { it.bookId })
+        runBlocking { saver.undo(series) }
+        assertEquals(before, server.metadata.toMap())
+    }
+
+    @Test
+    fun `one book can be put back on its own, the others keeping their undo`() {
+        val before = server.metadata.toMap()
+        save(changes(cover = true))
+        assertNotNull(runBlocking { saver.undoOf(series, KomgaBookId("b2")) })
+        runBlocking { saver.undoBook(series, KomgaBookId("b2")) }
+        assertEquals(before.getValue("b2"), server.metadata.getValue("b2"))
+        assertEquals(listOf("gen-b2"), server.thumbnails.getValue("b2").map { it.id.value })
+        assertEquals("First", server.metadata.getValue("b1").summary)
+        assertNull(runBlocking { saver.undoOf(series, KomgaBookId("b2")) })
+        runBlocking { saver.undoBook(series, KomgaBookId("b1")) }
+        assertEquals(before, server.metadata.toMap())
+        assertNull(store.text)
+        assertFailsWith<DetailsSaveProblem.NothingToUndo> { runBlocking { saver.undoBook(series, KomgaBookId("b1")) } }
+    }
+
+    @Test
+    fun `a book saved twice goes back to what it had before the first save`() {
+        val before = server.metadata.getValue("b1")
+        save(listOf(BookChange(KomgaBookId("b1"), found("First"), cover = jpeg)))
+        save(
+            listOf(
+                BookChange(
+                    KomgaBookId("b1"),
+                    KomgaBookMetadataUpdateRequest(summary = PatchValue.Some("Again"), isbn = PatchValue.Some("123")),
+                    cover = jpeg,
+                ),
+            ),
+        )
+        assertEquals("Again", server.metadata.getValue("b1").summary)
+        runBlocking { saver.undoBook(series, KomgaBookId("b1")) }
+        assertEquals(before, server.metadata.getValue("b1"))
+        assertEquals("gen-b1", server.selected("b1"))
+    }
+
+    @Test
+    fun `a failed later save leaves the earlier books and their undo as they were`() {
+        save(changes().take(1))
+        val earlier = store.text
+        server.failFor += "updateMetadata|b2"
+        assertFailsWith<DetailsSaveProblem.ServerUnreachable> { save(changes().drop(1)) }
+        assertEquals("First", server.metadata.getValue("b1").summary)
+        assertEquals(earlier, store.text)
+    }
+
+    @Test
     fun `a book changed on the server since the comparison stops the save before anything is written`() {
         val seen = server.metadata.getValue("b2")
         server.metadata["b2"] = seen.copy(summary = "edited meanwhile")

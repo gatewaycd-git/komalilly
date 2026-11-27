@@ -13,6 +13,7 @@ import snd.komelia.finder.BookChange
 import snd.komelia.finder.BookClues
 import snd.komelia.finder.BookDetailsSaver
 import snd.komelia.finder.BookReason
+import snd.komelia.finder.BookUndo
 import snd.komelia.finder.BooksUndoCopy
 import snd.komelia.finder.Confidence
 import snd.komelia.finder.FindDetails
@@ -109,6 +110,9 @@ class FindDetailsBooksViewModel(
     /** The last Undo put the books back: said above the list. */
     val undone = MutableStateFlow(false)
 
+    /** Opened from a book's own menu: that book's part of the undo copy, when it has details saved. */
+    val bookUndo = MutableStateFlow<BookUndo?>(null)
+
     /** ComicVine's hourly allowance, refreshed every second while the books are shown. */
     val usage = MutableStateFlow<GateUsage?>(null)
 
@@ -119,7 +123,7 @@ class FindDetailsBooksViewModel(
 
     init {
         load(collected = null)
-        scope.launch { undoCopy.value = runCatching { saver.undoCopy(seriesId) }.getOrNull() }
+        scope.launch { refreshUndo() }
         scope.launch {
             while (true) {
                 usage.value = runCatching { findDetails.comicVineUsage() }.getOrNull()
@@ -295,13 +299,14 @@ class FindDetailsBooksViewModel(
         scope.launch {
             undoing.value = true
             undoProblem.value = try {
-                saver.undo(seriesId)
+                // from a book's own menu just that book goes back; the others saved with it keep their undo
+                if (onlyBook != null) saver.undoBook(seriesId, onlyBook) else saver.undo(seriesId)
                 afterChange()
                 saving.value = Saving.Idle
                 undone.value = true
                 null
             } catch (_: DetailsSaveProblem.NothingToUndo) {
-                undoCopy.value = null
+                refreshUndo()
                 null
             } catch (e: DetailsSaveProblem) {
                 problemOf(e)
@@ -314,8 +319,13 @@ class FindDetailsBooksViewModel(
         if (saving.value is Saving.Failed) saving.value = Saving.Idle
     }
 
-    private suspend fun afterChange() {
+    private suspend fun refreshUndo() {
         undoCopy.value = runCatching { saver.undoCopy(seriesId) }.getOrNull()
+        bookUndo.value = onlyBook?.let { id -> runCatching { saver.undoOf(seriesId, id) }.getOrNull() }
+    }
+
+    private suspend fun afterChange() {
+        refreshUndo()
         onCoversChanged()
         // the books as they are now, so the comparison starts from the truth
         val fresh = runCatching { seriesBooks() }.getOrNull()?.associateBy { it.id } ?: return
@@ -323,6 +333,8 @@ class FindDetailsBooksViewModel(
         books.value = ready.copy(rows = ready.rows.map { r -> fresh[r.book.id]?.let { r.copy(book = it) } ?: r })
         chosen.clear()
         open.value = null
+        // a book's own sheet shows its comparison again, from the details it has now
+        onlyBook?.let { openBook(it) }
     }
 
     private suspend fun detailsOf(candidate: BookCandidate): IssueDetails =
