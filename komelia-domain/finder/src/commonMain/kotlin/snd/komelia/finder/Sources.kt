@@ -340,7 +340,9 @@ class ComicVineSource(
             publisher = found.publisher,
             year = found.startYear,
             totalCount = found.count,
-            coverUrl = v["image"]["original_url"].str() ?: found.coverUrl,
+            // the large size (about 1000 px tall), not the original: originals run to several MB, more than
+            // Komga takes as an upload
+            coverUrl = v["image"]["super_url"].str() ?: v["image"]["original_url"].str() ?: found.coverUrl,
         )
     }
 

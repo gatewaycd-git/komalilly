@@ -231,9 +231,12 @@ class KomgaSeriesDetailsTest {
     }
 
     /** A real "403 Forbidden" from an HTTP server, as the Komga client reports it. */
-    private fun forbidden(): Exception {
+    private fun forbidden(): Exception = httpError(403)
+
+    /** A real error answer with [status] from an HTTP server, as the Komga client reports it. */
+    private fun httpError(status: Int): Exception {
         val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        http.createContext("/") { it.sendResponseHeaders(403, -1); it.close() }
+        http.createContext("/") { it.sendResponseHeaders(status, -1); it.close() }
         http.start()
         try {
             return HttpClient(OkHttp) { expectSuccess = true }.use { client ->
@@ -251,6 +254,29 @@ class KomgaSeriesDetailsTest {
         server.failWith["update"] = forbidden()
         assertFailsWith<DetailsSaveProblem.NotAllowed> { save(cover = jpeg) }
         assertEquals(before, server.metadata)
+        assertEquals(listOf("generated"), server.thumbnails.map { it.id.value })
+        assertTrue(copies.rows.isEmpty())
+    }
+
+    @Test
+    fun `a cover over Komga's upload limit is reported as refused, not as the server being down`() {
+        // Komga's own answer to a cover bigger than it takes (found on the TCL with a ComicVine original)
+        val before = server.metadata
+        server.failWith["uploadThumbnail"] = httpError(413)
+        val refused = assertFailsWith<DetailsSaveProblem.Refused> { save(cover = jpeg) }
+        assertEquals(413, refused.status)
+        assertEquals(before, server.metadata)
+        assertEquals(listOf("generated"), server.thumbnails.map { it.id.value })
+        assertTrue(copies.rows.isEmpty())
+    }
+
+    @Test
+    fun `a field Komga turns down is reported as refused and nothing is half-applied`() {
+        val before = server.metadata
+        server.failWith["update"] = httpError(400)
+        assertEquals(400, assertFailsWith<DetailsSaveProblem.Refused> { save(cover = jpeg) }.status)
+        assertEquals(before, server.metadata)
+        assertEquals("generated", server.selected())
         assertEquals(listOf("generated"), server.thumbnails.map { it.id.value })
         assertTrue(copies.rows.isEmpty())
     }

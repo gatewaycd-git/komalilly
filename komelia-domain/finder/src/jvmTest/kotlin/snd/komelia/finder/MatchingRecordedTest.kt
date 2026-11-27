@@ -190,6 +190,8 @@ class MatchingRecordedTest {
         assertEquals(72, d.totalCount)
         val summary = d.summary!!
         assertTrue(summary.startsWith("Saga is an ongoing series") && "<" !in summary && "Brian K. Vaughan" in summary)
+        // the large size, not the original: originals can be more than Komga takes as an upload
+        assertTrue(d.coverUrl!!.contains("/scale_large/"), d.coverUrl)
     }
 
     private fun brief(m: Match) = "${m.series.title}/${m.series.source}/${m.score}"

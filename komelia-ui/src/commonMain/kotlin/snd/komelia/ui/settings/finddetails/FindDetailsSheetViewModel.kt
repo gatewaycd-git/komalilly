@@ -106,8 +106,11 @@ class FindDetailsSheetViewModel(
     sealed interface Saving {
         data object Idle : Saving
         data object Working : Saving
-        /** Saved; [coverSkipped] when the cover couldn't be fetched and was left as it was. */
-        data class Saved(val source: String, val coverSkipped: SaveProblem.Cover? = null) : Saving
+        /**
+         * Saved; [coverSkipped] when the cover was left as it was: it couldn't be fetched ([SaveProblem.Cover]) or
+         * the server wouldn't take one that big ([SaveProblem.CoverTooBig]).
+         */
+        data class Saved(val source: String, val coverSkipped: SaveProblem? = null) : Saving
         data class Failed(val problem: SaveProblem) : Saving
     }
 
@@ -115,12 +118,16 @@ class FindDetailsSheetViewModel(
         data object FolderMissing : SaveProblem
         data object CantWrite : SaveProblem
         data object ServerUnreachable : SaveProblem
+        /** Komga answered with an error ([status]); the log has what it said. */
+        data class Refused(val status: Int) : SaveProblem
         data object NotAllowed : SaveProblem
         data object ChangedOnServer : SaveProblem
         data object PartlySaved : SaveProblem
         /** Undo or restore on a Komga series while offline: it waits for the server, never touches the downloads. */
         data object NeedsServer : SaveProblem
         data class Cover(val source: FinderSource, val problem: SourceProblem) : SaveProblem
+        /** Komga turned the cover down as too big (HTTP 413: its upload limit). */
+        data object CoverTooBig : SaveProblem
     }
 
     val saving = MutableStateFlow<Saving>(Saving.Idle)
@@ -227,24 +234,46 @@ class FindDetailsSheetViewModel(
                 return@launch
             }
             saving.value = try {
-                saver.save(
-                    seriesId = series.id,
-                    request = FieldChoice.request(series, c.details, ticked),
-                    cover = cover,
-                    source = source.displayName,
-                    sourceUrl = c.match.series.url,
-                    seen = series.metadata,
-                )
+                val tooBig = saveRetryingWithoutCover(saver, c, ticked, cover)
                 reloadCopies(saver)
                 refreshSeries()
                 // the page now shows the saved details themselves
                 FindDetailsPreview.clear(series.id)
-                if (cover != null) onCoverChanged()
-                Saving.Saved(source.displayName, coverSkipped)
+                if (cover != null && !tooBig) onCoverChanged()
+                Saving.Saved(source.displayName, if (tooBig) SaveProblem.CoverTooBig else coverSkipped)
             } catch (e: DetailsSaveProblem) {
                 afterFailedSave(e, saver)
                 Saving.Failed(problemOf(e))
             }
+        }
+    }
+
+    /**
+     * Saves the [ticked] fields and [cover]. When Komga turns the cover down as too big (its upload limit; the save
+     * was put back), the rest is saved without it and true is returned. A cover alone that's too big is a failure.
+     */
+    private suspend fun saveRetryingWithoutCover(
+        saver: DetailsSaver,
+        c: Compare.Ready,
+        ticked: Set<FieldChoice.Field>,
+        cover: ByteArray?,
+    ): Boolean {
+        suspend fun saveWith(cover: ByteArray?) = saver.save(
+            seriesId = series.id,
+            request = FieldChoice.request(series, c.details, ticked),
+            cover = cover,
+            source = c.match.series.source.displayName,
+            sourceUrl = c.match.series.url,
+            seen = series.metadata,
+        )
+        try {
+            saveWith(cover)
+            return false
+        } catch (e: DetailsSaveProblem.Refused) {
+            val onlyCover = ticked == setOf(FieldChoice.Field.COVER)
+            if (e.status != HTTP_TOO_LARGE || cover == null || onlyCover) throw e
+            saveWith(null)
+            return true
         }
     }
 
@@ -392,6 +421,8 @@ class FindDetailsSheetViewModel(
     private fun problemOf(e: DetailsSaveProblem): SaveProblem = when (e) {
         is DetailsSaveProblem.FolderMissing -> SaveProblem.FolderMissing
         is DetailsSaveProblem.ServerUnreachable -> SaveProblem.ServerUnreachable
+        is DetailsSaveProblem.Refused ->
+            if (e.status == HTTP_TOO_LARGE) SaveProblem.CoverTooBig else SaveProblem.Refused(e.status)
         is DetailsSaveProblem.NotAllowed -> SaveProblem.NotAllowed
         is DetailsSaveProblem.ChangedOnServer -> SaveProblem.ChangedOnServer
         is DetailsSaveProblem.PartlySaved -> SaveProblem.PartlySaved
@@ -436,3 +467,6 @@ class FindDetailsSheetViewModel(
         )
     }
 }
+
+/** Komga's answer to an upload over its size limit. */
+private const val HTTP_TOO_LARGE = 413

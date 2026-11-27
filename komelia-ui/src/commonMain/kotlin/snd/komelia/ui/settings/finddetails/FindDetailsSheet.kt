@@ -129,41 +129,46 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
                             InfoNote(stringResource(doneText(done)), Modifier.padding(bottom = 12.dp))
                         }
                         CompareContent(compare, saveBlock, vm::toggle)
-                        (saving as? FindDetailsSheetViewModel.Saving.Failed)?.let { failed ->
-                            ErrorNote(saveProblemText(failed.problem), Modifier.padding(top = 12.dp))
-                        }
                     }
                 }
             }
         },
         controlButtons = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-            ) {
-                when {
-                    saving is FindDetailsSheetViewModel.Saving.Saved -> {
-                        if (undoing !is FindDetailsSheetViewModel.Undoing.Done) {
-                            val idle = undoing !is FindDetailsSheetViewModel.Undoing.Working
-                            if (canRestore) {
-                                TextButton(onClick = vm::askRestore, enabled = idle) {
-                                    Text(stringResource(Res.string.find_details_restore))
+            // a failed save is said right above Save: below the comparison it was scrolled out of sight
+            val failed = (saving as? FindDetailsSheetViewModel.Saving.Failed)
+                ?.takeIf { compare !is FindDetailsSheetViewModel.Compare.None }
+            Column(Modifier.fillMaxWidth()) {
+                failed?.let {
+                    ErrorNote(saveProblemText(it.problem), Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp))
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                ) {
+                    when {
+                        saving is FindDetailsSheetViewModel.Saving.Saved -> {
+                            if (undoing !is FindDetailsSheetViewModel.Undoing.Done) {
+                                val idle = undoing !is FindDetailsSheetViewModel.Undoing.Working
+                                if (canRestore) {
+                                    TextButton(onClick = vm::askRestore, enabled = idle) {
+                                        Text(stringResource(Res.string.find_details_restore))
+                                    }
+                                }
+                                TextButton(onClick = { vm.undo() }, enabled = idle) {
+                                    Text(stringResource(Res.string.find_details_undo))
                                 }
                             }
-                            TextButton(onClick = { vm.undo() }, enabled = idle) {
-                                Text(stringResource(Res.string.find_details_undo))
+                            Button(onClick = onDismiss) { Text(stringResource(Res.string.find_details_done)) }
+                        }
+                        compare is FindDetailsSheetViewModel.Compare.None ->
+                            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.find_details_off_back)) }
+                        else -> {
+                            TextButton(onClick = { vm.dismissSaveProblem(); vm.backToResults() }) {
+                                Text(stringResource(Res.string.find_details_compare_back))
                             }
+                            SaveButton(compare, canSave, saving is FindDetailsSheetViewModel.Saving.Working, vm::save)
                         }
-                        Button(onClick = onDismiss) { Text(stringResource(Res.string.find_details_done)) }
-                    }
-                    compare is FindDetailsSheetViewModel.Compare.None ->
-                        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.find_details_off_back)) }
-                    else -> {
-                        TextButton(onClick = { vm.dismissSaveProblem(); vm.backToResults() }) {
-                            Text(stringResource(Res.string.find_details_compare_back))
-                        }
-                        SaveButton(compare, canSave, saving is FindDetailsSheetViewModel.Saving.Working, vm::save)
                     }
                 }
             }
@@ -209,13 +214,13 @@ private fun SavedContent(
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
-        saved.coverSkipped?.let { skipped ->
-            ErrorNote(
-                stringResource(
-                    Res.string.find_details_cover_skipped,
-                    problemText(skipped.source, skipped.problem),
-                ),
+        when (val skipped = saved.coverSkipped) {
+            is FindDetailsSheetViewModel.SaveProblem.Cover -> ErrorNote(
+                stringResource(Res.string.find_details_cover_skipped, problemText(skipped.source, skipped.problem)),
             )
+            FindDetailsSheetViewModel.SaveProblem.CoverTooBig ->
+                ErrorNote(stringResource(Res.string.find_details_cover_too_big_skipped))
+            else -> {}
         }
         UndoProgressOrProblem(undoing)
     }
@@ -359,12 +364,15 @@ private fun saveProblemText(problem: FindDetailsSheetViewModel.SaveProblem): Str
     FindDetailsSheetViewModel.SaveProblem.FolderMissing -> stringResource(Res.string.find_details_problem_folder)
     FindDetailsSheetViewModel.SaveProblem.CantWrite -> stringResource(Res.string.find_details_problem_write)
     FindDetailsSheetViewModel.SaveProblem.ServerUnreachable -> stringResource(Res.string.find_details_problem_server)
+    is FindDetailsSheetViewModel.SaveProblem.Refused ->
+        stringResource(Res.string.find_details_problem_refused, problem.status)
     FindDetailsSheetViewModel.SaveProblem.NotAllowed -> stringResource(Res.string.find_details_problem_not_allowed)
     FindDetailsSheetViewModel.SaveProblem.ChangedOnServer -> stringResource(Res.string.find_details_problem_changed)
     FindDetailsSheetViewModel.SaveProblem.PartlySaved -> stringResource(Res.string.find_details_problem_partly)
     FindDetailsSheetViewModel.SaveProblem.NeedsServer -> stringResource(Res.string.find_details_problem_needs_server)
     is FindDetailsSheetViewModel.SaveProblem.Cover ->
         stringResource(Res.string.find_details_problem_cover, problemText(problem.source, problem.problem))
+    FindDetailsSheetViewModel.SaveProblem.CoverTooBig -> stringResource(Res.string.find_details_problem_cover_too_big)
 }
 
 /** Why Save is off, in words. */

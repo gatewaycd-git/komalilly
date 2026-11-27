@@ -901,7 +901,7 @@ automated tests, they are named.
   `DetailsSaveProblem`. Also: fields Find details locked itself can be replaced by a later Find details save
   (unticked to start; the user's own locks stay protected), and "[words](https://…)" links in summaries become
   just the words.
-- **Find details, step 6 (in progress, on branch metadata-finder): the test run.** Fixes from it: the ComicVine key
+- **Find details, step 6: the test run.** Fixes from it: the ComicVine key
   can only be pasted and checked while Find details (and ComicVine) are on, since checking sends it to ComicVine;
   a cover that can't be fetched (dead link, login page, too big, too slow) is left out with a note and everything
   else is still saved, as planned (only a lone cover stops the save); Undo and Restore default on a Komga series
@@ -921,3 +921,11 @@ automated tests, they are named.
 - **Browse search kept when the server comes and goes.** Browse keeps its state per source (the server, or the
   downloads while it's unreachable), so switching made a fresh one without the search: the box still said "Saga"
   but every series was listed. The search is now handed to the new one too (`LibraryScreen`).
+- **Find details: covers Komga won't take, and save errors you can see.** Saving Blade Runner 2019 with its cover
+  seemed to do nothing on the TCL: Komga answered "413 Maximum upload size exceeded" to the full-size ComicVine
+  cover, the save was put back as it should be, but the app called it "the server didn't answer" and showed it
+  under the comparison, scrolled out of sight. Now ComicVine covers come in the large size (`super_url`, about
+  1000 px tall) rather than the multi-MB original; a cover Komga still turns down as too big is left out with a
+  note and everything else is saved; any other error answer from Komga says the server turned the change down (with
+  its code) instead of "didn't answer", and what Komga said goes to the log (`DetailsSaveProblem.Refused`); and a
+  failed save is shown right above the Save button, where it can't be scrolled away.

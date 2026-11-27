@@ -55,6 +55,12 @@ sealed class DetailsSaveProblem(message: String) : Exception(message) {
     /** Komga didn't answer (down, or no connection). */
     class ServerUnreachable : DetailsSaveProblem("The server can't be reached")
 
+    /**
+     * Komga answered with an error other than "not allowed" (a 400 for a value it won't take, a 413 for a cover too
+     * big, a 500): it's there, so this isn't [ServerUnreachable].
+     */
+    class Refused(val status: Int) : DetailsSaveProblem("The server turned the change down (HTTP $status)")
+
     /** Komga refused: the signed-in user isn't (or is no longer) an admin. */
     class NotAllowed : DetailsSaveProblem("Only an admin can change series on this server")
 

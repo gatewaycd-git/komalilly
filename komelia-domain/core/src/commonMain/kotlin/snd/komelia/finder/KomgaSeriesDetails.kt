@@ -3,6 +3,7 @@ package snd.komelia.finder
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.ResponseException
+import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -182,7 +183,10 @@ class KomgaSeriesDetails(
         emptyList()
     }
 
-    /** A Komga call: no answer is [DetailsSaveProblem.ServerUnreachable]; 401/403 [DetailsSaveProblem.NotAllowed]. */
+    /**
+     * A Komga call: no answer is [DetailsSaveProblem.ServerUnreachable]; 401/403 [DetailsSaveProblem.NotAllowed]; any
+     * other error answer [DetailsSaveProblem.Refused], logged with what Komga said so it can be looked into.
+     */
     private suspend fun <T> onServer(call: suspend () -> T): T = try {
         call()
     } catch (e: CancellationException) {
@@ -191,8 +195,10 @@ class KomgaSeriesDetails(
         throw e
     } catch (e: ResponseException) {
         val status = e.response.status.value
-        throw if (status == 401 || status == 403) DetailsSaveProblem.NotAllowed()
-        else DetailsSaveProblem.ServerUnreachable()
+        if (status == 401 || status == 403) throw DetailsSaveProblem.NotAllowed()
+        val said = runCatching { e.response.bodyAsText().take(MAX_LOGGED_ANSWER) }.getOrDefault("")
+        logger.warn { "Find details: Komga answered $status to ${e.response.call.request.url.encodedPath}: $said" }
+        throw DetailsSaveProblem.Refused(status)
     } catch (e: Exception) {
         logger.info { "Find details: Komga call failed: ${e::class.simpleName}" }
         throw DetailsSaveProblem.ServerUnreachable()
@@ -215,6 +221,7 @@ class KomgaSeriesDetails(
         const val UNDO = "undo"
         const val ORIGINAL = "original"
         const val MAX_BOOKS = 1000
+        const val MAX_LOGGED_ANSWER = 500
     }
 }
 

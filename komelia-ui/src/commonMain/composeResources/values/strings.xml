@@ -1694,12 +1694,15 @@
     <string name="find_details_block_offline">Saving to a Komga series needs the server, and the app is offline. The comparison is still here to look at.</string>
     <string name="find_details_block_not_admin">Only an admin can save details on Komga series. The comparison is still here to look at.</string>
     <string name="find_details_problem_server">The server didn’t answer. Nothing was changed; try again when it’s back.</string>
+    <string name="find_details_problem_refused">The server turned the change down (error %1$d). Nothing was changed.</string>
     <string name="find_details_problem_not_allowed">The server says only an admin can change this series. Nothing was changed.</string>
     <string name="find_details_problem_changed">Someone changed this series on the server since you opened this. The comparison now shows it as it is: check it and save again.</string>
     <string name="find_details_problem_needs_server">Undo on a Komga series needs the server. It’s kept here for when the app is back online.</string>
     <string name="find_details_problem_partly">The server stopped answering partway, so the series may be partly changed. Undo puts it back once the server answers.</string>
     <string name="find_details_problem_write">Couldn’t write in the series’ folder (it may be full or read-only). Nothing was changed.</string>
     <string name="find_details_problem_cover">Couldn’t get the cover: %1$s. Nothing was saved.</string>
+    <string name="find_details_cover_too_big_skipped">The server wouldn’t take a cover that big, so the cover was left as it was. Everything else was saved.</string>
+    <string name="find_details_problem_cover_too_big">The server wouldn’t take a cover that big. Nothing was changed; untick Cover to save the rest.</string>
     <string name="find_details_cover_skipped">Couldn’t get the cover (%1$s), so it was left as it was. Everything else was saved.</string>
     <string name="find_details_field_links">Links</string>
     <string name="find_details_results">Results</string>
