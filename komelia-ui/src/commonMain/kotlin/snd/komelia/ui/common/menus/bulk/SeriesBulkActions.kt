@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.ManageSearch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,6 +27,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_c
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_delete_downloaded
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_find_details
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_komf_auto_identify_body
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_komf_auto_identify_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_mark_read
@@ -113,6 +115,14 @@ fun SeriesBulkActionDialogs(
         )
     }
 
+    // fork: Find details for the chosen series (a run over just those, with the review list)
+    if (state.showFindDetailsDialog) {
+        snd.komelia.ui.settings.finddetails.FindDetailsRunDialog(
+            state.series,
+            onDismiss = { state.showFindDetailsDialog = false },
+        )
+    }
+
     if (state.showDownloadDialog) {
         val bodyText = pluralStringResource(
             Res.plurals.series_bulk_download,
@@ -141,8 +151,9 @@ fun rememberSeriesBulkActionsState(
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val isKomfEnabled = LocalKomfIntegration.current.collectAsState(false).value
     val offlineAvailable = LocalOfflineAvailable.current
+    val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current
 
-    return remember(series, coroutineScope, isOffline, isAdmin, isKomfEnabled) {
+    return remember(series, coroutineScope, isOffline, isAdmin, isKomfEnabled, findDetails) {
         SeriesBulkActionsState(
             series = series,
             actions = factory.getSeriesBulkActions(),
@@ -150,7 +161,8 @@ fun rememberSeriesBulkActionsState(
             isOffline = isOffline,
             isAdmin = isAdmin,
             isKomfEnabled = isKomfEnabled,
-            offlineAvailable = offlineAvailable
+            offlineAvailable = offlineAvailable,
+            findDetails = findDetails,
         )
     }
 }
@@ -162,7 +174,9 @@ data class SeriesBulkActionsState(
     private val isOffline: Boolean,
     private val isKomfEnabled: Boolean,
     private val isAdmin: Boolean,
-    private val offlineAvailable: Boolean
+    private val offlineAvailable: Boolean,
+    /** fork: Find details is part of this app (not the web app). */
+    private val findDetails: Boolean = false,
 ) {
     var showAddToCollectionDialog by mutableStateOf(false)
     var showEditDialog by mutableStateOf(false)
@@ -171,6 +185,7 @@ data class SeriesBulkActionsState(
     var showDeleteDownloadedDialog by mutableStateOf(false)
     var showKomfIdentifyDialog by mutableStateOf(false)
     var showDownloadDialog by mutableStateOf(false)
+    var showFindDetailsDialog by mutableStateOf(false)
 
     val buttons = buildList {
         add(
@@ -220,6 +235,16 @@ data class SeriesBulkActionsState(
                     description = Res.string.series_delete_downloaded,
                     icon = Icons.Default.Delete,
                     onClick = { showDeleteDownloadedDialog = true }
+                )
+            )
+        }
+        // fork: Find details needs the internet, and a Komga series' details are saved on the server
+        if (findDetails && !isOffline) {
+            add(
+                BulkActionButtonData(
+                    description = Res.string.series_find_details,
+                    icon = Icons.Default.ManageSearch,
+                    onClick = { showFindDetailsDialog = true }
                 )
             )
         }

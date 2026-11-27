@@ -248,7 +248,8 @@ private fun MoreActionsDropdown(actions: List<BulkActionButtonData>, compact: Bo
                             Text(stringResource(actionData.description))
                         }
                     },
-                    onClick = actionData.onClick
+                    // fork: the menu closes as its action opens (it stayed open behind the action's window)
+                    onClick = { showDropdown = false; actionData.onClick() }
                 )
             }
         }

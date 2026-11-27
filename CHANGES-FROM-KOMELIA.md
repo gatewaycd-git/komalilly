@@ -1008,3 +1008,14 @@ automated tests, they are named.
   Find details on lose the old defaults (`V47__find_details_sources_off.sql`); ones that did keep the sources chosen.
   While it's on with no source chosen, "Find details…" says "Choose where to look" with Set up in Settings, rather than
   a search that can't find anything; the library run does the same. Settings already said "On · no sources chosen".
+- **Find details, the last pieces before merging.** A library run now picks up after a restart as soon as the app
+  starts (Find details ready, signed in and online), not only once its window is opened again. "Each book is its own
+  entry" waits when ComicVine's hour is used up ("…carries on by itself when the next one is free") and goes on with
+  the same book, instead of calling the rest "no match"; any other failure is said on that book's row, in red. In
+  the run's list every series has "Look at it…", which opens its own Find details window (pick another match,
+  compare, save or undo there) and looks it up again when you come back. Series chosen by long-press in Browse have
+  "Find details" in the selection bar's More menu: the same run over just those ("All the chosen series"). A series
+  whose books look like several entries (an event or saga; the rule is general and tested) says so in the run's list
+  and points to "Each book is its own ComicVine entry". The help page and Settings now describe books, whole
+  libraries, long-press, events and sagas, sources switched on one by one, and where Undo is kept. Also: the selection
+  bar's More menu now closes when its action opens. (Covers in a run, and a phone check, are for after the merge.)

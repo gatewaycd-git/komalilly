@@ -49,6 +49,8 @@ fun FindDetailsHelpDialog(onDismiss: () -> Unit, onHowToGetKey: () -> Unit) {
                     Res.string.find_details_help_step1,
                     Res.string.find_details_help_step2,
                     Res.string.find_details_help_step3,
+                    Res.string.find_details_help_step4,
+                    Res.string.find_details_help_step5,
                 )
                 Heading(Res.string.find_details_help_where)
                 Bullets(Res.string.find_details_help_where_manga, Res.string.find_details_help_where_comics)
@@ -59,6 +61,7 @@ fun FindDetailsHelpDialog(onDismiss: () -> Unit, onHowToGetKey: () -> Unit) {
                     Res.string.find_details_help_safe_files,
                     Res.string.find_details_help_safe_sent,
                     Res.string.find_details_help_safe_admin,
+                    Res.string.find_details_help_safe_undo,
                 )
             }
         },

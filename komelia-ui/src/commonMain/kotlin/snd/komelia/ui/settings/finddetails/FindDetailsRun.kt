@@ -41,6 +41,8 @@ class FindDetailsRun(
     private val copies: FindDetailsCopiesRepository?,
     private val server: suspend () -> String,
     private val scope: CoroutineScope,
+    /** Whether a series' books look like several entries (an event or saga); asked only when it isn't a good match. */
+    private val severalEntries: suspend (KomgaSeriesId) -> Boolean = { false },
 ) {
     @Serializable
     enum class Outcome { WAITING, GOOD, MAYBE, NONE, FAILED }
@@ -56,6 +58,8 @@ class FindDetailsRun(
         val linked: Boolean = false,
         /** Ticked for saving: good matches start ticked, maybes don't. */
         val ticked: Boolean = false,
+        /** Its books look like several entries (an event or saga): the list points to "each book is its own entry". */
+        val severalEntries: Boolean = false,
     )
 
     /** The matched entry, as much as the review list and the save need. */
@@ -146,6 +150,22 @@ class FindDetailsRun(
         s.copy(items = s.items.map { if (it.seriesId == seriesId && it.match != null) it.copy(ticked = on) else it })
     }
 
+    /**
+     * Looks [seriesId] up again (after its own Find details window was opened from the list: it may be linked, or
+     * saved, now). Answers are kept a day, so this rarely costs a lookup.
+     */
+    fun recheck(seriesId: String) {
+        update { s ->
+            s.copy(
+                items = s.items.map {
+                    if (it.seriesId != seriesId) it
+                    else it.copy(outcome = Outcome.WAITING, match = null, ticked = false)
+                },
+            )
+        }
+        resume()
+    }
+
     /** The Save wrote [seriesIds]: kept so one Undo can put them all back. */
     fun saved(seriesIds: List<String>) = update { it.copy(saved = seriesIds) }
 
@@ -203,7 +223,11 @@ class FindDetailsRun(
             logger.warn { "Find details run: ${item.title} failed (${e::class.simpleName})" }
             item.copy(outcome = Outcome.FAILED)
         }
-        update { s -> s.copy(items = s.items.map { if (it.seriesId == item.seriesId) found else it }) }
+        // not a good match: an event or saga collected as one series is several entries, said on its row
+        val checked = if (found.outcome == Outcome.GOOD) found else found.copy(
+            severalEntries = runCatching { severalEntries(KomgaSeriesId(item.seriesId)) }.getOrDefault(false),
+        )
+        update { s -> s.copy(items = s.items.map { if (it.seriesId == item.seriesId) checked else it }) }
         return null
     }
 

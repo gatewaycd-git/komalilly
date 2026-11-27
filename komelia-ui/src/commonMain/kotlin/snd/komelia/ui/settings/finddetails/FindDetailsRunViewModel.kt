@@ -68,22 +68,19 @@ class FindDetailsRunViewModel(
         }
     }
 
-    /** How many of [libraryId]'s series there are, and how many have no summary yet, for the start window. */
-    suspend fun count(libraryId: KomgaLibraryId): Pair<Int, Int> {
-        val all = librarySeries(libraryId)
-        return all.size to all.count { it.metadata.summary.isBlank() }
+    /** [seriesId] as it is now, for its own Find details window opened from the list; null when it can't be read. */
+    suspend fun series(seriesId: String): KomeliaSeries? =
+        runCatching { seriesApi.getOneSeries(KomgaSeriesId(seriesId)) }.getOrNull()
+
+    /** Starts the run over [series] ([onlyEmpty]: those with no summary yet). */
+    fun start(series: List<KomeliaSeries>, label: String, onlyEmpty: Boolean, withBooks: Boolean) {
+        val chosen = series.filter { !onlyEmpty || it.metadata.summary.isBlank() }
+        run.start(label, chosen.map { it.id to it.metadata.title }, withBooks)
+        mutableSaving.value = Saving.Idle
     }
 
-    /** Starts the run over [libraryId]'s series ([onlyEmpty]: those with no summary yet). */
-    fun start(libraryId: KomgaLibraryId, label: String, onlyEmpty: Boolean, withBooks: Boolean) {
-        scope.launch {
-            val series = librarySeries(libraryId).filter { !onlyEmpty || it.metadata.summary.isBlank() }
-            run.start(label, series.map { it.id to it.metadata.title }, withBooks)
-            mutableSaving.value = Saving.Idle
-        }
-    }
-
-    private suspend fun librarySeries(libraryId: KomgaLibraryId): List<KomeliaSeries> = seriesApi.getSeriesList(
+    /** [libraryId]'s series, sorted by title. */
+    suspend fun librarySeries(libraryId: KomgaLibraryId): List<KomeliaSeries> = seriesApi.getSeriesList(
         allOfSeries { library { isEqualTo(libraryId) } },
         null,
         KomgaPageRequest(size = MAX_SERIES),

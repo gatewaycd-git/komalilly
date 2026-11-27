@@ -1556,10 +1556,10 @@
     <string name="find_details_sum_off">Off</string>
     <string name="find_details_sum_on">On · %1$s</string>
     <string name="find_details_sum_no_sources">On · no sources chosen</string>
-    <string name="find_details_intro">Look up a series' details online and choose what to change.</string>
+    <string name="find_details_intro">Look up details for your series and books online, and choose what to change.</string>
     <string name="find_details_what_is_this">What is this?</string>
     <string name="find_details_switch">Find details online</string>
-    <string name="find_details_switch_desc">Off: nothing is sent anywhere. On: “Find details…” in a series' menu looks it up on the sites below.</string>
+    <string name="find_details_switch_desc">Off: nothing is sent anywhere. On: “Find details…” on a series, a book, a library or the series you long-press looks them up on the sites you switch on below.</string>
     <string name="find_details_sources">Sources</string>
     <string name="find_details_anilist_desc">Manga, manhwa, light novels</string>
     <string name="find_details_mangaupdates_desc">Manga, manhwa, manhua</string>
@@ -1582,20 +1582,23 @@
     <string name="find_details_sent_title">What's sent</string>
     <string name="find_details_sent">Only the name you search for, to the sources switched on above, plus your key to ComicVine. Never your library list or reading progress. Nothing is changed until you confirm, and you can undo it.</string>
     <string name="find_details_help_title">What is Find details?</string>
-    <string name="find_details_help_intro">Find details looks up a series online and fills in what your files don't say: the summary, writers and artists, genres, publisher, year and cover.</string>
+    <string name="find_details_help_intro">Find details looks up your series and books online and fills in what your files don’t say: summaries, writers and artists, release dates, genres, publisher and covers.</string>
     <string name="find_details_help_how">How it works</string>
-    <string name="find_details_help_step1">Open a series' menu and choose “Find details…”.</string>
-    <string name="find_details_help_step2">Pick the right match from the results.</string>
-    <string name="find_details_help_step3">Untick anything you don't want, then Save.</string>
+    <string name="find_details_help_step1">Switch on the sites to ask in Settings › Find details. They all start off.</string>
+    <string name="find_details_help_step2">Open a series’ menu and choose “Find details…”. Pick the right match, untick anything you don’t want, then Save.</string>
+    <string name="find_details_help_step3">Its Books tab does the same for each of its books (ComicVine only). A book’s own menu has “Find details…” too.</string>
+    <string name="find_details_help_step4">For many series at once, use a library’s menu (or Find details on a local library’s card), or long-press series in Browse. They’re looked up in the background; you go through the list and Save.</string>
+    <string name="find_details_help_step5">An event or saga kept as one series, with each part its own ComicVine entry: choose “Each book is its own ComicVine entry” in the series’ Find details.</string>
     <string name="find_details_help_where">Where the details come from</string>
     <string name="find_details_help_where_manga">AniList and MangaUpdates: manga, manhwa and light novels.</string>
-    <string name="find_details_help_where_comics">ComicVine: Western comics (needs a free key).</string>
+    <string name="find_details_help_where_comics">ComicVine: Western comics, and the only one that knows books one by one (needs a free key).</string>
     <string name="find_details_help_key_link">How do I get a ComicVine key?</string>
     <string name="find_details_help_safe">Safe to try</string>
     <string name="find_details_help_safe_save">Nothing changes until you press Save, and you can undo it later.</string>
     <string name="find_details_help_safe_files">Your book files are never changed.</string>
-    <string name="find_details_help_safe_sent">Only the name you search for is sent to these sites.</string>
+    <string name="find_details_help_safe_sent">Only what you search for (a series’ or a book’s name) is sent, and only to the sites you switch on.</string>
     <string name="find_details_help_safe_admin">On a Komga server, only its admins can change series details.</string>
+    <string name="find_details_help_safe_undo">Undo for a local library is kept next to its books. For a Komga server it’s kept in this app on this device, so uninstalling or reinstalling the app loses it.</string>
     <string name="find_details_help_close">Got it</string>
     <string name="find_details_key_help_title">Getting a ComicVine key</string>
     <string name="find_details_key_help_intro">ComicVine is where details for Western comics come from. It asks everyone who uses it to have their own key: a long code that's free and takes a couple of minutes to get.</string>
@@ -1623,7 +1626,7 @@
     <!-- fork: the Find details sheet -->
     <string name="find_details_menu">Find details…</string>
     <string name="find_details_off_title">Find details isn’t set up yet</string>
-    <string name="find_details_off_body">Find details looks up a series’ summary, genres, publisher and cover online, from AniList, MangaUpdates or ComicVine. You choose the match and what to change, and you can undo it.</string>
+    <string name="find_details_off_body">Find details looks up summaries, writers and artists, genres, publishers and covers for your series and books online, from AniList, MangaUpdates or ComicVine. You choose the match and what to change, and you can undo it.</string>
     <string name="find_details_off_switch">Turn on Find details</string>
     <string name="find_details_off_switch_desc">Then switch on each site to ask, in Settings: AniList, MangaUpdates, or ComicVine for Western comics (with a free key).</string>
     <string name="find_details_off_sent">Only the name you search for is sent to those sites. Nothing changes until you confirm.</string>
@@ -1699,6 +1702,8 @@
     <string name="find_details_books_each_link">Each book is its own ComicVine entry (an event or collected saga) ›</string>
     <string name="find_details_books_each_note">Each book was looked up on its own and matched in the entry its title found. Pick another… searches for a book’s entry by hand.</string>
     <string name="find_details_books_each_searching">Looking up each book: %1$d of %2$d…</string>
+    <string name="find_details_books_each_waiting">ComicVine’s lookups for this hour are used up. It carries on by itself when the next one is free; you can leave this open or come back.</string>
+    <string name="find_details_books_each_failed">Couldn’t look it up: %1$s. Pick another… tries again.</string>
     <string name="find_details_books_each_search_title">The ComicVine entry for %1$s</string>
     <string name="find_details_block_not_available">Saving isn’t available here.</string>
     <string name="find_details_block_offline">Saving to a Komga series needs the server, and the app is offline. The comparison is still here to look at.</string>
@@ -1712,6 +1717,14 @@
     <string name="find_details_problem_write">Couldn’t write in the series’ folder (it may be full or read-only). Nothing was changed.</string>
     <string name="find_details_problem_cover">Couldn’t get the cover: %1$s. Nothing was saved.</string>
     <string name="find_details_run_menu">Find details for this library…</string>
+    <string name="find_details_run_open_series">Look at it…</string>
+    <string name="find_details_run_several_entries">Its books look like several ComicVine entries (an event or saga). Look at it… and choose “Each book is its own ComicVine entry”.</string>
+    <plurals name="find_details_run_selected">
+        <item quantity="one">1 series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+    <string name="series_find_details">Find details</string>
+    <string name="find_details_run_open_failed">Couldn’t open this series (check the connection).</string>
     <string name="find_details_run_local_button">Find details</string>
     <string name="find_details_run_count_failed">Couldn’t read this library’s series. Check the connection and try again.</string>
     <string name="find_details_try_again">Try again</string>
@@ -1720,6 +1733,7 @@
     <string name="find_details_run_which">Which series</string>
     <string name="find_details_run_only_empty">Series with no summary yet (%1$d)</string>
     <string name="find_details_run_all">All series in the library (%1$d)</string>
+    <string name="find_details_run_all_chosen">All the chosen series (%1$d)</string>
     <string name="find_details_run_books">Their books too (ComicVine only)</string>
     <string name="find_details_run_estimate">About %1$d ComicVine lookups. ComicVine allows %2$d an hour, so this takes about %3$s; the run waits when the hour’s lookups are used up.</string>
     <string name="find_details_run_keeps_going">It keeps going while you use the app, and picks up where it left off after a restart.</string>

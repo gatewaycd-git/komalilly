@@ -22,6 +22,18 @@ object OwnEntryMatching {
     private fun withoutKind(title: String): String = kindWord.replace(title.trim(), "").ifBlank { title }
 
     /**
+     * Whether a series' books look like several entries collected as one series (an event or saga): their names
+     * without the issue number differ, and at least one name is shared by two or more books (a mini-series inside
+     * it). Collected volumes ("Volume 1: Los Angeles", "Volume 2: Off World") each have a name of their own, and a
+     * plain series ("Hero #1", "Hero #2") has one name, so neither counts.
+     */
+    fun looksLikeSeveralEntries(bookTitles: List<String>): Boolean {
+        val names = bookTitles.map { SeriesNames.normalize(withoutKind(BookNames.forSearch(it).text)) }
+        val counts = names.groupingBy { it }.eachCount()
+        return counts.size >= 2 && counts.values.any { it >= 2 }
+    }
+
+    /**
      * The entry to match the book in, from a search for its name: one named exactly as the book first (a search
      * ranks by its own clues, and a book has few: no book count, often no year), then the best ranked. Null when the
      * search found nothing.

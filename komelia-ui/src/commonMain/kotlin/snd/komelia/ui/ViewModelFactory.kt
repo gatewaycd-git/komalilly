@@ -175,6 +175,19 @@ class ViewModelFactory(
                 if (changed) screenReloadEvents.tryEmit(Unit)
             }
         }
+        // fork: a library run picks up after a restart without its window being opened, once Find details is ready
+        // and the server can be reached (its series are read from there; offline every lookup would fail)
+        settingsScope.launch {
+            val findDetails = dependencies.findDetails ?: return@launch
+            kotlinx.coroutines.flow.combine(
+                findDetails.ready,
+                dependencies.komgaSharedState.authenticatedUser,
+                dependencies.isOffline,
+                dependencies.serverDownFallback,
+            ) { ready, user, offline, down -> ready && user != null && !offline && !down }
+                .first { it }
+            findDetailsRun?.load()
+        }
     }
 
     fun getLibraryViewModel(
@@ -1013,6 +1026,13 @@ class ViewModelFactory(
             copies = appRepositories.findDetailsCopiesRepository,
             server = { appRepositories.settingsRepository.getServerUrl().first() },
             scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+            severalEntries = { id ->
+                val titles = komgaApi.bookApi.getBookList(
+                    snd.komga.client.search.allOfBooks { seriesId { isEqualTo(id) } },
+                    pageRequest = snd.komga.client.common.KomgaPageRequest(size = 1000),
+                ).content.map { it.metadata.title }
+                snd.komelia.finder.OwnEntryMatching.looksLikeSeveralEntries(titles)
+            },
         )
     }
     private val findDetailsRunBlock by lazy { findDetailsKomgaBlock(settingsScope) }

@@ -45,6 +45,22 @@ class OwnEntryMatchingTest {
     }
 
     @Test
+    fun `an event's books look like several entries, a plain series or collected volumes don't`() {
+        val event = listOf(
+            "Big Event 1 of Four", "Big Event: Hero and Sidekick One Shot", "Big Event 2 of Four",
+            "Big Event: Rival and Friend 1 of Two", "Big Event: Rival and Friend 2 of Two",
+        )
+        assertTrue(OwnEntryMatching.looksLikeSeveralEntries(event))
+        assertFalse(OwnEntryMatching.looksLikeSeveralEntries(listOf("Hero #1", "Hero #2", "Hero #3")))
+        assertFalse(
+            OwnEntryMatching.looksLikeSeveralEntries(
+                listOf("Hero: Volume 1: Beginnings", "Hero: Volume 2: Endings", "Hero: Volume 3: Again"),
+            ),
+        )
+        assertFalse(OwnEntryMatching.looksLikeSeveralEntries(listOf("Hero One Shot")))
+    }
+
+    @Test
     fun `without an exactly named entry the best ranked is used, and isn't sure`() {
         val found = listOf(entry("Big Event"), entry("Hero"))
         val picked = OwnEntryMatching.pick(name, found)

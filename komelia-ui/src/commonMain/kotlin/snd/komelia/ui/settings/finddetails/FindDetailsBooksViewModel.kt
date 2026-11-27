@@ -79,12 +79,14 @@ class FindDetailsBooksViewModel(
         val saved: Boolean = false,
         /** Each book its own entry: the entry this book was found in. */
         val entry: SourceSeries? = null,
+        /** Each book its own entry: looking it up failed (said on its row; Pick another… tries again). */
+        val problem: SourceProblem? = null,
     )
 
     sealed interface Books {
         data object Loading : Books
-        /** Each book its own entry: [done] of [total] looked up so far. */
-        data class Searching(val done: Int, val total: Int) : Books
+        /** Each book its own entry: [done] of [total] looked up so far; [waiting]: ComicVine's hour is used up. */
+        data class Searching(val done: Int, val total: Int, val waiting: Boolean = false) : Books
         data class Ready(
             val rows: List<Row>,
             val collected: Boolean,
@@ -382,27 +384,40 @@ class FindDetailsBooksViewModel(
         }
         val rows = list.mapIndexed { i, b ->
             books.value = Books.Searching(i, list.size)
-            rowInOwnEntry(b, null)
+            // ComicVine's hour used up: wait for the next lookup (the usage line counts down), then the same book
+            var row: Row? = null
+            while (row == null) {
+                try {
+                    row = rowInOwnEntry(b, null)
+                } catch (_: SourceProblem.RateLimited) {
+                    books.value = Books.Searching(i, list.size, waiting = true)
+                    val wait = runCatching { findDetails.comicVineUsage().nextFreeIn }.getOrNull() ?: RATE_WAIT
+                    delay(wait.coerceAtLeast(MIN_RATE_WAIT))
+                    books.value = Books.Searching(i, list.size)
+                }
+            }
+            row
         }
         return Books.Ready(rows, collected = false, candidates = emptyList(), canSwitch = false)
     }
 
     /**
      * [book] matched in [entry], or in the best entry its title finds: Good only when both the entry and the issue
-     * are; a book nothing is found for is left unmatched (Pick another… searches by hand).
+     * are; a book nothing is found for is left unmatched (Pick another… searches by hand). Throws
+     * [SourceProblem.RateLimited] when ComicVine's hour is used up; any other failure is kept on the row.
      */
     private suspend fun rowInOwnEntry(book: KomeliaBook, entry: SourceSeries?): Row {
         val saved = isSaved(book)
         val name = BookNames.forSearch(book.metadata.title)
         val unmatched = Row(book, null, null, emptyList(), ticked = false, saved = saved)
         return try {
-            val picked = if (entry != null) null else OwnEntryMatching.pick(
-                name,
-                findDetails.search.search(
-                    SeriesClues(names = listOf(name.text), year = name.year),
-                    only = findDetails.finder.bookSources,
-                ).matches,
+            val found = if (entry != null) null else findDetails.search.search(
+                SeriesClues(names = listOf(name.text), year = name.year),
+                only = findDetails.finder.bookSources,
             )
+            // a search reports a source's failure instead of throwing it
+            found?.problems?.firstOrNull()?.let { if (found.matches.isEmpty()) throw it.problem }
+            val picked = found?.let { OwnEntryMatching.pick(name, it.matches) }
             val e = entry ?: picked?.series ?: return unmatched
             val clues = BookClues(
                 id = book.id.value,
@@ -416,8 +431,10 @@ class FindDetailsBooksViewModel(
             Row(book, m.candidate, quality, m.reasons, ticked = quality == Confidence.GOOD && !saved, saved, e)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: SourceProblem) {
-            unmatched
+        } catch (e: SourceProblem.RateLimited) {
+            throw e
+        } catch (e: SourceProblem) {
+            unmatched.copy(problem = e)
         }
     }
 
@@ -433,7 +450,11 @@ class FindDetailsBooksViewModel(
         val ready = books.value as? Books.Ready ?: return
         val row = ready.rows.firstOrNull { it.book.id == bookId } ?: return
         scope.launch {
-            val fresh = rowInOwnEntry(row.book, entry).let { it.copy(ticked = it.candidate != null) }
+            val fresh = try {
+                rowInOwnEntry(row.book, entry).let { it.copy(ticked = it.candidate != null) }
+            } catch (e: SourceProblem.RateLimited) {
+                row.copy(problem = e)
+            }
             val now = books.value as? Books.Ready ?: return@launch
             books.value = now.copy(rows = now.rows.map { if (it.book.id == bookId) fresh else it })
             chosen.remove(bookId)
@@ -505,6 +526,8 @@ class FindDetailsBooksViewModel(
     }
 
     private companion object {
+        val RATE_WAIT = 60.seconds
+        val MIN_RATE_WAIT = 5.seconds
         const val MAX_BOOKS = 1000
         const val HTTP_TOO_LARGE = 413
         val DEFAULT_FIELDS = setOf(

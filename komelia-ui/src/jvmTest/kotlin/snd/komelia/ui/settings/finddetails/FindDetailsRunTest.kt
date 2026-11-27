@@ -71,10 +71,39 @@ class FindDetailsRunTest {
         copies = copies,
         server = { "https://komga.example" },
         scope = scope,
+        severalEntries = { id -> sagas.add(id.value); id.value == "b" },
     )
+
+    /** The series asked whether their books look like several entries. */
+    private val sagas = mutableListOf<String>()
 
     private val series = listOf("a" to "Alpha", "b" to "Beta", "c" to "Gamma")
         .map { KomgaSeriesId(it.first) to it.second }
+
+    @Test
+    fun `a series that isn't a good match is checked for being several entries, a good one isn't`() = runTest {
+        val r = run()
+        r.start("Comics", series, withBooks = false)
+        advanceUntilIdle()
+        assertEquals(listOf("b", "c"), sagas)
+        assertEquals(listOf(false, true, false), r.state.value!!.items.map { it.severalEntries })
+    }
+
+    @Test
+    fun `a series looked at from the list is looked up again, the others left as they were`() = runTest {
+        answers.getValue("b").add(outcome(match("2", Confidence.LINKED)))
+        val r = run()
+        r.start("Comics", series, withBooks = false)
+        advanceUntilIdle()
+        val before = searches
+        r.recheck("b")
+        advanceUntilIdle()
+        assertEquals(before + 1, searches)
+        val items = r.state.value!!.items
+        assertEquals(FindDetailsRun.Outcome.GOOD, items[1].outcome)
+        assertTrue(items[1].linked && items[1].ticked)
+        assertEquals(FindDetailsRun.Outcome.NONE, items[2].outcome)
+    }
 
     @Test
     fun `each series is sorted into good, maybe or none, and only good ones start ticked`() = runTest {

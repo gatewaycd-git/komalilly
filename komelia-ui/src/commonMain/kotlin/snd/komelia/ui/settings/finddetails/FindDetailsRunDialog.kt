@@ -41,6 +41,8 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.Button
 import snd.komelia.ui.common.components.TextButton
 import snd.komelia.ui.dialogs.AppDialog
+import org.jetbrains.compose.resources.pluralStringResource
+import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komga.client.library.KomgaLibraryId
 import kotlin.time.Duration
 
@@ -50,7 +52,25 @@ import kotlin.time.Duration
  */
 @Composable
 fun FindDetailsRunDialog(libraryId: KomgaLibraryId, libraryName: String, onDismiss: () -> Unit) {
-    val library = remember(libraryId, libraryName) { RunLibrary(libraryId, libraryName) }
+    val target = remember(libraryId, libraryName) {
+        RunTarget(libraryId.value, libraryName) { vm -> vm.librarySeries(libraryId) }
+    }
+    FindDetailsRunDialog(target, onDismiss)
+}
+
+/** "Find details…" on the series chosen in Browse (long press): a run over just those. */
+@Composable
+fun FindDetailsRunDialog(series: List<KomeliaSeries>, onDismiss: () -> Unit) {
+    val name = pluralStringResource(Res.plurals.find_details_run_selected, series.size, series.size)
+    val target = remember(series, name) {
+        RunTarget("selection:" + series.joinToString(",") { it.id.value }, name, chosen = true) { series }
+    }
+    FindDetailsRunDialog(target, onDismiss)
+}
+
+@Composable
+private fun FindDetailsRunDialog(target: RunTarget, onDismiss: () -> Unit) {
+    val library = target
     val factory = LocalViewModelFactory.current
     val scope = rememberCoroutineScope()
     // off, or on with no source switched on yet: say what's missing instead of a run that can't find anything
@@ -97,6 +117,8 @@ private class StartChoice {
     var onlyEmpty by mutableStateOf(true)
     var withBooks by mutableStateOf(false)
     var counts by mutableStateOf<Pair<Int, Int>?>(null)
+    /** The series counted, started over by Start. */
+    var series by mutableStateOf<List<KomeliaSeries>>(emptyList())
     /** Counting the library's series failed (server unreachable, ...); shown with a way to try again. */
     var countFailed by mutableStateOf(false)
     var countTry by mutableStateOf(0)
@@ -104,18 +126,26 @@ private class StartChoice {
 
 private val startChoices = mutableMapOf<String, StartChoice>()
 
-/** The library the run is started for (local or Komga). */
-private data class RunLibrary(val id: KomgaLibraryId, val name: String)
+/** What the run is started for: a library (local or Komga) or the series chosen in Browse, and how to get them. */
+private class RunTarget(
+    val key: String,
+    val name: String,
+    /** The series chosen in Browse, not a whole library. */
+    val chosen: Boolean = false,
+    val load: suspend (FindDetailsRunViewModel) -> List<KomeliaSeries>,
+)
 
-private fun choiceFor(library: RunLibrary) = startChoices.getOrPut(library.id.value) { StartChoice() }
+private fun choiceFor(target: RunTarget) = startChoices.getOrPut(target.key) { StartChoice() }
 
 @Composable
-private fun StartContent(vm: FindDetailsRunViewModel, library: RunLibrary) {
-    val choice = remember(library.id) { choiceFor(library) }
-    LaunchedEffect(library.id, choice.countTry) {
+private fun StartContent(vm: FindDetailsRunViewModel, library: RunTarget) {
+    val choice = remember(library.key) { choiceFor(library) }
+    LaunchedEffect(library.key, choice.countTry) {
         choice.countFailed = false
-        choice.counts = runCatching { vm.count(library.id) }.getOrNull()
-        choice.countFailed = choice.counts == null
+        val all = runCatching { library.load(vm) }.getOrNull()
+        choice.series = all.orEmpty()
+        choice.counts = all?.let { it.size to it.count { s -> s.metadata.summary.isBlank() } }
+        choice.countFailed = all == null
     }
     val usage by vm.usage.collectAsState()
     val small = MaterialTheme.typography.bodySmall
@@ -139,7 +169,10 @@ private fun StartContent(vm: FindDetailsRunViewModel, library: RunLibrary) {
         Choice(choice.onlyEmpty, { choice.onlyEmpty = true },
             stringResource(Res.string.find_details_run_only_empty, counts.second))
         Choice(!choice.onlyEmpty, { choice.onlyEmpty = false },
-            stringResource(Res.string.find_details_run_all, counts.first))
+            stringResource(
+                if (library.chosen) Res.string.find_details_run_all_chosen else Res.string.find_details_run_all,
+                counts.first,
+            ))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.toggleable(choice.withBooks, role = Role.Checkbox) { choice.withBooks = it },
@@ -174,8 +207,8 @@ private fun Choice(selected: Boolean, onClick: () -> Unit, text: String) {
 }
 
 @Composable
-private fun StartButtons(vm: FindDetailsRunViewModel, library: RunLibrary, onDismiss: () -> Unit) {
-    val choice = remember(library.id) { choiceFor(library) }
+private fun StartButtons(vm: FindDetailsRunViewModel, library: RunTarget, onDismiss: () -> Unit) {
+    val choice = remember(library.key) { choiceFor(library) }
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -184,7 +217,7 @@ private fun StartButtons(vm: FindDetailsRunViewModel, library: RunLibrary, onDis
         Button(
             onClick = {
                 tabPicked = false
-                vm.start(library.id, library.name, choice.onlyEmpty, choice.withBooks)
+                vm.start(choice.series, library.name, choice.onlyEmpty, choice.withBooks)
             },
             enabled = choice.counts != null,
         ) { Text(stringResource(Res.string.find_details_run_start)) }
@@ -248,15 +281,36 @@ private fun ReviewContent(vm: FindDetailsRunViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        // a series' own Find details window, opened from its row: pick another match, compare, save or undo there
+        var opened by remember { mutableStateOf<snd.komelia.komga.api.model.KomeliaSeries?>(null) }
+        val scope = rememberCoroutineScope()
+        var openFailed by remember { mutableStateOf<String?>(null) }
+        opened?.let { series ->
+            FindDetailsSheet(series, onDismiss = {
+                opened = null
+                vm.run.recheck(series.id.value)
+            })
+        }
         shown.forEach { item ->
             HorizontalDivider()
-            RunRow(item, onTick = { vm.run.tick(item.seriesId, it) })
+            RunRow(
+                item,
+                onTick = { vm.run.tick(item.seriesId, it) },
+                onOpen = {
+                    scope.launch {
+                        val series = vm.series(item.seriesId)
+                        openFailed = if (series == null) item.seriesId else null
+                        opened = series
+                    }
+                },
+                openFailed = openFailed == item.seriesId,
+            )
         }
     }
 }
 
 @Composable
-private fun RunRow(item: FindDetailsRun.Item, onTick: (Boolean) -> Unit) {
+private fun RunRow(item: FindDetailsRun.Item, onTick: (Boolean) -> Unit, onOpen: () -> Unit, openFailed: Boolean) {
     val small = MaterialTheme.typography.bodySmall
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
@@ -278,6 +332,24 @@ private fun RunRow(item: FindDetailsRun.Item, onTick: (Boolean) -> Unit) {
                 item.outcome == FindDetailsRun.Outcome.FAILED ->
                     Text(stringResource(Res.string.find_details_run_failed_row), style = small, color = muted)
                 else -> Text(stringResource(Res.string.find_details_run_none_row), style = small, color = muted)
+            }
+            // an event or saga: its books are several entries, found one by one from the series' own window
+            if (item.severalEntries) {
+                Text(stringResource(Res.string.find_details_run_several_entries), style = small, color = muted)
+            }
+            // not while it's still waiting its turn: its window would look it up a second time meanwhile
+            if (item.outcome != FindDetailsRun.Outcome.WAITING) Text(
+                stringResource(Res.string.find_details_run_open_series),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable(onClick = onOpen).padding(vertical = 4.dp),
+            )
+            if (openFailed) {
+                Text(
+                    stringResource(Res.string.find_details_run_open_failed),
+                    style = small,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }

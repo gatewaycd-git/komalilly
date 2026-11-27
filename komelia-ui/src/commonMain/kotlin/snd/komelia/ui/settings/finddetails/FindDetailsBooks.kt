@@ -47,6 +47,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.finder.BookCandidate
 import snd.komelia.finder.BookReason
+import snd.komelia.finder.FinderSource
 import snd.komelia.finder.GateUsage
 import kotlinx.coroutines.launch
 import snd.komelia.komga.api.model.KomeliaBook
@@ -300,6 +301,8 @@ private fun BookList(vm: FindDetailsBooksViewModel) {
                 modifier = Modifier.padding(vertical = 16.dp),
             ) {
                 Text(stringResource(Res.string.find_details_books_each_searching, b.done, b.total))
+                // the usage line above counts down to the next lookup
+                if (b.waiting) InfoNote(stringResource(Res.string.find_details_books_each_waiting))
                 LinearProgressIndicator(
                     progress = { if (b.total == 0) 0f else b.done.toFloat() / b.total },
                     modifier = Modifier.fillMaxWidth(),
@@ -390,6 +393,16 @@ private fun BookRow(
                 ) {
                     row.quality?.let { ConfidenceChip(it) }
                     Text(reasonsText(row), style = small, color = muted)
+                }
+                row.problem?.let {
+                    Text(
+                        stringResource(
+                            Res.string.find_details_books_each_failed,
+                            problemText(FinderSource.COMICVINE, it),
+                        ),
+                        style = small,
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
                 if (row.saved) {
                     Text(stringResource(Res.string.find_details_books_already_saved), style = small, color = muted)
