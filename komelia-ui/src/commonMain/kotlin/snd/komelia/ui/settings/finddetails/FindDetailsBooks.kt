@@ -65,9 +65,10 @@ import snd.komga.client.book.KomgaBookId
 fun FindDetailsBookSheet(book: KomeliaBook, onDismiss: () -> Unit) {
     val factory = LocalViewModelFactory.current
     val scope = rememberCoroutineScope()
-    val enabled by factory.findDetailsEnabled().collectAsState(initial = true)
+    val enabled by factory.findDetailsReady().collectAsState(initial = true)
+    val isOn by factory.findDetailsEnabled().collectAsState(initial = true)
     if (!enabled) {
-        NotSetUpDialog(onTurnOn = { scope.launch { factory.turnOnFindDetails() } }, onDismiss = onDismiss)
+        NotSetUpDialog(isOn, onTurnOn = { scope.launch { factory.turnOnFindDetails() } }, onDismiss = onDismiss)
         return
     }
     // null while it's being set up; a missing view model once tried: no series match, so the book looks for its own

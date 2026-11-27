@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import snd.komelia.http.APP_USER_AGENT
@@ -52,6 +53,9 @@ class FindDetails(
     val enabled: Flow<Boolean> = settings.getFindDetailsEnabled()
     val sources: Flow<Set<FinderSource>> = settings.getFindDetailsSources()
         .map { names -> FinderSource.entries.filter { it.name in names }.toSet() }
+
+    /** On, with at least one source switched on (they all start off and are turned on one by one). */
+    val ready: Flow<Boolean> = combine(enabled, sources) { on, chosen -> on && chosen.isNotEmpty() }
 
     private val _hasComicVineKey = MutableStateFlow(false)
 

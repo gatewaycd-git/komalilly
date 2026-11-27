@@ -57,7 +57,9 @@ class FindDetailsSheetViewModel(
     var series: KomeliaSeries = initial
         private set
 
-    val enabled: StateFlow<Boolean> = findDetails.enabled.stateIn(scope, SharingStarted.Eagerly, false)
+    /** On with a source to ask; otherwise the sheet explains what's missing ([isOn]: just no source yet). */
+    val enabled: StateFlow<Boolean> = findDetails.ready.stateIn(scope, SharingStarted.Eagerly, false)
+    val isOn: StateFlow<Boolean> = findDetails.enabled.stateIn(scope, SharingStarted.Eagerly, false)
 
     /** What the search box says: the cleaned-up series name to start with. */
     // a series named only "Volume 01 (2014)" starts from the folder it sits in

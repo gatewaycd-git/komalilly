@@ -9,6 +9,7 @@ import snd.komelia.db.migrations.MigrationResourcesProvider
 import snd.komelia.db.migrations.OfflineMigrations
 import snd.komelia.db.offline.ExposedOfflineSettingsRepository
 import snd.komelia.db.repository.OfflineSettingsRepositoryWrapper
+import snd.komelia.db.settings.ExposedSettingsRepository
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
@@ -81,6 +82,25 @@ class DatabaseSetupTest {
         assertFalse(settings.getCheckOutdatedDownloads().first())
         assertFalse(settings.getKeepNextEnabled().first())
         assertEquals(15, settings.getServerUnreachableTimeout().first(), "server unreachable timer")
+    }
+
+    @Test
+    fun findDetailsStartsOffWithEverySourceOff() = runBlocking {
+        // V44 gave the sources a default of all three; V47 takes them off until Find details was turned on
+        val settings = ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get() ?: AppSettings()
+        assertFalse(settings.findDetailsEnabled)
+        assertEquals(emptySet(), settings.findDetailsSources, "Find details sources start switched off")
+    }
+
+    @Test
+    fun chosenFindDetailsSourcesSurviveARestart() = runBlocking {
+        val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
+        val now = repository.get() ?: AppSettings()
+        repository.save(now.copy(findDetailsEnabled = true, findDetailsSources = setOf("COMICVINE")))
+
+        val restarted = ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()
+
+        assertEquals(setOf("COMICVINE"), restarted?.findDetailsSources)
     }
 
     @Test

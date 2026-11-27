@@ -86,7 +86,7 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
     DisposableEffect(vm) { onDispose { vm.closed() } }
     val enabled by vm.enabled.collectAsState()
     if (!enabled) {
-        NotSetUpDialog(onTurnOn = vm::turnOn, onDismiss = onDismiss)
+        NotSetUpDialog(isOn = vm.isOn.collectAsState().value, onTurnOn = vm::turnOn, onDismiss = onDismiss)
         return
     }
     LaunchedEffect(Unit) { if (vm.results.value is FindDetailsSheetViewModel.Results.Idle) vm.search() }
@@ -486,7 +486,7 @@ internal fun ErrorNote(text: String, modifier: Modifier = Modifier) {
 // ---------------------------------------------------------------- not set up
 
 @Composable
-internal fun NotSetUpDialog(onTurnOn: () -> Unit, onDismiss: () -> Unit) {
+internal fun NotSetUpDialog(isOn: Boolean, onTurnOn: () -> Unit, onDismiss: () -> Unit) {
     val navigator = LocalNavigator.current
     AppDialog(
         modifier = Modifier.widthIn(max = 560.dp),
@@ -501,7 +501,9 @@ internal fun NotSetUpDialog(onTurnOn: () -> Unit, onDismiss: () -> Unit) {
                     Icon(Icons.Outlined.ManageSearch, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Text(
-                    stringResource(Res.string.find_details_off_title),
+                    stringResource(
+                        if (isOn) Res.string.find_details_no_sources_title else Res.string.find_details_off_title,
+                    ),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(top = 16.dp),
                 )
@@ -510,6 +512,11 @@ internal fun NotSetUpDialog(onTurnOn: () -> Unit, onDismiss: () -> Unit) {
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(horizontal = 24.dp)) {
                 Text(stringResource(Res.string.find_details_off_body), style = MaterialTheme.typography.bodyMedium)
+                // on, but no source chosen yet: the sources are switched on one by one in Settings
+                if (isOn) {
+                    InfoNote(stringResource(Res.string.find_details_no_sources_body))
+                    return@Column
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()

@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.finddetails
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,13 @@ fun FindDetailsRunDialog(libraryId: KomgaLibraryId, libraryName: String, onDismi
     val library = remember(libraryId, libraryName) { RunLibrary(libraryId, libraryName) }
     val factory = LocalViewModelFactory.current
     val scope = rememberCoroutineScope()
+    // off, or on with no source switched on yet: say what's missing instead of a run that can't find anything
+    val ready by factory.findDetailsReady().collectAsState(initial = true)
+    if (!ready) {
+        val isOn by factory.findDetailsEnabled().collectAsState(initial = true)
+        NotSetUpDialog(isOn, onTurnOn = { scope.launch { factory.turnOnFindDetails() } }, onDismiss = onDismiss)
+        return
+    }
     val vm = remember { factory.getFindDetailsRunViewModel(scope) }
     if (vm == null) {
         LaunchedEffect(Unit) { onDismiss() }

@@ -1003,3 +1003,8 @@ automated tests, they are named.
 - **Find details: collected editions say what they cost.** Under the switch between collected editions and single
   issues on the Books tab, a note says collected editions use more ComicVine lookups: 2 for each book compared or
   saved against 1 for a single issue, with the number for the books listed and ComicVine's hourly allowance.
+- **Find details: every source starts off.** Turning Find details on no longer switches on AniList, MangaUpdates
+  and ComicVine with it: each is turned on by hand in Settings › Find details (your call). Installs that never turned
+  Find details on lose the old defaults (`V47__find_details_sources_off.sql`); ones that did keep the sources chosen.
+  While it's on with no source chosen, "Find details…" says "Choose where to look" with Set up in Settings, rather than
+  a search that can't find anything; the library run does the same. Settings already said "On · no sources chosen".

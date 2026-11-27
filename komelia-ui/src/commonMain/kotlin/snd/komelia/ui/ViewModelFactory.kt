@@ -1055,6 +1055,10 @@ class ViewModelFactory(
     }
 
     /** Find details is switched on (the book sheet explains itself when it isn't). */
+    /** On with at least one source switched on. */
+    fun findDetailsReady(): kotlinx.coroutines.flow.Flow<Boolean> =
+        dependencies.findDetails?.ready ?: kotlinx.coroutines.flow.flowOf(false)
+
     fun findDetailsEnabled(): kotlinx.coroutines.flow.Flow<Boolean> =
         dependencies.findDetails?.enabled ?: kotlinx.coroutines.flow.flowOf(false)
 

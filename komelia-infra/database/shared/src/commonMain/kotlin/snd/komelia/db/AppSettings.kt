@@ -69,8 +69,8 @@ data class AppSettings(
     val largeCoverCache: Boolean = false,
     /** fork: "Find details" on (V44); off by default. */
     val findDetailsEnabled: Boolean = false,
-    /** fork: the Find details sources switched on (V44), by FinderSource name. */
-    val findDetailsSources: Set<String> = setOf("ANILIST", "MANGAUPDATES", "COMICVINE"),
+    /** fork: the Find details sources switched on (V44), by FinderSource name; none until turned on by hand (V47). */
+    val findDetailsSources: Set<String> = emptySet(),
     /** fork: Find details shows results the sources mark as adult ("Show sensitive results", V45); off by default. */
     val findDetailsSensitive: Boolean = false,
     val textSize: TextSize = TextSize.AUTO,

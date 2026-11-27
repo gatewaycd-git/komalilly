@@ -1625,9 +1625,11 @@
     <string name="find_details_off_title">Find details isn’t set up yet</string>
     <string name="find_details_off_body">Find details looks up a series’ summary, genres, publisher and cover online, from AniList, MangaUpdates or ComicVine. You choose the match and what to change, and you can undo it.</string>
     <string name="find_details_off_switch">Turn on Find details</string>
-    <string name="find_details_off_switch_desc">AniList and MangaUpdates work right away. For Western comics, add a free ComicVine key in Settings.</string>
+    <string name="find_details_off_switch_desc">Then switch on each site to ask, in Settings: AniList, MangaUpdates, or ComicVine for Western comics (with a free key).</string>
     <string name="find_details_off_sent">Only the name you search for is sent to those sites. Nothing changes until you confirm.</string>
     <string name="find_details_off_back">Back</string>
+    <string name="find_details_no_sources_title">Choose where to look</string>
+    <string name="find_details_no_sources_body">Find details is on, but no source is switched on yet. In Settings, switch on each site you want it to ask: AniList, MangaUpdates, or ComicVine (with your free key). Only what you search for is sent, and only to the sites you switch on.</string>
     <string name="find_details_off_settings">Set up in Settings</string>
     <string name="find_details_off_search">Search now</string>
     <string name="find_details_search_label">Series name, or a link from AniList, MangaUpdates or ComicVine</string>
