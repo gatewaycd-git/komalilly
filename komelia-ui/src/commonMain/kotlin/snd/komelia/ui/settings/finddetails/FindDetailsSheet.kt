@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.ManageSearch
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +36,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -100,6 +103,14 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
     val undoCopy by vm.undoCopy.collectAsState()
     val originalCopy by vm.originalCopy.collectAsState()
     val canRestore = vm.canRestore(undoCopy, originalCopy)
+    // the books of a series matched on a source that knows them (ComicVine): a Books tab beside the series
+    val bookMatch = (compare as? FindDetailsSheetViewModel.Compare.Ready)?.match?.series
+        ?.takeIf { vm.knowsBooks(it.source) }
+    val booksVm = remember(bookMatch?.id) {
+        bookMatch?.let { factory.getFindDetailsBooksViewModel(series.id, series.libraryId, it, vm.saveBlock, scope) }
+    }
+    var onBooks by remember(bookMatch?.id) { mutableStateOf(false) }
+    val showBooks = onBooks && booksVm != null
     AppDialog(
         modifier = Modifier.widthIn(max = 720.dp),
         onDismissRequest = onDismiss,
@@ -116,7 +127,9 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
         },
         content = {
             Column(Modifier.padding(horizontal = 24.dp)) {
+                if (booksVm != null) SeriesBooksTabs(booksVm, onBooks = showBooks, onChange = { onBooks = it })
                 when {
+                    showBooks -> BooksContent(checkNotNull(booksVm))
                     saving is FindDetailsSheetViewModel.Saving.Saved ->
                         SavedContent(saving as FindDetailsSheetViewModel.Saving.Saved, undoing, vm.isKomga)
                     compare is FindDetailsSheetViewModel.Compare.None -> {
@@ -134,6 +147,10 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
             }
         },
         controlButtons = {
+            if (showBooks) {
+                BooksButtons(checkNotNull(booksVm), onBack = { onBooks = false }, onDone = onDismiss)
+                return@AppDialog
+            }
             // a failed save is said right above Save: below the comparison it was scrolled out of sight
             val failed = (saving as? FindDetailsSheetViewModel.Saving.Failed)
                 ?.takeIf { compare !is FindDetailsSheetViewModel.Compare.None }
@@ -174,6 +191,30 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
             }
         },
     )
+}
+
+/** Series | Books · 3: which part of the matched entry is being compared. */
+@Composable
+private fun SeriesBooksTabs(booksVm: FindDetailsBooksViewModel, onBooks: Boolean, onChange: (Boolean) -> Unit) {
+    val books by booksVm.books.collectAsState()
+    val count = (books as? FindDetailsBooksViewModel.Books.Ready)?.rows?.size
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+        FilterChip(
+            selected = !onBooks,
+            onClick = { onChange(false) },
+            label = { Text(stringResource(Res.string.find_details_tab_series)) },
+        )
+        FilterChip(
+            selected = onBooks,
+            onClick = { onChange(true) },
+            label = {
+                Text(
+                    if (count != null) stringResource(Res.string.find_details_tab_books, count)
+                    else stringResource(Res.string.find_details_books_tab_plain),
+                )
+            },
+        )
+    }
 }
 
 @Composable
@@ -360,7 +401,7 @@ private fun undoFieldName(field: String): StringResource = when (field) {
 }
 
 @Composable
-private fun saveProblemText(problem: FindDetailsSheetViewModel.SaveProblem): String = when (problem) {
+internal fun saveProblemText(problem: FindDetailsSheetViewModel.SaveProblem): String = when (problem) {
     FindDetailsSheetViewModel.SaveProblem.FolderMissing -> stringResource(Res.string.find_details_problem_folder)
     FindDetailsSheetViewModel.SaveProblem.CantWrite -> stringResource(Res.string.find_details_problem_write)
     FindDetailsSheetViewModel.SaveProblem.ServerUnreachable -> stringResource(Res.string.find_details_problem_server)
@@ -376,21 +417,21 @@ private fun saveProblemText(problem: FindDetailsSheetViewModel.SaveProblem): Str
 }
 
 /** Why Save is off, in words. */
-private fun saveBlockText(block: FindDetailsSheetViewModel.SaveBlock): StringResource = when (block) {
+internal fun saveBlockText(block: FindDetailsSheetViewModel.SaveBlock): StringResource = when (block) {
     FindDetailsSheetViewModel.SaveBlock.NOT_AVAILABLE -> Res.string.find_details_block_not_available
     FindDetailsSheetViewModel.SaveBlock.OFFLINE -> Res.string.find_details_block_offline
     FindDetailsSheetViewModel.SaveBlock.NOT_ADMIN -> Res.string.find_details_block_not_admin
 }
 
 /** "26 Nov 2026" in this device's time zone; the text as it is if it can't be read. */
-private fun dateText(iso: String): String = runCatching {
+internal fun dateText(iso: String): String = runCatching {
     val date = Instant.parse(iso).toLocalDateTime(TimeZone.currentSystemDefault()).date
     val month = date.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
     "${date.day} $month ${date.year}"
 }.getOrDefault(iso.take(10))
 
 @Composable
-private fun ErrorNote(text: String, modifier: Modifier = Modifier) {
+internal fun ErrorNote(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
@@ -404,7 +445,7 @@ private fun ErrorNote(text: String, modifier: Modifier = Modifier) {
 // ---------------------------------------------------------------- not set up
 
 @Composable
-private fun NotSetUpDialog(onTurnOn: () -> Unit, onDismiss: () -> Unit) {
+internal fun NotSetUpDialog(onTurnOn: () -> Unit, onDismiss: () -> Unit) {
     val navigator = LocalNavigator.current
     AppDialog(
         modifier = Modifier.widthIn(max = 560.dp),
@@ -535,7 +576,7 @@ private fun Problems(problems: List<SourceResult.Failed>) {
 }
 
 @Composable
-private fun problemText(source: FinderSource, problem: SourceProblem): String {
+internal fun problemText(source: FinderSource, problem: SourceProblem): String {
     val res = when (problem) {
         is SourceProblem.Offline -> Res.string.find_details_problem_offline
         is SourceProblem.TimedOut -> Res.string.find_details_problem_timeout
@@ -609,7 +650,7 @@ private fun countText(source: FinderSource, count: Int?): String? = count?.let {
 }
 
 @Composable
-private fun ConfidenceChip(confidence: Confidence) {
+internal fun ConfidenceChip(confidence: Confidence) {
     val (text, strong) = when (confidence) {
         Confidence.LINKED -> Res.string.find_details_linked to true
         Confidence.GOOD -> Res.string.find_details_good to true
@@ -655,7 +696,7 @@ private fun reasonsText(match: Match): String {
 }
 
 @Composable
-private fun Cover(url: String?, width: Int) {
+internal fun Cover(url: String?, width: Int) {
     val shape = cornerShape(6.dp)
     val size = Modifier.width(width.dp).height((width * 1.5).dp)
     Box(size.background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)) {
@@ -827,7 +868,7 @@ private fun display(field: FieldChoice.Field, value: String): String = when (fie
 }
 
 @Composable
-private fun InfoNote(text: String, modifier: Modifier = Modifier) {
+internal fun InfoNote(text: String, modifier: Modifier = Modifier) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier.fillMaxWidth()

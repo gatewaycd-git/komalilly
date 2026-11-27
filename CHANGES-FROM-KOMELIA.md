@@ -929,3 +929,15 @@ automated tests, they are named.
   note and everything else is saved; any other error answer from Komga says the server turned the change down (with
   its code) instead of "didn't answer", and what Komga said goes to the log (`DetailsSaveProblem.Refused`); and a
   failed save is shown right above the Save button, where it can't be scrolled away.
+- **Find details, book by book (Part B, step 7).** After choosing a ComicVine match for a series, a **Books** tab
+  lists the series' books, each with the entry it matches (good or maybe, and why) and a tick box; "Pick another…"
+  chooses by hand or "None of these". Books that look like collected editions ("Volume 2", long) are matched to
+  ComicVine's collected editions, each a one-issue entry of its own ("Blade Runner 2019: Los Angeles"), by subtitle;
+  a link switches to single issues. A book's comparison shows its summary, release date, writers and artists (in
+  Komga's roles), a link to the issue, the title (unticked) and the cover, main or a variant. One Save writes all
+  ticked books (only fields a book has empty, unless ticked by hand; numbers and file names never), one Undo puts
+  them all back, also after a reinstall for local libraries (`.komalilly/find-details-books-undo.json`; Komga's copy
+  stays on the device). A book's own menu has "Find details…" too, for just that book, matched within the entry its
+  series is linked to. ComicVine's hourly count is shown ("4 of 180 lookups used this hour", and when none is left
+  "Next lookups in 14:32") and kept across restarts. Only ComicVine knows books one by one; AniList and MangaUpdates
+  stop at the series. (`BookFinder`, `BookMatching`, `BookDetailsSaver`, `FindDetailsBooks`.)

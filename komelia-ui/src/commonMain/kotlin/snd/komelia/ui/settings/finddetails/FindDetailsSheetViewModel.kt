@@ -429,6 +429,9 @@ class FindDetailsSheetViewModel(
         else -> SaveProblem.CantWrite
     }
 
+    /** Whether [source] knows books one by one (only ComicVine does): the Books tab is offered for its matches. */
+    fun knowsBooks(source: FinderSource): Boolean = findDetails.finder.knowsBooks(source)
+
     fun backToResults() {
         compareJob?.cancel()
         compare.value = Compare.None

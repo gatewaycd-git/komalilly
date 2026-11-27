@@ -72,6 +72,12 @@ class FindDetails(
         return http.image(details.series.source, url)
     }
 
+    /** A book cover ([url], one of [IssueDetails.covers]) from [source]'s image server. Throws as [cover] does. */
+    suspend fun bookCover(source: FinderSource, url: String): ByteArray {
+        if (!settings.getFindDetailsEnabled().first()) throw SourceProblem.Offline()
+        return http.image(source, url)
+    }
+
     suspend fun setEnabled(enabled: Boolean) = settings.putFindDetailsEnabled(enabled)
 
     /** "Show sensitive results" (off by default): whether results the sources mark as adult are listed. */

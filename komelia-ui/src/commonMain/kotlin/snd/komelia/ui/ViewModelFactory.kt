@@ -962,18 +962,7 @@ class ViewModelFactory(
                 server = { appRepositories.settingsRepository.getServerUrl().first() },
             )
         },
-        komgaBlock = kotlinx.coroutines.flow.combine(
-            dependencies.isOffline,
-            dependencies.serverDownFallback,
-            dependencies.komgaSharedState.authenticatedUser,
-        ) { offline, serverDown, user ->
-            // Komga series are saved on the server, by an admin
-            when {
-                offline || serverDown -> FindDetailsBlock.OFFLINE
-                user?.roleAdmin() != true -> FindDetailsBlock.NOT_ADMIN
-                else -> null
-            }
-        }.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null),
+        komgaBlock = findDetailsKomgaBlock(scope),
         initial = series,
         scope = scope,
         onCoverChanged = {
@@ -982,6 +971,90 @@ class ViewModelFactory(
             )
         },
     )
+
+    /** Why a Komga series or book can't be saved right now: Komga is written on the server, by an admin. */
+    private fun findDetailsKomgaBlock(scope: kotlinx.coroutines.CoroutineScope) = kotlinx.coroutines.flow.combine(
+        dependencies.isOffline,
+        dependencies.serverDownFallback,
+        dependencies.komgaSharedState.authenticatedUser,
+    ) { offline, serverDown, user ->
+        when {
+            offline || serverDown -> FindDetailsBlock.OFFLINE
+            user?.roleAdmin() != true -> FindDetailsBlock.NOT_ADMIN
+            else -> null
+        }
+    }.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
+
+    suspend fun turnOnFindDetails() {
+        dependencies.findDetails?.setEnabled(true)
+    }
+
+    /** Find details is switched on (the book sheet explains itself when it isn't). */
+    fun findDetailsEnabled(): kotlinx.coroutines.flow.Flow<Boolean> =
+        dependencies.findDetails?.enabled ?: kotlinx.coroutines.flow.flowOf(false)
+
+    /**
+     * Find details for one [book], from its own menu: the series' ComicVine link (saved by a Find details save on
+     * the series) gives the entry its books are matched in. Null when the series has none (find details for the
+     * series first) or the source can't be reached.
+     */
+    suspend fun getFindDetailsBookViewModel(
+        book: snd.komelia.komga.api.model.KomeliaBook,
+        scope: kotlinx.coroutines.CoroutineScope,
+    ): snd.komelia.ui.settings.finddetails.FindDetailsBooksViewModel? {
+        val findDetails = dependencies.findDetails ?: return null
+        val series = runCatching { komgaApi.seriesApi.getOneSeries(book.seriesId) }.getOrNull() ?: return null
+        val ref = series.metadata.links.firstNotNullOfOrNull { link ->
+            snd.komelia.finder.SourceLinks.parse(link.url)
+                ?.takeIf {
+                    findDetails.finder.knowsBooks(it.source) && it.kind == snd.komelia.finder.SourceRef.Kind.SERIES
+                }
+        } ?: return null
+        val match = (findDetails.finder.lookUp(ref) as? snd.komelia.finder.SourceResult.Found)?.series?.firstOrNull()
+            ?: return null
+        val local = dependencies.offlineDependencies?.localSeriesDetails?.isLocal(series.id) == true
+        val block: kotlinx.coroutines.flow.StateFlow<FindDetailsBlock?> =
+            if (local) kotlinx.coroutines.flow.MutableStateFlow(null) else findDetailsKomgaBlock(scope)
+        return getFindDetailsBooksViewModel(series.id, series.libraryId, match, block, scope, onlyBook = book.id)
+    }
+
+    /**
+     * Find details book by book for [seriesId], matched to [match]; null where the books' undo copies have nowhere
+     * to go (the web app).
+     */
+    fun getFindDetailsBooksViewModel(
+        seriesId: snd.komga.client.series.KomgaSeriesId,
+        libraryId: snd.komga.client.library.KomgaLibraryId,
+        match: snd.komelia.finder.SourceSeries,
+        saveBlock: kotlinx.coroutines.flow.StateFlow<FindDetailsBlock?>,
+        scope: kotlinx.coroutines.CoroutineScope,
+        onlyBook: snd.komga.client.book.KomgaBookId? = null,
+    ): snd.komelia.ui.settings.finddetails.FindDetailsBooksViewModel? {
+        val copies = appRepositories.findDetailsCopiesRepository ?: return null
+        val offline = dependencies.offlineDependencies
+        val komgaStore = snd.komelia.finder.KomgaBookCopyStore(
+            copies, server = { appRepositories.settingsRepository.getServerUrl().first() },
+        )
+        val saver = snd.komelia.finder.BookDetailsSaver(komgaApi.bookApi, storeFor = { id ->
+            val local = offline?.localSeriesDetails?.isLocal(id) == true
+            if (local) checkNotNull(offline?.localBookCopies) else komgaStore
+        })
+        return snd.komelia.ui.settings.finddetails.FindDetailsBooksViewModel(
+            findDetails = checkNotNull(dependencies.findDetails),
+            bookApi = komgaApi.bookApi,
+            saver = saver,
+            seriesId = seriesId,
+            match = match,
+            saveBlock = saveBlock,
+            scope = scope,
+            onlyBook = onlyBook,
+            onCoversChanged = {
+                dependencies.komgaEvents.emitEvent(
+                    snd.komga.client.sse.KomgaEvent.SeriesChanged(seriesId = seriesId, libraryId = libraryId),
+                )
+            },
+        )
+    }
 
     fun getFindDetailsSettingsViewModel() =
         snd.komelia.ui.settings.finddetails.FindDetailsSettingsViewModel(checkNotNull(dependencies.findDetails))

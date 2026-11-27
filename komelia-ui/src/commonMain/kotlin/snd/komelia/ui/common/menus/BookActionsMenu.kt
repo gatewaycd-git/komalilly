@@ -29,6 +29,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_dow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_edit
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_book_menu
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_read
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_mark_unread
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_refresh_metadata
@@ -107,9 +108,19 @@ fun BookActionsMenu(
         )
     }
 
+    // fork: Find details for this one book (matched within the entry its series is linked to)
+    var showFindDetails by remember { mutableStateOf(false) }
+    if (showFindDetails) {
+        snd.komelia.ui.settings.finddetails.FindDetailsBookSheet(book, onDismiss = {
+            showFindDetails = false
+            onDismissRequest()
+        })
+    }
+
     // fork: the menu hides while any of its dialogs is open (it stayed open behind most of them)
     val showDropdown = derivedStateOf {
-        expanded && !showEditDialog && !showAddToReadListDialog && !showDeleteDownloadedDialog && !showDownloadDialog
+        expanded && !showEditDialog && !showAddToReadListDialog && !showDeleteDownloadedDialog &&
+            !showDownloadDialog && !showFindDetails
     }
     DropdownMenu(
         expanded = showDropdown.value,
@@ -169,6 +180,12 @@ fun BookActionsMenu(
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.book_edit)) },
                 onClick = { showEditDialog = true },
+            )
+        }
+        if (snd.komelia.ui.LocalFindDetailsAvailable.current) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.find_details_book_menu)) },
+                onClick = { showFindDetails = true },
             )
         }
         val offlineAvailable = LocalOfflineAvailable.current
