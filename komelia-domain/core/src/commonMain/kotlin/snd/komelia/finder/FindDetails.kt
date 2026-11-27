@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import snd.komelia.http.APP_USER_AGENT
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.SecretsRepository
+import kotlin.time.Instant
 
 /** What checking a ComicVine key found. */
 enum class KeyCheck { WORKS, REFUSED, NO_CONNECTION, COULD_NOT_CHECK }
@@ -23,9 +24,14 @@ class FindDetails(
     private val settings: CommonSettingsRepository,
     private val secrets: SecretsRepository,
     httpClient: HttpClient,
+    /** Keeps ComicVine's request times so its hourly count survives a restart; null on the web app. */
+    copies: FindDetailsCopiesRepository? = null,
 ) {
     private val http = SourceHttp(httpClient, APP_USER_AGENT)
-    private val comicVine = ComicVineSource(http, apiKey = { secrets.getSecret(COMICVINE_KEY) })
+    private val comicVineGate: RequestGate =
+        RequestGate.comicVine(history = copies?.let { StoredGateHistory(it, "comicvine") })
+    private val comicVine: ComicVineSource =
+        ComicVineSource(http, apiKey = { secrets.getSecret(COMICVINE_KEY) }, gate = comicVineGate)
 
     val finder = Finder(
         sources = listOf(AniListSource(http), MangaUpdatesSource(http), comicVine),
@@ -36,6 +42,12 @@ class FindDetails(
 
     /** Finding the right series for a series' clues (step 2): links first, then the cleaned-up names, scored. */
     val search = DetailsSearch(finder)
+
+    /** Finding details for a series' books (only ComicVine knows them). */
+    val books = BookFinder(finder)
+
+    /** How much of ComicVine's hourly allowance is used, and when the next lookup is free if none is left. */
+    suspend fun comicVineUsage(): GateUsage = comicVineGate.usage()
 
     val enabled: Flow<Boolean> = settings.getFindDetailsEnabled()
     val sources: Flow<Set<FinderSource>> = settings.getFindDetailsSources()
@@ -115,3 +127,23 @@ class FindDetails(
         const val COMICVINE_KEY = "find-details.comicvine-key"
     }
 }
+
+/**
+ * A gate's request times kept in Find details' own table (under the reserved name "gate", so no other row can clash),
+ * as ISO instants one per line. Losing them only costs the count after a restart.
+ */
+private class StoredGateHistory(
+    private val copies: FindDetailsCopiesRepository,
+    private val name: String,
+) : GateHistory {
+    override suspend fun load(): List<Instant> {
+        val text = copies.get(GATE_ROW, name, GATE_ROW) ?: return emptyList()
+        return text.lines().mapNotNull { runCatching { Instant.parse(it) }.getOrNull() }
+    }
+
+    override suspend fun save(sent: List<Instant>) {
+        copies.put(GATE_ROW, name, GATE_ROW, sent.joinToString("\n"))
+    }
+}
+
+private const val GATE_ROW = "gate"

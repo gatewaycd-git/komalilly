@@ -9,7 +9,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** The request spacing, on the test's virtual clock (so waiting a minute takes no time). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,6 +51,53 @@ class RequestGateTest {
         g.blockFor(5.seconds) // a shorter block never shortens the longer one
         g.enter()
         assertEquals(30_000, currentTime)
+    }
+
+    @Test
+    fun `usage says how many are used, and when the next is free once none is left`() = runTest {
+        val g = gate(minGap = 0, perWindow = 3, windowMinutes = 60)
+        repeat(2) { g.enter() }
+        assertEquals(GateUsage(used = 2, limit = 3, nextFreeIn = null), g.usage())
+        g.enter()
+        assertEquals(60.minutes, g.usage().nextFreeIn)
+    }
+
+    /** A clock the test moves by hand, for the stored times (wall-clock instants). */
+    private class HandClock(var now: Instant) : Clock {
+        override fun now() = now
+    }
+
+    private class MemoryHistory : GateHistory {
+        var times = emptyList<Instant>()
+        override suspend fun load() = times
+        override suspend fun save(sent: List<Instant>) { times = sent }
+    }
+
+    @Test
+    fun `the hour's count survives a restart, and forgets requests older than the hour`() = runTest {
+        val clock = HandClock(Instant.parse("2026-11-27T10:00:00Z"))
+        val history = MemoryHistory()
+        fun app() = RequestGate(0.seconds, 180, 60.minutes, 10.seconds, testScheduler.timeSource, history, clock)
+        val first = app()
+        repeat(5) { first.enter() }
+        assertEquals(5, history.times.size)
+
+        clock.now += 20.minutes // the app is restarted 20 minutes later
+        assertEquals(5, app().usage().used)
+
+        clock.now += 41.minutes // over an hour since those five
+        assertEquals(0, app().usage().used)
+    }
+
+    @Test
+    fun `a store that can't be read or written only loses the count`() = runTest {
+        val broken = object : GateHistory {
+            override suspend fun load(): List<Instant> = error("unreadable")
+            override suspend fun save(sent: List<Instant>) = error("full")
+        }
+        val g = RequestGate(0.seconds, 3, 60.minutes, 10.seconds, testScheduler.timeSource, broken)
+        g.enter()
+        assertEquals(1, g.usage().used)
     }
 
     @Test

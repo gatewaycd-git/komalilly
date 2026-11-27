@@ -186,6 +186,7 @@ abstract class AppModule {
             settings = appRepositories.settingsRepository,
             secrets = appRepositories.secretsRepository,
             httpClient = ktorWithoutCache,
+            copies = appRepositories.findDetailsCopiesRepository,
         ).also { it.initialize() }
 
         val komfClientFactory = KomfClientFactory.Builder()
