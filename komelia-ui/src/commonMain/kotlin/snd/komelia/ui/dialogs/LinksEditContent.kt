@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs
 
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,9 @@ fun LinksEditContent(
                         value = link.label,
                         onValueChange = { onLinkChange(index, link.copy(label = it)) },
                         label = { Text(stringResource(Res.string.links_edit_label)) },
+                        // fork: an empty label or an address that isn't a web address is shown, not sent
+                        isError = MetadataChecks.needed(link.label) != null,
+                        supportingText = problemText(MetadataChecks.needed(link.label))?.let { { Text(it) } },
                         maxLines = 2,
                         modifier = Modifier.widthIn(min = 100.dp).withTextFieldNavigation()
                     )
@@ -61,6 +65,8 @@ fun LinksEditContent(
                         value = link.url,
                         onValueChange = { onLinkChange(index, link.copy(url = it)) },
                         label = { Text(stringResource(Res.string.links_edit_url)) },
+                        isError = MetadataChecks.linkUrl(link.url) != null,
+                        supportingText = problemText(MetadataChecks.linkUrl(link.url))?.let { { Text(it) } },
                         maxLines = 3,
                         modifier = Modifier.fillMaxWidth().withTextFieldNavigation()
                     )

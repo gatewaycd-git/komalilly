@@ -53,6 +53,9 @@ class BookEditDialogViewModel(
         posterTab.takeUnless { local },
     )
 
+    /** fork: Save stays off while a field holds something that can't be saved. */
+    val canSave: Boolean get() = metadataState.isValid
+
     suspend fun saveChanges() {
         notifications.runCatchingToNotifications {
             metadataState.saveMetadataChanges()

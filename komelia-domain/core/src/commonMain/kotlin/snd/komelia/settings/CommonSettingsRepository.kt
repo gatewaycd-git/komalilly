@@ -110,6 +110,10 @@ interface CommonSettingsRepository {
     fun getFindDetailsSources(): Flow<Set<String>>
     suspend fun putFindDetailsSources(sources: Set<String>)
 
+    /** Find details lists series the sources mark as adult (off by default: they're left out). */
+    fun getFindDetailsSensitive(): Flow<Boolean>
+    suspend fun putFindDetailsSensitive(show: Boolean)
+
     fun getShowSearchTab(): Flow<Boolean>
     suspend fun putShowSearchTab(show: Boolean)
 

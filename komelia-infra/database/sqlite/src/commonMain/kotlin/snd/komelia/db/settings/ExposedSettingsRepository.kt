@@ -76,6 +76,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[largeCoverCache] = settings.largeCoverCache
                 it[findDetailsEnabled] = settings.findDetailsEnabled
                 it[findDetailsSources] = settings.findDetailsSources.sorted().joinToString(",")
+                it[findDetailsSensitive] = settings.findDetailsSensitive
                 it[textSize] = settings.textSize.name
                 it[themeCustomTextOnAccent] = settings.theme.customTextOnAccent.name
                 it[browseShowsBooks] = settings.browseShowsBooks
@@ -150,6 +151,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             findDetailsEnabled = get(AppSettingsTable.findDetailsEnabled),
             findDetailsSources = get(AppSettingsTable.findDetailsSources).split(',').map { it.trim() }
                 .filter { it.isNotEmpty() }.toSet(),
+            findDetailsSensitive = get(AppSettingsTable.findDetailsSensitive),
             textSize = runCatching { TextSize.valueOf(get(AppSettingsTable.textSize)) }.getOrDefault(TextSize.AUTO),
             checkForUpdatesOnStartup = get(AppSettingsTable.checkForUpdatesOnStartup),
             updateLastCheckedTimestamp = get(AppSettingsTable.updateLastCheckedTimestamp)?.let(::instantOrNull),

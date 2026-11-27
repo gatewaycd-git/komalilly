@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.edit
 
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ fun SeriesEditDialog(
             currentTab = vm.currentTab,
             tabs = vm.tabs,
             confirmationText = stringResource(Res.string.dialog_save),
+            confirmEnabled = vm.canSave,
             onConfirm = { coroutineScope.launch { vm.saveChanges() } },
             onTabChange = { vm.currentTab = it },
             onDismissRequest = { onDismissRequest() }

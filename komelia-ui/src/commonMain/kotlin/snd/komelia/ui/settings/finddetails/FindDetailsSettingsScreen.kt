@@ -65,6 +65,8 @@ class FindDetailsSettingsScreen : Screen {
                 onEnabledChange = { vm.setEnabled(it) },
                 sources = vm.sources.collectAsState().value,
                 onSourceChange = { s, on -> vm.setSource(s, on) },
+                showSensitive = vm.showSensitive.collectAsState().value,
+                onShowSensitiveChange = { vm.setShowSensitive(it) },
                 hasKey = vm.hasKey.collectAsState().value,
                 keyStatus = vm.keyStatus.collectAsState().value,
                 onSaveKey = { vm.saveKey(it) },
@@ -87,6 +89,8 @@ fun FindDetailsSettingsContent(
     onEnabledChange: (Boolean) -> Unit,
     sources: Set<FinderSource>,
     onSourceChange: (FinderSource, Boolean) -> Unit,
+    showSensitive: Boolean,
+    onShowSensitiveChange: (Boolean) -> Unit,
     hasKey: Boolean,
     keyStatus: KeyStatus,
     onSaveKey: (String) -> Unit,
@@ -127,6 +131,17 @@ fun FindDetailsSettingsContent(
             onSave = onSaveKey,
             onRemove = onRemoveKey,
             onHowToGetKey = onHowToGetKey,
+        )
+    }
+
+    GroupLabel(stringResource(Res.string.find_details_results))
+    HubGroup {
+        HubSwitchRow(
+            stringResource(Res.string.find_details_sensitive),
+            stringResource(Res.string.find_details_sensitive_desc),
+            showSensitive,
+            onShowSensitiveChange,
+            enabled = enabled,
         )
     }
 

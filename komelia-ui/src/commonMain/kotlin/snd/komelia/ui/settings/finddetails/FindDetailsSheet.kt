@@ -60,6 +60,7 @@ import snd.komelia.finder.SourceResult
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import snd.komelia.komga.api.model.KomeliaSeries
+import snd.komelia.offline.local.DetailsUndoCopy
 import snd.komelia.offline.local.UndoCheck
 import kotlin.time.Instant
 import snd.komelia.ui.LocalViewModelFactory
@@ -92,6 +93,12 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
     (undoing as? FindDetailsSheetViewModel.Undoing.Asking)?.let { asking ->
         UndoAskDialog(asking.check, onUndo = { vm.undo(force = true) }, onCancel = vm::cancelUndo)
     }
+    (undoing as? FindDetailsSheetViewModel.Undoing.AskingRestore)?.let { asking ->
+        RestoreAskDialog(asking.original, onRestore = vm::restore, onCancel = vm::cancelUndo)
+    }
+    val undoCopy by vm.undoCopy.collectAsState()
+    val originalCopy by vm.originalCopy.collectAsState()
+    val canRestore = vm.canRestore(undoCopy, originalCopy)
     AppDialog(
         modifier = Modifier.widthIn(max = 720.dp),
         onDismissRequest = onDismiss,
@@ -116,6 +123,10 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
                         SearchContent(vm)
                     }
                     else -> {
+                        // after Undo or Restore default from the saved screen, say so above the comparison
+                        (undoing as? FindDetailsSheetViewModel.Undoing.Done)?.let { done ->
+                            InfoNote(stringResource(doneText(done)), Modifier.padding(bottom = 12.dp))
+                        }
                         CompareContent(compare, canSave, vm::toggle)
                         (saving as? FindDetailsSheetViewModel.Saving.Failed)?.let { failed ->
                             ErrorNote(saveProblemText(failed.problem), Modifier.padding(top = 12.dp))
@@ -133,10 +144,15 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
                 when {
                     saving is FindDetailsSheetViewModel.Saving.Saved -> {
                         if (undoing !is FindDetailsSheetViewModel.Undoing.Done) {
-                            TextButton(
-                                onClick = { vm.undo() },
-                                enabled = undoing !is FindDetailsSheetViewModel.Undoing.Working,
-                            ) { Text(stringResource(Res.string.find_details_undo)) }
+                            val idle = undoing !is FindDetailsSheetViewModel.Undoing.Working
+                            if (canRestore) {
+                                TextButton(onClick = vm::askRestore, enabled = idle) {
+                                    Text(stringResource(Res.string.find_details_restore))
+                                }
+                            }
+                            TextButton(onClick = { vm.undo() }, enabled = idle) {
+                                Text(stringResource(Res.string.find_details_undo))
+                            }
                         }
                         Button(onClick = onDismiss) { Text(stringResource(Res.string.find_details_done)) }
                     }
@@ -177,7 +193,7 @@ private fun SaveButton(
 private fun SavedContent(source: String, undoing: FindDetailsSheetViewModel.Undoing) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
         if (undoing is FindDetailsSheetViewModel.Undoing.Done) {
-            Text(stringResource(Res.string.find_details_undone), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(doneText(undoing)), style = MaterialTheme.typography.titleMedium)
             return@Column
         }
         Text(stringResource(Res.string.find_details_saved_title, source), style = MaterialTheme.typography.titleMedium)
@@ -190,12 +206,14 @@ private fun SavedContent(source: String, undoing: FindDetailsSheetViewModel.Undo
 @Composable
 private fun UndoLine(vm: FindDetailsSheetViewModel) {
     val undo by vm.undoCopy.collectAsState()
+    val original by vm.originalCopy.collectAsState()
     val undoing by vm.undoing.collectAsState()
-    if (undoing is FindDetailsSheetViewModel.Undoing.Done) {
-        InfoNote(stringResource(Res.string.find_details_undone), Modifier.padding(bottom = 12.dp))
+    (undoing as? FindDetailsSheetViewModel.Undoing.Done)?.let { done ->
+        InfoNote(stringResource(doneText(done)), Modifier.padding(bottom = 12.dp))
         return
     }
-    val copy = undo ?: return
+    val copy = undo ?: original ?: return
+    val idle = undoing !is FindDetailsSheetViewModel.Undoing.Working
     Column(Modifier.padding(bottom = 12.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -204,12 +222,20 @@ private fun UndoLine(vm: FindDetailsSheetViewModel) {
                 .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         ) {
             Text(
-                stringResource(Res.string.find_details_undo_card, copy.source, dateText(copy.savedAt)),
+                if (undo != null) stringResource(Res.string.find_details_undo_card, copy.source, dateText(copy.savedAt))
+                else stringResource(Res.string.find_details_restore_card, dateText(copy.savedAt)),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { vm.undo() }, enabled = undoing !is FindDetailsSheetViewModel.Undoing.Working) {
-                Text(stringResource(Res.string.find_details_undo))
+            if (vm.canRestore(undo, original)) {
+                TextButton(onClick = vm::askRestore, enabled = idle) {
+                    Text(stringResource(Res.string.find_details_restore))
+                }
+            }
+            if (undo != null) {
+                TextButton(onClick = { vm.undo() }, enabled = idle) {
+                    Text(stringResource(Res.string.find_details_undo))
+                }
             }
         }
         UndoProgressOrProblem(undoing)
@@ -224,6 +250,40 @@ private fun UndoProgressOrProblem(undoing: FindDetailsSheetViewModel.Undoing) {
             ErrorNote(saveProblemText(undoing.problem), Modifier.padding(top = 8.dp))
         else -> {}
     }
+}
+
+private fun doneText(done: FindDetailsSheetViewModel.Undoing.Done): StringResource =
+    if (done.restored) Res.string.find_details_restored else Res.string.find_details_undone
+
+@Composable
+private fun RestoreAskDialog(original: DetailsUndoCopy, onRestore: () -> Unit, onCancel: () -> Unit) {
+    AppDialog(
+        modifier = Modifier.widthIn(max = 520.dp),
+        onDismissRequest = onCancel,
+        header = {
+            Text(
+                stringResource(Res.string.find_details_restore_ask_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
+            )
+        },
+        content = {
+            val names = original.fields.map { stringResource(undoFieldName(it)) }.joinToString(", ")
+            Text(
+                stringResource(Res.string.find_details_restore_ask_body, dateText(original.savedAt), names),
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+        },
+        controlButtons = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            ) {
+                TextButton(onClick = onCancel) { Text(stringResource(Res.string.find_details_cancel)) }
+                Button(onClick = onRestore) { Text(stringResource(Res.string.find_details_restore_confirm)) }
+            }
+        },
+    )
 }
 
 @Composable

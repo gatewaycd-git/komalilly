@@ -26,11 +26,15 @@ class FindDetailsSettingsViewModel(private val findDetails: FindDetails) : Scree
     val sources: StateFlow<Set<FinderSource>> =
         findDetails.sources.stateIn(screenModelScope, SharingStarted.Eagerly, FinderSource.entries.toSet())
     val hasKey: StateFlow<Boolean> = findDetails.hasComicVineKey
+    val showSensitive: StateFlow<Boolean> =
+        findDetails.showSensitive.stateIn(screenModelScope, SharingStarted.Eagerly, false)
 
     private val _keyStatus = MutableStateFlow<KeyStatus>(KeyStatus.None)
     val keyStatus: StateFlow<KeyStatus> = _keyStatus
 
     fun setEnabled(on: Boolean) = screenModelScope.launch { findDetails.setEnabled(on) }
+
+    fun setShowSensitive(on: Boolean) = screenModelScope.launch { findDetails.setShowSensitive(on) }
 
     fun setSource(source: FinderSource, on: Boolean) =
         screenModelScope.launch { findDetails.setSourceEnabled(source, on) }

@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.edit
 
+import snd.komelia.ui.dialogs.MetadataChecks
+import snd.komelia.ui.dialogs.problemText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -105,14 +108,14 @@ private fun GeneralTabContent(
         LockableTextField(
             text = title.value,
             onTextChange = title.setValue,
-            errorMessage = title.errorMessage,
+            errorMessage = problemText(MetadataChecks.needed(title.value)),
             label = stringResource(Res.string.series_edit_title),
             lock = titleLock,
         )
         LockableTextField(
             text = sortTitle.value,
             onTextChange = sortTitle.setValue,
-            errorMessage = sortTitle.errorMessage,
+            errorMessage = problemText(MetadataChecks.needed(sortTitle.value)),
             label = stringResource(Res.string.series_edit_sort_title),
             lock = sortTitleLock,
         )
@@ -147,7 +150,7 @@ private fun GeneralTabContent(
             LockableTextField(
                 text = language.value,
                 onTextChange = language.setValue,
-                errorMessage = language.errorMessage,
+                errorMessage = problemText(MetadataChecks.language(language.value)),
                 label = stringResource(Res.string.series_edit_language),
                 lock = languageLock,
                 maxLines = 1,
@@ -198,7 +201,7 @@ private fun GeneralTabContent(
                         // ignore
                     }
                 },
-                errorMessage = ageRating.errorMessage,
+                errorMessage = problemText(MetadataChecks.ageRating(ageRating.value)),
                 label = stringResource(Res.string.series_edit_age_rating),
                 lock = ageRatingLock,
                 maxLines = 1,
@@ -217,7 +220,7 @@ private fun GeneralTabContent(
                         // ignore
                     }
                 },
-                errorMessage = totalBookCount.errorMessage,
+                errorMessage = problemText(MetadataChecks.totalBookCount(totalBookCount.value)),
                 label = stringResource(Res.string.series_edit_total_book_count),
                 lock = totalBookCountLock,
                 maxLines = 1,

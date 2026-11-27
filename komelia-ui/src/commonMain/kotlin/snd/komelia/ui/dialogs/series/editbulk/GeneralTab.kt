@@ -1,5 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.editbulk
 
+import snd.komelia.ui.dialogs.MetadataChecks
+import snd.komelia.ui.dialogs.problemText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -117,7 +120,7 @@ private fun GeneralTabContent(
         LockableTextField(
             text = language.value ?: "",
             onTextChange = language.setValue,
-            errorMessage = language.errorMessage,
+            errorMessage = problemText(MetadataChecks.language(language.value ?: "")),
             label = stringResource(Res.string.series_edit_language),
             lock = languageLock,
             maxLines = 1,
@@ -142,7 +145,7 @@ private fun GeneralTabContent(
                     // ignore
                 }
             },
-            errorMessage = ageRating.errorMessage,
+            errorMessage = problemText(MetadataChecks.ageRating(ageRating.value)),
             label = stringResource(Res.string.series_edit_age_rating),
             lock = ageRatingLock,
             maxLines = 1,

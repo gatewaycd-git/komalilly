@@ -68,6 +68,8 @@ data class DetailsUndoCopy(
     val cover: CoverUndo? = null,
     /** The series' books when the details were saved, with their fingerprints where already worked out. */
     val books: List<UndoBook> = emptyList(),
+    /** This save was the series' first Find details save: undoing it leaves nothing to restore either. */
+    val first: Boolean = false,
 ) {
     companion object {
         const val FORMAT = "komalilly-details-undo"
@@ -128,7 +130,17 @@ class LocalSeriesDetails(
     /** The undo copy of the last Find details save on the series, or null. */
     suspend fun undoCopy(seriesId: KomgaSeriesId): DetailsUndoCopy? {
         val found = series.find(seriesId) ?: return null
-        return withContext(io) { readUndo(found) }
+        return withContext(io) { readCopy(found, UNDO_FILE) }
+    }
+
+    /**
+     * The original copy: the series as it was before its first Find details save (every field, and which cover it
+     * had), with [DetailsUndoCopy.fields] grown to every field any save since changed. Null when Find details never
+     * saved on it, or it was restored or the first save undone.
+     */
+    suspend fun originalCopy(seriesId: KomgaSeriesId): DetailsUndoCopy? {
+        val found = series.find(seriesId) ?: return null
+        return withContext(io) { readCopy(found, ORIGINAL_FILE) }
     }
 
     /**
@@ -160,7 +172,8 @@ class LocalSeriesDetails(
             books = bookList.map { it.toUndoBook() },
         )
         val folder = writeOrFail { metadataFolder(found) }
-        writeOrFail { writeUndo(folder, undo) }
+        val originalBefore = withContext(io) { readCopy(found, ORIGINAL_FILE) }
+        writeOrFail { writeCopy(folder, UNDO_FILE, undo) }
 
         try {
             // 2. the cover: kept next to the books (an earlier one kept for undo), then shown in the app
@@ -177,14 +190,22 @@ class LocalSeriesDetails(
             // 3. the fields, through the normal edit path; series.json is written straight away so a failure shows
             if (undo.fields.isNotEmpty()) updateMetadata.run(seriesId, request)
             writeOrFail { writer.writeSeries(seriesId) }
-            undo = undo.copy(after = seriesMetadata.find(seriesId)?.snapshot())
-            writeOrFail { writeUndo(folder, undo) }
+            undo = undo.copy(after = seriesMetadata.find(seriesId)?.snapshot(), first = originalBefore == null)
+            // 4. the original copy: made by the first save, then told which fields each later save changes
+            writeOrFail { writeCopy(folder, ORIGINAL_FILE, originalAfter(originalBefore, undo, previousSelected)) }
+            writeOrFail { writeCopy(folder, UNDO_FILE, undo) }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             logger.warn(e) { "Find details: saving failed, putting the series back" }
             runCatching { putBack(found, undo, metadata) }.onFailure { logger.warn(it) { "Can't put the series back" } }
-            // nothing was saved, so there's nothing to undo
-            runCatching { withContext(io) { access.deleteFile(folder, UNDO_FILE) } }
+            // nothing was saved, so there's nothing to undo, and the original copy stays as it was
+            runCatching {
+                withContext(io) {
+                    access.deleteFile(folder, UNDO_FILE)
+                    if (originalBefore == null) access.deleteFile(folder, ORIGINAL_FILE)
+                    else writeCopy(folder, ORIGINAL_FILE, originalBefore)
+                }
+            }
             throw e as? LocalSaveProblem ?: LocalSaveProblem.CantWrite(e)
         }
         events.emit(KomgaEvent.SeriesChanged(seriesId, found.libraryId))
@@ -194,7 +215,7 @@ class LocalSeriesDetails(
     /** What changed since the save: fields edited again, and books whose files were replaced. */
     suspend fun checkUndo(seriesId: KomgaSeriesId): UndoCheck {
         val found = series.find(seriesId) ?: throw LocalSaveProblem.NothingToUndo()
-        val undo = withContext(io) { readUndo(found) } ?: throw LocalSaveProblem.NothingToUndo()
+        val undo = withContext(io) { readCopy(found, UNDO_FILE) } ?: throw LocalSaveProblem.NothingToUndo()
         val now = seriesMetadata.find(seriesId)?.snapshot()
         val changedFields = undo.after?.let { after ->
             if (now == null) emptyList() else undo.fields.filter { valueOf(now, it) != valueOf(after, it) }
@@ -212,18 +233,68 @@ class LocalSeriesDetails(
     suspend fun undo(seriesId: KomgaSeriesId) = mutex.withLock {
         val found = series.find(seriesId) ?: throw LocalSaveProblem.NothingToUndo()
         if (!access.isReachable(found.url)) throw LocalSaveProblem.FolderMissing()
-        val undo = withContext(io) { readUndo(found) } ?: throw LocalSaveProblem.NothingToUndo()
+        val undo = withContext(io) { readCopy(found, UNDO_FILE) } ?: throw LocalSaveProblem.NothingToUndo()
         val metadata = checkNotNull(seriesMetadata.find(seriesId)) { "Series $seriesId has no details" }
         try {
             putBack(found, undo, metadata)
             val folder = writeOrFail { metadataFolder(found) }
-            writeOrFail { access.deleteFile(folder, UNDO_FILE) }
+            writeOrFail {
+                access.deleteFile(folder, UNDO_FILE)
+                // the first save undone: the series is as it was before Find details
+                if (undo.first) access.deleteFile(folder, ORIGINAL_FILE)
+            }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             throw e as? LocalSaveProblem ?: LocalSaveProblem.CantWrite(e)
         }
         events.emit(KomgaEvent.SeriesChanged(seriesId, found.libraryId))
     }
+
+    /**
+     * Restore default: every field any Find details save changed goes back to what it was before the first one, the
+     * covers Find details saved are removed (the cover from before comes back), and both copies are dropped.
+     */
+    suspend fun restoreOriginal(seriesId: KomgaSeriesId) = mutex.withLock {
+        val found = series.find(seriesId) ?: throw LocalSaveProblem.NothingToUndo()
+        if (!access.isReachable(found.url)) throw LocalSaveProblem.FolderMissing()
+        val original = withContext(io) { readCopy(found, ORIGINAL_FILE) } ?: throw LocalSaveProblem.NothingToUndo()
+        val metadata = checkNotNull(seriesMetadata.find(seriesId)) { "Series $seriesId has no details" }
+        try {
+            if (original.fields.isNotEmpty()) updateMetadata.run(seriesId, restoreRequest(original, metadata))
+            // a local series' own cover can only have come from Find details
+            val keep = original.cover?.previousThumbnailId
+            thumbnails.findAllBySeriesIdAndType(seriesId, OfflineThumbnailSeries.Type.USER_UPLOADED)
+                .filter { it.id.value != keep }
+                .forEach { thumbnails.delete(it.id) }
+            keep?.let { thumbnails.find(KomgaThumbnailId(it)) }?.let { thumbnails.markSelected(it) }
+            val folder = writeOrFail { metadataFolder(found) }
+            writeOrFail {
+                access.list(folder)
+                    .filter { !it.isDirectory }
+                    .filter { LocalCoverFile.isCover(it.name) || it.name.startsWith(EARLIER_PREFIX) }
+                    .forEach { access.deleteFile(folder, it.name) }
+                access.deleteFile(folder, UNDO_FILE)
+                access.deleteFile(folder, ORIGINAL_FILE)
+            }
+            writeOrFail { writer.writeSeries(seriesId) }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            throw e as? LocalSaveProblem ?: LocalSaveProblem.CantWrite(e)
+        }
+        events.emit(KomgaEvent.SeriesChanged(seriesId, found.libraryId))
+    }
+
+    /** The original copy after a save: a new one from the first save, or the old one with this save's fields added. */
+    private fun originalAfter(
+        old: DetailsUndoCopy?,
+        save: DetailsUndoCopy,
+        previousSelected: OfflineThumbnailSeries?,
+    ): DetailsUndoCopy = old?.copy(fields = (old.fields + save.fields).distinct())
+        ?: save.copy(
+            after = null,
+            first = true,
+            cover = CoverUndo(file = "", previousThumbnailId = previousSelected?.id?.value),
+        )
 
     /** The undo copy's fields and cover put back, as far as they were applied. */
     private suspend fun putBack(found: OfflineSeries, undo: DetailsUndoCopy, now: OfflineSeriesMetadata) {
@@ -366,17 +437,17 @@ class LocalSeriesDetails(
         access.childFolder(found.url, LocalSidecars.FOLDER, create = true)
     } ?: throw LocalSaveProblem.CantWrite(IllegalStateException("can't make the .komalilly folder"))
 
-    private suspend fun readUndo(found: OfflineSeries): DetailsUndoCopy? {
+    private suspend fun readCopy(found: OfflineSeries, name: String): DetailsUndoCopy? {
         val folder = access.childFolder(found.url, LocalSidecars.FOLDER, create = false) ?: return null
-        val file = access.list(folder).firstOrNull { !it.isDirectory && it.name == UNDO_FILE } ?: return null
+        val file = access.list(folder).firstOrNull { !it.isDirectory && it.name == name } ?: return null
         return runCatching {
             LocalSidecars.json.decodeFromString<DetailsUndoCopy>(access.readBytes(file.key).decodeToString())
         }.getOrNull()?.takeIf { it.format == DetailsUndoCopy.FORMAT }
     }
 
-    private fun writeUndo(folder: String, undo: DetailsUndoCopy) {
-        val text = LocalSidecars.json.encodeToString(DetailsUndoCopy.serializer(), undo)
-        access.writeFile(folder, UNDO_FILE, text.encodeToByteArray())
+    private fun writeCopy(folder: String, name: String, copy: DetailsUndoCopy) {
+        val text = LocalSidecars.json.encodeToString(DetailsUndoCopy.serializer(), copy)
+        access.writeFile(folder, name, text.encodeToByteArray())
     }
 
     /** File work on the IO threads; any failure is a [LocalSaveProblem.CantWrite]. */
@@ -402,6 +473,7 @@ class LocalSeriesDetails(
 
     companion object {
         const val UNDO_FILE = "find-details-undo.json"
+        const val ORIGINAL_FILE = "find-details-original.json"
         private const val EARLIER_PREFIX = "before-"
 
         /** The sidecar names of the fields [request] sets. */

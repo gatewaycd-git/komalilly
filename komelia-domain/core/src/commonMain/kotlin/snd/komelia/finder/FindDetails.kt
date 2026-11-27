@@ -31,6 +31,7 @@ class FindDetails(
         sources = listOf(AniListSource(http), MangaUpdatesSource(http), comicVine),
         isEnabled = { settings.getFindDetailsEnabled().first() },
         enabledSources = { sources.first() },
+        showSensitive = { settings.getFindDetailsSensitive().first() },
     )
 
     /** Finding the right series for a series' clues (step 2): links first, then the cleaned-up names, scored. */
@@ -60,6 +61,11 @@ class FindDetails(
     }
 
     suspend fun setEnabled(enabled: Boolean) = settings.putFindDetailsEnabled(enabled)
+
+    /** "Show sensitive results" (off by default): whether results the sources mark as adult are listed. */
+    val showSensitive: Flow<Boolean> = settings.getFindDetailsSensitive()
+
+    suspend fun setShowSensitive(show: Boolean) = settings.putFindDetailsSensitive(show)
 
     suspend fun setSourceEnabled(source: FinderSource, enabled: Boolean) {
         val now = sources.first()

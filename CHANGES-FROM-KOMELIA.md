@@ -875,3 +875,17 @@ automated tests, they are named.
   reading the file again. While the sheet is open the series page behind it shows the ticked fields and cover live;
   only Save keeps them. A cover the app changes itself now drops the cached image, so it shows at once. Komga series
   can't be saved yet (step 5).
+- **Find details: Restore default, sensitive results (on branch metadata-finder).** Besides Undo (one save back),
+  "Restore default" puts a local series back to how it was before Find details first changed it, however many saves
+  came after: the first save keeps `.komalilly/find-details-original.json` (every field and which cover the series
+  had), later saves add the fields they change, and restoring puts those back, removes Find details' covers and
+  drops both copies (asks first, listing the fields). Undoing the first save leaves nothing to restore. Settings ›
+  Find details › "Show sensitive results" (off by default, V45): results AniList marks as adult, or MangaUpdates
+  files under Adult, Hentai or Smut ("Mature" alone doesn't count), are left out of searches; a pasted link still
+  finds its series.
+- **Edit dialogs check what's typed (all branches of this change on metadata-finder).** The book release date is
+  chosen in a calendar (with a clear button) instead of typed, which could break saving. Title, number, sort title
+  and link labels can't be left empty; the sort number must be a number (clearing it no longer silently keeps the
+  old one); an ISBN needs a correct check digit; language must be a code such as en or zh-Hant; age rating 0 or
+  more; total books 1 or more; links need a web address. Each problem shows under its field and Save stays off
+  until it's fixed (book, series, one-shot and series bulk edit dialogs; `MetadataChecks`).

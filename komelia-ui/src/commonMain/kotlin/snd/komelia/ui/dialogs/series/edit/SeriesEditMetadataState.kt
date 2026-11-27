@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.edit
 
+import snd.komelia.ui.dialogs.MetadataChecks
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +65,16 @@ class SeriesEditMetadataState(
         .also { it.addAll(series.metadata.alternateTitles) }
     var alternateTitlesLock by mutableStateOf(series.metadata.alternateTitlesLock)
 
+
+    /** fork: every field is acceptable (the dialog's Save stays off until it is). */
+    val isValid: Boolean
+        get() = MetadataChecks.needed(title) == null &&
+            MetadataChecks.needed(titleSort) == null &&
+            MetadataChecks.language(language) == null &&
+            MetadataChecks.ageRating(ageRating) == null &&
+            MetadataChecks.totalBookCount(totalBookCount) == null &&
+            MetadataChecks.linksOk(links) &&
+            MetadataChecks.titlesOk(alternateTitles)
 
     suspend fun saveMetadataChanges() {
         val seriesMetadata = series.metadata

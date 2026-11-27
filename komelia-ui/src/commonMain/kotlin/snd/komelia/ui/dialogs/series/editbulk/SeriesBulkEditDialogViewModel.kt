@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.editbulk
 
+import snd.komelia.ui.dialogs.MetadataChecks
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -95,6 +97,10 @@ class SeriesBulkEditDialogViewModel(
     }
 
     fun tabs(): List<DialogTab> = listOf(generalTab, tagsTab, sharingTab)
+
+    /** fork: Save stays off while a field holds something that can't be saved. */
+    val canSave: Boolean
+        get() = MetadataChecks.language(language ?: "") == null && MetadataChecks.ageRating(ageRating) == null
 
     suspend fun saveChanges() {
         notifications.runCatchingToNotifications {

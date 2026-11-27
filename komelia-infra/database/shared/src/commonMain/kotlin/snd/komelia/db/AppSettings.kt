@@ -71,6 +71,8 @@ data class AppSettings(
     val findDetailsEnabled: Boolean = false,
     /** fork: the Find details sources switched on (V44), by FinderSource name. */
     val findDetailsSources: Set<String> = setOf("ANILIST", "MANGAUPDATES", "COMICVINE"),
+    /** fork: Find details shows results the sources mark as adult ("Show sensitive results", V45); off by default. */
+    val findDetailsSensitive: Boolean = false,
     val textSize: TextSize = TextSize.AUTO,
     /** Browse was last left on Books instead of Series; it reopens on the last chosen tab. */
     val browseShowsBooks: Boolean = false,

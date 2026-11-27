@@ -270,6 +270,84 @@ class LocalSeriesDetailsTest {
         assertFalse(meta.list()!!.any { it.startsWith("before-") })
     }
 
+    private fun originalFile() = meta.resolve(LocalSeriesDetails.ORIGINAL_FILE)
+
+    @Test
+    fun `restore default goes back to before the first save, however many came after`() {
+        cbz(book)
+        val app = Install()
+        val before = app.metadata()
+        app.save(cover = jpeg)
+        app.save(
+            request = KomgaSeriesMetadataUpdateRequest(
+                publisher = PatchValue.Some("Scholastic"),
+                tags = PatchValue.Some(listOf("all ages")),
+            ),
+            cover = png,
+        )
+        val original = runBlocking { app.details.originalCopy(app.seriesId) }!!
+        assertEquals(
+            setOf("summary", "status", "publisher", "genres", "links", "tags"), original.fields.toSet(),
+            "every field any save changed",
+        )
+        runBlocking { app.details.restoreOriginal(app.seriesId) }
+
+        val after = app.metadata()
+        assertEquals(before.publisher, after.publisher)
+        assertEquals(before.tags, after.tags)
+        assertEquals(before.summary, after.summary)
+        assertFalse(after.publisherLock || after.tagsLock || after.summaryLock)
+        assertNull(app.selectedCover())
+        assertFalse(undoFile().exists())
+        assertFalse(originalFile().exists())
+        assertFalse(meta.list()!!.any { it.startsWith("cover.") || it.startsWith("before-") })
+    }
+
+    @Test
+    fun `undoing the first save leaves nothing to restore, undoing a later one keeps it`() {
+        cbz(book)
+        val app = Install()
+        app.save()
+        assertTrue(originalFile().isFile)
+        runBlocking { app.details.undo(app.seriesId) }
+        assertFalse(originalFile().exists(), "back to before Find details already")
+
+        app.save()
+        app.save(request = KomgaSeriesMetadataUpdateRequest(publisher = PatchValue.Some("Scholastic")))
+        runBlocking { app.details.undo(app.seriesId) }
+        assertEquals("Cartoon Books", app.metadata().publisher)
+        assertTrue(originalFile().isFile, "restore default still there")
+        runBlocking { app.details.restoreOriginal(app.seriesId) }
+        assertEquals("", app.metadata().publisher)
+    }
+
+    @Test
+    fun `restore default works after a reinstall`() {
+        cbz(book)
+        val first = Install()
+        first.save(cover = jpeg)
+        first.save(request = KomgaSeriesMetadataUpdateRequest(publisher = PatchValue.Some("Scholastic")), cover = png)
+
+        val second = Install()
+        assertContentEquals(png, second.selectedCover())
+        runBlocking { second.details.restoreOriginal(second.seriesId) }
+        assertEquals("", second.metadata().publisher)
+        assertNull(second.selectedCover())
+    }
+
+    @Test
+    fun `a failed save leaves the original copy as it was`() {
+        cbz(book)
+        val app = Install()
+        app.save()
+        val text = originalFile().readText()
+        meta.resolve("cover.jpg").apply { mkdirs() }.resolve("x").writeText("x")
+        assertFailsWith<LocalSaveProblem.CantWrite> {
+            app.save(request = KomgaSeriesMetadataUpdateRequest(tags = PatchValue.Some(listOf("x"))), cover = jpeg)
+        }
+        assertEquals(text, originalFile().readText())
+    }
+
     @Test
     fun `fingerprints are worked out after saving, kept in the book's file and taken back after a reinstall`() {
         cbz(book)

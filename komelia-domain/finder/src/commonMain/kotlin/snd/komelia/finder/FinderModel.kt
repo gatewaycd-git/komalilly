@@ -29,7 +29,12 @@ data class SourceSeries(
     val url: String? = null,
     /** Main writers and artists, when the source lists them with its search results (AniList). */
     val people: List<String> = emptyList(),
+    /** The source marks it as adult (sexual content): hidden unless "Show sensitive results" is on. */
+    val sensitive: Boolean = false,
 )
+
+/** MangaUpdates' genres that mark a series as adult ("Mature" alone doesn't: it's on many ordinary seinen). */
+internal val SENSITIVE_GENRES = setOf("adult", "hentai", "smut")
 
 /**
  * Why a source gave no results. Messages are written for people and never contain the request's address

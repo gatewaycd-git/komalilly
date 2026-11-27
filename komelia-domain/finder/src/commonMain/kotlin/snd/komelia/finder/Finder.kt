@@ -18,6 +18,8 @@ class Finder(
     private val sources: List<SeriesSource>,
     private val isEnabled: suspend () -> Boolean,
     private val enabledSources: suspend () -> Set<FinderSource>,
+    /** "Show sensitive results": off leaves out what the sources mark as adult. */
+    private val showSensitive: suspend () -> Boolean = { true },
     private val cache: ShortCache<List<SourceSeries>> = ShortCache(),
 ) {
     suspend fun search(query: String): List<SourceResult> {
@@ -26,8 +28,12 @@ class Finder(
         val wanted = enabledSources()
         val asked = sources.filter { it.source in wanted }
         // cancelling the caller (closing the sheet, a new search) cancels every request still running
-        return coroutineScope {
+        val results = coroutineScope {
             asked.map { s -> async { searchOne(s, q) } }.awaitAll()
+        }
+        if (showSensitive()) return results
+        return results.map { r ->
+            if (r is SourceResult.Found) r.copy(series = r.series.filterNot { it.sensitive }) else r
         }
     }
 

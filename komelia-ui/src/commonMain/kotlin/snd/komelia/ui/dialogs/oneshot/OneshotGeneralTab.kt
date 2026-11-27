@@ -1,5 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.oneshot
 
+import kotlinx.datetime.LocalDate
+import snd.komelia.ui.dialogs.LockableDateField
+import snd.komelia.ui.dialogs.MetadataChecks
+import snd.komelia.ui.dialogs.problemText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -107,10 +112,7 @@ class OneshotGeneralTab(
                 seriesMetadata.ageRatingLock,
                 seriesMetadata::ageRatingLock::set
             ),
-            releaseDate = StateHolder(
-                bookMetadata.releaseDate,
-                bookMetadata::releaseDate::set
-            ),
+            releaseDate = StateHolder(bookMetadata.releaseDate, { bookMetadata.releaseDate = it }),
             releaseDateLock = StateHolder(
                 bookMetadata.releaseDateLock,
                 bookMetadata::releaseDateLock::set
@@ -142,7 +144,7 @@ class OneshotGeneralTab(
         publisherLock: StateHolder<Boolean>,
         ageRating: StateHolder<Int?>,
         ageRatingLock: StateHolder<Boolean>,
-        releaseDate: StateHolder<String>,
+        releaseDate: StateHolder<LocalDate?>,
         releaseDateLock: StateHolder<Boolean>,
         isbn: StateHolder<String>,
         isbnLock: StateHolder<Boolean>,
@@ -153,7 +155,7 @@ class OneshotGeneralTab(
             LockableTextField(
                 text = title.value,
                 onTextChange = title.setValue,
-                errorMessage = title.errorMessage,
+                errorMessage = problemText(MetadataChecks.needed(title.value)),
                 label = stringResource(Res.string.book_edit_title),
                 lock = titleLock,
                 modifier = Modifier.fillMaxWidth()
@@ -161,7 +163,7 @@ class OneshotGeneralTab(
             LockableTextField(
                 text = sortTitle.value,
                 onTextChange = sortTitle.setValue,
-                errorMessage = sortTitle.errorMessage,
+                errorMessage = problemText(MetadataChecks.needed(sortTitle.value)),
                 label = stringResource(Res.string.series_edit_sort_title),
                 lock = sortTitleLock,
             )
@@ -203,7 +205,7 @@ class OneshotGeneralTab(
                 LockableTextField(
                     text = language.value,
                     onTextChange = language.setValue,
-                    errorMessage = language.errorMessage,
+                    errorMessage = problemText(MetadataChecks.language(language.value)),
                     label = stringResource(Res.string.series_edit_language),
                     lock = languageLock,
                     maxLines = 1,
@@ -232,7 +234,7 @@ class OneshotGeneralTab(
                             // ignore
                         }
                     },
-                    errorMessage = ageRating.errorMessage,
+                    errorMessage = problemText(MetadataChecks.ageRating(ageRating.value)),
                     label = stringResource(Res.string.series_edit_age_rating),
                     lock = ageRatingLock,
                     maxLines = 1,
@@ -241,20 +243,18 @@ class OneshotGeneralTab(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                LockableTextField(
-                    text = releaseDate.value,
-                    onTextChange = { releaseDate.setValue(it) },
-                    errorMessage = releaseDate.errorMessage,
+                LockableDateField(
+                    date = releaseDate.value,
+                    onDateChange = releaseDate.setValue,
                     label = stringResource(Res.string.book_edit_release_date),
                     lock = releaseDateLock,
-                    maxLines = 1,
                     modifier = Modifier.weight(.5f)
                 )
 
                 LockableTextField(
                     text = isbn.value,
                     onTextChange = isbn.setValue,
-                    errorMessage = isbn.errorMessage,
+                    errorMessage = problemText(MetadataChecks.isbn(isbn.value)),
                     label = stringResource(Res.string.book_edit_isbn),
                     lock = isbnLock,
                     maxLines = 1,

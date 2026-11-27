@@ -285,6 +285,34 @@ class FinderNetworkTest {
     }
 
     @Test
+    fun `results the sources mark as adult are left out unless sensitive results are shown`() = runBlocking<Unit> {
+        val adult = ANILIST_ANSWER.replace(""""id":30002,""", """"id":30002,"isAdult":true,""")
+        behaviour["/anilist"] = { send(it, 200, adult) }
+        val mu = MU_HIT.replace(""""type":"Manga",""", """"type":"Manga","genres":[{"genre":"Smut"}],""")
+        behaviour["/mu"] = { send(it, 200, """{"total_hits":1,"page":1,"per_page":10,"results":[$mu]}""") }
+        var show = false
+        val finder = Finder(
+            listOf(aniList(), mangaUpdates()), { true }, { FinderSource.entries.toSet() }, showSensitive = { show },
+        )
+        val hidden = finder.search("Berserk").filterIsInstance<SourceResult.Found>()
+        assertEquals(listOf(0, 0), hidden.map { it.series.size })
+        show = true
+        val shown = finder.search("Berserk").filterIsInstance<SourceResult.Found>()
+        assertEquals(listOf(1, 1), shown.map { it.series.size }, "shown again, from the kept answers")
+        assertTrue(shown.all { r -> r.series.single().sensitive })
+    }
+
+    @Test
+    fun `mature alone isn't sensitive`() = runBlocking<Unit> {
+        val mu = MU_HIT.replace(""""type":"Manga",""", """"type":"Manga","genres":[{"genre":"Mature"}],""")
+        behaviour["/mu"] = { send(it, 200, """{"total_hits":1,"page":1,"per_page":10,"results":[$mu]}""") }
+        val finder =
+            Finder(listOf(mangaUpdates()), { true }, { FinderSource.entries.toSet() }, showSensitive = { false })
+        val found = finder.search("Monster").single() as SourceResult.Found
+        assertEquals(1, found.series.size)
+    }
+
+    @Test
     fun `the same search again is answered from memory`() = runBlocking<Unit> {
         val finder = Finder(listOf(aniList()), { true }, { setOf(FinderSource.ANILIST) })
         finder.search("Berserk")

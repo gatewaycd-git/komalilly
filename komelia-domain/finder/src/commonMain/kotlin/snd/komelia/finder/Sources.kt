@@ -154,11 +154,12 @@ class AniListSource(
             coverUrl = m["coverImage"]["large"].str(),
             url = m["siteUrl"].str(),
             people = m["staff"]["edges"].arr()?.mapNotNull { it["node"]["name"]["full"].str() } ?: emptyList(),
+            sensitive = m["isAdult"].str() == "true",
         )
     }
 
     private companion object {
-        const val FIELDS = "id siteUrl format volumes countryOfOrigin startDate { year } " +
+        const val FIELDS = "id siteUrl format volumes countryOfOrigin isAdult startDate { year } " +
             "title { english romaji native } synonyms coverImage { large } " +
             "staff(perPage: 4) { edges { role node { name { full } } } }"
         const val DETAILS = "id siteUrl format status volumes countryOfOrigin isAdult startDate { year } " +
@@ -242,7 +243,7 @@ class MangaUpdatesSource(
                 ?: emptyList(),
             coverUrl = found.coverUrl,
             readingDirection = directionOf(found.format),
-            adult = genres.any { it.equals("Adult", true) || it.equals("Hentai", true) },
+            adult = genres.any { it.lowercase() in SENSITIVE_GENRES },
         )
     }
 
@@ -279,6 +280,7 @@ class MangaUpdatesSource(
             format = r["type"].str(),
             coverUrl = r["image"]["url"]["original"].str(),
             url = r["url"].str(),
+            sensitive = r["genres"].arr().orEmpty().any { it["genre"].str()?.lowercase() in SENSITIVE_GENRES },
         )
     }
 }

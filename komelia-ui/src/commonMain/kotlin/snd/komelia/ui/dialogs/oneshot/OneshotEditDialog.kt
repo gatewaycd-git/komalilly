@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.oneshot
 
 import androidx.compose.runtime.Composable
@@ -41,6 +42,7 @@ fun OneshotEditDialog(
             currentTab = loadState.value.currentTab,
             tabs = loadState.value.tabs,
             confirmationText = stringResource(Res.string.dialog_save),
+            confirmEnabled = loadState.value.seriesMetadataState.isValid && loadState.value.bookMetadataState.isValid,
             onConfirm = { coroutineScope.launch { vm.saveChanges() } },
             onTabChange = { loadState.value.currentTab = it },
             onDismissRequest = onDismissRequest

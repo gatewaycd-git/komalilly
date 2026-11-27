@@ -78,6 +78,9 @@ class FindDetailsSheetViewModel(
     /** The undo copy of the last save on this series, shown at the top of the sheet. */
     val undoCopy = MutableStateFlow<DetailsUndoCopy?>(null)
 
+    /** The series as it was before Find details first changed it, for Restore default; null when there's none. */
+    val originalCopy = MutableStateFlow<DetailsUndoCopy?>(null)
+
     sealed interface Saving {
         data object Idle : Saving
         data object Working : Saving
@@ -98,7 +101,9 @@ class FindDetailsSheetViewModel(
         data object Working : Undoing
         /** Something changed since the save: asks before putting the old details back. */
         data class Asking(val check: UndoCheck) : Undoing
-        data object Done : Undoing
+        /** Restore default always asks first: it can go back several saves. */
+        data class AskingRestore(val original: DetailsUndoCopy) : Undoing
+        data class Done(val restored: Boolean) : Undoing
         data class Failed(val problem: SaveProblem) : Undoing
     }
 
@@ -125,7 +130,7 @@ class FindDetailsSheetViewModel(
         scope.launch {
             val local = localDetails ?: return@launch
             canSave.value = local.isLocal(series.id)
-            if (canSave.value) undoCopy.value = local.undoCopy(series.id)
+            if (canSave.value) reloadCopies(local)
         }
     }
 
@@ -194,7 +199,7 @@ class FindDetailsSheetViewModel(
                     source = source.displayName,
                     sourceUrl = c.match.series.url,
                 )
-                undoCopy.value = local.undoCopy(series.id)
+                reloadCopies(local)
                 refreshSeries()
                 // the page now shows the saved details themselves
                 FindDetailsPreview.clear(series.id)
@@ -222,21 +227,58 @@ class FindDetailsSheetViewModel(
                     Undoing.Asking(check)
                 } else {
                     local.undo(series.id)
-                    FindDetailsPreview.clear(series.id)
-                    onCoverChanged()
-                    undoCopy.value = null
-                    refreshSeries()
-                    afterUndo()
-                    saving.value = Saving.Idle
-                    Undoing.Done
+                    afterPutBack(local)
+                    Undoing.Done(restored = false)
                 }
             } catch (_: LocalSaveProblem.NothingToUndo) {
-                undoCopy.value = null
+                reloadCopies(local)
                 Undoing.Idle
             } catch (e: LocalSaveProblem) {
                 Undoing.Failed(problemOf(e))
             }
         }
+    }
+
+    /** Restore default: asks first, then [restore]. */
+    fun askRestore() {
+        val original = originalCopy.value ?: return
+        undoing.value = Undoing.AskingRestore(original)
+    }
+
+    /** Puts back what the series had before Find details first changed it, and drops both copies. */
+    fun restore() {
+        val local = localDetails ?: return
+        scope.launch {
+            undoing.value = Undoing.Working
+            undoing.value = try {
+                local.restoreOriginal(series.id)
+                afterPutBack(local)
+                Undoing.Done(restored = true)
+            } catch (_: LocalSaveProblem.NothingToUndo) {
+                reloadCopies(local)
+                Undoing.Idle
+            } catch (e: LocalSaveProblem) {
+                Undoing.Failed(problemOf(e))
+            }
+        }
+    }
+
+    /** Restore default is offered when it would go further back than Undo does. */
+    fun canRestore(undo: DetailsUndoCopy?, original: DetailsUndoCopy?): Boolean =
+        original != null && (undo == null || !undo.first)
+
+    private suspend fun reloadCopies(local: LocalSeriesDetails) {
+        undoCopy.value = local.undoCopy(series.id)
+        originalCopy.value = local.originalCopy(series.id)
+    }
+
+    private suspend fun afterPutBack(local: LocalSeriesDetails) {
+        FindDetailsPreview.clear(series.id)
+        onCoverChanged()
+        reloadCopies(local)
+        refreshSeries()
+        afterUndo()
+        saving.value = Saving.Idle
     }
 
     private suspend fun refreshSeries() {

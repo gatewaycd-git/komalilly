@@ -1,5 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.book.edit
 
+import kotlinx.datetime.LocalDate
+import snd.komelia.ui.dialogs.LockableDateField
+import snd.komelia.ui.dialogs.MetadataChecks
+import snd.komelia.ui.dialogs.problemText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,11 +48,11 @@ class GeneralTab(
             titleLock = StateHolder(vm.titleLock, vm::titleLock::set),
             number = StateHolder(vm.number, vm::number::set),
             numberLock = StateHolder(vm.numberLock, vm::numberLock::set),
-            sortNumber = StateHolder(vm.numberSort, vm::numberSort::set),
+            sortNumber = StateHolder(vm.numberSortText, vm::numberSortText::set),
             sortNumberLock = StateHolder(vm.numberSortLock, vm::numberSortLock::set),
             summary = StateHolder(vm.summary, vm::summary::set),
             summaryLock = StateHolder(vm.summaryLock, vm::summaryLock::set),
-            releaseDate = StateHolder(vm.releaseDate, vm::releaseDate::set),
+            releaseDate = StateHolder(vm.releaseDate, { vm.releaseDate = it }),
             releaseDateLock = StateHolder(vm.releaseDateLock, vm::releaseDateLock::set),
             isbn = StateHolder(vm.isbn, vm::isbn::set),
             isbnLock = StateHolder(vm.isbnLock, vm::isbnLock::set),
@@ -61,11 +66,11 @@ private fun GeneralTabContent(
     titleLock: StateHolder<Boolean>,
     number: StateHolder<String>,
     numberLock: StateHolder<Boolean>,
-    sortNumber: StateHolder<Float>,
+    sortNumber: StateHolder<String>,
     sortNumberLock: StateHolder<Boolean>,
     summary: StateHolder<String>,
     summaryLock: StateHolder<Boolean>,
-    releaseDate: StateHolder<String>,
+    releaseDate: StateHolder<LocalDate?>,
     releaseDateLock: StateHolder<Boolean>,
     isbn: StateHolder<String>,
     isbnLock: StateHolder<Boolean>,
@@ -76,7 +81,7 @@ private fun GeneralTabContent(
         LockableTextField(
             text = title.value,
             onTextChange = title.setValue,
-            errorMessage = title.errorMessage,
+            errorMessage = problemText(MetadataChecks.needed(title.value)),
             label = stringResource(Res.string.book_edit_title),
             lock = titleLock,
             modifier = Modifier.fillMaxWidth()
@@ -86,28 +91,16 @@ private fun GeneralTabContent(
             LockableTextField(
                 text = number.value,
                 onTextChange = number.setValue,
-                errorMessage = number.errorMessage,
+                errorMessage = problemText(MetadataChecks.needed(number.value)),
                 label = stringResource(Res.string.book_edit_number),
                 lock = numberLock,
                 modifier = Modifier.weight(.5f)
             )
 
-            var text by remember { mutableStateOf(sortNumber.value.formatDecimal(0)) }
-
             LockableTextField(
-                text = text,
-                onTextChange = {
-                    if (it.isBlank()) {
-                        text = it
-                    } else {
-                        val newNumber = it.toFloatOrNull()
-                        if (newNumber != null) {
-                            text = it
-                            sortNumber.setValue(newNumber)
-                        }
-                    }
-                },
-                errorMessage = sortNumber.errorMessage,
+                text = sortNumber.value,
+                onTextChange = sortNumber.setValue,
+                errorMessage = problemText(MetadataChecks.sortNumber(sortNumber.value)),
                 label = stringResource(Res.string.book_edit_sort_number),
                 lock = sortNumberLock,
                 modifier = Modifier.weight(.5f)
@@ -128,20 +121,18 @@ private fun GeneralTabContent(
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LockableTextField(
-                text = releaseDate.value,
-                onTextChange = { releaseDate.setValue(it) },
-                errorMessage = releaseDate.errorMessage,
+            LockableDateField(
+                date = releaseDate.value,
+                onDateChange = releaseDate.setValue,
                 label = stringResource(Res.string.book_edit_release_date),
                 lock = releaseDateLock,
-                maxLines = 1,
                 modifier = Modifier.weight(.5f)
             )
 
             LockableTextField(
                 text = isbn.value,
                 onTextChange = isbn.setValue,
-                errorMessage = isbn.errorMessage,
+                errorMessage = problemText(MetadataChecks.isbn(isbn.value)),
                 label = stringResource(Res.string.book_edit_isbn),
                 lock = isbnLock,
                 maxLines = 1,

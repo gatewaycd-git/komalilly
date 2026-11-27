@@ -225,6 +225,14 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(findDetailsSources = sources) }
     }
 
+    override fun getFindDetailsSensitive(): Flow<Boolean> {
+        return wrapper.state.map { it.findDetailsSensitive }.distinctUntilChanged()
+    }
+
+    override suspend fun putFindDetailsSensitive(show: Boolean) {
+        wrapper.transform { it.copy(findDetailsSensitive = show) }
+    }
+
     override fun getShowSearchTab(): Flow<Boolean> {
         return wrapper.state.map { it.showSearchTab }.distinctUntilChanged()
     }
