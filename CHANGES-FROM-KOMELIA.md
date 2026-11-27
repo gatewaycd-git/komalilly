@@ -1019,3 +1019,6 @@ automated tests, they are named.
   and points to "Each book is its own ComicVine entry". The help page and Settings now describe books, whole
   libraries, long-press, events and sagas, sources switched on one by one, and where Undo is kept. Also: the selection
   bar's More menu now closes when its action opens. (Covers in a run, and a phone check, are for after the merge.)
+- **Find details: ComicVine's "rate limit exceeded" code is always read as such.** ComicVine's code 107 now means
+  "wait" whatever HTTP status comes with it (with an ordinary OK it was reported as an unexpected answer). ComicVine
+  doesn't say for how long, so lookups pause a minute and then follow the app's own count of the hour.

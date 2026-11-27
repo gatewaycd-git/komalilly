@@ -199,6 +199,18 @@ class FinderNetworkTest {
         assertEquals(before, hits.get())
     }
 
+    @Test
+    fun `ComicVine's rate-limit code with an ordinary OK still waits, and the source is left alone meanwhile`() =
+        runBlocking<Unit> {
+            val slowDown = """{"status_code":107,"error":"Rate limit exceeded"}"""
+            behaviour["/cv"] = { send(it, 200, slowDown) }
+            val gate = fastGate()
+            assertIs<SourceProblem.RateLimited>(runCatching { comicVine(gate = gate).search("x") }.exceptionOrNull())
+            val before = hits.get()
+            assertIs<SourceProblem.RateLimited>(runCatching { comicVine(gate = gate).search("y") }.exceptionOrNull())
+            assertEquals(before, hits.get())
+        }
+
     // ---- the ComicVine key
 
     @Test

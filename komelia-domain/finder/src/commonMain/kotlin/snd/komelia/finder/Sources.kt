@@ -7,6 +7,7 @@ import io.ktor.client.request.url
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -414,6 +415,13 @@ class ComicVineSource(
             extra()
         }
         val code = answer.json["status_code"].int()
+        // 107: "Rate limit exceeded", whatever the HTTP status says (it comes with 420, handled before this; with an
+        // ordinary OK it would otherwise be an unexpected answer). ComicVine doesn't say for how long: a minute, then
+        // the gate's own count of the hour
+        if (code == RATE_LIMITED) {
+            gate.blockFor(1.minutes)
+            throw SourceProblem.RateLimited(null)
+        }
         // 100: "Invalid API Key" (sent with HTTP 401); 101: "Object Not Found"
         if (code == 100 || answer.status == 401) throw SourceProblem.BadKey(missing = false)
         if (code == 101 || answer.status == 404) {
@@ -443,6 +451,8 @@ class ComicVineSource(
     }
 
     private companion object {
+        /** ComicVine's own code for "Rate limit exceeded". */
+        const val RATE_LIMITED = 107
         const val FIELDS = "id,name,aliases,start_year,publisher,count_of_issues,image,site_detail_url"
         const val DETAILS = "$FIELDS,deck,description"
         const val ISSUE_FIELDS = "id,issue_number,name,cover_date,store_date,image,site_detail_url,volume"
