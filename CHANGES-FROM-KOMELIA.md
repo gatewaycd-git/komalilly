@@ -941,3 +941,8 @@ automated tests, they are named.
   series is linked to. ComicVine's hourly count is shown ("4 of 180 lookups used this hour", and when none is left
   "Next lookups in 14:32") and kept across restarts. Only ComicVine knows books one by one; AniList and MangaUpdates
   stop at the series. (`BookFinder`, `BookMatching`, `BookDetailsSaver`, `FindDetailsBooks`.)
+- **Local books can take a chosen cover.** A local library book's cover can now be uploaded, chosen and removed
+  (these were stubs that refused, so a Find details save with a cover on a local book failed and was put back). The
+  chosen cover is also kept next to the book as `.komalilly/<book file>.cover.jpg` and taken back in after a
+  reinstall; removing it (Undo) shows the page cover again. Downloaded Komga books still refuse offline: their
+  covers belong to the server.

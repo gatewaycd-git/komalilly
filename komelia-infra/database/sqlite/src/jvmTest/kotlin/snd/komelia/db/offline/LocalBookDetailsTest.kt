@@ -137,6 +137,38 @@ class LocalBookDetailsTest {
         assertFalse(meta.resolve("find-details-books-undo.json").exists())
     }
 
+    private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte(), 1, 2, 3, 4)
+    private val coverFile get() = meta.resolve("Bone 01.cbz.cover.jpg")
+
+    /** The cover file is written when the app's change event is handled: give it a moment. */
+    private fun waitFor(what: () -> Boolean): Boolean {
+        val until = Clock.System.now().toEpochMilliseconds() + 5_000
+        while (Clock.System.now().toEpochMilliseconds() < until) {
+            if (what()) return true
+            Thread.sleep(50)
+        }
+        return false
+    }
+
+    @Test
+    fun `a chosen cover is kept next to the book, comes back after a reinstall, and goes with undo`() {
+        cbz(book)
+        val first = Install()
+        val change = BookChange(first.bookId, found(), cover = jpeg)
+        runBlocking { first.saver.save(first.seriesId, listOf(change), "ComicVine") }
+        assertTrue(waitFor { coverFile.exists() }, "the cover is written next to the book")
+        assertTrue(coverFile.readBytes().contentEquals(jpeg))
+
+        val second = Install()
+        val shown = runBlocking { second.repos.thumbnailBookRepository.findSelectedByBookId(second.bookId) }
+        assertTrue(shown?.thumbnail?.contentEquals(jpeg) == true, "the reinstalled app shows the chosen cover")
+
+        runBlocking { second.saver.undo(second.seriesId) }
+        assertTrue(waitFor { !coverFile.exists() }, "undo takes the cover file away too")
+        val after = runBlocking { second.repos.thumbnailBookRepository.findSelectedByBookId(second.bookId) }
+        assertFalse(after?.thumbnail?.contentEquals(jpeg) == true, "the page cover is shown again")
+    }
+
     private val originalBytes by lazy { book.readBytes() }
 
     private fun bookFileChanged() = !book.readBytes().contentEquals(originalBytes)

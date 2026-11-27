@@ -555,8 +555,18 @@ fun DetailsUndoCopy.restoreRequest(): KomgaSeriesMetadataUpdateRequest {
     )
 }
 
-/** The cover Find details keeps in a series' `.komalilly` folder: `cover.jpg`, `cover.png` or `cover.webp`. */
+/**
+ * The covers Find details keeps in a series' `.komalilly` folder: the series' `cover.jpg` (or `.png`, `.webp`), and
+ * a book's `<book file>.cover.jpg` beside the book's own metadata file.
+ */
 object LocalCoverFile {
-    private val names = setOf("cover.jpg", "cover.png", "cover.webp")
+    private val extensions = listOf("jpg", "png", "webp")
+    private val names = extensions.map { "cover.$it" }.toSet()
     fun isCover(name: String) = name in names
+
+    /** The cover file of the book whose file is named [bookFile] ("Bone 01.cbz"), for an image of [extension]. */
+    fun forBook(bookFile: String, extension: String) = "$bookFile.cover.$extension"
+
+    /** Every name a cover of the book [bookFile] can have. */
+    fun allForBook(bookFile: String) = extensions.map { forBook(bookFile, it) }
 }

@@ -385,6 +385,7 @@ abstract class OfflineModule(
             series = repositories.seriesRepository,
             seriesMetadata = repositories.seriesMetadataRepository,
             progress = repositories.readProgressRepository,
+            thumbnails = repositories.thumbnailBookRepository,
         )
         LocalSidecarSync(writer = localSidecarWriter, scope = moduleScope).start(komgaEvents)
         // fork: Find details saving on local series, with undo
@@ -591,9 +592,18 @@ abstract class OfflineModule(
                     ),
                     komgaEvents = komgaEvents,
                 ),
-                BookThumbnailDeleteAction(),
-                BookThumbnailSelectAction(),
-                BookThumbnailUploadAction(),
+                BookThumbnailDeleteAction(
+                    repositories.bookRepository, repositories.thumbnailBookRepository,
+                    repositories.localLibraryRepository, komgaEvents,
+                ),
+                BookThumbnailSelectAction(
+                    repositories.bookRepository, repositories.thumbnailBookRepository,
+                    repositories.localLibraryRepository, komgaEvents,
+                ),
+                BookThumbnailUploadAction(
+                    repositories.bookRepository, repositories.thumbnailBookRepository,
+                    repositories.localLibraryRepository, komgaEvents,
+                ),
                 BookKomgaImportAction(
                     bookRepository = repositories.bookRepository,
                     bookMetadataRepository = repositories.bookMetadataRepository,

@@ -206,6 +206,34 @@ class LocalLibraryScanner(
         candidates
             .mapNotNull { c -> sidecars[LocalSidecars.bookFileName(c.entry.name)]?.let { c.entry.key to it } }
             .forEach { (key, file) -> booksNow[key]?.let { applyBookSidecar(it, booksBefore[key], file) } }
+        for (c in candidates) {
+            val cover = LocalCoverFile.allForBook(c.entry.name).firstNotNullOfOrNull { sidecars[it] } ?: continue
+            booksNow[c.entry.key]?.let { restoreBookCover(it, cover) }
+        }
+    }
+
+    /** A book cover saved next to the book (Find details) that the app doesn't have (a reinstall) is shown again. */
+    private suspend fun restoreBookCover(book: OfflineBook, file: LocalEntry) {
+        val uploaded =
+            thumbnailRepository.findAllByBookIdAndType(book.id, listOf(OfflineThumbnailBook.Type.USER_UPLOADED))
+        if (uploaded.isNotEmpty()) return
+        val bytes = runCatching { access.readBytes(file.key) }
+            .onFailure { logger.warn(it) { "Can't read ${file.name}" } }
+            .getOrNull() ?: return
+        val thumbnail = OfflineThumbnailBook(
+            id = KomgaThumbnailId(newId()),
+            bookId = book.id,
+            type = OfflineThumbnailBook.Type.USER_UPLOADED,
+            selected = true,
+            mediaType = "image/" + LocalSeriesDetails.imageExtension(bytes).replace("jpg", "jpeg"),
+            fileSize = bytes.size.toLong(),
+            width = 0,
+            height = 0,
+            url = null,
+            thumbnail = bytes,
+        )
+        thumbnailRepository.save(thumbnail)
+        thumbnailRepository.markSelected(thumbnail)
     }
 
     private suspend fun applySeriesSidecar(

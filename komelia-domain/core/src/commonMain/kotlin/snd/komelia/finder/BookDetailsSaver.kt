@@ -198,9 +198,21 @@ class BookDetailsSaver(
                 valueOf(snapshot, f) != valueOf(b.before, f) || (f in snapshot.locked) != (f in b.before.locked)
             }
             if (differs) call(store) { books.updateMetadata(id, b.restoreRequest()) }
-            b.previousThumbnailId?.let { call(store) { books.selectBookThumbnail(id, KomgaThumbnailId(it)) } }
-            b.newThumbnailId?.let { call(store) { books.deleteBookThumbnail(id, KomgaThumbnailId(it)) } }
+            if (b.newThumbnailId != null) putBackCover(store, id, b)
         }
+    }
+
+    /**
+     * The cover the save chose is removed and the one before shown again. A reinstall gives a local book's covers new
+     * ids (the chosen one is taken back from next to the book), so there the chosen cover is the uploaded one shown.
+     */
+    private suspend fun putBackCover(store: BookCopyStore, id: KomgaBookId, b: BookUndo) {
+        val covers = call(store) { books.getThumbnails(id) }
+        val added = covers.firstOrNull { it.id.value == b.newThumbnailId }
+            ?: covers.firstOrNull { store.isLocal && it.selected && it.type == USER_UPLOADED }
+        val previous = covers.firstOrNull { it.id.value == b.previousThumbnailId }
+        previous?.let { call(store) { books.selectBookThumbnail(id, it.id) } }
+        added?.let { call(store) { books.deleteBookThumbnail(id, it.id) } }
     }
 
     /** The series' books now, by file. */
@@ -259,6 +271,7 @@ class BookDetailsSaver(
     companion object {
         private const val MAX_LOGGED_ANSWER = 500
         private const val MAX_BOOKS = 1000
+        private const val USER_UPLOADED = "USER_UPLOADED"
 
         /** The fields a request sets, by their sidecar names. */
         fun fieldsOf(r: KomgaBookMetadataUpdateRequest): List<String> = listOfNotNull(

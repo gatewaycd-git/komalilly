@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.local
 
+import snd.komelia.offline.book.repository.OfflineThumbnailBookRepository
+import snd.komelia.offline.book.model.OfflineThumbnailBook
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -38,6 +40,8 @@ class LocalSidecarWriter(
     private val series: OfflineSeriesRepository,
     private val seriesMetadata: OfflineSeriesMetadataRepository,
     private val progress: OfflineReadProgressRepository,
+    /** A book's chosen cover is kept next to it too (Find details); null leaves cover files alone. */
+    private val thumbnails: OfflineThumbnailBookRepository? = null,
     private val io: CoroutineDispatcher = localIoDispatcher,
 ) {
     private val mutex = Mutex()
@@ -65,6 +69,27 @@ class LocalSidecarWriter(
             if (!hasContent && !exists(seriesFolder, fileName)) return@withContext
             val folder = access.childFolder(seriesFolder, LocalSidecars.FOLDER, create = true) ?: return@withContext
             access.writeFile(folder, fileName, LocalSidecars.toJson(sidecar).encodeToByteArray())
+        }
+        writeBookCover(bookId, seriesFolder, name)
+    }
+
+    /**
+     * A cover chosen for the book (uploaded, as Find details does) as `<book>.cover.jpg` next to its metadata file,
+     * so it comes back after a reinstall; none chosen, any such file goes.
+     */
+    private suspend fun writeBookCover(bookId: KomgaBookId, seriesFolder: String, bookFile: String) {
+        val repository = thumbnails ?: return
+        val chosen = repository.findSelectedByBookId(bookId)
+            ?.takeIf { it.type == OfflineThumbnailBook.Type.USER_UPLOADED }
+            ?.thumbnail
+        withContext(io) {
+            val folder = access.childFolder(seriesFolder, LocalSidecars.FOLDER, create = chosen != null)
+                ?: return@withContext
+            val name = chosen?.let { LocalCoverFile.forBook(bookFile, LocalSeriesDetails.imageExtension(it)) }
+            val present = access.list(folder).filter { !it.isDirectory }.map { it.name }.toSet()
+            LocalCoverFile.allForBook(bookFile).filter { it != name && it in present }
+                .forEach { access.deleteFile(folder, it) }
+            if (chosen != null && name != null) access.writeFile(folder, name, chosen)
         }
     }
 
