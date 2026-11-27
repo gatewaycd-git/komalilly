@@ -58,7 +58,11 @@ class FindDetailsSheetViewModel(
     val enabled: StateFlow<Boolean> = findDetails.enabled.stateIn(scope, SharingStarted.Eagerly, false)
 
     /** What the search box says: the cleaned-up series name to start with. */
-    private val seriesName = snd.komelia.finder.SeriesNames.clean(series.metadata.title).text
+    // a series named only "Volume 01 (2014)" starts from the folder it sits in
+    private val seriesName = snd.komelia.finder.SeriesNames.clean(
+        snd.komelia.finder.SeriesNames.searchNames(series.metadata.title, series.name, series.url).firstOrNull()
+            ?: series.metadata.title,
+    ).text
     val query = MutableStateFlow(seriesName)
 
     sealed interface Results {
@@ -417,8 +421,8 @@ class FindDetailsSheetViewModel(
         }
         val m = series.metadata
         return SeriesClues(
-            names = (listOf(m.title, series.name) + m.alternateTitles.map { it.title })
-                .filter { it.isNotBlank() }.distinct(),
+            names = (snd.komelia.finder.SeriesNames.searchNames(m.title, series.name, series.url) +
+                m.alternateTitles.map { it.title }).filter { it.isNotBlank() }.distinct(),
             links = m.links.map { it.url } + firstBook?.metadata?.links.orEmpty().map { it.url },
             year = series.booksMetadata.releaseDate?.year,
             bookCount = series.booksCount,

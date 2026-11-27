@@ -64,6 +64,52 @@ object SeriesNames {
         return CleanName(text, year, collected)
     }
 
+    /** "Volume 01", "Vol. 3", "Book 2", "Tome 1", "#4", "01": a name that says which volume, not which series. */
+    // cleaning already took the number off "Volume 01", leaving "Volume"
+    private val volumeOnly = Regex("""(?i)^(?:(?:vol(?:ume)?\.?|book|tome|part|issue|#)\s*\d{0,4}|\d{1,4})$""")
+
+    /** Whether [raw], cleaned, names only a volume ("Volume 01 (2014)"), so it can't be searched for. */
+    fun isVolumeOnly(raw: String): Boolean = volumeOnly.matches(clean(raw).text)
+
+    /**
+     * The names to search a series by, best first. A series named only by its volume ("Volume 01 (2014)", a folder
+     * inside the series' own folder) is searched by the folder it sits in ("Invincible"), its own name kept after.
+     */
+    fun searchNames(title: String, name: String, url: String): List<String> {
+        val names = listOf(title, name).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (names.isEmpty() || !names.all { isVolumeOnly(it) }) return names
+        val parent = parentFolder(url)?.takeIf { !isVolumeOnly(it) } ?: return names
+        return listOf(parent) + names
+    }
+
+    /**
+     * The name of the folder holding [url]'s last folder: "/comics/Unsorted/Invincible/Volume 01 (2018)" gives
+     * "Invincible". Works for Komga's paths, desktop paths and Android's document addresses (%2F for "/").
+     */
+    fun parentFolder(url: String): String? {
+        val path = percentDecoded(url).replace('\\', '/')
+        val parts = path.split('/').map { it.substringAfterLast(':').trim() }.filter { it.isNotEmpty() }
+        return parts.getOrNull(parts.size - 2)
+    }
+
+    private fun percentDecoded(s: String): String {
+        if ('%' !in s) return s
+        val bytes = ArrayList<Byte>(s.length)
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            val hex = if (c == '%' && i + 2 < s.length) s.substring(i + 1, i + 3).toIntOrNull(16) else null
+            if (hex != null) {
+                bytes += hex.toByte()
+                i += 3
+            } else {
+                c.toString().encodeToByteArray().forEach { bytes += it }
+                i++
+            }
+        }
+        return bytes.toByteArray().decodeToString()
+    }
+
     /** The name before a subtitle ("Locke & Key: Head Games" -> "Locke & Key"), or null when there's none. */
     fun mainTitle(name: String): String? {
         val cut = listOf(": ", " - ", " – ").mapNotNull { sep -> name.indexOf(sep).takeIf { it > 0 } }.minOrNull()

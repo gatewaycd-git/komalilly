@@ -3,6 +3,7 @@ package snd.komelia.finder
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -77,5 +78,37 @@ class SeriesNamesTest {
             ),
         )
         assertEquals("[not a link]", SummaryText.plain("[not a link]"))
+    }
+
+    @Test
+    fun `a series named only by its volume is searched by the folder it sits in`() {
+        assertTrue(SeriesNames.isVolumeOnly("Volume 01 (2014)"))
+        assertTrue(SeriesNames.isVolumeOnly("Vol. 3"))
+        assertTrue(SeriesNames.isVolumeOnly("Book 2"))
+        assertFalse(SeriesNames.isVolumeOnly("Saga (2012)"))
+        assertFalse(SeriesNames.isVolumeOnly("Low"))
+        val invincible = "/comics/Unsorted/Invincible/Volume 01 (2018)"
+        assertEquals(
+            listOf("Invincible", "Volume 01 (2018)"),
+            SeriesNames.searchNames("Volume 01 (2018)", "Volume 01 (2018)", invincible),
+        )
+        assertEquals(
+            listOf("Saga (2012)"),
+            SeriesNames.searchNames("Saga (2012)", "Saga (2012)", "/comics/Saga/Saga (2012)"),
+            "a real name is searched as it is",
+        )
+        assertEquals(
+            listOf("Saga"),
+            DetailsSearch.queriesFor(
+                SeriesClues(SeriesNames.searchNames("Volume 01 (2012)", "", "/c/Saga/Volume 01 (2012)")),
+                null,
+            ),
+            "the volume's own name isn't searched",
+        )
+        val desktop = """C:\Comics\Chew - Taster's Choice\Volume 01 (2009)"""
+        assertEquals("Chew - Taster's Choice", SeriesNames.parentFolder(desktop))
+        val android = "content://com.android.externalstorage.documents/tree/primary%3ABooks/document/" +
+            "primary%3ABooks%2FHalo%2FVolume%2001"
+        assertEquals("Halo", SeriesNames.parentFolder(android))
     }
 }

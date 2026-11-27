@@ -81,7 +81,8 @@ class DetailsSearch(private val finder: Finder) {
             val first = typed ?: clues.names.firstOrNull()?.let { SeriesNames.clean(it).text }
             val others = clues.names.drop(if (typed == null) 1 else 0).map { SeriesNames.clean(it).text }
             val all = listOfNotNull(first, first?.let { SeriesNames.mainTitle(it) }) + others
-            return all.filter { it.isNotBlank() }
+            // "Volume" on its own (what's left of "Volume 01") finds nothing useful: not worth a request
+            return all.filter { it.isNotBlank() && !SeriesNames.isVolumeOnly(it) }
                 .distinctBy { SeriesNames.normalize(it) }
         }
     }

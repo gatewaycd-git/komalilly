@@ -913,3 +913,8 @@ automated tests, they are named.
   reached, the sheet no longer adds "Nothing found, try another name" under the sources' own messages. Real
   searches for 40 of the user's series (all three sources): 32 right first, 2 more one down (the collected edition),
   no wrong "good match"; the misses are series named only "Volume 01 (year)" and a misspelt title.
+- **Find details: series named only by their volume.** A series whose name is only "Volume 01 (2014)" (a folder
+  inside the series' own folder, as Komga makes them) is searched by the folder it sits in ("Invincible"), from
+  Komga paths, desktop paths and Android document addresses alike (`SeriesNames.searchNames`, `parentFolder`); the
+  bare "Volume" left after cleaning isn't searched. All 13 such series on the user's server now find the right
+  series first (9 as a good match).
