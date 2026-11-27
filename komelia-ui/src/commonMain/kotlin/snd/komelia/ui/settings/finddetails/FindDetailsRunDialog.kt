@@ -365,7 +365,11 @@ private fun ReviewButtons(vm: FindDetailsRunViewModel, onDismiss: () -> Unit) {
             }
         }
         val count = s.items.count { it.ticked && it.match != null }
-        if (saving is FindDetailsRunViewModel.Saving.Saved) {
+        if (saving is FindDetailsRunViewModel.Saving.Undone) {
+            // after Undo: Done, not a Save that would write back what was just put back
+            TextButton(onClick = vm::lookAgain) { Text(stringResource(Res.string.find_details_look_again)) }
+            Button(onClick = onDismiss) { Text(stringResource(Res.string.find_details_done)) }
+        } else if (saving is FindDetailsRunViewModel.Saving.Saved) {
             Button(onClick = onDismiss) { Text(stringResource(Res.string.find_details_done)) }
         } else {
             Button(onClick = vm::save, enabled = count > 0 && working == null) {

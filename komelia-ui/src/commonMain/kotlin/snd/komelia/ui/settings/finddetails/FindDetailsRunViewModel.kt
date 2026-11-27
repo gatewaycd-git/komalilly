@@ -174,6 +174,11 @@ class FindDetailsRunViewModel(
         return changes.size
     }
 
+    /** From the "put back" note, to the list again (to tick and save something else). */
+    fun lookAgain() {
+        if (mutableSaving.value is Saving.Undone) mutableSaving.value = Saving.Idle
+    }
+
     /** Puts back every series (and its books) the last Save wrote. */
     fun undo() {
         val s = state.value ?: return
@@ -199,6 +204,8 @@ class FindDetailsRunViewModel(
                 }
             }
             run.saved(emptyList())
+            // put back: unticked, so the list doesn't invite saving them again
+            s.saved.forEach { run.tick(it, false) }
             mutableSaving.value = Saving.Undone(undone, skipped)
         }
     }

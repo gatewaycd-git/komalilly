@@ -981,4 +981,5 @@ automated tests, they are named.
 - **Find details: Undo ends the job.** After Undo (or Restore default) the window went back to the comparison with
   Save ready, which looked like a step still to do and would have written back what had just been put back. It now
   stops on "Put back as it was…" (series), "The books are back as they were." or "This book is back as it was.", with
-  Done to close and a smaller "Look again" for choosing again.
+  Done to close and a smaller "Look again" for choosing again. The library run's list does the same: after its Undo
+  the series put back are unticked and the buttons are Look again and Done, not Save.
