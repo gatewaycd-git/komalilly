@@ -909,4 +909,7 @@ automated tests, they are named.
   would have changed the wrong place). New tests for every situation in the plan's network and file list: the
   cover downloads, a 403 from Komga, undo with the server down, two saves at once (Komga and local), accents,
   Japanese and emoji read back after a reinstall, a rescan right after saving, a save stopped right after the undo
-  copy was written, and the comparison's locks (yours kept, Find details' own replaceable).
+  copy was written, and the comparison's locks (yours kept, Find details' own replaceable). When no source could be
+  reached, the sheet no longer adds "Nothing found, try another name" under the sources' own messages. Real
+  searches for 40 of the user's series (all three sources): 32 right first, 2 more one down (the collected edition),
+  no wrong "good match"; the misses are series named only "Volume 01 (year)" and a misspelt title.
