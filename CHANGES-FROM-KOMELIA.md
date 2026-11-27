@@ -946,3 +946,12 @@ automated tests, they are named.
   chosen cover is also kept next to the book as `.komalilly/<book file>.cover.jpg` and taken back in after a
   reinstall; removing it (Undo) shows the page cover again. Downloaded Komga books still refuse offline: their
   covers belong to the server.
+- **Find details for a whole library (Part B, step 8).** A local library's card in Accounts & libraries has a
+  **Find details** button (a folder of libraries: a search icon on each library's line), and a Komga library's menu
+  has "Find details for this library…" (the menu now opens whenever Find details is on, with Komga's own tools still
+  following "Hide Komga edit and library tools"). It asks which series (only those with no summary yet, or all) and
+  whether to do their books too (ComicVine only), with an estimate from ComicVine's hourly allowance, then looks the
+  series up one at a time in the background, keeps going while the app is used and picks up after a restart. The
+  list sorts them into Good (ticked), Maybe and None; one Save writes every ticked series' empty fields (no covers)
+  and, when asked, their well-matched books, and one Undo puts them all back. Nothing is saved until Save. If the
+  library's series can't be counted, the window says so with Try again. (`FindDetailsRun`, `FindDetailsRunDialog`.)

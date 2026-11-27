@@ -172,7 +172,7 @@ fun ColumnScope.LibrariesNavBarContent(
 
     libraries.forEach { library ->
         // fork: no Komga library menu for local libraries (managed in Accounts & libraries)
-        val toolsShown = isOffline || (isAdmin && !hideTools)
+        val toolsShown = isOffline || (isAdmin && !hideTools) || snd.komelia.ui.LocalFindDetailsAvailable.current
         val hasMenu = toolsShown && !isLocalLibrary(library.id)
         NavButton(
             onClick = { onLibraryClick(library.id) },

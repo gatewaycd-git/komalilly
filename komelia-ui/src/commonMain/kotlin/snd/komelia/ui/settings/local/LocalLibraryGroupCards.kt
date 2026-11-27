@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ManageSearch
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_show_library
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_choose_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_counts
@@ -73,6 +75,7 @@ internal fun LocalLibraryGroupCards(
     hidden: Set<KomgaLibraryId>,
     onShownChange: ((KomgaLibraryId, Boolean) -> Unit)?,
     onRename: (LocalLibraries.Overview) -> Unit,
+    onFindDetails: ((LocalLibraries.Overview) -> Unit)?,
     tag: @Composable () -> Unit,
 ) {
     val groups = vm.groups.collectAsState().value
@@ -92,6 +95,7 @@ internal fun LocalLibraryGroupCards(
             hidden = hidden,
             onShownChange = onShownChange,
             onRename = onRename,
+            onFindDetails = onFindDetails,
             onRescan = { vm.rescanGroup(group.id) },
             onRemove = { removing = group },
             onChooseAgain = { relocating = group.id },
@@ -126,6 +130,7 @@ private fun GroupCard(
     hidden: Set<KomgaLibraryId>,
     onShownChange: ((KomgaLibraryId, Boolean) -> Unit)?,
     onRename: (LocalLibraries.Overview) -> Unit,
+    onFindDetails: ((LocalLibraries.Overview) -> Unit)?,
     onRescan: () -> Unit,
     onRemove: () -> Unit,
     onChooseAgain: () -> Unit,
@@ -206,6 +211,7 @@ private fun GroupCard(
                                         { shown: Boolean -> change(library.libraryId, shown) }
                                     },
                                     onRename = { onRename(library) },
+                                    onFindDetails = onFindDetails?.let { find -> { find(library) } },
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -249,6 +255,7 @@ private fun MemberLine(
     shown: Boolean,
     onShownChange: ((Boolean) -> Unit)?,
     onRename: () -> Unit,
+    onFindDetails: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -292,6 +299,13 @@ private fun MemberLine(
         val renameLabel = stringResource(Res.string.local_libraries_rename_library, library.name)
         IconButton(onClick = onRename, modifier = Modifier.semantics { contentDescription = renameLabel }) {
             Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // fork: Find details for this library (step 8)
+        if (onFindDetails != null) {
+            val findLabel = stringResource(Res.string.find_details_run_title, library.name)
+            IconButton(onClick = onFindDetails, modifier = Modifier.semantics { contentDescription = findLabel }) {
+                Icon(Icons.Default.ManageSearch, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

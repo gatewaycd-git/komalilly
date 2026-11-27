@@ -288,8 +288,9 @@ private fun KomgaCard(
     val komf = LocalKomfIntegration.current.collectAsState(false).value
     val isAdmin = user.roleAdmin()
     val actions = remember(vm) { vm.libraryActions() }
-    // the menu has something to offer: Komga's tools for admins, or deleting downloads offline, or Komf
-    val showMenu = offline || komf || (isAdmin && !hideTools)
+    // the menu has something to offer: Komga's tools for admins, deleting downloads offline, Komf or Find details
+    val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current
+    val showMenu = offline || komf || (isAdmin && !hideTools) || findDetails
 
     Surface(
         shape = cornerShape(20.dp),

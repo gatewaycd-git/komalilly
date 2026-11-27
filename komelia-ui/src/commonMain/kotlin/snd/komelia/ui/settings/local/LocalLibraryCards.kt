@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_local_button
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_choose_again
@@ -90,6 +91,10 @@ internal fun LocalLibraryCards(
     val relocateProblem = vm.relocateProblem.collectAsState().value
     var renaming by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
     var removing by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
+    // fork: Find details for the whole library (step 8), when Find details is on
+    var findingDetails by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
+    val onFindDetails: ((LocalLibraries.Overview) -> Unit)? =
+        if (snd.komelia.ui.LocalFindDetailsAvailable.current) { library -> findingDetails = library } else null
     var relocating by remember { mutableStateOf<KomgaLibraryId?>(null) }
 
     // fork: folders of libraries, one card each with their libraries inside
@@ -99,6 +104,7 @@ internal fun LocalLibraryCards(
         hidden = hidden,
         onShownChange = onShownChange,
         onRename = { renaming = it },
+        onFindDetails = onFindDetails,
         tag = tag,
     )
 
@@ -117,6 +123,7 @@ internal fun LocalLibraryCards(
                     onRename = { renaming = library },
                     onRemove = { removing = library },
                     onChooseAgain = { relocating = library.libraryId },
+                    onFindDetails = onFindDetails?.let { find -> { find(library) } },
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
@@ -124,6 +131,11 @@ internal fun LocalLibraryCards(
         }
     }
 
+    findingDetails?.let { library ->
+        snd.komelia.ui.settings.finddetails.FindDetailsRunDialog(library.libraryId, library.name) {
+            findingDetails = null
+        }
+    }
     renaming?.let { library ->
         RenameDialog(library.name, onRename = { vm.rename(library.libraryId, it); renaming = null }) { renaming = null }
     }
@@ -156,6 +168,7 @@ private fun LibraryCard(
     onRename: () -> Unit,
     onRemove: () -> Unit,
     onChooseAgain: () -> Unit,
+    onFindDetails: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val unreachable = library.status == LocalLibraryStatus.UNREACHABLE
@@ -268,6 +281,9 @@ private fun LibraryCard(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onRescan) { Text(stringResource(Res.string.local_libraries_rescan)) }
                         OutlinedButton(onClick = onRename) { Text(stringResource(Res.string.local_libraries_rename)) }
+                        if (onFindDetails != null) OutlinedButton(onClick = onFindDetails) {
+                            Text(stringResource(Res.string.find_details_run_local_button))
+                        }
                         OutlinedButton(onClick = onRemove) {
                             // fork: red like the folder card's Remove and the Komga card's Log out
                             Text(

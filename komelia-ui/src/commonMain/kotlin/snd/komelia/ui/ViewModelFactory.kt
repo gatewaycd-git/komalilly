@@ -985,6 +985,57 @@ class ViewModelFactory(
         }
     }.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
 
+    /** Find details for many series at once: one run for the whole app, kept as long as it lives. */
+    private val findDetailsRun: snd.komelia.ui.settings.finddetails.FindDetailsRun? by lazy {
+        val findDetails = dependencies.findDetails ?: return@lazy null
+        snd.komelia.ui.settings.finddetails.FindDetailsRun(
+            search = { id ->
+                val series = komgaApi.seriesApi.getOneSeries(id)
+                findDetails.search.search(
+                    snd.komelia.ui.settings.finddetails.seriesCluesOf(series, komgaApi.bookApi), null,
+                )
+            },
+            comicVineWait = { findDetails.comicVineUsage().nextFreeIn },
+            copies = appRepositories.findDetailsCopiesRepository,
+            server = { appRepositories.settingsRepository.getServerUrl().first() },
+            scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+        )
+    }
+    private val findDetailsRunBlock by lazy { findDetailsKomgaBlock(settingsScope) }
+
+    fun getFindDetailsRunViewModel(
+        scope: kotlinx.coroutines.CoroutineScope,
+    ): snd.komelia.ui.settings.finddetails.FindDetailsRunViewModel? {
+        val run = findDetailsRun ?: return null
+        val findDetails = dependencies.findDetails ?: return null
+        val copies = appRepositories.findDetailsCopiesRepository ?: return null
+        val offline = dependencies.offlineDependencies
+        val server: suspend () -> String = { appRepositories.settingsRepository.getServerUrl().first() }
+        val komgaSaver = snd.komelia.finder.KomgaSeriesDetails(
+            seriesApi = komgaApi.seriesApi, bookApi = komgaApi.bookApi, copies = copies, server = server,
+        )
+        val komgaBooks = snd.komelia.finder.KomgaBookCopyStore(copies, server)
+        return snd.komelia.ui.settings.finddetails.FindDetailsRunViewModel(
+            run = run,
+            findDetails = findDetails,
+            seriesApi = komgaApi.seriesApi,
+            bookApi = komgaApi.bookApi,
+            saverFor = { id ->
+                val local = offline?.localSeriesDetails?.takeIf { it.isLocal(id) }
+                when {
+                    local != null -> local
+                    findDetailsRunBlock.value != null -> null
+                    else -> komgaSaver
+                }
+            },
+            bookSaver = snd.komelia.finder.BookDetailsSaver(komgaApi.bookApi, storeFor = { id ->
+                val local = offline?.localSeriesDetails?.isLocal(id) == true
+                if (local) checkNotNull(offline?.localBookCopies) else komgaBooks
+            }),
+            scope = scope,
+        )
+    }
+
     suspend fun turnOnFindDetails() {
         dependencies.findDetails?.setEnabled(true)
     }

@@ -39,6 +39,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_reresh_
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_reset_metadata
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_scan_files
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_scan_files_deep
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_menu
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -66,6 +67,15 @@ fun LibraryActionsMenu(
     // here is Komga's (scan, analyze, edit, delete on the server, delete downloads), and for a local library it either
     // isn't built (a crash) or would remove the library without the proper steps
     if (isLocalLibrary(library.id)) return
+    // fork: Find details for the whole library; a local library's is a button on its card
+    val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current
+    var showFindDetailsRun by remember { mutableStateOf(false) }
+    if (showFindDetailsRun) {
+        snd.komelia.ui.settings.finddetails.FindDetailsRunDialog(library.id, library.name, onDismiss = {
+            showFindDetailsRun = false
+            onDismissRequest()
+        })
+    }
     var showLibraryEditDialog by remember { mutableStateOf(false) }
     if (showLibraryEditDialog) {
         LibraryEditDialogs(
@@ -134,12 +144,20 @@ fun LibraryActionsMenu(
 
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val isOffline = LocalOfflineMode.current.collectAsState().value
+    // fork: the menu can open just for Find details; Komga's own tools still follow "Hide Komga edit and library tools"
+    val tools = isAdmin && !isOffline && !snd.komelia.ui.LocalHideLibraryTools.current
     // fork: hidden behind the Komf reset dialog (the other items close the menu as they open theirs)
     DropdownMenu(
-        expanded = expanded && !showKomfResetDialog,
+        expanded = expanded && !showKomfResetDialog && !showFindDetailsRun,
         onDismissRequest = onDismissRequest,
     ) {
-        if (isAdmin && !isOffline) {
+        if (findDetails && !isOffline) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.find_details_run_menu)) },
+                onClick = { showFindDetailsRun = true },
+            )
+        }
+        if (tools) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.library_scan_files)) },
                 onClick = {
@@ -220,7 +238,7 @@ fun LibraryActionsMenu(
             if (deleteScanIsHovered.value) Modifier.background(MaterialTheme.colorScheme.errorContainer)
             else Modifier
 
-        if (!isOffline && isAdmin) {
+        if (tools) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.library_delete)) },
                 onClick = {

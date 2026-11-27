@@ -124,8 +124,10 @@ fun LibraryPill(
     val kinds = LocalLibraryKinds.current
     val selectedIsLocal = library != null && library.id in kinds.localIds
     // Komga's library actions (scan, analyze...) aren't for local libraries: those rescan from Settings
+    // fork: or Find details for the whole library
+    val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current
     val showActions = actions != null && library != null && !selectedIsLocal &&
-        ((isAdmin && !hideTools) || isOffline)
+        ((isAdmin && !hideTools) || isOffline || findDetails)
     val showAdd = actions != null && isAdmin && !isOffline && !hideTools
     val showAddLocal = kinds.addInMenu && kinds.service != null
     val hasMenuItems = showActions || showAdd || showAddLocal
