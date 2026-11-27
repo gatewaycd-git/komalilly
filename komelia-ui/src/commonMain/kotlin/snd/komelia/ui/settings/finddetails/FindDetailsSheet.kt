@@ -273,6 +273,9 @@ private fun UndoLine(vm: FindDetailsSheetViewModel) {
     val undo by vm.undoCopy.collectAsState()
     val original by vm.originalCopy.collectAsState()
     val undoing by vm.undoing.collectAsState()
+    val booksSaved by vm.booksSaved.collectAsState()
+    // books may have been saved on the Books tab since the sheet opened
+    LaunchedEffect(Unit) { vm.refreshBooksSaved() }
     (undoing as? FindDetailsSheetViewModel.Undoing.Done)?.let { done ->
         InfoNote(stringResource(doneText(done)), Modifier.padding(bottom = 12.dp))
         return
@@ -287,7 +290,12 @@ private fun UndoLine(vm: FindDetailsSheetViewModel) {
                 .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         ) {
             Text(
-                if (undo != null) stringResource(Res.string.find_details_undo_card, copy.source, dateText(copy.savedAt))
+                if (undo != null && booksSaved > 0) stringResource(
+                    Res.string.find_details_undo_card_books, copy.source, dateText(copy.savedAt), booksSaved,
+                )
+                else if (undo != null) {
+                    stringResource(Res.string.find_details_undo_card, copy.source, dateText(copy.savedAt))
+                }
                 else stringResource(Res.string.find_details_restore_card, dateText(copy.savedAt)),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),

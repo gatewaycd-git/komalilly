@@ -25,6 +25,7 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.local.DetailsSaveProblem
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookMetadata
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.series.KomgaSeriesId
@@ -58,6 +59,8 @@ class FindDetailsBooksViewModel(
         val quality: Confidence?,
         val reasons: List<BookReason>,
         val ticked: Boolean,
+        /** Has details saved by Find details already (in the undo copy): starts unticked. */
+        val saved: Boolean = false,
     )
 
     sealed interface Books {
@@ -138,6 +141,8 @@ class FindDetailsBooksViewModel(
         loadJob = scope.launch {
             books.value = Books.Loading
             books.value = try {
+                // which books already have details saved, before the ticks are decided
+                undoCopy.value = runCatching { saver.undoCopy(seriesId) }.getOrNull()
                 val list = seriesBooks()
                 val clues = list.map { b ->
                     BookClues(
@@ -157,8 +162,9 @@ class FindDetailsBooksViewModel(
                             candidate = bm.candidate,
                             quality = bm.quality,
                             reasons = bm.reasons,
-                            // a maybe starts unticked
-                            ticked = bm.quality == Confidence.GOOD,
+                            // a maybe starts unticked, and so does a book already given details
+                            ticked = bm.quality == Confidence.GOOD && !isSaved(byId.getValue(bm.book.id)),
+                            saved = isSaved(byId.getValue(bm.book.id)),
                         )
                     },
                     collected = m.collected,
@@ -205,7 +211,7 @@ class FindDetailsBooksViewModel(
             open.value = try {
                 val details = detailsOf(candidate)
                 val (picked, cover) = chosen[bookId] ?: Pair(defaultTicks(row.book, details), 0)
-                val choices = BookChoice.compare(row.book.metadata, details)
+                val choices = BookChoice.compare(comparable(row.book), details)
                     .map { it.copy(ticked = it.field in picked) }
                 Open.Ready(bookId, details, choices, cover)
             } catch (e: SourceProblem) {
@@ -269,7 +275,7 @@ class FindDetailsBooksViewModel(
         val candidate = row.candidate ?: return null
         val details = detailsOf(candidate)
         val (picked, coverIndex) = chosen[row.book.id] ?: Pair(defaultTicks(row.book, details), 0)
-        val available = BookChoice.compare(row.book.metadata, details).filter { !it.locked && !it.same }
+        val available = BookChoice.compare(comparable(row.book), details).filter { !it.locked && !it.same }
         val take = available.map { it.field }.filter { it in picked }.toSet()
         if (take.isEmpty()) return null
         val cover = if (BookChoice.Field.COVER in take) {
@@ -288,7 +294,7 @@ class FindDetailsBooksViewModel(
     /** What a book takes when its comparison wasn't opened: the default ticks, within the chosen fields. */
     private fun defaultTicks(book: KomeliaBook, details: IssueDetails): Set<BookChoice.Field> {
         val wanted = fields.value
-        return BookChoice.compare(book.metadata, details)
+        return BookChoice.compare(comparable(book), details)
             .filter { c -> c.field in wanted && !c.locked && (c.ticked || c.field in ALWAYS_WHEN_CHOSEN) }
             .map { it.field }
             .toSet()
@@ -319,6 +325,17 @@ class FindDetailsBooksViewModel(
         if (saving.value is Saving.Failed) saving.value = Saving.Idle
     }
 
+    /** The book's undo entry, found by its file (ids change on a reinstall). */
+    private fun undoEntryOf(book: KomeliaBook): BookUndo? = undoCopy.value?.books?.firstOrNull { it.file == book.url }
+
+    private fun isSaved(book: KomeliaBook) = undoEntryOf(book) != null
+
+    /** The book's details for a comparison: Find details' own locks taken off, so they can be replaced. */
+    private fun comparable(book: KomeliaBook): KomgaBookMetadata {
+        val e = undoEntryOf(book) ?: return book.metadata
+        return BookChoice.withoutOwnLocks(book.metadata, e.fields.filter { it !in e.before.locked }.toSet())
+    }
+
     private suspend fun refreshUndo() {
         undoCopy.value = runCatching { saver.undoCopy(seriesId) }.getOrNull()
         bookUndo.value = onlyBook?.let { id -> runCatching { saver.undoOf(seriesId, id) }.getOrNull() }
@@ -330,7 +347,14 @@ class FindDetailsBooksViewModel(
         // the books as they are now, so the comparison starts from the truth
         val fresh = runCatching { seriesBooks() }.getOrNull()?.associateBy { it.id } ?: return
         val ready = books.value as? Books.Ready ?: return
-        books.value = ready.copy(rows = ready.rows.map { r -> fresh[r.book.id]?.let { r.copy(book = it) } ?: r })
+        books.value = ready.copy(
+            rows = ready.rows.map { r ->
+                val book = fresh[r.book.id] ?: r.book
+                val saved = isSaved(book)
+                // just saved: unticked, so a second Save doesn't go over them again; put back: as it was
+                r.copy(book = book, saved = saved, ticked = if (saved) false else r.ticked)
+            },
+        )
         chosen.clear()
         open.value = null
         // a book's own sheet shows its comparison again, from the details it has now

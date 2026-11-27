@@ -160,9 +160,13 @@ internal fun BooksButtons(vm: FindDetailsBooksViewModel, onBack: () -> Unit, onD
                     }
                     val count = (books as? FindDetailsBooksViewModel.Books.Ready)
                         ?.rows?.count { it.ticked && it.candidate != null } ?: 0
+                    // one book: only when its comparison has something ticked that would change it
+                    val changes = !vm.single || (open as? FindDetailsBooksViewModel.Open.Ready)
+                        ?.choices?.any { it.ticked && !it.locked && !it.same } == true
                     val working = saving is FindDetailsBooksViewModel.Saving.Working
-                    Button(onClick = vm::save, enabled = count > 0 && !working && block == null) {
+                    Button(onClick = vm::save, enabled = count > 0 && changes && !working && block == null) {
                         if (working) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        else if (vm.single) Text(stringResource(Res.string.find_details_book_save))
                         else Text(stringResource(Res.string.find_details_books_save, count))
                     }
                 }
@@ -256,6 +260,9 @@ private fun BookRow(
                     row.quality?.let { ConfidenceChip(it) }
                     Text(reasonsText(row), style = small, color = muted)
                 }
+                if (row.saved) {
+                    Text(stringResource(Res.string.find_details_books_already_saved), style = small, color = muted)
+                }
             }
             Text(
                 stringResource(Res.string.find_details_books_pick_another),
@@ -288,7 +295,8 @@ private fun candidateName(c: BookCandidate): String = when (c) {
     is BookCandidate.Collected -> listOfNotNull(c.edition.title, c.year?.toString()).joinToString(" · ")
     is BookCandidate.Issue -> listOfNotNull(
         "#${c.issue.number ?: "?"}" + (c.issue.title?.let { " $it" } ?: ""),
-        c.issue.coverDate,
+        // the date that would be saved as its release date (on sale), not the cover's month
+        c.issue.storeDate ?: c.issue.coverDate,
     ).joinToString(" · ")
 }
 
@@ -367,10 +375,16 @@ private fun SavedBooks(saved: FindDetailsBooksViewModel.Saving.Saved, vm: FindDe
     val problem by vm.undoProblem.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            stringResource(Res.string.find_details_books_saved, saved.count, vm.match.source.displayName),
+            if (vm.single) stringResource(Res.string.find_details_book_saved, vm.match.source.displayName)
+            else stringResource(Res.string.find_details_books_saved, saved.count, vm.match.source.displayName),
             style = MaterialTheme.typography.titleMedium,
         )
-        Text(stringResource(Res.string.find_details_books_saved_body), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(
+                if (vm.single) Res.string.find_details_book_saved_body else Res.string.find_details_books_saved_body,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         if (saved.coverTooBig) ErrorNote(stringResource(Res.string.find_details_books_cover_too_big))
         problem?.let { ErrorNote(saveProblemText(it)) }
     }

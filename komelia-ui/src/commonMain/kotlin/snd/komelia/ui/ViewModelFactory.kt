@@ -970,7 +970,21 @@ class ViewModelFactory(
                 snd.komga.client.sse.KomgaEvent.ThumbnailSeriesAdded(seriesId = series.id, selected = true)
             )
         },
+        books = bookDetailsSaver(),
     )
+
+    /** Saves and puts back books' details; their undo copies sit next to local books, or in the app for Komga's. */
+    private fun bookDetailsSaver(): snd.komelia.finder.BookDetailsSaver? {
+        val copies = appRepositories.findDetailsCopiesRepository ?: return null
+        val offline = dependencies.offlineDependencies
+        val komgaStore = snd.komelia.finder.KomgaBookCopyStore(
+            copies, server = { appRepositories.settingsRepository.getServerUrl().first() },
+        )
+        return snd.komelia.finder.BookDetailsSaver(komgaApi.bookApi, storeFor = { id ->
+            val local = offline?.localSeriesDetails?.isLocal(id) == true
+            if (local) checkNotNull(offline?.localBookCopies) else komgaStore
+        })
+    }
 
     /** Why a Komga series or book can't be saved right now: Komga is written on the server, by an admin. */
     private fun findDetailsKomgaBlock(scope: kotlinx.coroutines.CoroutineScope) = kotlinx.coroutines.flow.combine(
@@ -1081,15 +1095,7 @@ class ViewModelFactory(
         scope: kotlinx.coroutines.CoroutineScope,
         onlyBook: snd.komga.client.book.KomgaBookId? = null,
     ): snd.komelia.ui.settings.finddetails.FindDetailsBooksViewModel? {
-        val copies = appRepositories.findDetailsCopiesRepository ?: return null
-        val offline = dependencies.offlineDependencies
-        val komgaStore = snd.komelia.finder.KomgaBookCopyStore(
-            copies, server = { appRepositories.settingsRepository.getServerUrl().first() },
-        )
-        val saver = snd.komelia.finder.BookDetailsSaver(komgaApi.bookApi, storeFor = { id ->
-            val local = offline?.localSeriesDetails?.isLocal(id) == true
-            if (local) checkNotNull(offline?.localBookCopies) else komgaStore
-        })
+        val saver = bookDetailsSaver() ?: return null
         return snd.komelia.ui.settings.finddetails.FindDetailsBooksViewModel(
             findDetails = checkNotNull(dependencies.findDetails),
             bookApi = komgaApi.bookApi,

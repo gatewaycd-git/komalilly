@@ -47,6 +47,8 @@ class FindDetailsSheetViewModel(
     private val scope: CoroutineScope,
     /** The series' cover changed (saved or undone): drop the cached one so every screen shows the new one. */
     private val onCoverChanged: () -> Unit = {},
+    /** The series' books saved with it (the Books tab): put back by the series' Undo too. Null in the web app. */
+    private val books: snd.komelia.finder.BookDetailsSaver? = null,
 ) {
     /** The sheet closed: the page goes back to what's saved. */
     fun closed() = FindDetailsPreview.clear(series.id)
@@ -144,6 +146,9 @@ class FindDetailsSheetViewModel(
     }
 
     val undoing = MutableStateFlow<Undoing>(Undoing.Idle)
+
+    /** How many of the series' books have details saved by Find details (Undo puts them back with the series). */
+    val booksSaved = MutableStateFlow(0)
 
     init {
         // the page behind the sheet follows the ticked fields
@@ -316,6 +321,7 @@ class FindDetailsSheetViewModel(
                 if (!force && !check.isClear) {
                     Undoing.Asking(check)
                 } else {
+                    putBackBooks()
                     local.undo(series.id)
                     afterPutBack(local)
                     Undoing.Done(restored = false)
@@ -343,6 +349,7 @@ class FindDetailsSheetViewModel(
         scope.launch {
             undoing.value = Undoing.Working
             undoing.value = try {
+                putBackBooks()
                 local.restoreOriginal(series.id)
                 afterPutBack(local)
                 Undoing.Done(restored = true)
@@ -373,6 +380,24 @@ class FindDetailsSheetViewModel(
     private suspend fun reloadCopies(local: DetailsSaver) {
         undoCopy.value = local.undoCopy(series.id)
         originalCopy.value = local.originalCopy(series.id)
+        refreshBooksSaved()
+    }
+
+    suspend fun refreshBooksSaved() {
+        booksSaved.value = runCatching { books?.undoCopy(series.id)?.books?.size }.getOrNull() ?: 0
+    }
+
+    /**
+     * The books first: they were matched within the entry the series is linked to, and once the series' Undo takes
+     * that link away their own Undo can't be reached any more. If they can't be put back the series is left alone.
+     */
+    private suspend fun putBackBooks() {
+        val saver = books ?: return
+        try {
+            saver.undo(series.id)
+        } catch (_: DetailsSaveProblem.NothingToUndo) {
+            // no books saved
+        }
     }
 
     private suspend fun afterPutBack(local: DetailsSaver) {

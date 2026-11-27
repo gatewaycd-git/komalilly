@@ -48,6 +48,19 @@ data class BookChoice(
         }
 
         /**
+         * The book with the locks Find details set itself taken off ([fields], by their names in the undo copy), so
+         * a later save can replace those fields too (unticked to start, as they're no longer empty); locks the user
+         * set stay. The same as for series.
+         */
+        fun withoutOwnLocks(m: KomgaBookMetadata, fields: Set<String>): KomgaBookMetadata = m.copy(
+            titleLock = m.titleLock && "title" !in fields,
+            summaryLock = m.summaryLock && "summary" !in fields,
+            releaseDateLock = m.releaseDateLock && "releaseDate" !in fields,
+            authorsLock = m.authorsLock && "authors" !in fields,
+            linksLock = m.linksLock && "links" !in fields,
+        )
+
+        /**
          * The edit for the [ticked] fields; the link is added to what the book has (labelled with the source's
          * name). The cover isn't part of it (it's uploaded on its own).
          */

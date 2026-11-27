@@ -1676,6 +1676,7 @@
     <string name="find_details_undo">Undo</string>
     <string name="find_details_done">Done</string>
     <string name="find_details_undo_card">Last saved from %1$s on %2$s.</string>
+    <string name="find_details_undo_card_books">Last saved from %1$s on %2$s, with %3$d books.</string>
     <string name="find_details_undone">Put back as it was before that save.</string>
     <string name="find_details_restored">Put back as it was before Find details.</string>
     <string name="find_details_restore">Restore default</string>
@@ -1750,6 +1751,10 @@
     <string name="find_details_books_save">Save books (%1$d)</string>
     <string name="find_details_books_saved">Saved %1$d books from %2$s</string>
     <string name="find_details_books_saved_body">What the books had before is kept, so Undo puts all of them back at once, now or later from here.</string>
+    <string name="find_details_book_save">Save</string>
+    <string name="find_details_book_saved">Saved this book from %1$s</string>
+    <string name="find_details_book_saved_body">What the book had before is kept, so Undo puts it back, now or later from here.</string>
+    <string name="find_details_books_already_saved">Details saved by Find details: unticked, open it to change them.</string>
     <string name="find_details_books_cover_too_big">The server wouldn’t take covers that big, so the covers were left as they were. Everything else was saved.</string>
     <string name="find_details_books_undo_line">Last books save from %1$s on %2$s.</string>
     <string name="find_details_books_undone">The books are back as they were.</string>
