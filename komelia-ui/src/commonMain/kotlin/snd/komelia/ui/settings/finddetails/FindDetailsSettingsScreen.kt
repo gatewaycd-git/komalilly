@@ -125,6 +125,7 @@ fun FindDetailsSettingsContent(
         RowDivider()
         SourceRow(FinderSource.COMICVINE, Res.string.find_details_comicvine_desc, sources, enabled, onSourceChange)
         ComicVineKeyField(
+            enabled = enabled && FinderSource.COMICVINE in sources,
             hasKey = hasKey,
             status = keyStatus,
             warnMissing = enabled && FinderSource.COMICVINE in sources && !hasKey,
@@ -171,6 +172,8 @@ private fun SourceRow(
  */
 @Composable
 private fun ComicVineKeyField(
+    /** Find details and ComicVine are on: only then can a key be pasted and checked (checking sends it). */
+    enabled: Boolean,
     hasKey: Boolean,
     status: KeyStatus,
     warnMissing: Boolean,
@@ -192,6 +195,7 @@ private fun ComicVineKeyField(
                 Text(stringResource(label))
             },
             singleLine = true,
+            enabled = enabled,
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             trailingIcon = {
@@ -224,7 +228,7 @@ private fun ComicVineKeyField(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             FilledTonalButton(
                 onClick = { onSave(text); text = ""; visible = false },
-                enabled = text.isNotBlank() && status !is KeyStatus.Checking,
+                enabled = enabled && text.isNotBlank() && status !is KeyStatus.Checking,
             ) { Text(stringResource(Res.string.find_details_key_save)) }
             if (hasKey) TextButton(onClick = onRemove) { Text(stringResource(Res.string.find_details_key_remove)) }
         }

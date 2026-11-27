@@ -16,7 +16,14 @@ import snd.komga.client.series.KomgaSeriesMetadata
 import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 import snd.komga.client.series.KomgaSeriesStatus
 import snd.komga.client.series.KomgaSeriesThumbnail
+import com.sun.net.httpserver.HttpServer
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.request.get
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import java.io.IOException
+import java.net.InetSocketAddress
 import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,6 +48,8 @@ class KomgaSeriesDetailsTest {
         var calls = 0
         var downAfter = Int.MAX_VALUE
         var failing = mutableSetOf<String>()
+        /** Calls that fail with this exception instead (a real HTTP refusal, say). */
+        val failWith = mutableMapOf<String, Exception>()
 
         private fun thumb(tid: String, selected: Boolean) =
             KomgaSeriesThumbnail(KomgaThumbnailId(tid), id, "GENERATED", selected, "image/jpeg", 1, 1, 1)
@@ -54,6 +63,7 @@ class KomgaSeriesDetailsTest {
                 else -> {
                     calls++
                     if (calls > downAfter || call in failing) throw IOException("no connection")
+                    failWith[call]?.let { throw it }
                     answer(call, args)
                 }
             }
@@ -218,6 +228,65 @@ class KomgaSeriesDetailsTest {
         save()
         val other = KomgaSeriesDetails(server.api, noBooks, copies, server = { "https://other.example" })
         assertNull(runBlocking { other.undoCopy(id) })
+    }
+
+    /** A real "403 Forbidden" from an HTTP server, as the Komga client reports it. */
+    private fun forbidden(): Exception {
+        val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        http.createContext("/") { it.sendResponseHeaders(403, -1); it.close() }
+        http.start()
+        try {
+            return HttpClient(OkHttp) { expectSuccess = true }.use { client ->
+                runBlocking { runCatching { client.get("http://127.0.0.1:${http.address.port}/") } }
+                    .exceptionOrNull() as Exception
+            }
+        } finally {
+            http.stop(0)
+        }
+    }
+
+    @Test
+    fun `no longer an admin, the save is refused and nothing is half-applied`() {
+        val before = server.metadata
+        server.failWith["update"] = forbidden()
+        assertFailsWith<DetailsSaveProblem.NotAllowed> { save(cover = jpeg) }
+        assertEquals(before, server.metadata)
+        assertEquals(listOf("generated"), server.thumbnails.map { it.id.value })
+        assertTrue(copies.rows.isEmpty())
+    }
+
+    @Test
+    fun `undo with the server down says so and keeps the undo copy for later`() {
+        val before = server.metadata
+        save(cover = jpeg)
+        server.downAfter = server.calls
+        assertFailsWith<DetailsSaveProblem.ServerUnreachable> { runBlocking { details.undo(id) } }
+        assertNotNull(runBlocking { details.undoCopy(id) })
+        server.downAfter = Int.MAX_VALUE
+        runBlocking { details.undo(id) }
+        assertEquals(before, server.metadata)
+    }
+
+    @Test
+    fun `two saves at once are applied one after the other, never mixed`() {
+        val before = server.metadata
+        runBlocking {
+            val a = async(Dispatchers.Default) {
+                details.save(id, found(), null, "AniList", null, seen = null)
+            }
+            val b = async(Dispatchers.Default) {
+                details.save(
+                    id, KomgaSeriesMetadataUpdateRequest(publisher = PatchValue.Some("Scholastic")), null,
+                    "MangaUpdates", null, seen = null,
+                )
+            }
+            a.await(); b.await()
+        }
+        val undo = runBlocking { details.undoCopy(id) }!!
+        // the later save's undo copy starts from the earlier save's result
+        assertEquals(undo.source == "MangaUpdates", undo.fields == listOf("publisher"))
+        runBlocking { details.restoreOriginal(id) }
+        assertEquals(before, server.metadata)
     }
 
     /** What Komga does with an update: each field given is set, each lock given is set. */

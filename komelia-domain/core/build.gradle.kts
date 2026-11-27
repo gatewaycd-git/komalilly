@@ -97,6 +97,8 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            // fork: a real HTTP refusal (403) for the Find details tests
+            implementation(libs.ktor.client.okhttp)
         }
     }
 }

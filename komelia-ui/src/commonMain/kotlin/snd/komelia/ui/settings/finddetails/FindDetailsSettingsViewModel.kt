@@ -41,7 +41,8 @@ class FindDetailsSettingsViewModel(private val findDetails: FindDetails) : Scree
 
     /** Saves the pasted key and checks it with ComicVine straight away. */
     fun saveKey(key: String) = screenModelScope.launch {
-        if (key.isBlank()) return@launch
+        // checking the key sends it to ComicVine: never while Find details is off
+        if (key.isBlank() || !enabled.value) return@launch
         _keyStatus.value = KeyStatus.Checking
         val result = findDetails.saveComicVineKey(key)
         _keyStatus.value = result?.let { KeyStatus.Checked(it) } ?: KeyStatus.None

@@ -76,6 +76,8 @@ class FindDetails(
     /** Saves [key] (trimmed) and checks it with ComicVine straight away. A blank key removes the saved one. */
     suspend fun saveComicVineKey(key: String): KeyCheck? {
         val k = key.trim()
+        // saving checks the key with ComicVine at once: nothing is sent anywhere while Find details is off
+        if (k.isNotEmpty() && !settings.getFindDetailsEnabled().first()) return null
         if (k.isEmpty()) {
             removeComicVineKey()
             return null
@@ -93,7 +95,10 @@ class FindDetails(
     }
 
     /** Checks the saved key again (null when none is saved). */
-    suspend fun checkComicVineKey(): KeyCheck? = secrets.getSecret(COMICVINE_KEY)?.let { check(it) }
+    suspend fun checkComicVineKey(): KeyCheck? {
+        if (!settings.getFindDetailsEnabled().first()) return null
+        return secrets.getSecret(COMICVINE_KEY)?.let { check(it) }
+    }
 
     private suspend fun check(key: String): KeyCheck = try {
         comicVine.checkKey(key)

@@ -118,7 +118,7 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
             Column(Modifier.padding(horizontal = 24.dp)) {
                 when {
                     saving is FindDetailsSheetViewModel.Saving.Saved ->
-                        SavedContent((saving as FindDetailsSheetViewModel.Saving.Saved).source, undoing, vm.isKomga)
+                        SavedContent(saving as FindDetailsSheetViewModel.Saving.Saved, undoing, vm.isKomga)
                     compare is FindDetailsSheetViewModel.Compare.None -> {
                         UndoLine(vm)
                         SearchContent(vm)
@@ -191,7 +191,12 @@ private fun SaveButton(
 // ---------------------------------------------------------------- saved, and undo
 
 @Composable
-private fun SavedContent(source: String, undoing: FindDetailsSheetViewModel.Undoing, isKomga: Boolean) {
+private fun SavedContent(
+    saved: FindDetailsSheetViewModel.Saving.Saved,
+    undoing: FindDetailsSheetViewModel.Undoing,
+    isKomga: Boolean,
+) {
+    val source = saved.source
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
         if (undoing is FindDetailsSheetViewModel.Undoing.Done) {
             Text(stringResource(doneText(undoing)), style = MaterialTheme.typography.titleMedium)
@@ -204,6 +209,14 @@ private fun SavedContent(source: String, undoing: FindDetailsSheetViewModel.Undo
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
+        saved.coverSkipped?.let { skipped ->
+            ErrorNote(
+                stringResource(
+                    Res.string.find_details_cover_skipped,
+                    problemText(skipped.source, skipped.problem),
+                ),
+            )
+        }
         UndoProgressOrProblem(undoing)
     }
 }
@@ -349,6 +362,7 @@ private fun saveProblemText(problem: FindDetailsSheetViewModel.SaveProblem): Str
     FindDetailsSheetViewModel.SaveProblem.NotAllowed -> stringResource(Res.string.find_details_problem_not_allowed)
     FindDetailsSheetViewModel.SaveProblem.ChangedOnServer -> stringResource(Res.string.find_details_problem_changed)
     FindDetailsSheetViewModel.SaveProblem.PartlySaved -> stringResource(Res.string.find_details_problem_partly)
+    FindDetailsSheetViewModel.SaveProblem.NeedsServer -> stringResource(Res.string.find_details_problem_needs_server)
     is FindDetailsSheetViewModel.SaveProblem.Cover ->
         stringResource(Res.string.find_details_problem_cover, problemText(problem.source, problem.problem))
 }

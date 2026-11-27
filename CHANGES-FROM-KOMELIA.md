@@ -901,3 +901,12 @@ automated tests, they are named.
   `DetailsSaveProblem`. Also: fields Find details locked itself can be replaced by a later Find details save
   (unticked to start; the user's own locks stay protected), and "[words](https://…)" links in summaries become
   just the words.
+- **Find details, step 6 (in progress, on branch metadata-finder): the test run.** Fixes from it: the ComicVine key
+  can only be pasted and checked while Find details (and ComicVine) are on, since checking sends it to ComicVine;
+  a cover that can't be fetched (dead link, login page, too big, too slow) is left out with a note and everything
+  else is still saved, as planned (only a lone cover stops the save); Undo and Restore default on a Komga series
+  wait for the server and an admin, as saving does (offline, the app reads the downloaded copy, so going ahead
+  would have changed the wrong place). New tests for every situation in the plan's network and file list: the
+  cover downloads, a 403 from Komga, undo with the server down, two saves at once (Komga and local), accents,
+  Japanese and emoji read back after a reinstall, a rescan right after saving, a save stopped right after the undo
+  copy was written, and the comparison's locks (yours kept, Find details' own replaceable).

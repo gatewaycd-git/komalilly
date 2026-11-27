@@ -2,12 +2,15 @@
 package snd.komelia.db.offline
 
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import snd.komelia.offline.local.LocalArchiveReader
 import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.local.LocalFolderAccess
 import snd.komelia.offline.local.LocalLibraryScanner
 import snd.komelia.offline.local.DetailsSaveProblem
+import snd.komelia.offline.local.DetailsUndoCopy
 import snd.komelia.offline.local.LocalSeriesDetails
 import snd.komelia.offline.local.LocalSidecars
 import snd.komelia.offline.local.model.LocalLibrary
@@ -15,6 +18,7 @@ import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
 import snd.komelia.offline.series.model.OfflineSeriesMetadata
 import snd.komga.client.common.KomgaWebLink
 import snd.komga.client.common.PatchValue
+import snd.komga.client.series.KomgaAlternativeTitle
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 import snd.komga.client.series.KomgaSeriesStatus
@@ -80,6 +84,11 @@ class LocalSeriesDetailsTest {
         }
 
         init {
+            scan()
+        }
+
+        /** A scan, as at start-up or after the folder changed. */
+        fun scan() {
             runBlocking {
                 LocalLibraryScanner(
                     access, LocalArchiveReader(), null, null, repos.seriesRepository, repos.seriesMetadataRepository,
@@ -346,6 +355,71 @@ class LocalSeriesDetailsTest {
             app.save(request = KomgaSeriesMetadataUpdateRequest(tags = PatchValue.Some(listOf("x"))), cover = jpeg)
         }
         assertEquals(text, originalFile().readText())
+    }
+
+    @Test
+    fun `accents, Japanese and emoji are saved and read back exactly`() {
+        cbz(book)
+        val summary = "Fone Bone, Phoney & Smiley — une aventure. 骨の物語 🦴 «Ça va»"
+        Install().save(
+            KomgaSeriesMetadataUpdateRequest(
+                summary = PatchValue.Some(summary),
+                alternateTitles = PatchValue.Some(listOf(KomgaAlternativeTitle("AniList", "ボーン"))),
+            ),
+        )
+        val second = Install()
+        assertEquals(summary, second.metadata().summary)
+        assertEquals(listOf("ボーン"), second.metadata().alternateTitles.map { it.title })
+    }
+
+    @Test
+    fun `a rescan right after saving keeps the saved details`() {
+        cbz(book)
+        val app = Install()
+        app.save(cover = jpeg)
+        app.scan()
+        assertEquals("Cartoon Books", app.metadata().publisher)
+        assertContentEquals(jpeg, app.selectedCover())
+    }
+
+    @Test
+    fun `two saves at once are applied one after the other`() {
+        cbz(book)
+        val app = Install()
+        val before = app.metadata()
+        runBlocking {
+            val a = async(Dispatchers.Default) {
+                app.details.save(app.seriesId, found(), null, "AniList", null, null)
+            }
+            val b = async(Dispatchers.Default) {
+                app.details.save(
+                    app.seriesId, KomgaSeriesMetadataUpdateRequest(tags = PatchValue.Some(listOf("all ages"))),
+                    null, "MangaUpdates", null, null,
+                )
+            }
+            a.await(); b.await()
+        }
+        assertEquals("Cartoon Books", app.metadata().publisher)
+        assertEquals(listOf("all ages"), app.metadata().tags)
+        runBlocking { app.details.restoreOriginal(app.seriesId) }
+        assertEquals(before.publisher, app.metadata().publisher)
+        assertEquals(before.tags, app.metadata().tags)
+    }
+
+    @Test
+    fun `stopped right after the undo copy was written, undo still puts everything back`() {
+        cbz(book)
+        val app = Install()
+        val before = app.metadata()
+        app.save(cover = jpeg)
+        // what the app leaves when it's killed after step 1: an undo copy without "after", nothing marked first
+        val copy = LocalSidecars.json.decodeFromString<DetailsUndoCopy>(undoFile().readText())
+        undoFile().writeText(LocalSidecars.json.encodeToString(DetailsUndoCopy.serializer(), copy.copy(after = null)))
+        val second = Install()
+        runBlocking { second.details.undo(second.seriesId) }
+        assertEquals(before.publisher, second.metadata().publisher)
+        assertEquals(before.summary, second.metadata().summary)
+        assertNull(second.selectedCover())
     }
 
     @Test

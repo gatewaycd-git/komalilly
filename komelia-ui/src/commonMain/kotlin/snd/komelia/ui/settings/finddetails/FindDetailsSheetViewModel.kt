@@ -97,7 +97,8 @@ class FindDetailsSheetViewModel(
     sealed interface Saving {
         data object Idle : Saving
         data object Working : Saving
-        data class Saved(val source: String) : Saving
+        /** Saved; [coverSkipped] when the cover couldn't be fetched and was left as it was. */
+        data class Saved(val source: String, val coverSkipped: SaveProblem.Cover? = null) : Saving
         data class Failed(val problem: SaveProblem) : Saving
     }
 
@@ -108,6 +109,8 @@ class FindDetailsSheetViewModel(
         data object NotAllowed : SaveProblem
         data object ChangedOnServer : SaveProblem
         data object PartlySaved : SaveProblem
+        /** Undo or restore on a Komga series while offline: it waits for the server, never touches the downloads. */
+        data object NeedsServer : SaveProblem
         data class Cover(val source: FinderSource, val problem: SourceProblem) : SaveProblem
     }
 
@@ -208,14 +211,11 @@ class FindDetailsSheetViewModel(
             saving.value = Saving.Working
             val ticked = c.fields.filter { it.ticked && !it.locked && !it.same }.map { it.field }.toSet()
             val source = c.match.series.source
-            val cover = if (FieldChoice.Field.COVER in ticked) {
-                try {
-                    findDetails.cover(c.details)
-                } catch (e: SourceProblem) {
-                    saving.value = Saving.Failed(SaveProblem.Cover(source, e))
-                    return@launch
-                }
-            } else null
+            val (cover, coverSkipped) = fetchCover(c, ticked)
+            if (coverSkipped != null && ticked == setOf(FieldChoice.Field.COVER)) {
+                saving.value = Saving.Failed(coverSkipped)
+                return@launch
+            }
             saving.value = try {
                 saver.save(
                     seriesId = series.id,
@@ -230,17 +230,34 @@ class FindDetailsSheetViewModel(
                 // the page now shows the saved details themselves
                 FindDetailsPreview.clear(series.id)
                 if (cover != null) onCoverChanged()
-                Saving.Saved(source.displayName)
+                Saving.Saved(source.displayName, coverSkipped)
             } catch (e: DetailsSaveProblem) {
-                when (e) {
-                    // look again: the comparison now starts from the series as it is on the server
-                    is DetailsSaveProblem.ChangedOnServer -> { refreshSeries(); afterUndo() }
-                    // Undo is offered to put it right once the server answers
-                    is DetailsSaveProblem.PartlySaved -> runCatching { reloadCopies(saver) }
-                    else -> {}
-                }
+                afterFailedSave(e, saver)
                 Saving.Failed(problemOf(e))
             }
+        }
+    }
+
+    /** The ticked cover, fetched; one that can't be is left out with a note, and the rest is still saved. */
+    private suspend fun fetchCover(
+        c: Compare.Ready,
+        ticked: Set<FieldChoice.Field>,
+    ): Pair<ByteArray?, SaveProblem.Cover?> {
+        if (FieldChoice.Field.COVER !in ticked) return null to null
+        return try {
+            findDetails.cover(c.details) to null
+        } catch (e: SourceProblem) {
+            null to SaveProblem.Cover(c.match.series.source, e)
+        }
+    }
+
+    private suspend fun afterFailedSave(e: DetailsSaveProblem, saver: DetailsSaver) {
+        when (e) {
+            // look again: the comparison now starts from the series as it is on the server
+            is DetailsSaveProblem.ChangedOnServer -> { refreshSeries(); afterUndo() }
+            // Undo is offered to put it right once the server answers
+            is DetailsSaveProblem.PartlySaved -> runCatching { reloadCopies(saver) }
+            else -> {}
         }
     }
 
@@ -252,6 +269,7 @@ class FindDetailsSheetViewModel(
     fun undo(force: Boolean = false) {
         val local = saver ?: return
         if (undoing.value is Undoing.Working) return
+        blockedOnKomga()?.let { undoing.value = Undoing.Failed(it); return }
         scope.launch {
             undoing.value = Undoing.Working
             undoing.value = try {
@@ -275,12 +293,14 @@ class FindDetailsSheetViewModel(
     /** Restore default: asks first, then [restore]. */
     fun askRestore() {
         val original = originalCopy.value ?: return
+        blockedOnKomga()?.let { undoing.value = Undoing.Failed(it); return }
         undoing.value = Undoing.AskingRestore(original)
     }
 
     /** Puts back what the series had before Find details first changed it, and drops both copies. */
     fun restore() {
         val local = saver ?: return
+        blockedOnKomga()?.let { undoing.value = Undoing.Failed(it); return }
         scope.launch {
             undoing.value = Undoing.Working
             undoing.value = try {
@@ -294,6 +314,17 @@ class FindDetailsSheetViewModel(
                 Undoing.Failed(problemOf(e))
             }
         }
+    }
+
+    /**
+     * On a Komga series, undo and restore need the server and an admin, as saving does. Offline, the app reads the
+     * downloaded copy instead of the server, so going ahead would change the wrong place.
+     */
+    private fun blockedOnKomga(): SaveProblem? = when {
+        !isKomga -> null
+        saveBlock.value == SaveBlock.OFFLINE -> SaveProblem.NeedsServer
+        saveBlock.value == SaveBlock.NOT_ADMIN -> SaveProblem.NotAllowed
+        else -> null
     }
 
     /** Restore default is offered when it would go further back than Undo does. */

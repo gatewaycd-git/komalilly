@@ -312,6 +312,44 @@ class FinderNetworkTest {
         assertEquals(1, found.series.size)
     }
 
+    // ---- covers
+
+    private fun image(ex: HttpExchange, status: Int, bytes: ByteArray, type: String) {
+        ex.responseHeaders.add("Content-Type", type)
+        ex.sendResponseHeaders(status, bytes.size.toLong())
+        ex.responseBody.use { it.write(bytes) }
+    }
+
+    private suspend fun imageProblem() =
+        runCatching { http.image(FinderSource.ANILIST, "$base/img/x") }.exceptionOrNull()
+
+    private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 1, 2, 3)
+
+    @Test
+    fun `a cover is fetched as it is`() = runBlocking<Unit> {
+        behaviour["/img"] = { image(it, 200, jpeg, "image/jpeg") }
+        assertTrue(jpeg.contentEquals(http.image(FinderSource.ANILIST, "$base/img/b.jpg")))
+    }
+
+    @Test
+    fun `a dead cover link, a login page, a huge file or a slow server each say what went wrong`() = runBlocking<Unit> {
+        behaviour["/img"] = { send(it, 404, "{}") }
+        assertIs<SourceProblem.BadAnswer>(imageProblem())
+
+        behaviour["/img"] = { send(it, 200, "<html>Sign in to the Wi-Fi</html>", "text/html") }
+        assertIs<SourceProblem.Offline>(imageProblem())
+
+        behaviour["/img"] = { image(it, 200, ByteArray(5000), "image/jpeg") }
+        val big = runCatching { http.image(FinderSource.ANILIST, "$base/img/x", maxImageBytes = 1000) }
+        assertIs<SourceProblem.BadAnswer>(big.exceptionOrNull())
+
+        behaviour["/img"] = { Thread.sleep(3000); image(it, 200, jpeg, "image/jpeg") }
+        assertIs<SourceProblem.TimedOut>(imageProblem())
+
+        server.stop(0)
+        assertIs<SourceProblem.Offline>(imageProblem())
+    }
+
     @Test
     fun `the same search again is answered from memory`() = runBlocking<Unit> {
         val finder = Finder(listOf(aniList()), { true }, { setOf(FinderSource.ANILIST) })
