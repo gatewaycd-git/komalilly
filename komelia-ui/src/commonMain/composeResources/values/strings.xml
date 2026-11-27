@@ -1694,6 +1694,10 @@
     <string name="find_details_undo_komga_note">Komga’s Undo is kept in this app on this device: uninstalling or reinstalling the app loses it.</string>
     <string name="find_details_look_again">Look again</string>
     <string name="find_details_book_own_entry">Its series isn’t linked to one ComicVine entry, so this looks for the book’s own entry (for an event collected as one series, each part is an entry of its own).</string>
+    <string name="find_details_books_each_link">Each book is its own ComicVine entry (an event or collected saga) ›</string>
+    <string name="find_details_books_each_note">Each book was looked up on its own and matched in the entry its title found. Pick another… searches for a book’s entry by hand.</string>
+    <string name="find_details_books_each_searching">Looking up each book: %1$d of %2$d…</string>
+    <string name="find_details_books_each_search_title">The ComicVine entry for %1$s</string>
     <string name="find_details_block_not_available">Saving isn’t available here.</string>
     <string name="find_details_block_offline">Saving to a Komga series needs the server, and the app is offline. The comparison is still here to look at.</string>
     <string name="find_details_block_not_admin">Only an admin can save details on Komga series. The comparison is still here to look at.</string>

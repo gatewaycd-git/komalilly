@@ -38,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -111,6 +112,9 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
     }
     var onBooks by remember(bookMatch?.id) { mutableStateOf(false) }
     val showBooks = onBooks && booksVm != null
+    // an event collected as one series: each book looks for its own entry (from the link under the search)
+    var eachVm by remember(series.id) { mutableStateOf<FindDetailsBooksViewModel?>(null) }
+    val canEach by produceState(false, vm) { value = vm.canLookUpBooks() }
     AppDialog(
         modifier = Modifier.widthIn(max = 720.dp),
         onDismissRequest = onDismiss,
@@ -128,12 +132,27 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
         content = {
             Column(Modifier.padding(horizontal = 24.dp)) {
                 if (booksVm != null) SeriesBooksTabs(booksVm, onBooks = showBooks, onChange = { onBooks = it })
+                val each = eachVm
                 when {
+                    each != null -> BooksContent(each)
                     showBooks -> BooksContent(checkNotNull(booksVm))
                     saving is FindDetailsSheetViewModel.Saving.Saved ->
                         SavedContent(saving as FindDetailsSheetViewModel.Saving.Saved, undoing, vm.isKomga)
                     compare is FindDetailsSheetViewModel.Compare.None -> {
                         UndoLine(vm)
+                        // above the results, where it's seen without scrolling past them
+                        if (canEach) Text(
+                            stringResource(Res.string.find_details_books_each_link),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .clickable {
+                                    eachVm = factory.getFindDetailsBooksViewModel(
+                                        series.id, series.libraryId, null, vm.saveBlock, scope,
+                                    )
+                                }
+                                .padding(bottom = 12.dp),
+                        )
                         SearchContent(vm)
                     }
                     // after Undo or Restore default from the saved screen: say so and stop there, not on a comparison
@@ -148,6 +167,13 @@ fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
             }
         },
         controlButtons = {
+            eachVm?.let { each ->
+                BooksButtons(
+                    each, onBack = { eachVm = null }, onDone = onDismiss,
+                    backLabel = Res.string.find_details_compare_back,
+                )
+                return@AppDialog
+            }
             if (showBooks) {
                 BooksButtons(checkNotNull(booksVm), onBack = { onBooks = false }, onDone = onDismiss)
                 return@AppDialog

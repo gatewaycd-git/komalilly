@@ -445,6 +445,9 @@ class FindDetailsSheetViewModel(
         else -> SaveProblem.CantWrite
     }
 
+    /** A source that knows books one by one (ComicVine) is switched on: each book can look for its own entry. */
+    suspend fun canLookUpBooks(): Boolean = findDetails.sources.first().any { knowsBooks(it) }
+
     /** Whether [source] knows books one by one (only ComicVine does): the Books tab is offered for its matches. */
     fun knowsBooks(source: FinderSource): Boolean = findDetails.finder.knowsBooks(source)
 

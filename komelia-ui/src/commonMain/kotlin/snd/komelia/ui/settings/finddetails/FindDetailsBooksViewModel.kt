@@ -12,13 +12,17 @@ import snd.komelia.finder.BookCandidate
 import snd.komelia.finder.BookChange
 import snd.komelia.finder.BookClues
 import snd.komelia.finder.BookDetailsSaver
+import snd.komelia.finder.BookNames
 import snd.komelia.finder.BookReason
 import snd.komelia.finder.BookUndo
 import snd.komelia.finder.BooksUndoCopy
 import snd.komelia.finder.Confidence
 import snd.komelia.finder.FindDetails
+import snd.komelia.finder.FinderSource
 import snd.komelia.finder.GateUsage
 import snd.komelia.finder.IssueDetails
+import snd.komelia.finder.OwnEntryMatching
+import snd.komelia.finder.SeriesClues
 import snd.komelia.finder.SourceProblem
 import snd.komelia.finder.SourceSeries
 import snd.komelia.komga.api.KomgaBookApi
@@ -41,7 +45,8 @@ class FindDetailsBooksViewModel(
     private val bookApi: KomgaBookApi,
     private val saver: BookDetailsSaver,
     val seriesId: KomgaSeriesId,
-    val match: SourceSeries,
+    /** The entry the series is linked to; null: each book is its own entry (an event collected as one series). */
+    val match: SourceSeries?,
     /** Why the books can't be saved right now (offline, not an admin), or null when they can. */
     val saveBlock: StateFlow<FindDetailsSheetViewModel.SaveBlock?>,
     private val scope: CoroutineScope,
@@ -54,6 +59,12 @@ class FindDetailsBooksViewModel(
     /** The books' covers changed (saved or undone): drop the cached ones so every screen shows the new ones. */
     private val onCoversChanged: () -> Unit = {},
 ) {
+    /** Where the details come from (ComicVine: the only source that knows books one by one). */
+    val source: FinderSource get() = match?.source ?: FinderSource.COMICVINE
+
+    /** Each book looks for its own entry: the series is several entries (an event collected as one series). */
+    val eachOwnEntry: Boolean get() = match == null
+
     /** Opened from a book's own menu: one book, compared straight away and saved from there. */
     val single: Boolean get() = onlyBook != null
 
@@ -66,10 +77,14 @@ class FindDetailsBooksViewModel(
         val ticked: Boolean,
         /** Has details saved by Find details already (in the undo copy): starts unticked. */
         val saved: Boolean = false,
+        /** Each book its own entry: the entry this book was found in. */
+        val entry: SourceSeries? = null,
     )
 
     sealed interface Books {
         data object Loading : Books
+        /** Each book its own entry: [done] of [total] looked up so far. */
+        data class Searching(val done: Int, val total: Int) : Books
         data class Ready(
             val rows: List<Row>,
             val collected: Boolean,
@@ -151,6 +166,11 @@ class FindDetailsBooksViewModel(
     /** Matches the books again: [collected] true or false is the switch between collected editions and issues. */
     fun load(collected: Boolean?) {
         loadJob?.cancel()
+        val linked = match
+        if (linked == null) {
+            loadJob = scope.launch { books.value = loadEach() }
+            return
+        }
         loadJob = scope.launch {
             books.value = Books.Loading
             books.value = try {
@@ -167,7 +187,7 @@ class FindDetailsBooksViewModel(
                         pages = b.media.pagesCount,
                     )
                 }
-                val m = findDetails.books.match(match, clues, collected)
+                val m = findDetails.books.match(linked, clues, collected)
                 val byId = list.associateBy { it.id.value }
                 Books.Ready(
                     rows = m.matches.map { bm ->
@@ -183,7 +203,7 @@ class FindDetailsBooksViewModel(
                     },
                     collected = m.collected,
                     candidates = m.candidates,
-                    canSwitch = m.collected || findDetails.books.hasCollectedEditions(match),
+                    canSwitch = m.collected || findDetails.books.hasCollectedEditions(linked),
                 )
             } catch (e: SourceProblem) {
                 Books.Failed(e)
@@ -267,7 +287,7 @@ class FindDetailsBooksViewModel(
                 afterChange()
                 Saving.Saved(changes.size, coverTooBig = tooBig)
             } catch (e: SourceProblem) {
-                Saving.Failed(FindDetailsSheetViewModel.SaveProblem.Cover(match.source, e))
+                Saving.Failed(FindDetailsSheetViewModel.SaveProblem.Cover(source, e))
             } catch (e: DetailsSaveProblem) {
                 Saving.Failed(problemOf(e))
             }
@@ -277,11 +297,11 @@ class FindDetailsBooksViewModel(
     /** Komga's upload limit: everything was put back, so the details are saved again without the covers. */
     private suspend fun saveRetryingWithoutCovers(changes: List<BookChange>): Boolean {
         try {
-            saver.save(seriesId, changes, match.source.displayName)
+            saver.save(seriesId, changes, source.displayName)
             return false
         } catch (e: DetailsSaveProblem.Refused) {
             if (e.status != HTTP_TOO_LARGE || changes.none { it.cover != null }) throw e
-            saver.save(seriesId, changes.map { it.copy(cover = null) }, match.source.displayName)
+            saver.save(seriesId, changes.map { it.copy(cover = null) }, source.displayName)
             return true
         }
     }
@@ -295,12 +315,12 @@ class FindDetailsBooksViewModel(
         val take = available.map { it.field }.filter { it in picked }.toSet()
         if (take.isEmpty()) return null
         val cover = if (BookChoice.Field.COVER in take) {
-            details.covers.getOrNull(coverIndex)?.let { findDetails.bookCover(match.source, it) }
+            details.covers.getOrNull(coverIndex)?.let { findDetails.bookCover(source, it) }
         } else null
         return BookChange(
             bookId = row.book.id,
             request = BookChoice.request(
-                row.book.metadata, details, take - BookChoice.Field.COVER, match.source.displayName,
+                row.book.metadata, details, take - BookChoice.Field.COVER, source.displayName,
             ),
             cover = cover,
             seen = row.book.metadata,
@@ -344,6 +364,80 @@ class FindDetailsBooksViewModel(
 
     fun dismissProblem() {
         if (saving.value is Saving.Failed) saving.value = Saving.Idle
+    }
+
+    /** The book whose own entry is being searched for ("Pick another…" when each book is its own entry). */
+    val searchingFor = MutableStateFlow<KomgaBookId?>(null)
+
+    /** Each book its own entry: every book's title searched in turn, and the book matched in what it found. */
+    private suspend fun loadEach(): Books {
+        books.value = Books.Loading
+        undoCopy.value = runCatching { saver.undoCopy(seriesId) }.getOrNull()
+        val list = try {
+            seriesBooks()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return Books.Failed(e as? SourceProblem ?: SourceProblem.Offline())
+        }
+        val rows = list.mapIndexed { i, b ->
+            books.value = Books.Searching(i, list.size)
+            rowInOwnEntry(b, null)
+        }
+        return Books.Ready(rows, collected = false, candidates = emptyList(), canSwitch = false)
+    }
+
+    /**
+     * [book] matched in [entry], or in the best entry its title finds: Good only when both the entry and the issue
+     * are; a book nothing is found for is left unmatched (Pick another… searches by hand).
+     */
+    private suspend fun rowInOwnEntry(book: KomeliaBook, entry: SourceSeries?): Row {
+        val saved = isSaved(book)
+        val name = BookNames.forSearch(book.metadata.title)
+        val unmatched = Row(book, null, null, emptyList(), ticked = false, saved = saved)
+        return try {
+            val picked = if (entry != null) null else OwnEntryMatching.pick(
+                name,
+                findDetails.search.search(
+                    SeriesClues(names = listOf(name.text), year = name.year),
+                    only = findDetails.finder.bookSources,
+                ).matches,
+            )
+            val e = entry ?: picked?.series ?: return unmatched
+            val clues = BookClues(
+                id = book.id.value,
+                number = name.number ?: "1",
+                title = book.metadata.title,
+                year = book.metadata.releaseDate?.year,
+                pages = book.media.pagesCount,
+            )
+            val m = findDetails.books.match(e, listOf(clues)).matches.firstOrNull() ?: return unmatched
+            val quality = OwnEntryMatching.quality(OwnEntryMatching.entryIsSure(name, picked), m)
+            Row(book, m.candidate, quality, m.reasons, ticked = quality == Confidence.GOOD && !saved, saved, e)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: SourceProblem) {
+            unmatched
+        }
+    }
+
+    /** The search behind "Pick another…" when each book is its own entry: choosing an entry re-matches the book. */
+    fun entrySearch(bookId: KomgaBookId, scope: CoroutineScope): FindDetailsBookSearch? {
+        val row = (books.value as? Books.Ready)?.rows?.firstOrNull { it.book.id == bookId } ?: return null
+        return FindDetailsBookSearch(row.book, findDetails, open = { entry, _ -> useEntry(bookId, entry); null }, scope)
+    }
+
+    /** "Pick another…" when each book is its own entry: [bookId] matched in [entry], chosen from a search. */
+    fun useEntry(bookId: KomgaBookId, entry: SourceSeries) {
+        searchingFor.value = null
+        val ready = books.value as? Books.Ready ?: return
+        val row = ready.rows.firstOrNull { it.book.id == bookId } ?: return
+        scope.launch {
+            val fresh = rowInOwnEntry(row.book, entry).let { it.copy(ticked = it.candidate != null) }
+            val now = books.value as? Books.Ready ?: return@launch
+            books.value = now.copy(rows = now.rows.map { if (it.book.id == bookId) fresh else it })
+            chosen.remove(bookId)
+        }
     }
 
     /** The book's undo entry, found by its file (ids change on a reinstall). */

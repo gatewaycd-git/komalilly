@@ -23,6 +23,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -143,12 +144,56 @@ private fun BookSearchContent(search: FindDetailsBookSearch) {
     }
 }
 
+/** "Pick another…" when each book is its own entry: a search for [bookId]'s entry; choosing one re-matches it. */
+@Composable
+private fun EntrySearchDialog(vm: FindDetailsBooksViewModel, bookId: KomgaBookId) {
+    val scope = rememberCoroutineScope()
+    val search = remember(bookId) { vm.entrySearch(bookId, scope) } ?: return
+    val query by search.query.collectAsState()
+    val results by search.results.collectAsState()
+    AppDialog(
+        modifier = Modifier.widthIn(max = 720.dp),
+        onDismissRequest = { vm.searchingFor.value = null },
+        header = {
+            Text(
+                stringResource(Res.string.find_details_books_each_search_title, search.book.metadata.title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
+            )
+        },
+        content = {
+            Column(Modifier.padding(horizontal = 24.dp)) {
+                SearchFields(
+                    query = query,
+                    onQueryChange = { search.query.value = it },
+                    onSearch = { search.query.value = it; search.search(it) },
+                    results = results,
+                    askedSources = 1,
+                    onChoose = search::choose,
+                )
+            }
+        },
+        controlButtons = {
+            Row(
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            ) {
+                TextButton(onClick = { vm.searchingFor.value = null }) {
+                    Text(stringResource(Res.string.find_details_cancel))
+                }
+            }
+        },
+    )
+}
+
 /** The Books tab of the sheet: the list, or one book's comparison when one is open. */
 @Composable
 internal fun BooksContent(vm: FindDetailsBooksViewModel) {
     val open by vm.open.collectAsState()
     val picking by vm.picking.collectAsState()
     picking?.let { PickDialog(vm, it) }
+    val searchingFor by vm.searchingFor.collectAsState()
+    searchingFor?.let { EntrySearchDialog(vm, it) }
     val saving by vm.saving.collectAsState()
     when {
         saving is FindDetailsBooksViewModel.Saving.Saved ->
@@ -249,15 +294,27 @@ private fun BookList(vm: FindDetailsBooksViewModel) {
                 CircularProgressIndicator(Modifier.size(24.dp))
                 Text(stringResource(Res.string.find_details_books_loading))
             }
+            is FindDetailsBooksViewModel.Books.Searching -> Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(vertical = 16.dp),
+            ) {
+                Text(stringResource(Res.string.find_details_books_each_searching, b.done, b.total))
+                LinearProgressIndicator(
+                    progress = { if (b.total == 0) 0f else b.done.toFloat() / b.total },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             is FindDetailsBooksViewModel.Books.Failed -> Text(
-                stringResource(Res.string.find_details_books_failed, problemText(vm.match.source, b.problem)),
+                stringResource(Res.string.find_details_books_failed, problemText(vm.source, b.problem)),
                 color = MaterialTheme.colorScheme.error,
             )
             is FindDetailsBooksViewModel.Books.Ready -> {
                 Text(
-                    if (b.collected) {
-                        stringResource(Res.string.find_details_books_collected, vm.match.source.displayName)
-                    } else stringResource(Res.string.find_details_books_issues),
+                    when {
+                        vm.eachOwnEntry -> stringResource(Res.string.find_details_books_each_note)
+                        b.collected -> stringResource(Res.string.find_details_books_collected, vm.source.displayName)
+                        else -> stringResource(Res.string.find_details_books_issues)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -272,8 +329,15 @@ private fun BookList(vm: FindDetailsBooksViewModel) {
                 )
                 b.rows.forEach { row ->
                     HorizontalDivider()
-                    BookRow(row, onTick = { vm.tick(row.book.id, it) }, onPick = { vm.picking.value = row.book.id },
-                        onOpen = { vm.openBook(row.book.id) })
+                    BookRow(
+                        row,
+                        onTick = { vm.tick(row.book.id, it) },
+                        // each book its own entry: pick by searching for the book's entry
+                        onPick = {
+                            if (vm.eachOwnEntry) vm.searchingFor.value = row.book.id else vm.picking.value = row.book.id
+                        },
+                        onOpen = { vm.openBook(row.book.id) },
+                    )
                 }
                 HorizontalDivider()
                 FieldChips(vm)
@@ -306,7 +370,8 @@ private fun BookRow(
             if (c == null) {
                 Text(stringResource(Res.string.find_details_books_no_match), style = small, color = muted)
             } else {
-                Text("→ ${candidateName(c)}", style = small, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val entry = row.entry?.let { "${it.title} " }.orEmpty()
+                Text("→ $entry${candidateName(c)}", style = small, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -429,8 +494,8 @@ private fun SavedBooks(saved: FindDetailsBooksViewModel.Saving.Saved, vm: FindDe
     val problem by vm.undoProblem.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            if (vm.single) stringResource(Res.string.find_details_book_saved, vm.match.source.displayName)
-            else stringResource(Res.string.find_details_books_saved, saved.count, vm.match.source.displayName),
+            if (vm.single) stringResource(Res.string.find_details_book_saved, vm.source.displayName)
+            else stringResource(Res.string.find_details_books_saved, saved.count, vm.source.displayName),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
@@ -484,7 +549,7 @@ private fun BookCompare(vm: FindDetailsBooksViewModel, open: FindDetailsBooksVie
         when (open) {
             is FindDetailsBooksViewModel.Open.Loading -> CircularProgressIndicator(Modifier.padding(16.dp).size(24.dp))
             is FindDetailsBooksViewModel.Open.Failed -> Text(
-                stringResource(Res.string.find_details_compare_failed, problemText(vm.match.source, open.problem)),
+                stringResource(Res.string.find_details_compare_failed, problemText(vm.source, open.problem)),
                 color = MaterialTheme.colorScheme.error,
             )
             is FindDetailsBooksViewModel.Open.Ready -> open.choices.forEach { c ->

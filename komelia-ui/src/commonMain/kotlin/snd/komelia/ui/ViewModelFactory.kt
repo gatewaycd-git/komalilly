@@ -1116,7 +1116,8 @@ class ViewModelFactory(
     fun getFindDetailsBooksViewModel(
         seriesId: snd.komga.client.series.KomgaSeriesId,
         libraryId: snd.komga.client.library.KomgaLibraryId,
-        match: snd.komelia.finder.SourceSeries,
+        /** Null: each book looks for its own entry (an event collected as one series). */
+        match: snd.komelia.finder.SourceSeries?,
         saveBlock: kotlinx.coroutines.flow.StateFlow<FindDetailsBlock?>,
         scope: kotlinx.coroutines.CoroutineScope,
         onlyBook: snd.komga.client.book.KomgaBookId? = null,

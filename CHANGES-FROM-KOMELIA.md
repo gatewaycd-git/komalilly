@@ -990,3 +990,13 @@ automated tests, they are named.
   from its title ("…Dejah Thoris and Irene Adler 1 of Three" searches that entry for issue 1; a one-shot is issue 1).
   Picking an entry opens the book's comparison as usual (Back to results, Save, Undo). A linked series works as
   before. (`BookNames`, `FindDetailsBookSearch`; the search can now ask only the sources that know books.)
+- **Find details: a series whose books are each their own entry.** For an event or saga collected as one series
+  (your "Swords of Sorrow - The Complete Saga": the main series plus mini-series and one-shots), the series window
+  has "Each book is its own ComicVine entry (an event or collected saga) ›" above the search. It looks each book up
+  by its title and matches it in the entry that has exactly its name (without its issue number, "&" and "and" alike,
+  and a word that only says what kind of issue it is, such as "Special", "One-Shot" or "Annual", left out). That entry
+  with the same issue number counts as Good and is ticked; otherwise Maybe. The list is the usual Books tab: each row
+  says which entry and issue it matched, "Pick another…" searches for that book's entry by hand and comes back to
+  the list, one Save and one Undo for all. On Swords of Sorrow: 21 books, 20 Good first time, the last picked by
+  hand ("Pantha and Jane Porter One Shot" is ComicVine's "…Special"). The rules know no particular series
+  (`OwnEntryMatching`, tested with made-up names).
