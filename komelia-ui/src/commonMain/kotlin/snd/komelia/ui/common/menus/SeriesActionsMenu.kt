@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_menu
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_add_to_collection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_analyze
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit
@@ -104,6 +105,15 @@ fun SeriesActionsMenu(
                 onDismissRequest()
             })
     }
+    // fork: Find details (always offered where it exists; it explains itself when it isn't set up)
+    var showFindDetails by remember { mutableStateOf(false) }
+    if (showFindDetails) {
+        snd.komelia.ui.settings.finddetails.FindDetailsSheet(series, onDismiss = {
+            showFindDetails = false
+            onDismissRequest()
+        })
+    }
+
     var showDownloadDialog by remember { mutableStateOf(false) }
     if (showDownloadDialog) {
 
@@ -120,7 +130,8 @@ fun SeriesActionsMenu(
                 !showEditDialog &&
                 !showAddToCollectionDialog &&
                 !showDeleteDownloadedDialog &&
-                !showDownloadDialog
+                !showDownloadDialog &&
+                !showFindDetails
     }
     DropdownMenu(
         expanded = showDropdown.value,
@@ -179,6 +190,13 @@ fun SeriesActionsMenu(
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.series_edit)) },
                 onClick = { showEditDialog = true },
+            )
+        }
+
+        if (snd.komelia.ui.LocalFindDetailsAvailable.current) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.find_details_menu)) },
+                onClick = { showFindDetails = true },
             )
         }
 

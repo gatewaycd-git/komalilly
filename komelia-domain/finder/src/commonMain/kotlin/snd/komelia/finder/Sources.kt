@@ -28,6 +28,9 @@ interface SeriesSource {
 
     /** The entry [ref] names (a link), or null when the source has no such entry. Throws [SourceProblem]. */
     suspend fun byRef(ref: SourceRef): SourceSeries?
+
+    /** Everything the source says about [series] (one request), for the comparison. Throws [SourceProblem]. */
+    suspend fun details(series: SourceSeries): SeriesDetails
 }
 
 // ---- small helpers for reading answers whose shape may change: anything missing is null, never a crash
@@ -65,6 +68,54 @@ class AniListSource(
         val id = ref.id.toIntOrNull() ?: return null
         val json = graphQl("query (\$id: Int) { Media(id: \$id, type: MANGA) { $FIELDS } }") { put("id", id) }
         return parse(json["data"]["Media"])
+    }
+
+    override suspend fun details(series: SourceSeries): SeriesDetails {
+        val id = series.id.toIntOrNull() ?: throw SourceProblem.BadAnswer("not an AniList id")
+        val gql = "query (\$id: Int) { Media(id: \$id, type: MANGA) { $DETAILS } }"
+        val m = graphQl(gql) { put("id", id) }["data"]["Media"]
+        if (m !is JsonObject) throw SourceProblem.BadAnswer("no such entry")
+        val found = parse(m) ?: throw SourceProblem.BadAnswer("no title")
+        return SeriesDetails(
+            series = found,
+            title = found.title,
+            alternativeTitles = found.alternativeTitles,
+            summary = SummaryText.plain(m["description"].str()),
+            status = statusOf(m["status"].str()),
+            year = found.startYear,
+            totalCount = found.count,
+            genres = m["genres"].arr()?.mapNotNull { it.str() } ?: emptyList(),
+            tags = tagsOf(m),
+            people = creatorsOf(m),
+            coverUrl = m["coverImage"]["extraLarge"].str() ?: found.coverUrl,
+            readingDirection = when (m["countryOfOrigin"].str()) {
+                "JP" -> "RIGHT_TO_LEFT"
+                "KR" -> "WEBTOON"
+                else -> null
+            },
+            adult = m["isAdult"].str() == "true",
+        )
+    }
+
+    private fun statusOf(status: String?) = when (status) {
+        "RELEASING", "NOT_YET_RELEASED" -> DetailsStatus.ONGOING
+        "FINISHED" -> DetailsStatus.ENDED
+        "HIATUS" -> DetailsStatus.HIATUS
+        "CANCELLED" -> DetailsStatus.ABANDONED
+        else -> null
+    }
+
+    /** AniList ranks how well each tag fits: the strongest, without spoilers. */
+    private fun tagsOf(m: JsonElement): List<String> = m["tags"].arr().orEmpty()
+        .filter { it["isMediaSpoiler"].str() != "true" && (it["rank"].int() ?: 0) >= TAG_RANK }
+        .sortedByDescending { it["rank"].int() ?: 0 }.take(MAX_TAGS)
+        .mapNotNull { it["name"].str() }
+
+    /** The people who made it (not translators, letterers or editors). */
+    private fun creatorsOf(m: JsonElement): List<Person> = m["staff"]["edges"].arr().orEmpty().mapNotNull { e ->
+        val role = e["role"].str()
+        val name = e["node"]["name"]["full"].str()
+        name?.takeIf { role == null || CREATOR.containsMatchIn(role) }?.let { Person(it, role) }
     }
 
     private suspend fun graphQl(query: String, variables: JsonObjectBuilder.() -> Unit): JsonElement {
@@ -110,6 +161,15 @@ class AniListSource(
         const val FIELDS = "id siteUrl format volumes countryOfOrigin startDate { year } " +
             "title { english romaji native } synonyms coverImage { large } " +
             "staff(perPage: 4) { edges { role node { name { full } } } }"
+        const val DETAILS = "id siteUrl format status volumes countryOfOrigin isAdult startDate { year } " +
+            "title { english romaji native } synonyms description(asHtml: false) genres " +
+            "tags { name rank isMediaSpoiler isAdult } coverImage { extraLarge large } " +
+            "staff(perPage: 10) { edges { role node { name { full } } } }"
+        const val TAG_RANK = 60
+        const val MAX_TAGS = 12
+
+        /** Roles that made the series (not translators, letterers or editors). */
+        val CREATOR = Regex("(?i)story|art|original|author|illustrat")
     }
 }
 
@@ -148,6 +208,64 @@ class MangaUpdatesSource(
         if (answer.status !in 200..299) throw SourceProblem.BadAnswer("status ${answer.status}")
         val associated = answer.json["associated"].arr()?.mapNotNull { it["title"].str() } ?: emptyList()
         return parse(answer.json, associated)
+    }
+
+    override suspend fun details(series: SourceSeries): SeriesDetails {
+        val answer = http.send(source, gate) {
+            method = HttpMethod.Get
+            url("$base/series/${series.id}")
+        }
+        if (answer.status !in 200..299) throw SourceProblem.BadAnswer("status ${answer.status}")
+        val r = answer.json
+        val associated = r["associated"].arr()?.mapNotNull { it["title"].str() } ?: emptyList()
+        val found = parse(r, associated) ?: throw SourceProblem.BadAnswer("no title")
+        val statusText = r["status"].str() ?: ""
+        val completed = r["completed"].str() == "true"
+        val publishers = r["publishers"].arr().orEmpty()
+        val genres = r["genres"].arr()?.mapNotNull { it["genre"].str() } ?: emptyList()
+        return SeriesDetails(
+            series = found,
+            title = found.title,
+            alternativeTitles = found.alternativeTitles,
+            summary = SummaryText.plain(r["description"].str()),
+            status = statusOf(statusText, completed),
+            // the English edition's publisher when there is one, else the original's
+            publisher = (publishers.firstOrNull { it["type"].str() == "English" } ?: publishers.firstOrNull())
+                ?.let { it["publisher_name"].str() },
+            year = found.startYear,
+            totalCount = if (completed) VOLUMES.find(statusText)?.groupValues?.get(1)?.toIntOrNull() else null,
+            genres = genres,
+            // MangaUpdates' readers vote on categories; the most agreed ones become tags
+            tags = r["categories"].arr()?.sortedByDescending { it["votes"].int() ?: 0 }?.take(MAX_TAGS)
+                ?.mapNotNull { it["category"].str() } ?: emptyList(),
+            people = r["authors"].arr()?.mapNotNull { a -> a["name"].str()?.let { Person(it, a["type"].str()) } }
+                ?: emptyList(),
+            coverUrl = found.coverUrl,
+            readingDirection = directionOf(found.format),
+            adult = genres.any { it.equals("Adult", true) || it.equals("Hentai", true) },
+        )
+    }
+
+    private fun directionOf(format: String?) = when (format) {
+        "Manga" -> "RIGHT_TO_LEFT"
+        "Manhwa" -> "WEBTOON"
+        else -> null
+    }
+
+    /** MangaUpdates says it in words ("15 Volumes (Complete)", "On Hiatus") plus a "completed" flag. */
+    private fun statusOf(text: String, completed: Boolean) = when {
+        completed -> DetailsStatus.ENDED
+        HIATUS.containsMatchIn(text) -> DetailsStatus.HIATUS
+        DROPPED.containsMatchIn(text) -> DetailsStatus.ABANDONED
+        text.isNotBlank() -> DetailsStatus.ONGOING
+        else -> null
+    }
+
+    private companion object {
+        val HIATUS = Regex("(?i)hiatus")
+        val DROPPED = Regex("(?i)discontinued|cancell?ed|dropped")
+        val VOLUMES = Regex("(?i)(\\d+)\\s+volumes?")
+        const val MAX_TAGS = 8
     }
 
     private fun parse(r: JsonElement?, otherNames: List<String>): SourceSeries? {
@@ -208,6 +326,22 @@ class ComicVineSource(
         return parse(json["results"])
     }
 
+    override suspend fun details(series: SourceSeries): SeriesDetails {
+        val json = get("volume/4050-${series.id}/", key(), DETAILS) ?: throw SourceProblem.BadAnswer("no such entry")
+        val v = json["results"]
+        val found = parse(v) ?: throw SourceProblem.BadAnswer("no name")
+        return SeriesDetails(
+            series = found,
+            title = found.title,
+            alternativeTitles = found.alternativeTitles,
+            summary = SummaryText.plain(v["description"].str()) ?: SummaryText.plain(v["deck"].str()),
+            publisher = found.publisher,
+            year = found.startYear,
+            totalCount = found.count,
+            coverUrl = v["image"]["original_url"].str() ?: found.coverUrl,
+        )
+    }
+
     private suspend fun key(): String = apiKey()?.trim()?.ifEmpty { null } ?: throw SourceProblem.BadKey(missing = true)
 
     private suspend fun get(
@@ -256,6 +390,8 @@ class ComicVineSource(
 
     private companion object {
         const val FIELDS = "id,name,aliases,start_year,publisher,count_of_issues,image,site_detail_url"
+        const val DETAILS = "$FIELDS,deck,description"
+
         /** Twenty: same-name editions in other languages often come first. */
         const val LIMIT = 20
     }

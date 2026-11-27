@@ -852,3 +852,13 @@ automated tests, they are named.
   only for the same title, nothing contradicting it, and clearly ahead (the same series on another source isn't a
   rival). Measured on real answers from all three sources for 32 cases, recorded 26 November (no key in them):
   the right series first in 31 of 31, no wrong "good match".
+- **Find details, step 3 (in progress, on branch metadata-finder): the Find details sheet.** "Find details…" is
+  always in the series menu (not on the web app). While Find details is off it explains what it does and offers a
+  "Turn on Find details" switch (AniList and MangaUpdates then work at once), Back, or Set up in Settings. The
+  sheet searches with the series' clues (its name, links and first book) and lists the results with their
+  reasons ("same title", "12 of 12 volumes", "probably another edition"), "Good match", "Maybe" or "Already
+  linked", a plain line for each source that failed, and an "Open on …" link back to the source. Choosing one
+  fetches its full details (`SeriesDetails`: summary as plain text, status, publisher (the English edition's
+  first), genres, best-ranked or most-voted tags, volume count, reading direction, cover, creators without
+  translators) and compares them field by field: only empty fields are ticked to start with, locked fields are
+  kept, fields already the same say so. Saving comes in step 4 (the button is there, switched off).

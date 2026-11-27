@@ -32,7 +32,10 @@ class Finder(
     }
 
     /** Drops the kept answers (the key changed, or the user asked to search again). */
-    suspend fun forget() = cache.clear()
+    suspend fun forget() {
+        cache.clear()
+        detailsCache.clear()
+    }
 
     /**
      * The entry [ref] names (a link), from its source: null when the feature is off or that source is switched
@@ -43,6 +46,20 @@ class Finder(
         val s = sources.firstOrNull { it.source == ref.source } ?: return null
         return ask(s, "ref\u0000${ref.kind}\u0000${ref.id}") { listOfNotNull(s.byRef(ref)) }
     }
+
+    /**
+     * Everything [series]' source says about it, for the comparison. Throws [SourceProblem]; with the feature or
+     * that source switched off, [SourceProblem.Offline] (nothing is sent).
+     */
+    suspend fun details(series: SourceSeries): SeriesDetails {
+        val s = sources.firstOrNull { it.source == series.source }
+        if (s == null || !isEnabled() || series.source !in enabledSources()) throw SourceProblem.Offline()
+        val key = "${series.source.name}\u0000details\u0000${series.id}"
+        detailsCache.get(key)?.let { return it }
+        return s.details(series).also { detailsCache.put(key, it) }
+    }
+
+    private val detailsCache = ShortCache<SeriesDetails>(capacity = 30)
 
     private suspend fun searchOne(s: SeriesSource, query: String): SourceResult =
         ask(s, "q\u0000" + query.lowercase()) { s.search(query) }

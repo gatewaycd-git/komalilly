@@ -153,6 +153,45 @@ class MatchingRecordedTest {
         assertEquals(listOf("Locke & Key: Welcome to Lovecraft", "Locke & Key"), outcome.searched)
     }
 
+    @Test
+    fun `AniList details give a plain summary, fitting tags, creators only and the manga direction`() = runBlocking {
+        val berserk = search.search(SeriesClues(listOf("Berserk"))).matches
+            .first { it.series.source == FinderSource.ANILIST }
+        val d = finder.details(berserk.series)
+        assertEquals("Berserk", d.title)
+        assertEquals(DetailsStatus.ONGOING, d.status)
+        assertTrue("Action" in d.genres && "Horror" in d.genres)
+        assertTrue("Seinen" in d.tags, "a well-ranked tag: ${d.tags}")
+        assertTrue(d.summary!!.startsWith("His name is Guts") && "<br>" !in d.summary!!)
+        assertTrue(d.people.any { it.name == "Kentarou Miura" })
+        assertTrue(d.people.none { it.role?.contains("Translator") == true }, "translators aren't creators")
+        assertEquals("RIGHT_TO_LEFT", d.readingDirection)
+    }
+
+    @Test
+    fun `MangaUpdates details give the status, volume count, English publisher and voted categories`() = runBlocking {
+        val solo = search.search(SeriesClues(listOf("Solo Leveling"))).matches
+            .first { it.series.source == FinderSource.MANGAUPDATES }
+        val d = finder.details(solo.series)
+        assertEquals(DetailsStatus.ENDED, d.status)
+        assertEquals(15, d.totalCount)
+        assertEquals("IZE Press", d.publisher)
+        assertEquals("WEBTOON", d.readingDirection)
+        assertTrue(d.people.any { it.name == "Chugong" && it.role == "Author" })
+        assertTrue(d.tags.isNotEmpty() && d.tags.size <= 8)
+    }
+
+    @Test
+    fun `ComicVine details give the HTML summary as plain text, the publisher and issues`() = runBlocking {
+        val saga = search.search(SeriesClues(listOf("Saga (2012)"), bookCount = 54)).matches.first()
+        val d = finder.details(saga.series)
+        assertEquals("Image", d.publisher)
+        assertEquals(2012, d.year)
+        assertEquals(72, d.totalCount)
+        val summary = d.summary!!
+        assertTrue(summary.startsWith("Saga is an ongoing series") && "<" !in summary && "Brian K. Vaughan" in summary)
+    }
+
     private fun brief(m: Match) = "${m.series.title}/${m.series.source}/${m.score}"
 
     // ---- the fake source: the recorded answer for each request, or an empty one
@@ -169,28 +208,41 @@ class MatchingRecordedTest {
             it.substringBefore("=") to URLDecoder.decode(it.substringAfter("="), Charsets.UTF_8)
         }
         val text = when {
-            path.startsWith("/anilist") -> {
-                val vars = Json.parseToJsonElement(body).jsonObject["variables"]!!.jsonObject
-                vars["search"]?.let { recorded("anilist/" + slug(it.jsonPrimitive.content)) }
-                    ?: vars["id"]?.let { recorded("anilist/id-" + it.jsonPrimitive.content) }
-                    ?: """{"data":{"Page":{"media":[]}}}"""
-            }
+            path.startsWith("/anilist") -> aniListAnswer(body)
             path == "/mu/series/search" -> {
                 val search = Json.parseToJsonElement(body).jsonObject["search"]!!.jsonPrimitive.content
                 recorded("mangaupdates/" + slug(search)) ?: """{"results":[]}"""
             }
-            path.startsWith("/mu/series/") -> recorded("mangaupdates/id-" + path.substringAfterLast('/'))
-            path == "/cv/search/" ->
-                recorded("comicvine/" + slug(query["query"] ?: "")) ?: """{"status_code":1,"results":[]}"""
-            path.startsWith("/cv/volume/4050-") ->
-                recorded("comicvine/volume-" + path.removePrefix("/cv/volume/4050-").trim('/'))
-            path.startsWith("/cv/issue/4000-") ->
-                recorded("comicvine/issue-" + path.removePrefix("/cv/issue/4000-").trim('/'))
+            path.startsWith("/mu/series/") -> path.substringAfterLast('/').let { id ->
+                recorded("mangaupdates/details-$id") ?: recorded("mangaupdates/id-$id")
+            }
+            path.startsWith("/cv/") -> comicVineAnswer(path, query)
             else -> null
         }
         val bytes = (text ?: """{"status_code":101,"error":"Object Not Found"}""").toByteArray()
         ex.responseHeaders.add("Content-Type", "application/json")
         ex.sendResponseHeaders(if (text == null) 404 else 200, bytes.size.toLong())
         ex.responseBody.use { it.write(bytes) }
+    }
+
+    private fun aniListAnswer(body: String): String {
+        val vars = Json.parseToJsonElement(body).jsonObject["variables"]!!.jsonObject
+        val kind = if ("description" in body) "details" else "id"
+        return vars["search"]?.let { recorded("anilist/" + slug(it.jsonPrimitive.content)) }
+            ?: vars["id"]?.let { recorded("anilist/$kind-" + it.jsonPrimitive.content) }
+            ?: """{"data":{"Page":{"media":[]}}}"""
+    }
+
+    private fun comicVineAnswer(path: String, query: Map<String, String>): String? = when {
+        path == "/cv/search/" ->
+            recorded("comicvine/" + slug(query["query"] ?: "")) ?: """{"status_code":1,"results":[]}"""
+        path.startsWith("/cv/volume/4050-") -> {
+            val id = path.removePrefix("/cv/volume/4050-").trim('/')
+            val kind = if ("description" in (query["field_list"] ?: "")) "details" else "volume"
+            recorded("comicvine/$kind-$id")
+        }
+        path.startsWith("/cv/issue/4000-") ->
+            recorded("comicvine/issue-" + path.removePrefix("/cv/issue/4000-").trim('/'))
+        else -> null
     }
 }

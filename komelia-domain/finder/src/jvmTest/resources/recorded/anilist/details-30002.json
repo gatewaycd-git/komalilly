@@ -1,0 +1,523 @@
+{
+ "data": {
+  "Media": {
+   "id": 30002,
+   "siteUrl": "https://anilist.co/manga/30002",
+   "format": "MANGA",
+   "status": "RELEASING",
+   "volumes": null,
+   "countryOfOrigin": "JP",
+   "isAdult": false,
+   "startDate": {
+    "year": 1989
+   },
+   "title": {
+    "english": "Berserk",
+    "romaji": "Berserk",
+    "native": "ベルセルク"
+   },
+   "synonyms": [
+    "بيرسيرك",
+    "Beruseruku",
+    "Берсерк",
+    "ברזרק",
+    "برزرک",
+    "เบอร์เซิร์ก",
+    "烙印勇士",
+    "烙印战士",
+    "베르세르크",
+    "Berserk Max",
+    "烙印戰士"
+   ],
+   "description": "His name is Guts, the Black Swordsman, a feared warrior spoken of only in whispers. Bearer of a gigantic sword, an iron hand, and the scars of countless battles and tortures, his flesh is also indelibly marked with The Brand, an unholy symbol that draws the forces of darkness to him and dooms him as their sacrifice. But Guts won't take his fate lying down; he'll cut a crimson swath of carnage through the ranks of the damned—and anyone else foolish enough to oppose him! Accompanied by Puck the Elf, more an annoyance than a companion, Guts relentlessly follows a dark, bloodstained path that leads only to death...or vengeance.<br>\n<br>\n(Source: Dark Horse)<br>\n<br>\n<i>Notes:<br>\n- Volumes 1-5 contain the 16 prequel chapters 0A - 0P.<br>\n- <a href=\"https://anilist.co/manga/95821/\">Chapter 83</a> was omitted from Volume 13 due to the author’s request.<br>\n- Volume 14 includes “<a href=\"https://anilist.co/manga/36408/\">Berserk: The Prototype</a>”.<br>\n- Due to the author's passing, starting from Chapter 365, the manga is illustrated by Studio Gaga (Miura's assistants) and supervised by Kouji Mori (a close friend of Miura's).</i>",
+   "genres": [
+    "Action",
+    "Adventure",
+    "Drama",
+    "Fantasy",
+    "Horror",
+    "Psychological"
+   ],
+   "tags": [
+    {
+     "name": "Tragedy",
+     "rank": 97,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Seinen",
+     "rank": 95,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Male Protagonist",
+     "rank": 94,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Revenge",
+     "rank": 94,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Demons",
+     "rank": 92,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Cosmic Horror",
+     "rank": 90,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Gore",
+     "rank": 88,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Philosophy",
+     "rank": 86,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Found Family",
+     "rank": 85,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Anti-Hero",
+     "rank": 83,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Travel",
+     "rank": 83,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Rehabilitation",
+     "rank": 83,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Mythology",
+     "rank": 83,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Rape",
+     "rank": 82,
+     "isMediaSpoiler": true,
+     "isAdult": true
+    },
+    {
+     "name": "Swordplay",
+     "rank": 82,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Survival",
+     "rank": 82,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Magic",
+     "rank": 81,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "War",
+     "rank": 81,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Body Horror",
+     "rank": 80,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Foreign",
+     "rank": 78,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Religion",
+     "rank": 77,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Gods",
+     "rank": 77,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Primarily Adult Cast",
+     "rank": 75,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Curses",
+     "rank": 75,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Fairy",
+     "rank": 74,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Nudity",
+     "rank": 73,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Disability",
+     "rank": 72,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Military",
+     "rank": 72,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Politics",
+     "rank": 72,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Time Skip",
+     "rank": 71,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Amnesia",
+     "rank": 70,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Torture",
+     "rank": 69,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Elf",
+     "rank": 69,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Coming of Age",
+     "rank": 68,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Sadism",
+     "rank": 68,
+     "isMediaSpoiler": true,
+     "isAdult": true
+    },
+    {
+     "name": "Dystopian",
+     "rank": 68,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Witch",
+     "rank": 68,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Heterosexual",
+     "rank": 67,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Kaiju",
+     "rank": 67,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Ensemble Cast",
+     "rank": 66,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Skeleton",
+     "rank": 64,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Achronological Order",
+     "rank": 63,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Cult",
+     "rank": 62,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Age Regression",
+     "rank": 61,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Tomboy",
+     "rank": 60,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Medieval",
+     "rank": 60,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Adoption",
+     "rank": 58,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Dungeon",
+     "rank": 57,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Super Power",
+     "rank": 56,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Kingdom Management",
+     "rank": 56,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Prostitution",
+     "rank": 55,
+     "isMediaSpoiler": true,
+     "isAdult": true
+    },
+    {
+     "name": "Pregnancy",
+     "rank": 55,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Slavery",
+     "rank": 55,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Cannibalism",
+     "rank": 55,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Group Sex",
+     "rank": 54,
+     "isMediaSpoiler": true,
+     "isAdult": true
+    },
+    {
+     "name": "Dragons",
+     "rank": 53,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Incest",
+     "rank": 50,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Monster Girl",
+     "rank": 50,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Ships",
+     "rank": 48,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Vore",
+     "rank": 47,
+     "isMediaSpoiler": false,
+     "isAdult": true
+    },
+    {
+     "name": "Monster Boy",
+     "rank": 43,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Mermaid",
+     "rank": 43,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Masturbation",
+     "rank": 38,
+     "isMediaSpoiler": true,
+     "isAdult": true
+    },
+    {
+     "name": "Fellatio",
+     "rank": 35,
+     "isMediaSpoiler": true,
+     "isAdult": true
+    },
+    {
+     "name": "Meta",
+     "rank": 10,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    }
+   ],
+   "coverImage": {
+    "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30002-Cul4OeN7bYtn.jpg",
+    "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-Cul4OeN7bYtn.jpg"
+   },
+   "staff": {
+    "edges": [
+     {
+      "role": "Story & Art (vols 1-41)",
+      "node": {
+       "name": {
+        "full": "Kentarou Miura"
+       }
+      }
+     },
+     {
+      "role": "Supervisor (vols 41- )",
+      "node": {
+       "name": {
+        "full": "Kouji Mori"
+       }
+      }
+     },
+     {
+      "role": "Story & Art (vols 41- )",
+      "node": {
+       "name": {
+        "full": "Studio Gaga"
+       }
+      }
+     },
+     {
+      "role": "Translator (Spanish)",
+      "node": {
+       "name": {
+        "full": "Marc Bernabé"
+       }
+      }
+     },
+     {
+      "role": "Translator (Polish)",
+      "node": {
+       "name": {
+        "full": "Paweł Dybała"
+       }
+      }
+     },
+     {
+      "role": "Translator (Portuguese)",
+      "node": {
+       "name": {
+        "full": "Drik Sada"
+       }
+      }
+     },
+     {
+      "role": "Translator (English: vols 5-8, 10-)",
+      "node": {
+       "name": {
+        "full": "Duane Johnson"
+       }
+      }
+     },
+     {
+      "role": "Translator (English: vols 1-4, 9)",
+      "node": {
+       "name": {
+        "full": "Jason DeAngelis"
+       }
+      }
+     },
+     {
+      "role": "Translator (French)",
+      "node": {
+       "name": {
+        "full": "David Deleule"
+       }
+      }
+     },
+     {
+      "role": "Translator (French)",
+      "node": {
+       "name": {
+        "full": "René-Gilles Deberdt"
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

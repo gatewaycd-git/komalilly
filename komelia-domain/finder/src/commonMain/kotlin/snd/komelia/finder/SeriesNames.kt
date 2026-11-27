@@ -15,7 +15,8 @@ data class CleanName(
 )
 
 object SeriesNames {
-    private val brackets = Regex("""\[[^\]]*]|\{[^}]*}""")
+    // every bracket escaped: Android's regex engine refuses a bare "]" or "}" (the desktop one allows it)
+    private val brackets = Regex("""\[[^\]]*\]|\{[^\}]*\}""")
     private val parens = Regex("""\(([^)]*)\)""")
     /** "2016", "2016-2021", "2016-", "2016-present" */
     private val yearOnly = Regex(

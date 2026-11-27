@@ -943,6 +943,16 @@ class ViewModelFactory(
         )
     }
 
+    fun getFindDetailsSheetViewModel(
+        series: snd.komelia.komga.api.model.KomeliaSeries,
+        scope: kotlinx.coroutines.CoroutineScope,
+    ) = snd.komelia.ui.settings.finddetails.FindDetailsSheetViewModel(
+        findDetails = checkNotNull(dependencies.findDetails),
+        bookApi = dependencies.komgaApi.value.bookApi,
+        series = series,
+        scope = scope,
+    )
+
     fun getFindDetailsSettingsViewModel() =
         snd.komelia.ui.settings.finddetails.FindDetailsSettingsViewModel(checkNotNull(dependencies.findDetails))
 

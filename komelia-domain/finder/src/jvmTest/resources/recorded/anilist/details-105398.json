@@ -1,0 +1,289 @@
+{
+ "data": {
+  "Media": {
+   "id": 105398,
+   "siteUrl": "https://anilist.co/manga/105398",
+   "format": "MANGA",
+   "status": "FINISHED",
+   "volumes": 15,
+   "countryOfOrigin": "KR",
+   "isAdult": false,
+   "startDate": {
+    "year": 2018
+   },
+   "title": {
+    "english": "Solo Leveling",
+    "romaji": "Na Honjaman Level Up",
+    "native": "나 혼자만 레벨업"
+   },
+   "synonyms": [
+    "I Level Up Alone",
+    "Only I Level Up",
+    "俺だけレベルアップな件",
+    "我獨自升級",
+    "Ore dake Level Up na Ken",
+    "Поднятие уровня в одиночку",
+    "Тільки я візьму новий рівень",
+    "Вебтун. Поднятие уровня в одиночку. Solo Leveling"
+   ],
+   "description": "In a world where awakened beings called “Hunters” must battle deadly monsters to protect humanity, Seong Jin-U, nicknamed “the weakest hunter of all mankind,” finds himself in a constant struggle for survival. One day, after a brutal encounter in an overpowered dungeon wipes out his party and threatens to end his life, a mysterious System chooses him as its sole player: Jin-U has been granted the rare opportunity to level up his abilities, possibly beyond any known limits. Follow Jin-U’s journey as he takes on ever-stronger enemies, both human and monster, to discover the secrets deep within the dungeons and the ultimate extent of his powers.\n<br><br>\n(Source: Tappytoon)\n<br><br>\n<i>Note: Includes 22 extra chapters.</i>",
+   "genres": [
+    "Action",
+    "Adventure",
+    "Fantasy"
+   ],
+   "tags": [
+    {
+     "name": "Dungeon",
+     "rank": 95,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Male Protagonist",
+     "rank": 93,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Super Power",
+     "rank": 92,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "War",
+     "rank": 90,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Full Color",
+     "rank": 89,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Necromancy",
+     "rank": 87,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Magic",
+     "rank": 86,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Urban Fantasy",
+     "rank": 84,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Creature Taming",
+     "rank": 79,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Gods",
+     "rank": 79,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Primarily Adult Cast",
+     "rank": 68,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Long Strip",
+     "rank": 66,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Politics",
+     "rank": 65,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Post-Apocalyptic",
+     "rank": 64,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Demons",
+     "rank": 64,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Video Games",
+     "rank": 62,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Tragedy",
+     "rank": 60,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Foreign",
+     "rank": 59,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Memory Manipulation",
+     "rank": 59,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Anti-Hero",
+     "rank": 57,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Time Manipulation",
+     "rank": 57,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Age Regression",
+     "rank": 56,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Heterosexual",
+     "rank": 55,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Assassins",
+     "rank": 54,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Chimera",
+     "rank": 53,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Estranged Family",
+     "rank": 53,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Language Barrier",
+     "rank": 47,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Time Skip",
+     "rank": 46,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Bullying",
+     "rank": 40,
+     "isMediaSpoiler": true,
+     "isAdult": false
+    },
+    {
+     "name": "Snowscape",
+     "rank": 20,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    },
+    {
+     "name": "Marriage",
+     "rank": 16,
+     "isMediaSpoiler": false,
+     "isAdult": false
+    }
+   ],
+   "coverImage": {
+    "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx105398-b673Vt5ZSuz3.jpg",
+    "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105398-b673Vt5ZSuz3.jpg"
+   },
+   "staff": {
+    "edges": [
+     {
+      "role": "Art (chs 1-179)",
+      "node": {
+       "name": {
+        "full": "Seong-Rak Jang"
+       }
+      }
+     },
+     {
+      "role": "Story (chs 1-92)",
+      "node": {
+       "name": {
+        "full": "So-Ryeong Gi"
+       }
+      }
+     },
+     {
+      "role": "Original Story",
+      "node": {
+       "name": {
+        "full": "Chu-Gong"
+       }
+      }
+     },
+     {
+      "role": "Story (chs 93-201)",
+      "node": {
+       "name": {
+        "full": "Hyeon-Gun"
+       }
+      }
+     },
+     {
+      "role": "Lettering (English)",
+      "node": {
+       "name": {
+        "full": "Abigail Blackman"
+       }
+      }
+     },
+     {
+      "role": "Translator (Polish)",
+      "node": {
+       "name": {
+        "full": "Adrianna Jarzębowska"
+       }
+      }
+     },
+     {
+      "role": "Art (chs 180-200)",
+      "node": {
+       "name": {
+        "full": "DISCIPLES"
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}
