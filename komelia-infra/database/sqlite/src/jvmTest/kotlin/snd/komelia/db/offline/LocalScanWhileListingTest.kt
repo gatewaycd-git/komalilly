@@ -86,6 +86,8 @@ class LocalScanWhileListingTest {
         cbz(root.resolve("Saga/Saga 01.cbz"))
         cbz(root.resolve("Saga/Saga 02.cbz"))
         cbz(root.resolve("Loose one.cbz"))
+        // the app's start-up scan would otherwise pick this library up alongside the test's own scan
+        env.offline.startupScan?.join()
         val key = checkNotNull(access.keyOf(PlatformFile(root)))
         val row = LocalDevice.newLibrary("Comics", key)
         repos.libraryRepository.save(row)

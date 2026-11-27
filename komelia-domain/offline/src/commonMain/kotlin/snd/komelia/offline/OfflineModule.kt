@@ -448,7 +448,7 @@ abstract class OfflineModule(
             events = komgaEvents,
             scope = moduleScope,
         )
-        localLibraries.rescanAll()
+        val startupScan = localLibraries.rescanAll()
 
         return OfflineDependencies(
             actions = actions,
@@ -467,6 +467,7 @@ abstract class OfflineModule(
             downloadSidecars = downloadSidecars,
             taskFailures = taskFailures,
             localSeriesDetails = localSeriesDetails,
+            startupScan = startupScan,
         )
     }
 

@@ -4,6 +4,7 @@ package snd.komelia.offline
 import snd.komelia.offline.local.LocalSeriesDetails
 import snd.komelia.offline.local.DownloadSidecarWriter
 import snd.komelia.offline.komgacopy.KomgaCopySync
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import snd.komelia.offline.local.LocalLibraries
 import kotlinx.coroutines.flow.SharedFlow
@@ -48,4 +49,6 @@ data class OfflineDependencies(
     val taskFailures: SharedFlow<TaskFailure>? = null,
     /** fork: Find details saving on local series, with undo (see [LocalSeriesDetails]) */
     val localSeriesDetails: LocalSeriesDetails? = null,
+    /** fork: the scan of every local library started with the app; tests wait for it before adding their own */
+    val startupScan: Job? = null,
 )

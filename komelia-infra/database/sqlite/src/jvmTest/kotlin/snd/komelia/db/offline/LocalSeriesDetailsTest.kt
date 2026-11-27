@@ -77,6 +77,9 @@ class LocalSeriesDetailsTest {
         // the app's own: its metadata file writer is the one the app's change events use too
         val details = checkNotNull(env.offline.localSeriesDetails)
         val library: LocalLibrary = runBlocking {
+            // the app's start-up scan, still running, would otherwise pick this library up and scan it alongside
+            // this test's own scan: two scans at once each added the book (CI run 146: "two books for one file")
+            env.offline.startupScan?.join()
             val key = checkNotNull(access.keyOf(PlatformFile(root)))
             val row = LocalDevice.newLibrary("Comics", key)
             repos.libraryRepository.save(row)

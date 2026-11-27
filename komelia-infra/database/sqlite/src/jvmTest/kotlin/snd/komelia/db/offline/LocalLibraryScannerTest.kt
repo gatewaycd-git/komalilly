@@ -70,6 +70,8 @@ class LocalLibraryScannerTest {
     }
 
     private fun addLibrary() = runBlocking {
+        // the app's start-up scan would otherwise pick this library up alongside the test's own scans
+        env.offline.startupScan?.join()
         val key = checkNotNull(access.keyOf(PlatformFile(root)))
         val row = LocalDevice.newLibrary("Comics", key)
         repos.libraryRepository.save(row)
