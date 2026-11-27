@@ -490,7 +490,9 @@ private fun SearchContent(vm: FindDetailsSheetViewModel) {
         }
         is FindDetailsSheetViewModel.Results.Done -> {
             Problems(r.outcome.problems)
-            if (r.outcome.matches.isEmpty()) {
+            // when no source answered, the lines above say why; "nothing found" would suggest another name
+            val someAnswered = r.outcome.problems.size < vm.askedSources
+            if (r.outcome.matches.isEmpty() && someAnswered) {
                 Text(
                     stringResource(Res.string.find_details_nothing),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -7,6 +7,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import snd.komelia.finder.FindDetails
@@ -84,6 +85,10 @@ class FindDetailsSheetViewModel(
 
     /** The local or Komga saver for this series, once known. */
     private var saver: DetailsSaver? = null
+
+    /** How many sources the last search asked (each switched-on one). */
+    var askedSources: Int = FinderSource.entries.size
+        private set
 
     /** A Komga series: its copies are kept on this device, not next to the books. */
     val isKomga: Boolean get() = saver != null && saver !is LocalSeriesDetails
@@ -176,6 +181,7 @@ class FindDetailsSheetViewModel(
             results.value = Results.Searching
             val c = clues ?: cluesFor(series).also { clues = it }
             val text = typed?.trim()?.takeIf { it.isNotEmpty() && it != seriesName }
+            askedSources = findDetails.sources.first().size
             results.value = Results.Done(findDetails.search.search(c, text))
         }
     }
