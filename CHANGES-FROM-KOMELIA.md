@@ -918,3 +918,6 @@ automated tests, they are named.
   Komga paths, desktop paths and Android document addresses alike (`SeriesNames.searchNames`, `parentFolder`); the
   bare "Volume" left after cleaning isn't searched. All 13 such series on the user's server now find the right
   series first (9 as a good match).
+- **Browse search kept when the server comes and goes.** Browse keeps its state per source (the server, or the
+  downloads while it's unreachable), so switching made a fresh one without the search: the box still said "Saga"
+  but every series was listed. The search is now handed to the new one too (`LibraryScreen`).

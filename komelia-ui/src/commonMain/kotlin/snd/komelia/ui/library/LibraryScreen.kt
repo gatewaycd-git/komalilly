@@ -151,7 +151,8 @@ class LibraryScreen(
         var searchTerm by rememberSaveable { mutableStateOf(vm.seriesTabState.filterState.state.value.searchTerm) }
         var showFilters by remember { mutableStateOf(false) }
         val focusManager = LocalFocusManager.current
-        LaunchedEffect(searchTerm, vm.currentTab) {
+        // vm too: switching between the server and the downloads makes a new one, which must get the search as well
+        LaunchedEffect(vm, searchTerm, vm.currentTab) {
             when (vm.currentTab) {
                 SERIES -> vm.seriesTabState.filterState.onSearchTermChange(searchTerm)
                 BOOKS -> vm.booksTabState.filterState.onSearchTermChange(searchTerm)
