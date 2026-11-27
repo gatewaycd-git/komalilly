@@ -1751,6 +1751,7 @@
     <string name="find_details_books_issues">Your books are matched to the single issues.</string>
     <string name="find_details_books_use_issues">Use single issues instead</string>
     <string name="find_details_books_use_collected">Use collected editions instead</string>
+    <string name="find_details_books_collected_cost">Collected editions use more ComicVine lookups: 2 for each book compared or saved, against 1 for a single issue (about %1$d for these %2$d books; ComicVine allows %3$d an hour).</string>
     <string name="find_details_books_no_match">No match: left as it is</string>
     <string name="find_details_books_pick_another">Pick another…</string>
     <string name="find_details_books_fields">Take for the ticked books</string>

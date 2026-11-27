@@ -1000,3 +1000,6 @@ automated tests, they are named.
   the list, one Save and one Undo for all. On Swords of Sorrow: 21 books, 20 Good first time, the last picked by
   hand ("Pantha and Jane Porter One Shot" is ComicVine's "…Special"). The rules know no particular series
   (`OwnEntryMatching`, tested with made-up names).
+- **Find details: collected editions say what they cost.** Under the switch between collected editions and single
+  issues on the Books tab, a note says collected editions use more ComicVine lookups: 2 for each book compared or
+  saved against 1 for a single issue, with the number for the books listed and ComicVine's hourly allowance.

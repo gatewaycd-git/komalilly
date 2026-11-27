@@ -327,6 +327,17 @@ private fun BookList(vm: FindDetailsBooksViewModel) {
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { vm.load(collected = !b.collected) }.padding(vertical = 6.dp),
                 )
+                // collected editions are entries of their own: each book compared or saved costs two lookups, not one
+                if (b.collected || b.canSwitch) {
+                    val books = b.rows.size
+                    Text(
+                        stringResource(
+                            Res.string.find_details_books_collected_cost, books * 2, books, usage?.limit ?: CV_HOURLY,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 b.rows.forEach { row ->
                     HorizontalDivider()
                     BookRow(
@@ -715,3 +726,6 @@ private fun PickRow(selected: Boolean, onClick: () -> Unit, content: @Composable
 }
 
 private const val SECONDS_PER_MINUTE = 60
+
+/** ComicVine's hourly allowance as the app keeps it, when the live count isn't known yet. */
+private const val CV_HOURLY = 180
