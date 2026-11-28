@@ -88,7 +88,9 @@ class MainScreenViewModel(
     /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
     val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
     val currentServer: StateFlow<OfflineMediaServer?> =
-        combine(savedServers?.all ?: flowOf(emptyList()), this.serverUrl) { all, url -> all.firstOrNull { it.url == url } }
+        combine(savedServers?.all ?: flowOf(emptyList()), this.serverUrl) { all, url ->
+            all.firstOrNull { it.url == url }
+        }
             .stateIn(screenModelScope, SharingStarted.Eagerly, null)
 
     /** How each local library is marked: its own look, or its folder of libraries'. */

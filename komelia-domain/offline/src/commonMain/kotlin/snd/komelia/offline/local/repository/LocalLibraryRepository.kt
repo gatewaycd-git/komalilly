@@ -6,7 +6,9 @@ import snd.komelia.offline.local.model.LocalLibraryGroup
 import snd.komga.client.library.KomgaLibraryId
 
 interface LocalLibraryRepository {
-    /** Saves everything but the colour, which only [setColour] changes (a scan saving at the same time can't undo it). */
+    /**
+     * Saves everything but the colour, which only [setColour] changes (a scan saving at the same time can't undo it).
+     */
     suspend fun save(library: LocalLibrary)
     suspend fun setColour(libraryId: KomgaLibraryId, colour: Long?)
     suspend fun find(libraryId: KomgaLibraryId): LocalLibrary?

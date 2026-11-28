@@ -41,7 +41,9 @@ class SavedServers(
 
     suspend fun findByUrl(url: String): OfflineMediaServer? = servers.findByUrl(url)
 
-    /** A sign-in to [url] worked (typed in, or the kept one at start-up): it's kept, and this is the server used last. */
+    /**
+     * A sign-in to [url] worked (typed in, or the kept one at start-up): it's kept, and this is the server used last.
+     */
     suspend fun signedIn(url: String, username: String?): OfflineMediaServer {
         val server = saveServer.execute(url)
         servers.setSignIn(server.id, username ?: server.username, signedIn = true, lastUsedDate = clock.now())

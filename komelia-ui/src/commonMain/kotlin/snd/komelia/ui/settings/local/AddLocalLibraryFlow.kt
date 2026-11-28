@@ -187,11 +187,15 @@ private fun AddLocalLibrarySheet(
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(if (asGroup) Res.string.looks_name_folder_title else Res.string.looks_name_library_title),
+                    stringResource(
+                        if (asGroup) Res.string.looks_name_folder_title else Res.string.looks_name_library_title
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    stringResource(if (asGroup) Res.string.looks_name_folder_desc else Res.string.looks_name_library_desc),
+                    stringResource(
+                        if (asGroup) Res.string.looks_name_folder_desc else Res.string.looks_name_library_desc
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

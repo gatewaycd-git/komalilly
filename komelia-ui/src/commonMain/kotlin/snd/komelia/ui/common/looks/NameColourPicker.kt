@@ -22,7 +22,7 @@ import androidx.compose.material.icons.filled.LocalFlorist
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,60 +53,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_spin
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.theme.cornerShape
 
-/**
- * What the name-and-colour picker holds: a flower offered (spun again on request) or a name of your own, and a
- * colour. Starts on a flower when nothing was named yet; on the current name when there is one.
- */
-@Stable
-class NameColourState(
-    initialFlower: Flower,
-    ownName: String,
-    initialColour: Long?,
-    startOnOwnName: Boolean,
-    private val taken: Collection<String>,
-) {
-    var flower by mutableStateOf(initialFlower)
-        private set
-    var ownName by mutableStateOf(ownName)
-    var useOwnName by mutableStateOf(startOnOwnName)
-    var colour by mutableStateOf(initialColour ?: initialFlower.colour)
-        private set
-
-    /** Another flower, with its colour. */
-    fun spin() {
-        flower = Flowers.spin(flower, taken)
-        colour = flower.colour
-        useOwnName = false
-    }
-
-    fun pickColour(value: Long) {
-        colour = value
-    }
-
-    val name: String get() = if (useOwnName) ownName.trim() else flower.name
-    val isValid: Boolean get() = name.isNotBlank()
-}
-
-/**
- * [currentName]: the name it has now (null: none chosen, start on a flower). [ownNameSuggestion]: what "Name it
- * yourself" starts with when there's no current name (a folder's own name, say). [taken]: names already used here,
- * not offered again while other flowers are left.
- */
-@Composable
-fun rememberNameColourState(
-    currentName: String?,
-    currentColour: Long?,
-    ownNameSuggestion: String = "",
-    taken: Collection<String> = emptyList(),
-): NameColourState = remember(currentName, currentColour) {
-    NameColourState(
-        initialFlower = Flowers.all.firstOrNull { it.name == currentName } ?: Flowers.pick(taken),
-        ownName = currentName ?: ownNameSuggestion,
-        initialColour = currentColour,
-        startOnOwnName = currentName != null && Flowers.all.none { it.name == currentName },
-        taken = taken,
-    )
-}
 
 /** The picker: the name in a card with its colour, the colours, and Spin again / Name it yourself. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -166,8 +112,9 @@ fun NameColourPicker(state: NameColourState, modifier: Modifier = Modifier) {
                             Box(
                                 Modifier.size(36.dp).clip(CircleShape).background(Color(swatch))
                                     .then(
-                                        if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                        else Modifier
+                                        if (selected) {
+                                            Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                                        } else Modifier
                                     )
                             )
                         }
@@ -187,7 +134,9 @@ fun NameColourPicker(state: NameColourState, modifier: Modifier = Modifier) {
                 OutlinedButton(onClick = { state.useOwnName = !state.useOwnName }, modifier = modifier) {
                     if (!state.useOwnName) Icon(Icons.Default.Edit, null, modifier = Modifier.size(18.dp))
                     Text(
-                        stringResource(if (state.useOwnName) Res.string.looks_flower_name else Res.string.looks_own_name),
+                        stringResource(
+                            if (state.useOwnName) Res.string.looks_flower_name else Res.string.looks_own_name
+                        ),
                         modifier = Modifier.padding(start = if (state.useOwnName) 0.dp else 6.dp),
                     )
                 }

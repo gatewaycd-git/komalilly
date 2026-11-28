@@ -122,7 +122,9 @@ class NamesAndColoursTest {
         repos.userRepository.save(user("home-user", home.id))
         repos.userRepository.save(user("other-user", other.id))
         repos.libraryRepository.save(LocalDevice.newLibrary("Home Comics", "/nowhere/a").copy(mediaServerId = home.id))
-        repos.libraryRepository.save(LocalDevice.newLibrary("Other Comics", "/nowhere/b").copy(mediaServerId = other.id))
+        repos.libraryRepository.save(
+            LocalDevice.newLibrary("Other Comics", "/nowhere/b").copy(mediaServerId = other.id)
+        )
         val libraryApi = env.offline.komgaApi.libraryApi
 
         repos.offlineSettingsRepository.putUserId(KomgaUserId("home-user"))
@@ -154,7 +156,9 @@ class NamesAndColoursTest {
         repos.userRepository.save(user("home-user", home.id))
         repos.userRepository.save(user("other-user", other.id))
         repos.libraryRepository.save(LocalDevice.newLibrary("Home Comics", "/nowhere/a").copy(mediaServerId = home.id))
-        repos.libraryRepository.save(LocalDevice.newLibrary("Other Comics", "/nowhere/b").copy(mediaServerId = other.id))
+        repos.libraryRepository.save(
+            LocalDevice.newLibrary("Other Comics", "/nowhere/b").copy(mediaServerId = other.id)
+        )
         // last used offline: the other server's account
         repos.offlineSettingsRepository.putUserId(KomgaUserId("other-user"))
         val copy = env.offline.copyKomgaApi!!.libraryApi

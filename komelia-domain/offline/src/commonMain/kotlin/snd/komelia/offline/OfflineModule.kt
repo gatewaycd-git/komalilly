@@ -239,7 +239,9 @@ abstract class OfflineModule(
              * fork: where the account is read when listing libraries (the flows follow a moment late); null for a
              * fixed account
              */
-            currentAccount: (suspend () -> KomgaUserId)? = { repositories.offlineSettingsRepository.getUserId().first() },
+            currentAccount: (suspend () -> KomgaUserId)? = {
+                repositories.offlineSettingsRepository.getUserId().first()
+            },
         ) =
             OfflineKomgaApi(
             actuatorApi = OfflineActuatorApi(),

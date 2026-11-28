@@ -148,20 +148,9 @@ class LoginViewModel(
         this.hasLanPermission.value = hasLanPermission
 
         if (state.value !is Uninitialized) return
-        screenModelScope.launch {
-            runCatching {
-                val current = settingsRepository.getServerUrl().first()
-                val kept = savedServers?.let { it.refresh(); it.all.value }.orEmpty()
-                signedInElsewhere.value = kept.filter { it.signedIn && it.url != current && hasSignIn(it.url) }
-            }
-        }
+        loadSignedInElsewhere()
         if (addingServer) {
-            screenModelScope.launch {
-                addingFrom.value = settingsRepository.getServerUrl().first() to settingsRepository.getCurrentUser().first()
-                url.value = ""
-                user.value = ""
-                mutableState.value = LoadState.Error(RuntimeException("Adding a server"))
-            }
+            startAddingServer()
             return
         }
 
@@ -192,28 +181,44 @@ class LoginViewModel(
             val lastOffline = offlineSettingsRepository?.getUserId()?.first()
             offlineUser.value = offlineServer?.let { offlineUsers.accountOf(it.id, lastOffline, lastSignIn) }
             val isOffline = offlineSettingsRepository?.getOfflineMode()?.first() ?: false
-
-            when (platform) {
-                MOBILE, DESKTOP -> {
-                    if (isOffline || cookie != null || apiKeyStore.apiKey != null) {
-                        mutableState.value = LoadState.Loading
-                        tryAutologin()
-                    } else {
-                        mutableState.value = LoadState.Error(RuntimeException("Not logged in"))
-                    }
-                }
-
-                WEB_KOMF -> {
-                    if(apiKeyStore.apiKey!=null) {
-                        mutableState.value = LoadState.Loading
-                        tryAutologin()
-                    }else{
-                        mutableState.value = LoadState.Error(RuntimeException("Not logged in"))
-                    }
-                }
-            }
+            signInByItselfOrAsk(isOffline, cookie)
         }
     }
+
+    /** fork (several servers, step 1): the other servers still signed in, for "Switch to …" on these pages. */
+    private fun loadSignedInElsewhere() = screenModelScope.launch {
+        runCatching {
+            val current = settingsRepository.getServerUrl().first()
+            val kept = savedServers?.let { it.refresh(); it.all.value }.orEmpty()
+            signedInElsewhere.value = kept.filter { it.signedIn && it.url != current && hasSignIn(it.url) }
+        }
+    }
+
+    /** fork (several servers, step 1): "Another Komga server": an empty form; Back returns to the server before. */
+    private fun startAddingServer() = screenModelScope.launch {
+        val previousUrl = settingsRepository.getServerUrl().first()
+        addingFrom.value = previousUrl to settingsRepository.getCurrentUser().first()
+        url.value = ""
+        user.value = ""
+        mutableState.value = LoadState.Error(RuntimeException("Adding a server"))
+    }
+
+    /** At start: signs in by itself with the kept sign-in (or offline), else shows the sign-in pages. */
+    private suspend fun signInByItselfOrAsk(isOffline: Boolean, cookie: String?) {
+        val byItself = when (platform) {
+            MOBILE, DESKTOP -> isOffline || hasKeptSignIn(cookie)
+            WEB_KOMF -> apiKeyStore.apiKey != null
+        }
+        if (byItself) {
+            mutableState.value = LoadState.Loading
+            tryAutologin()
+        } else {
+            mutableState.value = LoadState.Error(RuntimeException("Not logged in"))
+        }
+    }
+
+    /** fork: a sign-in to sign in with by itself: the cookie, or (several servers, step 1) an API key kept here. */
+    private fun hasKeptSignIn(cookie: String?) = cookie != null || apiKeyStore.apiKey != null
 
     /** A sign-in is kept for [url] (a cookie or an API key), not only marked so. */
     private suspend fun hasSignIn(url: String) =

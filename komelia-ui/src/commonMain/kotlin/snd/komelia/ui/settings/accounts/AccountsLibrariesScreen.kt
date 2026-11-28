@@ -111,7 +111,7 @@ import snd.komelia.ui.common.looks.LookDot
 import snd.komelia.ui.common.looks.NameColourDialog
 import snd.komelia.ui.common.looks.OnLookColour
 import snd.komelia.ui.common.looks.lookColour
-import androidx.compose.material3.Button
+import snd.komelia.ui.common.components.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.graphics.Color
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_server
@@ -374,7 +374,8 @@ private fun KomgaCard(
     Surface(
         shape = cornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(if (showingNow) 2.dp else 1.dp, if (showingNow) colour else MaterialTheme.colorScheme.outlineVariant),
+        border = if (showingNow) BorderStroke(2.dp, colour)
+        else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -561,8 +562,9 @@ private fun OtherServerCard(
 /** "Showing now" (the server shown) or "Signed in" (another one) in a card's top right corner. */
 @Composable
 private fun StatusTag(label: String, strong: Boolean) {
-    val container = if (strong) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
-    val content = if (strong) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val colors = MaterialTheme.colorScheme
+    val container = if (strong) colors.primaryContainer else colors.surfaceContainerHighest
+    val content = if (strong) colors.onPrimaryContainer else colors.onSurfaceVariant
     Text(
         label,
         style = MaterialTheme.typography.labelMedium,

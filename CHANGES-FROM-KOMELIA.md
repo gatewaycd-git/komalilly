@@ -1063,3 +1063,8 @@ automated tests, they are named.
   starts on the colour something is shown in. Spin again and Name it yourself sit one under the other in a narrow
   dialog (a phone held upright). A folder of libraries' libraries are listed A–Z in the library menu. Checked on the
   tablet and phone emulators, with a second Komga server. Test: `FlowersTest`.
+- **Several servers, step 1: the code checks.** CI's lint check (detekt) failed on the merge: long lines, the stock
+  Material buttons where the app has its own (its button shape follows Appearance), a file named unlike its class,
+  and the sign-in start grown too complex. The picker is split into `NameColourState.kt` and `NameColourPicker.kt`,
+  and the sign-in start's steps are functions of their own (`loadSignedInElsewhere`, `startAddingServer`,
+  `signInByItselfOrAsk`). Nothing on screen changes, except that the new buttons now follow the button shape setting.
