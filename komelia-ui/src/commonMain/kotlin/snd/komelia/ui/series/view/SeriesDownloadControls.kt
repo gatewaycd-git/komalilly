@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
-import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.heartbeat.isServerUnreachable
 import snd.komelia.ui.common.isLocalLibrary
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu_done
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_menu
@@ -78,7 +78,7 @@ fun SeriesDownloadControls(
     val downloaded = downloadedBooksCount ?: 0
     val isOffline = LocalOfflineMode.current.collectAsState().value
     // downloading needs the server
-    val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+    val serverUnreachable = isServerUnreachable(series.libraryId)
     val canDownload = offered && !isOffline && !serverUnreachable && !unavailable && downloaded < series.booksCount
     val canDelete = offered && downloaded > 0
     // unread = not finished (unread or in progress); only offered when it differs from the whole series

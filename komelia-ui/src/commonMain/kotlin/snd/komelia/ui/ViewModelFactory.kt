@@ -509,6 +509,7 @@ class ViewModelFactory(
             authState = dependencies.komgaSharedState,
             notifications = dependencies.appNotifications,
             bookApi = komgaApi.bookApi,
+            connections = dependencies.offlineDependencies?.serverConnections,
         )
     }
 

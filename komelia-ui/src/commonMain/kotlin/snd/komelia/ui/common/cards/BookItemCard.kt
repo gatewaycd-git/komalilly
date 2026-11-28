@@ -5,7 +5,7 @@ import snd.komelia.settings.model.BadgeKind
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_new
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_read
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_title
-import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.heartbeat.isServerUnreachable
 import snd.komelia.ui.heartbeat.guardBookClick
 
 import androidx.compose.foundation.Canvas
@@ -251,7 +251,7 @@ private fun BookImageOverlay(
 @Composable
 fun isUnavailableOffline(book: KomeliaBook): Boolean {
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+    val serverUnreachable = isServerUnreachable(book.libraryId)
     return (isOffline || serverUnreachable) && !book.downloaded
 }
 

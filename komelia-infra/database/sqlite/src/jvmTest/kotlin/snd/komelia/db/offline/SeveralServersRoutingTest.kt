@@ -32,6 +32,7 @@ import snd.komelia.api.RemoteUserApi
 import snd.komelia.offline.server.ConnectionTimings
 import snd.komelia.offline.server.ItemOwnerRepository
 import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.ServerConnection
 import snd.komelia.offline.server.ServerConnection.Status
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.offline.sync.model.DownloadEvent
@@ -545,6 +546,79 @@ class SeveralServersRoutingTest {
         assertTrue(api.bookApi.isContentLocal(friendBookId))
         assertEquals(5, api.bookApi.getBookPages(friendBookId).size)
         assertEquals("friend-b1 001.jpg", api.bookApi.getPage(friendBookId, 1).decodeToString())
+    }
+
+    /** What the app reads through while the server shown is down and another answers (see AppModule). */
+    private fun withoutShownServer() = LocalRoutingApi(
+        current = env.offline.komgaApi,
+        local = checkNotNull(env.offline.localKomgaApi),
+        lookup = localLookup,
+        device = env.offline.copyKomgaApi,
+        others = others,
+    )
+
+    private suspend fun shownServerGoesDown() {
+        home.switchOff()
+        repos.offlineSettingsRepository.putUserId(KomgaUserId("home-user"))
+        env.onlineUser.value = null
+    }
+
+    @Test
+    fun whileTheShownServerIsDownTheListsStillMix() = runBlocking<Unit> {
+        bothReady()
+        shownServerGoesDown()
+        val down = withoutShownServer()
+
+        env.eventually("both servers' series") {
+            down.seriesApi.getSeriesList(allOfSeries { }, null, null).content.map { it.id.value }.toSet() ==
+                setOf("home-ser", "friend-ser")
+        }
+        assertEquals(setOf("home-lib", "friend-lib"), down.libraryApi.getLibraries().map { it.id.value }.toSet())
+    }
+
+    @Test
+    fun whileTheShownServerIsDownTheOtherOnesBooksAreReadFromIt() = runBlocking<Unit> {
+        bothReady()
+        shownServerGoesDown()
+        val down = withoutShownServer()
+
+        assertEquals("friend-b1 page 1", down.bookApi.getPage(friendBookId, 1).decodeToString())
+        down.bookApi.markReadProgress(friendBookId, KomgaBookReadProgressUpdateRequest(page = 2))
+        assertEquals(2, friendBook.pageRead)
+        assertEquals("Garden Walls", down.seriesApi.getOneSeries(KomgaSeriesId("home-ser")).metadata.title)
+    }
+
+    @Test
+    fun whetherAnotherServerAnswersFollowsIt() = runBlocking<Unit> {
+        bothReady()
+        assertTrue(connections.othersAnswer.first())
+        assertEquals(false, connections.isOtherServerDown(friendBookId))
+        assertEquals(null, connections.isOtherServerDown(KomgaBookId("home-b1")))
+
+        friend.switchOff()
+        env.eventually("no other answers") { !connections.othersAnswer.first() }
+        assertEquals(true, connections.isOtherServerDown(friendBookId))
+
+        friend.switchOn()
+        env.eventually("it answers again") { connections.othersAnswer.first() }
+    }
+
+    @Test
+    fun theTroubleToShowFollowsEachServer() = runBlocking<Unit> {
+        bothReady()
+        assertEquals(emptyMap(), connections.troubles.first())
+
+        friend.switchOff()
+        env.eventually("not answering") {
+            connections.troubles.first() == mapOf(friend.url to ServerConnection.Trouble.NOT_ANSWERING)
+        }
+        friend.signInAccepted = false
+        friend.switchOn()
+        env.eventually("sign in again") {
+            connections.troubles.first() == mapOf(friend.url to ServerConnection.Trouble.SIGN_IN_AGAIN)
+        }
+        friend.signInAccepted = true
+        env.eventually("nothing to say") { connections.troubles.first().isEmpty() }
     }
 
     // ---------------------------------------------------------------------------------------------- downloads

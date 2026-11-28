@@ -54,7 +54,9 @@ fun ServerHeartbeatDialogs(state: ServerHeartbeatState, navigator: Navigator) {
             state.notifyWhileReading(if (autoOfflineSetting == true) noticeAuto else noticeAsk)
         }
     }
-    if (inSettings || readingQuietly) return
+    // fork (several servers, step 5): another server answers, so the app goes on and the bar says which one doesn't
+    val goesOn = state.othersAnswer.collectAsState(false).value
+    if (inSettings || readingQuietly || goesOn) return
 
     if (heartbeat.serverUnreachable) {
         var canGoOffline by remember { mutableStateOf<Boolean?>(null) }

@@ -34,7 +34,7 @@ import snd.komelia.ui.common.cards.CoverElevation
 import snd.komelia.ui.common.cards.CoverShape
 import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.LocalHideLibraryTools
-import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.heartbeat.isServerUnreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_large_file_hint
 import snd.komelia.ui.common.cards.unavailableCaption
 import snd.komelia.ui.common.components.ScreenBackButton
@@ -375,7 +375,7 @@ internal fun BookMainInfo(
                     )
                 }
                 // downloading needs the server
-                val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+                val serverUnreachable = isServerUnreachable(book.libraryId)
                 // fork: a local book is its own file: nothing to download or delete
                 val local = isLocalLibrary(book.libraryId)
                 val needsDownload = !book.downloaded || book.isLocalFileOutdated

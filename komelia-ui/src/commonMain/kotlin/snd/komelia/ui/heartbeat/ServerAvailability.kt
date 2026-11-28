@@ -40,6 +40,8 @@ import snd.komelia.heartbeat.HeartbeatState
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komelia.offline.server.ServerConnection.Trouble
+import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.series.KomgaSeriesId
 
@@ -94,16 +96,14 @@ class ServerAvailability(
     var blocked by mutableStateOf<UnavailableItem?>(null)
         private set
 
-    /** Server down or offline: only what's on this device opens (user, 2026-11-19). */
-    private val serverOutOfReach get() = unreachable.value || isOffline.value
-
-    fun openBook(book: KomeliaBook, open: () -> Unit) {
-        if (serverOutOfReach && !book.downloaded) blocked = UnavailableItem.BOOK
+    /** [unreachable]: its server is down (or offline mode): only what's on this device opens (user, 2026-11-19). */
+    fun openBook(book: KomeliaBook, unreachable: Boolean, open: () -> Unit) {
+        if ((unreachable || isOffline.value) && !book.downloaded) blocked = UnavailableItem.BOOK
         else open()
     }
 
-    suspend fun openSeries(seriesId: KomgaSeriesId, open: () -> Unit) {
-        if (serverOutOfReach && !hasDownloads(seriesId)) blocked = UnavailableItem.SERIES
+    suspend fun openSeries(seriesId: KomgaSeriesId, unreachable: Boolean, open: () -> Unit) {
+        if ((unreachable || isOffline.value) && !hasDownloads(seriesId)) blocked = UnavailableItem.SERIES
         else open()
     }
 
@@ -127,6 +127,22 @@ class ServerAvailability(
 val LocalServerAvailability = staticCompositionLocalOf<ServerAvailability?> { null }
 
 /**
+ * Whether the server [libraryId]'s library is on can't be reached now (several servers, step 5): one server's trouble
+ * greys out its own items only. Online only; offline mode is for everything.
+ */
+@Composable
+fun isServerUnreachable(libraryId: KomgaLibraryId): Boolean {
+    val kinds = LocalLibraryKinds.current
+    val other = kinds.otherServers[libraryId]
+    val shownUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+    if (other == null) return shownUnreachable && libraryId !in kinds.localIds
+    return when (kinds.troubles[other.url]) {
+        Trouble.NOT_ANSWERING, Trouble.SIGN_IN_AGAIN -> true
+        Trouble.GETTING_ITS_LIST, null -> false
+    }
+}
+
+/**
  * Wraps a book card's click so it can't open a page that needs the unreachable server: a Komga book that isn't
  * downloaded (user, 2026-11-19). Books in a local library are on this device and always open.
  */
@@ -134,7 +150,8 @@ val LocalServerAvailability = staticCompositionLocalOf<ServerAvailability?> { nu
 fun guardBookClick(book: KomeliaBook, onClick: (() -> Unit)?): (() -> Unit)? {
     val availability = LocalServerAvailability.current ?: return onClick
     if (onClick == null || isLocalLibrary(book.libraryId)) return onClick
-    return { availability.openBook(book, onClick) }
+    val unreachable = isServerUnreachable(book.libraryId)
+    return { availability.openBook(book, unreachable, onClick) }
 }
 
 /**
@@ -146,7 +163,8 @@ fun guardSeriesClick(seriesId: KomgaSeriesId, libraryId: KomgaLibraryId, onClick
     val availability = LocalServerAvailability.current ?: return onClick
     if (onClick == null || isLocalLibrary(libraryId)) return onClick
     val coroutineScope = rememberCoroutineScope()
-    return { coroutineScope.launch { availability.openSeries(seriesId, onClick) } }
+    val unreachable = isServerUnreachable(libraryId)
+    return { coroutineScope.launch { availability.openSeries(seriesId, unreachable, onClick) } }
 }
 
 /** App-wide; placed next to [ServerHeartbeatDialogs] in the root navigator's content. */

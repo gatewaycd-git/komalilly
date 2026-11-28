@@ -49,7 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalLibraries
 import snd.komelia.ui.LocalOfflineMode
-import snd.komelia.ui.heartbeat.LocalServerAvailability
+import snd.komelia.ui.heartbeat.isServerUnreachable
 import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.offset
@@ -306,6 +306,6 @@ private fun SeriesDetails(series: KomeliaSeries) {
 @Composable
 private fun isUnavailableOffline(series: KomeliaSeries): Boolean {
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
+    val serverUnreachable = isServerUnreachable(series.libraryId)
     return (isOffline || serverUnreachable) && !isLocalLibrary(series.libraryId)
 }

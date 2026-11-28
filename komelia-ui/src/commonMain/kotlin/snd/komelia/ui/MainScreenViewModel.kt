@@ -46,6 +46,7 @@ import snd.komelia.ui.readlist.ReadListScreen
 import snd.komelia.ui.series.SeriesScreen
 import snd.komelia.ui.topbar.NotificationsState
 import snd.komelia.ui.topbar.SearchBarState
+import snd.komelia.ui.topbar.ServersInTrouble
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.sse.KomgaEvent
@@ -110,6 +111,35 @@ class MainScreenViewModel(
                     ?.let { library.id to it }
             }.toMap()
         }.stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** Servers to name in the amber bar: not answering (the one shown too, while the app goes on without it). */
+    private val shownDownButOthersAnswer = combine(
+        serverHeartbeat?.state?.map { it.serverDown } ?: flowOf(false),
+        serverConnections?.othersAnswer ?: flowOf(false),
+    ) { down, othersAnswer -> down && othersAnswer }
+    val goesOnWithoutShown: StateFlow<Boolean> =
+        shownDownButOthersAnswer.stateIn(screenModelScope, SharingStarted.Eagerly, false)
+
+    private val savedServerList = savedServers?.all ?: flowOf(emptyList())
+    val serversInTrouble: StateFlow<ServersInTrouble> = combine(
+        serverConnections?.troubles ?: flowOf(emptyMap()), savedServerList, shownDownButOthersAnswer, this.serverUrl,
+    ) { troubles, saved, shownDown, shown ->
+        fun name(url: String) =
+            saved.firstOrNull { it.url == url }?.name ?: url.substringAfter("://").substringBefore("/")
+        ServersInTrouble(
+            notAnswering = listOfNotNull(shown.takeIf { shownDown }).plus(
+                troubles.filterValues { it == ServerConnection.Trouble.NOT_ANSWERING }.keys
+            ).map { name(it) }.sorted(),
+            signInAgain = troubles.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
+                .map { name(it) }.sorted(),
+        )
+    }.stateIn(screenModelScope, SharingStarted.Eagerly, ServersInTrouble())
+
+    /** "Try again" on the bar: every server is asked now. */
+    val askServersAgain: () -> Unit = {
+        serverConnections?.wake()
+        serverHeartbeat?.wake()
+    }
 
     /** How the servers that aren't shown are doing, by address, where there is something to say. */
     val serverTroubles: StateFlow<Map<String, ServerConnection.Trouble>> =

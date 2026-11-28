@@ -342,9 +342,9 @@ abstract class OfflineModule(
         // another server's after switching)
         // fork (several servers, step 4): and as the account on every other server signed in to, in one list
         val copyUserId: StateFlow<KomgaUserId> = combine(
-            signIn, savedServers.all, serverConnections.users,
-        ) { signIn, _, _ -> signIn }
-            .map { signIn -> signIn?.let { accountsTogether(it, serverConnections) } ?: OfflineUser.ROOT }
+            signIn, savedServers.all, serverConnections.users, onlineServerUrl,
+        ) { signIn, _, _, shown -> signIn to shown }
+            .map { (signIn, shown) -> accountsTogether(signIn, shown, serverConnections) }
             .stateIn(moduleScope, SharingStarted.Eagerly, OfflineUser.ROOT)
         val copyServerFlow = copyUserId
             .map { repositories.mediaServerRepository.findByUserId(it) }
@@ -530,14 +530,21 @@ abstract class OfflineModule(
     }
 
     /** The account signed in on the server shown and the one on every other server signed in to, read as one. */
-    private suspend fun accountsTogether(signIn: ServerSignIn, connections: ServerConnections): KomgaUserId {
+    private suspend fun accountsTogether(
+        signIn: ServerSignIn?,
+        shownUrl: String,
+        connections: ServerConnections,
+    ): KomgaUserId {
+        // the server shown doesn't answer (step 5): the account used on it, so its items keep their place
+        val shown = signIn?.user?.id ?: repositories.mediaServerRepository.findByUrl(shownUrl)
+            ?.takeIf { it.signedIn }?.let { accountOn(it.id, connections) }
         val others = repositories.mediaServerRepository.findAll()
-            .filter { it.signedIn && it.url != signIn.url }
+            .filter { it.signedIn && it.url != (signIn?.url ?: shownUrl) }
             .mapNotNull { server ->
                 val answering = connections.all.value[server.url]?.user?.value?.id
                 answering ?: accountOn(server.id, connections)
             }
-        return AccountsTogether.idOf(listOf(signIn.user.id) + others)
+        return AccountsTogether.idOf(listOfNotNull(shown) + others)
     }
 
     /** Komga's user ids are random: the same one under another address signed in to is the same server. */

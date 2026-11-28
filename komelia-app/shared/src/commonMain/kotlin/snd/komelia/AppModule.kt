@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.api.OtherServerApis
 import snd.komelia.api.OtherServers
@@ -301,9 +302,17 @@ abstract class AppModule {
         val others = otherServers(ktor)
         val othersWithoutCache = otherServers(ktorWithoutCache)
 
-        val komgaApi = useOfflineData.map { offline ->
-            if (offline && offlineModule != null)
-                offlineModule.komgaApi.routedLocally(offlineModule, localLookup, others)
+        // fork (several servers, step 5): only the server shown is down: its items are read from the device, and lists
+        // still mix it with the servers that answer
+        val othersAnswer = (offlineModule?.serverConnections?.othersAnswer ?: flowOf(false))
+            .stateIn(initScope, SharingStarted.Eagerly, false)
+        val dataSource = combine(useOfflineData, isOffline, othersAnswer) { offlineData, offline, othersAnswer ->
+            DataSource(fromDevice = offlineData, mixed = offlineData && !offline && othersAnswer)
+        }.distinctUntilChanged()
+
+        val komgaApi = dataSource.map { source ->
+            if (source.fromDevice && offlineModule != null)
+                offlineModule.komgaApi.routedLocally(offlineModule, localLookup, others, online = source.mixed)
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactory,
                 offlineRepositories = offlineRepositories,
@@ -318,9 +327,11 @@ abstract class AppModule {
             ).routedLocally(offlineModule, localLookup, others, online = true)
         }.stateIn(initScope)
 
-        val komgaNoRemoteCacheApi = useOfflineData.map { offline ->
-            if (offline && offlineModule != null)
-                offlineModule.komgaApi.routedLocally(offlineModule, localLookup, othersWithoutCache)
+        val komgaNoRemoteCacheApi = dataSource.map { source ->
+            if (source.fromDevice && offlineModule != null)
+                offlineModule.komgaApi.routedLocally(
+                    offlineModule, localLookup, othersWithoutCache, online = source.mixed,
+                )
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactoryNoCache,
                 offlineRepositories = offlineRepositories,
@@ -374,8 +385,10 @@ abstract class AppModule {
             // only with "Go offline automatically" on; with it off the user is offered "Go offline" instead
             serverHeartbeat.state.map { it.serverDown }
                 .combine(offlineRepositories.offlineSettingsRepository.getAutoOfflineOnStartup()) { down, auto ->
-                    down && auto
+                    down to auto
                 }
+                // fork (several servers, step 5): with another server answering the app just goes on
+                .combine(othersAnswer) { (down, auto), othersAnswer -> down && (auto || othersAnswer) }
                 .distinctUntilChanged()
                 .onEach { down ->
                     if (!down) {
@@ -621,8 +634,11 @@ abstract class AppModule {
     protected abstract fun createKtorClientWithoutCache(): HttpClient
 
 
-    /** fork: wraps [this] so local libraries go to the device's own data (see [LocalRoutingApi]). */
+    /** Where lists are read: [fromDevice] (offline or server down), [mixed] with other servers that answer. */
+    private data class DataSource(val fromDevice: Boolean, val mixed: Boolean)
+
     /**
+     * fork: wraps [this] so local libraries go to the device's own data (see [LocalRoutingApi]).
      * fork: local libraries read from the device; online, "All libraries" too (with the Komga copy) when there are
      * local libraries. Offline, lists keep to the downloads.
      */

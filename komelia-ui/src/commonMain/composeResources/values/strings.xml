@@ -106,6 +106,13 @@
     <string name="library_tick">Show %1$s too</string>
     <string name="library_on_this_device">Folder on this device</string>
     <string name="library_add_on">Add library on %1$s</string>
+    <string name="servers_and">%1$s and %2$s</string>
+    <string name="servers_bar_one_down">%1$s isn't answering. Its books that aren't on this device are greyed out.</string>
+    <string name="servers_bar_several_down">%1$s aren't answering. Their books that aren't on this device are greyed out.</string>
+    <string name="servers_bar_sign_in_again">%1$s needs you to sign in again.</string>
+    <string name="servers_bar_try_again">Try again</string>
+    <string name="servers_bar_sign_in">Sign in</string>
+    <string name="servers_bar_dismiss">Hide this</string>
     <string name="server_not_answering">Not answering</string>
     <string name="server_sign_in_again">Sign in again</string>
     <string name="server_getting_list">Getting its list</string>

@@ -76,6 +76,20 @@ class ServerConnections(
         else combine(all.values.map { connection -> connection.user.map { connection.url to it?.id } }) { it.toMap() }
     }.distinctUntilChanged()
 
+    /** Whether a server other than the one shown answers: the app then goes on while the shown one doesn't. */
+    val othersAnswer: Flow<Boolean> = combine(users, shownUrl) { users, shown ->
+        users.any { (url, user) -> url != shown && user != null }
+    }.distinctUntilChanged()
+
+    /**
+     * Whether a book can't be had from its server now: that isn't the one shown, and it doesn't answer. Null when it's
+     * the one shown (or nothing is known about the book).
+     */
+    suspend fun isOtherServerDown(id: KomgaBookId): Boolean? {
+        val connection = ofBook(id).takeUnless { it.isShown } ?: return null
+        return connection.user.value == null
+    }
+
     /** How the servers that aren't shown are doing, by address, where there is something to say. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val troubles: Flow<Map<String, ServerConnection.Trouble>> = connections.flatMapLatest { all ->

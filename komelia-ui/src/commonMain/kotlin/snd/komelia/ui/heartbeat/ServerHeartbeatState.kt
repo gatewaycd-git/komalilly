@@ -2,7 +2,10 @@
 package snd.komelia.ui.heartbeat
 
 import cafe.adriel.voyager.navigator.Navigator
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
+import snd.komelia.offline.server.ServerConnections
 import kotlinx.coroutines.flow.first
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
@@ -28,7 +31,12 @@ class ServerHeartbeatState(
     private val authState: KomgaAuthenticationState,
     private val notifications: AppNotifications,
     private val bookApi: KomgaBookApi,
+    /** fork (several servers, step 5): the other servers signed in to */
+    private val connections: ServerConnections? = null,
 ) {
+    /** Whether another server answers: the app goes on by itself, with nothing to ask. */
+    val othersAnswer: Flow<Boolean> = connections?.othersAnswer ?: flowOf(false)
+
     val state: StateFlow<HeartbeatState> = heartbeat.state
 
     /** "Go offline automatically": the app switches to the downloads by itself after the retry phase. */
@@ -49,6 +57,7 @@ class ServerHeartbeatState(
     suspend fun isBookUnavailable(bookId: KomgaBookId): Boolean {
         if (offlineSettingsRepository.getOfflineMode().first()) return false
         if (bookApi.isContentLocal(bookId)) return false
+        connections?.isOtherServerDown(bookId)?.let { return it }
         if (heartbeat.state.value.serverReachable == true) return false
         return !heartbeat.checkNow()
     }
