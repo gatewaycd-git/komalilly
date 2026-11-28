@@ -8,6 +8,9 @@ import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.book.KomgaBookId
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import snd.komga.client.user.KomgaUserId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CoroutineScope
@@ -65,6 +68,13 @@ class ServerConnections(
     @OptIn(ExperimentalCoroutinesApi::class)
     val backgroundEvents: Flow<KomgaEvent> =
         connections.flatMapLatest { all -> all.values.map { it.backgroundEvents }.merge() }
+
+    /** Who is signed in on each server that answers now, by its address. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val users: Flow<Map<String, KomgaUserId?>> = connections.flatMapLatest { all ->
+        if (all.isEmpty()) flowOf(emptyMap())
+        else combine(all.values.map { connection -> connection.user.map { connection.url to it?.id } }) { it.toMap() }
+    }.distinctUntilChanged()
 
     /** The connection that takes care of a book: its server's, when signed in there; otherwise the one shown. */
     suspend fun ofBook(id: KomgaBookId): ServerConnection = of(owners.ofBook(id))

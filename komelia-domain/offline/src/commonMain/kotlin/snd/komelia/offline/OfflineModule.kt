@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import snd.komelia.offline.user.model.AccountsTogether
 import kotlinx.coroutines.flow.stateIn
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineActions
@@ -338,8 +340,11 @@ abstract class OfflineModule(
         // book included (all can be read: from Komga or from this device)
         // fork (several servers): read as the account signed in now, not the one last used offline (which can be
         // another server's after switching)
-        val copyUserId: StateFlow<KomgaUserId> = signIn
-            .map { it?.user?.id ?: OfflineUser.ROOT }
+        // fork (several servers, step 4): and as the account on every other server signed in to, in one list
+        val copyUserId: StateFlow<KomgaUserId> = combine(
+            signIn, savedServers.all, serverConnections.users,
+        ) { signIn, _, _ -> signIn }
+            .map { signIn -> signIn?.let { accountsTogether(it, serverConnections) } ?: OfflineUser.ROOT }
             .stateIn(moduleScope, SharingStarted.Eagerly, OfflineUser.ROOT)
         val copyServerFlow = copyUserId
             .map { repositories.mediaServerRepository.findByUserId(it) }
@@ -522,6 +527,17 @@ abstract class OfflineModule(
         val offline = repositories.offlineSettingsRepository.getUserId().first()
         val accounts = repositories.userRepository.findAll()
         return accounts.accountOf(server, online ?: offline, row.username)?.id
+    }
+
+    /** The account signed in on the server shown and the one on every other server signed in to, read as one. */
+    private suspend fun accountsTogether(signIn: ServerSignIn, connections: ServerConnections): KomgaUserId {
+        val others = repositories.mediaServerRepository.findAll()
+            .filter { it.signedIn && it.url != signIn.url }
+            .mapNotNull { server ->
+                val answering = connections.all.value[server.url]?.user?.value?.id
+                answering ?: accountOn(server.id, connections)
+            }
+        return AccountsTogether.idOf(listOf(signIn.user.id) + others)
     }
 
     /** Komga's user ids are random: the same one under another address signed in to is the same server. */

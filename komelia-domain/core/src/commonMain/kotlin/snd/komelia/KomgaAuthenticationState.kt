@@ -2,6 +2,8 @@
 package snd.komelia
 
 import snd.komelia.offline.server.ServerSignIn
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,6 +13,8 @@ import snd.komelia.komga.api.KomgaUserApi
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.user.KomgaUser
+
+private val logger = KotlinLogging.logger { }
 
 class KomgaAuthenticationState(
     private val userApi: StateFlow<KomgaUserApi>,
@@ -58,6 +62,18 @@ class KomgaAuthenticationState(
     fun updateLibraries(libraries: List<KomgaLibrary>) {
         _allLibraries.value = libraries
         publishLibraries()
+    }
+
+    /** fork (several servers): the library list again, once signed in; a failure keeps the list there is. */
+    suspend fun refreshLibraries() {
+        if (_authenticationState.value != DataState.Loaded) return
+        try {
+            updateLibraries(libraryApi.value.getLibraries())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "The library list was not refreshed" }
+        }
     }
 
     fun reset() {

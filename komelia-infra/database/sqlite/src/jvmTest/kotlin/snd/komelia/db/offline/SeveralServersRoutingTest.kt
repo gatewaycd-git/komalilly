@@ -37,6 +37,9 @@ import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komga.client.KomgaClientFactory
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.book.KomgaReadStatus
+import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.KomgaSort
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.search.allOfSeries
@@ -96,6 +99,7 @@ class SeveralServersRoutingTest {
         isOffline = env.isOffline,
         online = { remote(it.clients) },
         fromDevice = env.offline.deviceApiOf,
+        copiesKept = { repos.offlineSettingsRepository.getKomgaCopyEnabled().first() },
     )
 
     /** The app's API with home shown, as AppModule builds it. */
@@ -170,6 +174,7 @@ class SeveralServersRoutingTest {
 
     private val friendBookId = KomgaBookId("friend-b1")
     private val friendSeriesId = KomgaSeriesId("friend-ser")
+    private val homeLibraryId = KomgaLibraryId("home-lib")
     private val friendLibraryId = KomgaLibraryId("friend-lib")
 
     private suspend fun progress(book: FakeKomga.Book, user: String) =
@@ -227,16 +232,141 @@ class SeveralServersRoutingTest {
     }
 
     @Test
-    fun aListOfTheShownServerOrOfEverythingIsStillTheShownServers() = runBlocking<Unit> {
+    fun aListOfTheShownServersLibraryIsStillTheShownServers() = runBlocking<Unit> {
         bothReady()
 
-        val homeOnly = allOfSeries { library { isEqualTo(KomgaLibraryId("home-lib")) } }
+        val homeOnly = allOfSeries { library { isEqualTo(homeLibraryId) } }
         val named = api.seriesApi.getSeriesList(homeOnly, null, null)
-        val all = api.seriesApi.getSeriesList(allOfSeries { }, null, null)
 
         assertEquals(listOf("home-ser"), named.content.map { it.id.value })
-        assertEquals(listOf("home-ser"), all.content.map { it.id.value })
+        assertEquals(1, asked(home).size)
         assertEquals(emptyList(), asked(friend))
+    }
+
+    // ------------------------------------------------------------------------------ everything in one place
+
+    @Test
+    fun allLibrariesMixesTheServersInOrderWithoutAskingThem() = runBlocking<Unit> {
+        bothReady()
+
+        val all = api.seriesApi.getSeriesList(
+            allOfSeries { }, null, KomgaPageRequest(sort = KomgaSort.KomgaSeriesSort.byTitleAsc()),
+        )
+
+        assertEquals(listOf("Garden Walls", "Tall Grass"), all.content.map { it.metadata.title })
+        assertEquals(emptyList(), asked(home) + asked(friend))
+    }
+
+    @Test
+    fun severalLibrariesOfDifferentServersAreOneList() = runBlocking<Unit> {
+        bothReady()
+        home.library("home-other", "Not picked")
+
+        val picked = allOfSeries {
+            anyOf {
+                library { isEqualTo(homeLibraryId) }
+                library { isEqualTo(friendLibraryId) }
+            }
+        }
+        val list = api.seriesApi.getSeriesList(picked, null, null)
+
+        assertEquals(setOf("home-ser", "friend-ser"), list.content.map { it.id.value }.toSet())
+        assertEquals(2, list.totalElements)
+    }
+
+    @Test
+    fun pagesOfAMixedListNeitherRepeatNorSkip() = runBlocking<Unit> {
+        (2..9).forEach { n ->
+            home.series("home-ser$n", homeComics, "Series $n home")
+            friend.series("friend-ser$n", friendComics, "Series $n friend")
+        }
+        bothReady()
+
+        val pages = (0..3).map { page ->
+            api.seriesApi.getSeriesList(
+                allOfSeries { }, null,
+                KomgaPageRequest(pageIndex = page, size = 5, sort = KomgaSort.KomgaSeriesSort.byTitleAsc()),
+            ).content.map { it.id.value }
+        }.flatten()
+
+        assertEquals(18, pages.size)
+        assertEquals(18, pages.toSet().size)
+    }
+
+    @Test
+    fun eachServersProgressShowsInAMixedList() = runBlocking<Unit> {
+        friendBook.pageRead = 3
+        friendBook.progressModified = kotlin.time.Clock.System.now().toString()
+        homeBook.pageRead = 2
+        homeBook.progressModified = kotlin.time.Clock.System.now().toString()
+        bothReady()
+        env.eventually("both servers' progress is here") {
+            progress(friendBook, "friend-user") != null && progress(homeBook, "home-user") != null
+        }
+
+        val reading = api.bookApi.getBookList(allOfBooks { readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) } })
+
+        assertEquals(
+            mapOf("home-b1" to 2, "friend-b1" to 3),
+            reading.content.associate { it.id.value to it.readProgress?.page },
+        )
+    }
+
+    @Test
+    fun theLibraryListHoldsEveryServersLibraries() = runBlocking<Unit> {
+        bothReady()
+
+        assertEquals(listOf("home-lib", "friend-lib"), api.libraryApi.getLibraries().map { it.id.value })
+        assertEquals(emptyList(), asked(friend))
+    }
+
+    @Test
+    fun aServerThatsDownKeepsItsPlaceInTheLists() = runBlocking<Unit> {
+        bothReady()
+        friend.switchOff()
+        env.eventually("down") { status(friend) == Status.DOWN }
+
+        assertEquals(listOf("home-lib", "friend-lib"), api.libraryApi.getLibraries().map { it.id.value })
+        val all = api.seriesApi.getSeriesList(allOfSeries { }, null, null)
+        assertEquals(setOf("home-ser", "friend-ser"), all.content.map { it.id.value }.toSet())
+    }
+
+    @Test
+    fun aServerLoggedOutOfLeavesTheLists() = runBlocking<Unit> {
+        bothReady()
+        env.offline.savedServers!!.signedOut(friend.url)
+        env.eventually("gone") { friend.url !in connections.all.value }
+
+        env.eventually("out of All libraries") {
+            api.seriesApi.getSeriesList(allOfSeries { }, null, null).content.map { it.id.value } == listOf("home-ser")
+        }
+        assertEquals(listOf("home-lib"), api.libraryApi.getLibraries().map { it.id.value })
+    }
+
+    @Test
+    fun withoutTheCopyOnlyTheShownServerIsListed() = runBlocking<Unit> {
+        bothReady()
+        repos.offlineSettingsRepository.putKomgaCopyEnabled(false)
+
+        assertEquals(listOf("home-lib"), api.libraryApi.getLibraries().map { it.id.value })
+        val all = api.seriesApi.getSeriesList(allOfSeries { }, null, null)
+        assertEquals(listOf("home-ser"), all.content.map { it.id.value })
+    }
+
+    @Test
+    fun onDeckMixesTheServers() = runBlocking<Unit> {
+        homeBook.pageRead = 5
+        friendBook.pageRead = 5
+        home.book("home-b2", homeSeries, 2)
+        friend.book("friend-b2", friendSeries, 2)
+        bothReady()
+        env.eventually("both servers' progress is here") {
+            progress(friendBook, "friend-user") != null && progress(homeBook, "home-user") != null
+        }
+
+        val onDeck = api.bookApi.getBooksOnDeck(null, null).content.map { it.id.value }.toSet()
+
+        assertEquals(setOf("home-b2", "friend-b2"), onDeck)
     }
 
     @Test

@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.io.files.Path
 import kotlinx.serialization.json.Json
@@ -293,6 +294,7 @@ abstract class AppModule {
                     )
                 },
                 fromDevice = module.deviceApiOf,
+                copiesKept = { offlineRepositories.offlineSettingsRepository.getKomgaCopyEnabled().first() },
             )
         }
 
@@ -340,6 +342,14 @@ abstract class AppModule {
             serverUrl = currentServerUrl,
             signInFlow = signInFlow,
         )
+
+        // fork (several servers): a server signed in to or logged out of: its libraries come or go
+        offlineModule?.savedServers?.all
+            ?.map { servers -> servers.filter { it.signedIn }.map { it.url }.toSet() }
+            ?.distinctUntilChanged()
+            ?.drop(1)
+            ?.onEach { komgaSharedState.refreshLibraries() }
+            ?.launchIn(initScope)
 
         // pings the actual server (not the offline api) so it also detects when the server comes back
         val serverHeartbeat = offlineRepositories?.offlineSettingsRepository?.let { offlineSettings ->

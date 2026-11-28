@@ -159,12 +159,13 @@ class KomgaCopySync(
 
     /**
      * Tells the screens the copy changed, so they reload: [libraries] changed, and, when "All libraries" is read
-     * from the copy (there are local libraries), a series event for each of [series] (one per library when there
+     * from the copy (there are local libraries, or several servers), a series event for each of [series] (one per library when there
      * are many), which Home and Browse reload on.
      */
     internal suspend fun announce(series: Collection<KomgaSeriesId>, libraries: Collection<KomgaLibraryId>) {
         libraries.toSet().forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }
-        if (libraryRepository.findAllByMediaServer(LocalDevice.SERVER_ID).isEmpty()) return
+        val severalServers = servers.findAll().count { it.signedIn } > 1
+        if (!severalServers && libraryRepository.findAllByMediaServer(LocalDevice.SERVER_ID).isEmpty()) return
         val changed = series.toSet().mapNotNull { id -> seriesRepository.find(id)?.let { id to it.libraryId } }
         val events = if (changed.size <= ANNOUNCE_EACH_UP_TO) changed else changed.distinctBy { it.second }
         events.forEach { (id, library) -> komgaEvents.emit(KomgaEvent.SeriesChanged(id, library)) }

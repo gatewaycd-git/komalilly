@@ -10,6 +10,7 @@ import snd.komelia.offline.server.ServerConnection
 import snd.komelia.offline.server.ServerConnections
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesId
 
@@ -24,6 +25,8 @@ class OtherServerApis(
     private val isOffline: StateFlow<Boolean>,
     private val online: (ServerConnection) -> KomgaApi,
     private val fromDevice: suspend (serverUrl: String) -> KomgaApi?,
+    /** Whether the Komga libraries are copied to this device; without that, only the server shown can be listed. */
+    private val copiesKept: suspend () -> Boolean = { true },
 ) : OtherServers {
     private val apis = MutableStateFlow<Map<ServerConnection, KomgaApi>>(emptyMap())
 
@@ -33,6 +36,13 @@ class OtherServerApis(
     override suspend fun ofLibrary(id: KomgaLibraryId) = of(owners.ofLibrary(id))
     override suspend fun ofSeries(id: KomgaSeriesId) = of(owners.ofSeries(id))
     override suspend fun ofBook(id: KomgaBookId) = of(owners.ofBook(id))
+
+    override suspend fun libraries(): List<KomgaLibrary> {
+        if (!active || !copiesKept()) return emptyList()
+        return connections.all.value.values
+            .filterNot { it.isShown }
+            .flatMap { fromDevice(it.url)?.libraryApi?.getLibraries().orEmpty() }
+    }
 
     private suspend fun of(owner: OfflineMediaServer?): KomgaApi? {
         val connection = owner?.takeIf { it.signedIn }?.let { connections.all.value[it.url] }

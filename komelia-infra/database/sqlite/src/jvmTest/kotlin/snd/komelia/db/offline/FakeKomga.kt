@@ -402,8 +402,8 @@ class FakeKomga(
         """.trimIndent()
     }
 
-    private fun progressJson(page: Int, modified: String) = """
-        {"page":$page,"completed":false,"readDate":"$modified","created":"$DATE","lastModified":"$modified",
+    private fun progressJson(page: Int, completed: Boolean, modified: String) = """
+        {"page":$page,"completed":$completed,"readDate":"$modified","created":"$DATE","lastModified":"$modified",
         "deviceId":"","deviceName":""}
     """.trimIndent()
 
@@ -421,7 +421,7 @@ class FakeKomga(
             "number":"${book.number}","numberLock":false,"numberSort":${book.number}.0,"numberSortLock":false,
             "releaseDate":null,"releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,
             "isbn":"","isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
-            "readProgress":${book.pageRead?.let { progressJson(it, book.progressModified) } ?: "null"},"deleted":${book.deleted},"fileHash":"","oneshot":false}
+            "readProgress":${book.pageRead?.let { progressJson(it, it >= book.pages.size, book.progressModified) } ?: "null"},"deleted":${book.deleted},"fileHash":"","oneshot":false}
         """.trimIndent()
     }
 
