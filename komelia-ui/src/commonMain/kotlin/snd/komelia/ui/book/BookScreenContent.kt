@@ -9,6 +9,7 @@ import snd.komelia.ui.common.details.DetailsBody
 import snd.komelia.ui.settings.finddetails.FindDetailsBookButton
 import snd.komelia.ui.common.details.DetailsHeader
 import snd.komelia.ui.common.details.DetailsSourceTag
+import snd.komelia.ui.common.details.SeriesBackButton
 import snd.komelia.ui.series.view.summaryStyle
 import snd.komelia.ui.common.details.bookDetails
 import snd.komelia.ui.common.looks.librarySource
@@ -164,7 +165,10 @@ fun BookScreenContent(
                                 else -> MaterialTheme.typography.headlineLarge
                             },
                         )
-                        DetailsSourceTag(source) { onFilterClick(SeriesScreenFilter()) }
+                        // where it comes from, then the way back to its series
+                        DetailsSourceTag(source, { onFilterClick(SeriesScreenFilter()) }) {
+                            SeriesBackButton(book.seriesTitle, source, onParentSeriesPress)
+                        }
                     }
                 }
                 val actions: @Composable () -> Unit = {
@@ -173,7 +177,6 @@ fun BookScreenContent(
                         isLocalCopy = isLocalCopy,
                         library = library,
                         onBookReadPress = onBookReadPress,
-                        onSeriesParentSeriesPress = onParentSeriesPress,
                         onDownload = onBookDownload,
                         onDownloadDelete = onBookDownloadDelete,
                     )
@@ -289,21 +292,11 @@ private fun BookMainInfo(
     isLocalCopy: Boolean?,
     library: KomgaLibrary,
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
-    onSeriesParentSeriesPress: () -> Unit,
     onDownload: () -> Unit,
     onDownloadDelete: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // its series (the book's facts, warnings and where it comes from are in the details)
-        ElevatedButton(
-            onClick = onSeriesParentSeriesPress,
-            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-        ) {
-            Icon(Icons.AutoMirrored.Outlined.LibraryBooks, null)
-            Spacer(Modifier.width(3.dp))
-            Text(text = book.seriesTitle, textDecoration = TextDecoration.Underline)
-        }
-
+        // the way back to its series is the round button after the library pill (SeriesBackButton)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

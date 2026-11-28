@@ -134,7 +134,7 @@ fun OneshotScreenContent(
                         onDownload = onBookDownload,
                         onDownloadDelete = onBookDownloadDelete,
                         topLine = {
-                            DetailsSourceTag(source) { onLibraryClick(library) }
+                            DetailsSourceTag(source, onClick = { onLibraryClick(library) })
                         },
                     )
                 }

@@ -13,7 +13,9 @@ automated tests, they are named.
   group a row of tiles you swipe, each under a small heading), **Slim** (facts and people as one-line pills you
   swipe, the rest as chips and a list) and **Colour band** (the top of the page on a band in the colour of its server
   or folder, named at the top, with the fact tiles overlapping its edge). Where it comes from is a tag above the
-  title, the name level with the cover's top; the menu (⋮) and edit pencil are in the top bar's right corner. The
+  title, the name level with the cover's top; on a book page a third pill after them, in the same look with the series
+  icon and the series' name, goes back to its series (it replaces the big series button). The menu (⋮) and edit
+  pencil are in the top bar's right corner. The
   description has taller lines and more room around it. On a series page the details are behind a **Details** tab beside
   **Books** (Books first, the same chips as Browse's Series | Books); with Colour band the facts stay on the band. Replaces the series page's chips and "Publisher / Genres / Writers"
   rows and the book page's "Release date:" rows and info column (`BookInfoContent.kt` removed). Test:

@@ -26,6 +26,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_back_to_series
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -64,13 +68,51 @@ val LocalDetailsLayout = staticCompositionLocalOf { DetailsLayout.SWIPE_ROWS }
 private val BandOverlap = 36.dp
 
 /**
- * Where it comes from, above the title: its server or folder and library as coloured pills; a tap opens the library.
- * Nothing with [DetailsLayout.BAND], whose band says it instead.
+ * Where it comes from, under the name: its server or folder and library as coloured pills (a tap opens the library),
+ * then [trailing] (a book's way back to its series). The pills are left out with [DetailsLayout.BAND], whose band
+ * says it instead.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DetailsSourceTag(source: LibrarySource, onClick: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+    val pills = LocalDetailsLayout.current != DetailsLayout.BAND
+    if (!pills && trailing == null) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (pills) LibrarySourcePills(source, Modifier.clickable(onClick = onClick).cursorForHand())
+        trailing?.invoke()
+    }
+}
+
+/**
+ * A book's way back to its series: a pill like the library pills before it (a ring in the colour of where it comes
+ * from), with the series icon and the series' name.
  */
 @Composable
-fun DetailsSourceTag(source: LibrarySource, onClick: () -> Unit) {
-    if (LocalDetailsLayout.current == DetailsLayout.BAND) return
-    LibrarySourcePills(source, Modifier.clickable(onClick = onClick).cursorForHand())
+fun SeriesBackButton(seriesTitle: String, source: LibrarySource, onClick: () -> Unit) {
+    val label = stringResource(Res.string.details_back_to_series, seriesTitle)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.5.dp, source.colour, CircleShape)
+            .clickable(onClick = onClick).cursorForHand()
+            .semantics { contentDescription = label }
+            .padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+    ) {
+        Icon(
+            Icons.AutoMirrored.Outlined.LibraryBooks, null,
+            tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(14.dp),
+        )
+        Text(
+            seriesTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
 }
 
 /**

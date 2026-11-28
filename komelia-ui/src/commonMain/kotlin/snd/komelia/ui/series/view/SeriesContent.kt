@@ -567,7 +567,7 @@ fun Series(
                     else -> MaterialTheme.typography.headlineLarge
                 },
             )
-            DetailsSourceTag(source) { onLibraryClick(library) }
+            DetailsSourceTag(source, onClick = { onLibraryClick(library) })
         }
     }
     val actions: @Composable () -> Unit = {
