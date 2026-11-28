@@ -170,7 +170,7 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
 // ---------------------------------------------------------------- the list of sections
 
 /**
- * Sections grouped into App / Data / Server / Advanced, each with an icon and its current state. With [search]
+ * Sections grouped into App / Content / Server / Advanced, each with an icon and its current state. With [search]
  * a search box over every setting sits on top; while it has text its hits take the list's place.
  */
 @Composable
@@ -216,7 +216,7 @@ private fun SectionGroups(
             SettingsSection.APPEARANCE, SettingsSection.LIBRARY,
             SettingsSection.READING, SettingsSection.OFFLINE,
         ),
-        Res.string.settings_group_data to listOf(SettingsSection.ACCOUNT, SettingsSection.FIND_DETAILS),
+        Res.string.settings_group_content to listOf(SettingsSection.ACCOUNT, SettingsSection.FIND_DETAILS),
         Res.string.settings_group_server to listOf(SettingsSection.SERVER),
         Res.string.settings_section_advanced to listOf(SettingsSection.ADVANCED),
     )

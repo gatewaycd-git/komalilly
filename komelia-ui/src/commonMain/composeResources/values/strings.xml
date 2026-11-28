@@ -619,7 +619,7 @@
     <string name="settings_section_server">Server</string>
     <string name="settings_section_advanced">Advanced</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_group_data">Data</string>
+    <string name="settings_group_content">Content</string>
     <string name="settings_group_server">Server</string>
     <string name="settings_badge_admin">Admin</string>
     <string name="settings_sum_two">%1$s · %2$s</string>
