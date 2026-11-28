@@ -12,6 +12,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.draw.clip
+import snd.komelia.ui.LocalLibraries
+import snd.komelia.ui.platform.cursorForHand
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_tag_device
@@ -67,13 +73,45 @@ fun librarySource(libraryId: KomgaLibraryId, libraryName: String): LibrarySource
     }
 }
 
+/** fork: what each source pill opens: this device's libraries, the server's or folder's, or the library itself. */
+class SourceTaps(val device: (() -> Unit)?, val owner: (() -> Unit)?, val library: () -> Unit)
+
+private fun tapModifier(onClick: (() -> Unit)?): Modifier =
+    if (onClick == null) Modifier else Modifier.clip(CircleShape).clickable(onClick = onClick).cursorForHand()
+
+/**
+ * fork: the libraries a source pill stands for: [device] all of this device's, [owner] the server's (every library
+ * that isn't on this device) or the folder of libraries' own. Shown in Browse as a filter on all libraries.
+ */
+class SourceGroups(val device: List<KomgaLibraryId>, val owner: List<KomgaLibraryId>)
+
+@Composable
+fun sourceGroups(libraryId: KomgaLibraryId): SourceGroups {
+    val kinds = LocalLibraryKinds.current
+    val all = LocalLibraries.current.collectAsState().value.map { it.id }
+    val local = all.filter { it in kinds.localIds }
+    val folder = kinds.localLooks[libraryId]?.takeIf { it.inFolder }?.ownerId
+    val owner = when {
+        folder != null -> kinds.localLooks.filterValues { it.inFolder && it.ownerId == folder }.keys
+            .filter { it in all }
+        libraryId in kinds.localIds -> listOf(libraryId)
+        else -> all.filterNot { it in kinds.localIds }
+    }
+    return SourceGroups(device = local, owner = owner)
+}
+
 /**
  * The "From" field's pills: a Komga book or series shows its server (filled) and library (outlined); a local one
  * "This device", then its folder of libraries and library, or the library added on its own.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LibrarySourcePills(source: LibrarySource, modifier: Modifier = Modifier) {
+fun LibrarySourcePills(
+    source: LibrarySource,
+    modifier: Modifier = Modifier,
+    /** fork: each pill's own tap ("This device", the server or folder, the library); null: not tappable */
+    taps: SourceTaps? = null,
+) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -85,6 +123,7 @@ fun LibrarySourcePills(source: LibrarySource, modifier: Modifier = Modifier) {
                 colour = MaterialTheme.colorScheme.outline,
                 filled = false,
                 icon = Icons.Default.TabletAndroid,
+                modifier = tapModifier(taps?.device),
             )
         }
         LookPill(
@@ -92,7 +131,11 @@ fun LibrarySourcePills(source: LibrarySource, modifier: Modifier = Modifier) {
             colour = source.colour,
             filled = true,
             icon = if (source.kind == LibrarySource.Kind.SERVER) Icons.Default.Dns else Icons.Default.Folder,
+            // a library added on its own is its own owner: its pill opens it
+            modifier = tapModifier(if (source.libraryName == null) taps?.library else taps?.owner),
         )
-        source.libraryName?.let { LookPill(label = it, colour = source.colour, filled = false) }
+        source.libraryName?.let {
+            LookPill(label = it, colour = source.colour, filled = false, modifier = tapModifier(taps?.library))
+        }
     }
 }

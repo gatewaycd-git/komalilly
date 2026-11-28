@@ -28,6 +28,7 @@ import snd.komelia.ui.collection.CollectionScreen
 import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.library.LibraryScreen
+import snd.komelia.ui.library.browseScreen
 import snd.komelia.ui.oneshot.OneshotScreen
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.ScreenPullToRefreshBox
@@ -115,7 +116,7 @@ class SeriesScreen(
                         onRefreshNextRead = { vm.refreshNextRead() },
                         onFilterClick = { filter ->
                             val series = requireNotNull(vm.series.value)
-                            navigator.push(LibraryScreen(series.libraryId, filter))
+                            navigator.push(browseScreen(series.libraryId, filter))
                         },
 
                         currentTab = vm.currentTab,

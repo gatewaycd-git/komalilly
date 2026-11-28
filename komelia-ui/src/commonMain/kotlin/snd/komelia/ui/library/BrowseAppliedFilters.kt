@@ -24,6 +24,12 @@ fun seriesAppliedFilters(state: SeriesFilterState): List<AppliedFilter> {
     val f = state.state.collectAsState().value
     val not: @Composable (String) -> String = { stringResource(Res.string.browse_chip_not, it) }
     return buildList {
+        // fork: a server's, a folder's or this device's libraries, from a pill on a series or book page
+        if (f.libraries.isNotEmpty()) {
+            add(AppliedFilter(f.librariesName) {
+                state.update { it.copy(libraries = emptyList(), librariesName = "") }
+            })
+        }
         f.readStatus.forEach { v ->
             add(AppliedFilter(stringResource(AppStrings.forSeriesReadStatus(v))) {
                 state.update { it.copy(readStatus = it.readStatus - v) }

@@ -26,6 +26,7 @@ import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.library.LibraryScreen
+import snd.komelia.ui.library.browseScreen
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.ScreenPullToRefreshBox
 import snd.komelia.ui.reader.readerScreen
@@ -118,7 +119,7 @@ class OneshotScreen(
                         navigator.popUntilRoot()
                         navigator.dispose(navigator.lastItem)
                         // fork: on top, so the back arrow returns here (like series and book pages)
-                        navigator.push(LibraryScreen(book.libraryId, filter))
+                        navigator.push(browseScreen(book.libraryId, filter))
                     },
                     onBookDownload = vm::onBookDownload,
                     onBookDownloadDelete = vm::onBookDownloadDelete,

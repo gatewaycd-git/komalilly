@@ -19,6 +19,7 @@ import snd.komelia.ui.LocalReloadEvents
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.library.LibraryScreen
+import snd.komelia.ui.library.browseScreen
 import snd.komelia.ui.oneshot.OneshotScreen
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.ScreenPullToRefreshBox
@@ -114,7 +115,7 @@ class BookScreen(
                 },
                 onParentSeriesPress = { book?.seriesId?.let { seriesId -> navigator.push(SeriesScreen(seriesId)) } },
                 onFilterClick = { filter ->
-                    navigator.push(LibraryScreen(requireNotNull(book?.libraryId), filter))
+                    navigator.push(browseScreen(requireNotNull(book?.libraryId), filter))
                 },
                 cardWidth = screenCardWidth(vm.cardWidth.collectAsState().value),
             )

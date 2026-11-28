@@ -17,7 +17,11 @@ automated tests, they are named.
   icon and the series' name, goes back to its series (it replaces the big series button). The menu (⋮) and edit
   pencil are in the top bar's right corner. Browse opened from a series or book (a library pill, or a tap on a genre,
   tag or person; one-shot pages now open it on top too) has a back arrow before its title that returns there; Browse
-  from the bottom bar has none. The
+  from the bottom bar has none. Each source pill has its own tap: the library pill opens that library; the server's,
+  folder's or "This device" pill opens Browse on all libraries with a removable filter chip naming it ("Cornflower",
+  "Magnolia"), showing only their libraries (the ones shown in the app; a library switched off in Settings isn't
+  among them). That filter belongs to that Browse page only: Browse from the bottom bar (also tapped while such a
+  page is open) is the one that follows Home, with no filter. The
   description has taller lines and more room around it. On a series page the details are behind a **Details** tab beside
   **Books** (Books first, the same chips as Browse's Series | Books); with Colour band the facts stay on the band. Replaces the series page's chips and "Publisher / Genres / Writers"
   rows and the book page's "Release date:" rows and info column (`BookInfoContent.kt` removed). Test:

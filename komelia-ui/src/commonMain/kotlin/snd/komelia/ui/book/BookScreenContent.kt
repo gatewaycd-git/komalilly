@@ -166,7 +166,7 @@ fun BookScreenContent(
                             },
                         )
                         // where it comes from, then the way back to its series
-                        DetailsSourceTag(source, { onFilterClick(SeriesScreenFilter()) }) {
+                        DetailsSourceTag(source, library.id, { onFilterClick(SeriesScreenFilter()) }, onFilterClick) {
                             SeriesBackButton(book.seriesTitle, source, onParentSeriesPress)
                         }
                     }

@@ -349,7 +349,12 @@ class MainScreen(
             NavItem(
                 text = stringResource(Res.string.navbar_browse),
                 icon = Icons.Default.CollectionsBookmark,
-                onClick = { if (navigator.lastItem !is LibraryScreen) navigator.replaceAll(vm.browseScreen()) },
+                // fork: also from a Browse opened on top of a series or book (a pill, a genre...): the bottom bar's
+                // Browse is always the one that follows Home, without that page's filter
+                onClick = {
+                    val rootBrowse = navigator.lastItem is LibraryScreen && !navigator.canPop
+                    if (!rootBrowse) navigator.replaceAll(vm.browseScreen())
+                },
                 isSelected = navigator.lastItem is LibraryScreen,
             )
         )

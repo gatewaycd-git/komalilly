@@ -26,6 +26,7 @@ import snd.komelia.ui.series.SeriesFilterState.TagInclusionMode
 import snd.komga.client.book.KomgaReadStatus
 import snd.komga.client.common.KomgaAuthor
 import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.KomgaSearchCondition
 import snd.komga.client.search.SeriesConditionBuilder
 import snd.komga.client.series.KomgaSeriesStatus
@@ -51,6 +52,9 @@ data class SeriesFilter(
     val languages: List<String> = emptyList(),
     val complete: Completion = Completion.ANY,
     val oneshot: Format = Format.ANY,
+    /** fork: only these libraries (a server's, a folder's, this device's), named [librariesName] on the chip */
+    val libraries: List<KomgaLibraryId> = emptyList(),
+    val librariesName: String = "",
 ) {
 
     companion object {
@@ -79,6 +83,9 @@ data class SeriesFilter(
 
     /** Filters where a series matches any one of the picked values. */
     private fun addValueConditions(builder: SeriesConditionBuilder) {
+        if (libraries.isNotEmpty()) {
+            builder.anyOf { libraries.forEach { library { isEqualTo(it) } } }
+        }
         if (publicationStatus.isNotEmpty()) {
             builder.anyOf { publicationStatus.forEach { seriesStatus { isEqualTo(it) } } }
         }
@@ -211,7 +218,9 @@ class SeriesFilterState(
             publishers = filter.publisher ?: DEFAULT.publishers,
             includeGenres = filter.genres ?: DEFAULT.includeGenres,
             includeTags = filter.tags ?: DEFAULT.includeTags,
-            authors = filter.authors ?: DEFAULT.authors
+            authors = filter.authors ?: DEFAULT.authors,
+            libraries = filter.libraries ?: DEFAULT.libraries,
+            librariesName = filter.librariesName ?: DEFAULT.librariesName,
         )
         checkIfAllDefault()
     }

@@ -58,6 +58,11 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.DetailsLayout
 import snd.komelia.ui.common.looks.LibrarySource
 import snd.komelia.ui.common.looks.LibrarySourcePills
+import snd.komelia.ui.common.looks.SourceTaps
+import snd.komelia.ui.common.looks.sourceGroups
+import snd.komelia.ui.library.SeriesScreenFilter
+import snd.komga.client.library.KomgaLibraryId
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_tag_device
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.theme.cornerShape
 
@@ -74,15 +79,30 @@ private val BandOverlap = 36.dp
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DetailsSourceTag(source: LibrarySource, onClick: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+fun DetailsSourceTag(
+    source: LibrarySource,
+    libraryId: KomgaLibraryId,
+    onLibraryClick: () -> Unit,
+    onFilterClick: (SeriesScreenFilter) -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val pills = LocalDetailsLayout.current != DetailsLayout.BAND
     if (!pills && trailing == null) return
+    // the library pill opens the library; "This device" and the server or folder pill open Browse on all libraries,
+    // filtered to theirs
+    val groups = sourceGroups(libraryId)
+    val deviceName = stringResource(Res.string.accounts_tag_device)
+    val taps = SourceTaps(
+        device = { onFilterClick(SeriesScreenFilter(libraries = groups.device, librariesName = deviceName)) },
+        owner = { onFilterClick(SeriesScreenFilter(libraries = groups.owner, librariesName = source.ownerName)) },
+        library = onLibraryClick,
+    )
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (pills) LibrarySourcePills(source, Modifier.clickable(onClick = onClick).cursorForHand())
+        if (pills) LibrarySourcePills(source, taps = taps)
         trailing?.invoke()
     }
 }

@@ -763,4 +763,17 @@ data class SeriesScreenFilter(
     val genres: List<String>? = null,
     val tags: List<String>? = null,
     val authors: List<KomgaAuthor>? = null,
+    /**
+     * fork: only these libraries (a server's, a folder of libraries', or this device's), named [librariesName] on
+     * Browse's filter chip; Browse then opens on all libraries ([browseScreen]).
+     */
+    val libraries: List<KomgaLibraryId>? = null,
+    val librariesName: String? = null,
 )
+
+/**
+ * fork: Browse for a tap on a series or book page: [libraryId]'s library, or all libraries when [filter] names a group
+ * of libraries (a server, a folder of libraries, this device), the filter then narrowing it to them.
+ */
+fun browseScreen(libraryId: KomgaLibraryId?, filter: SeriesScreenFilter? = null) =
+    LibraryScreen(if (filter?.libraries.isNullOrEmpty()) libraryId else null, filter)
