@@ -120,9 +120,10 @@ fun LibrariesMenuButton() {
 /**
  * The library button in Home's and Browse's header: an outlined pill with the chosen library's name (or how many there
  * are). Tapping it lists the libraries under their server or folder ("All libraries" first when there are several):
- * a name shows just that, a box adds it to what's shown; [onSelect] gets the choice. With [actions] (Browse) the list
- * also has the library's actions and "Add library" for admins, or the download actions offline. Nothing is drawn when
- * there is nothing to choose.
+ * a name shows just that, a box adds it to what's shown; [onSelect] gets the choice. Ticks take effect when the menu
+ * closes: the button changes width with them, and the menu would move from under the finger. With [actions] (Browse)
+ * the list also has the library's actions and "Add library" for admins, or the download actions offline. Nothing is
+ * drawn when there is nothing to choose.
  */
 @Composable
 fun LibraryPill(
@@ -130,8 +131,6 @@ fun LibraryPill(
     onSelect: (List<KomgaLibraryId>) -> Unit,
     modifier: Modifier = Modifier,
     actions: LibraryMenuActions? = null,
-    /** Off: ticks take effect when the menu closes (choosing in Browse opens another screen, menu and all). */
-    tickAtOnce: Boolean = true,
 ) {
     val libraries = LocalLibraries.current.collectAsState().value
     val library = libraries.firstOrNull { it.id == chosen.singleOrNull() }
@@ -154,6 +153,7 @@ fun LibraryPill(
     val groups = libraryMenuGroups(libraries, kinds)
 
     var expanded by remember { mutableStateOf(false) }
+    // the boxes as they are in the open menu
     var ticked by remember(chosen) { mutableStateOf(chosen) }
     var actionsOpen by remember { mutableStateOf(false) }
     var showAddLibrary by remember { mutableStateOf(false) }
@@ -178,7 +178,7 @@ fun LibraryPill(
                 libraries = libraries,
                 groups = groups,
                 onShowOnly = { ids -> expanded = false; if (ids != chosen) onSelect(ids) },
-                onTick = { ids -> ticked = ids; if (tickAtOnce) onSelect(ids) },
+                onTick = { ids -> ticked = ids },
             )
             if (libraries.size > 1) {
                 HorizontalDivider()
@@ -187,7 +187,6 @@ fun LibraryPill(
                     if (!several) {
                         val kept = LibraryChoice.withoutSeveral(ticked, groups.map { it.ids })
                         ticked = kept
-                        if (tickAtOnce && kept != chosen) onSelect(kept)
                     }
                 }
             }

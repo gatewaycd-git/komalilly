@@ -615,7 +615,7 @@ fun LibraryToolBar(
     val page = LocalPageLayout.current
     val pill: @Composable () -> Unit = {
         if (select != null && !LocalLibraryButtonHomeOnly.current) {
-            LibraryPill(chosen = libraryIds, onSelect = select, actions = libraryActions, tickAtOnce = false)
+            LibraryPill(chosen = libraryIds, onSelect = select, actions = libraryActions)
         }
     }
     val title: @Composable () -> Unit = {

@@ -120,8 +120,8 @@ fun LibraryMenuList(
             MenuRow(
                 name = group.name,
                 isChosen = false,
-                tick = if (several) tickState(chosen, group.ids) else null,
-                onShowOnly = { onShowOnly(group.ids) },
+                tick = if (several && group.named) tickState(chosen, group.ids) else null,
+                onShowOnly = if (group.named) ({ onShowOnly(group.ids) }) else null,
                 onTick = { onTick(LibraryChoice.toggle(chosen, group.ids, existing)) },
             ) { GroupHeading(group) }
         }
@@ -158,7 +158,8 @@ private fun MenuRow(
     isChosen: Boolean,
     /** null: no box, and a check mark on the one chosen */
     tick: ToggleableState?,
-    onShowOnly: () -> Unit,
+    /** null: only a heading */
+    onShowOnly: (() -> Unit)?,
     onTick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -172,7 +173,7 @@ private fun MenuRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
-                .clickable(onClick = onShowOnly)
+                .clickable(enabled = onShowOnly != null) { onShowOnly?.invoke() }
                 .heightIn(min = 48.dp)
                 .padding(start = 16.dp, end = 12.dp),
         ) { content() }
