@@ -46,6 +46,8 @@ fun SeriesReadButton(
     modifier: Modifier = Modifier,
     /** fork: false when the book's title goes elsewhere ([SeriesNextReadTitle] under a row of buttons) */
     showTitle: Boolean = true,
+    /** fork: the button fills the width it's given (phones: the row beside Download and Find details) */
+    stretch: Boolean = false,
 ) {
     // re-check whenever the page is shown again, e.g. coming back from the reader
     LaunchedEffect(Unit) { onRefresh() }
@@ -71,6 +73,7 @@ fun SeriesReadButton(
             onRead = read,
             onIncognitoRead = { onRead(book, false) },
             label = label,
+            stretch = stretch,
         )
         if (showTitle) {
             Spacer(Modifier.height(4.dp))
@@ -106,6 +109,6 @@ fun SeriesNextReadTitle(nextRead: NextRead?) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+        modifier = Modifier.padding(top = 2.dp),
     )
 }

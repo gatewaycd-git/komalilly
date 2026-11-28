@@ -55,6 +55,8 @@ fun SeriesSummary(
     seriesSummary: String,
     bookSummary: String,
     bookSummaryNumber: String,
+    /** fork: lines shown folded, with a small "More…" (phones: a few; wide screens: down to the cover's end) */
+    foldedLines: Int = 9,
 ) {
     val bookSummaryString = stringResource(Res.string.series_summary_from_book, bookSummaryNumber, bookSummary)
     val summaryText = remember(seriesSummary, bookSummary) {
@@ -68,6 +70,8 @@ fun SeriesSummary(
             text = summaryText,
             style = summaryStyle(),
             modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
+            foldedLines = foldedLines,
+            smallToggle = true,
         )
     }
 }

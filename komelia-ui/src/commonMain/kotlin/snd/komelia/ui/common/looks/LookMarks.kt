@@ -48,7 +48,15 @@ fun LookDot(colour: Color, ring: Boolean, size: Dp = 12.dp) {
 
 /** A pill: filled with an icon for something named, outlined with a ring for a library inside it. */
 @Composable
-fun LookPill(label: String, colour: Color, filled: Boolean, icon: ImageVector? = null, modifier: Modifier = Modifier) {
+fun LookPill(
+    label: String,
+    colour: Color,
+    filled: Boolean,
+    icon: ImageVector? = null,
+    modifier: Modifier = Modifier,
+    /** fork: the phone size on series and book pages: less padding, smaller text */
+    compact: Boolean = false,
+) {
     val shape = CircleShape
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -58,20 +66,23 @@ fun LookPill(label: String, colour: Color, filled: Boolean, icon: ImageVector? =
                 if (filled) Modifier.background(colour, shape)
                 else Modifier.background(MaterialTheme.colorScheme.surface, shape).border(1.5.dp, colour, shape)
             )
-            .padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            .then(
+                if (compact) Modifier.padding(start = 6.dp, end = 10.dp, top = 3.dp, bottom = 3.dp)
+                else Modifier.padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
+            ),
     ) {
         when {
             icon != null -> Icon(
                 icon, null,
                 tint = if (filled) OnLookColour else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size(if (compact) 12.dp else 14.dp),
             )
 
             !filled -> LookDot(colour, ring = false, size = 8.dp)
         }
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge,
+            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
             fontWeight = if (filled) FontWeight.Medium else FontWeight.Normal,
             color = if (filled) OnLookColour else MaterialTheme.colorScheme.onSurface,
         )

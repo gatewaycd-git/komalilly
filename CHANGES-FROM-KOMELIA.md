@@ -26,6 +26,12 @@ automated tests, they are named.
   **Books** (Books first, the same chips as Browse's Series | Books); with Colour band the facts stay on the band. Replaces the series page's chips and "Publisher / Genres / Writers"
   rows and the book page's "Release date:" rows and info column (`BookInfoContent.kt` removed). Test:
   `DatabaseSetupTest.detailsLayoutStartsAsSwipeRowsAndSurvivesARestart`.
+- **Series and book pages fitted to phones** (wider screens unchanged): the top bar's title stays hidden while the
+  big name is on screen and fades in once it scrolls up under the bar; the name is a step smaller (at most 3 lines)
+  beside a cover about a third of the screen wide; the pills are smaller and wrap under the name; Read stretches
+  across the row with Download and Find details at its end; the description shows 4 lines with a small "More…" at
+  the right; the detail tiles are about a fifth smaller. On wider screens the description folds where the cover ends,
+  with the same "More…".
 - **Find details keeps ComicVine's issue count off collected volumes**: when a series' books look like collected
   editions (named "Volume 2", "TPB 3"…, or long), ComicVine's count of single issues isn't offered as the series'
   total book count (Blade Runner 2019's 12 issues in 3 volumes read "3 of 12"). Volume counts from AniList and

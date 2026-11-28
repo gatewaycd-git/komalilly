@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -60,6 +61,8 @@ fun BookReadButton(
     isLocalCopy: Boolean? = null,
     /** Button text; "Read" when null (the series page says e.g. "Continue #3"). */
     label: String? = null,
+    /** fork: fills the width it's given (phones: the rest of the row beside Download and Find details) */
+    stretch: Boolean = false,
 ) {
     // the main action: a solid reading-colour button with its own text colour (container and content must match;
     // the old tertiaryContainer + onTertiary pair only worked with upstream's fixed colours)
@@ -67,17 +70,19 @@ fun BookReadButton(
     val contentColor = MaterialTheme.colorScheme.onTertiary
     Surface(
         shape = CircleShape,
-        modifier = modifier.semantics { role = Role.Button }.pointerHoverIcon(PointerIcon.Hand),
+        modifier = modifier.then(if (stretch) Modifier.fillMaxWidth() else Modifier)
+            .semantics { role = Role.Button }.pointerHoverIcon(PointerIcon.Hand),
         color = containerColor,
         contentColor = contentColor,
     ) {
         Row(
-            Modifier.height(40.dp),
+            Modifier.height(40.dp).then(if (stretch) Modifier.fillMaxWidth() else Modifier),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ReadButton(
-                modifier = Modifier.padding(horizontal = 5.dp).fillMaxHeight(),
+                modifier = Modifier.padding(horizontal = 5.dp).fillMaxHeight()
+                    .then(if (stretch) Modifier.weight(1f) else Modifier),
                 onRead = onRead,
                 isLocalCopy = isLocalCopy,
                 backgroundColor = containerColor,
@@ -103,6 +108,7 @@ private fun ReadButton(
 ) {
     Row(
         modifier = Modifier.clickable { onRead() }.then(modifier),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Spacer(Modifier.width(5.dp))

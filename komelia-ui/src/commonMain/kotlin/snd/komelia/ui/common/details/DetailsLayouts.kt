@@ -48,6 +48,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import snd.komelia.ui.LocalWindowWidth
+import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_about
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_genres_tags
@@ -68,6 +71,16 @@ import snd.komelia.ui.theme.cornerShape
 
 /** The details layout picked in Settings > Appearance; provided by MainView from the theme settings. */
 val LocalDetailsLayout = staticCompositionLocalOf { DetailsLayout.SWIPE_ROWS }
+
+/** Tile sizes: phones get them about a fifth smaller, so three and a half fit across. */
+private class TileSizes(val fact: Dp, val factHeight: Dp, val icon: Dp, val person: Dp, val personHeight: Dp,
+    val initials: Int, val chipHeight: Dp, val link: Dp)
+
+private val tabletTiles = TileSizes(84.dp, 96.dp, 22.dp, 116.dp, 118.dp, 44, 72.dp, 104.dp)
+private val phoneTiles = TileSizes(72.dp, 80.dp, 18.dp, 100.dp, 104.dp, 36, 60.dp, 88.dp)
+
+@Composable
+private fun tileSizes() = if (LocalWindowWidth.current == COMPACT) phoneTiles else tabletTiles
 
 /** How far the fact tiles reach up over the coloured band ([DetailsLayout.BAND]). */
 private val BandOverlap = 36.dp
@@ -97,12 +110,14 @@ fun DetailsSourceTag(
         owner = { onFilterClick(SeriesScreenFilter(libraries = groups.owner, librariesName = source.ownerName)) },
         library = onLibraryClick,
     )
+    // phones: smaller pills; beside the cover there's room for a second line, so they wrap (never cut off)
+    val phone = LocalWindowWidth.current == COMPACT
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (pills) LibrarySourcePills(source, taps = taps)
+        if (pills) LibrarySourcePills(source, taps = taps, compact = phone)
         trailing?.invoke()
     }
 }
@@ -113,6 +128,7 @@ fun DetailsSourceTag(
  */
 @Composable
 fun SeriesBackButton(seriesTitle: String, source: LibrarySource, onClick: () -> Unit) {
+    val phone = LocalWindowWidth.current == COMPACT
     val label = stringResource(Res.string.details_back_to_series, seriesTitle)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -122,14 +138,19 @@ fun SeriesBackButton(seriesTitle: String, source: LibrarySource, onClick: () -> 
             .border(1.5.dp, source.colour, CircleShape)
             .clickable(onClick = onClick).cursorForHand()
             .semantics { contentDescription = label }
-            .padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            .then(
+                if (phone) Modifier.padding(start = 6.dp, end = 10.dp, top = 3.dp, bottom = 3.dp)
+                else Modifier.padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
+            ),
     ) {
         Icon(
             Icons.AutoMirrored.Outlined.LibraryBooks, null,
-            tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(if (phone) 12.dp else 14.dp),
         )
         Text(
-            seriesTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Normal,
+            seriesTitle,
+            style = if (phone) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -300,12 +321,13 @@ private fun Tile(
 
 @Composable
 private fun FactTile(fact: DetailFact, raised: Boolean) {
+    val sizes = tileSizes()
     val colours = MaterialTheme.colorScheme
     Tile(
         onClick = fact.onClick,
         colour = if (fact.warning) colours.errorContainer else colours.surfaceContainerLow,
         raised = raised,
-        modifier = Modifier.widthIn(min = 84.dp, max = 160.dp).heightIn(min = 96.dp).fillMaxHeight(),
+        modifier = Modifier.widthIn(min = sizes.fact, max = 160.dp).heightIn(min = sizes.factHeight).fillMaxHeight(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -313,7 +335,7 @@ private fun FactTile(fact: DetailFact, raised: Boolean) {
             modifier = Modifier.fillMaxHeight().padding(horizontal = 10.dp, vertical = 8.dp),
         ) {
             val tint = if (fact.warning) colours.onErrorContainer else colours.primary
-            Icon(fact.icon, null, tint = tint, modifier = Modifier.size(22.dp))
+            Icon(fact.icon, null, tint = tint, modifier = Modifier.size(sizes.icon))
             Text(
                 fact.value,
                 style = MaterialTheme.typography.titleSmall,
@@ -377,13 +399,17 @@ private fun Initials(name: String, size: Int) {
 
 @Composable
 private fun PersonTile(person: DetailPerson) {
-    Tile(onClick = person.onClick, modifier = Modifier.width(116.dp).heightIn(min = 118.dp).fillMaxHeight()) {
+    val sizes = tileSizes()
+    Tile(
+        onClick = person.onClick,
+        modifier = Modifier.width(sizes.person).heightIn(min = sizes.personHeight).fillMaxHeight(),
+    ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             modifier = Modifier.fillMaxHeight().padding(8.dp),
         ) {
-            Initials(person.name, size = 44)
+            Initials(person.name, size = sizes.initials)
             Text(
                 person.name,
                 style = MaterialTheme.typography.labelLarge,
@@ -450,12 +476,13 @@ private fun ChipsFlow(chips: List<DetailChip>) {
 
 @Composable
 private fun ChipTile(chip: DetailChip) {
+    val sizes = tileSizes()
     val colours = MaterialTheme.colorScheme
     Tile(
         onClick = chip.onClick,
         colour = if (chip.genre) colours.secondaryContainer else colours.surfaceContainerLow,
         border = if (chip.genre) colours.secondaryContainer else colours.outline,
-        modifier = Modifier.widthIn(min = 84.dp, max = 180.dp).heightIn(min = 72.dp).fillMaxHeight(),
+        modifier = Modifier.widthIn(min = sizes.fact, max = 180.dp).heightIn(min = sizes.chipHeight).fillMaxHeight(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -476,17 +503,18 @@ private fun ChipTile(chip: DetailChip) {
 
 @Composable
 private fun LinkTile(link: DetailLink) {
+    val sizes = tileSizes()
     val colours = MaterialTheme.colorScheme
     Tile(
         onClick = link.onClick,
-        modifier = Modifier.widthIn(min = 104.dp, max = 220.dp).heightIn(min = 96.dp).fillMaxHeight(),
+        modifier = Modifier.widthIn(min = sizes.link, max = 220.dp).heightIn(min = sizes.factHeight).fillMaxHeight(),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             modifier = Modifier.fillMaxHeight().padding(horizontal = 10.dp, vertical = 8.dp),
         ) {
-            Icon(link.icon, null, tint = colours.primary, modifier = Modifier.size(22.dp))
+            Icon(link.icon, null, tint = colours.primary, modifier = Modifier.size(sizes.icon))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     link.title,

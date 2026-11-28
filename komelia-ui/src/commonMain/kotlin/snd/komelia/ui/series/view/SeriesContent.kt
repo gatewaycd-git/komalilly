@@ -88,6 +88,20 @@ import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.collection.SeriesCollectionsContent
 import snd.komelia.ui.collection.SeriesCollectionsState
 import snd.komelia.ui.common.details.DetailsBody
+import snd.komelia.ui.common.components.FoldBesideCover
+import snd.komelia.ui.common.components.LocalTopBarTitle
+import snd.komelia.ui.common.components.PHONE_FOLDED_LINES
+import snd.komelia.ui.common.components.foldCover
+import snd.komelia.ui.common.components.foldText
+import snd.komelia.ui.common.components.lines
+import snd.komelia.ui.common.components.pageHeading
+import snd.komelia.ui.common.components.phoneHeadingStyle
+import snd.komelia.ui.common.components.rememberFoldBesideCover
+import snd.komelia.ui.common.components.rememberTopBarTitleState
+import snd.komelia.ui.common.components.topBar
+import snd.komelia.ui.common.components.topBarTitle
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
 import snd.komelia.ui.common.details.DetailsHeader
 import snd.komelia.ui.common.details.DetailsSourceTag
@@ -159,6 +173,9 @@ fun SeriesContent(
         else BooksData()
     }
 
+    // fork: phones hide the top bar's title while the big heading is on screen
+    val titleState = rememberTopBarTitleState()
+    CompositionLocalProvider(LocalTopBarTitle provides titleState) {
     Column(modifier = Modifier.fillMaxSize()) {
         if (series?.mangaBakaMetadata == null || windowWidth == EXPANDED || windowWidth == FULL) {
             if (booksData.selectionMode) {
@@ -212,6 +229,7 @@ fun SeriesContent(
                                             onRefresh = onRefreshNextRead,
                                             onRead = onBookReadClick,
                                             showTitle = false,
+                                            stretch = windowWidth == COMPACT,
                                         )
                                     },
                                     trailing = { FindDetailsSeriesButton(series) },
@@ -298,6 +316,7 @@ fun SeriesContent(
             )
         }
     }
+    }
 
     val narrow = width == COMPACT || width == MEDIUM
     if (currentTab == SeriesTab.BOOKS && narrow && booksData.selectedBooks.isNotEmpty()) {
@@ -321,7 +340,7 @@ fun SeriesToolBar(
 ) {
     if (series == null || library == null) return
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
+        modifier = Modifier.fillMaxWidth().topBar(LocalTopBarTitle.current).padding(start = 10.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         ScreenBackButton()
@@ -363,7 +382,7 @@ fun SeriesToolBar(
                 )
             }
         } else {
-            SelectionContainer(Modifier.weight(1f)) {
+            SelectionContainer(Modifier.weight(1f).topBarTitle()) {
                 Text(
                     series.metadata.title,
                     maxLines = 2,
@@ -562,10 +581,13 @@ fun Series(
             Text(
                 series.metadata.title,
                 style = when {
-                    compact -> MaterialTheme.typography.headlineSmall
+                    compact -> phoneHeadingStyle()
                     wide -> MaterialTheme.typography.displaySmall
                     else -> MaterialTheme.typography.headlineLarge
                 },
+                maxLines = if (compact) 3 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.pageHeading(),
             )
             DetailsSourceTag(source, library.id, { onLibraryClick(library) }, onFilterClick)
         }
@@ -578,18 +600,24 @@ fun Series(
             downloadedBooksCount = downloadedBooksCount,
             unavailable = unavailable,
             leading = {
-                SeriesReadButton(nextRead = nextRead, onRefresh = onRefreshNextRead, onRead = onRead, showTitle = false)
+                SeriesReadButton(
+                    nextRead = nextRead, onRefresh = onRefreshNextRead, onRead = onRead,
+                    showTitle = false, stretch = compact,
+                )
             },
             trailing = { FindDetailsSeriesButton(series) },
             below = { SeriesNextReadTitle(nextRead) },
         )
     }
+    // wide screens: the description folds where the cover ends; phones: after a few lines
+    val fold = rememberFoldBesideCover()
     val summary: @Composable () -> Unit = {
-        Box(Modifier.widthIn(max = page.readingWidth)) {
+        Box(Modifier.widthIn(max = page.readingWidth).then(if (compact) Modifier else Modifier.foldText(fold))) {
             SeriesSummary(
                 seriesSummary = series.metadata.summary,
                 bookSummary = series.booksMetadata.summary,
                 bookSummaryNumber = series.booksMetadata.summaryNumber,
+                foldedLines = if (compact) PHONE_FOLDED_LINES else fold.lines(summaryStyle()),
             )
         }
     }
@@ -598,15 +626,19 @@ fun Series(
         DetailsHeader(source, { onLibraryClick(library) }, details) {
             if (compact) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                        cover(112.dp)
-                        Box(Modifier.weight(1f)) { title() }
+                    // the cover about a third of the phone's width, so it and the name beside it end together
+                    BoxWithConstraints {
+                        val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                            cover(coverWidth)
+                            Box(Modifier.weight(1f)) { title() }
+                        }
                     }
                     Column { actions() }
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 32.dp else 24.dp)) {
-                    cover(page.cover)
+                    Box(Modifier.foldCover(fold)) { cover(page.cover) }
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
                         title()
                         Column(Modifier.padding(top = 4.dp)) { actions() }

@@ -111,6 +111,8 @@ fun LibrarySourcePills(
     modifier: Modifier = Modifier,
     /** fork: each pill's own tap ("This device", the server or folder, the library); null: not tappable */
     taps: SourceTaps? = null,
+    /** fork: the phone size (series and book pages) */
+    compact: Boolean = false,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -124,6 +126,7 @@ fun LibrarySourcePills(
                 filled = false,
                 icon = Icons.Default.TabletAndroid,
                 modifier = tapModifier(taps?.device),
+                compact = compact,
             )
         }
         LookPill(
@@ -133,9 +136,13 @@ fun LibrarySourcePills(
             icon = if (source.kind == LibrarySource.Kind.SERVER) Icons.Default.Dns else Icons.Default.Folder,
             // a library added on its own is its own owner: its pill opens it
             modifier = tapModifier(if (source.libraryName == null) taps?.library else taps?.owner),
+            compact = compact,
         )
         source.libraryName?.let {
-            LookPill(label = it, colour = source.colour, filled = false, modifier = tapModifier(taps?.library))
+            LookPill(
+                label = it, colour = source.colour, filled = false, modifier = tapModifier(taps?.library),
+                compact = compact,
+            )
         }
     }
 }

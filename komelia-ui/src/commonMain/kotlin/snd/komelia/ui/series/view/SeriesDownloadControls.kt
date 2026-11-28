@@ -10,6 +10,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import snd.komelia.ui.LocalWindowWidth
+import snd.komelia.ui.platform.WindowSizeClass
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_next_count
 import snd.komelia.ui.settings.offline.downloads.DEFAULT_KEEP_NEXT
 import androidx.compose.material3.FilterChip
@@ -65,6 +68,7 @@ fun SeriesDownloadControls(
     downloadedBooksCount: Int?,
     unavailable: Boolean,
     modifier: Modifier = Modifier,
+    /** fork: the Read button; on phones it takes the row's free width (Download and Find details at the end) */
     leading: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
     below: @Composable () -> Unit = {},
@@ -122,8 +126,13 @@ fun SeriesDownloadControls(
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         // Read, Download and Find details in one row; [below] (the title of the book Read opens) under it
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            leading()
+        val phone = LocalWindowWidth.current == WindowSizeClass.COMPACT
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = if (phone) Modifier.fillMaxWidth() else Modifier,
+        ) {
+            if (phone) Box(Modifier.weight(1f)) { leading() } else leading()
             if (canDownload || canDelete) {
                 var menuOpen by remember { mutableStateOf(false) }
                 val allDownloaded = downloaded >= series.booksCount

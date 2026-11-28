@@ -6,6 +6,19 @@ import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.ui.text.style.TextDecoration
 import snd.komelia.ui.common.details.DetailsBody
+import snd.komelia.ui.common.components.FoldBesideCover
+import snd.komelia.ui.common.components.TopBarTitleState
+import snd.komelia.ui.common.components.PHONE_FOLDED_LINES
+import snd.komelia.ui.common.components.foldCover
+import snd.komelia.ui.common.components.foldText
+import snd.komelia.ui.common.components.lines
+import snd.komelia.ui.common.components.pageHeading
+import snd.komelia.ui.common.components.phoneHeadingStyle
+import snd.komelia.ui.common.components.rememberFoldBesideCover
+import snd.komelia.ui.common.components.rememberTopBarTitleState
+import snd.komelia.ui.common.components.topBar
+import snd.komelia.ui.common.components.topBarTitle
+import androidx.compose.foundation.layout.BoxWithConstraints
 import snd.komelia.ui.settings.finddetails.FindDetailsBookButton
 import snd.komelia.ui.common.details.DetailsHeader
 import snd.komelia.ui.common.details.DetailsSourceTag
@@ -127,7 +140,9 @@ fun BookScreenContent(
     val scrollState: ScrollState = rememberScrollState()
     Column(modifier = Modifier.fillMaxSize()) {
         if (book == null || library == null) return
-        BookToolBar(book = book, bookMenuActions = bookMenuActions)
+        // fork: phones hide the top bar's title while the big heading is on screen
+        val titleState = rememberTopBarTitleState()
+        BookToolBar(book = book, bookMenuActions = bookMenuActions, titleState = titleState)
 
         // fork: the screen's page margin (16 / 24 / 32dp)
         val page = LocalPageLayout.current
@@ -160,10 +175,13 @@ fun BookScreenContent(
                         Text(
                             book.metadata.title,
                             style = when {
-                                compact -> MaterialTheme.typography.headlineSmall
+                                compact -> phoneHeadingStyle()
                                 page.wide -> MaterialTheme.typography.displaySmall
                                 else -> MaterialTheme.typography.headlineLarge
                             },
+                            maxLines = if (compact) 3 else Int.MAX_VALUE,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.pageHeading(titleState),
                         )
                         // where it comes from, then the way back to its series
                         DetailsSourceTag(source, library.id, { onFilterClick(SeriesScreenFilter()) }, onFilterClick) {
@@ -181,12 +199,17 @@ fun BookScreenContent(
                         onDownloadDelete = onBookDownloadDelete,
                     )
                 }
+                // wide screens: the description folds where the cover ends; phones: after a few lines
+                val fold = rememberFoldBesideCover()
                 val summary: @Composable () -> Unit = {
-                    if (book.metadata.summary.isNotBlank()) Box(Modifier.widthIn(max = page.readingWidth)) {
+                    val where = if (compact) Modifier else Modifier.foldText(fold)
+                    if (book.metadata.summary.isNotBlank()) Box(Modifier.widthIn(max = page.readingWidth).then(where)) {
                         ExpandableText(
                             text = book.metadata.summary,
                             style = summaryStyle(),
                             modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
+                            foldedLines = if (compact) PHONE_FOLDED_LINES else fold.lines(summaryStyle()),
+                            smallToggle = true,
                         )
                     }
                 }
@@ -199,8 +222,14 @@ fun BookScreenContent(
                                 verticalAlignment = Alignment.Top,
                                 modifier = Modifier.padding(top = 4.dp),
                             ) {
-                                cover(112.dp)
-                                Box(Modifier.weight(1f)) { title() }
+                                // the cover about a third of the phone's width, ending with the name beside it
+                                BoxWithConstraints(Modifier.weight(1f)) {
+                                    val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        cover(coverWidth)
+                                        Box(Modifier.weight(1f)) { title() }
+                                    }
+                                }
                             }
                             actions()
                         }
@@ -209,7 +238,7 @@ fun BookScreenContent(
                             horizontalArrangement = Arrangement.spacedBy(if (page.wide) 32.dp else 24.dp),
                             modifier = Modifier.padding(top = 4.dp),
                         ) {
-                            cover(page.cover)
+                            Box(Modifier.foldCover(fold)) { cover(page.cover) }
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
                                 title()
                                 actions()
@@ -233,9 +262,9 @@ fun BookScreenContent(
 }
 
 @Composable
-fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions) {
+fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions, titleState: TopBarTitleState? = null) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
+        modifier = Modifier.fillMaxWidth().topBar(titleState).padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ScreenBackButton()
@@ -244,7 +273,7 @@ fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
         )
         ToolbarBookActions(book, bookMenuActions)
     }
@@ -311,10 +340,14 @@ private fun BookMainInfo(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else if (readIsSupported(book)) {
+                    // phones: Read takes the row's free width, the round buttons at its end
+                    val phone = LocalWindowWidth.current == COMPACT
                     BookReadButton(
                         onRead = { onBookReadPress(true) },
                         onIncognitoRead = { onBookReadPress(false) },
                         isLocalCopy = if (offlineAvailable) isLocalCopy else null,
+                        modifier = if (phone) Modifier.weight(1f) else Modifier,
+                        stretch = phone,
                     )
                 }
                 // downloading needs the server

@@ -19,6 +19,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.text_less
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.text_more
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -33,7 +39,11 @@ import org.jetbrains.compose.resources.stringResource
 fun ExpandableText(
     text: String,
     modifier: Modifier = Modifier,
-    style: TextStyle = LocalTextStyle.current
+    style: TextStyle = LocalTextStyle.current,
+    /** fork: lines shown folded (phones show fewer) */
+    foldedLines: Int = 9,
+    /** fork: a small "More…" / "Less" at the end, under the last line, instead of a full-width EXPAND */
+    smallToggle: Boolean = false,
 ) {
     if (text.isBlank()) return
 
@@ -44,19 +54,29 @@ fun ExpandableText(
 
     Column(
         modifier = Modifier.animateContentSize(spring(stiffness = Spring.StiffnessLow))
+            // fork: full width, so the small "More…" sits at the right edge
+            .then(if (smallToggle) Modifier.fillMaxWidth() else Modifier)
             .then(modifier)
     ) {
         SelectionContainer {
             Text(
                 text = text,
-                maxLines = if (isExpanded) Int.MAX_VALUE else 9,
+                maxLines = if (isExpanded) Int.MAX_VALUE else foldedLines,
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { isExpandable = it.didOverflowHeight },
                 style = style
             )
         }
 
-        if (isButtonShown) {
+        if (isButtonShown && smallToggle) {
+            Text(
+                text = stringResource(if (isExpanded) Res.string.text_less else Res.string.text_more),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.align(Alignment.End).clickable { isExpanded = !isExpanded }
+                    .pointerHoverIcon(PointerIcon.Hand).padding(vertical = 4.dp),
+            )
+        } else if (isButtonShown) {
 
             TextButton(
                 onClick = { isExpanded = !isExpanded },
