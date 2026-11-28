@@ -1100,6 +1100,27 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 6: settings.** Accounts & libraries has a card per Komga server signed in to, by name, with
+  its state ("Connected", "Not answering · Try again", "Its sign-in has run out · Sign in"), its own libraries with
+  their switches and menus, Name & colour, Scan (admins), Account (password and sign-in activity of that server's
+  account) and Log out. Plain http is allowed per server, on the card of a server reached over http (offline V17); off
+  logs out of that one only. Adding a server that's signed in to as someone else asks whether to switch account; the
+  same server by another address is refused, naming it. Logging out of one server goes on with another. A folder of
+  libraries has a double-folder icon; local libraries added one by one have a heading with the folder icon in the
+  library menu, and their card heads with the icon and has its switch in a line below, as the other cards. Until step 7
+  a card still offers "Switch to". Tests: `PlainHttpGuardTest`, `OfflineForNowTest`, `SameAddressTest`.
+- **A sign-in that ran out is said, with Sign in.** The server shown refusing its sign-in (it expired, or the password
+  was changed) gave raw 401 pages; at start-up the welcome page, also with another server fine. Now the bar names it
+  with a Sign in button (address and name filled in), its books come from the device, and the app opens on another
+  server. Tests: `ServerHeartbeatTest`.
+- **Errors in plain words.** Error pages, notices, sign-in, downloads and settings pages showed requests, servers' raw
+  replies and class names. They now say what it means ("This isn't on the server any more.", "That doesn't look like a
+  server address. …"), with the error as it is behind "Details" on pages. Test: `ErrorKindTest`. Home's Continue
+  reading card says when its book can't be opened now (Continue is off, up-next books greyed) and has a plain cover
+  when the cover can't be loaded.
+- **Offline by itself ends with the app.** Went offline because no server answered and then closed, the app stayed
+  offline at the next start until Go online. Only offline mode that was chosen is kept now. Test: `OfflineForNowTest`.
+- **A single local library's Remove button** was cut off when its buttons needed a second line (with Find details on).
 - **Several servers, step 5: offline per server.** A server that doesn't answer (or needs signing in to again) greys out
   only its own books that aren't on the device, and only those can't be opened; an amber bar names it, with Try again
   or Sign in, and can be hidden until something changes. That holds for the server shown too: while another answers,

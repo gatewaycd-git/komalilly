@@ -62,6 +62,10 @@ class AccountsLibrariesViewModel(
     val troubles: StateFlow<Map<String, ServerConnection.Trouble>> =
         (connections?.troubles ?: flowOf(emptyMap())).stateIn(screenModelScope, Eagerly, emptyMap())
 
+    /** Whether the server shown refuses the sign-in. */
+    val shownNeedsSignIn: StateFlow<Boolean> =
+        (heartbeat?.state?.map { it.signInNeeded } ?: flowOf(false)).stateIn(screenModelScope, Eagerly, false)
+
     /** "Try again" on a card: every server is asked now. */
     fun askAgain() {
         connections?.wake()

@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -69,8 +66,11 @@ import snd.komelia.ui.common.components.dashedBorder
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.StoragePermissionRequestDialog
 import snd.komelia.ui.theme.cornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.Color
+import snd.komelia.ui.common.looks.LibrarySource
+import snd.komelia.ui.common.looks.LookDot
 import snd.komelia.ui.common.looks.LookBadge
-import androidx.compose.material.icons.filled.Folder
 import snd.komelia.ui.common.looks.NameColourDialog
 import snd.komelia.ui.common.looks.lookColour
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_and_colour
@@ -115,9 +115,10 @@ internal fun LocalLibraryCards(
         tag = tag,
     )
 
-    // several to a row on wide screens; a row's cards share its height
+    // several to a row on wide screens. Each its own height: sharing the row's, buttons that wrapped onto a second line
+    // were cut off (Remove, with Find details on)
     rows.orEmpty().filter { it.groupId == null }.chunked(columns).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             row.forEach { library ->
                 LibraryCard(
                     library = library,
@@ -131,7 +132,7 @@ internal fun LocalLibraryCards(
                     onRemove = { removing = library },
                     onChooseAgain = { relocating = library.libraryId },
                     onFindDetails = onFindDetails?.let { find -> { find(library) } },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f),
                 )
             }
             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -190,6 +191,7 @@ private fun LibraryCard(
     modifier: Modifier = Modifier,
 ) {
     val unreachable = library.status == LocalLibraryStatus.UNREACHABLE
+    val colour = lookColour(library.colour, library.libraryId.value)
     Surface(
         shape = cornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -202,24 +204,10 @@ private fun LibraryCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                // fork: on / off like a Komga library's switch: off hides it everywhere in the app, nothing is removed
-                if (onShownChange != null) {
-                    val showLabel = stringResource(Res.string.accounts_show_library, library.name)
-                    Switch(
-                        checked = shown,
-                        onCheckedChange = onShownChange,
-                        modifier = Modifier.semantics { contentDescription = showLabel },
-                    )
-                }
                 // fork (several servers, step 1): its own colour
-                LookBadge(lookColour(library.colour, library.libraryId.value), Icons.Default.Folder)
+                LookBadge(colour, LibrarySource.Kind.LOCAL_LIBRARY.icon)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        library.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (shown) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Text(library.name, style = MaterialTheme.typography.titleMedium)
                     Text(
                         library.place,
                         style = MaterialTheme.typography.bodySmall,
@@ -228,6 +216,8 @@ private fun LibraryCard(
                 }
                 tag()
             }
+            // fork: the icon heads the card and the library is a line under it, as on a server's or folder's card
+            if (onShownChange != null) ShownLine(library.name, colour, shown, onShownChange)
             when {
                 unreachable -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -298,7 +288,10 @@ private fun LibraryCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         OutlinedButton(onClick = onRescan) { Text(stringResource(Res.string.local_libraries_rescan)) }
                         OutlinedButton(onClick = onRename) { Text(stringResource(Res.string.looks_name_and_colour)) }
                         if (onFindDetails != null) OutlinedButton(onClick = onFindDetails) {
@@ -315,6 +308,33 @@ private fun LibraryCard(
                 }
             }
         }
+    }
+}
+
+/** On / off like a Komga library's switch: off hides it everywhere in the app, nothing is removed. */
+@Composable
+private fun ShownLine(name: String, colour: Color, shown: Boolean, onShownChange: (Boolean) -> Unit) {
+    val showLabel = stringResource(Res.string.accounts_show_library, name)
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.heightIn(min = 60.dp),
+        ) {
+            Switch(
+                checked = shown,
+                onCheckedChange = onShownChange,
+                modifier = Modifier.semantics { contentDescription = showLabel },
+            )
+            LookDot(if (shown) colour else MaterialTheme.colorScheme.outlineVariant, ring = false)
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (shown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.filebrowser
 
+import snd.komelia.ui.error.plainErrorText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,7 +25,8 @@ class FileBrowserDialogViewModel(
             directoryListing = filesystemApi.getDirectoryListing(DirectoryRequest(path))
             selectedPath = path
         } catch (exception: ClientRequestException) {
-            appNotifications.add(AppNotification.Error(exception.toErrorResponse()?.message ?: exception.message))
+            val message = exception.toErrorResponse()?.message ?: plainErrorText(exception)
+            appNotifications.add(AppNotification.Error(message))
         }
     }
 }

@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
+import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +32,7 @@ class ServerSettingsScreen : Screen {
 
         SettingsScreenContainer(stringResource(Res.string.settings_server)) {
             when (state) {
-                is LoadState.Error -> Text(stringResource(Res.string.screen_error, state.exception.message ?: ""))
+                is LoadState.Error -> Text(plainError(state.exception))
                 LoadState.Loading, LoadState.Uninitialized -> LoadingMaxSizeIndicator()
                 is LoadState.Success -> {
                     val thumbnailSize = vm.thumbnailSize.collectAsState()

@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.ErrorContent
-import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.home.HomeFilterData
 import snd.komelia.ui.home.HomeScreen
 import snd.komelia.ui.home.edit.view.FilterEditContent
@@ -38,7 +37,7 @@ class FilterEditScreen(
 
         when (val state = vm.state.collectAsState().value) {
             is LoadState.Error -> ErrorContent(
-                message = errorMessage(state.exception, "Unknown Error"),
+                exception = state.exception,
                 onExit = { navigator.replaceAll(HomeScreen()) }
             )
 

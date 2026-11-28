@@ -21,7 +21,6 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
-import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.home.edit.FilterEditScreen
 import snd.komelia.ui.platform.ScreenPullToRefreshBox
 import snd.komelia.ui.reader.readerScreen
@@ -82,7 +81,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::pullToRefresh) {
             when (val state = vm.state.collectAsState().value) {
                 is LoadState.Error -> ErrorContent(
-                    message = errorMessage(state.exception, "Unknown Error"),
+                    exception = state.exception,
                     onReload = vm::reload
                 )
 

@@ -25,7 +25,6 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
-import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformType
@@ -56,7 +55,7 @@ class SearchScreen(
 
                 when (val state = vm.state.collectAsState().value) {
                     is LoadState.Error -> ErrorContent(
-                        errorMessage(state.exception, "Error"),
+                        exception = state.exception,
                         onReload = vm::reload
                     )
 

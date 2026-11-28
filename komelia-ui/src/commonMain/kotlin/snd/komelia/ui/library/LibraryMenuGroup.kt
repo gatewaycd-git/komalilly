@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -62,6 +59,9 @@ class LibraryMenuGroup(
 
     /** A server or a folder has a name of its own; local libraries added one by one only share a heading. */
     val named: Boolean get() = kind != LibrarySource.Kind.LOCAL_LIBRARY
+
+    /** Its heading shows or ticks all of it (a heading over a single local library adds nothing to that library). */
+    val actsAsOne: Boolean get() = named || libraries.size > 1
 }
 
 /** The menu's groups: this device's first, then the server shown, then the others by name. */
@@ -122,8 +122,8 @@ fun LibraryMenuList(
             MenuRow(
                 name = group.name,
                 isChosen = false,
-                tick = if (several && group.named) tickState(chosen, group.ids) else null,
-                onShowOnly = if (group.named) ({ onShowOnly(group.ids) }) else null,
+                tick = if (several && group.actsAsOne) tickState(chosen, group.ids) else null,
+                onShowOnly = if (group.actsAsOne) ({ onShowOnly(group.ids) }) else null,
                 onTick = { onTick(LibraryChoice.toggle(chosen, group.ids, existing)) },
             ) { GroupHeading(group) }
         }
@@ -196,12 +196,9 @@ private fun MenuRow(
 
 @Composable
 private fun GroupHeading(group: LibraryMenuGroup) {
-    if (group.named) LookPill(group.name, group.colour, filled = true, icon = iconOf(group.kind))
-    else Text(
-        group.name,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    // local libraries added one by one each have their own colour: their shared heading has none
+    val colour = if (group.named) group.colour else MaterialTheme.colorScheme.outline
+    LookPill(group.name, colour, filled = group.named, icon = group.kind.icon)
     val note = when (group.trouble) {
         Trouble.NOT_ANSWERING -> stringResource(Res.string.server_not_answering)
         Trouble.SIGN_IN_AGAIN -> stringResource(Res.string.server_sign_in_again)
@@ -217,9 +214,6 @@ private fun GroupHeading(group: LibraryMenuGroup) {
         overflow = TextOverflow.Ellipsis,
     )
 }
-
-private fun iconOf(kind: LibrarySource.Kind): ImageVector =
-    if (kind == LibrarySource.Kind.SERVER) Icons.Default.Dns else Icons.Default.Folder
 
 /** The switch that puts boxes in the menu, or takes them away. */
 @Composable

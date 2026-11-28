@@ -89,7 +89,6 @@ import snd.komelia.ui.collection.CollectionScreen
 import snd.komelia.ui.common.components.AppFilterChipDefaults
 import snd.komelia.ui.common.components.ScreenBackButton
 import snd.komelia.ui.common.components.ErrorContent
-import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.common.menus.LibraryActionsMenu
 import snd.komelia.ui.common.menus.LibraryMenuActions
@@ -200,7 +199,7 @@ class LibraryScreen(
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::pullToRefresh) {
             when (val state = vm.state.collectAsState().value) {
                 is Error ->
-                    ErrorContent(message = errorMessage(state.exception, "Unknown Error"), onReload = vm::reload)
+                    ErrorContent(exception = state.exception, onReload = vm::reload)
                 Uninitialized, Loading, is Success -> {
                     Column {
                         if (vm.showToolbar.collectAsState().value) {
@@ -263,7 +262,7 @@ class LibraryScreen(
 
         when (val state = seriesTabState.state.collectAsState().value) {
             is Error -> ErrorContent(
-                message = errorMessage(state.exception, "Unknown Error"),
+                exception = state.exception,
                 onReload = seriesTabState::reload
             )
 
@@ -342,7 +341,7 @@ class LibraryScreen(
         }
         val loadState = booksState.state.collectAsState().value
         if (loadState is Error) {
-            ErrorContent(message = errorMessage(loadState.exception, "Unknown Error"), onReload = {
+            ErrorContent(exception = loadState.exception, onReload = {
                 coroutineScope.launch { booksState.reload() }
             })
             return
@@ -464,7 +463,7 @@ class LibraryScreen(
         when (val state = collectionsTabState.state.collectAsState().value) {
             Uninitialized -> LoadingMaxSizeIndicator()
             is Error -> ErrorContent(
-                message = errorMessage(state.exception, "Unknown Error"),
+                exception = state.exception,
                 onReload = collectionsTabState::reload
             )
 

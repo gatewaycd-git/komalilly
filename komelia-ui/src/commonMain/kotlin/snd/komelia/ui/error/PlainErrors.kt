@@ -1,0 +1,40 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.error
+
+import androidx.compose.runtime.Composable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_bad_address
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_not_allowed
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_not_found
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_plain_unknown
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_refused
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_server_unreachable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_sign_in_refused
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_too_large
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_too_many_requests
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_unreadable_answer
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.ErrorKind
+import snd.komelia.errorKind
+
+/** The words for an error; null: the app's own, its message as it is. */
+private fun wordsFor(kind: ErrorKind): StringResource? = when (kind) {
+    ErrorKind.NO_ANSWER -> Res.string.error_server_unreachable
+    ErrorKind.SIGN_IN_REFUSED -> Res.string.error_sign_in_refused
+    ErrorKind.NOT_ALLOWED -> Res.string.error_not_allowed
+    ErrorKind.NOT_FOUND -> Res.string.error_not_found
+    ErrorKind.TOO_LARGE -> Res.string.error_too_large
+    ErrorKind.TOO_MANY_REQUESTS -> Res.string.error_too_many_requests
+    ErrorKind.REFUSED -> Res.string.error_refused
+    ErrorKind.UNREADABLE_ANSWER -> Res.string.error_unreadable_answer
+    ErrorKind.BAD_ADDRESS -> Res.string.error_bad_address
+    ErrorKind.UNKNOWN -> Res.string.error_plain_unknown
+    ErrorKind.OWN_WORDS -> null
+}
+
+@Composable
+fun plainError(e: Throwable): String = wordsFor(errorKind(e))?.let { stringResource(it) } ?: e.message.orEmpty()
+
+suspend fun plainErrorText(e: Throwable): String = wordsFor(errorKind(e))?.let { getString(it) } ?: e.message.orEmpty()

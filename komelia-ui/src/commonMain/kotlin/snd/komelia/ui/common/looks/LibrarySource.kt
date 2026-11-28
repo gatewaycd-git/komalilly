@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderCopy
 import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.collectAsState
@@ -36,7 +38,13 @@ data class LibrarySource(
     val kind: Kind,
     val libraryName: String?,
 ) {
-    enum class Kind { SERVER, FOLDER, LOCAL_LIBRARY }
+    enum class Kind(val icon: ImageVector) {
+        SERVER(Icons.Default.Dns),
+
+        /** A folder of libraries: two folders, to tell it from a library added on its own. */
+        FOLDER(Icons.Default.FolderCopy),
+        LOCAL_LIBRARY(Icons.Default.Folder),
+    }
 
     val isLocal: Boolean get() = kind != Kind.SERVER
 }
@@ -133,7 +141,7 @@ fun LibrarySourcePills(
             label = source.ownerName,
             colour = source.colour,
             filled = true,
-            icon = if (source.kind == LibrarySource.Kind.SERVER) Icons.Default.Dns else Icons.Default.Folder,
+            icon = source.kind.icon,
             // a library added on its own is its own owner: its pill opens it
             modifier = tapModifier(if (source.libraryName == null) taps?.library else taps?.owner),
             compact = compact,

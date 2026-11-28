@@ -20,6 +20,8 @@ data class HeartbeatState(
      * Display only: going back online is always the user's decision.
      */
     val serverReachable: Boolean? = null,
+    /** Online, and the server answers but refuses the sign-in: it ran out, or the password was changed. */
+    val signInNeeded: Boolean = false,
 )
 
 /**

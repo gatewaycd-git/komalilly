@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
+import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +36,7 @@ class MediaAnalysisScreen : Screen {
         SettingsScreenContainer(stringResource(Res.string.settings_media_analysis_title)) {
             when (val state = vm.state.collectAsState().value) {
                 Uninitialized, Loading -> LoadingMaxSizeIndicator()
-                is Error -> Text(state.exception.message ?: "Error")
+                is Error -> Text(plainError(state.exception))
                 is Success -> MediaAnalysisContent(
                     books = vm.books,
                     onBookClick = {

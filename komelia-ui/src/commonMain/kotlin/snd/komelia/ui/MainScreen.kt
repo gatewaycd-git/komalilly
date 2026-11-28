@@ -257,7 +257,7 @@ class MainScreen(
                             serverReachable = vm.serverReachable.collectAsState().value,
                             onGoOnline = vm::goOnline,
                         )
-                    } else if (vm.goesOnWithoutShown.collectAsState().value) {
+                    } else if (vm.barNamesServers.collectAsState().value) {
                         ServersInTroubleBanner(vm, navigator)
                     } else if (vm.reconnecting.collectAsState().value) {
                         ReconnectingBanner(

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,7 +27,7 @@ class AppSettingsScreen : Screen {
 
         SettingsScreenContainer(stringResource(Res.string.settings_appearance_title)) {
             when (val result = state.value) {
-                is LoadState.Error -> Text("${result::class.simpleName}: ${result.exception.message}")
+                is LoadState.Error -> Text(plainError(result.exception))
                 LoadState.Uninitialized, LoadState.Loading -> LoadingMaxSizeIndicator()
                 is LoadState.Success -> AppearanceSettingsContent(
                     theme = vm.theme,

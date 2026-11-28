@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader.onnxruntime
 
+import snd.komelia.ui.error.plainErrorText
 import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,7 +68,7 @@ fun OrtInstallDialog(
                         updateProgress = it
                         delay(100)
                     }
-            }.onFailure { installError = "${it::class.simpleName} ${it.message}" }
+            }.onFailure { installError = plainErrorText(it) }
             showPostInstallDialog = true
         }
     }

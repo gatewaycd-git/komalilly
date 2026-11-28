@@ -5,6 +5,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.ServerResponseException
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -141,7 +142,7 @@ class ServerHeartbeat(
                 nowMs = nowMs(),
                 isOffline = offline,
                 timeoutMs = timeout.inWholeMilliseconds,
-            )
+            ).copy(signInNeeded = signInRefused && !offline)
             val interval = when {
                 nowMs() < fastUntilMs -> FAST_INTERVAL
                 offline -> OFFLINE_INTERVAL
@@ -152,7 +153,11 @@ class ServerHeartbeat(
         }
     }
 
+    /** The latest answer refused the sign-in. */
+    private var signInRefused = false
+
     private suspend fun probe(): Boolean {
+        signInRefused = false
         return withTimeoutOrNull(PING_TIMEOUT) {
             try {
                 ping()
@@ -160,8 +165,12 @@ class ServerHeartbeat(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                if (!isServerUnreachable(e)) logger.warn(e) { "Unexpected heartbeat error, treating server as up" }
-                !isServerUnreachable(e)
+                signInRefused = isSignInRefused(e)
+                val unreachable = isServerUnreachable(e)
+                if (!unreachable && !signInRefused) {
+                    logger.warn(e) { "Unexpected heartbeat error, treating server as up" }
+                }
+                !unreachable
             }
         } ?: false
     }
@@ -179,6 +188,10 @@ fun isServerUnreachable(e: Throwable): Boolean = when (e) {
     is IOException -> true
     else -> false
 }
+
+/** fork: whether [e] is a server's "not signed in" (401). */
+fun isSignInRefused(e: Throwable): Boolean =
+    e is ResponseException && e.response.status == HttpStatusCode.Unauthorized
 
 /**
  * fork: an https:// address answered by a server that only speaks plain http: the secure handshake gets a plain

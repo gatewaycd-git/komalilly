@@ -73,7 +73,9 @@ class ServerAvailability(
      * Offline mode has its own handling.
      */
     val unreachable: StateFlow<Boolean> = (heartbeat?.state ?: MutableStateFlow(HeartbeatState()))
-        .combine(isOffline) { state, offline -> !offline && (state.serverDown || state.reconnecting) }
+        .combine(isOffline) { state, offline ->
+            !offline && (state.serverDown || state.reconnecting || state.signInNeeded)
+        }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     /**

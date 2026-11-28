@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title_sign_in
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_details
+import snd.komelia.ui.error.plainError
+import snd.komelia.technicalText
+import snd.komelia.errorKind
+import snd.komelia.ErrorKind
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -43,9 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_server_unreachable
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_unknown
 import org.jetbrains.compose.resources.stringResource
-import snd.komelia.heartbeat.isServerUnreachable
 
 @Composable
 fun ErrorContent(
@@ -53,24 +57,7 @@ fun ErrorContent(
     onReload: (() -> Unit)? = null,
     onExit: (() -> Unit)? = null,
 ) {
-    val unknownError = stringResource(Res.string.error_unknown)
-    val serverUnreachable = stringResource(Res.string.error_server_unreachable)
-    val messageString = remember(exception) {
-        if (isServerUnreachable(exception)) return@remember serverUnreachable
-        exception.message?.let { message -> "${exception::class.simpleName} $message" }
-            ?: exception::class.simpleName ?: unknownError
-    }
-    ErrorContent(messageString, onReload, onExit)
-}
-
-/**
- * The text to show for a failed load: plain words when the server can't be reached, otherwise the error's
- * own message (or [fallback]).
- */
-@Composable
-fun errorMessage(exception: Throwable, fallback: String): String {
-    if (isServerUnreachable(exception)) return stringResource(Res.string.error_server_unreachable)
-    return exception.message ?: fallback
+    ErrorPage(plainError(exception), technicalText(exception), errorKind(exception), onReload, onExit)
 }
 
 @Composable
@@ -78,6 +65,16 @@ fun ErrorContent(
     message: String,
     onReload: (() -> Unit)? = null,
     onExit: (() -> Unit)? = null,
+) = ErrorPage(message, details = null, ErrorKind.OWN_WORDS, onReload, onExit)
+
+/** [message] in plain words; [details], the error as it is, is one tap away. */
+@Composable
+private fun ErrorPage(
+    message: String,
+    details: String?,
+    kind: ErrorKind,
+    onReload: (() -> Unit)?,
+    onExit: (() -> Unit)?,
 ) {
     // online but the server isn't answering: wait calmly instead of showing an error, and reload once it's back
     val availability = LocalServerAvailability.current
@@ -94,7 +91,7 @@ fun ErrorContent(
             onReload?.invoke()
         }
     }
-    ErrorBody(message, onReload, onExit)
+    ErrorBody(message, details, kind, onReload, onExit)
 }
 
 @Composable
@@ -121,11 +118,15 @@ private fun WaitingForServerContent() {
 @Composable
 private fun ErrorBody(
     message: String,
+    details: String?,
+    kind: ErrorKind,
     onReload: (() -> Unit)?,
     onExit: (() -> Unit)?,
 ) {
     // the same calm layout as the "Waiting for the server" page: icon, short title, the details, one clear action
-    val serverUnreachable = message == stringResource(Res.string.error_server_unreachable)
+    val serverUnreachable = kind == ErrorKind.NO_ANSWER ||
+        message == stringResource(Res.string.error_server_unreachable)
+    var showDetails by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             modifier = Modifier.widthIn(max = 600.dp).padding(horizontal = 24.dp),
@@ -140,7 +141,11 @@ private fun ErrorBody(
             Spacer(Modifier.height(16.dp))
             Text(
                 stringResource(
-                    if (serverUnreachable) Res.string.error_page_title_unreachable else Res.string.error_page_title
+                    when {
+                        serverUnreachable -> Res.string.error_page_title_unreachable
+                        kind == ErrorKind.SIGN_IN_REFUSED -> Res.string.error_page_title_sign_in
+                        else -> Res.string.error_page_title
+                    }
                 ),
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -165,6 +170,20 @@ private fun ErrorBody(
                 if (onExit != null) {
                     OutlinedButton(onClick = onExit) { Text(stringResource(Res.string.error_page_back)) }
                 }
+            if (details != null) {
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = { showDetails = !showDetails }) {
+                    Text(stringResource(Res.string.error_page_details))
+                }
+                if (showDetails) SelectionContainer {
+                    Text(
+                        details,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
             }
         }
     }

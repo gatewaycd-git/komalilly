@@ -21,7 +21,6 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
-import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.ScreenPullToRefreshBox
@@ -54,7 +53,7 @@ class ReadListScreen(val readListId: KomgaReadListId) : ReloadableScreen {
             when (val state = vm.state.collectAsState().value) {
                 Uninitialized -> LoadingMaxSizeIndicator()
                 is Error -> ErrorContent(
-                    message = errorMessage(state.exception, "Unknown Error"),
+                    exception = state.exception,
                     onReload = vm::reload
                 )
 

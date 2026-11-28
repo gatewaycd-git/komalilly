@@ -117,28 +117,40 @@ class MainScreenViewModel(
         serverHeartbeat?.state?.map { it.serverDown } ?: flowOf(false),
         serverConnections?.othersAnswer ?: flowOf(false),
     ) { down, othersAnswer -> down && othersAnswer }
-    val goesOnWithoutShown: StateFlow<Boolean> =
-        shownDownButOthersAnswer.stateIn(screenModelScope, SharingStarted.Eagerly, false)
+    /** The server shown refuses the sign-in: it has to be renewed. */
+    val shownNeedsSignIn: StateFlow<Boolean> =
+        (serverHeartbeat?.state?.map { it.signInNeeded } ?: flowOf(false))
+            .stateIn(screenModelScope, SharingStarted.Eagerly, false)
+
+    /** The bar names the server shown among those in trouble, instead of the bars for a single server. */
+    val barNamesServers: StateFlow<Boolean> =
+        combine(shownDownButOthersAnswer, shownNeedsSignIn) { down, signIn -> down || signIn }
+            .stateIn(screenModelScope, SharingStarted.Eagerly, false)
 
     private val savedServerStates: StateFlow<List<OfflineMediaServer>> =
         savedServers?.all ?: MutableStateFlow(emptyList())
     val serversInTrouble: StateFlow<ServersInTrouble> = combine(
-        serverConnections?.troubles ?: flowOf(emptyMap()), savedServerStates, shownDownButOthersAnswer, this.serverUrl,
-    ) { troubles, saved, shownDown, shown ->
+        serverConnections?.troubles ?: flowOf(emptyMap()),
+        savedServerStates,
+        combine(shownDownButOthersAnswer, shownNeedsSignIn) { down, signIn -> down to signIn },
+        this.serverUrl,
+    ) { troubles, saved, (shownDown, shownSignIn), shown ->
         fun name(url: String) =
             saved.firstOrNull { it.url == url }?.name ?: url.substringAfter("://").substringBefore("/")
         ServersInTrouble(
             notAnswering = listOfNotNull(shown.takeIf { shownDown }).plus(
                 troubles.filterValues { it == ServerConnection.Trouble.NOT_ANSWERING }.keys
             ).map { name(it) }.sorted(),
-            signInAgain = troubles.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
-                .map { name(it) }.sorted(),
+            signInAgain = listOfNotNull(shown.takeIf { shownSignIn }).plus(
+                troubles.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
+            ).map { name(it) }.sorted(),
         )
     }.stateIn(screenModelScope, SharingStarted.Eagerly, ServersInTrouble())
 
     /** "Sign in" on the bar: the first server whose sign-in ran out. */
     fun serverToSignInTo(): OfflineMediaServer? {
-        val urls = serverTroubles.value.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
+        val others = serverTroubles.value.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
+        val urls = if (shownNeedsSignIn.value) others + serverUrl.value else others
         return savedServerStates.value.filter { it.url in urls }.minByOrNull { it.name ?: it.url }
     }
 

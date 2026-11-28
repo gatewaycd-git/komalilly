@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.heartbeat
 
+import io.ktor.client.request.get
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -60,6 +61,44 @@ class ServerHeartbeatTest {
     fun answeringServerIsReportedReachable() = runTest {
         val heartbeat = started()
         assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value)
+    }
+
+    @Test
+    fun aRefusedSignInIsSaidUntilItWorksAgain() = runTest {
+        pingFailure = refused()
+        val heartbeat = started()
+        assertEquals(HeartbeatState(serverReachable = true, signInNeeded = true), heartbeat.state.value)
+
+        pingFailure = IOException("down")
+        wait(15)
+        assertEquals(false, heartbeat.state.value.signInNeeded, "not known while it doesn't answer")
+
+        pingFailure = null
+        wait(15)
+        assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value)
+    }
+
+    @Test
+    fun offlineARefusedSignInIsNotAsked() = runTest {
+        offline.value = true
+        pingFailure = refused()
+        val heartbeat = started()
+        assertEquals(false, heartbeat.state.value.signInNeeded)
+    }
+
+    /** What a real client throws for a server that answers 401. */
+    private fun refused(): Throwable {
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { it.sendResponseHeaders(401, -1); it.close() }
+        server.start()
+        return try {
+            kotlinx.coroutines.runBlocking {
+                val client = io.ktor.client.HttpClient { expectSuccess = true }
+                runCatching { client.get("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!
+            }
+        } finally {
+            server.stop(0)
+        }
     }
 
     @Test

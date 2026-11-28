@@ -123,7 +123,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_plain_
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_plain_http_off_body
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_off_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.server_not_answering
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.server_sign_in_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sign_in_ran_out
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.server_getting_list
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_bar_sign_in
 import snd.komga.client.user.KomgaUser
@@ -234,6 +234,7 @@ private fun AccountsLibrariesContent(
                 if (hasKomga && user != null) {
                     val accounts = vm.accounts.collectAsState().value
                     val troubles = vm.troubles.collectAsState().value
+                    val needsSignIn = vm.shownNeedsSignIn.collectAsState().value
                     val unreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
                     // without the offline data (the web app) only the server shown is known
                     val cards = signedIn.ifEmpty { listOfNotNull(current) }
@@ -249,8 +250,12 @@ private fun AccountsLibrariesContent(
                     cards.forEach { server ->
                         val shown = server.url == serverUrl
                         val account = if (shown) user else accounts[server.url]
-                        val trouble = if (shown) Trouble.NOT_ANSWERING.takeIf { unreachable && !offline }
-                        else troubles[server.url]
+                        val trouble = when {
+                            !shown -> troubles[server.url]
+                            needsSignIn -> Trouble.SIGN_IN_AGAIN
+                            unreachable && !offline -> Trouble.NOT_ANSWERING
+                            else -> null
+                        }
                         KomgaCard(
                             vm = vm,
                             state = KomgaCardState(
@@ -471,7 +476,7 @@ private fun KomgaCardTrouble(state: KomgaCardState, actions: KomgaCardActions) {
     if (state.offline) return
     val (message, button) = when (state.trouble) {
         Trouble.NOT_ANSWERING -> Res.string.server_not_answering to Res.string.accounts_try_again
-        Trouble.SIGN_IN_AGAIN -> Res.string.server_sign_in_again to Res.string.servers_bar_sign_in
+        Trouble.SIGN_IN_AGAIN -> Res.string.accounts_sign_in_ran_out to Res.string.servers_bar_sign_in
         Trouble.GETTING_ITS_LIST -> Res.string.server_getting_list to null
         null -> return
     }

@@ -34,7 +34,6 @@ import snd.komelia.ui.MainScreen
 import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
-import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
@@ -129,7 +128,7 @@ class EpubScreen(
                     }
                 }
                 is LoadState.Error -> ErrorContent(
-                    message = errorMessage(state.exception, state.exception.stackTraceToString()),
+                    exception = state.exception,
                     onExit = {
                         val screen = book?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
                             ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)

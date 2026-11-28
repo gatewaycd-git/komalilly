@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ManageSearch
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -61,6 +60,7 @@ import snd.komelia.ui.common.components.OutlinedButton
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.StoragePermissionRequestDialog
 import snd.komelia.ui.theme.cornerShape
+import snd.komelia.ui.common.looks.LibrarySource
 import snd.komelia.ui.common.looks.LookBadge
 import snd.komelia.ui.common.looks.LookDot
 import snd.komelia.ui.common.looks.NameColourDialog
@@ -172,7 +172,7 @@ private fun GroupCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                LookBadge(colour, Icons.Default.Folder)
+                LookBadge(colour, LibrarySource.Kind.FOLDER.icon)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(group.name, style = MaterialTheme.typography.titleMedium)
                     Text(

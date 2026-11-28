@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.ui.error.plainErrorText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,7 +101,7 @@ class DownloadsTracker(
         }
     }
 
-    private fun onEvent(event: DownloadEvent) {
+    private suspend fun onEvent(event: DownloadEvent) {
         when (event) {
             is DownloadEvent.BookDownloadQueued -> {
                 val known = entriesMap.value[event.bookId]?.title
@@ -154,7 +155,7 @@ class DownloadsTracker(
                         bookId = event.bookId,
                         title = title,
                         state = if (cancelled) DownloadEntry.State.CANCELLED else DownloadEntry.State.FAILED,
-                        error = if (cancelled) null else (event.error.message ?: event.error::class.simpleName),
+                        error = if (cancelled) null else plainErrorText(event.error),
                     )
                 )
             }

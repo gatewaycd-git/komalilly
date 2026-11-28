@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.authactivity
 
+import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +35,7 @@ class AuthenticationActivityScreen(val forMe: Boolean, private val serverUrl: St
         SettingsScreenContainer(stringResource(Res.string.settings_auth_activity_title)) {
             when (val state = vm.state.collectAsState().value) {
                 Uninitialized, Loading -> LoadingMaxSizeIndicator()
-                is Error -> Text(state.exception.message ?: "Error")
+                is Error -> Text(plainError(state.exception))
                 is Success -> AuthenticationActivityContent(
                     activity = vm.activity,
                     forMe = forMe,

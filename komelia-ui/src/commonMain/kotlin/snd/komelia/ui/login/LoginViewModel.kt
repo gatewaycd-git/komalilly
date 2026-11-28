@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import snd.komelia.heartbeat.isSignInRefused
+import snd.komelia.ui.error.plainErrorText
 import snd.komelia.offline.local.LocalDevice
 import cafe.adriel.voyager.core.model.StateScreenModel
 import snd.komelia.offline.local.LocalLibraries
@@ -9,7 +11,6 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_startup_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel_error
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_not_secure
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
@@ -388,7 +389,10 @@ class LoginViewModel(
             tryLogin()
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
-            if (isServerUnreachable(e) && (openOnAnotherServer() || tryAutoOffline())) return
+            // a sign-in that ran out, too: the bar then asks to sign in to that one again
+            val notThisServer = isServerUnreachable(e) || isSignInRefused(e)
+            if (notThisServer && openOnAnotherServer()) return
+            if (isServerUnreachable(e) && tryAutoOffline()) return
             autoLoginUnreachable.value = isServerUnreachable(e)
             mutableState.value = LoadState.Error(e)
             autoLoginError.value = when (e) {
@@ -396,14 +400,14 @@ class LoginViewModel(
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> {
                     if (e.response.status == Unauthorized) null
-                    else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                    else plainErrorText(e)
                 }
 
                 else -> when {
                     // fork: the address is https:// but the server only does http://
                     isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
                     isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
-                    else -> getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                    else -> plainErrorText(e)
                 }
             }
         }
@@ -488,14 +492,14 @@ class LoginViewModel(
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> {
                     if (e.response.status == Unauthorized) getString(Res.string.login_invalid_credentials)
-                    else getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                    else plainErrorText(e)
                 }
 
                 else -> when {
                     // fork: the address is https:// but the server only does http://
                     isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
                     isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
-                    else -> getString(Res.string.login_error, "${e::class.simpleName} ${e.message}")
+                    else -> plainErrorText(e)
                 }
             }
         }

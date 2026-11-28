@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import androidx.compose.foundation.background
+import snd.komelia.ui.common.cards.isUnavailableOffline
+import snd.komelia.ui.common.cards.unavailableCaption
+import snd.komelia.ui.heartbeat.guardBookClick
 import snd.komelia.settings.model.BadgeKind
 import snd.komelia.ui.common.cards.CoverBadges
 import snd.komelia.ui.theme.coverShape
@@ -260,6 +264,7 @@ private fun ContinueReadingCard(
                     }
                     Button(
                         onClick = { onBookReadClick(book, true) },
+                        enabled = !isUnavailableOffline(book),
                         modifier = Modifier.fillMaxWidth().height(46.dp)
                     ) {
                         Text(stringResource(Res.string.home_continue))
@@ -293,7 +298,9 @@ private fun ContinueReadingCard(
 
 @Composable
 private fun HeroCover(book: KomeliaBook, modifier: Modifier) {
-    Box(modifier.aspectRatio(0.703f).clip(coverShape(10.dp))) {
+    // a plain cover behind it, for one that can't be loaded now
+    val plain = MaterialTheme.colorScheme.surfaceVariant
+    Box(modifier.aspectRatio(0.703f).clip(coverShape(10.dp)).background(plain)) {
         BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
         CoverBadges(
             if (book.downloaded) mapOf(BadgeKind.DOWNLOADED to { DownloadedBadge(outdated = false) }) else emptyMap()
@@ -327,7 +334,11 @@ private fun HeroDetails(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BookSourceIcon(isLocal = book.downloaded, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                stringResource(if (book.downloaded) Res.string.home_on_device else Res.string.home_streams) + " · " +
+                when {
+                    isUnavailableOffline(book) -> unavailableCaption()
+                    book.downloaded -> stringResource(Res.string.home_on_device)
+                    else -> stringResource(Res.string.home_streams)
+                } + " · " +
                     stringResource(Res.string.home_book_number, book.number, book.seriesTitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -349,7 +360,11 @@ private fun HeroDetails(
         }
         if (showButtons) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
-                Button(onClick = { onBookReadClick(book, true) }, modifier = Modifier.height(44.dp)) {
+                Button(
+                    onClick = { onBookReadClick(book, true) },
+                    enabled = !isUnavailableOffline(book),
+                    modifier = Modifier.height(44.dp),
+                ) {
                     Text(stringResource(Res.string.home_continue))
                 }
                 OutlinedButton(onClick = { onBookClick(book) }, modifier = Modifier.height(44.dp)) {
@@ -377,14 +392,20 @@ private fun UpNextList(
         )
         for (next in books) {
             // On this device: books that aren't downloaded stay listed, greyed, so you see what to download
-            val missing = localOnly && !next.downloaded
+            val unavailable = isUnavailableOffline(next)
+            val missing = unavailable || (localOnly && !next.downloaded)
+            val open = guardBookClick(next) { onBookClick(next) }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().clip(cornerShape(8.dp)).clickable { onBookClick(next) }
+                modifier = Modifier.fillMaxWidth().clip(cornerShape(8.dp)).clickable { open?.invoke() }
                     .alpha(if (missing) 0.45f else 1f),
             ) {
-                Box(Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f).clip(coverShape(5.dp))) {
+                val plain = MaterialTheme.colorScheme.surfaceVariant
+                Box(
+                    Modifier.width(if (compact) 34.dp else 44.dp).aspectRatio(0.703f)
+                        .clip(coverShape(5.dp)).background(plain)
+                ) {
                     BookThumbnail(next.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 }
                 Column(Modifier.weight(1f)) {
@@ -404,9 +425,12 @@ private fun UpNextList(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            if (missing) stringResource(Res.string.home_not_on_device)
-                            else stringResource(if (next.downloaded) Res.string.home_on_device
-                                else Res.string.home_streams) + " · " + readState(next),
+                            when {
+                                unavailable -> unavailableCaption()
+                                missing -> stringResource(Res.string.home_not_on_device)
+                                next.downloaded -> stringResource(Res.string.home_on_device) + " · " + readState(next)
+                                else -> stringResource(Res.string.home_streams) + " · " + readState(next)
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

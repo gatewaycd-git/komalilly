@@ -3,8 +3,6 @@ package snd.komelia
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.ResponseException
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.plus
 import kotlinx.coroutines.CancellationException
@@ -32,6 +30,9 @@ class AppNotifications {
      * the "Server not responding" bar appears as soon as that check fails instead.
      */
     var onServerUnreachableError: (() -> Unit)? = null
+
+    /** fork: an error in plain words; set by the app, which has the texts. */
+    var plainText: suspend (Throwable) -> String = { it.message ?: "Something went wrong" }
     private val notifications: MutableStateFlow<Map<Long, AppNotification>> = MutableStateFlow(emptyMap())
 
     fun getNotifications(): Flow<Collection<AppNotification>> {
@@ -77,14 +78,17 @@ class AppNotifications {
 
     suspend fun addErrorNotification(exception: Throwable) {
         KotlinLogging.logger {}.catching(exception)
-        if (snd.komelia.heartbeat.isServerUnreachable(exception)) {
+        // fork: a refused sign-in too: the server check says so in the bar, with Sign in
+        val serverTrouble = snd.komelia.heartbeat.isServerUnreachable(exception) ||
+            snd.komelia.heartbeat.isSignInRefused(exception)
+        if (serverTrouble) {
             if (serverTroubleShown()) return
             onServerUnreachableError?.let { checkNow -> checkNow(); return }
         }
         when (exception) {
             is CancellationException -> {}
             is ResponseException -> toErrorNotification(exception)
-            else -> add(AppNotification.Error(exception.message ?: exception.cause?.message ?: "Unknown error"))
+            else -> add(AppNotification.Error(plainText(exception)))
         }
     }
 
@@ -94,32 +98,22 @@ class AppNotifications {
         val isJson = contentType != null && contentType.contentType == "application" &&
             contentType.contentSubtype == "json"
         val errorMessage =
-            if (isJson) {
-                parseJsonErrorMessage(exception)
+            // what the server says about a refused change is worth reading; its other replies are said in plain words
+            if (isJson && errorKind(exception) == ErrorKind.REFUSED) {
+                parseJsonErrorMessage(exception) ?: plainText(exception)
             } else {
-                errorMessageFromStatusCode(exception.response.status)
+                plainText(exception)
             }
 
         add(AppNotification.Error(errorMessage))
     }
 }
 
-private suspend fun parseJsonErrorMessage(exception: ResponseException): String {
+private suspend fun parseJsonErrorMessage(exception: ResponseException): String? {
     return exception.toErrorResponse()?.message
         ?: exception.toKomfErrorResponse()?.message
         ?: exception.toViolationResponse()
             ?.violations?.firstOrNull()?.let { "${it.fieldName}: ${it.message}" }
-        ?: exception.response.bodyAsText()
-}
-
-private fun errorMessageFromStatusCode(statusCode: HttpStatusCode): String {
-    return when (statusCode.value) {
-        400 -> "Bad Request"
-        404 -> "Not Found"
-        413 -> "Content Too Large"
-        418 -> "I'm a teapot"
-        else -> HttpStatusCode.fromValue(statusCode.value).description
-    }
 }
 
 sealed class AppNotification(val id: Long = Clock.System.now().toEpochMilliseconds()) {

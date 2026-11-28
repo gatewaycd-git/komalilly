@@ -387,7 +387,7 @@ abstract class AppModule {
         serverHeartbeat?.let { heartbeat ->
             appNotifications.serverTroubleShown = {
                 val state = heartbeat.state.value
-                !isOffline.value && (state.serverDown || state.reconnecting)
+                !isOffline.value && (state.serverDown || state.reconnecting || state.signInNeeded)
             }
             // fork: a failed page load wakes the server check at once, instead of a raw "Failed to connect" message
             appNotifications.onServerUnreachableError = { if (!isOffline.value) heartbeat.wake() }
@@ -400,6 +400,8 @@ abstract class AppModule {
                 }
                 // fork (several servers, step 5): with another server answering the app just goes on
                 .combine(othersAnswer) { (down, auto), othersAnswer -> down && (auto || othersAnswer) }
+                // ... and with the sign-in refused, what's on the device is shown until it's renewed
+                .combine(serverHeartbeat.state.map { it.signInNeeded }) { fallback, signIn -> fallback || signIn }
                 .distinctUntilChanged()
                 .onEach { down ->
                     if (!down) {
