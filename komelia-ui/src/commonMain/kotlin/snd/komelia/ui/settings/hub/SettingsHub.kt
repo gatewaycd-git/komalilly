@@ -170,7 +170,7 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
 // ---------------------------------------------------------------- the list of sections
 
 /**
- * Sections grouped into Your app / You / Server, each with an icon and its current state. With [search] (experimental)
+ * Sections grouped into App / Data / Server / Advanced, each with an icon and its current state. With [search]
  * a search box over every setting sits on top; while it has text its hits take the list's place.
  */
 @Composable
@@ -214,9 +214,9 @@ private fun SectionGroups(
     val groups = listOf(
         Res.string.settings_group_app to listOf(
             SettingsSection.APPEARANCE, SettingsSection.LIBRARY,
-            SettingsSection.READING, SettingsSection.OFFLINE, SettingsSection.FIND_DETAILS,
+            SettingsSection.READING, SettingsSection.OFFLINE,
         ),
-        Res.string.settings_group_you to listOf(SettingsSection.ACCOUNT),
+        Res.string.settings_group_data to listOf(SettingsSection.ACCOUNT, SettingsSection.FIND_DETAILS),
         Res.string.settings_group_server to listOf(SettingsSection.SERVER),
         Res.string.settings_section_advanced to listOf(SettingsSection.ADVANCED),
     )
