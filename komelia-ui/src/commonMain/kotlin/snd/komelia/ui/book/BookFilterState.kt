@@ -6,7 +6,6 @@ import snd.komga.client.search.KomgaSearchOperator
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.LocalDate
-import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 
 import androidx.compose.runtime.getValue
@@ -125,8 +124,8 @@ class BooksFilterState(
     private val series: StateFlow<KomeliaSeries?>,
     private val referentialApi: KomgaReferentialApi,
     private val appNotifications: AppNotifications,
-    /** Non-null: filters the books of this library (null value = all libraries) instead of a series. */
-    private val library: StateFlow<KomgaLibrary?>? = null,
+    /** Non-null: filters the books of these libraries (empty: all libraries) instead of a series. */
+    private val libraries: StateFlow<List<KomgaLibraryId>>? = null,
 ) {
 
     private val mutableFilterState = MutableStateFlow(BookFilter())
@@ -140,7 +139,7 @@ class BooksFilterState(
         private set
 
     /** Browse > Books only: the release years and one-shot filters (on a series page they mean little). */
-    val isBrowse: Boolean get() = library != null
+    val isBrowse: Boolean get() = libraries != null
 
     /** Release years to offer; Komga has no book release-year lookup, so the library's series years. */
     var releaseDateOptions by mutableStateOf<List<String>>(emptyList())
@@ -149,8 +148,8 @@ class BooksFilterState(
     suspend fun initialize() {
 
         appNotifications.runCatchingToNotifications {
-            if (library != null) {
-                val libraryIds = listOfNotNull(library.value?.id)
+            if (libraries != null) {
+                val libraryIds = libraries.value
                 tagOptions = referentialApi.getBookTags(libraryIds = libraryIds)
                 releaseDateOptions = referentialApi.getSeriesReleaseDates(libraryIds = libraryIds)
                 authorsOptions = referentialApi

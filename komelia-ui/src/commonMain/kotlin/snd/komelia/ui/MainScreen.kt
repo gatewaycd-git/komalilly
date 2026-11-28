@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
-import snd.komelia.ui.library.LocalSelectLibrary
+import snd.komelia.ui.library.LocalSelectLibraries
+import snd.komelia.ui.library.libraryScreen
 import snd.komelia.ui.library.LibraryKinds
 import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komelia.ui.topbar.ReconnectingBanner
@@ -78,8 +79,8 @@ import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.home.HomeScreen
 import snd.komelia.ui.library.LibraryScreen
 import snd.komelia.ui.library.LocalOpenLibrariesMenu
-import snd.komelia.ui.library.LocalHomeLibrary
-import snd.komelia.ui.library.LocalSelectHomeLibrary
+import snd.komelia.ui.library.LocalHomeLibraries
+import snd.komelia.ui.library.LocalSelectHomeLibraries
 import snd.komelia.ui.library.LocalLibraryButtonHomeOnly
 import androidx.compose.runtime.remember
 import snd.komelia.ui.platform.PlatformType.DESKTOP
@@ -116,19 +117,19 @@ class MainScreen(
             val menuScope = rememberCoroutineScope()
             val homeStored = vm.homeLibrary.collectAsState().value
             val allLibraries = vm.libraries.collectAsState().value
-            val homeLibraryId = remember(homeStored, allLibraries) { vm.existingLibrary(homeStored, allLibraries) }
+            val homeLibraries = remember(homeStored, allLibraries) { vm.existingLibraries(homeStored, allLibraries) }
             val homeOnly = vm.libraryButtonHomeOnly.collectAsState().value
             // Browse's hamburger opens the libraries drawer to pick the library
             CompositionLocalProvider(
                 LocalOpenLibrariesMenu provides { menuScope.launch { vm.toggleNavBar() } },
                 // Browse's library dropdown: same as picking a library in the drawer
-                LocalSelectLibrary provides { id ->
-                    vm.selectBrowseLibrary(id)
-                    navigator.replaceAll(LibraryScreen(id))
+                LocalSelectLibraries provides { ids ->
+                    vm.selectBrowseLibraries(ids)
+                    navigator.replaceAll(libraryScreen(ids))
                 },
                 // fork: Home has its own library; unless "Separate library selectors" is on, Browse follows it
-                LocalHomeLibrary provides homeLibraryId,
-                LocalSelectHomeLibrary provides { id -> vm.selectHomeLibrary(id) },
+                LocalHomeLibraries provides homeLibraries,
+                LocalSelectHomeLibraries provides { ids -> vm.selectHomeLibraries(ids) },
                 LocalLibraryButtonHomeOnly provides homeOnly,
                 LocalLibraryKinds provides LibraryKinds(
                     localIds = vm.localLibraryIds.collectAsState().value,
@@ -137,6 +138,10 @@ class MainScreen(
                     localLooks = vm.localLooks.collectAsState().value,
                     server = vm.currentServer.collectAsState().value,
                     serverUrl = vm.serverUrl.collectAsState().value,
+                    otherServers = vm.otherServers.collectAsState().value,
+                    troubles = vm.serverTroubles.collectAsState().value,
+                    chooseSeveral = vm.chooseSeveral.collectAsState().value,
+                    onChooseSeveral = vm::setChooseSeveral,
                 ),
             ) {
                 // the stored library choices are read first, so Home loads once and for the right library
@@ -148,9 +153,9 @@ class MainScreen(
                 }
             }
             // "Separate library selectors" switched off, or Home's library changed, while Browse is open
-            LaunchedEffect(homeOnly, homeLibraryId) {
+            LaunchedEffect(homeOnly, homeLibraries) {
                 val browse = navigator.lastItem as? LibraryScreen
-                if (homeOnly && browse != null && browse.libraryId != homeLibraryId) {
+                if (homeOnly && browse != null && browse.libraryIds != homeLibraries) {
                     navigator.replaceAll(vm.browseScreen())
                 }
             }
@@ -458,7 +463,7 @@ class MainScreen(
             },
 
             onLibraryClick = {
-                vm.selectBrowseLibrary(it)
+                vm.selectBrowseLibraries(listOfNotNull(it))
                 navigator.replaceAll(LibraryScreen(it))
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
@@ -485,7 +490,7 @@ class MainScreen(
             },
 
             onLibraryClick = {
-                vm.selectBrowseLibrary(it)
+                vm.selectBrowseLibraries(listOfNotNull(it))
                 navigator.replaceAll(LibraryScreen(it))
                 coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },

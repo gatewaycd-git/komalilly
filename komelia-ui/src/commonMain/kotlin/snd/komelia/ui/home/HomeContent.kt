@@ -85,8 +85,8 @@ fun HomeContent(
     canShowLocalOnly: Boolean,
     onLocalOnlyChange: (Boolean) -> Unit,
     onEditStart: () -> Unit,
-    libraryId: KomgaLibraryId?,
-    onLibrarySelect: ((KomgaLibraryId?) -> Unit)?,
+    libraryIds: List<KomgaLibraryId>,
+    onLibrarySelect: ((List<KomgaLibraryId>) -> Unit)?,
 
     activeFilterNumber: Int,
     onFilterChange: (Int) -> Unit,
@@ -121,7 +121,7 @@ fun HomeContent(
             onEditStart = onEditStart,
             localOnly = if (canShowLocalOnly) local else null,
             onLocalOnlyChange = onLocalOnlyChange,
-            libraryId = libraryId,
+            libraryIds = libraryIds,
             onLibrarySelect = onLibrarySelect,
         )
         if (activeFilterNumber == 0) {
@@ -373,8 +373,8 @@ private fun HomeTopBar(
     onEditStart: () -> Unit,
     localOnly: Boolean?,
     onLocalOnlyChange: (Boolean) -> Unit,
-    libraryId: KomgaLibraryId?,
-    onLibrarySelect: ((KomgaLibraryId?) -> Unit)?,
+    libraryIds: List<KomgaLibraryId>,
+    onLibrarySelect: ((List<KomgaLibraryId>) -> Unit)?,
 ) {
     val page = LocalPageLayout.current
     val windowWidth = LocalWindowWidth.current
@@ -422,7 +422,7 @@ private fun HomeTopBar(
         }
     }
     val pill: @Composable () -> Unit = {
-        if (onLibrarySelect != null) LibraryPill(libraryId = libraryId, onSelect = onLibrarySelect)
+        if (onLibrarySelect != null) LibraryPill(chosen = libraryIds, onSelect = onLibrarySelect)
     }
     val customize: @Composable () -> Unit = {
         SortFilterButton(changed = false, onClick = onEditStart, label = stringResource(Res.string.home_customize))

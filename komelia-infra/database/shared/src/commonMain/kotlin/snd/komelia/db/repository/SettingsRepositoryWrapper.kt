@@ -134,6 +134,12 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(browseLibrary = libraryId) }
     }
 
+    override fun getChooseSeveralLibraries(): Flow<Boolean> =
+        wrapper.state.map { it.chooseSeveralLibraries }.distinctUntilChanged()
+
+    override suspend fun putChooseSeveralLibraries(enabled: Boolean) =
+        wrapper.transform { it.copy(chooseSeveralLibraries = enabled) }
+
     override fun getLibraryButtonHomeOnly(): Flow<Boolean> {
         return wrapper.state.map { it.libraryButtonHomeOnly }.distinctUntilChanged()
     }

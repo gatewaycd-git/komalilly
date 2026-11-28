@@ -27,8 +27,9 @@ import snd.komelia.ui.platform.ScreenPullToRefreshBox
 import snd.komelia.ui.reader.readerScreen
 import snd.komelia.ui.series.seriesScreen
 import snd.komga.client.library.KomgaLibraryId
-import snd.komelia.ui.library.LocalHomeLibrary
-import snd.komelia.ui.library.LocalSelectHomeLibrary
+import snd.komelia.ui.library.LibraryChoice
+import snd.komelia.ui.library.LocalHomeLibraries
+import snd.komelia.ui.library.LocalSelectHomeLibraries
 
 class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScreen {
 
@@ -38,17 +39,17 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
         val isOffline = LocalOfflineMode.current.value
         val serverUrl = LocalKomgaState.current.serverUrl.value
 
-        // fork: Home's own library, picked from the pill in its header
-        val libraryId = libraryId ?: LocalHomeLibrary.current
-        val selectLibrary = LocalSelectHomeLibrary.current
-        val vmKey = remember(libraryId, isOffline, serverUrl) {
+        // fork: Home's own libraries, picked from the pill in its header
+        val libraryIds = libraryId?.let { listOf(it) } ?: LocalHomeLibraries.current
+        val selectLibrary = LocalSelectHomeLibraries.current
+        val vmKey = remember(libraryIds, isOffline, serverUrl) {
             buildString {
-                libraryId?.let { append(it.value) }
+                append(LibraryChoice.stored(libraryIds))
                 append(serverUrl)
                 append(isOffline.toString())
             }
         }
-        val vm = rememberScreenModel(vmKey) { viewModelFactory.getHomeViewModel(libraryId) }
+        val vm = rememberScreenModel(vmKey) { viewModelFactory.getHomeViewModel(libraryIds) }
         val navigator = LocalNavigator.currentOrThrow
         val reloadEvents = LocalReloadEvents.current
 
@@ -98,7 +99,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                         activeFilterNumber = vm.activeFilterNumber.collectAsState().value,
                         onFilterChange = vm::onFilterChange,
                         onEditStart = { showCustomize = true },
-                        libraryId = libraryId,
+                        libraryIds = libraryIds,
                         onLibrarySelect = selectLibrary,
 
                         cardWidth = screenCardWidth(vm.cardWidth.collectAsState().value),

@@ -76,6 +76,15 @@ class ServerConnections(
         else combine(all.values.map { connection -> connection.user.map { connection.url to it?.id } }) { it.toMap() }
     }.distinctUntilChanged()
 
+    /** How the servers that aren't shown are doing, by address, where there is something to say. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val troubles: Flow<Map<String, ServerConnection.Trouble>> = connections.flatMapLatest { all ->
+        if (all.isEmpty()) flowOf(emptyMap())
+        else combine(all.values.map { connection -> connection.trouble.map { connection.url to it } }) { pairs ->
+            pairs.mapNotNull { (url, trouble) -> trouble?.let { url to it } }.toMap()
+        }
+    }.distinctUntilChanged()
+
     /** The connection that takes care of a book: its server's, when signed in there; otherwise the one shown. */
     suspend fun ofBook(id: KomgaBookId): ServerConnection = of(owners.ofBook(id))
     suspend fun ofSeries(id: KomgaSeriesId): ServerConnection = of(owners.ofSeries(id))

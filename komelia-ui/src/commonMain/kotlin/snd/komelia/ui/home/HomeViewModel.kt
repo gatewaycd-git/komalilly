@@ -38,6 +38,7 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.ui.LoadState
+import snd.komelia.ui.library.inLibraries
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.BookMenuActions
@@ -57,8 +58,8 @@ import snd.komga.client.sse.KomgaEvent.SeriesEvent
 private val logger = KotlinLogging.logger { }
 
 class HomeViewModel(
-    /** fork: Home shows this library only (null = all libraries) */
-    private val libraryId: KomgaLibraryId?,
+    /** fork: Home shows these libraries only (empty = all libraries) */
+    private val libraries: List<KomgaLibraryId>,
     private val seriesApi: KomgaSeriesApi,
     private val bookApi: KomgaBookApi,
     private val appNotifications: AppNotifications,
@@ -160,18 +161,18 @@ class HomeViewModel(
         }.onFailure { mutableState.value = LoadState.Error(it) }
     }
 
-    private val libraryIds = libraryId?.let { listOf(it) }
+    private val libraryIds = libraries.ifEmpty { null }
 
-    /** A shelf's own filter, narrowed to Home's library. */
+    /** A shelf's own filter, narrowed to Home's libraries. */
     private fun inLibrary(condition: KomgaSearchCondition.BookCondition?): KomgaSearchCondition.BookCondition? {
-        val id = libraryId ?: return condition
-        val library = allOfBooks { library { isEqualTo(id) } }.toBookCondition()
+        if (libraries.isEmpty()) return condition
+        val library = allOfBooks { inLibraries(libraries) }.toBookCondition()
         return if (condition == null) library else KomgaSearchCondition.AllOfBook(listOf(library, condition))
     }
 
     private fun inLibrary(condition: KomgaSearchCondition.SeriesCondition?): KomgaSearchCondition.SeriesCondition? {
-        val id = libraryId ?: return condition
-        val library = allOfSeries { library { isEqualTo(id) } }.toSeriesCondition()
+        if (libraries.isEmpty()) return condition
+        val library = allOfSeries { inLibraries(libraries) }.toSeriesCondition()
         return if (condition == null) library else KomgaSearchCondition.AllOfSeries(listOf(library, condition))
     }
 
@@ -236,7 +237,7 @@ class HomeViewModel(
     private suspend fun loadHeroes(): Pair<HomeHero?, HomeHero?> {
         val reading = bookApi.getBookList(
             conditionBuilder = allOfBooks {
-                libraryId?.let { id -> library { isEqualTo(id) } }
+                inLibraries(libraries)
                 readStatus { isEqualTo(KomgaReadStatus.IN_PROGRESS) }
             },
             fullTextSearch = null,
@@ -273,7 +274,7 @@ class HomeViewModel(
         unstartedLocal.value = runCatching {
             bookApi.getBookList(
                 conditionBuilder = allOfBooks {
-                    libraryId?.let { id -> library { isEqualTo(id) } }
+                    inLibraries(libraries)
                     readStatus { isEqualTo(KomgaReadStatus.UNREAD) }
                     anyOf { seriesIds.forEach { id -> seriesId { isEqualTo(id) } } }
                 },

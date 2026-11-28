@@ -40,7 +40,7 @@ import snd.komelia.ui.series.SeriesFilterState
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.KomgaSort.KomgaSeriesSort
 import snd.komga.client.common.Page
-import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfSeries
 import snd.komga.client.sse.KomgaEvent
 
@@ -50,7 +50,8 @@ class LibrarySeriesTabState(
     private val notifications: AppNotifications,
     private val komgaEvents: SharedFlow<KomgaEvent>,
     private val settingsRepository: CommonSettingsRepository,
-    private val library: StateFlow<KomgaLibrary?>,
+    /** fork: the libraries listed (empty: all) */
+    private val libraries: StateFlow<List<KomgaLibraryId>>,
     private val taskEmitter: OfflineTaskEmitter?,
     val cardWidth: StateFlow<Dp>,
 ) : StateScreenModel<LoadState<Unit>>(LoadState.Uninitialized) {
@@ -70,7 +71,7 @@ class LibrarySeriesTabState(
 
     val filterState: SeriesFilterState = SeriesFilterState(
         defaultSort = SeriesSort.TITLE_ASC,
-        library = library,
+        libraries = libraries,
         referentialApi = referentialApi,
         appNotifications = notifications,
     )
@@ -166,7 +167,7 @@ class LibrarySeriesTabState(
         notifications.runCatchingToNotifications {
             val filter = filterState.state.value
             val condition = allOfSeries {
-                library.value?.let { library { isEqualTo(it.id) } }
+                inLibraries(libraries.value)
                 filter.addConditionTo(this)
             }
             val all = seriesApi.getSeriesList(
@@ -214,7 +215,7 @@ class LibrarySeriesTabState(
     /** Counts the series per first letter of their sort title, with the same library, filters and search. */
     private fun refreshLetters(force: Boolean = false) {
         val filter = filterState.state.value
-        val key = library.value?.id to filter
+        val key = libraries.value to filter
         if (!force && key == lettersFor) return
         lettersFor = key
         lettersJob?.cancel()
@@ -227,7 +228,7 @@ class LibrarySeriesTabState(
             runCatching {
                 suspend fun count(extra: SeriesConditionBuilder.() -> Unit = {}) = seriesApi.getSeriesList(
                     conditionBuilder = allOfSeries {
-                        library.value?.let { library { isEqualTo(it.id) } }
+                        inLibraries(libraries.value)
                         filter.addConditionTo(this)
                         extra()
                     },
@@ -271,7 +272,7 @@ class LibrarySeriesTabState(
             val filter = filterState.state.value
             val all = seriesApi.getSeriesList(
                 conditionBuilder = allOfSeries {
-                    library.value?.let { library { isEqualTo(it.id) } }
+                    inLibraries(libraries.value)
                     filter.addConditionTo(this)
                 },
                 fulltextSearch = filter.searchTerm.ifBlank { null },
@@ -307,7 +308,7 @@ class LibrarySeriesTabState(
         filter: SeriesFilter
     ): Page<KomeliaSeries> {
         val condition = allOfSeries {
-            library.value?.let { library { isEqualTo(it.id) } }
+            inLibraries(libraries.value)
             filter.addConditionTo(this)
         }
 
@@ -352,7 +353,7 @@ class LibrarySeriesTabState(
     }
 
     private fun onSeriesChange(event: KomgaEvent.SeriesEvent) {
-        if (library.value == null || event.libraryId == library.value?.id) {
+        if (libraries.value.isEmpty() || event.libraryId in libraries.value) {
             reloadJobsFlow.tryEmit(Unit)
         }
     }

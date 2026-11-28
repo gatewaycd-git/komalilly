@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -67,6 +68,8 @@ class LibraryViewModel(
     private val appNotifications: AppNotifications,
     private val komgaEvents: SharedFlow<KomgaEvent>,
     libraryFlow: Flow<KomgaLibrary?>,
+    /** fork: the libraries this page lists (empty: all of them) */
+    val libraries: StateFlow<List<KomgaLibraryId>>,
     private val settingsRepository: CommonSettingsRepository,
     /** fork: pull-to-refresh also brings the device's copy of the Komga library up to date */
     private val refreshKomgaCopy: () -> Unit = {},
@@ -111,7 +114,7 @@ class LibraryViewModel(
         notifications = appNotifications,
         komgaEvents = komgaEvents,
         settingsRepository = settingsRepository,
-        library = library,
+        libraries = libraries,
         cardWidth = cardWidth,
         taskEmitter = taskEmitter,
     )
@@ -126,14 +129,14 @@ class LibraryViewModel(
         screenModelScope = screenModelScope,
         cardWidth = cardWidth,
         referentialApi = referentialApi,
-        library = library,
+        libraries = libraries,
         seriesApi = seriesApi,
     )
     val collectionsTabState = LibraryCollectionsTabState(
         collectionApi = collectionApi,
         appNotifications = appNotifications,
         events = komgaEvents,
-        library = library,
+        libraries = libraries,
         cardWidth = cardWidth,
         libraryGroup = libraryGroup,
     )
@@ -141,7 +144,7 @@ class LibraryViewModel(
         readListApi = readListsApi,
         appNotifications = appNotifications,
         komgaEvents = komgaEvents,
-        library = library,
+        libraries = libraries,
         cardWidth = cardWidth,
         libraryGroup = libraryGroup,
     )
@@ -226,7 +229,7 @@ class LibraryViewModel(
         appNotifications.runCatchingToNotifications {
             mutableState.value = Loading
             val pageRequest = KomgaPageRequest(size = 0)
-            val libraryIds = libraryGroup.value.ifEmpty { listOfNotNull(library.value?.id) }
+            val libraryIds = libraryGroup.value.ifEmpty { libraries.value }
             collectionsCount = collectionApi.getAll(libraryIds = libraryIds, pageRequest = pageRequest).totalElements
             readListsCount = readListsApi.getAll(libraryIds = libraryIds, pageRequest = pageRequest).totalElements
 

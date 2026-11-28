@@ -61,8 +61,8 @@ fun librarySource(libraryId: KomgaLibraryId, libraryName: String): LibrarySource
         )
 
         else -> {
-            val server = kinds.server
-            val host = kinds.serverUrl.substringAfter("://").substringBefore("/")
+            val server = kinds.serverOf(libraryId)
+            val host = kinds.urlOf(libraryId).substringAfter("://").substringBefore("/")
             LibrarySource(
                 ownerName = server?.name ?: host,
                 colour = lookColour(server?.colour, server?.id?.value ?: host),
@@ -80,8 +80,8 @@ private fun tapModifier(onClick: (() -> Unit)?): Modifier =
     if (onClick == null) Modifier else Modifier.clip(CircleShape).clickable(onClick = onClick).cursorForHand()
 
 /**
- * fork: the libraries a source pill stands for: [device] all of this device's, [owner] the server's (every library
- * that isn't on this device) or the folder of libraries' own. Shown in Browse as a filter on all libraries.
+ * fork: the libraries a source pill stands for: [device] all of this device's, [owner] the server's or the folder of
+ * libraries' own. Shown in Browse as a filter on all libraries.
  */
 class SourceGroups(val device: List<KomgaLibraryId>, val owner: List<KomgaLibraryId>)
 
@@ -95,7 +95,7 @@ fun sourceGroups(libraryId: KomgaLibraryId): SourceGroups {
         folder != null -> kinds.localLooks.filterValues { it.inFolder && it.ownerId == folder }.keys
             .filter { it in all }
         libraryId in kinds.localIds -> listOf(libraryId)
-        else -> all.filterNot { it in kinds.localIds }
+        else -> all.filter { it !in kinds.localIds && kinds.urlOf(it) == kinds.urlOf(libraryId) }
     }
     return SourceGroups(device = local, owner = owner)
 }

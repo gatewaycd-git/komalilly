@@ -126,17 +126,22 @@ import kotlin.jvm.Transient
 class LibraryScreen(
     val libraryId: KomgaLibraryId? = null,
     @Transient
-    private val seriesFilter: SeriesScreenFilter? = null
+    private val seriesFilter: SeriesScreenFilter? = null,
+    /** fork: several libraries at once (with [libraryId] null) */
+    val severalLibraries: List<KomgaLibraryId> = emptyList(),
 ) : ReloadableScreen {
+    /** The libraries listed; none named: all of them. */
+    val libraryIds: List<KomgaLibraryId> get() = libraryId?.let { listOf(it) } ?: severalLibraries
 
-    override val key: ScreenKey = "${libraryId}_${seriesFilter.hashCode()}"
+
+    override val key: ScreenKey = "${LibraryChoice.stored(libraryIds)}_${seriesFilter.hashCode()}"
 
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel("${libraryId?.value}:${LocalDataSourceKey.current}") {
-            viewModelFactory.getLibraryViewModel(libraryId)
+        val vm = rememberScreenModel("${LibraryChoice.stored(libraryIds)}:${LocalDataSourceKey.current}") {
+            viewModelFactory.getLibraryViewModel(libraryIds)
         }
         val reloadEvents = LocalReloadEvents.current
 
@@ -201,7 +206,7 @@ class LibraryScreen(
                         if (vm.showToolbar.collectAsState().value) {
                             LibraryToolBar(
                                 search = headerSearch,
-                                library = vm.library.collectAsState().value,
+                                libraryIds = vm.libraries.collectAsState().value,
                                 currentTab = vm.currentTab,
                                 collectionsCount = vm.collectionsCount,
                                 readListsCount = vm.readListsCount,
@@ -592,7 +597,7 @@ private fun BooksFiltersSheet(
 @Composable
 fun LibraryToolBar(
     search: BrowseHeaderSearch? = null,
-    library: KomgaLibrary?,
+    libraryIds: List<KomgaLibraryId>,
     currentTab: LibraryTab,
     collectionsCount: Int,
     readListsCount: Int,
@@ -606,11 +611,11 @@ fun LibraryToolBar(
     // fork: a real "Browse" title like Home's, the Series | Books chips, and the library pill on the right
     // (phones: title and pill on the first row, chips below). With the experimental "Library button only on
     // Home" Browse has no pill and follows Home's library.
-    val select = LocalSelectLibrary.current
+    val select = LocalSelectLibraries.current
     val page = LocalPageLayout.current
     val pill: @Composable () -> Unit = {
         if (select != null && !LocalLibraryButtonHomeOnly.current) {
-            LibraryPill(libraryId = library?.id, onSelect = select, actions = libraryActions)
+            LibraryPill(chosen = libraryIds, onSelect = select, actions = libraryActions, tickAtOnce = false)
         }
     }
     val title: @Composable () -> Unit = {
@@ -805,3 +810,7 @@ data class SeriesScreenFilter(
  */
 fun browseScreen(libraryId: KomgaLibraryId?, filter: SeriesScreenFilter? = null) =
     LibraryScreen(if (filter?.libraries.isNullOrEmpty()) libraryId else null, filter)
+
+/** fork: Browse on [ids]' libraries (none named: all of them). */
+fun libraryScreen(ids: List<KomgaLibraryId>) =
+    if (ids.size == 1) LibraryScreen(ids.single()) else LibraryScreen(severalLibraries = ids)

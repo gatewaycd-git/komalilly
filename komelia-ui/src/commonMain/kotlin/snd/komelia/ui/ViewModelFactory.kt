@@ -191,9 +191,7 @@ class ViewModelFactory(
         }
     }
 
-    fun getLibraryViewModel(
-        libraryId: KomgaLibraryId?,
-    ): LibraryViewModel {
+    fun getLibraryViewModel(libraryIds: List<KomgaLibraryId>): LibraryViewModel {
         return LibraryViewModel(
             libraryApi = komgaApi.libraryApi,
             collectionApi = komgaApi.collectionsApi,
@@ -204,7 +202,8 @@ class ViewModelFactory(
 
             appNotifications = dependencies.appNotifications,
             komgaEvents = dependencies.komgaEvents.events,
-            libraryFlow = getLibraryFlow(libraryId),
+            libraryFlow = getLibraryFlow(libraryIds.singleOrNull()),
+            libraries = MutableStateFlow(libraryIds),
             settingsRepository = appRepositories.settingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             refreshKomgaCopy = ::refreshKomgaCopy,
@@ -212,9 +211,9 @@ class ViewModelFactory(
         )
     }
 
-    fun getHomeViewModel(libraryId: KomgaLibraryId? = null): HomeViewModel {
+    fun getHomeViewModel(libraryIds: List<KomgaLibraryId> = emptyList()): HomeViewModel {
         return HomeViewModel(
-            libraryId = libraryId,
+            libraries = libraryIds,
             seriesApi = komgaApi.seriesApi,
             bookApi = komgaApi.bookApi,
             appNotifications = dependencies.appNotifications,
@@ -270,6 +269,8 @@ class ViewModelFactory(
             localLibraries = dependencies.offlineDependencies?.localLibraries,
             savedServers = dependencies.offlineDependencies?.savedServers,
             serverUrl = appRepositories.settingsRepository.getServerUrl(),
+            itemOwners = dependencies.offlineDependencies?.itemOwners,
+            serverConnections = dependencies.offlineDependencies?.serverConnections,
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             serverHeartbeat = dependencies.serverHeartbeat,

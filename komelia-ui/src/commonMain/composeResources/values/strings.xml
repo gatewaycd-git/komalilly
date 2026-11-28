@@ -101,6 +101,14 @@
     <string name="library_reset_metadata">Reset metadata (Komf)</string>
 
     <string name="library_all_libraries">All libraries</string>
+    <string name="library_several">%1$d libraries</string>
+    <string name="library_choose_several">Choose several libraries</string>
+    <string name="library_tick">Show %1$s too</string>
+    <string name="library_on_this_device">Folder on this device</string>
+    <string name="library_add_on">Add library on %1$s</string>
+    <string name="server_not_answering">Not answering</string>
+    <string name="server_sign_in_again">Sign in again</string>
+    <string name="server_getting_list">Getting its list</string>
     <string name="library_label">Library - %1$s</string>
     <string name="library_tab_series">Series</string>
     <string name="library_tab_collections">Collections</string>

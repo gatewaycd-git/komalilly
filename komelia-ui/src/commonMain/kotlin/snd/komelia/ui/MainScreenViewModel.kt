@@ -56,7 +56,12 @@ import snd.komga.client.sse.KomgaEvent.ReadListDeleted
 import snd.komga.client.sse.KomgaEvent.SeriesDeleted
 import snd.komga.client.sse.KomgaEvent.TaskQueueStatus
 import snd.komelia.offline.server.SavedServers
+import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.ServerConnection
+import snd.komelia.offline.server.ServerConnections
 import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.ui.library.LibraryChoice
+import snd.komelia.ui.library.libraryScreen
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 
@@ -84,6 +89,9 @@ class MainScreenViewModel(
     /** fork (several servers, step 1): the servers known here, for the shown one's name and colour */
     savedServers: SavedServers? = null,
     serverUrl: Flow<String> = flowOf(""),
+    /** fork (several servers, step 4): which server each library is on, and how the servers are doing */
+    itemOwners: ItemOwners? = null,
+    serverConnections: ServerConnections? = null,
 ) : ScreenModel {
     /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
     val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
@@ -92,6 +100,21 @@ class MainScreenViewModel(
             all.firstOrNull { it.url == url }
         }
             .stateIn(screenModelScope, SharingStarted.Eagerly, null)
+
+    /** The other servers' libraries, with their server (those of the server shown aren't in it). */
+    val otherServers: StateFlow<Map<KomgaLibraryId, OfflineMediaServer>> =
+        combine(libraries, savedServers?.all ?: flowOf(emptyList()), this.serverUrl) { all, _, shown ->
+            all.mapNotNull { library ->
+                itemOwners?.ofLibrary(library.id)
+                    ?.takeIf { it.signedIn && it.url != shown }
+                    ?.let { library.id to it }
+            }.toMap()
+        }.stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** How the servers that aren't shown are doing, by address, where there is something to say. */
+    val serverTroubles: StateFlow<Map<String, ServerConnection.Trouble>> =
+        (serverConnections?.troubles ?: flowOf(emptyMap()))
+            .stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** How each local library is marked: its own look, or its folder of libraries'. */
     val localLooks: StateFlow<Map<KomgaLibraryId, LocalLibraries.Look>> =
@@ -146,7 +169,7 @@ class MainScreenViewModel(
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, true)
         ?: MutableStateFlow(false)
 
-    // fork: Home and Browse each have their own library, remembered across restarts. Stored as the library id,
+    // fork: Home and Browse each have their own libraries, remembered across restarts. Stored as LibraryChoice does,
     // "" for all libraries; null for Browse means nothing was picked yet (it opens on the first library).
     val homeLibrary = MutableStateFlow<String?>(null)
     private val browseLibrary = MutableStateFlow<String?>(null)
@@ -166,18 +189,22 @@ class MainScreenViewModel(
         }
     }
 
-    /** A stored choice as a library id: null for all libraries, or when that library is gone. */
-    fun existingLibrary(stored: String?, libraries: List<KomgaLibrary>): KomgaLibraryId? {
-        if (stored.isNullOrEmpty()) return null
-        if (libraries.isNotEmpty() && libraries.none { it.id.value == stored }) return null
-        return KomgaLibraryId(stored)
+    /** A stored choice as the libraries that still exist: none named is all libraries. */
+    fun existingLibraries(stored: String?, libraries: List<KomgaLibrary>): List<KomgaLibraryId> =
+        LibraryChoice.read(stored, libraries.map { it.id })
+
+    fun selectHomeLibraries(ids: List<KomgaLibraryId>) = selectLibraries(ids, home = true)
+    fun selectBrowseLibraries(ids: List<KomgaLibraryId>) = selectLibraries(ids, home = false)
+
+    /** fork: "Choose several libraries" in the library menu. */
+    val chooseSeveral = settingsRepository.getChooseSeveralLibraries()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, true)
+    fun setChooseSeveral(several: Boolean) {
+        screenModelScope.launch { settingsRepository.putChooseSeveralLibraries(several) }
     }
 
-    fun selectHomeLibrary(id: KomgaLibraryId?) = selectLibrary(id, home = true)
-    fun selectBrowseLibrary(id: KomgaLibraryId?) = selectLibrary(id, home = false)
-
-    private fun selectLibrary(id: KomgaLibraryId?, home: Boolean) {
-        val stored = id?.value ?: ""
+    private fun selectLibraries(ids: List<KomgaLibraryId>, home: Boolean) {
+        val stored = LibraryChoice.stored(ids)
         val linked = libraryButtonHomeOnly.value
         if (home || linked) homeLibrary.value = stored
         if (!home || linked) browseLibrary.value = stored
@@ -194,10 +221,11 @@ class MainScreenViewModel(
      */
     fun browseScreen(): LibraryScreen {
         val libraries = libraries.value
-        if (libraryButtonHomeOnly.value) return LibraryScreen(existingLibrary(homeLibrary.value, libraries))
+        if (libraryButtonHomeOnly.value) return libraryScreen(existingLibraries(homeLibrary.value, libraries))
         val stored = browseLibrary.value
         if (stored != null && stored.isEmpty()) return LibraryScreen(null)
-        return LibraryScreen(existingLibrary(stored, libraries) ?: libraries.firstOrNull()?.id)
+        val chosen = existingLibraries(stored, libraries)
+        return libraryScreen(chosen.ifEmpty { listOfNotNull(libraries.firstOrNull()?.id) })
     }
 
     private val navigatorFlow = MutableStateFlow<Navigator?>(null)

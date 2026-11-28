@@ -49,6 +49,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[cardCoverCount] = settings.cardCoverCount
                 it[keepCoverCount] = settings.keepCoverCount
                 it[experimentalFeatures] = settings.experimentalFeatures
+                it[chooseSeveralLibraries] = settings.chooseSeveralLibraries
 
                 it[seriesPageLoadSize] = settings.seriesPageLoadSize
                 it[bookPageLoadSize] = settings.bookPageLoadSize
@@ -123,6 +124,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             cardCoverCount = get(AppSettingsTable.cardCoverCount),
             keepCoverCount = get(AppSettingsTable.keepCoverCount),
             experimentalFeatures = get(AppSettingsTable.experimentalFeatures),
+            chooseSeveralLibraries = get(AppSettingsTable.chooseSeveralLibraries),
             seriesPageLoadSize = get(AppSettingsTable.seriesPageLoadSize),
             bookPageLoadSize = get(AppSettingsTable.bookPageLoadSize),
             bookListLayout = BooksLayout.valueOf(get(AppSettingsTable.bookListLayout)),

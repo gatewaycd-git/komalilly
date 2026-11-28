@@ -159,8 +159,8 @@ class KomgaCopySync(
 
     /**
      * Tells the screens the copy changed, so they reload: [libraries] changed, and, when "All libraries" is read
-     * from the copy (there are local libraries, or several servers), a series event for each of [series] (one per library when there
-     * are many), which Home and Browse reload on.
+     * from the copy (there are local libraries, or several servers), a series event for each of [series] (one per
+     * library when there are many), which Home and Browse reload on.
      */
     internal suspend fun announce(series: Collection<KomgaSeriesId>, libraries: Collection<KomgaLibraryId>) {
         libraries.toSet().forEach { komgaEvents.emit(KomgaEvent.LibraryChanged(it)) }

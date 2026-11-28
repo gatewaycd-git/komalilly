@@ -24,7 +24,6 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Loading
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komga.client.common.KomgaPageRequest
-import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.sse.KomgaEvent
@@ -33,7 +32,7 @@ class LibraryReadListsTabState(
     private val readListApi: KomgaReadListApi,
     private val appNotifications: AppNotifications,
     private val komgaEvents: SharedFlow<KomgaEvent>,
-    val library: StateFlow<KomgaLibrary?>?,
+    private val libraries: StateFlow<List<KomgaLibraryId>>,
     /** fork: a group of libraries this Browse page is narrowed to (see LibraryViewModel.libraryGroup) */
     private val libraryGroup: StateFlow<List<KomgaLibraryId>> = MutableStateFlow(emptyList()),
     val cardWidth: StateFlow<Dp>,
@@ -89,8 +88,7 @@ class LibraryReadListsTabState(
 
             if (totalReadLists > pageSize) mutableState.value = Loading
 
-            val library = this.library?.value
-            val libraryIds = libraryGroup.value.ifEmpty { if (library != null) listOf(library.id) else emptyList() }
+            val libraryIds = libraryGroup.value.ifEmpty { libraries.value }
             val pageRequest = KomgaPageRequest(pageIndex = page - 1, size = pageSize)
             val readListsPage = readListApi.getAll(libraryIds = libraryIds, pageRequest = pageRequest)
 

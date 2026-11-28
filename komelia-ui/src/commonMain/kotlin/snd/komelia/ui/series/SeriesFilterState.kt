@@ -25,7 +25,6 @@ import snd.komelia.ui.series.SeriesFilterState.TagExclusionMode
 import snd.komelia.ui.series.SeriesFilterState.TagInclusionMode
 import snd.komga.client.book.KomgaReadStatus
 import snd.komga.client.common.KomgaAuthor
-import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.KomgaSearchCondition
 import snd.komga.client.search.SeriesConditionBuilder
@@ -166,7 +165,7 @@ data class SeriesFilter(
 
 class SeriesFilterState(
     defaultSort: SeriesSort,
-    private val library: StateFlow<KomgaLibrary?>,
+    private val libraries: StateFlow<List<KomgaLibraryId>>,
     private val referentialApi: KomgaReferentialApi,
     private val appNotifications: AppNotifications,
 ) {
@@ -193,19 +192,19 @@ class SeriesFilterState(
 
     suspend fun initialize() {
         appNotifications.runCatchingToNotifications {
-            genresOptions = referentialApi.getGenres(libraryIds = library.value?.id?.let { listOf(it) }.orEmpty())
-            tagOptions = referentialApi.getTags(libraryIds = library.value?.id?.let { listOf(it) }.orEmpty())
+            genresOptions = referentialApi.getGenres(libraryIds = libraries.value)
+            tagOptions = referentialApi.getTags(libraryIds = libraries.value)
             releaseDateOptions = referentialApi.getSeriesReleaseDates(
-                libraryIds = library.value?.id?.let { listOf(it) }.orEmpty()
+                libraryIds = libraries.value
             )
             ageRatingsOptions = referentialApi.getAgeRatings(
-                libraryIds = library.value?.id?.let { listOf(it) }.orEmpty()
+                libraryIds = libraries.value
             )
             publishersOptions = referentialApi.getPublishers(
-                libraryIds = library.value?.id?.let { listOf(it) }.orEmpty()
+                libraryIds = libraries.value
             )
             languagesOptions = referentialApi.getLanguages(
-                libraryIds = library.value?.id?.let { listOf(it) }.orEmpty()
+                libraryIds = libraries.value
             )
         }
     }

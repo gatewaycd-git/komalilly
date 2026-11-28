@@ -35,7 +35,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
@@ -101,6 +103,9 @@ class ServerConnection(
 ) {
     enum class Status { CONNECTING, ONLINE, DOWN, SIGN_IN_NEEDED, CONNECTED_ELSEWHERE, OFFLINE }
 
+    /** What there is to say about a server that isn't shown. */
+    enum class Trouble { NOT_ANSWERING, SIGN_IN_AGAIN, GETTING_ITS_LIST }
+
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob(parent.coroutineContext[Job]))
     private val started = MutableStateFlow(false)
     private val mutableUser = MutableStateFlow<KomgaUser?>(null)
@@ -126,6 +131,20 @@ class ServerConnection(
     /** The account signed in on this server while it answers; null otherwise. */
     val user: StateFlow<KomgaUser?> = mutableUser.asStateFlow()
     val status: StateFlow<Status> = mutableStatus.asStateFlow()
+
+    val trouble: Flow<Trouble?> = flow {
+        emitAll(
+            combine(shownUrl, status, copySync.progress) { shown, status, copying ->
+                when {
+                    shown == url -> null
+                    status == Status.DOWN -> Trouble.NOT_ANSWERING
+                    status == Status.SIGN_IN_NEEDED -> Trouble.SIGN_IN_AGAIN
+                    copying != null -> Trouble.GETTING_ITS_LIST
+                    else -> null
+                }
+            }.distinctUntilChanged()
+        )
+    }
 
     fun start() {
         if (!started.compareAndSet(expect = false, update = true)) return

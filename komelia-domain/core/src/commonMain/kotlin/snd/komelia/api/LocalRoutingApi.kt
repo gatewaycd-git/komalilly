@@ -145,8 +145,8 @@ internal class Router(
         return when {
             libraries.isNotEmpty() && !unknownSeries && libraries.all { it in local } -> Source.Local
             // "All libraries", or libraries of several places together
-            hasDevice && (libraries.isEmpty() || libraries.any { isElsewhere(it) }) && lookup.allLibrariesFromDevice() ->
-                Source.Device
+            hasDevice && (libraries.isEmpty() || libraries.any { isElsewhere(it) }) &&
+                lookup.allLibrariesFromDevice() -> Source.Device
 
             else -> Source.Current
         }

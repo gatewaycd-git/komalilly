@@ -51,7 +51,8 @@ import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.Page
 import snd.komga.client.common.KomgaSort
 import snd.komga.client.search.allOfBooks
-import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
+import snd.komelia.ui.library.inLibraries
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
 
@@ -65,8 +66,8 @@ class SeriesBooksState(
     private val screenModelScope: CoroutineScope,
     val cardWidth: StateFlow<Dp>,
     referentialApi: KomgaReferentialApi,
-    /** Non-null: lists the books of this library (null value = all libraries) instead of [series]'s. */
-    private val library: StateFlow<KomgaLibrary?>? = null,
+    /** Non-null: lists the books of these libraries (empty: all libraries) instead of [series]'s. */
+    private val libraries: StateFlow<List<KomgaLibraryId>>? = null,
     /** Browse > Books: the A-Z strip's letters while sorted by number (books grouped by series name). */
     private val seriesApi: KomgaSeriesApi? = null,
 ) {
@@ -90,7 +91,7 @@ class SeriesBooksState(
         series = this.series,
         referentialApi = referentialApi,
         appNotifications = notifications,
-        library = library,
+        libraries = libraries,
     )
 
     private val reloadEventsEnabled = MutableStateFlow(true)
@@ -102,7 +103,7 @@ class SeriesBooksState(
 
         filterState.initialize()
         // Browse > Books with the A-Z strip on: number and title orders only; others move to Title A-Z
-        if (library != null) {
+        if (libraries != null) {
             fun keepStripSort(strip: Boolean) {
                 if (strip && filterState.state.value.sortOrder !in BooksSort.STRIP)
                     filterState.onSortOrderChange(BooksSort.TITLE_ASC)
@@ -125,7 +126,7 @@ class SeriesBooksState(
             .launchIn(screenModelScope)
 
         // Browse > Books: switching between endless scrolling and page numbers starts over from page 1
-        if (library != null) settingsRepository.getEndlessScroll().drop(1)
+        if (libraries != null) settingsRepository.getEndlessScroll().drop(1)
             .onEach { loadBookData(1) }
             .launchIn(screenModelScope)
     }
@@ -135,7 +136,7 @@ class SeriesBooksState(
         when (val currentState = state.value) {
             // Browse > Books scrolling endlessly: reload everything loaded so far in one go
             is LoadState.Success<BooksData> ->
-                if (library != null && endlessScroll.value) loadBookData(1, refreshLoaded = true)
+                if (libraries != null && endlessScroll.value) loadBookData(1, refreshLoaded = true)
                 else loadBookData(currentState.value.currentPage)
 
             else -> loadBookData(1)
@@ -201,15 +202,15 @@ class SeriesBooksState(
                 )
             }
             mutableState.value = LoadState.Success(newState)
-            if (library != null) refreshLetters(force = refreshLoaded && atLeast == 0)
+            if (libraries != null) refreshLetters(force = refreshLoaded && atLeast == 0)
         }.onFailure { mutableState.value = LoadState.Error(it) }
     }
 
     /** The library's books (Browse > Books) or the series' books, narrowed by [filter]. */
     private suspend fun bookCondition(filter: BookFilter): BookConditionBuilder {
-        if (library != null) {
+        if (libraries != null) {
             return allOfBooks {
-                library.value?.let { library { isEqualTo(it.id) } }
+                inLibraries(libraries.value)
                 filter.addConditionTo(this)
             }
         }
@@ -227,7 +228,7 @@ class SeriesBooksState(
      * series.
      */
     private fun bookSort(filter: BookFilter): KomgaSort {
-        if (library == null || !filter.sortOrder.groupsBySeries) return filter.sortOrder.komgaSort
+        if (libraries == null || !filter.sortOrder.groupsBySeries) return filter.sortOrder.komgaSort
         return KomgaSort.KomgaBooksSort(
             filter.sortOrder.komgaSort.orders.map { order ->
                 KomgaSort.Order("series,${order.property}", order.direction)
@@ -244,7 +245,7 @@ class SeriesBooksState(
         condition: BookConditionBuilder,
         pageRequest: KomgaPageRequest,
     ): Page<KomeliaBook> {
-        if (library != null) {
+        if (libraries != null) {
             return bookApi.getDownloadedBookList(
                 search = KomgaBookSearch(
                     condition = filter.withExtraConditions(condition.toBookCondition()),
@@ -312,7 +313,7 @@ class SeriesBooksState(
     /** Counts the books per first letter (title or series), with the same library, filters and search. */
     private fun refreshLetters(force: Boolean = false) {
         val filter = filterState.state.value
-        val key = library?.value?.id to filter
+        val key = libraries?.value to filter
         if (!force && key == lettersFor) return
         lettersFor = key
         lettersJob?.cancel()
@@ -340,7 +341,7 @@ class SeriesBooksState(
             search = KomgaBookSearch(
                 condition = filter.withExtraConditions(
                     allOfBooks {
-                        library?.value?.let { library { isEqualTo(it.id) } }
+                        inLibraries(libraries?.value.orEmpty())
                         filter.addConditionTo(this)
                         extra()
                     }.toBookCondition()
@@ -367,7 +368,7 @@ class SeriesBooksState(
      */
     private suspend fun countsBySeries(filter: BookFilter): List<Pair<Char, Int>> {
         val series = requireNotNull(seriesApi).getSeriesList(
-            conditionBuilder = allOfSeries { library?.value?.let { library { isEqualTo(it.id) } } },
+            conditionBuilder = allOfSeries { inLibraries(libraries?.value.orEmpty()) },
             fulltextSearch = null,
             pageRequest = KomgaPageRequest(unpaged = true),
         ).content
@@ -502,7 +503,7 @@ class SeriesBooksState(
     }
 
     private suspend fun onBookChanged(eventSeriesId: KomgaSeriesId) {
-        if (library != null || eventSeriesId == series.value?.id) {
+        if (libraries != null || eventSeriesId == series.value?.id) {
             reloadMutex.withLock { reloadJobsFlow.tryEmit(Unit) }
         }
     }
