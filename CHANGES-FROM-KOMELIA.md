@@ -1100,6 +1100,16 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 4: everything in one place.** The library menu lists every signed-in server's libraries under
+  that server's pill, after this device's folders and libraries, and says when a server isn't answering, needs signing
+  in to again or is still getting its list. Tapping a library shows just that one, tapping a server or folder shows all
+  of it, and a box beside each adds it to what's shown ("3 libraries", with a dot per server or folder). Ticks take
+  effect when the menu closes. "Choose several libraries" at the end of the menu takes the boxes away (app V51, on by
+  default). Home, Browse and "All libraries" mix the servers and this device, sorted and paged together from the Komga
+  copy, each book with the progress of the account on its own server. What acts on all of one server's libraries (Scan
+  all, Empty trash, what a user may see, the server's card) never reaches another server's. With the copy off, only the
+  server shown is listed. Tests: `SeveralServersRoutingTest` (mixed lists, paging, progress, On deck, a server down or
+  logged out of, one server's own libraries), `LibraryChoiceTest`.
 - **Several servers, step 3: everything goes to its own server.** With several Komga servers signed in, a library's,
   series' or book's details, covers, pages, reading progress, filters and lists of one server's library go to the
   server it is on, whichever one is shown (`OtherServers` in `LocalRoutingApi`, `OtherServerApis`; which server that is
