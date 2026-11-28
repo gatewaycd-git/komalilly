@@ -1056,3 +1056,10 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 1: "Still signed in" on the sign-in pages, and finishing touches.** After logging out of
+  the server shown, the welcome page and the sign-in form list the other servers still signed in ("Switch to …",
+  in each one's colour, no password). Logging out of the server shown now names it and says the other servers stay
+  signed in. Every flower's colour is one of the picker's colours, so the picker shows it chosen; Name & colour
+  starts on the colour something is shown in. Spin again and Name it yourself sit one under the other in a narrow
+  dialog (a phone held upright). A folder of libraries' libraries are listed A–Z in the library menu. Checked on the
+  tablet and phone emulators, with a second Komga server. Test: `FlowersTest`.

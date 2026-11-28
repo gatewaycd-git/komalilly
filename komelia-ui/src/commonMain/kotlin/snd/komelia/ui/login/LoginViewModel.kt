@@ -95,6 +95,9 @@ class LoginViewModel(
      */
     val addingFrom = MutableStateFlow<Pair<String, String>?>(null)
 
+    /** fork (several servers, step 1): the other servers a sign-in is kept for (the sign-in pages offer them). */
+    val signedInElsewhere = MutableStateFlow<List<OfflineMediaServer>>(emptyList())
+
     /** The names other servers have, not offered again as flowers. */
     val takenServerNames = MutableStateFlow<List<String>>(emptyList())
 
@@ -145,6 +148,13 @@ class LoginViewModel(
         this.hasLanPermission.value = hasLanPermission
 
         if (state.value !is Uninitialized) return
+        screenModelScope.launch {
+            runCatching {
+                val current = settingsRepository.getServerUrl().first()
+                val kept = savedServers?.let { it.refresh(); it.all.value }.orEmpty()
+                signedInElsewhere.value = kept.filter { it.signedIn && it.url != current && hasSignIn(it.url) }
+            }
+        }
         if (addingServer) {
             screenModelScope.launch {
                 addingFrom.value = settingsRepository.getServerUrl().first() to settingsRepository.getCurrentUser().first()
@@ -202,6 +212,31 @@ class LoginViewModel(
                     }
                 }
             }
+        }
+    }
+
+    /** A sign-in is kept for [url] (a cookie or an API key), not only marked so. */
+    private suspend fun hasSignIn(url: String) =
+        secretsRepository.getCookie(url) != null || secretsRepository.getApiKey(url) != null
+
+    /** fork (several servers, step 1): "Switch to …" on the sign-in pages: that server's kept sign-in, no password. */
+    fun switchTo(server: OfflineMediaServer) {
+        screenModelScope.launch {
+            addingFrom.value = null
+            userLoginError.value = null
+            autoLoginError.value = null
+            url.value = server.url
+            user.value = server.username ?: ""
+            mutableState.value = LoadState.Loading
+            offlineSettingsRepository?.putOfflineMode(false)
+            switchServer?.invoke(server.url, server.username) ?: run {
+                settingsRepository.putServerUrl(server.url)
+                server.username?.let { settingsRepository.putCurrentUser(it) }
+            }
+            // the offline accounts and auto-offline belong to this server now
+            val offlineUsers = offlineUserRepository?.findAll().orEmpty()
+            offlineUser.value = offlineUsers.accountOf(server.id, null, server.username)
+            tryAutologin()
         }
     }
 

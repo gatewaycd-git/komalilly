@@ -117,6 +117,7 @@ import androidx.compose.ui.graphics.Color
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_server
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_server_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_log_out_of_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_log_out_shown_body
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_not_shown_note
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_showing_now
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_signed_in
@@ -315,6 +316,7 @@ private fun AccountsLibrariesContent(
             shownName = server.name ?: server.url.substringAfter("://").substringBefore("/"),
             currentName = server.name,
             currentColour = server.colour,
+            colourKey = server.id.value,
             taken = servers.filter { it.id != server.id }.mapNotNull { it.name },
             onSave = { name, colour -> onServerLook(server, name, colour); naming = null },
             onDismiss = { naming = null },
@@ -333,7 +335,8 @@ private fun AccountsLibrariesContent(
     if (confirmLogout) {
         ConfirmationDialog(
             title = stringResource(Res.string.settings_navigation_log_out),
-            body = stringResource(Res.string.settings_navigation_log_out_confirm),
+            // fork (several servers, step 1): which server, as several can be signed in
+            body = stringResource(Res.string.accounts_log_out_shown_body, current?.name ?: host),
             buttonConfirm = stringResource(Res.string.settings_navigation_log_out),
             buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
             onDialogConfirm = onLogout,

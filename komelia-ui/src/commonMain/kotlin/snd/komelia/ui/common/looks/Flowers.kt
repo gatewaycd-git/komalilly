@@ -6,14 +6,15 @@ import kotlin.random.Random
 
 /**
  * Names and colours offered for a Komga server, a folder of libraries or a local library (several servers, step 1):
- * a flower and a colour like it. Every colour is light enough for dark text on it in light and dark themes.
+ * a flower and a colour like it, always one of the [Flowers.swatches] (so the picker shows it chosen). Every colour is
+ * light enough for dark text on it in light and dark themes.
  */
 data class Flower(val name: String, val colour: Long)
 
 object Flowers {
     val all = listOf(
         Flower("Peony", 0xFFE29AAB),
-        Flower("Cornflower", 0xFF8FA8DE),
+        Flower("Cornflower", 0xFF93B4E3),
         Flower("Marigold", 0xFFE8A94A),
         Flower("Foxglove", 0xFFC39AD6),
         Flower("Poppy", 0xFFE8907A),
@@ -22,20 +23,20 @@ object Flowers {
         Flower("Heather", 0xFFCF9CBE),
         Flower("Clover", 0xFF9CC79A),
         Flower("Iris", 0xFF9C95DC),
-        Flower("Lavender", 0xFFB3A6E0),
-        Flower("Camellia", 0xFFE39A92),
-        Flower("Sunflower", 0xFFE6C04F),
-        Flower("Hyacinth", 0xFFA3A9E6),
-        Flower("Zinnia", 0xFFEC9A6A),
-        Flower("Lupin", 0xFFB08FD6),
-        Flower("Magnolia", 0xFFE6B3C2),
-        Flower("Daffodil", 0xFFE8D36A),
-        Flower("Dahlia", 0xFFD98AA0),
-        Flower("Begonia", 0xFFEE9C8C),
-        Flower("Sweet pea", 0xFFD7A6D9),
-        Flower("Forget-me-not", 0xFF8FBCE0),
+        Flower("Lavender", 0xFF9C95DC),
+        Flower("Camellia", 0xFFE8907A),
+        Flower("Sunflower", 0xFFE3D06E),
+        Flower("Hyacinth", 0xFF9C95DC),
+        Flower("Zinnia", 0xFFE8A94A),
+        Flower("Lupin", 0xFFC39AD6),
+        Flower("Magnolia", 0xFFCF9CBE),
+        Flower("Daffodil", 0xFFE3D06E),
+        Flower("Dahlia", 0xFFE29AAB),
+        Flower("Begonia", 0xFFE8907A),
+        Flower("Sweet pea", 0xFFC39AD6),
+        Flower("Forget-me-not", 0xFF93B4E3),
         Flower("Mint", 0xFF8FCBB2),
-        Flower("Freesia", 0xFFE0C36A),
+        Flower("Freesia", 0xFFE8A94A),
     )
 
     /** The colours to choose from: one of each kind, told apart by lightness as well as hue. */

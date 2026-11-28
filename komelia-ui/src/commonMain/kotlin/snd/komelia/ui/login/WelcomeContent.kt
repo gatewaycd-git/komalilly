@@ -61,6 +61,8 @@ fun WelcomeContent(
     onUseOffline: () -> Unit,
     /** fork: adds a local library (a folder on this device) and opens the app without a server */
     onAddLocalLibrary: (() -> Unit)? = null,
+    /** fork (several servers, step 1): the other servers still signed in, one tap to switch to */
+    otherServers: (@Composable () -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     Column(
@@ -91,6 +93,7 @@ fun WelcomeContent(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
+        otherServers?.invoke()
         Button(onClick = onConnect, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.welcome_connect))
         }

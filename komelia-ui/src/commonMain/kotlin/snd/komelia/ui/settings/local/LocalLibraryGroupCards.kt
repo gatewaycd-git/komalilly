@@ -115,6 +115,7 @@ internal fun LocalLibraryGroupCards(
             shownName = group.name,
             currentName = group.name.takeIf { group.named },
             currentColour = group.colour,
+            colourKey = group.id,
             ownNameSuggestion = group.name,
             taken = groups.filter { it.id != group.id && it.named }.map { it.name },
             onSave = { name, colour -> vm.setGroupLook(group.id, name, colour); naming = null },

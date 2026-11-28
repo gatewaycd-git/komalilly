@@ -25,12 +25,16 @@ fun NameColourDialog(
     shownName: String,
     currentName: String?,
     currentColour: Long?,
+    /** Its id: with no colour chosen, the colour it's shown in (see [Flowers.fallbackColour]) is where it starts. */
+    colourKey: String,
     ownNameSuggestion: String = shownName,
     taken: Collection<String> = emptyList(),
     onSave: (name: String, colour: Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val state = rememberNameColourState(currentName, currentColour, ownNameSuggestion, taken)
+    val state = rememberNameColourState(
+        currentName, currentColour ?: Flowers.fallbackColour(colourKey), ownNameSuggestion, taken
+    )
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.looks_edit_title, shownName)) },

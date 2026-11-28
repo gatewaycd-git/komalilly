@@ -131,6 +131,8 @@ fun LoginContent(
     onBack: (() -> Unit)? = null,
     /** fork: "No server? Add a local library"; null where local libraries aren't available. */
     onAddLocalLibrary: (() -> Unit)? = null,
+    /** fork (several servers, step 1): the other servers still signed in, one tap to switch to */
+    otherServers: (@Composable () -> Unit)? = null,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -150,6 +152,7 @@ fun LoginContent(
             offlineIsAvailable = offlineIsAvailable,
             onOfflineSelect = onOfflineSelect,
             onAddLocalLibrary = onAddLocalLibrary,
+            otherServers = otherServers,
         ) {
             LoginForm(
                 url = url,
@@ -177,6 +180,7 @@ private fun LoginLayout(
     offlineIsAvailable: Boolean,
     onOfflineSelect: () -> Unit,
     onAddLocalLibrary: (() -> Unit)?,
+    otherServers: (@Composable () -> Unit)? = null,
     form: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -191,6 +195,7 @@ private fun LoginLayout(
                 Column(Modifier.width(340.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     LoginHeading(centered = false)
                     LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
+                    otherServers?.invoke()
                     onAddLocalLibrary?.let { NoServerStrip(it) }
                 }
                 LoginCard(Modifier.width(440.dp), form)
@@ -209,6 +214,7 @@ private fun LoginLayout(
                 LoginHeading(centered = true)
                 LoginCard(Modifier.fillMaxWidth(), form)
                 LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
+                otherServers?.invoke()
                 onAddLocalLibrary?.let { NoServerStrip(it) }
             }
         }

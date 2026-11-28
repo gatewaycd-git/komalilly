@@ -148,7 +148,7 @@ fun LibraryPill(
     // fork (several servers, step 1): a folder of libraries' libraries together, then those added on their own
     val localLibraries = libraries.filter { it.id in kinds.localIds }
         .sortedWith(compareBy({ kinds.localLooks[it.id]?.takeIf { look -> look.inFolder } == null },
-            { kinds.localLooks[it.id]?.ownerName?.lowercase() }))
+            { kinds.localLooks[it.id]?.ownerName?.lowercase() }, { it.name.lowercase() }))
     val komgaLibraries = libraries.filterNot { it.id in kinds.localIds }
     // headings only when both kinds are in the list
     val grouped = localLibraries.isNotEmpty() && komgaLibraries.isNotEmpty()

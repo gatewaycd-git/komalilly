@@ -119,6 +119,12 @@ class LoginScreen(private val addingServer: Boolean = false) : Screen {
             return
         }
 
+        // fork (several servers, step 1): the other servers still signed in, one tap to switch to
+        val stillSignedIn = viewModel.signedInElsewhere.collectAsState().value
+        val otherServers: (@Composable () -> Unit)? = if (stillSignedIn.isEmpty()) null else {
+            { SignedInServers(stillSignedIn, viewModel::switchTo) }
+        }
+
         when (state.value) {
             Uninitialized, Loading -> LoginLoadingContent(viewModel::cancel)
 
@@ -131,6 +137,7 @@ class LoginScreen(private val addingServer: Boolean = false) : Screen {
                         onConnect = { showWelcome = false },
                         onUseOffline = { viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) } },
                         onAddLocalLibrary = addLocal,
+                        otherServers = otherServers,
                     )
 
                     platform == MOBILE || platform == DESKTOP -> {
@@ -159,6 +166,7 @@ class LoginScreen(private val addingServer: Boolean = false) : Screen {
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
                         onBack = if (platform != WEB_KOMF) backToWelcome else null,
                         onAddLocalLibrary = addLocal,
+                        otherServers = otherServers,
                         )
                     }
 

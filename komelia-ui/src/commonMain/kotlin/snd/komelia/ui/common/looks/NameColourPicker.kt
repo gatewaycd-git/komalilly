@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -174,17 +175,33 @@ fun NameColourPicker(state: NameColourState, modifier: Modifier = Modifier) {
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = state::spin, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Default.Refresh, null, modifier = Modifier.size(18.dp))
-                Text(stringResource(Res.string.looks_spin), modifier = Modifier.padding(start = 6.dp))
+        // side by side when there's room; one under the other in a narrow dialog (a phone held upright)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val spin = @Composable { modifier: Modifier ->
+                OutlinedButton(onClick = state::spin, modifier = modifier) {
+                    Icon(Icons.Default.Refresh, null, modifier = Modifier.size(18.dp))
+                    Text(stringResource(Res.string.looks_spin), modifier = Modifier.padding(start = 6.dp))
+                }
             }
-            OutlinedButton(onClick = { state.useOwnName = !state.useOwnName }, modifier = Modifier.weight(1f)) {
-                if (!state.useOwnName) Icon(Icons.Default.Edit, null, modifier = Modifier.size(18.dp))
-                Text(
-                    stringResource(if (state.useOwnName) Res.string.looks_flower_name else Res.string.looks_own_name),
-                    modifier = Modifier.padding(start = if (state.useOwnName) 0.dp else 6.dp),
-                )
+            val ownName = @Composable { modifier: Modifier ->
+                OutlinedButton(onClick = { state.useOwnName = !state.useOwnName }, modifier = modifier) {
+                    if (!state.useOwnName) Icon(Icons.Default.Edit, null, modifier = Modifier.size(18.dp))
+                    Text(
+                        stringResource(if (state.useOwnName) Res.string.looks_flower_name else Res.string.looks_own_name),
+                        modifier = Modifier.padding(start = if (state.useOwnName) 0.dp else 6.dp),
+                    )
+                }
+            }
+            if (maxWidth >= 360.dp) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    spin(Modifier.weight(1f))
+                    ownName(Modifier.weight(1f))
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    spin(Modifier.fillMaxWidth())
+                    ownName(Modifier.fillMaxWidth())
+                }
             }
         }
     }

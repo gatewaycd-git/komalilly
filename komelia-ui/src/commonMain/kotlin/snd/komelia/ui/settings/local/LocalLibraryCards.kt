@@ -148,6 +148,7 @@ internal fun LocalLibraryCards(
             shownName = library.name,
             currentName = library.name,
             currentColour = library.colour,
+            colourKey = library.libraryId.value,
             taken = rows.orEmpty().filter { it.libraryId != library.libraryId }.map { it.name },
             onSave = { name, colour -> vm.setLook(library.libraryId, name, colour); naming = null },
             onDismiss = { naming = null },

@@ -16,6 +16,11 @@ class FlowersTest {
     }
 
     @Test
+    fun everyFlowersColourIsOneOfTheSwatches() {
+        Flowers.all.forEach { assertTrue(it.colour in Flowers.swatches, it.name) }
+    }
+
+    @Test
     fun aNameAlreadyUsedIsNotOfferedWhileOthersAreLeft() {
         val taken = Flowers.all.drop(1).map { it.name.uppercase() } // case doesn't matter
         repeat(20) { seed -> assertEquals(Flowers.all.first(), Flowers.pick(taken, Random(seed))) }
