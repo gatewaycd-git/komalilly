@@ -180,8 +180,12 @@ fun ServerAvailabilityDialog(
     // already showing downloads: there's nothing to switch to, so no "Go offline"
     val showingDownloads = availability.showingDownloads.collectAsState().value
     val offline = availability.offline.collectAsState().value
-    LaunchedEffect(showingDownloads, offline) {
-        canGoOffline = !showingDownloads && !offline && heartbeatState?.findOfflineUser() != null
+    // fork (several servers, step 5): another server's book, or others answer: going offline would cut those off too
+    val shownUnreachable = availability.unreachable.collectAsState().value
+    val othersAnswer = heartbeatState?.othersAnswer?.collectAsState(false)?.value ?: false
+    val offersOffline = !showingDownloads && !offline && shownUnreachable && !othersAnswer
+    LaunchedEffect(offersOffline) {
+        canGoOffline = offersOffline && heartbeatState?.findOfflineUser() != null
     }
 
     val message = stringResource(

@@ -30,6 +30,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.seconds
 import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
@@ -348,7 +350,7 @@ class LoginViewModel(
             tryLogin()
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
-            if (isServerUnreachable(e) && tryAutoOffline()) return
+            if (isServerUnreachable(e) && (openOnAnotherServer() || tryAutoOffline())) return
             autoLoginUnreachable.value = isServerUnreachable(e)
             mutableState.value = LoadState.Error(e)
             autoLoginError.value = when (e) {
@@ -367,6 +369,31 @@ class LoginViewModel(
                 }
             }
         }
+    }
+
+    /**
+     * fork (several servers, step 5): the server used last doesn't answer, but another one signed in to does: the app
+     * opens on that one (every server's libraries are in the lists anyway), and the first one's books grey out until
+     * it's back. Returns whether one answered; the server used last is kept otherwise.
+     */
+    private suspend fun openOnAnotherServer(): Boolean {
+        val switch = switchServer ?: return false
+        val previousUrl = settingsRepository.getServerUrl().first()
+        val previousUser = settingsRepository.getCurrentUser().first()
+        val others = savedServers?.let { it.refresh(); it.all.value }.orEmpty()
+            .filter { it.signedIn && it.url != previousUrl && hasSignIn(it.url) }
+        for (server in others) {
+            try {
+                switch(server.url, server.username)
+                withTimeout(OTHER_SERVER_ANSWERS_WITHIN) { tryLogin() }
+                return true
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                logger.info { "${server.name ?: server.url} doesn't answer either: ${e::class.simpleName}" }
+            }
+        }
+        if (others.isNotEmpty()) switch(previousUrl, previousUser)
+        return false
     }
 
     /**
@@ -451,6 +478,9 @@ class LoginViewModel(
         mutableState.value = LoadState.Success(Unit)
     }
 }
+
+/** How long each other server gets to answer when the one used last doesn't (several servers, step 5). */
+private val OTHER_SERVER_ANSWERS_WITHIN = 8.seconds
 
 /** The address and username a fresh install has stored (upstream's samples), never a real sign-in. */
 private const val SAMPLE_SERVER_URL = "http://localhost:25600"

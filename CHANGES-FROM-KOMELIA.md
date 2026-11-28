@@ -1100,6 +1100,17 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 5: offline per server.** A server that doesn't answer (or needs signing in to again) greys out
+  only its own books that aren't on the device, and only those can't be opened; an amber bar names it, with Try again
+  or Sign in, and can be hidden until something changes. That holds for the server shown too: while another answers,
+  its items are read from the device, lists still mix every server, and nothing asks to go offline. When no server
+  answers, everything is as before (the automatic-offline setting, the downloads, Go online). Starting the app while
+  the server used last is down opens on another that answers instead of going offline. Offline mode stays one switch
+  for everything. Tests: `SeveralServersRoutingTest` (the shown server down, what each server's trouble is).
+- **A failed sync is tried again.** A connection lost for a moment in the middle of a sync never counts as the server
+  being down, so nothing started it again, and progress read offline stayed on the device until the next sign-in (seen
+  as a failing test in CI run 164). It's now tried again after 30 seconds, then less often, 8 times. Test:
+  `SeveralServersTest.aSyncCutShortIsTriedAgainThoughTheServerNeverWentDown` (fails without it).
 - **A local book's fingerprint can't undo a scan.** Working out fingerprints after a Find details save read a book and
   saved it whole again; a scan that found the file replaced in between lost its change (seen as a failing test in CI
   run 163). It now only sets the fingerprint, and only while the file is still the one it was made of. Test:
