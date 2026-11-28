@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komga.client.library.KomgaLibraryId
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.ui.library.LibraryTab.BOOKS
 import snd.komelia.ui.series.SeriesBooksState
@@ -95,6 +96,15 @@ class LibraryViewModel(
     private val reloadEventsEnabled = MutableStateFlow(true)
     private val reloadJobsFlow = MutableSharedFlow<Unit>(1, 0, DROP_OLDEST)
 
+    /**
+     * fork: the libraries this page is narrowed to (a server's, a folder's or this device's, from a pill on a series or
+     * book page): Series and Books get it as a filter chip, Collections and Read lists list only theirs. Empty: all.
+     */
+    val libraryGroup = MutableStateFlow<List<KomgaLibraryId>>(emptyList())
+    /** fork: the group's name, on its chip ("Cornflower", "Magnolia", "This device") */
+    var libraryGroupName by mutableStateOf("")
+        private set
+
     val seriesTabState = LibrarySeriesTabState(
         seriesApi = seriesApi,
         referentialApi = referentialApi,
@@ -124,20 +134,55 @@ class LibraryViewModel(
         appNotifications = appNotifications,
         events = komgaEvents,
         library = library,
-        cardWidth = cardWidth
+        cardWidth = cardWidth,
+        libraryGroup = libraryGroup,
     )
     val readListsTabState = LibraryReadListsTabState(
         readListApi = readListsApi,
         appNotifications = appNotifications,
         komgaEvents = komgaEvents,
         library = library,
-        cardWidth = cardWidth
+        cardWidth = cardWidth,
+        libraryGroup = libraryGroup,
     )
     val showToolbar = seriesTabState.isInEditMode.map { !it }
         .stateIn(screenModelScope, SharingStarted.Eagerly, true)
 
+    /** fork: the libraries chip removed on any tab: the whole page goes back to all libraries. */
+    fun clearLibraryGroup() {
+        if (libraryGroup.value.isEmpty()) return
+        libraryGroup.value = emptyList()
+        libraryGroupName = ""
+        seriesTabState.filterState.update { it.copy(libraries = emptyList(), librariesName = "") }
+        booksTabState.filterState.update { it.copy(libraries = emptyList(), librariesName = "") }
+        // Series and Books reload by themselves when their filter changes; these two were listed for the group
+        if (collectionsTabState.state.value !is Uninitialized) collectionsTabState.reload()
+        if (readListsTabState.state.value !is Uninitialized) readListsTabState.reload()
+        screenModelScope.launch { loadItemCounts() }
+    }
+
+    /** fork: "Clear all" and the filters sheet's Reset, on Series: the libraries chip goes for every tab. */
+    fun clearSeriesFilters() {
+        seriesTabState.filterState.clearFilters()
+        clearLibraryGroup()
+    }
+
+    /** fork: as [clearSeriesFilters], on Books. */
+    fun clearBooksFilters() {
+        booksTabState.filterState.clearFilters()
+        clearLibraryGroup()
+    }
+
     fun initialize(seriesFilter: SeriesScreenFilter? = null) {
         if (state.value !is Uninitialized) return
+        // fork: a pill's group of libraries narrows every tab of this page
+        val group = seriesFilter?.libraries.orEmpty()
+        if (group.isNotEmpty()) {
+            libraryGroup.value = group
+            val name = seriesFilter?.librariesName.orEmpty()
+            libraryGroupName = name
+            booksTabState.filterState.update { it.copy(libraries = group, librariesName = name) }
+        }
 
         // Browse reopens on the last chosen Series | Books tab; a series filter (e.g. a genre link) shows series
         if (seriesFilter != null) currentTab = SERIES
@@ -181,7 +226,7 @@ class LibraryViewModel(
         appNotifications.runCatchingToNotifications {
             mutableState.value = Loading
             val pageRequest = KomgaPageRequest(size = 0)
-            val libraryIds = listOfNotNull(library.value?.id)
+            val libraryIds = libraryGroup.value.ifEmpty { listOfNotNull(library.value?.id) }
             collectionsCount = collectionApi.getAll(libraryIds = libraryIds, pageRequest = pageRequest).totalElements
             readListsCount = readListsApi.getAll(libraryIds = libraryIds, pageRequest = pageRequest).totalElements
 

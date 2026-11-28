@@ -161,8 +161,8 @@ class LibraryScreen(
                 else -> {}
             }
         }
-        val seriesFilters = seriesAppliedFilters(vm.seriesTabState.filterState)
-        val booksFilters = booksAppliedFilters(vm.booksTabState.filterState)
+        val seriesFilters = seriesAppliedFilters(vm.seriesTabState.filterState, vm::clearLibraryGroup)
+        val booksFilters = booksAppliedFilters(vm.booksTabState.filterState, vm::clearLibraryGroup)
         val headerSearch = when (vm.currentTab) {
             SERIES, BOOKS -> BrowseHeaderSearch(
                 term = searchTerm,
@@ -182,8 +182,12 @@ class LibraryScreen(
         }
         if (showFilters) {
             when (vm.currentTab) {
-                SERIES -> SeriesFiltersSheet(vm.seriesTabState, seriesFilters.size) { showFilters = false }
-                BOOKS -> BooksFiltersSheet(vm.booksTabState, booksFilters.size) { showFilters = false }
+                SERIES -> SeriesFiltersSheet(vm.seriesTabState, seriesFilters.size, vm::clearSeriesFilters) {
+                    showFilters = false
+                }
+                BOOKS -> BooksFiltersSheet(vm.booksTabState, booksFilters.size, vm::clearBooksFilters) {
+                    showFilters = false
+                }
                 else -> showFilters = false
             }
         }
@@ -214,6 +218,7 @@ class LibraryScreen(
                             SERIES -> BrowseTab(
                                 seriesTabState = vm.seriesTabState,
                                 applied = seriesFilters,
+                                onClearAll = vm::clearSeriesFilters,
                                 split = vm.splitSeries.collectAsState().value,
                                 onSplitChange = { vm.setSplitSeries(it) },
                             )
@@ -221,12 +226,13 @@ class LibraryScreen(
                                 booksState = vm.booksTabState,
                                 cardWidth = screenCardWidth(vm.cardWidth.collectAsState().value),
                                 applied = booksFilters,
+                                onClearAll = vm::clearBooksFilters,
                                 split = vm.splitBooks.collectAsState().value,
                                 onSplitChange = { vm.setSplitBooks(it) },
                             )
 
-                            COLLECTIONS -> CollectionsTab(vm.collectionsTabState)
-                            READ_LISTS -> ReadListsTab(vm.readListsTabState)
+                            COLLECTIONS -> CollectionsTab(vm.collectionsTabState, groupChip(vm))
+                            READ_LISTS -> ReadListsTab(vm.readListsTabState, groupChip(vm))
                         }
                     }
                 }
@@ -239,6 +245,7 @@ class LibraryScreen(
     private fun BrowseTab(
         seriesTabState: LibrarySeriesTabState,
         applied: List<AppliedFilter>,
+        onClearAll: () -> Unit,
         split: Boolean,
         onSplitChange: (Boolean) -> Unit,
     ) {
@@ -299,7 +306,7 @@ class LibraryScreen(
                             else pluralStringResource(Res.plurals.series_list_series_count, total, total),
                             sortChoices = seriesSortChoices(seriesTabState.filterState),
                             applied = applied,
-                            onClearAll = seriesTabState.filterState::clearFilters,
+                            onClearAll = onClearAll,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             noResults = !loading && total == 0 &&
                                 (applied.isNotEmpty() || searching),
@@ -317,6 +324,7 @@ class LibraryScreen(
         booksState: SeriesBooksState,
         cardWidth: Dp,
         applied: List<AppliedFilter>,
+        onClearAll: () -> Unit,
         split: Boolean,
         onSplitChange: (Boolean) -> Unit,
     ) {
@@ -411,7 +419,7 @@ class LibraryScreen(
                         countLabel = pluralStringResource(Res.plurals.series_books_count, total, total),
                         sortChoices = booksSortChoices(booksState.filterState),
                         applied = applied,
-                        onClearAll = booksState.filterState::clearFilters,
+                        onClearAll = onClearAll,
                         // the Series grid puts its row spacing (15dp) under the chips; the books grid doesn't
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp + 15.dp),
                         noResults = total == 0,
@@ -431,8 +439,16 @@ class LibraryScreen(
         if (endlessScroll) LoadMoreOnScroll(scrollState, booksState::loadMore)
     }
 
+    /**
+     * fork: the page's group of libraries as a chip on Collections and Read lists too (Series and Books have it in
+     * their filters); removing it clears it for every tab
+     */
     @Composable
-    private fun CollectionsTab(collectionsTabState: LibraryCollectionsTabState) {
+    private fun groupChip(vm: LibraryViewModel): AppliedFilter? =
+        if (vm.libraryGroup.value.isEmpty()) null else AppliedFilter(vm.libraryGroupName, vm::clearLibraryGroup)
+
+    @Composable
+    private fun CollectionsTab(collectionsTabState: LibraryCollectionsTabState, groupChip: AppliedFilter?) {
         val navigator = LocalNavigator.currentOrThrow
         LaunchedEffect(collectionsTabState) { collectionsTabState.initialize() }
         DisposableEffect(collectionsTabState) {
@@ -462,7 +478,8 @@ class LibraryScreen(
                     onPageChange = collectionsTabState::onPageChange,
                     onPageSizeChange = collectionsTabState::onPageSizeChange,
 
-                    minSize = screenCardWidth(collectionsTabState.cardWidth.collectAsState().value)
+                    minSize = screenCardWidth(collectionsTabState.cardWidth.collectAsState().value),
+                    groupChip = groupChip,
                 )
 
             }
@@ -471,7 +488,7 @@ class LibraryScreen(
     }
 
     @Composable
-    private fun ReadListsTab(readListTabState: LibraryReadListsTabState) {
+    private fun ReadListsTab(readListTabState: LibraryReadListsTabState, groupChip: AppliedFilter?) {
         val navigator = LocalNavigator.currentOrThrow
         LaunchedEffect(readListTabState) { readListTabState.initialize() }
         DisposableEffect(readListTabState) {
@@ -497,7 +514,8 @@ class LibraryScreen(
                     onPageChange = readListTabState::onPageChange,
                     onPageSizeChange = readListTabState::onPageSizeChange,
 
-                    minSize = screenCardWidth(readListTabState.cardWidth.collectAsState().value)
+                    minSize = screenCardWidth(readListTabState.cardWidth.collectAsState().value),
+                    groupChip = groupChip,
                 )
             }
         }
@@ -515,13 +533,18 @@ class BrowseHeaderSearch(
 )
 
 @Composable
-private fun SeriesFiltersSheet(state: LibrarySeriesTabState, appliedCount: Int, onDismiss: () -> Unit) {
+private fun SeriesFiltersSheet(
+    state: LibrarySeriesTabState,
+    appliedCount: Int,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val total = state.totalSeriesCount
     val endless = LocalEndlessScroll.current
     BrowseFiltersSheet(
         resultLabel = pluralStringResource(Res.plurals.browse_show_series, total, total),
         appliedCount = appliedCount,
-        onReset = state.filterState::clearFilters,
+        onReset = onReset,
         onDismiss = onDismiss,
     ) { fieldWidth ->
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -540,14 +563,19 @@ private fun SeriesFiltersSheet(state: LibrarySeriesTabState, appliedCount: Int, 
 }
 
 @Composable
-private fun BooksFiltersSheet(state: SeriesBooksState, appliedCount: Int, onDismiss: () -> Unit) {
+private fun BooksFiltersSheet(
+    state: SeriesBooksState,
+    appliedCount: Int,
+    onReset: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val data = (state.state.collectAsState().value as? LoadState.Success<SeriesBooksState.BooksData>)?.value
     val total = data?.totalBooks ?: 0
     val endless = LocalEndlessScroll.current
     BrowseFiltersSheet(
         resultLabel = pluralStringResource(Res.plurals.browse_show_books, total, total),
         appliedCount = appliedCount,
-        onReset = state.filterState::clearFilters,
+        onReset = onReset,
         onDismiss = onDismiss,
     ) { _ ->
         BookFilterFields(

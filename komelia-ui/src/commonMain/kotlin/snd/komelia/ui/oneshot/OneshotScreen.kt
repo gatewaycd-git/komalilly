@@ -116,8 +116,6 @@ class OneshotScreen(
                         )
                     },
                     onFilterClick = { filter ->
-                        navigator.popUntilRoot()
-                        navigator.dispose(navigator.lastItem)
                         // fork: on top, so the back arrow returns here (like series and book pages)
                         navigator.push(browseScreen(book.libraryId, filter))
                     },

@@ -26,6 +26,8 @@ import snd.komelia.ui.common.details.SeriesBackButton
 import snd.komelia.ui.series.view.summaryStyle
 import snd.komelia.ui.common.details.bookDetails
 import snd.komelia.ui.common.looks.librarySource
+import snd.komelia.ui.common.looks.LibrarySource
+import snd.komelia.ui.common.details.Details
 import snd.komelia.ui.common.canEdit
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.clip
@@ -157,39 +159,19 @@ fun BookScreenContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.Start
             ) {
-                // fork: laid out for the screen, like the series page (heading beside the cover, reading width),
-                // then the details in the layout picked in Settings > Appearance (see common/details)
+                // fork: the top of the page (shared with one-shot pages), then the details in the layout picked
+                // in Settings > Appearance (see common/details)
                 val source = librarySource(library.id, library.name)
                 val details = bookDetails(book, series = null, onFilterClick = onFilterClick)
-                val cover: @Composable (Dp) -> Unit = { coverWidth ->
-                    Box(
-                        Modifier.width(coverWidth).aspectRatio(0.703f)
-                            .shadow(CoverElevation * 2, CoverShape).clip(CoverShape)
-                    ) {
-                        BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                    }
-                }
-                val title: @Composable () -> Unit = {
-                    // the name level with the cover's top, where it comes from under it
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            book.metadata.title,
-                            style = when {
-                                compact -> phoneHeadingStyle()
-                                page.wide -> MaterialTheme.typography.displaySmall
-                                else -> MaterialTheme.typography.headlineLarge
-                            },
-                            maxLines = if (compact) 3 else Int.MAX_VALUE,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.pageHeading(titleState),
-                        )
-                        // where it comes from, then the way back to its series
-                        DetailsSourceTag(source, library.id, { onFilterClick(SeriesScreenFilter()) }, onFilterClick) {
-                            SeriesBackButton(book.seriesTitle, source, onParentSeriesPress)
-                        }
-                    }
-                }
-                val actions: @Composable () -> Unit = {
+                BookPageTop(
+                    book = book,
+                    source = source,
+                    details = details,
+                    titleState = titleState,
+                    onLibraryPillClick = { onFilterClick(SeriesScreenFilter()) },
+                    onFilterClick = onFilterClick,
+                    pillsTrailing = { SeriesBackButton(book.seriesTitle, source, onParentSeriesPress) },
+                ) {
                     BookMainInfo(
                         book = book,
                         isLocalCopy = isLocalCopy,
@@ -199,55 +181,6 @@ fun BookScreenContent(
                         onDownloadDelete = onBookDownloadDelete,
                     )
                 }
-                // wide screens: the description folds where the cover ends; phones: after a few lines
-                val fold = rememberFoldBesideCover()
-                val summary: @Composable () -> Unit = {
-                    val where = if (compact) Modifier else Modifier.foldText(fold)
-                    if (book.metadata.summary.isNotBlank()) Box(Modifier.widthIn(max = page.readingWidth).then(where)) {
-                        ExpandableText(
-                            text = book.metadata.summary,
-                            style = summaryStyle(),
-                            modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
-                            foldedLines = if (compact) PHONE_FOLDED_LINES else fold.lines(summaryStyle()),
-                            smallToggle = true,
-                        )
-                    }
-                }
-
-                DetailsHeader(source, { onFilterClick(SeriesScreenFilter()) }, details) {
-                    if (compact) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                verticalAlignment = Alignment.Top,
-                                modifier = Modifier.padding(top = 4.dp),
-                            ) {
-                                // the cover about a third of the phone's width, ending with the name beside it
-                                BoxWithConstraints(Modifier.weight(1f)) {
-                                    val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                        cover(coverWidth)
-                                        Box(Modifier.weight(1f)) { title() }
-                                    }
-                                }
-                            }
-                            actions()
-                        }
-                    } else {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(if (page.wide) 32.dp else 24.dp),
-                            modifier = Modifier.padding(top = 4.dp),
-                        ) {
-                            Box(Modifier.foldCover(fold)) { cover(page.cover) }
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
-                                title()
-                                actions()
-                                summary()
-                            }
-                        }
-                    }
-                }
-                if (compact) summary()
                 DetailsBody(details)
                 BookReadListsContent(
                     readLists = readLists,
@@ -259,6 +192,101 @@ fun BookScreenContent(
             VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
         }
     }
+}
+
+/**
+ * fork: the top of a book or one-shot page, laid out for the screen like the series page: the name beside the cover
+ * (where it comes from under it, then [pillsTrailing]), the [actions] row, and the description (phones: 4 lines and
+ * "More…"; wider screens: folded where the cover ends).
+ */
+@Composable
+internal fun BookPageTop(
+    book: KomeliaBook,
+    source: LibrarySource,
+    details: Details,
+    titleState: TopBarTitleState,
+    onLibraryPillClick: () -> Unit,
+    onFilterClick: (SeriesScreenFilter) -> Unit,
+    pillsTrailing: (@Composable () -> Unit)?,
+    actions: @Composable () -> Unit,
+) {
+    val page = LocalPageLayout.current
+    val compact = LocalWindowWidth.current == COMPACT
+    val cover: @Composable (Dp) -> Unit = { coverWidth ->
+        Box(
+            Modifier.width(coverWidth).aspectRatio(0.703f)
+                .shadow(CoverElevation * 2, CoverShape).clip(CoverShape)
+        ) {
+            BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        }
+    }
+    val title: @Composable () -> Unit = {
+        // the name level with the cover's top, where it comes from under it
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                book.metadata.title,
+                style = when {
+                    compact -> phoneHeadingStyle()
+                    page.wide -> MaterialTheme.typography.displaySmall
+                    else -> MaterialTheme.typography.headlineLarge
+                },
+                maxLines = if (compact) 3 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.pageHeading(titleState),
+            )
+            // where it comes from, then (on a book page) the way back to its series
+            DetailsSourceTag(source, book.libraryId, onLibraryPillClick, onFilterClick, pillsTrailing)
+        }
+    }
+    // wide screens: the description folds where the cover ends; phones: after a few lines
+    val fold = rememberFoldBesideCover()
+    val summary: @Composable () -> Unit = {
+        val where = if (compact) Modifier else Modifier.foldText(fold)
+        if (book.metadata.summary.isNotBlank()) Box(Modifier.widthIn(max = page.readingWidth).then(where)) {
+            ExpandableText(
+                text = book.metadata.summary,
+                style = summaryStyle(),
+                modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
+                foldedLines = if (compact) PHONE_FOLDED_LINES else fold.lines(summaryStyle()),
+                smallToggle = true,
+            )
+        }
+    }
+
+    DetailsHeader(source, onLibraryPillClick, details) {
+        if (compact) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.Top,
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    // the cover about a third of the phone's width, ending with the name beside it
+                    BoxWithConstraints(Modifier.weight(1f)) {
+                        val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            cover(coverWidth)
+                            Box(Modifier.weight(1f)) { title() }
+                        }
+                    }
+                }
+                actions()
+            }
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(if (page.wide) 32.dp else 24.dp),
+                modifier = Modifier.padding(top = 4.dp),
+            ) {
+                Box(Modifier.foldCover(fold)) { cover(page.cover) }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
+                    title()
+                    actions()
+                    summary()
+                }
+            }
+        }
+    }
+    if (compact) summary()
 }
 
 @Composable
@@ -316,13 +344,15 @@ internal fun ToolbarBookActions(
 }
 
 @Composable
-private fun BookMainInfo(
+internal fun BookMainInfo(
     book: KomeliaBook,
     isLocalCopy: Boolean?,
     library: KomgaLibrary,
     onBookReadPress: (markReadProgress: Boolean) -> Unit,
     onDownload: () -> Unit,
-    onDownloadDelete: () -> Unit
+    onDownloadDelete: () -> Unit,
+    /** fork: the Find details button at the row's end (a one-shot's is the series' window) */
+    findDetails: @Composable () -> Unit = { FindDetailsBookButton(book) },
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // the way back to its series is the round button after the library pill (SeriesBackButton)
@@ -364,7 +394,7 @@ private fun BookMainInfo(
                 DeleteDownloadedButton(book, onDownloadDelete)
             }
             // Find details beside Download, in plain sight (also in the book menu)
-            FindDetailsBookButton(book)
+            findDetails()
         }
         // large books stream slowly and load the server: suggest downloading first (online, not downloaded)
         val isOffline = LocalOfflineMode.current.collectAsState().value

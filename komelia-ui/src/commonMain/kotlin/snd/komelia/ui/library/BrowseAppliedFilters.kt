@@ -20,14 +20,18 @@ import snd.komelia.ui.strings.AppStrings
 
 /** Every value applied in the Series filters, each removable on its own. Search and sort are not filters here. */
 @Composable
-fun seriesAppliedFilters(state: SeriesFilterState): List<AppliedFilter> {
+fun seriesAppliedFilters(
+    state: SeriesFilterState,
+    /** fork: removing the libraries chip clears it for the whole Browse page (every tab) */
+    onClearLibraries: (() -> Unit)? = null,
+): List<AppliedFilter> {
     val f = state.state.collectAsState().value
     val not: @Composable (String) -> String = { stringResource(Res.string.browse_chip_not, it) }
     return buildList {
         // fork: a server's, a folder's or this device's libraries, from a pill on a series or book page
         if (f.libraries.isNotEmpty()) {
             add(AppliedFilter(f.librariesName) {
-                state.update { it.copy(libraries = emptyList(), librariesName = "") }
+                onClearLibraries?.invoke() ?: state.update { it.copy(libraries = emptyList(), librariesName = "") }
             })
         }
         f.readStatus.forEach { v ->
@@ -94,9 +98,19 @@ fun seriesAppliedFilters(state: SeriesFilterState): List<AppliedFilter> {
 
 /** Every value applied in the Books filters, each removable on its own. */
 @Composable
-fun booksAppliedFilters(state: BooksFilterState): List<AppliedFilter> {
+fun booksAppliedFilters(
+    state: BooksFilterState,
+    /** fork: removing the libraries chip clears it for the whole Browse page (every tab) */
+    onClearLibraries: (() -> Unit)? = null,
+): List<AppliedFilter> {
     val f = state.state.collectAsState().value
     return buildList {
+        // fork: a server's, a folder's or this device's libraries, from a pill on a series or book page
+        if (f.libraries.isNotEmpty()) {
+            add(AppliedFilter(f.librariesName) {
+                onClearLibraries?.invoke() ?: state.update { it.copy(libraries = emptyList(), librariesName = "") }
+            })
+        }
         f.readStatus.forEach { v ->
             add(AppliedFilter(stringResource(AppStrings.forReadStatus(v))) {
                 state.update { it.copy(readStatus = it.readStatus - v) }

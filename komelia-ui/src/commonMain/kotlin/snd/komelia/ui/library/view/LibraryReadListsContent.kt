@@ -22,6 +22,8 @@ import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.common.components.PageSizeSelectionDropdown
 import snd.komelia.ui.common.itemlist.PlaceHolderLazyCardGrid
 import snd.komelia.ui.common.itemlist.ReadListLazyCardGrid
+import snd.komelia.ui.library.AppliedFilter
+import snd.komelia.ui.library.AppliedFilterChip
 import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.readlist.KomgaReadListId
 
@@ -40,7 +42,9 @@ fun LibraryReadListsContent(
     onPageChange: (Int) -> Unit,
     onPageSizeChange: (Int) -> Unit,
 
-    minSize: Dp
+    minSize: Dp,
+    /** fork: the page's group of libraries (a server's, a folder's, this device's) as a removable chip */
+    groupChip: AppliedFilter? = null,
 ) {
     Column(verticalArrangement = Arrangement.Center) {
 
@@ -63,6 +67,7 @@ fun LibraryReadListsContent(
                 },
                 modifier = Modifier.padding(end = 10.dp)
             )
+            groupChip?.let { AppliedFilterChip(it) }
 
             Spacer(Modifier.weight(1f))
             PageSizeSelectionDropdown(pageSize, onPageSizeChange)

@@ -1,34 +1,23 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
-import snd.komelia.ui.book.DeleteDownloadedButton
-import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.common.canEdit
 import snd.komelia.ui.common.components.ScreenBackButton
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
-import snd.komelia.ui.common.components.ElevatedButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -41,35 +30,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_downloaded
-import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalKomgaState
-import snd.komelia.ui.LocalWindowWidth
-import snd.komelia.ui.book.DownloadButton
 import snd.komelia.ui.common.details.DetailsBody
 import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
-import snd.komelia.ui.common.details.DetailsHeader
-import snd.komelia.ui.common.details.DetailsSourceTag
-import androidx.compose.foundation.layout.Spacer
+import snd.komelia.ui.book.BookMainInfo
+import snd.komelia.ui.book.BookPageTop
+import snd.komelia.ui.common.components.TopBarTitleState
+import snd.komelia.ui.common.components.rememberTopBarTitleState
+import snd.komelia.ui.common.components.topBar
+import snd.komelia.ui.common.components.topBarTitle
+import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.common.details.bookDetails
 import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.collection.SeriesCollectionsContent
-import snd.komelia.ui.common.BookReadButton
-import snd.komelia.ui.common.components.ExpandableText
-import snd.komelia.ui.common.images.BookThumbnail
 import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.menus.OneshotActionsMenu
-import snd.komelia.ui.common.readIsSupported
 import snd.komelia.ui.dialogs.oneshot.OneshotEditDialog
 import snd.komelia.ui.library.SeriesScreenFilter
 import snd.komelia.ui.platform.VerticalScrollbar
-import snd.komelia.ui.platform.WindowSizeClass.COMPACT
-import snd.komelia.ui.platform.WindowSizeClass.EXPANDED
-import snd.komelia.ui.platform.WindowSizeClass.FULL
-import snd.komelia.ui.platform.WindowSizeClass.MEDIUM
 import snd.komelia.ui.readlist.BookReadListsContent
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.library.KomgaLibrary
@@ -98,13 +78,11 @@ fun OneshotScreenContent(
 ) {
     val scrollState: ScrollState = rememberScrollState()
     Column(modifier = Modifier.fillMaxSize()) {
-        OneshotToolBar(series = series, book = book, bookMenuActions = oneshotMenuActions)
+        // fork: laid out like a book page (the same top part), phones hiding the top bar's title under the heading
+        val titleState = rememberTopBarTitleState()
+        OneshotToolBar(series = series, book = book, bookMenuActions = oneshotMenuActions, titleState = titleState)
 
-        val contentPadding = when (LocalWindowWidth.current) {
-            COMPACT, MEDIUM -> Modifier.padding(5.dp)
-            EXPANDED -> Modifier.padding(start = 20.dp, end = 20.dp)
-            FULL -> Modifier.padding(start = 30.dp, end = 30.dp)
-        }
+        val contentPadding = Modifier.padding(horizontal = LocalPageLayout.current.margin)
 
         Box {
             Column(
@@ -117,27 +95,24 @@ fun OneshotScreenContent(
                 // fork: the details in the layout picked in Settings > Appearance, as on series and book pages
                 val source = librarySource(library.id, library.name)
                 val details = bookDetails(book, series = series, onFilterClick = onFilterClick)
-                DetailsHeader(source, { onLibraryClick(library) }, details) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(15.dp)) {
-                    BookThumbnail(
-                        book.id,
-                        modifier = Modifier
-                            .heightIn(min = 100.dp, max = 400.dp)
-                            .widthIn(min = 300.dp, max = 500.dp)
-                            .animateContentSize()
-                    )
-                    OneshotMainInfo(
-                        series = series,
+                BookPageTop(
+                    book = book,
+                    source = source,
+                    details = details,
+                    titleState = titleState,
+                    onLibraryPillClick = { onLibraryClick(library) },
+                    onFilterClick = onFilterClick,
+                    pillsTrailing = null,
+                ) {
+                    BookMainInfo(
                         book = book,
+                        isLocalCopy = null,
                         library = library,
-                        onBookReadClick = onBookReadClick,
+                        onBookReadPress = onBookReadClick,
                         onDownload = onBookDownload,
                         onDownloadDelete = onBookDownloadDelete,
-                        topLine = {
-                            DetailsSourceTag(source, library.id, { onLibraryClick(library) }, onFilterClick)
-                        },
+                        findDetails = { FindDetailsSeriesButton(series) },
                     )
-                }
                 }
                 DetailsBody(details)
                 BookReadListsContent(
@@ -159,9 +134,14 @@ fun OneshotScreenContent(
 }
 
 @Composable
-fun OneshotToolBar(series: KomeliaSeries, book: KomeliaBook, bookMenuActions: BookMenuActions) {
+fun OneshotToolBar(
+    series: KomeliaSeries,
+    book: KomeliaBook,
+    bookMenuActions: BookMenuActions,
+    titleState: TopBarTitleState? = null,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
+        modifier = Modifier.fillMaxWidth().topBar(titleState).padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ScreenBackButton()
@@ -170,7 +150,7 @@ fun OneshotToolBar(series: KomeliaSeries, book: KomeliaBook, bookMenuActions: Bo
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
         )
         ToolbarOneshotActions(series, book, bookMenuActions)
     }
@@ -211,50 +191,5 @@ private fun ToolbarOneshotActions(
                 book = book,
                 onDismissRequest = { showEditDialog = false })
         }
-    }
-}
-
-@Composable
-private fun FlowRowScope.OneshotMainInfo(
-    series: KomeliaSeries,
-    book: KomeliaBook,
-    library: KomgaLibrary,
-    onBookReadClick: (markReadProgress: Boolean) -> Unit,
-    onDownload: () -> Unit,
-    onDownloadDelete: () -> Unit,
-    topLine: @Composable () -> Unit,
-) {
-    val isDeleted = remember(series, library) { series.deleted || library.unavailable }
-    Column(
-        modifier = Modifier.weight(1f, false).widthIn(min = 450.dp, max = 1200.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        // where it comes from, the menu and edit; its facts are in the details below
-        topLine()
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (readIsSupported(book) && !isDeleted) {
-                BookReadButton(
-                    onRead = { onBookReadClick(true) },
-                    onIncognitoRead = { onBookReadClick(false) }
-                )
-                if (!book.downloaded || book.isLocalFileOutdated) {
-                    DownloadButton(book, onDownload)
-                }
-            }
-
-            if (book.downloaded) DeleteDownloadedButton(book, onDownloadDelete)
-            // fork: Find details beside Download, in plain sight
-            FindDetailsSeriesButton(series)
-        }
-
-        HorizontalDivider()
-        ExpandableText(
-            text = book.metadata.summary,
-            style = MaterialTheme.typography.bodyMedium
-        )
     }
 }

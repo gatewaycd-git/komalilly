@@ -289,33 +289,38 @@ private fun ChipsRow(
         }
         SortChip(sortChoices)
         if (split != null) SplitChip(split, onSplitChange)
-        applied.forEach { filter ->
-            val remove = stringResource(Res.string.browse_remove_filter, filter.label)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .background(colors.secondaryContainer, pillShape())
-                    .clickable(role = Role.Button, onClickLabel = remove, onClick = filter.onRemove)
-                    .cursorForHand()
-                    .padding(start = 11.dp, end = 7.dp, top = 6.dp, bottom = 6.dp),
-            ) {
-                Text(
-                    filter.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.onSecondaryContainer,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 220.dp),
-                )
-                Spacer(Modifier.width(4.dp))
-                Icon(Icons.Default.Close, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
-            }
-        }
+        applied.forEach { filter -> AppliedFilterChip(filter) }
         if (applied.size > 1) {
             TextButton(onClick = onClearAll, modifier = Modifier.height(32.dp).cursorForHand()) {
                 Text(stringResource(Res.string.browse_clear_all), fontWeight = FontWeight.Medium)
             }
         }
+    }
+}
+
+/** An applied filter as a filled chip with an ×; a tap removes it. Also on Collections and Read lists (a group). */
+@Composable
+fun AppliedFilterChip(filter: AppliedFilter) {
+    val colors = MaterialTheme.colorScheme
+    val remove = stringResource(Res.string.browse_remove_filter, filter.label)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .background(colors.secondaryContainer, pillShape())
+            .clickable(role = Role.Button, onClickLabel = remove, onClick = filter.onRemove)
+            .cursorForHand()
+            .padding(start = 11.dp, end = 7.dp, top = 6.dp, bottom = 6.dp),
+    ) {
+        Text(
+            filter.label,
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSecondaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 220.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Icon(Icons.Default.Close, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
     }
 }
 

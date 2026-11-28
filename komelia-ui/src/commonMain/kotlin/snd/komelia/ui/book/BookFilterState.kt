@@ -7,6 +7,7 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.LocalDate
 import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,12 +45,18 @@ data class BookFilter(
     val releaseDates: List<String> = emptyList(),
     /** Browse > Books: one-shots only, or no one-shots. */
     val oneshot: Format = Format.ANY,
+    /** fork: only these libraries (a server's, a folder's, this device's), named [librariesName] on the chip */
+    val libraries: List<KomgaLibraryId> = emptyList(),
+    val librariesName: String = "",
 ) {
     companion object {
         val DEFAULT = BookFilter()
     }
 
     fun addConditionTo(builder: BookConditionBuilder) {
+        if (libraries.isNotEmpty()) {
+            builder.anyOf { libraries.forEach { library { isEqualTo(it) } } }
+        }
 
         if (readStatus.isNotEmpty()) {
             builder.anyOf {

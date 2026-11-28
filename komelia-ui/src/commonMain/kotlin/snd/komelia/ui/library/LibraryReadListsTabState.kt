@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komga.client.library.KomgaLibraryId
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -32,6 +34,8 @@ class LibraryReadListsTabState(
     private val appNotifications: AppNotifications,
     private val komgaEvents: SharedFlow<KomgaEvent>,
     val library: StateFlow<KomgaLibrary?>?,
+    /** fork: a group of libraries this Browse page is narrowed to (see LibraryViewModel.libraryGroup) */
+    private val libraryGroup: StateFlow<List<KomgaLibraryId>> = MutableStateFlow(emptyList()),
     val cardWidth: StateFlow<Dp>,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
@@ -86,7 +90,7 @@ class LibraryReadListsTabState(
             if (totalReadLists > pageSize) mutableState.value = Loading
 
             val library = this.library?.value
-            val libraryIds = if (library != null) listOf(library.id) else emptyList()
+            val libraryIds = libraryGroup.value.ifEmpty { if (library != null) listOf(library.id) else emptyList() }
             val pageRequest = KomgaPageRequest(pageIndex = page - 1, size = pageSize)
             val readListsPage = readListApi.getAll(libraryIds = libraryIds, pageRequest = pageRequest)
 
