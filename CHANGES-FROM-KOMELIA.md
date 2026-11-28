@@ -1022,3 +1022,13 @@ automated tests, they are named.
 - **Find details: ComicVine's "rate limit exceeded" code is always read as such.** ComicVine's code 107 now means
   "wait" whatever HTTP status comes with it (with an ordinary OK it was reported as an unexpected answer). ComicVine
   doesn't say for how long, so lookups pause a minute and then follow the app's own count of the hour.
+- **Several servers, step 1 (in progress, on branch multi-server): names, colours and kept sign-ins.** Offline
+  migration V15 adds a name and colour for each Komga server, folder of libraries and single local library, and which
+  servers a sign-in is kept for (`SavedServers`). Names and colours are only ever set on their own (`setLook`,
+  `setColour`, `setGroupLook`), so the saves that downloads and scans make all the time can't undo them; with none
+  chosen the address or folder name shows, with a colour worked out from the id. On Android each server's sign-in is
+  now kept under its address (one cookie was kept for the whole device; it moves to the server signed in to at the
+  first start), and an API key is kept too (it was forgotten). After signing in to a server by hand for the first
+  time, "Name this server" offers a flower name and a colour like it: keep it, "Spin again", or "Name it yourself".
+  Adding a local library offers the same in its sheet ("Name it yourself" starts with the folder's name; a folder of
+  libraries gets the name, its libraries keep their folder names). Tests: `NamesAndColoursTest`, `FlowersTest`.

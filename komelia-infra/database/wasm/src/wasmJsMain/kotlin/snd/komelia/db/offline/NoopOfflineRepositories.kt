@@ -83,6 +83,12 @@ class NoopOfflineMediaServerRepository : OfflineMediaServerRepository {
 
     override suspend fun delete(id: OfflineMediaServerId) {
     }
+
+    override suspend fun setLook(id: OfflineMediaServerId, name: String?, colour: Long?) {
+    }
+
+    override suspend fun setSignIn(id: OfflineMediaServerId, username: String?, signedIn: Boolean, lastUsedDate: Instant?) {
+    }
 }
 
 class NoopOfflineMediaRepository : OfflineMediaRepository {

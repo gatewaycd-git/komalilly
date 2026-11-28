@@ -470,6 +470,11 @@ abstract class OfflineModule(
             localSeriesDetails = localSeriesDetails,
             startupScan = startupScan,
             localBookCopies = snd.komelia.offline.local.LocalBookCopyStore(localAccess, repositories.seriesRepository),
+            savedServers = snd.komelia.offline.server.SavedServers(
+                servers = repositories.mediaServerRepository,
+                saveServer = actions.get(),
+                scope = moduleScope,
+            ),
         )
     }
 

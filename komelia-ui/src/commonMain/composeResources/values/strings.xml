@@ -1913,4 +1913,23 @@
     <string name="komf_connection_server_group">Media server</string>
     <string name="settings_komf_future">Komf (series details from online catalogues, through a separate Komf server) is under review for a future version.</string>
     <string name="settings_about_upstream_version">Version %1$s · commit %2$s · github.com/Snd-R/Komelia</string>
+    <!-- fork: several servers, step 1: names and colours -->
+    <string name="looks_colour">Colour</string>
+    <string name="looks_colour_number">Colour %1$d</string>
+    <string name="looks_spin">Spin again</string>
+    <string name="looks_own_name">Name it yourself</string>
+    <string name="looks_flower_name">Flower name</string>
+    <string name="looks_own_name_label">Your own name</string>
+    <string name="looks_use">Use “%1$s”</string>
+    <string name="looks_name_and_colour">Name &amp; colour</string>
+    <string name="looks_name_server_title">Name this server</string>
+    <string name="looks_name_server_desc">Its name and colour mark its books and libraries everywhere in the app. Keep this one, spin for another, or name it yourself. You can change it later in Accounts &amp; libraries.</string>
+    <string name="looks_signed_in_to">Signed in to %1$s as %2$s</string>
+    <string name="looks_signed_in_to_key">Signed in to %1$s</string>
+    <string name="looks_name_library_title">Name this library</string>
+    <string name="looks_name_folder_title">Name this folder</string>
+    <string name="looks_name_folder_desc">Like a server: the folder gets the name and colour, and its libraries keep their folder names.</string>
+    <string name="looks_name_library_desc">Its name and colour mark its books everywhere in the app. Keep this one, spin for another, or name it yourself.</string>
+    <string name="looks_edit_title">Name &amp; colour: %1$s</string>
+    <string name="looks_save">Save</string>
 </resources>

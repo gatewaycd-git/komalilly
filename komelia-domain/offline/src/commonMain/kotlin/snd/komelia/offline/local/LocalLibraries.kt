@@ -76,8 +76,56 @@ class LocalLibraries(
         scope.launch { refreshIds() }
     }
 
+    /**
+     * How a local library is marked (several servers, step 1): by its own name and colour when it was added on its
+     * own, by its folder of libraries' when it's part of one ([inFolder]). A null colour: none chosen yet.
+     */
+    data class Look(
+        val ownerId: String,
+        val ownerName: String,
+        val ownerColour: Long?,
+        val inFolder: Boolean,
+    )
+
+    private val mutableLooks = MutableStateFlow<Map<KomgaLibraryId, Look>>(emptyMap())
+    val looks: StateFlow<Map<KomgaLibraryId, Look>> = mutableLooks.asStateFlow()
+
     private suspend fun refreshIds() {
-        mutableIds.value = localLibraries.findAll().map { it.libraryId }.toSet()
+        val all = localLibraries.findAll()
+        mutableIds.value = all.map { it.libraryId }.toSet()
+        val groups = localLibraries.findAllGroups().associateBy { it.id }
+        mutableLooks.value = all.associate { local ->
+            val group = local.groupId?.let { groups[it] }
+            local.libraryId to when (group) {
+                null -> Look(
+                    ownerId = local.libraryId.value,
+                    ownerName = libraries.find(local.libraryId)?.name ?: folderName(local.folder),
+                    ownerColour = local.colour,
+                    inFolder = false,
+                )
+
+                else -> Look(group.id, groupName(group), group.colour, inFolder = true)
+            }
+        }
+    }
+
+    /** A folder of libraries' name: the one you gave it, else the folder's own. */
+    private suspend fun groupName(group: LocalLibraryGroup): String =
+        // a folder that can't be read has no name to ask for: its path still ends with it
+        group.name ?: access.displayName(group.folder) ?: folderName(group.folder)
+
+    /** Names a library added on its own and sets its colour (null: none chosen). */
+    suspend fun setLook(libraryId: KomgaLibraryId, name: String, colour: Long?) {
+        val library = libraries.find(libraryId) ?: return
+        if (name.isNotBlank() && name.trim() != library.name) rename(libraryId, name)
+        localLibraries.setColour(libraryId, colour)
+        refreshIds()
+    }
+
+    /** Names a folder of libraries (null or blank: its folder's own name) and sets its colour. */
+    suspend fun setGroupLook(groupId: String, name: String?, colour: Long?) {
+        localLibraries.setGroupLook(groupId, name?.trim()?.ifBlank { null }, colour)
+        refreshIds()
     }
 
     private val mutableScans = MutableStateFlow<Map<KomgaLibraryId, ScanProgress>>(emptyMap())
@@ -97,6 +145,8 @@ class LocalLibraries(
         val lastScan: kotlin.time.Instant?,
         /** The folder of libraries it's part of, or null when it was added on its own. */
         val groupId: String? = null,
+        /** Its own colour (ARGB) when added on its own; null: none chosen. */
+        val colour: Long? = null,
     )
 
     /** A folder of libraries as Settings lists it, with its libraries. */
@@ -107,6 +157,10 @@ class LocalLibraries(
         val status: LocalLibraryStatus,
         val lastScan: kotlin.time.Instant?,
         val libraries: List<Overview>,
+        /** Its colour (ARGB); null: none chosen. */
+        val colour: Long? = null,
+        /** Whether [name] is one you gave it (not the folder's own). */
+        val named: Boolean = false,
     )
 
     /** What a picked folder holds, for the add sheet. */
@@ -133,6 +187,7 @@ class LocalLibraries(
             status = local.status,
             lastScan = local.lastScanDate,
             groupId = local.groupId,
+            colour = local.colour,
         )
     }.sortedBy { it.name.lowercase() }
 
@@ -142,12 +197,13 @@ class LocalLibraries(
         return localLibraries.findAllGroups().map { group ->
             GroupOverview(
                 id = group.id,
-                // a folder that can't be read has no name to ask for: its path still ends with it
-                name = access.displayName(group.folder) ?: folderName(group.folder),
+                name = groupName(group),
                 place = access.displayPath(group.folder),
                 status = group.status,
                 lastScan = group.lastScanDate,
                 libraries = all.filter { it.groupId == group.id },
+                colour = group.colour,
+                named = group.name != null,
             )
         }.sortedBy { it.name.lowercase() }
     }
@@ -437,6 +493,7 @@ class LocalLibraries(
         val library = libraries.find(libraryId) ?: return
         if (localLibraries.find(libraryId) == null || name.isBlank()) return
         libraries.save(library.copy(name = name.trim()))
+        refreshIds()
         events.emit(KomgaEvent.LibraryChanged(libraryId))
         rescan(libraryId) // books lying in the library folder make a series named after the library
     }

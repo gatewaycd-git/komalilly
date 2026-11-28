@@ -34,9 +34,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.rememberExpandedSheetState
+import snd.komelia.ui.common.looks.NameColourPicker
+import snd.komelia.ui.common.looks.rememberNameColourState
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_folder_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_folder_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_library_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_library_title
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,7 +61,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_found
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_found_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_is_downloads
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_name
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_never_changed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_none_found
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_not_a_folder
@@ -116,7 +120,8 @@ private fun AddLocalLibrarySheet(
     onCancel: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var name by remember(folder) { mutableStateOf("") }
+    // fork (several servers, step 1): a flower name and colour offered, or a name of your own (the folder's to start)
+    val look = rememberNameColourState(currentName = null, currentColour = null)
     var folderName by remember(folder) { mutableStateOf("") }
     var layout by remember(folder) { mutableStateOf<LocalLibraries.FolderLayout?>(null) }
     var asGroup by remember(folder) { mutableStateOf(false) }
@@ -126,7 +131,7 @@ private fun AddLocalLibrarySheet(
 
     LaunchedEffect(folder) {
         folderName = libraries.suggestedName(folder) ?: ""
-        name = folderName
+        look.ownName = folderName
         layout = runCatching { libraries.inspect(folder) }.getOrNull()
             ?: LocalLibraries.FolderLayout(0, emptyList(), looksLikeFolderOfLibraries = false)
         asGroup = layout?.looksLikeFolderOfLibraries == true
@@ -180,14 +185,18 @@ private fun AddLocalLibrarySheet(
                     )
                 }
             }
-            if (!asGroup) OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(stringResource(Res.string.local_libraries_name)) },
-                singleLine = true,
-                shape = cornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(if (asGroup) Res.string.looks_name_folder_title else Res.string.looks_name_library_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(if (asGroup) Res.string.looks_name_folder_desc else Res.string.looks_name_library_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            NameColourPicker(look)
             if (asGroup) {
                 val shown = inside.take(4).joinToString(", ")
                 val names = if (inside.size > 4) {
@@ -214,14 +223,22 @@ private fun AddLocalLibrarySheet(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 TextButton(onClick = onCancel) { Text(stringResource(Res.string.dialog_cancel)) }
                 Button(
-                    enabled = !adding && layout != null && (asGroup || name.isNotBlank()),
+                    enabled = !adding && layout != null && look.isValid,
                     onClick = {
                         adding = true
                         scope.launch {
-                            val result = if (asGroup) libraries.addGroup(folder) else libraries.add(folder, name)
+                            val result = if (asGroup) libraries.addGroup(folder) else libraries.add(folder, look.name)
                             when (result) {
-                                is AddResult.Added -> onAdded(result.libraryId)
-                                is AddResult.GroupAdded -> onAdded(null)
+                                is AddResult.Added -> {
+                                    libraries.setLook(result.libraryId, look.name, look.colour)
+                                    onAdded(result.libraryId)
+                                }
+
+                                is AddResult.GroupAdded -> {
+                                    libraries.setGroupLook(result.groupId, look.name, look.colour)
+                                    onAdded(null)
+                                }
+
                                 else -> refusal = result
                             }
                             adding = false

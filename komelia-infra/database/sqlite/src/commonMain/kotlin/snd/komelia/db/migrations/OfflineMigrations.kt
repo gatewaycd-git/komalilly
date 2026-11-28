@@ -22,6 +22,7 @@ class OfflineMigrations : MigrationResourcesProvider() {
         "V12__local_libraries.sql",
         "V13__komga_copy.sql",
         "V14__local_library_groups.sql",
+        "V15__names_colours_saved_servers.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

@@ -385,6 +385,7 @@ class ViewModelFactory(
             offlineLibraryApi = dependencies.offlineDependencies?.komgaApi?.libraryApi,
             serverHeartbeat = dependencies.serverHeartbeat,
             localLibraries = dependencies.offlineDependencies?.localLibraries,
+            savedServers = dependencies.offlineDependencies?.savedServers,
         )
     }
 

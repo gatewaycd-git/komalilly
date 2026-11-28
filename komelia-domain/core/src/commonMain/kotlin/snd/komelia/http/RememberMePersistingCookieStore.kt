@@ -22,7 +22,18 @@ class RememberMePersistingCookieStore(
     private val komgaUrl: StateFlow<Url>,
     private val secretsRepository: SecretsRepository,
 ) : CookiesStorage {
-    private val delegate = AcceptAllCookiesStorage()
+    private var delegate = AcceptAllCookiesStorage()
+
+    /**
+     * fork (several servers): after switching to another server, forgets the cookies of the one before and loads the
+     * sign-in kept for the new one.
+     */
+    suspend fun reloadForCurrentServer() {
+        val old = delegate
+        delegate = AcceptAllCookiesStorage()
+        old.close()
+        loadRememberMeCookie()
+    }
 
     suspend fun loadRememberMeCookie() {
         val url = komgaUrl.value

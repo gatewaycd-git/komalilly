@@ -38,6 +38,8 @@ import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.heartbeat.isPlainHttpOnlyServer
 import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.ApiKeyStore
+import snd.komelia.offline.server.SavedServers
+import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.http.PlainHttpNotAllowedException
 import snd.komelia.http.needsPlainHttp
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -76,7 +78,18 @@ class LoginViewModel(
     private val serverHeartbeat: ServerHeartbeat?,
     /** fork: for adding a local library from the welcome and sign-in screens */
     val localLibraries: LocalLibraries? = null,
+    /** fork (several servers, step 1): records each sign-in, so the server can be switched back to without one */
+    private val savedServers: SavedServers? = null,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
+
+    /**
+     * fork (several servers, step 1): signed in by hand to a server that has no name yet: the naming step shows
+     * before the app opens.
+     */
+    val namingServer = MutableStateFlow<OfflineMediaServer?>(null)
+
+    /** The names other servers have, not offered again as flowers. */
+    val takenServerNames = MutableStateFlow<List<String>>(emptyList())
 
     var url = MutableStateFlow("")
     var user = MutableStateFlow("")
@@ -156,7 +169,7 @@ class LoginViewModel(
 
             when (platform) {
                 MOBILE, DESKTOP -> {
-                    if (isOffline || cookie != null) {
+                    if (isOffline || cookie != null || apiKeyStore.apiKey != null) {
                         mutableState.value = LoadState.Loading
                         tryAutologin()
                     } else {
@@ -199,6 +212,17 @@ class LoginViewModel(
             settingsRepository.putServerUrl(url.value)
             settingsRepository.putCurrentUser(user.value)
             tryUserLogin(user.value, password.value)
+        }
+    }
+
+    /** The naming step's choice: saved, then the app opens. */
+    fun finishNaming(name: String, colour: Long) {
+        val server = namingServer.value ?: return
+        screenModelScope.launch {
+            runCatching { savedServers?.setLook(server.id, name, colour) }
+                .onFailure { logger.warn(it) { "Couldn't save the server's name" } }
+            namingServer.value = null
+            mutableState.value = LoadState.Success(Unit)
         }
     }
 
@@ -300,7 +324,7 @@ class LoginViewModel(
 
     private suspend fun tryUserLogin(username: String?, password: String?) {
         try {
-            tryLogin(username, password)
+            tryLogin(username, password, byHand = true)
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
             // fork: the reason, for the logs (the message on screen is a summary)
@@ -326,7 +350,8 @@ class LoginViewModel(
 
     private suspend fun tryLogin(
         username: String? = null,
-        password: String? = null
+        password: String? = null,
+        byHand: Boolean = false,
     ) {
         val userApi = this.komgaUserApi.first()
         val libraryApi = this.komgaLibraryApi.first()
@@ -336,6 +361,20 @@ class LoginViewModel(
 
         val libraries = libraryApi.getLibraries()
         komgaAuthState.setStateValues(user, libraries)
+        // fork (several servers, step 1): the sign-in is kept for this server; a new one gets the naming step.
+        // Recording it never stops the sign-in (the offline data can be missing on the web app). Opening offline
+        // is reading downloads, not a sign-in
+        val offline = offlineSettingsRepository?.getOfflineMode()?.first() == true
+        val server = savedServers?.takeUnless { offline }?.let { saved ->
+            runCatching { saved.signedIn(settingsRepository.getServerUrl().first(), user.email) }
+                .onFailure { logger.warn(it) { "Couldn't record the sign-in" } }
+                .getOrNull()
+        }
+        if (byHand && server != null && server.name == null) {
+            takenServerNames.value = savedServers?.all?.value.orEmpty().mapNotNull { it.name }
+            namingServer.value = server
+            return
+        }
         mutableState.value = LoadState.Success(Unit)
     }
 }

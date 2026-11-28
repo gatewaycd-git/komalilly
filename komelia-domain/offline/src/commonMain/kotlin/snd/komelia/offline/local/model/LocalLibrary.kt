@@ -25,6 +25,11 @@ data class LocalLibrary(
      * of its loose books (its folders are libraries of their own).
      */
     val rootFilesOnly: Boolean = false,
+    /**
+     * Its colour (ARGB) for a library added on its own, or null: then one of its own is worked out from its id. Its
+     * name is the LIBRARY row's. A library in a folder of libraries shows that folder's colour instead.
+     */
+    val colour: Long? = null,
 )
 
 /**
@@ -38,6 +43,10 @@ data class LocalLibraryGroup(
     val addedDate: Instant,
     val lastScanDate: Instant? = null,
     val status: LocalLibraryStatus = LocalLibraryStatus.READY,
+    /** The name you gave the folder of libraries, or null: then the folder's own name is shown. */
+    val name: String? = null,
+    /** Its colour (ARGB), or null: then one of its own is worked out from its id. */
+    val colour: Long? = null,
 )
 
 enum class LocalLibraryStatus {

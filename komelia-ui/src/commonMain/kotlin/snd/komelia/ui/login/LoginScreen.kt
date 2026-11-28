@@ -102,6 +102,17 @@ class LoginScreen : Screen {
             }
         }
 
+        // fork (several servers, step 1): signed in to a new server: name it before the app opens
+        val naming = viewModel.namingServer.collectAsState().value
+        if (naming != null) {
+            ServerNamingContent(
+                server = naming,
+                takenNames = viewModel.takenServerNames.collectAsState().value,
+                onUse = viewModel::finishNaming,
+            )
+            return
+        }
+
         when (state.value) {
             Uninitialized, Loading -> LoginLoadingContent(viewModel::cancel)
 

@@ -6,6 +6,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
 import org.jetbrains.exposed.v1.jdbc.upsert
 import snd.komelia.db.ExposedRepository
 import snd.komelia.db.offline.tables.LocalLibraryGroupTable
@@ -32,6 +33,12 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
                 it[table.groupId] = library.groupId
                 it[table.rootFilesOnly] = library.rootFilesOnly
             }
+        }
+    }
+
+    override suspend fun setColour(libraryId: KomgaLibraryId, colour: Long?) {
+        transaction {
+            table.update({ table.libraryId.eq(libraryId.value) }) { it[table.colour] = colour }
         }
     }
 
@@ -65,6 +72,15 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
         }
     }
 
+    override suspend fun setGroupLook(id: String, name: String?, colour: Long?) {
+        transaction {
+            groups.update({ groups.id.eq(id) }) {
+                it[groups.name] = name
+                it[groups.colour] = colour
+            }
+        }
+    }
+
     override suspend fun findGroup(id: String): LocalLibraryGroup? = transaction {
         groups.selectAll().where { groups.id.eq(id) }.firstOrNull()?.toGroup()
     }
@@ -85,6 +101,8 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
         addedDate = Instant.fromEpochMilliseconds(this[groups.addedDate]),
         lastScanDate = this[groups.lastScanDate]?.let { Instant.fromEpochMilliseconds(it) },
         status = runCatching { LocalLibraryStatus.valueOf(this[groups.status]) }.getOrDefault(LocalLibraryStatus.READY),
+        name = this[groups.name],
+        colour = this[groups.colour],
     )
 
     private fun ResultRow.toModel() = LocalLibrary(
@@ -95,5 +113,6 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
         status = runCatching { LocalLibraryStatus.valueOf(this[table.status]) }.getOrDefault(LocalLibraryStatus.READY),
         groupId = this[table.groupId],
         rootFilesOnly = this[table.rootFilesOnly],
+        colour = this[table.colour],
     )
 }
