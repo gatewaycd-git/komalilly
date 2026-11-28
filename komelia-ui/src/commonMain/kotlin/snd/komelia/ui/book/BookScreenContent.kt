@@ -8,7 +8,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import snd.komelia.ui.common.details.DetailsBody
 import snd.komelia.ui.settings.finddetails.FindDetailsBookButton
 import snd.komelia.ui.common.details.DetailsHeader
-import snd.komelia.ui.common.details.DetailsTopLine
+import snd.komelia.ui.common.details.DetailsSourceTag
+import snd.komelia.ui.series.view.summaryStyle
 import snd.komelia.ui.common.details.bookDetails
 import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.common.canEdit
@@ -125,7 +126,7 @@ fun BookScreenContent(
     val scrollState: ScrollState = rememberScrollState()
     Column(modifier = Modifier.fillMaxSize()) {
         if (book == null || library == null) return
-        BookToolBar(book = book)
+        BookToolBar(book = book, bookMenuActions = bookMenuActions)
 
         // fork: the screen's page margin (16 / 24 / 32dp)
         val page = LocalPageLayout.current
@@ -153,11 +154,8 @@ fun BookScreenContent(
                     }
                 }
                 val title: @Composable () -> Unit = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // the menu and edit sit here, beside the cover, not in the top bar
-                        DetailsTopLine(source, { onFilterClick(SeriesScreenFilter()) }) {
-                            ToolbarBookActions(book, bookMenuActions)
-                        }
+                    // the name level with the cover's top, where it comes from under it
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             book.metadata.title,
                             style = when {
@@ -166,6 +164,7 @@ fun BookScreenContent(
                                 else -> MaterialTheme.typography.headlineLarge
                             },
                         )
+                        DetailsSourceTag(source) { onFilterClick(SeriesScreenFilter()) }
                     }
                 }
                 val actions: @Composable () -> Unit = {
@@ -181,7 +180,11 @@ fun BookScreenContent(
                 }
                 val summary: @Composable () -> Unit = {
                     if (book.metadata.summary.isNotBlank()) Box(Modifier.widthIn(max = page.readingWidth)) {
-                        ExpandableText(text = book.metadata.summary, style = MaterialTheme.typography.bodyMedium)
+                        ExpandableText(
+                            text = book.metadata.summary,
+                            style = summaryStyle(),
+                            modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
+                        )
                     }
                 }
 
@@ -190,7 +193,7 @@ fun BookScreenContent(
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                verticalAlignment = Alignment.Bottom,
+                                verticalAlignment = Alignment.Top,
                                 modifier = Modifier.padding(top = 4.dp),
                             ) {
                                 cover(112.dp)
@@ -227,9 +230,9 @@ fun BookScreenContent(
 }
 
 @Composable
-fun BookToolBar(book: KomeliaBook) {
+fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions) {
     Row(
-        modifier = Modifier.padding(start = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ScreenBackButton()
@@ -237,9 +240,10 @@ fun BookToolBar(book: KomeliaBook) {
             book.metadata.title,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, false)
+            // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
+            modifier = Modifier.weight(1f)
         )
-        // fork: the menu and edit moved beside the cover (see BookScreenContent)
+        ToolbarBookActions(book, bookMenuActions)
     }
 }
 

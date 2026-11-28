@@ -2,6 +2,7 @@
 package snd.komelia.ui.settings.finddetails
 
 import snd.komelia.finder.DetailsStatus
+import snd.komelia.finder.FinderSource
 import snd.komelia.finder.SeriesDetails
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komga.client.common.KomgaReadingDirection
@@ -32,8 +33,12 @@ data class FieldChoice(
     val same: Boolean get() = current == found
 
     companion object {
-        /** The fields worth showing for [details]: those the source has a value for. */
-        fun compare(series: KomeliaSeries, details: SeriesDetails): List<FieldChoice> {
+        /**
+         * The fields worth showing for [details]: those the source has a value for. With [collectedBooks] (the
+         * series' books are collected editions) ComicVine's issue count isn't offered as the total: it counts single
+         * issues, not these books (Blade Runner 2019's 12 issues in 3 volumes would read "3 of 12").
+         */
+        fun compare(series: KomeliaSeries, details: SeriesDetails, collectedBooks: Boolean = false): List<FieldChoice> {
             val m = series.metadata
             val list = mutableListOf<FieldChoice>()
             fun add(field: Field, current: String, found: String?, locked: Boolean) {
@@ -51,7 +56,8 @@ data class FieldChoice(
             add(Field.PUBLISHER, m.publisher, details.publisher, m.publisherLock)
             add(Field.GENRES, m.genres.sorted().joinToString(", "), details.genres.joinToString(", "), m.genresLock)
             add(Field.TAGS, m.tags.sorted().joinToString(", "), details.tags.joinToString(", "), m.tagsLock)
-            add(
+            val countsIssues = details.series.source == FinderSource.COMICVINE
+            if (!(collectedBooks && countsIssues)) add(
                 Field.TOTAL_BOOK_COUNT, m.totalBookCount?.toString() ?: "", details.totalCount?.toString(),
                 m.totalBookCountLock,
             )

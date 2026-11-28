@@ -90,7 +90,7 @@ import snd.komelia.ui.collection.SeriesCollectionsState
 import snd.komelia.ui.common.details.DetailsBody
 import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
 import snd.komelia.ui.common.details.DetailsHeader
-import snd.komelia.ui.common.details.DetailsTopLine
+import snd.komelia.ui.common.details.DetailsSourceTag
 import snd.komelia.ui.common.details.seriesDetails
 import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.common.components.AppFilterChipDefaults
@@ -321,11 +321,10 @@ fun SeriesToolBar(
 ) {
     if (series == null || library == null) return
     FlowRow(
-        modifier = Modifier.padding(start = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         ScreenBackButton()
-        val mangaBakaShown = mangaBaka != null
         val mangaBaka = mangaBaka?.titleState
         if (mangaBaka != null) {
             Row(
@@ -355,31 +354,29 @@ fun SeriesToolBar(
             }
             Spacer(Modifier.widthIn(5.dp))
 
-            SelectionContainer {
+            SelectionContainer(Modifier.weight(1f)) {
                 Text(
                     mangaBaka.mainTitle.title,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, false)
+                    modifier = Modifier
                 )
             }
         } else {
-            SelectionContainer {
+            SelectionContainer(Modifier.weight(1f)) {
                 Text(
                     series.metadata.title,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, false)
+                    modifier = Modifier
                 )
             }
         }
 
-        // fork: otherwise they sit beside the cover, on the line above the title
-        if (mangaBakaShown) {
-            SeriesActionMenuButton(series, seriesMenuActions)
-            SeriesEditDialogButton(series)
-            KomfSeriesActionsButton(series)
-        }
+        // fork: the menu and edit in the page's upper right corner (the title before them takes the room)
+        SeriesActionMenuButton(series, seriesMenuActions)
+        SeriesEditDialogButton(series)
+        KomfSeriesActionsButton(series)
     }
 }
 
@@ -560,13 +557,8 @@ fun Series(
         }
     }
     val title: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // the menu and edit sit here, beside the cover (the top bar keeps them only for MangaBaka series)
-            DetailsTopLine(source, { onLibraryClick(library) }) {
-                SeriesActionMenuButton(series, seriesMenuActions)
-                SeriesEditDialogButton(series)
-                KomfSeriesActionsButton(series)
-            }
+        // the name level with the cover's top, where it comes from under it
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 series.metadata.title,
                 style = when {
@@ -575,6 +567,7 @@ fun Series(
                     else -> MaterialTheme.typography.headlineLarge
                 },
             )
+            DetailsSourceTag(source) { onLibraryClick(library) }
         }
     }
     val actions: @Composable () -> Unit = {
@@ -605,7 +598,7 @@ fun Series(
         DetailsHeader(source, { onLibraryClick(library) }, details) {
             if (compact) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Bottom) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
                         cover(112.dp)
                         Box(Modifier.weight(1f)) { title() }
                     }

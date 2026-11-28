@@ -51,6 +51,23 @@ class FieldChoiceTest {
     }
 
     @Test
+    fun `an issue count isn't offered as the total of collected volumes`() {
+        val issues = details.copy(
+            series = SourceSeries(FinderSource.COMICVINE, "1", "Lantern Harbor", url = "https://comicvine.example/1"),
+            totalCount = 12,
+        )
+        val collected = FieldChoice.compare(series(), issues, collectedBooks = true)
+        assertTrue(collected.none { it.field == FieldChoice.Field.TOTAL_BOOK_COUNT }, "12 issues aren't 12 volumes")
+
+        val single = FieldChoice.compare(series(), issues, collectedBooks = false)
+        assertTrue(field(single, FieldChoice.Field.TOTAL_BOOK_COUNT).ticked, "single issues: the count is theirs")
+
+        val volumes = details.copy(totalCount = 9)
+        val manga = FieldChoice.compare(series(), volumes, collectedBooks = true)
+        assertTrue(field(manga, FieldChoice.Field.TOTAL_BOOK_COUNT).ticked, "AniList counts volumes: kept")
+    }
+
+    @Test
     fun `your locks are kept, Find details' own can be replaced`() {
         val locked = FieldChoice.compare(series(publisher = "Mine", publisherLock = true), details)
         assertTrue(field(locked, FieldChoice.Field.PUBLISHER).locked)

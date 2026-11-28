@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -73,19 +71,6 @@ private val BandOverlap = 36.dp
 fun DetailsSourceTag(source: LibrarySource, onClick: () -> Unit) {
     if (LocalDetailsLayout.current == DetailsLayout.BAND) return
     LibrarySourcePills(source, Modifier.clickable(onClick = onClick).cursorForHand())
-}
-
-/**
- * Beside the cover, above the title: the page's [actions] (the menu, then edit when it shows) at the top, then where
- * it comes from ([DetailsSourceTag]).
- */
-@Composable
-fun DetailsTopLine(source: LibrarySource, onSourceClick: () -> Unit, actions: @Composable RowScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        // the icon buttons' own padding would push them in from the cover; pull the row back to line up
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.offset(x = (-12).dp)) { actions() }
-        DetailsSourceTag(source, onSourceClick)
-    }
 }
 
 /**
@@ -504,13 +489,14 @@ private fun ProgressLine(progress: DetailProgress) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth(),
+        // a bar, not a rule across a wide screen
+        modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
     ) {
         LinearProgressIndicator(
             progress = { progress.fraction },
             drawStopIndicator = {},
             gapSize = 0.dp,
-            modifier = Modifier.weight(1f).widthIn(max = 360.dp).height(6.dp).clip(CircleShape),
+            modifier = Modifier.weight(1f).height(6.dp).clip(CircleShape),
         )
         Text(progress.text, style = MaterialTheme.typography.labelLarge)
     }

@@ -13,11 +13,16 @@ automated tests, they are named.
   group a row of tiles you swipe, each under a small heading), **Slim** (facts and people as one-line pills you
   swipe, the rest as chips and a list) and **Colour band** (the top of the page on a band in the colour of its server
   or folder, named at the top, with the fact tiles overlapping its edge). Where it comes from is a tag above the
-  title (tap: its library); the menu (⋮), then the edit pencil, sit above it beside the cover instead of in the top
-  bar (MangaBaka series keep them in the top bar). On a series page the details are behind a **Details** tab beside
+  title, the name level with the cover's top; the menu (⋮) and edit pencil are in the top bar's right corner. The
+  description has taller lines and more room around it. On a series page the details are behind a **Details** tab beside
   **Books** (Books first, the same chips as Browse's Series | Books); with Colour band the facts stay on the band. Replaces the series page's chips and "Publisher / Genres / Writers"
   rows and the book page's "Release date:" rows and info column (`BookInfoContent.kt` removed). Test:
   `DatabaseSetupTest.detailsLayoutStartsAsSwipeRowsAndSurvivesARestart`.
+- **Find details keeps ComicVine's issue count off collected volumes**: when a series' books look like collected
+  editions (named "Volume 2", "TPB 3"…, or long), ComicVine's count of single issues isn't offered as the series'
+  total book count (Blade Runner 2019's 12 issues in 3 volumes read "3 of 12"). Volume counts from AniList and
+  MangaUpdates are still offered. Test: `FieldChoiceTest` (an issue count isn't offered as the total of collected
+  volumes).
 - **Read, Download and Find details in one row** on series, book and one-shot pages: Download (and a book's Delete
   downloaded) and Find details are small round icon buttons beside Read. A series' Download icon opens its menu, which
   now starts with "x of y downloaded". Find details opens the same window as the menu entry and, like it, explains

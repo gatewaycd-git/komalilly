@@ -126,7 +126,8 @@ class FindDetailsRunViewModel(
         val match = checkNotNull(item.match).toSourceSeries()
         val series = seriesApi.getOneSeries(id)
         val details = findDetails.finder.details(match)
-        val ticked = FieldChoice.compare(series, details)
+        val collected = seriesCluesOf(series, bookApi).collectedBooks
+        val ticked = FieldChoice.compare(series, details, collected)
             .filter { it.ticked && !it.locked && !it.same && it.field != FieldChoice.Field.COVER }
             .map { it.field }.toSet()
         if (ticked.isNotEmpty()) {

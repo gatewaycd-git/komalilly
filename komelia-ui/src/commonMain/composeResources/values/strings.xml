@@ -1956,6 +1956,7 @@
     <string name="details_out_of">%1$d of %2$d out</string>
     <string name="details_released">released</string>
     <string name="details_books">books</string>
+    <string name="details_book">book</string>
     <string name="details_language">language</string>
     <string name="details_reading">reading</string>
     <string name="details_age">age</string>

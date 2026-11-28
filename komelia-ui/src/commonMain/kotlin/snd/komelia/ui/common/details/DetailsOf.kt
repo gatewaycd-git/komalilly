@@ -25,6 +25,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_local_down
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_remote_unavailable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_age
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_books
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_file
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_folder
@@ -101,7 +102,7 @@ fun seriesDetails(
         if (series.booksCount > 0) add(
             DetailFact(
                 Icons.AutoMirrored.Outlined.LibraryBooks, series.booksCount.toString(),
-                stringResource(Res.string.details_books),
+                stringResource(if (series.booksCount == 1) Res.string.details_book else Res.string.details_books),
             )
         )
         addAll(languageFacts(metadata, onFilterClick))

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
@@ -62,9 +63,15 @@ fun SeriesSummary(
         else null
     }
     if (summaryText != null) {
+        // fork: room to breathe: taller lines and space above and below
         ExpandableText(
             text = summaryText,
-            style = MaterialTheme.typography.bodyMedium,
+            style = summaryStyle(),
+            modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
         )
     }
 }
+
+/** fork: the description's text on series and book pages: body text with taller lines. */
+@Composable
+fun summaryStyle() = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp)

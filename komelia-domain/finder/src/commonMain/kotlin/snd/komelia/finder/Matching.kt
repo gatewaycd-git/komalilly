@@ -18,6 +18,11 @@ data class SeriesClues(
     val kind: Kind = Kind.UNKNOWN,
     /** Its books are EPUBs: probably light novels. */
     val novels: Boolean = false,
+    /**
+     * Its books look like collected editions (named "Volume 2", "TPB 3"..., or long): a source's count of single
+     * issues is then no count of these books, so it isn't offered as the series' total.
+     */
+    val collectedBooks: Boolean = false,
 ) {
     /** A hint, never a filter: every source switched on is still asked. */
     enum class Kind { UNKNOWN, MANGA, WESTERN }

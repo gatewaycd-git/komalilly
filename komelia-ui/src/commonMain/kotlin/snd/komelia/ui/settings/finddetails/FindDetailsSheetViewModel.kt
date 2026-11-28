@@ -209,6 +209,8 @@ class FindDetailsSheetViewModel(
         compareJob?.cancel()
         compareJob = scope.launch {
             compare.value = Compare.Loading(match)
+            // the clues say whether the books are collected editions (a linked match can come without a search)
+            if (clues == null) clues = cluesFor(series)
             compare.value = try {
                 val details = findDetails.finder.details(match.series)
                 Compare.Ready(match, details, compareWith(details))
@@ -409,7 +411,8 @@ class FindDetailsSheetViewModel(
     private fun compareWith(details: SeriesDetails): List<FieldChoice> {
         val original = originalCopy.value
         val own = original?.let { o -> o.fields.filter { it !in o.before.locked }.toSet() }.orEmpty()
-        return FieldChoice.compare(FieldChoice.withoutOwnLocks(series, own), details)
+        val collected = clues?.collectedBooks == true
+        return FieldChoice.compare(FieldChoice.withoutOwnLocks(series, own), details, collected)
     }
 
     private suspend fun refreshSeries() {

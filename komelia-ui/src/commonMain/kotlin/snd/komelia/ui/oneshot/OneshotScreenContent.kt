@@ -52,7 +52,8 @@ import snd.komelia.ui.book.DownloadButton
 import snd.komelia.ui.common.details.DetailsBody
 import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
 import snd.komelia.ui.common.details.DetailsHeader
-import snd.komelia.ui.common.details.DetailsTopLine
+import snd.komelia.ui.common.details.DetailsSourceTag
+import androidx.compose.foundation.layout.Spacer
 import snd.komelia.ui.common.details.bookDetails
 import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.collection.SeriesCollectionsContent
@@ -97,7 +98,7 @@ fun OneshotScreenContent(
 ) {
     val scrollState: ScrollState = rememberScrollState()
     Column(modifier = Modifier.fillMaxSize()) {
-        OneshotToolBar(book = book)
+        OneshotToolBar(series = series, book = book, bookMenuActions = oneshotMenuActions)
 
         val contentPadding = when (LocalWindowWidth.current) {
             COMPACT, MEDIUM -> Modifier.padding(5.dp)
@@ -133,9 +134,7 @@ fun OneshotScreenContent(
                         onDownload = onBookDownload,
                         onDownloadDelete = onBookDownloadDelete,
                         topLine = {
-                            DetailsTopLine(source, { onLibraryClick(library) }) {
-                                ToolbarOneshotActions(series, book, oneshotMenuActions)
-                            }
+                            DetailsSourceTag(source) { onLibraryClick(library) }
                         },
                     )
                 }
@@ -160,9 +159,9 @@ fun OneshotScreenContent(
 }
 
 @Composable
-fun OneshotToolBar(book: KomeliaBook) {
+fun OneshotToolBar(series: KomeliaSeries, book: KomeliaBook, bookMenuActions: BookMenuActions) {
     Row(
-        modifier = Modifier.padding(start = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ScreenBackButton()
@@ -170,9 +169,10 @@ fun OneshotToolBar(book: KomeliaBook) {
             book.metadata.title,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, false)
+            // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
+            modifier = Modifier.weight(1f)
         )
-        // fork: the menu and edit moved beside the cover (see OneshotMainInfo)
+        ToolbarOneshotActions(series, book, bookMenuActions)
     }
 }
 

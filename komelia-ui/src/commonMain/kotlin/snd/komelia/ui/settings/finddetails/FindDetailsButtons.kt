@@ -2,7 +2,7 @@
 package snd.komelia.ui.settings.finddetails
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.TravelExplore
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,5 +39,5 @@ fun FindDetailsBookButton(book: KomeliaBook) {
 
 @Composable
 private fun FindDetailsButton(onClick: () -> Unit) {
-    RoundIconButton(Icons.Outlined.TravelExplore, stringResource(Res.string.find_details_button), onClick)
+    RoundIconButton(Icons.AutoMirrored.Outlined.ManageSearch, stringResource(Res.string.find_details_button), onClick)
 }
