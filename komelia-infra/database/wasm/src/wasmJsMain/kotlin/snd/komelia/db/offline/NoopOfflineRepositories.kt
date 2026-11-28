@@ -129,6 +129,7 @@ class NoopOfflineMediaRepository : OfflineMediaRepository {
 }
 
 class NoopOfflineBookRepository : OfflineBookRepository {
+    override suspend fun saveFileHash(book: OfflineBook, hash: String) = false
     override suspend fun save(book: OfflineBook) {
         TODO("Not yet implemented")
     }

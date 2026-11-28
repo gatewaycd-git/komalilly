@@ -356,6 +356,7 @@ private class FakeSeries : OfflineSeriesRepository {
 
 private class FakeBooks : OfflineBookRepository {
     val items = mutableMapOf<KomgaBookId, OfflineBook>()
+    override suspend fun saveFileHash(book: OfflineBook, hash: String) = false
     override suspend fun save(book: OfflineBook) {
         items[book.id] = book
     }

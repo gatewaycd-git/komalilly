@@ -9,6 +9,12 @@ import snd.komga.client.user.KomgaUserId
 
 interface OfflineBookRepository {
     suspend fun save(book: OfflineBook)
+
+    /**
+     * fork: keeps [hash] for [book]'s file, unless the file was replaced since [book] was read; whether it was kept.
+     * Nothing else of the book changes: saving the whole book again could undo a scan's change made meanwhile.
+     */
+    suspend fun saveFileHash(book: OfflineBook, hash: String): Boolean
     suspend fun find(id: KomgaBookId): OfflineBook?
     suspend fun exists(id: KomgaBookId): Boolean
     suspend fun findIn(ids: Collection<KomgaBookId>): List<OfflineBook>

@@ -1100,6 +1100,10 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **A local book's fingerprint can't undo a scan.** Working out fingerprints after a Find details save read a book and
+  saved it whole again; a scan that found the file replaced in between lost its change (seen as a failing test in CI
+  run 163). It now only sets the fingerprint, and only while the file is still the one it was made of. Test:
+  `LocalSeriesDetailsTest`. Also: the library menu keeps its width when its boxes come and go.
 - **Several servers, step 4: everything in one place.** The library menu lists every signed-in server's libraries under
   that server's pill, after this device's folders and libraries, and says when a server isn't answering, needs signing
   in to again or is still getting its list. Tapping a library shows just that one, tapping a server or folder shows all

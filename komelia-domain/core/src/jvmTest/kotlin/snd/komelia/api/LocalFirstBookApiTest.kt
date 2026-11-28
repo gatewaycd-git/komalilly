@@ -69,6 +69,7 @@ class LocalFirstBookApiTest {
             return books[id]
         }
 
+        override suspend fun saveFileHash(book: OfflineBook, hash: String) = unused()
         override suspend fun save(book: OfflineBook) = unused()
         override suspend fun exists(id: KomgaBookId): Boolean = unused()
         override suspend fun findIn(ids: Collection<KomgaBookId>): List<OfflineBook> = unused()

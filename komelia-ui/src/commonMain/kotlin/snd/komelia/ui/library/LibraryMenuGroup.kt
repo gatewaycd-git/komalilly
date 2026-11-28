@@ -4,10 +4,12 @@ package snd.komelia.ui.library
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -184,7 +186,10 @@ private fun MenuRow(
                 modifier = Modifier.semantics { contentDescription = tickLabel },
             )
 
-            isChosen -> Icon(Icons.Default.Check, null, modifier = Modifier.padding(end = 12.dp))
+            // as wide as a box: the menu keeps its width when the boxes come and go
+            else -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (isChosen) Icon(Icons.Default.Check, null)
+            }
         }
     }
 }

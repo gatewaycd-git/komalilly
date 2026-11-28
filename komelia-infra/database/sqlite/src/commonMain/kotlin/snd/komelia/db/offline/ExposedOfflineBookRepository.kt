@@ -17,6 +17,7 @@ import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
 import org.jetbrains.exposed.v1.jdbc.upsert
 import snd.komelia.db.ExposedRepository
 import snd.komelia.db.offline.tables.OfflineBookMetadataTable
@@ -60,6 +61,13 @@ class ExposedOfflineBookRepository(database: Database) : OfflineBookRepository, 
                 it[bookTable.fileDownloaded] = book.fileDownloaded
             }
         }
+    }
+
+    override suspend fun saveFileHash(book: OfflineBook, hash: String): Boolean = transaction {
+        val sameFile = (bookTable.id eq book.id.value) and
+            (bookTable.fileSize eq book.sizeBytes) and
+            (bookTable.localFileModifiedDate eq book.localFileLastModified.epochSeconds)
+        bookTable.update({ sameFile }) { it[fileHash] = hash } > 0
     }
 
     override suspend fun get(id: KomgaBookId): OfflineBook {

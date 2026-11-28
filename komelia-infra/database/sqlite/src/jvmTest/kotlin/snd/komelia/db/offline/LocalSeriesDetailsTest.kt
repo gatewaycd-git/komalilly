@@ -214,6 +214,24 @@ class LocalSeriesDetailsTest {
     }
 
     @Test
+    fun `a fingerprint is kept only for the file it was made of, and changes nothing else`() {
+        cbz(book)
+        val app = Install()
+        runBlocking {
+            val read = app.repos.bookRepository.findAll(app.seriesId).single()
+            // a scan finds the file replaced, after the fingerprint's file was read
+            app.repos.bookRepository.save(read.copy(sizeBytes = read.sizeBytes + 10))
+            assertFalse(app.repos.bookRepository.saveFileHash(read, "old"))
+            val replaced = app.repos.bookRepository.findAll(app.seriesId).single()
+            assertEquals(read.sizeBytes + 10, replaced.sizeBytes)
+            assertEquals(read.fileHash, replaced.fileHash)
+
+            assertTrue(app.repos.bookRepository.saveFileHash(replaced, "new"))
+            assertEquals(replaced.copy(fileHash = "new"), app.repos.bookRepository.findAll(app.seriesId).single())
+        }
+    }
+
+    @Test
     fun `undo says when a book file was replaced since`() {
         cbz(book)
         val app = Install()

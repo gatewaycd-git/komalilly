@@ -406,9 +406,7 @@ class LocalSeriesDetails(
             null
         } ?: return
         // the file may have been replaced while it was read: only keep it for the file that was read
-        val now = books.find(book.id) ?: return
-        if (now.sizeBytes != book.sizeBytes || now.localFileLastModified != book.localFileLastModified) return
-        books.save(now.copy(fileHash = hash))
+        if (!books.saveFileHash(book, hash)) return
         runCatching { writer.writeBook(book.id) }.onFailure { e ->
             if (e is CancellationException) throw e
             logger.warn(e) { "Can't write a book's fingerprint" }
