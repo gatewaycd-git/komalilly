@@ -1,6 +1,14 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.server
 
+import snd.komga.client.sse.KomgaEvent
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.book.KomgaBookId
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +21,8 @@ import snd.komelia.offline.server.model.OfflineMediaServer
 
 /** A [ServerConnection] for every server signed in to, and for the one shown (signed in or not). */
 class ServerConnections(
-    savedServers: StateFlow<List<OfflineMediaServer>>,
+    private val savedServers: StateFlow<List<OfflineMediaServer>>,
+    private val owners: ItemOwners,
     private val shownUrl: StateFlow<String>,
     private val create: (url: String) -> ServerConnection,
     scope: CoroutineScope,
@@ -40,6 +49,22 @@ class ServerConnections(
 
     /** The connection of the server shown. */
     fun shown(): ServerConnection = connection(shownUrl.value)
+
+    /** Whether there is a server signed in to besides the one shown (else nothing needs looking up). */
+    val hasOthers: Boolean get() = savedServers.value.any { it.signedIn && it.url != shownUrl.value }
+
+    /** Live events of the servers that aren't shown. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val backgroundEvents: Flow<KomgaEvent> =
+        connections.flatMapLatest { all -> all.values.map { it.backgroundEvents }.merge() }
+
+    /** The connection that takes care of a book: its server's, when signed in there; otherwise the one shown. */
+    suspend fun ofBook(id: KomgaBookId): ServerConnection = of(owners.ofBook(id))
+    suspend fun ofSeries(id: KomgaSeriesId): ServerConnection = of(owners.ofSeries(id))
+    suspend fun ofLibrary(id: KomgaLibraryId): ServerConnection = of(owners.ofLibrary(id))
+
+    private fun of(owner: OfflineMediaServer?): ServerConnection =
+        if (owner == null || !owner.signedIn) shown() else connection(owner.url)
 
     /** The app is back in front: every server is asked now. */
     fun wake() = connections.value.values.forEach { it.wake() }

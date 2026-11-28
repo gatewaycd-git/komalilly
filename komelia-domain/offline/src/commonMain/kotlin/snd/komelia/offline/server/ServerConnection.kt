@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.server
 
+import snd.komelia.offline.series.actions.SeriesKomgaImportAction
+import snd.komelia.offline.book.actions.BookKomgaImportAction
+import kotlinx.coroutines.flow.asSharedFlow
 import snd.komga.client.sse.KtorKomgaSSESession
 import kotlinx.serialization.json.Json
 import io.ktor.client.request.HttpRequestBuilder
@@ -67,6 +70,10 @@ data class ConnectionTimings(
 interface ServerSync {
     val copySync: KomgaCopySync
 
+    /** Saving this server's series and books on the device, with what they need asked of this server. */
+    val seriesImport: SeriesKomgaImportAction
+    val bookImport: BookKomgaImportAction
+
     /** Syncs whenever [user] appears and keeps the Komga copy current from [events], until [scope] ends. */
     fun start(user: StateFlow<KomgaUser?>, events: Flow<KomgaEvent>, scope: CoroutineScope)
 }
@@ -78,8 +85,8 @@ interface ServerSync {
  */
 class ServerConnection(
     val url: String,
-    private val clients: KomgaClientFactory,
-    private val sync: ServerSync,
+    val clients: KomgaClientFactory,
+    val sync: ServerSync,
     /** The app's own sign-in; null while signed out or reading the device's data. */
     private val shownSignIn: StateFlow<ServerSignIn?>,
     private val shownUrl: StateFlow<String>,
@@ -98,6 +105,9 @@ class ServerConnection(
     private val mutableUser = MutableStateFlow<KomgaUser?>(null)
     private val mutableStatus = MutableStateFlow(Status.CONNECTING)
     private val ownEvents = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 1024)
+
+    /** This server's live events while it's in the background (the app hears those of the server shown itself). */
+    val backgroundEvents: SharedFlow<KomgaEvent> = ownEvents.asSharedFlow()
     private val wakeups =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -108,6 +118,9 @@ class ServerConnection(
     private val events by lazy { clients.ktor().config { install(SSE) { maxReconnectionAttempts = 0 } } }
 
     val copySync: KomgaCopySync get() = sync.copySync
+
+    /** Whether the app shows this server; any other is looked after in the background. */
+    val isShown: Boolean get() = shownUrl.value == url
 
     /** The account signed in on this server while it answers; null otherwise. */
     val user: StateFlow<KomgaUser?> = mutableUser.asStateFlow()

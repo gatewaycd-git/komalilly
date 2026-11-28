@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.db.offline.ExposedItemOwnerRepository
 import snd.komelia.offline.server.ServerSignIn
 import coil3.PlatformContext
 import coil3.memory.MemoryCache
@@ -231,6 +232,7 @@ class DesktopAppModule(
             transactionTemplate = ExposedTransactionTemplate(databases.offline),
             localLibraryRepository = ExposedLocalLibraryRepository(databases.offline),
             komgaCopyStateRepository = ExposedKomgaCopyStateRepository(databases.offline),
+            itemOwnerRepository = ExposedItemOwnerRepository(databases.offlineReadOnly),
 
             bookDtoRepository = ExposedOfflineBookDtoRepository(databases.offlineReadOnly),
             seriesDtoRepository = ExposedSeriesDtoRepository(databases.offlineReadOnly),

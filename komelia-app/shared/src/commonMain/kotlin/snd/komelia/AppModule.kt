@@ -1,15 +1,17 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.emptyFlow
+import snd.komelia.offline.server.ItemOwners
+import snd.komelia.api.OtherServerApis
+import snd.komelia.api.OtherServers
 import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.server.ServerSignIn
 import snd.komelia.http.ServerSessions
-import snd.komelia.offline.readprogress.actions.ProgressDeleteForBookAction
-import snd.komelia.offline.readprogress.actions.ProgressMarkProgressionAction
-import snd.komelia.offline.readprogress.actions.ProgressMarkAction
-import snd.komelia.offline.readprogress.actions.ProgressCompleteForBookAction
-import snd.komga.client.book.R2Progression
-import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komelia.api.ProgressMirror
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -159,20 +161,34 @@ abstract class AppModule {
             .apiKey { apiKeyStore.apiKey }
             .build()
 
+        // fork (several servers): a client that only ever talks to the server at [url], with its sign-in
+        fun clientsOf(url: String, http: HttpClient): KomgaClientFactory = KomgaClientFactory.Builder()
+            .ktor(http)
+            .baseUrl { url }
+            .cookieStorage(sessions.cookiesOf(url))
+            .apiKey { sessions.session(url).apiKey }
+            .build()
+
         // fork: the same client asking the HTTP cache only, never the network: covers saved while online, for
         // Komga series and books that have none offline (see SavedCovers)
+        val ownerUrls = OwnerUrls()
         val savedCovers = if (!hasCoverCache) null else {
-            val cacheOnly = KomgaClientFactory.Builder()
-                .ktor(ktor.config {
-                    install(DefaultRequest) { header(HttpHeaders.CacheControl, "only-if-cached, max-stale=2147483647") }
-                })
-                .baseUrl { baseUrl.value }
-                .cookieStorage(cookiesStorage)
-                .apiKey { apiKeyStore.apiKey }
-                .build()
+            val cacheOnly = ktor.config {
+                install(DefaultRequest) { header(HttpHeaders.CacheControl, "only-if-cached, max-stale=2147483647") }
+            }
+            // fork (several servers): under the address of the item's own server
+            val coverClients = MutableStateFlow<Map<String, KomgaClientFactory>>(emptyMap())
+            fun coversOf(url: String): KomgaClientFactory {
+                coverClients.value[url]?.let { return it }
+                val created = clientsOf(url, cacheOnly)
+                coverClients.update { if (url in it) it else it + (url to created) }
+                return coverClients.value.getValue(url)
+            }
             SavedCovers(
-                seriesCover = { cacheOnly.seriesClient().getDefaultThumbnail(it) },
-                bookCover = { cacheOnly.bookClient().getDefaultThumbnail(it) },
+                seriesCover = {
+                    coversOf(ownerUrls.ofSeries(it) ?: baseUrl.value).seriesClient().getDefaultThumbnail(it)
+                },
+                bookCover = { coversOf(ownerUrls.ofBook(it) ?: baseUrl.value).bookClient().getDefaultThumbnail(it) },
             )
         }
 
@@ -221,42 +237,12 @@ abstract class AppModule {
                     .stateIn(initScope),
                 onlineServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope),
                 isOffline = isOffline,
-                clientsOf = { url ->
-                    KomgaClientFactory.Builder()
-                        .ktor(ktorWithoutCache)
-                        .baseUrl { url }
-                        .cookieStorage(sessions.cookiesOf(url))
-                        .apiKey { sessions.session(url).apiKey }
-                        .build()
-                },
+                clientsOf = { url -> clientsOf(url, ktorWithoutCache) },
             )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
         }
         // fork (upstream #124): progress read online is also kept on the device for kept books, as the signed-in user
-        val progressMirror = offlineModule?.let { module ->
-            object : ProgressMirror {
-                private fun user() = currentUserFlow.value?.id
-
-                override suspend fun marked(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
-                    val user = user() ?: return
-                    val page = request.page
-                    when {
-                        request.completed == true ->
-                            module.actions.get<ProgressCompleteForBookAction>().run(bookId, user)
-                        page != null -> module.actions.get<ProgressMarkAction>().run(bookId, user, page)
-                    }
-                }
-
-                override suspend fun progression(bookId: KomgaBookId, progression: R2Progression) {
-                    val user = user() ?: return
-                    module.actions.get<ProgressMarkProgressionAction>().run(bookId, user, progression)
-                }
-
-                override suspend fun deleted(bookId: KomgaBookId) {
-                    val user = user() ?: return
-                    module.actions.get<ProgressDeleteForBookAction>().run(bookId, user)
-                }
-            }
-        }
+        val progressMirror = offlineModule?.let { DeviceProgressMirror(it) { currentUserFlow.value?.id } }
+        ownerUrls.owners = offlineModule?.itemOwners
         // fork: a background task the user asked for that failed (a series download while the server was down, a
         // delete) shows like any other error; it used to go to the offline log only, so nothing visible happened
         offlineModule?.taskFailures
@@ -276,12 +262,50 @@ abstract class AppModule {
             }
         }
 
+        // fork (several servers): the events of the servers that aren't shown reach the screens with the device's own
+        val deviceEvents = offlineModule?.let { module ->
+            val others = module.serverConnections?.backgroundEvents ?: emptyFlow()
+            merge(module.komgaEvents, others.filter(::isAboutItems))
+                .shareIn(initScope, SharingStarted.Eagerly)
+        }
+
+        // fork (several servers): the other servers' APIs, with (covers, lists) or without (pages) the HTTP cache
+        fun otherServers(http: HttpClient): OtherServers? {
+            val module = offlineModule ?: return null
+            val connections = module.serverConnections ?: return null
+            val owners = module.itemOwners ?: return null
+            return OtherServerApis(
+                connections = connections,
+                owners = owners,
+                isOffline = isOffline,
+                online = { connection ->
+                    createRemoteApi(
+                        komgaClientFactory = clientsOf(connection.url, http),
+                        offlineRepositories = offlineRepositories,
+                        offlineEvents = null,
+                        serverEvents = null,
+                        serverUrl = { connection.url },
+                        komfMangaBaka = komfMangaBaka,
+                        localBookApi = module.komgaApi.bookApi,
+                        preferLocalContent = preferLocalContent,
+                        useNewLookups = useNewLookups,
+                        progressMirror = DeviceProgressMirror(module) { connection.user.value?.id },
+                    )
+                },
+                fromDevice = module.deviceApiOf,
+            )
+        }
+
+        val others = otherServers(ktor)
+        val othersWithoutCache = otherServers(ktorWithoutCache)
+
         val komgaApi = useOfflineData.map { offline ->
-            if (offline && offlineModule != null) offlineModule.komgaApi.routedLocally(offlineModule, localLookup)
+            if (offline && offlineModule != null)
+                offlineModule.komgaApi.routedLocally(offlineModule, localLookup, others)
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactory,
                 offlineRepositories = offlineRepositories,
-                offlineEvents = offlineModule?.komgaEvents,
+                offlineEvents = deviceEvents,
                 serverEvents = offlineModule?.komgaServerEvents,
                 serverUrl = { baseUrl.value },
                 komfMangaBaka = komfMangaBaka,
@@ -289,15 +313,16 @@ abstract class AppModule {
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
                 progressMirror = progressMirror,
-            ).routedLocally(offlineModule, localLookup, online = true)
+            ).routedLocally(offlineModule, localLookup, others, online = true)
         }.stateIn(initScope)
 
         val komgaNoRemoteCacheApi = useOfflineData.map { offline ->
-            if (offline && offlineModule != null) offlineModule.komgaApi.routedLocally(offlineModule, localLookup)
+            if (offline && offlineModule != null)
+                offlineModule.komgaApi.routedLocally(offlineModule, localLookup, othersWithoutCache)
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactoryNoCache,
                 offlineRepositories = offlineRepositories,
-                offlineEvents = offlineModule?.komgaEvents,
+                offlineEvents = deviceEvents,
                 serverEvents = offlineModule?.komgaServerEvents,
                 serverUrl = { baseUrl.value },
                 komfMangaBaka = komfMangaBaka,
@@ -305,7 +330,7 @@ abstract class AppModule {
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
                 progressMirror = progressMirror,
-            ).routedLocally(offlineModule, localLookup, online = true)
+            ).routedLocally(offlineModule, localLookup, othersWithoutCache, online = true)
         }.stateIn(initScope)
 
         val komgaSharedState = KomgaAuthenticationState(
@@ -594,11 +619,12 @@ abstract class AppModule {
     private fun KomgaApi.routedLocally(
         offline: OfflineDependencies?,
         lookup: LocalLibraryLookup?,
+        others: OtherServers?,
         online: Boolean = false,
     ): KomgaApi {
         val local = offline?.localKomgaApi ?: return this
         val device = if (online) offline.copyKomgaApi else null
-        return if (lookup == null) this else LocalRoutingApi(this, local, lookup, device)
+        return if (lookup == null) this else LocalRoutingApi(this, local, lookup, device, others)
     }
 
     protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder
@@ -637,6 +663,24 @@ abstract class AppModule {
         komgaClientFactory: KomgaClientFactory,
         clientsOf: (serverUrl: String) -> KomgaClientFactory,
     ): OfflineModule?
+}
+
+/** Where an item's server is, once the offline side is there to tell. */
+private class OwnerUrls {
+    @kotlin.concurrent.Volatile
+    var owners: ItemOwners? = null
+
+    suspend fun ofSeries(id: KomgaSeriesId): String? = owners?.ofSeries(id)?.url
+    suspend fun ofBook(id: KomgaBookId): String? = owners?.ofBook(id)?.url
+}
+
+/** Events about series, books and reading progress; a server's own matters (its task queue, its sessions) are not. */
+private fun isAboutItems(event: KomgaEvent): Boolean = when (event) {
+    is KomgaEvent.BookEvent, is KomgaEvent.SeriesEvent,
+    is KomgaEvent.ReadProgressEvent, is KomgaEvent.ReadProgressSeriesEvent,
+    is KomgaEvent.ThumbnailBookEvent, is KomgaEvent.ThumbnailSeriesEvent -> true
+
+    else -> false
 }
 
 private const val COVER_CACHE_BYTES = 64 * 1024L * 1024L

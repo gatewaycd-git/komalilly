@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.server.ServerConnection
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.vinceglb.filekit.PlatformFile
 import io.ktor.client.statement.bodyAsChannel
@@ -23,27 +24,20 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.io.IOException
 import kotlinx.io.files.Path
-import snd.komelia.offline.book.actions.BookKomgaImportAction
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.actions.LibraryKomgaImportAction
-import snd.komelia.offline.series.actions.SeriesKomgaImportAction
 import snd.komelia.offline.server.actions.MediaServerSaveAction
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.offline.sync.model.DownloadEvent.BookDownloadProgress
 import snd.komelia.offline.user.actions.UserKomgaImportAction
 import snd.komga.client.book.KomgaBook
-import snd.komga.client.book.KomgaBookClient
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.library.KomgaLibrary
-import snd.komga.client.library.KomgaLibraryClient
 import snd.komga.client.series.KomgaSeries
-import snd.komga.client.series.KomgaSeriesClient
-import snd.komga.client.user.KomgaUserClient
 
 
 private val logger = KotlinLogging.logger { }
@@ -51,35 +45,33 @@ private const val DEFAULT_BUFFER_SIZE: Int = 64 * 1024
 
 class BookDownloadService(
     private val libraryDownloadPath: Flow<PlatformFile>,
-
-    private val bookClient: KomgaBookClient,
-    private val seriesClient: KomgaSeriesClient,
-    private val libraryClient: KomgaLibraryClient,
-    private val userClient: KomgaUserClient,
+    /** fork (several servers): the connection of the server a book is on */
+    private val connectionOf: suspend (KomgaBookId) -> ServerConnection,
 
     private val saveUserAction: UserKomgaImportAction,
     private val saveServerAction: MediaServerSaveAction,
     private val libraryImportAction: LibraryKomgaImportAction,
-    private val seriesImportAction: SeriesKomgaImportAction,
-    private val bookImportAction: BookKomgaImportAction,
     private val offlineBookRepository: OfflineBookRepository,
-
-    private val onlineServerUrl: StateFlow<String>,
 ) {
 
     fun downloadBook(bookId: KomgaBookId): Flow<DownloadEvent> {
         return flow {
             var downloaded: DownloadedFile? = null
-            val book = bookClient.getOne(bookId)
+            // fork (several servers): everything from the book's own server, whichever the app shows meanwhile
+            val connection = connectionOf(bookId)
+            val clients = connection.clients
+            val seriesImportAction = connection.sync.seriesImport
+            val bookImportAction = connection.sync.bookImport
+            val book = clients.bookClient().getOne(bookId)
             try {
-                val user = userClient.getMe()
-                val serverUrl = onlineServerUrl.value
-                val library = libraryClient.getLibrary(book.libraryId)
-                val series = seriesClient.getOneSeries(book.seriesId)
+                val user = clients.userClient().getMe()
+                val serverUrl = connection.url
+                val library = clients.libraryClient().getLibrary(book.libraryId)
+                val series = clients.seriesClient().getOneSeries(book.seriesId)
                 // an earlier copy may live elsewhere, e.g. in a folder named before ids were added
                 val previousFile = offlineBookRepository.find(bookId)?.takeIf { it.fileDownloaded }?.fileDownloadPath
 
-                val bookFile = doDownload(library, series, book).also { downloaded = it }.file
+                val bookFile = doDownload(connection, library, series, book).also { downloaded = it }.file
 
                 val offlineServer = saveServerAction.execute(serverUrl)
                 libraryImportAction.execute(library, offlineServer.id)
@@ -127,11 +119,12 @@ class BookDownloadService(
     }
 
     private suspend fun FlowCollector<DownloadEvent>.doDownload(
+        connection: ServerConnection,
         library: KomgaLibrary,
         series: KomgaSeries,
         book: KomgaBook,
     ): DownloadedFile {
-        val url = URLBuilder(onlineServerUrl.value).build()
+        val url = URLBuilder(connection.url).build()
         val target = prepareOutput(
             downloadRoot = libraryDownloadPath.first(),
             serverName = serverDirectoryName(url),
@@ -142,7 +135,7 @@ class BookDownloadService(
 
         val output = target.sink
         try {
-            bookClient.getBookFile(book.id) { response ->
+            connection.clients.bookClient().getBookFile(book.id) { response ->
                 val length = response.headers["Content-Length"]?.toLong() ?: 0L
                 emit(BookDownloadProgress(book, length, 0))
                 val channel = response.bodyAsChannel().counted()

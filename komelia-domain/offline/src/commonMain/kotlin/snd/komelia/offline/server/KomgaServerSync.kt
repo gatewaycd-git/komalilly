@@ -34,7 +34,7 @@ class KomgaServerSync(
     komgaEvents: MutableSharedFlow<KomgaEvent>,
     scope: CoroutineScope,
 ) : ServerSync {
-    private val seriesImport = SeriesKomgaImportAction(
+    override val seriesImport = SeriesKomgaImportAction(
         seriesRepository = repositories.seriesRepository,
         seriesMetadataRepository = repositories.seriesMetadataRepository,
         thumbnailSeriesRepository = repositories.thumbnailSeriesRepository,
@@ -43,7 +43,7 @@ class KomgaServerSync(
         seriesClient = clients.seriesClient(),
         transactionTemplate = repositories.transactionTemplate,
     )
-    private val bookImport = BookKomgaImportAction(
+    override val bookImport = BookKomgaImportAction(
         bookRepository = repositories.bookRepository,
         bookMetadataRepository = repositories.bookMetadataRepository,
         thumbnailBookRepository = repositories.thumbnailBookRepository,

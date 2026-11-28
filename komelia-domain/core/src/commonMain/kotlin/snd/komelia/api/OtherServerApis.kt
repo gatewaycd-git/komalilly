@@ -1,0 +1,55 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.api
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import snd.komelia.komga.api.KomgaApi
+import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.ServerConnection
+import snd.komelia.offline.server.ServerConnections
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.series.KomgaSeriesId
+
+/**
+ * [OtherServers] over the app's connections: a server that answers is asked itself ([online]); while one doesn't, its
+ * items are read from the device as the account there ([fromDevice]), so a downloaded book still opens and what is read
+ * is kept for it.
+ */
+class OtherServerApis(
+    private val connections: ServerConnections,
+    private val owners: ItemOwners,
+    private val isOffline: StateFlow<Boolean>,
+    private val online: (ServerConnection) -> KomgaApi,
+    private val fromDevice: suspend (serverUrl: String) -> KomgaApi?,
+) : OtherServers {
+    private val apis = MutableStateFlow<Map<ServerConnection, KomgaApi>>(emptyMap())
+
+    // offline mode reads everything from the downloads already
+    override val active: Boolean get() = !isOffline.value && connections.hasOthers
+
+    override suspend fun ofLibrary(id: KomgaLibraryId) = of(owners.ofLibrary(id))
+    override suspend fun ofSeries(id: KomgaSeriesId) = of(owners.ofSeries(id))
+    override suspend fun ofBook(id: KomgaBookId) = of(owners.ofBook(id))
+
+    private suspend fun of(owner: OfflineMediaServer?): KomgaApi? {
+        val connection = owner?.takeIf { it.signedIn }?.let { connections.all.value[it.url] }
+        if (connection == null || connection.isShown) return null
+        if (connection.user.value == null) fromDevice(connection.url)?.let { return it }
+        return onlineApi(connection)
+    }
+
+    private fun onlineApi(connection: ServerConnection): KomgaApi {
+        apis.value[connection]?.let { return it }
+        val created = online(connection)
+        val current = connections.all.value.values
+        apis.update { known ->
+            // logged out of since: forgotten with its connection
+            val kept = known.filterKeys { it in current }
+            if (connection in kept) kept else kept + (connection to created)
+        }
+        return apis.value[connection] ?: created
+    }
+}

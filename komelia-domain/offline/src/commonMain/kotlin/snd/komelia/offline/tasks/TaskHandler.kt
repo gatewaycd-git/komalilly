@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.tasks
 
+import snd.komga.client.series.KomgaSeriesId
 import io.github.oshai.kotlinlogging.KotlinLogging
 import snd.komelia.offline.action.OfflineActions
 import snd.komelia.offline.book.actions.BookDeleteAction
@@ -40,7 +41,8 @@ class TaskHandler(
     private val bookRepository: OfflineBookRepository,
     private val taskEmitter: OfflineTaskEmitter,
     private val downloadManager: PlatformDownloadManager,
-    private val komgaBookClient: KomgaBookClient,
+    /** fork (several servers): the book client of the server a series is on */
+    private val bookClientOf: suspend (KomgaSeriesId) -> KomgaBookClient,
     private val localLibraryRepository: LocalLibraryRepository,
 ) {
     // fork: with the Komga copy kept, deleted downloads stay listed and only their files go
@@ -96,7 +98,7 @@ class TaskHandler(
             is DownloadSeries -> {
                 // fork: not the books Komga marks deleted ("Unavailable"): their files are gone, so their
                 // download can only fail
-                val books = komgaBookClient.getBookList(
+                val books = bookClientOf(task.seriesId).getBookList(
                     conditionBuilder = allOfBooks {
                         seriesId { isEqualTo(task.seriesId) }
                         isNotDeleted()

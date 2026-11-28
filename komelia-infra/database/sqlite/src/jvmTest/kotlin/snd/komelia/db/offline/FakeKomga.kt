@@ -235,6 +235,7 @@ class FakeKomga(
                 when (tail) {
                     "" -> exchange.respond(200, bookJson(book))
                     "pages" -> exchange.respond(200, pagesJson(book))
+                    "pages/1" -> exchange.respondFile("${book.id} page 1".encodeToByteArray())
                     "thumbnails" -> exchange.respond(200, "[]")
                     "file" -> exchange.respondFile(book.file)
                     "read-progress" if method == "PATCH" -> exchange.updateProgress(book)

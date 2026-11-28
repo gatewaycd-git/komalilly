@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.epub
 
+import kotlinx.coroutines.flow.Flow
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
@@ -38,6 +39,8 @@ class EpubReaderViewModel(
     private val windowState: AppWindowState,
     private val platformType: PlatformType,
     private val bookSiblingsContext: BookSiblingsContext,
+    /** fork (several servers): the address of the book's own server */
+    private val serverUrl: Flow<String>,
 ) : StateScreenModel<LoadState<EpubReaderState>>(LoadState.Uninitialized) {
     /** fork: whether the book opens from a downloaded copy; null until worked out. */
     val loadingLocalCopy = MutableStateFlow<Boolean?>(null)
@@ -59,7 +62,7 @@ class EpubReaderViewModel(
                             bookApi = bookApi,
                             seriesApi = seriesApi,
                             readListApi = readListApi,
-                            settingsRepository = settingsRepository,
+                            serverUrl = serverUrl,
                             notifications = notifications,
                             markReadProgress = markReadProgress,
                             epubSettingsRepository = epubSettingsRepository,
@@ -84,7 +87,7 @@ class EpubReaderViewModel(
                             bookApi = bookApi,
                             notifications = notifications,
                             markReadProgress = markReadProgress,
-                            settingsRepository = settingsRepository,
+                            serverUrl = serverUrl,
                             epubSettingsRepository = epubSettingsRepository,
                             fontsRepository = fontsRepository,
                             windowState = windowState,

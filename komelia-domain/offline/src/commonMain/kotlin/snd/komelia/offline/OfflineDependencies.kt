@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.server.ItemOwners
 import snd.komelia.offline.server.ServerConnections
 import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.local.LocalSeriesDetails
@@ -57,6 +58,13 @@ data class OfflineDependencies(
     val savedServers: snd.komelia.offline.server.SavedServers? = null,
     /** fork: what every signed-in server does in the background (several servers, step 2) */
     val serverConnections: ServerConnections? = null,
+    /** fork: which server a library, series or book belongs to (several servers, step 3) */
+    val itemOwners: ItemOwners? = null,
+    /**
+     * fork: the device's data read as the account on a server (by its address; null when it has none here): what is
+     * read while that server doesn't answer (several servers, step 3)
+     */
+    val deviceApiOf: suspend (serverUrl: String) -> OfflineKomgaApi? = { null },
 ) {
     /** fork: makes the shown server's Komga copy (details of every Komga series and book) */
     val komgaCopySync: KomgaCopySync? get() = serverConnections?.shown()?.copySync

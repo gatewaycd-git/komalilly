@@ -1,0 +1,487 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import snd.komelia.api.LocalFirstBookApi
+import snd.komelia.api.LocalLibraryLookup
+import snd.komelia.api.LocalRoutingApi
+import snd.komelia.api.OtherServerApis
+import snd.komelia.api.RemoteActuatorApi
+import snd.komelia.api.RemoteAnnouncementsApi
+import snd.komelia.api.RemoteApi
+import snd.komelia.api.RemoteBookApi
+import snd.komelia.api.RemoteCollectionsApi
+import snd.komelia.api.RemoteFileSystemApi
+import snd.komelia.api.RemoteLibraryApi
+import snd.komelia.api.RemoteReadListApi
+import snd.komelia.api.RemoteReferentialApi
+import snd.komelia.api.RemoteSeriesApi
+import snd.komelia.api.RemoteSettingsApi
+import snd.komelia.api.RemoteTaskApi
+import snd.komelia.api.RemoteUserApi
+import snd.komelia.offline.server.ConnectionTimings
+import snd.komelia.offline.server.ItemOwnerRepository
+import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.ServerConnection.Status
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.offline.sync.model.DownloadEvent
+import snd.komga.client.KomgaClientFactory
+import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.search.allOfBooks
+import snd.komga.client.search.allOfSeries
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.sse.KomgaEvent
+import snd.komga.client.user.KomgaUserId
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Every library, series and book goes to its own server (several servers, step 3), with [home] shown and [friend] in
+ * the background: what is asked, what is read, what is downloaded, and what happens while the friend's doesn't answer.
+ */
+class SeveralServersRoutingTest {
+    private val env = OfflineTestEnvironment(
+        komga = FakeKomga(userId = "home-user"),
+        timings = ConnectionTimings(
+            whileUp = 150.milliseconds,
+            whileDown = 50.milliseconds,
+            whileDownAtMost = 200.milliseconds,
+            whileRefused = 150.milliseconds,
+            answerWithin = 1.seconds,
+            catchUpEvery = 1.hours,
+            eventsRetry = 50.milliseconds,
+        ),
+    )
+    private val home = env.komga
+    private val friend = FakeKomga(userId = "friend-user")
+    private val repos = env.repositories
+    private val connections = checkNotNull(env.offline.serverConnections)
+
+    private val homeComics = home.library("home-lib", "Home Comics")
+    private val homeSeries = home.series("home-ser", homeComics, "Garden Walls")
+    private val homeBook = home.book("home-b1", homeSeries, 1, pageCount = 5)
+
+    private val friendComics = friend.library("friend-lib", "Friend Comics")
+    private val friendSeries = friend.series("friend-ser", friendComics, "Tall Grass")
+    private val friendBook = friend.book("friend-b1", friendSeries, 1, pageCount = 5)
+
+    private val localLookup = object : LocalLibraryLookup {
+        override suspend fun localLibraryIds() = repos.localLibraryRepository.findAll().map { it.libraryId }.toSet()
+        override suspend fun libraryOfSeries(seriesId: KomgaSeriesId) = repos.seriesRepository.find(seriesId)?.libraryId
+        override suspend fun libraryOfBook(bookId: KomgaBookId) = repos.bookRepository.find(bookId)?.libraryId
+        override suspend fun allLibrariesFromDevice() = env.offline.komgaCopySync?.hasCopy() == true
+    }
+
+    private val others = OtherServerApis(
+        connections = connections,
+        owners = checkNotNull(env.offline.itemOwners),
+        isOffline = env.isOffline,
+        online = { remote(it.clients) },
+        fromDevice = env.offline.deviceApiOf,
+    )
+
+    /** The app's API with home shown, as AppModule builds it. */
+    private val api = LocalRoutingApi(
+        current = remote(env.clients),
+        local = checkNotNull(env.offline.localKomgaApi),
+        lookup = localLookup,
+        device = env.offline.copyKomgaApi,
+        others = others,
+    )
+
+    private fun remote(clients: KomgaClientFactory) = RemoteApi(
+        actuatorApi = RemoteActuatorApi(clients.actuatorClient()),
+        announcementsApi = RemoteAnnouncementsApi(clients.announcementClient()),
+        bookApi = LocalFirstBookApi(
+            remote = RemoteBookApi(clients.bookClient(), repos.bookRepository),
+            local = env.offline.komgaApi.bookApi,
+            offlineBookRepository = repos.bookRepository,
+            preferLocal = MutableStateFlow(true),
+        ),
+        collectionsApi = RemoteCollectionsApi(clients.collectionClient(), flowOf(null)),
+        fileSystemApi = RemoteFileSystemApi(clients.fileSystemClient()),
+        libraryApi = RemoteLibraryApi(clients.libraryClient()),
+        readListApi = RemoteReadListApi(clients.readListClient(), repos.bookRepository),
+        referentialApi = RemoteReferentialApi(clients.referentialClient()),
+        seriesApi = RemoteSeriesApi(clients.seriesClient(), flowOf(null)),
+        settingsApi = RemoteSettingsApi(clients.settingsClient()),
+        tasksApi = RemoteTaskApi(clients.taskClient()),
+        userApi = RemoteUserApi(clients.userClient()),
+        komgaClientFactory = clients,
+        offlineEvents = env.offline.komgaEvents,
+    )
+
+    @AfterTest
+    fun cleanup() {
+        val unhandled = home.unhandled.toList() + friend.unhandled.toList()
+        friend.close()
+        env.close()
+        assertEquals(emptyList(), unhandled, "the app made requests the fake servers have no answer for")
+    }
+
+    // ------------------------------------------------------------------------------------------------ helpers
+
+    private fun status(server: FakeKomga): Status? = connections.all.value[server.url]?.status?.value
+
+    private suspend fun hasCopy(server: FakeKomga) = repos.mediaServerRepository.findByUrl(server.url)
+        ?.let { repos.komgaCopyStateRepository.find(it.id)?.fullSyncDate } != null
+
+    private suspend fun signInAtHome() {
+        env.offline.savedServers!!.signedIn(home.url, "home@example.org")
+        env.onlineUser.value = env.clients.userClient().getMe()
+        env.eventually("home's copy") { hasCopy(home) }
+    }
+
+    private suspend fun signInAtFriends() {
+        env.offline.savedServers!!.signedIn(friend.url, "friend@example.org")
+        env.eventually("the friend's copy") { hasCopy(friend) }
+        env.eventually("listening to the friend's live events") { friend.eventListeners == 1 }
+    }
+
+    /** Both signed in, with nothing left running, and only what comes from here on counted. */
+    private suspend fun bothReady() {
+        signInAtHome()
+        signInAtFriends()
+        delay(300)
+        home.requests.clear()
+        friend.requests.clear()
+    }
+
+    /** What [server] was asked, without the once-in-a-while "are you there". */
+    private fun asked(server: FakeKomga) = server.requests.filterNot { it.endsWith("/users/me") || "sse" in it }
+
+    private val friendBookId = KomgaBookId("friend-b1")
+    private val friendSeriesId = KomgaSeriesId("friend-ser")
+    private val friendLibraryId = KomgaLibraryId("friend-lib")
+
+    private suspend fun progress(book: FakeKomga.Book, user: String) =
+        repos.readProgressRepository.find(KomgaBookId(book.id), KomgaUserId(user))
+
+    // ------------------------------------------------------------------------------------- what is asked where
+
+    @Test
+    fun aBooksDetailsComeFromItsOwnServer() = runBlocking<Unit> {
+        bothReady()
+
+        assertEquals("Volume 1", api.bookApi.getOne(friendBookId).metadata.title)
+        assertEquals("Tall Grass", api.seriesApi.getOneSeries(friendSeriesId).metadata.title)
+        assertEquals("Friend Comics", api.libraryApi.getLibrary(friendLibraryId).name)
+        assertEquals("Garden Walls", api.seriesApi.getOneSeries(KomgaSeriesId("home-ser")).metadata.title)
+
+        assertEquals(listOf("GET /api/v1/series/home-ser"), asked(home))
+        assertEquals(3, asked(friend).size, asked(friend).toString())
+    }
+
+    @Test
+    fun aBooksPagesComeFromItsOwnServer() = runBlocking<Unit> {
+        bothReady()
+
+        assertEquals("friend-b1 page 1", api.bookApi.getPage(friendBookId, 1).decodeToString())
+        assertEquals("home-b1 page 1", api.bookApi.getPage(KomgaBookId("home-b1"), 1).decodeToString())
+
+        assertTrue(asked(home).none { "friend" in it })
+        assertTrue(asked(friend).none { "home" in it })
+    }
+
+    @Test
+    fun readingProgressGoesToTheBooksServerOnly() = runBlocking<Unit> {
+        bothReady()
+
+        api.bookApi.markReadProgress(friendBookId, KomgaBookReadProgressUpdateRequest(page = 3))
+        api.bookApi.markReadProgress(KomgaBookId("home-b1"), KomgaBookReadProgressUpdateRequest(page = 2))
+
+        assertEquals(3, friendBook.pageRead)
+        assertEquals(2, homeBook.pageRead)
+        assertEquals(listOf("friend-b1"), friend.progressUpdates.map { it.substringBefore(' ') })
+        assertEquals(listOf("home-b1"), home.progressUpdates.map { it.substringBefore(' ') })
+    }
+
+    @Test
+    fun aListOfOneServersLibraryOrSeriesComesFromThere() = runBlocking<Unit> {
+        bothReady()
+
+        val series = api.seriesApi.getSeriesList(allOfSeries { library { isEqualTo(friendLibraryId) } }, null, null)
+        val books = api.bookApi.getBookList(allOfBooks { seriesId { isEqualTo(friendSeriesId) } })
+
+        assertEquals(listOf("friend-ser"), series.content.map { it.id.value })
+        assertEquals(listOf("friend-b1"), books.content.map { it.id.value })
+        assertEquals(emptyList(), asked(home))
+    }
+
+    @Test
+    fun aListOfTheShownServerOrOfEverythingIsStillTheShownServers() = runBlocking<Unit> {
+        bothReady()
+
+        val homeOnly = allOfSeries { library { isEqualTo(KomgaLibraryId("home-lib")) } }
+        val named = api.seriesApi.getSeriesList(homeOnly, null, null)
+        val all = api.seriesApi.getSeriesList(allOfSeries { }, null, null)
+
+        assertEquals(listOf("home-ser"), named.content.map { it.id.value })
+        assertEquals(listOf("home-ser"), all.content.map { it.id.value })
+        assertEquals(emptyList(), asked(friend))
+    }
+
+    @Test
+    fun theFiltersOfAnotherServersLibraryAreItsOwn() = runBlocking<Unit> {
+        bothReady()
+
+        api.referentialApi.getGenres(libraryIds = listOf(friendLibraryId))
+
+        assertEquals(1, asked(friend).size, asked(friend).toString())
+        assertEquals(emptyList(), asked(home))
+    }
+
+    @Test
+    fun somethingUnknownIsAskedAtTheShownServer() = runBlocking<Unit> {
+        bothReady()
+
+        runCatching { api.bookApi.getOne(KomgaBookId("never-seen")) }
+
+        assertEquals(listOf("GET /api/v1/books/never-seen"), asked(home))
+        assertEquals(emptyList(), asked(friend))
+    }
+
+    @Test
+    fun withOneServerNothingIsLookedUp() = runBlocking<Unit> {
+        signInAtHome()
+        var lookups = 0
+        val counting = object : ItemOwnerRepository by repos.itemOwnerRepository {
+            override suspend fun serverOfBook(id: KomgaBookId) =
+                repos.itemOwnerRepository.serverOfBook(id).also { lookups++ }
+        }
+        val single = LocalRoutingApi(
+            current = remote(env.clients),
+            local = checkNotNull(env.offline.localKomgaApi),
+            lookup = localLookup,
+            others = OtherServerApis(
+                connections = connections,
+                owners = ItemOwners(counting, env.offline.savedServers!!.all) { null },
+                isOffline = env.isOffline,
+                online = { remote(it.clients) },
+                fromDevice = { null },
+            ),
+        )
+
+        single.bookApi.getPage(KomgaBookId("home-b1"), 1)
+        single.bookApi.getOne(KomgaBookId("home-b1"))
+
+        assertEquals(0, lookups)
+    }
+
+    @Test
+    fun anAnswerIsRemembered() = runBlocking<Unit> {
+        bothReady()
+        var lookups = 0
+        val counting = object : ItemOwnerRepository by repos.itemOwnerRepository {
+            override suspend fun serverOfBook(id: KomgaBookId) =
+                repos.itemOwnerRepository.serverOfBook(id).also { lookups++ }
+        }
+        val owners = ItemOwners(counting, env.offline.savedServers!!.all) { null }
+
+        repeat(20) { assertEquals(friend.url, owners.ofBook(friendBookId)?.url) }
+
+        assertEquals(1, lookups)
+    }
+
+    @Test
+    fun theOwnerIsKnownBeforeTheServerListIsRead() = runBlocking<Unit> {
+        bothReady()
+
+        // a download started by Android with the app closed asks right away
+        val justStarted = ItemOwners(
+            repos.itemOwnerRepository, MutableStateFlow<List<OfflineMediaServer>>(emptyList()),
+        ) { repos.mediaServerRepository.find(it) }
+
+        assertEquals(friend.url, justStarted.ofBook(friendBookId)?.url)
+    }
+
+    @Test
+    fun switchingServersTurnsTheRoutingAround() = runBlocking<Unit> {
+        bothReady()
+
+        env.onlineUser.value = null
+        env.serverUrl.value = friend.url
+        env.onlineUser.value = env.clients.userClient().getMe()
+        env.eventually("home in the background") { status(home) == Status.ONLINE }
+        home.requests.clear()
+        friend.requests.clear()
+
+        api.bookApi.getPage(KomgaBookId("home-b1"), 1)
+        api.bookApi.getPage(friendBookId, 1)
+
+        assertTrue(asked(home).any { "home-b1" in it } && asked(home).none { "friend" in it }, asked(home).toString())
+        val atFriends = asked(friend)
+        assertTrue(atFriends.any { "friend-b1" in it } && atFriends.none { "home" in it }, atFriends.toString())
+    }
+
+    @Test
+    fun afterLoggingOutNothingMoreGoesThere() = runBlocking<Unit> {
+        bothReady()
+
+        env.offline.savedServers!!.signedOut(friend.url)
+        env.eventually("gone") { friend.url !in connections.all.value }
+        friend.requests.clear()
+        runCatching { api.bookApi.getOne(friendBookId) }
+
+        assertEquals(emptyList(), asked(friend))
+    }
+
+    @Test
+    fun offlineModeAsksNoOtherServer() = runBlocking<Unit> {
+        bothReady()
+        env.isOffline.value = true
+
+        assertEquals(null, others.takeIf { it.active })
+    }
+
+    // ------------------------------------------------------------------------- while the other doesn't answer
+
+    @Test
+    fun whileItDoesntAnswerItsBooksAreReadFromTheDevice() = runBlocking<Unit> {
+        bothReady()
+        friend.switchOff()
+        env.eventually("down") { status(friend) == Status.DOWN }
+
+        assertEquals("Volume 1", api.bookApi.getOne(friendBookId).metadata.title)
+        assertEquals("Tall Grass", api.seriesApi.getOneSeries(friendSeriesId).metadata.title)
+        assertEquals(emptyList(), asked(home))
+    }
+
+    @Test
+    fun whatIsReadMeanwhileIsSentToItLater() = runBlocking<Unit> {
+        bothReady()
+        friend.switchOff()
+        env.eventually("down") { status(friend) == Status.DOWN }
+
+        api.bookApi.markReadProgress(friendBookId, KomgaBookReadProgressUpdateRequest(page = 4))
+        assertEquals(4, progress(friendBook, "friend-user")?.page)
+        assertEquals(null, progress(friendBook, "home-user"))
+
+        friend.switchOn()
+        env.eventually("the friend's server has page 4") { friendBook.pageRead == 4 }
+        assertEquals(1, friend.progressUpdates.size)
+        assertEquals(emptyList(), home.progressUpdates.toList())
+    }
+
+    @Test
+    fun aDownloadedBookOfAServerThatsDownStillOpens() = runBlocking<Unit> {
+        bothReady()
+        val result = env.offline.downloadService.downloadBook(friendBookId).toList().last()
+        assertIs<DownloadEvent.BookDownloadCompleted>(result)
+        friend.switchOff()
+        env.eventually("down") { status(friend) == Status.DOWN }
+
+        assertTrue(api.bookApi.isContentLocal(friendBookId))
+        assertEquals(5, api.bookApi.getBookPages(friendBookId).size)
+        assertEquals("friend-b1 001.jpg", api.bookApi.getPage(friendBookId, 1).decodeToString())
+    }
+
+    // ---------------------------------------------------------------------------------------------- downloads
+
+    @Test
+    fun aDownloadComesFromTheBooksServerIntoItsFolder() = runBlocking<Unit> {
+        bothReady()
+
+        val result = env.offline.downloadService.downloadBook(friendBookId).toList().last()
+
+        assertIs<DownloadEvent.BookDownloadCompleted>(result)
+        assertEquals(emptyList(), asked(home))
+        val file = env.downloadedFiles().single { it.endsWith(".cbz") }
+        assertTrue(file.startsWith("127.0.0.1_${friend.url.substringAfterLast(':')}/"), file)
+        val server = repos.mediaServerRepository.findByUrl(friend.url)!!
+        assertEquals(server.id, repos.libraryRepository.get(friendLibraryId).mediaServerId)
+        assertEquals(server.id, repos.userRepository.get(KomgaUserId("friend-user")).serverId)
+    }
+
+    @Test
+    fun downloadsFromBothAtOnceEachLandInTheirOwnFolder() = runBlocking<Unit> {
+        bothReady()
+        val more = (2..6).map { friend.book("friend-b$it", friendSeries, it) to home.book("home-b$it", homeSeries, it) }
+        // known to the copies, as the app shows only those
+        more.forEach { (f, h) ->
+            friend.pushEvent("BookAdded", """{"bookId":"${f.id}","seriesId":"friend-ser","libraryId":"friend-lib"}""")
+            env.offline.komgaServerEvents!!.emit(
+                snd.komelia.offline.server.ServerEvent(
+                    home.url,
+                    KomgaEvent.BookAdded(KomgaBookId(h.id), KomgaSeriesId("home-ser"), KomgaLibraryId("home-lib")),
+                )
+            )
+        }
+        env.eventually("in the copies") {
+            more.all { (f, h) -> listOf(f, h).all { repos.bookRepository.find(KomgaBookId(it.id)) != null } }
+        }
+
+        val results = more.flatMap { (f, h) -> listOf(f.id, h.id) }.map { id ->
+            async { env.offline.downloadService.downloadBook(KomgaBookId(id)).toList().last() }
+        }.awaitAll()
+
+        assertTrue(results.all { it is DownloadEvent.BookDownloadCompleted }, results.toString())
+        val friendFolder = "127.0.0.1_${friend.url.substringAfterLast(':')}/"
+        val homeFolder = "127.0.0.1_${home.url.substringAfterLast(':')}/"
+        val files = env.downloadedFiles().filter { it.endsWith(".cbz") }
+        assertEquals(5, files.count { it.startsWith(friendFolder) && "Tall Grass" in it }, files.toString())
+        assertEquals(5, files.count { it.startsWith(homeFolder) && "Garden Walls" in it }, files.toString())
+    }
+
+    @Test
+    fun aWholeSeriesIsQueuedFromItsOwnServer() = runBlocking<Unit> {
+        bothReady()
+
+        env.offline.taskEmitter.downloadSeries(friendSeriesId)
+
+        env.eventually("downloaded") { repos.bookRepository.find(friendBookId)?.fileDownloaded == true }
+        assertTrue(asked(home).none { "list" in it || "friend" in it }, asked(home).toString())
+    }
+
+    @Test
+    fun aDownloadsMetadataFileHasTheProgressOfItsOwnAccount() = runBlocking<Unit> {
+        bothReady()
+        // last used offline: the account at home
+        repos.offlineSettingsRepository.putUserId(KomgaUserId("home-user"))
+        friendBook.pageRead = 4
+        friendBook.progressModified = kotlin.time.Clock.System.now().toString()
+
+        env.offline.downloadService.downloadBook(friendBookId).toList()
+        env.offline.downloadSidecars!!.writeBook(friendBookId)
+
+        val file = env.downloads.walkTopDown().single { it.isFile && ".komalilly" in it.path && "Volume 01" in it.name }
+        assertTrue(Regex(""""page"\s*:\s*4""").containsMatchIn(file.readText()), file.readText())
+    }
+
+    // ------------------------------------------------------------------------------------------- live events
+
+    @Test
+    fun theOtherServersLiveEventsReachTheScreens() = runBlocking<Unit> {
+        bothReady()
+        val heard = async { withTimeout(5.seconds) { connections.backgroundEvents.first() } }
+        val pushing = launch {
+            while (true) {
+                delay(50)
+                friend.pushEvent("ReadProgressChanged", """{"bookId":"friend-b1","userId":"friend-user"}""")
+            }
+        }
+
+        val event = heard.await()
+        pushing.cancel()
+
+        assertEquals(friendBookId, assertNotNull(event as? KomgaEvent.ReadProgressChanged).bookId)
+    }
+}

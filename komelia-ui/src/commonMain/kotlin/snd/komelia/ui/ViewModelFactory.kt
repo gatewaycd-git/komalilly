@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import kotlinx.coroutines.flow.flow
 import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsSheetViewModel.SaveBlock as FindDetailsBlock
 import kotlinx.coroutines.flow.stateIn
@@ -15,7 +16,6 @@ import kotlinx.coroutines.launch
 import snd.komelia.ui.settings.offline.downloads.KeepNextDownloader
 import snd.komelia.ui.settings.offline.storage.StorageViewModel
 import snd.komelia.ui.settings.offline.downloads.DownloadsTracker
-import snd.komelia.offline.book.actions.BookKomgaImportAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -304,12 +304,11 @@ class ViewModelFactory(
         referentialApi = komgaApi.referentialApi,
         defaultTab = defaultTab ?: SeriesTab.BOOKS,
         refreshOfflineSiblings = dependencies.offlineDependencies?.let { offline ->
-            val importAction = offline.actions.get<BookKomgaImportAction>()
             suspend {
-                // only against the real server: not in offline mode or while showing downloads
-                val online = !dependencies.isOffline.value && !dependencies.serverDownFallback.value
-                val user = dependencies.komgaSharedState.authenticatedUser.value
-                if (online && user != null) importAction.importSeriesSiblings(seriesId, user.id)
+                // only against the series' real server: not in offline mode or while it doesn't answer
+                val connection = offline.serverConnections?.ofSeries(seriesId)
+                val user = connection?.user?.value
+                if (user != null) connection.sync.bookImport.importSeriesSiblings(seriesId, user.id)
             }
         },
     )
@@ -911,7 +910,14 @@ class ViewModelFactory(
             windowState = dependencies.windowState,
             platformType = platformType,
             bookSiblingsContext = bookSiblingsContext,
+            serverUrl = serverUrlOf(bookId),
         )
+    }
+
+    /** fork (several servers): the address of the server a book is on; the one shown when that isn't known. */
+    private fun serverUrlOf(bookId: KomgaBookId): Flow<String> = flow {
+        val owner = dependencies.offlineDependencies?.itemOwners?.ofBook(bookId)
+        emit(owner?.url ?: appRepositories.settingsRepository.getServerUrl().first())
     }
 
     fun getEpubReaderSettingsViewModel(): EpubReaderSettingsViewModel {

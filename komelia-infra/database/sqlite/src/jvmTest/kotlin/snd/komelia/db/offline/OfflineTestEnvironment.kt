@@ -90,6 +90,7 @@ class OfflineTestEnvironment(
         transactionTemplate = ExposedTransactionTemplate(database.offline),
         localLibraryRepository = ExposedLocalLibraryRepository(database.offline),
         komgaCopyStateRepository = ExposedKomgaCopyStateRepository(database.offline),
+        itemOwnerRepository = ExposedItemOwnerRepository(database.offlineReadOnly),
         bookDtoRepository = ExposedOfflineBookDtoRepository(database.offlineReadOnly),
         seriesDtoRepository = ExposedSeriesDtoRepository(database.offlineReadOnly),
         referentialRepository = ExposedOfflineReferentialRepository(database.offlineReadOnly),

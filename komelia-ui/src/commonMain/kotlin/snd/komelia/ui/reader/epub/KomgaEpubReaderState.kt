@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -23,7 +22,6 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
-import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.EpubReaderSettingsRepository
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
@@ -49,7 +47,8 @@ class KomgaEpubReaderState(
     private val bookApi: KomgaBookApi,
     private val seriesApi: KomgaSeriesApi,
     private val readListApi: KomgaReadListApi,
-    private val settingsRepository: CommonSettingsRepository,
+    /** fork (several servers): the address of the book's own server */
+    private val serverUrl: Flow<String>,
     private val epubSettingsRepository: EpubReaderSettingsRepository,
     private val notifications: AppNotifications,
     private val markReadProgress: Boolean,
@@ -106,7 +105,6 @@ class KomgaEpubReaderState(
 
     // fork: split into the groups of calls the reader page makes (was one long function; same bindings)
     private suspend fun loadEpub(webview: KomeliaWebview) {
-        val serverUrl = settingsRepository.getServerUrl().stateIn(coroutineScope)
         bindBookCalls(webview, serverUrl)
         bindReaderCalls(webview)
         interceptRequests(webview, serverUrl)
@@ -222,7 +220,7 @@ class KomgaEpubReaderState(
         val local = localEpubs.getOrPut(id) {
             runCatching { LocalEpubMap.isLocal(bookApi.getWebPubManifest(id)) }.getOrDefault(false)
         }
-        return if (local) LocalEpubMap.BASE else settingsRepository.getServerUrl().first()
+        return if (local) LocalEpubMap.BASE else serverUrl.first()
     }
 
     private suspend fun progressionToWebview(progress: R2Progression): R2Progression {
@@ -247,7 +245,7 @@ class KomgaEpubReaderState(
             val textResponse = proxyResourceRequest(
                 bookApi = bookApi,
                 urlString = url,
-                serverUrl = settingsRepository.getServerUrl()
+                serverUrl = serverUrl
             ).data.decodeToString()
             if (platformType == WEB_KOMF) {
                 val document = Ksoup.parse(textResponse, xmlParser()) //strict xhtml rules

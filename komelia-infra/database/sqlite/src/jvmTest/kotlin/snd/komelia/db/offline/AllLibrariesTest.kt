@@ -242,7 +242,8 @@ class AllLibrariesTest {
         saga2.title = "Saga: Chapter Two"
         saga2.lastModified = Clock.System.now().toString()
         val announced = async(start = CoroutineStart.UNDISPATCHED) {
-            env.offline.komgaEvents.filterIsInstance<KomgaEvent.SeriesChanged>().first()
+            // the local library's scan announces its own series too, sometimes only now
+            env.offline.komgaEvents.filterIsInstance<KomgaEvent.SeriesChanged>().first { it.seriesId.value == saga.id }
         }
 
         sync.syncIfNeeded(env.clients.userClient().getMe())

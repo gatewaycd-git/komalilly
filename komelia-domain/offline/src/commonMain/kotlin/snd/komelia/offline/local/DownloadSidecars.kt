@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.local
 
+import snd.komelia.offline.server.model.OfflineMediaServerId
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -46,8 +47,8 @@ class DownloadSidecarWriter(
     private val series: OfflineSeriesRepository,
     private val seriesMetadata: OfflineSeriesMetadataRepository,
     private val progress: OfflineReadProgressRepository,
-    /** whose reading progress goes into the files: the signed-in (or offline) Komga user */
-    private val userId: suspend () -> KomgaUserId,
+    /** whose reading progress goes into the files: the account on the book's own server */
+    private val userOf: suspend (OfflineMediaServerId) -> KomgaUserId?,
     private val io: CoroutineDispatcher = localIoDispatcher,
 ) {
     private val mutex = Mutex()
@@ -86,12 +87,15 @@ class DownloadSidecarWriter(
         if (!book.fileDownloaded || source == null || folder == null) return
         val sidecar = BookSidecar(
             metadata = bookMetadata.find(book.id)?.toSidecar(everything = true),
-            progress = progress.find(book.id, userId())?.toSidecar(),
+            progress = accountOf(book.libraryId)?.let { progress.find(book.id, it) }?.toSidecar(),
             komga = source,
         )
         write(folder, LocalSidecars.bookFileName(Path(book.url).name), LocalSidecars.toJson(sidecar))
         writeSeriesUnlocked(book.seriesId, folder)
     }
+
+    private suspend fun accountOf(library: KomgaLibraryId): KomgaUserId? =
+        libraries.find(library)?.mediaServerId?.let { userOf(it) }
 
     private suspend fun writeSeriesUnlocked(seriesId: KomgaSeriesId, seriesFolder: String) {
         val found = series.find(seriesId) ?: return

@@ -47,20 +47,34 @@ interface LocalLibraryLookup {
 }
 
 /**
+ * The other Komga servers signed in to (several servers, step 3): the API of the one a library, series or book belongs
+ * to, or null when that's the server shown (or nothing is known about the item).
+ */
+interface OtherServers {
+    /** Whether there are any; nothing is looked up otherwise. */
+    val active: Boolean
+    suspend fun ofLibrary(id: KomgaLibraryId): KomgaApi?
+    suspend fun ofSeries(id: KomgaSeriesId): KomgaApi?
+    suspend fun ofBook(id: KomgaBookId): KomgaApi?
+}
+
+/**
  * Sends everything about local libraries to [local] (the offline data read as this device's user), and everything
  * else to [current] (the server, or the downloads while offline), so local libraries work the same signed in,
  * offline, or with no server at all. The library list holds both. A list that names only local libraries (or their
  * series) is read locally. One that mixes both, or names none ("All libraries"), is read from [device] (the Komga copy
  * and local libraries together, online only) when there are local libraries and the copy is kept; otherwise, and
- * for anything naming Komga libraries, series, collections or read lists only, it goes to [current].
+ * for anything naming Komga libraries, series, collections or read lists only, it goes to [current]. What belongs to
+ * one of [others] goes to that server, and so does a list that names only its libraries or series.
  */
 class LocalRoutingApi(
     private val current: KomgaApi,
     private val local: KomgaApi,
     private val lookup: LocalLibraryLookup,
     private val device: KomgaApi? = null,
+    private val others: OtherServers? = null,
 ) : KomgaApi by current {
-    private val router = Router(lookup, device != null)
+    private val router = Router(lookup, device != null, others)
     override val bookApi: KomgaBookApi = RoutingBookApi(current.bookApi, local.bookApi, device?.bookApi, router)
     override val seriesApi: KomgaSeriesApi =
         RoutingSeriesApi(current.seriesApi, local.seriesApi, device?.seriesApi, router)
@@ -70,9 +84,27 @@ class LocalRoutingApi(
 }
 
 /** Where a list is read: the server (or the downloads offline), local libraries only, or the device's mix. */
-internal enum class Source { CURRENT, LOCAL, DEVICE }
+internal sealed interface Source {
+    data object Current : Source
+    data object Local : Source
+    data object Device : Source
 
-internal class Router(private val lookup: LocalLibraryLookup, private val hasDevice: Boolean = false) {
+    /** One of the other servers. */
+    class Other(val api: KomgaApi) : Source
+}
+
+internal class Router(
+    private val lookup: LocalLibraryLookup,
+    private val hasDevice: Boolean = false,
+    others: OtherServers? = null,
+) {
+    private val allOthers = others
+    private val others get() = allOthers?.takeIf { it.active }
+
+    suspend fun otherOf(id: KomgaLibraryId): KomgaApi? = others?.ofLibrary(id)
+    suspend fun otherOf(id: KomgaSeriesId): KomgaApi? = others?.ofSeries(id)
+    suspend fun otherOf(id: KomgaBookId): KomgaApi? = others?.ofBook(id)
+
     suspend fun library(id: KomgaLibraryId) = id in lookup.localLibraryIds()
 
     // no local libraries (the usual case): no lookups at all, so Komga page requests cost nothing extra
@@ -98,19 +130,28 @@ internal class Router(private val lookup: LocalLibraryLookup, private val hasDev
         source(Named().apply { libraryIds?.let { libraries += it } })
 
     private suspend fun source(named: Named): Source {
+        if (named.komgaOnly) return Source.Current
+        otherServer(named)?.let { return Source.Other(it) }
         val local = lookup.localLibraryIds()
-        if (local.isEmpty()) return Source.CURRENT
+        if (local.isEmpty()) return Source.Current
         val libraries = named.libraries + named.series.mapNotNull { lookup.libraryOfSeries(it) }
         val unknownSeries = named.series.any { lookup.libraryOfSeries(it) == null }
         return when {
-            named.komgaOnly -> Source.CURRENT
-            libraries.isNotEmpty() && !unknownSeries && libraries.all { it in local } -> Source.LOCAL
+            libraries.isNotEmpty() && !unknownSeries && libraries.all { it in local } -> Source.Local
             // "All libraries", or local and Komga libraries together
             hasDevice && (libraries.isEmpty() || libraries.any { it in local }) && lookup.allLibrariesFromDevice() ->
-                Source.DEVICE
+                Source.Device
 
-            else -> Source.CURRENT
+            else -> Source.Current
         }
+    }
+
+    /** The other server everything named belongs to, if it's one; mixed lists are not for a single server. */
+    private suspend fun otherServer(named: Named): KomgaApi? {
+        val others = others ?: return null
+        val apis = named.libraries.map { others.ofLibrary(it) } + named.series.map { others.ofSeries(it) }
+        val first = apis.firstOrNull()
+        return first?.takeIf { api -> apis.all { it === api } }
     }
 
     /** What a condition names: libraries, series, and whether it needs something only Komga has. */
@@ -153,11 +194,14 @@ private class RoutingBookApi(
     private val device: KomgaBookApi?,
     private val router: Router,
 ) : KomgaBookApi by current {
-    private suspend fun of(bookId: KomgaBookId) = if (router.book(bookId)) local else current
+    private suspend fun of(bookId: KomgaBookId): KomgaBookApi =
+        if (router.book(bookId)) local else router.otherOf(bookId)?.bookApi ?: current
+
     private fun api(source: Source) = when (source) {
-        Source.LOCAL -> local
-        Source.DEVICE -> device ?: current
-        Source.CURRENT -> current
+        Source.Local -> local
+        Source.Device -> device ?: current
+        Source.Current -> current
+        is Source.Other -> source.api.bookApi
     }
 
     override suspend fun getOne(bookId: KomgaBookId): KomeliaBook = of(bookId).getOne(bookId)
@@ -209,7 +253,9 @@ private class RoutingBookApi(
         of(bookId).deleteBookThumbnail(bookId, thumbnailId)
 
     override suspend fun getAllReadListsByBook(bookId: KomgaBookId) =
-        if (router.book(bookId)) emptyList() else current.getAllReadListsByBook(bookId)
+        // collections and read lists of other servers come with step 7: a tap would look for them on the one shown
+        if (router.book(bookId) || router.otherOf(bookId) != null) emptyList()
+        else current.getAllReadListsByBook(bookId)
 
     override suspend fun getPage(bookId: KomgaBookId, page: Int): ByteArray = of(bookId).getPage(bookId, page)
     override suspend fun getPageThumbnail(bookId: KomgaBookId, page: Int): ByteArray =
@@ -235,12 +281,15 @@ private class RoutingSeriesApi(
     private val device: KomgaSeriesApi?,
     private val router: Router,
 ) : KomgaSeriesApi by current {
-    private suspend fun of(seriesId: KomgaSeriesId) = if (router.series(seriesId)) local else current
+    private suspend fun of(seriesId: KomgaSeriesId): KomgaSeriesApi =
+        if (router.series(seriesId)) local else router.otherOf(seriesId)?.seriesApi ?: current
+
     private suspend fun of(libraryIds: List<KomgaLibraryId>?) = api(router.sourceOf(libraryIds))
     private fun api(source: Source) = when (source) {
-        Source.LOCAL -> local
-        Source.DEVICE -> device ?: current
-        Source.CURRENT -> current
+        Source.Local -> local
+        Source.Device -> device ?: current
+        Source.Current -> current
+        is Source.Other -> source.api.seriesApi
     }
 
     override suspend fun getOneSeries(seriesId: KomgaSeriesId): KomeliaSeries = of(seriesId).getOneSeries(seriesId)
@@ -303,7 +352,8 @@ private class RoutingSeriesApi(
         of(seriesId).deleteThumbnail(seriesId, thumbnailId)
 
     override suspend fun getAllCollectionsBySeries(seriesId: KomgaSeriesId) =
-        if (router.series(seriesId)) emptyList() else current.getAllCollectionsBySeries(seriesId)
+        if (router.series(seriesId) || router.otherOf(seriesId) != null) emptyList()
+        else current.getAllCollectionsBySeries(seriesId)
 }
 
 private class RoutingLibraryApi(
@@ -311,7 +361,8 @@ private class RoutingLibraryApi(
     private val local: KomgaLibraryApi,
     private val router: Router,
 ) : KomgaLibraryApi by current {
-    private suspend fun of(libraryId: KomgaLibraryId) = if (router.library(libraryId)) local else current
+    private suspend fun of(libraryId: KomgaLibraryId): KomgaLibraryApi =
+        if (router.library(libraryId)) local else router.otherOf(libraryId)?.libraryApi ?: current
 
     /** Komga's (or the downloads') libraries, then this device's; never the same library twice. */
     override suspend fun getLibraries(): List<KomgaLibrary> {
@@ -340,10 +391,11 @@ private class RoutingReferentialApi(
     private val device: KomgaReferentialApi?,
     private val router: Router,
 ) : KomgaReferentialApi by current {
-    private suspend fun of(libraryIds: List<KomgaLibraryId>) = when (router.sourceOf(libraryIds)) {
-        Source.LOCAL -> local
-        Source.DEVICE -> device ?: current
-        Source.CURRENT -> current
+    private suspend fun of(libraryIds: List<KomgaLibraryId>) = when (val source = router.sourceOf(libraryIds)) {
+        Source.Local -> local
+        Source.Device -> device ?: current
+        Source.Current -> current
+        is Source.Other -> source.api.referentialApi
     }
 
     override suspend fun getGenres(

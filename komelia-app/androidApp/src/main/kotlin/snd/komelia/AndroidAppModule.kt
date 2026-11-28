@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.db.offline.ExposedItemOwnerRepository
 import snd.komelia.offline.server.ServerSignIn
 import android.app.Activity
 import android.content.Context
@@ -224,6 +225,7 @@ class AndroidAppModule(
             transactionTemplate = ExposedTransactionTemplate(databases.offline),
             localLibraryRepository = ExposedLocalLibraryRepository(databases.offline),
             komgaCopyStateRepository = ExposedKomgaCopyStateRepository(databases.offline),
+            itemOwnerRepository = ExposedItemOwnerRepository(databases.offlineReadOnly),
         )
     }
 
