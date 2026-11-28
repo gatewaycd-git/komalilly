@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.server
 
+import kotlinx.coroutines.ensureActive
 import snd.komelia.offline.series.actions.SeriesKomgaImportAction
 import snd.komelia.offline.book.actions.BookKomgaImportAction
 import kotlinx.coroutines.flow.asSharedFlow
@@ -139,7 +140,7 @@ class ServerConnection(
                         offline -> setUser(null, Status.OFFLINE)
                         else -> {
                             setUser(null, Status.CONNECTING)
-                            inTheBackground()
+                            neverEnding { inTheBackground() }
                         }
                     }
                 }
@@ -174,6 +175,20 @@ class ServerConnection(
         while (true) {
             delay(timings.catchUpEvery)
             quietly("catching up") { copySync.syncIfNeeded(user) }
+        }
+    }
+
+    /** Whatever goes wrong unexpectedly (the device's storage, say), this server's work goes on after a while. */
+    private suspend fun neverEnding(block: suspend () -> Unit) {
+        while (true) {
+            try {
+                block()
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                logger.warn(e) { "The background work of $url stopped; starting it again" }
+                setUser(null, Status.DOWN)
+            }
+            delay(timings.whileDown)
         }
     }
 
@@ -265,8 +280,9 @@ class ServerConnection(
         try {
             block()
         } catch (e: Exception) {
-            // also a session cancelled from its own side (the connection ended): only our own end goes further
-            if (currentCoroutineContext()[Job]?.isActive == false) throw e
+            // also a session cancelled from its own side (the connection ended): only our own end goes further, and
+            // as a cancellation. [e] itself would count as a failure and end this server's work for good
+            currentCoroutineContext().ensureActive()
             logger.debug(e) { "$what failed for $url" }
         }
     }

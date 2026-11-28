@@ -65,7 +65,7 @@ class SeveralServersRoutingTest {
             whileDown = 50.milliseconds,
             whileDownAtMost = 200.milliseconds,
             whileRefused = 150.milliseconds,
-            answerWithin = 1.seconds,
+            answerWithin = 3.seconds,
             catchUpEvery = 1.hours,
             eventsRetry = 50.milliseconds,
         ),

@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.server
 
+import kotlinx.coroutines.Job
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesId
@@ -32,7 +33,9 @@ class ServerConnections(
     /** By server address. */
     val all: StateFlow<Map<String, ServerConnection>> = connections.asStateFlow()
 
-    init {
+    private val following: Job = follow(scope)
+
+    private fun follow(scope: CoroutineScope): Job =
         scope.launch {
             combine(savedServers, shownUrl) { saved, shown ->
                 saved.filter { it.signedIn }.map { it.url }.toSet() + shown
@@ -45,6 +48,11 @@ class ServerConnections(
                     ended.values.forEach { it.close() }
                 }
         }
+
+    /** Ends every connection (the app, or a test, is over). */
+    fun close() {
+        following.cancel()
+        connections.value.values.forEach { it.close() }
     }
 
     /** The connection of the server shown. */

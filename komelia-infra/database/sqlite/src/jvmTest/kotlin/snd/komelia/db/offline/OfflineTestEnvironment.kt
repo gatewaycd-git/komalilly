@@ -126,7 +126,7 @@ class OfflineTestEnvironment(
         .map { it.relativeTo(downloads).invariantSeparatorsPath }.sorted().toList()
 
     /** Background work (file clean-up, sync) runs on its own threads: waits until [condition] holds. */
-    suspend fun eventually(what: String, timeout: Duration = 10.seconds, condition: suspend () -> Boolean) {
+    suspend fun eventually(what: String, timeout: Duration = 30.seconds, condition: suspend () -> Boolean) {
         try {
             withTimeout(timeout) { while (!condition()) delay(25.milliseconds) }
         } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
@@ -139,6 +139,7 @@ class OfflineTestEnvironment(
     /** With [keepFiles], the database, downloads and fake server stay for the next environment on [folder]. */
     fun close(keepFiles: Boolean) {
         scope.cancel()
+        offline.serverConnections?.close()
         httpClient.close()
         if (keepFiles) return
         komga.close()

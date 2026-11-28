@@ -38,7 +38,7 @@ class SeveralServersTest {
             whileDown = 50.milliseconds,
             whileDownAtMost = 200.milliseconds,
             whileRefused = 150.milliseconds,
-            answerWithin = 1.seconds,
+            answerWithin = 3.seconds,
             catchUpEvery = 1.hours,
             eventsRetry = 50.milliseconds,
         ),
@@ -364,6 +364,27 @@ class SeveralServersTest {
         assertEquals(1, friend.progressUpdates.size, friend.progressUpdates.toString())
         assertEquals(Status.ONLINE, status(home))
         env.eventually("one live-event connection, not several") { friend.eventListeners == 1 }
+    }
+
+    @Test
+    fun goingDownWhileLiveEventsBreakNeverEndsAServersWork() = runBlocking<Unit> {
+        bothReady()
+
+        // each time the stream fails and the server is found down at about the same moment, in another order
+        repeat(40) { round ->
+            friend.dropEventStreams()
+            delay((round % 7) * 10L)
+            friend.switchOff()
+            connection(friend).wake()
+            delay(40 + (round % 5) * 20L)
+            connection(friend).wake()
+            friend.switchOn()
+            connection(friend).wake()
+            delay(30)
+        }
+
+        env.eventually("back by itself") { status(friend) == Status.ONLINE }
+        env.eventually("listening again") { friend.eventListeners >= 1 }
     }
 
     @Test

@@ -1100,6 +1100,15 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 3: everything goes to its own server.** With several Komga servers signed in, a library's,
+  series' or book's details, covers, pages, reading progress, filters and lists of one server's library go to the
+  server it is on, whichever one is shown (`OtherServers` in `LocalRoutingApi`, `OtherServerApis`; which server that is
+  comes from the Komga copy and the downloads, `ItemOwners`). While that server doesn't answer, its items are read from
+  the device as the account there, and what is read meanwhile is sent to it later. Downloads, whole series and the
+  downloads' metadata files use the book's own server and account (the files could get another account's progress
+  after switching). EPUBs open by their own server's address. The other servers' live events reach the screens.
+  With one server nothing is looked up. Lists across servers come with step 4. Test: `SeveralServersRoutingTest` (21).
+  Also: a server going down at the moment its live events broke could end its background work for good (step 2).
 - **Several servers, step 2: a connection per server.** Every Komga server signed in to has its own connection that
   only ever talks to it (`ServerConnection`, `ServerConnections`, `KomgaServerSync`): its sign-in, server check, live
   updates, sync and Komga copy run at once with the others'. The server shown gets its sign-in and live events from
