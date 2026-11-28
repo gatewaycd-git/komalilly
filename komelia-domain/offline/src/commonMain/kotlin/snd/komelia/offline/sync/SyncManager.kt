@@ -37,10 +37,18 @@ import snd.komga.client.series.KomgaSeriesClient
 import snd.komga.client.user.KomgaUser
 import snd.komga.client.user.KomgaUserId
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
 
 private val logger = KotlinLogging.logger { }
+
+/** A sync that keeps failing (a book the server refuses, say) is left until the next sign-in. */
+private const val TRIES = 8
+private val RETRY_AT_MOST = 30.minutes
 
 class SyncManager(
     onlineUser: StateFlow<KomgaUser?>,
@@ -65,6 +73,8 @@ class SyncManager(
     private val komgaCopySync: KomgaCopySync? = null,
     /** fork (several servers): ends with the server's connection */
     coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+    /** fork: how long after a failed sync it's tried again; doubled each time up to [RETRY_AT_MOST] */
+    private val retryAfter: Duration = 30.seconds,
 ) {
 
     init {
@@ -74,29 +84,45 @@ class SyncManager(
             // it), so progress read offline in between waited for the next sign-in
             onlineUser.collectLatest { user ->
                 if (user == null) return@collectLatest
-                // fork: a sync that fails (server error, connection lost) used to end this collector, so nothing
-                // synced again until the app was restarted, including read progress made offline
-                try {
-                    doSync(user)
-                } catch (e: Exception) {
-                    currentCoroutineContext().ensureActive()
-                    logger.warn(e) { "Sync failed" }
-                    logJournalRepository.logError(e) { "Sync failed" }
-                }
+                syncUntilDone(user)
             }
         }
     }
 
+    /**
+     * fork: a sync that fails is tried again while [user] stays signed in. A connection lost for a moment never counts
+     * as the server being down, so nothing else would start it again, and progress read offline stayed here.
+     */
+    private suspend fun syncUntilDone(user: KomgaUser) {
+        var wait = retryAfter
+        repeat(TRIES) {
+            if (sync(user)) return
+            delay(wait)
+            wait = (wait * 2).coerceAtMost(RETRY_AT_MOST)
+        }
+        logger.warn { "Sync given up until the next sign-in" }
+    }
+
+    /** Whether everything went through; a failure is logged (it used to end all syncing until the app restarted). */
+    private suspend fun sync(user: KomgaUser): Boolean = try {
+        doSync(user)
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        logger.warn(e) { "Sync failed" }
+        logJournalRepository.logError(e) { "Sync failed" }
+        false
+    }
+
     private suspend fun doSync(
         onlineUser: KomgaUser,
-    ) {
+    ): Boolean {
 
-        syncReadProgressAction.execute(onlineUser)
+        val progressSent = syncReadProgressAction.execute(onlineUser)
         catchUpSeriesSiblings(onlineUser)
         syncDataToLocal(onlineUser)
         // after the progress made offline went up, so the copy brings back what Komga has now
         komgaCopySync?.syncIfNeeded(onlineUser)
-
+        return progressSent
     }
 
     /**

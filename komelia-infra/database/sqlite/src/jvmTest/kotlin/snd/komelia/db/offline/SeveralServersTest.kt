@@ -41,6 +41,7 @@ class SeveralServersTest {
             answerWithin = 3.seconds,
             catchUpEvery = 1.hours,
             eventsRetry = 50.milliseconds,
+            syncRetry = 200.milliseconds,
         ),
     )
     private val home = env.komga
@@ -345,6 +346,24 @@ class SeveralServersTest {
         assertEquals(asked, friend.requests.size, "nothing asked while offline")
         env.isOffline.value = false
         env.eventually("the friend's is back online") { status(friend) == Status.ONLINE }
+    }
+
+    @Test
+    fun aSyncCutShortIsTriedAgainThoughTheServerNeverWentDown() = runBlocking<Unit> {
+        bothReady()
+        // asking who we are works throughout; only the first time the progress goes up, it fails
+        friend.switchOff()
+        env.eventually("down") { status(friend) == Status.DOWN }
+        readOffline(friendBook, "friend-user", page = 3)
+        var refused = 0
+        friend.failWith = { path ->
+            if (path.endsWith("/books/friend-b1") && refused == 0) 500.also { refused++ } else null
+        }
+        friend.switchOn()
+
+        env.eventually("the progress went up") { friendBook.pageRead == 3 }
+        assertEquals(1, refused, "it did fail once")
+        assertEquals(1, friend.progressUpdates.size, friend.progressUpdates.toString())
     }
 
     @Test

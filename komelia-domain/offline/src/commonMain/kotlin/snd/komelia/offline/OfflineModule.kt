@@ -509,7 +509,10 @@ abstract class OfflineModule(
         return ServerConnection(
             url = url,
             clients = clients,
-            sync = KomgaServerSync(url, clients, repositories, actions, removal, taskEmitter, komgaEvents, moduleScope),
+            sync = KomgaServerSync(
+                url, clients, repositories, actions, removal, taskEmitter, komgaEvents, moduleScope,
+                retryAfter = connectionTimings.syncRetry,
+            ),
             shownSignIn = signIn,
             shownUrl = onlineServerUrl,
             isOffline = isOffline,

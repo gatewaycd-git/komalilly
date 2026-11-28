@@ -73,6 +73,7 @@ class SeveralServersRoutingTest {
             answerWithin = 3.seconds,
             catchUpEvery = 1.hours,
             eventsRetry = 50.milliseconds,
+            syncRetry = 200.milliseconds,
         ),
     )
     private val home = env.komga

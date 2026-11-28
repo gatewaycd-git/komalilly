@@ -2,6 +2,7 @@
 package snd.komelia.offline.server
 
 import kotlinx.coroutines.CoroutineScope
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +34,7 @@ class KomgaServerSync(
     taskEmitter: OfflineTaskEmitter,
     komgaEvents: MutableSharedFlow<KomgaEvent>,
     scope: CoroutineScope,
+    private val retryAfter: Duration,
 ) : ServerSync {
     override val seriesImport = SeriesKomgaImportAction(
         seriesRepository = repositories.seriesRepository,
@@ -122,6 +124,7 @@ class KomgaServerSync(
             seriesDeleteAction = actions.get(),
             komgaCopySync = copySync,
             coroutineScope = scope,
+            retryAfter = retryAfter,
         )
     }
 }

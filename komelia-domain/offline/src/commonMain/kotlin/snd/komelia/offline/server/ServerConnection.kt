@@ -67,6 +67,8 @@ data class ConnectionTimings(
     val catchUpEvery: Duration = 30.minutes,
     /** How long before a broken stream of live events is opened again. */
     val eventsRetry: Duration = 10.seconds,
+    /** How long before a failed sync is tried again. */
+    val syncRetry: Duration = 30.seconds,
 )
 
 /** What one server's background work needs, made by the offline module for a [ServerConnection]. */

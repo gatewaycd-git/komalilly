@@ -34,7 +34,8 @@ class SyncReadProgressAction(
     private val transactionTemplate: TransactionTemplate,
 ) : OfflineAction {
 
-    suspend fun execute(komgaUser: KomgaUser) {
+    /** Whether everything there was to send went up. */
+    suspend fun execute(komgaUser: KomgaUser): Boolean {
         val newSyncDate = Clock.System.now()
         var allSent = true
 
@@ -50,7 +51,7 @@ class SyncReadProgressAction(
                 ?.let { readProgressRepository.findAllModifiedAfter(it, offlineUser.id, server.id) }
                 ?: readProgressRepository.findAllByServer(offlineUser.id, server.id)
             server to changed
-        } ?: return
+        } ?: return true
 
         for (localProgress in readProgresses) {
             if (!syncReadProgress(localProgress)) allSent = false
@@ -60,6 +61,7 @@ class SyncReadProgressAction(
         // the next sync only looks at progress changed after this date; keep the old date so it's sent next time
         // (progress that did go up is skipped then, as the server's copy is newer)
         if (allSent) mediaServerRepository.setReadProgressSyncDate(server.id, newSyncDate)
+        return allSent
     }
 
     /** Sends one book's progress if it's newer than the server's; false when that failed. */
