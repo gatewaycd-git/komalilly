@@ -1932,6 +1932,8 @@
     <string name="looks_name_library_desc">Its name and colour mark its books everywhere in the app. Keep this one, spin for another, or name it yourself.</string>
     <string name="looks_edit_title">Name &amp; colour: %1$s</string>
     <string name="looks_save">Save</string>
+    <string name="looks_from">From</string>
+    <string name="looks_from_label">From:</string>
     <string name="accounts_add_server">Another Komga server</string>
     <string name="accounts_add_server_desc">Sign in to one more server. %1$s stays signed in, and switching back is one tap.</string>
     <string name="accounts_showing_now">Showing now</string>

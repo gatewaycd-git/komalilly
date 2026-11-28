@@ -1042,3 +1042,10 @@ automated tests, they are named.
   keeps its rename button); each library line has a ring in its owner's colour, grey when switched off. Every switch,
   count, note and action the cards had stays. On Android switching reloads the server's cookie and API key
   (`RememberMePersistingCookieStore.reloadFor`, `ApiKeyStore.loadStoredApiKey(url)`).
+- **Several servers, step 1 (in progress): where a book or series comes from.** A series' details and a book's
+  details have a "From" field among the rest: a Komga one shows its server (a filled pill in its colour) and its
+  library (outlined in the same colour); a local one "This device", then its folder of libraries and library, or the
+  library added on its own. Only in the app: nothing is written to `.komalilly` files. The library menu marks every
+  library with a dot in its owner's colour (filled for a library added on its own, a ring for one inside a server
+  or a folder of libraries), shows the chosen one's mark on the library button, puts a folder of libraries'
+  libraries together under its own pill, and heads the Komga libraries with the server's pill instead of "Komga".

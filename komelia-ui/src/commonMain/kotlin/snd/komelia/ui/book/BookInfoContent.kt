@@ -1,6 +1,14 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.padding
+import snd.komelia.ui.LocalKomgaState
+import snd.komelia.ui.common.looks.LibrarySourcePills
+import snd.komelia.ui.common.looks.librarySource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_from_label
+
 import snd.komelia.ui.LocalShowFileDetails
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -250,6 +258,19 @@ fun BookInfoRow(
         }
 
         Spacer(Modifier.heightIn(5.dp))
+        // fork (several servers, step 1): where it comes from, among its details
+        val libraryName = LocalKomgaState.current.allLibraries.collectAsState().value
+            .firstOrNull { it.id == book.libraryId }?.name
+        if (libraryName != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
+                Text(
+                    text = stringResource(Res.string.looks_from_label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.width(120.dp)
+                )
+                LibrarySourcePills(librarySource(book.libraryId, libraryName))
+            }
+        }
         SelectionContainer {
             Column {
                 book.metadata.releaseDate?.let {

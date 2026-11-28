@@ -45,6 +45,14 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_pick
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import snd.komelia.ui.common.looks.LookDot
+import snd.komelia.ui.common.looks.LookPill
+import snd.komelia.ui.common.looks.librarySource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,6 +98,11 @@ data class LibraryKinds(
     val localIds: Set<KomgaLibraryId> = emptySet(),
     val service: LocalLibrariesService? = null,
     val addInMenu: Boolean = false,
+    /** fork (several servers, step 1): how each local library is marked (its own look, or its folder's) */
+    val localLooks: Map<KomgaLibraryId, snd.komelia.offline.local.LocalLibraries.Look> = emptyMap(),
+    /** fork (several servers, step 1): the server shown (null: none known yet) and its address */
+    val server: snd.komelia.offline.server.model.OfflineMediaServer? = null,
+    val serverUrl: String = "",
 )
 
 val LocalLibraryKinds = compositionLocalOf { LibraryKinds() }
@@ -132,7 +145,10 @@ fun LibraryPill(
     val showAddLocal = kinds.addInMenu && kinds.service != null
     val hasMenuItems = showActions || showAdd || showAddLocal
     if (libraries.size < 2 && !hasMenuItems) return
+    // fork (several servers, step 1): a folder of libraries' libraries together, then those added on their own
     val localLibraries = libraries.filter { it.id in kinds.localIds }
+        .sortedWith(compareBy({ kinds.localLooks[it.id]?.takeIf { look -> look.inFolder } == null },
+            { kinds.localLooks[it.id]?.ownerName?.lowercase() }))
     val komgaLibraries = libraries.filterNot { it.id in kinds.localIds }
     // headings only when both kinds are in the list
     val grouped = localLibraries.isNotEmpty() && komgaLibraries.isNotEmpty()
@@ -157,7 +173,13 @@ fun LibraryPill(
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary),
             contentPadding = PaddingValues(start = 14.dp, end = 6.dp),
         ) {
-            Icon(Icons.Default.LocalLibrary, contentDescription = pick, modifier = Modifier.size(18.dp))
+            // fork (several servers, step 1): the chosen library's mark in its owner's colour
+            if (library != null) {
+                val source = librarySource(library.id, library.name)
+                Box(Modifier.semantics { contentDescription = pick }) {
+                    LookDot(source.colour, ring = source.libraryName != null, size = 12.dp)
+                }
+            } else Icon(Icons.Default.LocalLibrary, contentDescription = pick, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(
                 library?.name ?: stringResource(Res.string.library_all_libraries),
@@ -187,16 +209,38 @@ fun LibraryPill(
             groups.forEachIndexed { index, (heading, group) ->
                 if (heading != null) {
                     if (index > 0) HorizontalDivider()
-                    Text(
-                        stringResource(heading),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // fork (several servers, step 1): Komga's heading is the server's pill, in its colour
+                    val komgaHeading = heading == Res.string.library_heading_komga
+                    val server = group.firstOrNull()?.let { librarySource(it.id, it.name) }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
-                    )
+                    ) {
+                        if (komgaHeading && server != null) {
+                            LookPill(server.ownerName, server.colour, filled = true, icon = Icons.Default.Dns)
+                        } else Text(
+                            stringResource(heading),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
+                // fork (several servers, step 1): a folder of libraries' libraries under its own pill
+                var lastFolder: String? = null
                 group.forEach { lib ->
+                    val source = librarySource(lib.id, lib.name)
+                    val folder = kinds.localLooks[lib.id]?.takeIf { it.inFolder }
+                    if (folder != null && folder.ownerId != lastFolder) {
+                        LookPill(
+                            source.ownerName, source.colour, filled = true, icon = Icons.Default.Folder,
+                            modifier = Modifier.padding(start = 16.dp, top = 6.dp, bottom = 2.dp),
+                        )
+                    }
+                    lastFolder = folder?.ownerId
                     DropdownMenuItem(
                         text = { Text(lib.name) },
+                        leadingIcon = { LookDot(source.colour, ring = source.libraryName != null) },
                         trailingIcon = { if (lib.id == library?.id) Icon(Icons.Default.Check, null) },
                         onClick = { expanded = false; if (lib.id != library?.id) onSelect(lib.id) },
                     )

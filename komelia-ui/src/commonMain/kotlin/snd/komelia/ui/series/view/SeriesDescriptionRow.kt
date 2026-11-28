@@ -45,6 +45,9 @@ import snd.komga.client.series.KomgaSeriesStatus.ABANDONED
 import snd.komga.client.series.KomgaSeriesStatus.ENDED
 import snd.komga.client.series.KomgaSeriesStatus.HIATUS
 import snd.komga.client.series.KomgaSeriesStatus.ONGOING
+import snd.komelia.ui.common.looks.LibrarySourcePills
+import snd.komelia.ui.common.looks.librarySource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_from
 
 @Composable
 fun SeriesDescriptionRow(
@@ -139,6 +142,17 @@ fun SeriesDescriptionRow(
                     )
                 )
             }
+        }
+
+        // fork (several servers, step 1): where it comes from, among its details
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(Res.string.looks_from),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.widthIn(min = 100.dp),
+            )
+            LibrarySourcePills(librarySource(library.id, library.name))
         }
 
         if (alternateTitles.isNotEmpty()) {

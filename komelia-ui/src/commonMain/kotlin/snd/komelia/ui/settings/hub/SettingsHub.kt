@@ -149,7 +149,13 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
             val komga = when {
                 user == null || user.id == OfflineUser.ROOT -> null
                 vm.offline.collectAsState().value -> stringResource(Res.string.settings_sum_account_offline)
-                else -> vm.serverUrl.collectAsState().value.substringAfter("://").substringBefore("/").ifBlank { null }
+                else -> {
+                    // fork (several servers, step 1): the server's name when it has one
+                    val url = vm.serverUrl.collectAsState().value
+                    val servers = vm.savedServers?.all?.collectAsState()?.value.orEmpty()
+                    servers.firstOrNull { it.url == url }?.name
+                        ?: url.substringAfter("://").substringBefore("/").ifBlank { null }
+                }
             }
             val localCount = vm.localLibraryCounts.collectAsState().value?.first ?: 0
             val local = when (localCount) {

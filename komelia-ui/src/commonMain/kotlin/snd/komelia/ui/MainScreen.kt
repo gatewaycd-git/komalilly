@@ -134,6 +134,9 @@ class MainScreen(
                     localIds = vm.localLibraryIds.collectAsState().value,
                     service = vm.localLibraries,
                     addInMenu = vm.addLocalLibraryInMenu.collectAsState().value,
+                    localLooks = vm.localLooks.collectAsState().value,
+                    server = vm.currentServer.collectAsState().value,
+                    serverUrl = vm.serverUrl.collectAsState().value,
                 ),
             ) {
                 // the stored library choices are read first, so Home loads once and for the right library

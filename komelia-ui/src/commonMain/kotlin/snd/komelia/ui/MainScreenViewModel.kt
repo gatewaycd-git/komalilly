@@ -55,6 +55,10 @@ import snd.komga.client.sse.KomgaEvent.LibraryDeleted
 import snd.komga.client.sse.KomgaEvent.ReadListDeleted
 import snd.komga.client.sse.KomgaEvent.SeriesDeleted
 import snd.komga.client.sse.KomgaEvent.TaskQueueStatus
+import snd.komelia.offline.server.SavedServers
+import snd.komelia.offline.server.model.OfflineMediaServer
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 
 class MainScreenViewModel(
     private val libraryApi: KomgaLibraryApi,
@@ -77,7 +81,20 @@ class MainScreenViewModel(
     val localLibraries: LocalLibraries? = null,
     /** fork: whether this device has data from any Komga server (not just its own local libraries) */
     private val hasKomgaServer: suspend () -> Boolean = { true },
+    /** fork (several servers, step 1): the servers known here, for the shown one's name and colour */
+    savedServers: SavedServers? = null,
+    serverUrl: Flow<String> = flowOf(""),
 ) : ScreenModel {
+    /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
+    val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
+    val currentServer: StateFlow<OfflineMediaServer?> =
+        combine(savedServers?.all ?: flowOf(emptyList()), this.serverUrl) { all, url -> all.firstOrNull { it.url == url } }
+            .stateIn(screenModelScope, SharingStarted.Eagerly, null)
+
+    /** How each local library is marked: its own look, or its folder of libraries'. */
+    val localLooks: StateFlow<Map<KomgaLibraryId, LocalLibraries.Look>> =
+        localLibraries?.looks ?: MutableStateFlow(emptyMap())
+
     val localLibraryIds: StateFlow<Set<KomgaLibraryId>> = localLibraries?.libraryIds ?: MutableStateFlow(emptySet())
     val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu()
         .stateIn(screenModelScope, SharingStarted.Eagerly, false)
