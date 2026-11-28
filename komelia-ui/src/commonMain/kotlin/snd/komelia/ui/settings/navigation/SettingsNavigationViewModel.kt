@@ -31,12 +31,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
-import snd.komelia.http.ApiKeyStore
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
-import snd.komelia.settings.SecretsRepository
 import snd.komelia.ui.komf.KomfMainScreen
 import snd.komelia.ui.login.LoginScreen
 import snd.komelia.ui.platform.PlatformType
@@ -54,8 +52,7 @@ class SettingsNavigationViewModel(
     private val appNotifications: AppNotifications,
     private val userApi: KomgaUserApi,
     private val komgaSharedState: KomgaAuthenticationState,
-    private val secretsRepository: SecretsRepository,
-    private val apiKeyStore: ApiKeyStore,
+    private val forgetSignIn: suspend (url: String) -> Unit,
     private val offlineSettingsRepository: OfflineSettingsRepository?,
     private val isOffline: StateFlow<Boolean>,
     private val currentServerUrl: Flow<String>,
@@ -175,9 +172,10 @@ class SettingsNavigationViewModel(
                 runCatching { userApi.logout() }
             }
 
-            secretsRepository.deleteCookie(currentServerUrl.first())
-            apiKeyStore.deleteApiKey(currentServerUrl.first())
-            runCatching { savedServers?.signedOut(currentServerUrl.first()) }
+            // marked signed out first: that ends the background work with its sign-in, then the sign-in goes
+            val url = currentServerUrl.first()
+            runCatching { savedServers?.signedOut(url) }
+            forgetSignIn(url)
             komgaSharedState.reset()
 
             when (platformType) {
@@ -215,9 +213,8 @@ class SettingsNavigationViewModel(
      */
     fun logOutOf(url: String) {
         appNotifications.runCatchingToNotifications(screenModelScope) {
-            secretsRepository.deleteCookie(url)
-            secretsRepository.deleteApiKey(url)
             savedServers?.signedOut(url)
+            forgetSignIn(url)
         }
     }
 }

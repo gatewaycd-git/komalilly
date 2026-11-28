@@ -61,5 +61,7 @@ data class DependencyContainer(
      * account signed in there); the sign-in screen then signs in with it. Returns once the app talks to [url].
      */
     val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
+    /** fork (several servers): drops the sign-in kept for a server, in use and stored (logging out of it). */
+    val forgetSignIn: suspend (url: String) -> Unit = {},
 )
 

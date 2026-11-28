@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.http.ServerSessions
 import snd.komelia.offline.readprogress.actions.ProgressDeleteForBookAction
 import snd.komelia.offline.readprogress.actions.ProgressMarkProgressionAction
 import snd.komelia.offline.readprogress.actions.ProgressMarkAction
@@ -16,7 +17,6 @@ import coil3.memory.MemoryCache
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.http.Url
 import io.ktor.serialization.kotlinx.json.json
 import snd.komelia.http.PlainHttpGuard
 import kotlinx.coroutines.CoroutineScope
@@ -55,7 +55,6 @@ import snd.komelia.api.RemoteSettingsApi
 import snd.komelia.api.RemoteTaskApi
 import snd.komelia.api.RemoteUserApi
 import snd.komelia.http.ApiKeyStore
-import snd.komelia.http.RememberMePersistingCookieStore
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaImageDecoder
 import snd.komelia.image.KomeliaPanelDetector
@@ -138,16 +137,11 @@ abstract class AppModule {
         val komfEnabled = appRepositories.komfSettingsRepository.getKomfEnabled()
         val mangaBakaEnabled = appRepositories.komfSettingsRepository.getMangaBakaEnabled()
 
-        val cookiesStorage = RememberMePersistingCookieStore(
-            baseUrl.map { Url(it) }.stateIn(initScope),
-            appRepositories.secretsRepository
-        )
-        cookiesStorage.loadRememberMeCookie()
-        val apiKeyStore = ApiKeyStore(
-            baseUrl.map { Url(it) }.stateIn(initScope),
-            appRepositories.secretsRepository
-        )
-        apiKeyStore.loadStoredApiKey()
+        // fork (several servers): each server's sign-in apart; a request gets those of the server it goes to
+        val sessions = ServerSessions(appRepositories.secretsRepository)
+        sessions.load(baseUrl.value)
+        val cookiesStorage = sessions.cookiesByAddress { baseUrl.value }
+        val apiKeyStore = ApiKeyStore(baseUrl, sessions)
 
         val komgaClientFactory = KomgaClientFactory.Builder()
             .ktor(ktor)
@@ -433,12 +427,12 @@ abstract class AppModule {
             serverDownFallback = serverDownFallback,
             findDetails = findDetails,
             switchServer = { url, username ->
+                sessions.load(url)
                 appRepositories.settingsRepository.putServerUrl(url)
                 username?.let { appRepositories.settingsRepository.putCurrentUser(it) }
                 baseUrl.first { it == url }
-                cookiesStorage.reloadFor(url)
-                apiKeyStore.loadStoredApiKey(url)
             },
+            forgetSignIn = { url -> sessions.forget(url) },
         )
         afterInit(dependencies)
         return dependencies
