@@ -1100,6 +1100,18 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 2: a connection per server.** Every Komga server signed in to has its own connection that
+  only ever talks to it (`ServerConnection`, `ServerConnections`, `KomgaServerSync`): its sign-in, server check, live
+  updates, sync and Komga copy run at once with the others'. The server shown gets its sign-in and live events from
+  the app; the others are looked after in the background (asked once a minute, less often while they don't answer, not
+  at all in offline mode). Nothing on screen changes yet. Cookies and API keys are kept per address (`ServerSessions`,
+  replaces `RememberMePersistingCookieStore`): two servers on one machine no longer see each other's, and logging out
+  can't be undone by an answer still on its way. When a server was last synced is kept per server (offline V16): with
+  one date for all, syncing one made progress read offline on another never be sent. A sync running while you switch
+  servers can't reach the other server any more. Live events are opened without Ktor's hidden reconnecting in the
+  background (and every server is looked at again each 30 minutes), so what happened while they were broken is caught
+  up. The same id on two servers is left out and logged; one server at two addresses is connected once. Tests:
+  `SeveralServersTest` (25, with two fake servers in trouble), `ServerSessionsTest`.
 - **Several servers, step 1: "Still signed in" on the sign-in pages, and finishing touches.** After logging out of
   the server shown, the welcome page and the sign-in form list the other servers still signed in ("Switch to …",
   in each one's colour, no password). Logging out of the server shown now names it and says the other servers stay
