@@ -61,6 +61,11 @@ import snd.komelia.ui.common.components.OutlinedButton
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.StoragePermissionRequestDialog
 import snd.komelia.ui.theme.cornerShape
+import snd.komelia.ui.common.looks.LookBadge
+import snd.komelia.ui.common.looks.LookDot
+import snd.komelia.ui.common.looks.NameColourDialog
+import snd.komelia.ui.common.looks.lookColour
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_and_colour
 import snd.komga.client.library.KomgaLibraryId
 
 /**
@@ -84,6 +89,7 @@ internal fun LocalLibraryGroupCards(
     val problem = vm.relocateGroupProblem.collectAsState().value
     var removing by remember { mutableStateOf<LocalLibraries.GroupOverview?>(null) }
     var relocating by remember { mutableStateOf<String?>(null) }
+    var naming by remember { mutableStateOf<LocalLibraries.GroupOverview?>(null) }
 
     groups.forEach { group ->
         GroupCard(
@@ -99,7 +105,20 @@ internal fun LocalLibraryGroupCards(
             onRescan = { vm.rescanGroup(group.id) },
             onRemove = { removing = group },
             onChooseAgain = { relocating = group.id },
+            onNameAndColour = { naming = group },
             tag = tag,
+        )
+    }
+
+    naming?.let { group ->
+        NameColourDialog(
+            shownName = group.name,
+            currentName = group.name.takeIf { group.named },
+            currentColour = group.colour,
+            ownNameSuggestion = group.name,
+            taken = groups.filter { it.id != group.id && it.named }.map { it.name },
+            onSave = { name, colour -> vm.setGroupLook(group.id, name, colour); naming = null },
+            onDismiss = { naming = null },
         )
     }
 
@@ -134,9 +153,12 @@ private fun GroupCard(
     onRescan: () -> Unit,
     onRemove: () -> Unit,
     onChooseAgain: () -> Unit,
+    onNameAndColour: () -> Unit,
     tag: @Composable () -> Unit,
 ) {
     val unreachable = group.status == LocalLibraryStatus.UNREACHABLE
+    // fork (several servers, step 1): the folder's colour marks the card and its libraries
+    val colour = lookColour(group.colour, group.id)
     Surface(
         shape = cornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -149,7 +171,7 @@ private fun GroupCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary)
+                LookBadge(colour, Icons.Default.Folder)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(group.name, style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -203,6 +225,7 @@ private fun GroupCard(
                             row.forEach { library ->
                                 MemberLine(
                                     library = library,
+                                    colour = colour,
                                     // when the whole folder is gone the card says so once, above the lines
                                     groupUnreachable = unreachable,
                                     scan = scans[library.libraryId],
@@ -231,6 +254,7 @@ private fun GroupCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                OutlinedButton(onClick = onNameAndColour) { Text(stringResource(Res.string.looks_name_and_colour)) }
                 if (unreachable) {
                     Button(onClick = onChooseAgain) { Text(stringResource(Res.string.local_libraries_choose_again)) }
                 } else {
@@ -250,6 +274,7 @@ private fun GroupCard(
 @Composable
 private fun MemberLine(
     library: LocalLibraries.Overview,
+    colour: androidx.compose.ui.graphics.Color,
     groupUnreachable: Boolean,
     scan: LocalLibraries.ScanProgress?,
     shown: Boolean,
@@ -271,6 +296,8 @@ private fun MemberLine(
                 modifier = Modifier.semantics { contentDescription = showLabel },
             )
         }
+        // fork (several servers, step 1): a ring in the folder's colour (grey when switched off)
+        LookDot(if (shown) colour else MaterialTheme.colorScheme.outlineVariant, ring = true)
         Column(Modifier.weight(1f)) {
             Text(
                 library.name,

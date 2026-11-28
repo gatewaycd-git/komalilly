@@ -432,6 +432,13 @@ abstract class AppModule {
             serverHeartbeat = serverHeartbeat,
             serverDownFallback = serverDownFallback,
             findDetails = findDetails,
+            switchServer = { url, username ->
+                appRepositories.settingsRepository.putServerUrl(url)
+                username?.let { appRepositories.settingsRepository.putCurrentUser(it) }
+                baseUrl.first { it == url }
+                cookiesStorage.reloadFor(url)
+                apiKeyStore.loadStoredApiKey(url)
+            },
         )
         afterInit(dependencies)
         return dependencies

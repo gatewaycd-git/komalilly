@@ -386,6 +386,7 @@ class ViewModelFactory(
             serverHeartbeat = dependencies.serverHeartbeat,
             localLibraries = dependencies.offlineDependencies?.localLibraries,
             savedServers = dependencies.offlineDependencies?.savedServers,
+            switchServer = dependencies.switchServer,
         )
     }
 
@@ -720,6 +721,8 @@ class ViewModelFactory(
             user = dependencies.komgaSharedState.authenticatedUser,
             settingsRepository = appRepositories.settingsRepository,
             localLibraries = dependencies.offlineDependencies?.localLibraries,
+            savedServers = dependencies.offlineDependencies?.savedServers,
+            switchServer = dependencies.switchServer,
         )
     }
 

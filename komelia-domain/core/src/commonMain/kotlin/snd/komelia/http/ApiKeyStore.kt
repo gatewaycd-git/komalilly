@@ -17,6 +17,11 @@ class ApiKeyStore(
         apiKey = secretsRepository.getApiKey(url.toString())
     }
 
+    /** fork (several servers): the key kept for the server switched to (null: none). */
+    suspend fun loadStoredApiKey(url: String) {
+        apiKey = secretsRepository.getApiKey(url)
+    }
+
     suspend fun setApiKey(url: String, apiKey: String) {
         secretsRepository.setApiKey(url, apiKey)
         this.apiKey = apiKey

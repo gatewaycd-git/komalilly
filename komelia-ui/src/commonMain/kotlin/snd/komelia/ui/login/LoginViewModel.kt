@@ -80,6 +80,7 @@ class LoginViewModel(
     val localLibraries: LocalLibraries? = null,
     /** fork (several servers, step 1): records each sign-in, so the server can be switched back to without one */
     private val savedServers: SavedServers? = null,
+    private val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     /**
@@ -87,6 +88,12 @@ class LoginViewModel(
      * before the app opens.
      */
     val namingServer = MutableStateFlow<OfflineMediaServer?>(null)
+
+    /**
+     * fork (several servers, step 1): adding another server from Settings: the address and account of the one used
+     * before (Back returns to it), else null.
+     */
+    val addingFrom = MutableStateFlow<Pair<String, String>?>(null)
 
     /** The names other servers have, not offered again as flowers. */
     val takenServerNames = MutableStateFlow<List<String>>(emptyList())
@@ -134,10 +141,19 @@ class LoginViewModel(
         return true
     }
 
-    fun initialize(hasLanPermission: Boolean) {
+    fun initialize(hasLanPermission: Boolean, addingServer: Boolean = false) {
         this.hasLanPermission.value = hasLanPermission
 
         if (state.value !is Uninitialized) return
+        if (addingServer) {
+            screenModelScope.launch {
+                addingFrom.value = settingsRepository.getServerUrl().first() to settingsRepository.getCurrentUser().first()
+                url.value = ""
+                user.value = ""
+                mutableState.value = LoadState.Error(RuntimeException("Adding a server"))
+            }
+            return
+        }
 
         screenModelScope.launch {
             url.value = settingsRepository.getServerUrl().first()
@@ -186,6 +202,23 @@ class LoginViewModel(
                     }
                 }
             }
+        }
+    }
+
+    /** Back while adding a server: signs in to the one used before again, with its kept sign-in. */
+    fun cancelAdding() {
+        val (previousUrl, previousUser) = addingFrom.value ?: return
+        screenModelScope.launch {
+            addingFrom.value = null
+            userLoginError.value = null
+            url.value = previousUrl
+            user.value = previousUser
+            mutableState.value = LoadState.Loading
+            switchServer?.invoke(previousUrl, previousUser) ?: run {
+                settingsRepository.putServerUrl(previousUrl)
+                settingsRepository.putCurrentUser(previousUser)
+            }
+            tryAutologin()
         }
     }
 

@@ -56,5 +56,10 @@ data class DependencyContainer(
     val serverDownFallback: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
     /** fork: "Find details" (null on the web app, where it isn't offered). */
     val findDetails: snd.komelia.finder.FindDetails? = null,
+    /**
+     * fork (several servers, step 1): makes [url] the server used, with the sign-in kept for it ([username] the
+     * account signed in there); the sign-in screen then signs in with it. Returns once the app talks to [url].
+     */
+    val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
 )
 

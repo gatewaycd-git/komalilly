@@ -1932,4 +1932,11 @@
     <string name="looks_name_library_desc">Its name and colour mark its books everywhere in the app. Keep this one, spin for another, or name it yourself.</string>
     <string name="looks_edit_title">Name &amp; colour: %1$s</string>
     <string name="looks_save">Save</string>
+    <string name="accounts_add_server">Another Komga server</string>
+    <string name="accounts_add_server_desc">Sign in to one more server. %1$s stays signed in, and switching back is one tap.</string>
+    <string name="accounts_showing_now">Showing now</string>
+    <string name="accounts_signed_in">Signed in</string>
+    <string name="accounts_switch_to">Switch to %1$s</string>
+    <string name="accounts_not_shown_note">Its libraries and switches show here once you switch to it.</string>
+    <string name="accounts_log_out_of_body">This forgets the sign-in kept for %1$s on this device. Its name, colour and downloads stay.</string>
 </resources>

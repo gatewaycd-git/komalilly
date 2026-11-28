@@ -25,14 +25,17 @@ class RememberMePersistingCookieStore(
     private var delegate = AcceptAllCookiesStorage()
 
     /**
-     * fork (several servers): after switching to another server, forgets the cookies of the one before and loads the
-     * sign-in kept for the new one.
+     * fork (several servers): switching to the server at [url], forgets the cookies of the one before and loads the
+     * sign-in kept for the new one. (The address is passed, as the saved setting reaches [komgaUrl] a moment later.)
      */
-    suspend fun reloadForCurrentServer() {
+    suspend fun reloadFor(url: String) {
         val old = delegate
         delegate = AcceptAllCookiesStorage()
         old.close()
-        loadRememberMeCookie()
+        val serverUrl = Url(url)
+        secretsRepository.getCookie(url)
+            ?.let { parseServerSetCookieHeader(it) }
+            ?.let { delegate.addCookie(serverUrl, it) }
     }
 
     suspend fun loadRememberMeCookie() {

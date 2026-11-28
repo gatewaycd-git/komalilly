@@ -45,7 +45,11 @@ import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.hasLanPermission
 import snd.komelia.ui.settings.SettingsScreenContainer
 
-class LoginScreen : Screen {
+/**
+ * [addingServer] (fork, several servers): "Add another Komga server" from Settings: the form starts empty, and Back
+ * returns to the server used before, which stays signed in.
+ */
+class LoginScreen(private val addingServer: Boolean = false) : Screen {
 
     @Composable
     override fun Content() {
@@ -56,7 +60,7 @@ class LoginScreen : Screen {
         val vm = rememberScreenModel(isOffline.value.toString()) { viewModelFactory.getLoginViewModel() }
         val hasLanPermission = hasLanPermission()
 
-        LaunchedEffect(Unit) { vm.initialize(hasLanPermission) }
+        LaunchedEffect(Unit) { vm.initialize(hasLanPermission, addingServer) }
         Column {
             PlatformTitleBar { }
             when (platform) {
@@ -82,15 +86,17 @@ class LoginScreen : Screen {
         val state = viewModel.state.collectAsState()
         val platform = LocalPlatform.current
         // no saved login (first launch, or logged out of the last account): welcome page before the login form
-        var showWelcome by rememberSaveable { mutableStateOf(true) }
+        var showWelcome by rememberSaveable { mutableStateOf(!addingServer) }
         // fork: adding a local library from here opens the app on this device's libraries
         var addingLocal by remember { mutableStateOf(false) }
         val addLocal: (() -> Unit)? = viewModel.localLibraries?.let { { addingLocal = true } }
         // fork: back from the sign-in form to the welcome page, also with the phone's Back. A failed sign-in's
         // message kept the form up (the welcome page shows only without one), so Back did nothing after an error
+        val returnTo = viewModel.addingFrom.collectAsState().value
         val backToWelcome = {
             viewModel.userLoginError.value = null
-            showWelcome = true
+            // fork (several servers): adding a server, Back returns to the one used before
+            if (returnTo != null) viewModel.cancelAdding() else showWelcome = true
         }
         viewModel.localLibraries?.let { libraries ->
             if (addingLocal) {

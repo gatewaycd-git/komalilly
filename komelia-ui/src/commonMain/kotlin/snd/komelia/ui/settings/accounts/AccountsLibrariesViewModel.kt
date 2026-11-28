@@ -21,6 +21,8 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.offline.tasks.OfflineTaskEmitter
+import snd.komelia.offline.server.SavedServers
+import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.ui.common.menus.LibraryMenuActions
 import snd.komga.client.common.KomgaPageRequest
@@ -87,6 +89,10 @@ class AccountsLibrariesViewModel(
         komgaLibraries.value.forEach { libraryApi.scan(it.id) }
         notifications.add(AppNotification.Normal("Launched library scan"))
     }
+
+    /** fork (several servers, step 1): names a server and sets its colour. */
+    fun setServerLook(saved: SavedServers?, server: OfflineMediaServer, name: String, colour: Long) =
+        notifications.runCatchingToNotifications(screenModelScope) { saved?.setLook(server.id, name, colour) }
 
     fun libraryActions() = LibraryMenuActions(libraryApi, notifications, taskEmitter, screenModelScope)
 }

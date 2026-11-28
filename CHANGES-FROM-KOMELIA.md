@@ -1032,3 +1032,13 @@ automated tests, they are named.
   time, "Name this server" offers a flower name and a colour like it: keep it, "Spin again", or "Name it yourself".
   Adding a local library offers the same in its sheet ("Name it yourself" starts with the folder's name; a folder of
   libraries gets the name, its libraries keep their folder names). Tests: `NamesAndColoursTest`, `FlowersTest`.
+- **Several servers, step 1 (in progress): switching between servers, and the cards in their colours.** Settings ›
+  Accounts & libraries keeps every server signed in to: the one shown has "Showing now", each other one a card with
+  "Switch to …" (its kept sign-in, no password; the sign-in screen signs in with it as at start-up, so a server that
+  doesn't answer is said there, with going offline when it has downloads), Name & colour and Log out (forgets that
+  server's sign-in on this device). "+ Add" offers "Another Komga server": the sign-in form, empty, while the server
+  shown stays signed in (Back returns to it). Every Komga server, folder of libraries and library added on its own
+  has a circle in its colour and "Name & colour" (for a single library it replaces Rename; a library inside a folder
+  keeps its rename button); each library line has a ring in its owner's colour, grey when switched off. Every switch,
+  count, note and action the cards had stays. On Android switching reloads the server's cookie and API key
+  (`RememberMePersistingCookieStore.reloadFor`, `ApiKeyStore.loadStoredApiKey(url)`).

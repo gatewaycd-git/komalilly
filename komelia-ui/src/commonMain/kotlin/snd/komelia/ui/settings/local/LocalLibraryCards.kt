@@ -69,6 +69,11 @@ import snd.komelia.ui.common.components.dashedBorder
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.StoragePermissionRequestDialog
 import snd.komelia.ui.theme.cornerShape
+import snd.komelia.ui.common.looks.LookBadge
+import androidx.compose.material.icons.filled.Folder
+import snd.komelia.ui.common.looks.NameColourDialog
+import snd.komelia.ui.common.looks.lookColour
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_and_colour
 import snd.komga.client.library.KomgaLibraryId
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -90,6 +95,8 @@ internal fun LocalLibraryCards(
     val scans = vm.scans.collectAsState().value
     val relocateProblem = vm.relocateProblem.collectAsState().value
     var renaming by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
+    // fork (several servers, step 1): a library added on its own is named and coloured like a server
+    var naming by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
     var removing by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
     // fork: Find details for the whole library (step 8), when Find details is on
     var findingDetails by remember { mutableStateOf<LocalLibraries.Overview?>(null) }
@@ -120,7 +127,7 @@ internal fun LocalLibraryCards(
                     shown = library.libraryId !in hidden,
                     onShownChange = onShownChange?.let { change -> { shown -> change(library.libraryId, shown) } },
                     onRescan = { vm.rescan(library.libraryId) },
-                    onRename = { renaming = library },
+                    onRename = { naming = library },
                     onRemove = { removing = library },
                     onChooseAgain = { relocating = library.libraryId },
                     onFindDetails = onFindDetails?.let { find -> { find(library) } },
@@ -135,6 +142,16 @@ internal fun LocalLibraryCards(
         snd.komelia.ui.settings.finddetails.FindDetailsRunDialog(library.libraryId, library.name) {
             findingDetails = null
         }
+    }
+    naming?.let { library ->
+        NameColourDialog(
+            shownName = library.name,
+            currentName = library.name,
+            currentColour = library.colour,
+            taken = rows.orEmpty().filter { it.libraryId != library.libraryId }.map { it.name },
+            onSave = { name, colour -> vm.setLook(library.libraryId, name, colour); naming = null },
+            onDismiss = { naming = null },
+        )
     }
     renaming?.let { library ->
         RenameDialog(library.name, onRename = { vm.rename(library.libraryId, it); renaming = null }) { renaming = null }
@@ -193,6 +210,8 @@ private fun LibraryCard(
                         modifier = Modifier.semantics { contentDescription = showLabel },
                     )
                 }
+                // fork (several servers, step 1): its own colour
+                LookBadge(lookColour(library.colour, library.libraryId.value), Icons.Default.Folder)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         library.name,
@@ -280,7 +299,7 @@ private fun LibraryCard(
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onRescan) { Text(stringResource(Res.string.local_libraries_rescan)) }
-                        OutlinedButton(onClick = onRename) { Text(stringResource(Res.string.local_libraries_rename)) }
+                        OutlinedButton(onClick = onRename) { Text(stringResource(Res.string.looks_name_and_colour)) }
                         if (onFindDetails != null) OutlinedButton(onClick = onFindDetails) {
                             Text(stringResource(Res.string.find_details_run_local_button))
                         }

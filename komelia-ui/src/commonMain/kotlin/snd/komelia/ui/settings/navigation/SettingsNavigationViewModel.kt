@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.offline.local.LocalLibraries
+import snd.komelia.offline.server.SavedServers
 import kotlinx.coroutines.flow.flowOf
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.ThemeMode
@@ -62,6 +63,9 @@ class SettingsNavigationViewModel(
     komfEnabled: Flow<Boolean>,
     private val settingsRepository: CommonSettingsRepository,
     private val localLibraries: LocalLibraries? = null,
+    /** fork (several servers, step 1): the servers a sign-in is kept for, and switching between them */
+    val savedServers: SavedServers? = null,
+    private val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
 ) : ScreenModel {
     /** fork: (libraries, books) for the Local libraries row; null while loading or without local libraries. */
     val localLibraryCounts = MutableStateFlow<Pair<Int, Int>?>(null)
@@ -176,6 +180,7 @@ class SettingsNavigationViewModel(
 
             secretsRepository.deleteCookie(currentServerUrl.first())
             apiKeyStore.deleteApiKey(currentServerUrl.first())
+            runCatching { savedServers?.signedOut(currentServerUrl.first()) }
             komgaSharedState.reset()
 
             when (platformType) {
@@ -184,6 +189,38 @@ class SettingsNavigationViewModel(
             }
 
 
+        }
+    }
+
+    /**
+     * fork (several servers, step 1): switches to another server signed in to before: its kept sign-in is used, so
+     * no password. The sign-in screen does the signing in, as at start-up (a server that doesn't answer is said
+     * there, with going offline when it has downloads).
+     */
+    fun switchTo(url: String, username: String?) {
+        val switch = switchServer ?: return
+        appNotifications.runCatchingToNotifications(screenModelScope) {
+            switch(url, username)
+            offlineSettingsRepository?.putOfflineMode(false)
+            komgaSharedState.reset()
+            rootNavigator.replaceAll(LoginScreen())
+        }
+    }
+
+    /** "Add another Komga server": the sign-in form, empty; the server used now stays signed in. */
+    fun addServer() {
+        rootNavigator.replaceAll(LoginScreen(addingServer = true))
+    }
+
+    /**
+     * fork (several servers, step 1): logs out of a server that isn't the one shown: forgets the sign-in kept for it
+     * on this device (its name, colour and downloads stay).
+     */
+    fun logOutOf(url: String) {
+        appNotifications.runCatchingToNotifications(screenModelScope) {
+            secretsRepository.deleteCookie(url)
+            secretsRepository.deleteApiKey(url)
+            savedServers?.signedOut(url)
         }
     }
 }

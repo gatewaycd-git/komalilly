@@ -75,6 +75,20 @@ class LocalLibrariesViewModel(
         refresh()
     }
 
+    /** fork (several servers, step 1): a library added on its own: its name and colour. */
+    fun setLook(id: KomgaLibraryId, name: String, colour: Long) =
+        notifications.runCatchingToNotifications(screenModelScope) {
+            libraries.setLook(id, name, colour)
+            refresh()
+        }
+
+    /** fork (several servers, step 1): a folder of libraries: its name and colour. */
+    fun setGroupLook(id: String, name: String, colour: Long) =
+        notifications.runCatchingToNotifications(screenModelScope) {
+            libraries.setGroupLook(id, name, colour)
+            refresh()
+        }
+
     fun remove(id: KomgaLibraryId) = notifications.runCatchingToNotifications(screenModelScope) {
         libraries.remove(id)
         refresh()

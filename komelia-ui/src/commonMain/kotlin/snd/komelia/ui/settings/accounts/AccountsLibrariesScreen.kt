@@ -105,6 +105,23 @@ import snd.komelia.ui.settings.local.LocalLibraryCards
 import snd.komelia.ui.settings.local.LocalLibrariesViewModel
 import snd.komelia.ui.theme.cornerShape
 import snd.komga.client.library.KomgaLibrary
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.ui.common.looks.LookBadge
+import snd.komelia.ui.common.looks.LookDot
+import snd.komelia.ui.common.looks.NameColourDialog
+import snd.komelia.ui.common.looks.OnLookColour
+import snd.komelia.ui.common.looks.lookColour
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.graphics.Color
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_server
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_server_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_log_out_of_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_not_shown_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_showing_now
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_signed_in
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_switch_to
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_and_colour
 import snd.komga.client.user.KomgaUser
 
 /**
@@ -127,6 +144,12 @@ class AccountsLibrariesScreen : Screen {
             serverUrl = settings.serverUrl.collectAsState().value,
             offline = settings.offline.collectAsState().value,
             onLogout = settings::logout,
+            servers = settings.savedServers?.all?.collectAsState()?.value.orEmpty(),
+            canNameServers = settings.savedServers != null,
+            onServerLook = { server, name, colour -> vm.setServerLook(settings.savedServers, server, name, colour) },
+            onSwitchTo = { settings.switchTo(it.url, it.username) },
+            onLogOutOf = { settings.logOutOf(it.url) },
+            onAddServer = settings::addServer,
         )
     }
 }
@@ -140,8 +163,19 @@ private fun AccountsLibrariesContent(
     serverUrl: String,
     offline: Boolean,
     onLogout: () -> Unit,
+    servers: List<OfflineMediaServer>,
+    canNameServers: Boolean,
+    onServerLook: (OfflineMediaServer, String, Long) -> Unit,
+    onSwitchTo: (OfflineMediaServer) -> Unit,
+    onLogOutOf: (OfflineMediaServer) -> Unit,
+    onAddServer: () -> Unit,
 ) {
     val navigator = LocalNavigator.currentOrThrow
+    // fork (several servers, step 1): the server shown, and the others a sign-in is kept for (one tap to switch)
+    val current = servers.firstOrNull { it.url == serverUrl }
+    val others = servers.filter { it.signedIn && it.url != serverUrl }
+    var naming by remember { mutableStateOf<OfflineMediaServer?>(null) }
+    var confirmLogOutOf by remember { mutableStateOf<OfflineMediaServer?>(null) }
     // "use this device" without a server signs in as the device's own user: no Komga card then
     val hasKomga = user != null && user.id != OfflineUser.ROOT
     val host = serverUrl.substringAfter("://").substringBefore("/")
@@ -193,8 +227,21 @@ private fun AccountsLibrariesContent(
                         user = user,
                         offline = offline,
                         wide = wide,
+                        server = current,
+                        showingNow = others.isNotEmpty(),
+                        onNameAndColour = if (canNameServers && current != null) {
+                            { naming = current }
+                        } else null,
                         onAccount = { navigator.push(AccountHubScreen()) },
                         onLogout = { confirmLogout = true },
+                    )
+                }
+                others.forEach { server ->
+                    OtherServerCard(
+                        server = server,
+                        onSwitch = { onSwitchTo(server) },
+                        onNameAndColour = { naming = server },
+                        onLogOut = { confirmLogOutOf = server },
                     )
                 }
                 if (localVm != null) LocalLibraryCards(
@@ -223,15 +270,19 @@ private fun AccountsLibrariesContent(
                 AddChoice(
                     icon = Icons.Default.Dns,
                     title = stringResource(
-                        if (hasKomga) Res.string.accounts_switch_server else Res.string.accounts_add_komga
+                        if (hasKomga) Res.string.accounts_add_server else Res.string.accounts_add_komga
                     ),
-                    description = if (hasKomga) stringResource(Res.string.accounts_switch_server_desc, host)
-                    else stringResource(Res.string.accounts_add_komga_desc),
+                    description = if (hasKomga) {
+                        stringResource(Res.string.accounts_add_server_desc, current?.name ?: host)
+                    } else stringResource(Res.string.accounts_add_komga_desc),
                     komga = true,
                 ) {
                     adding = false
-                    // one Komga server at a time: the sign-in screen is where a server is added
-                    if (hasKomga) confirmSwitch = true else onLogout()
+                    // fork (several servers, step 1): the server used now stays signed in while another is added;
+                    // without one, the sign-in screen is where a server is added
+                    if (hasKomga && canNameServers) onAddServer()
+                    else if (hasKomga) confirmSwitch = true
+                    else onLogout()
                 }
                 if (localVm != null) {
                     AddChoice(
@@ -259,6 +310,26 @@ private fun AccountsLibrariesContent(
             onDialogDismiss = { confirmSwitch = false },
         )
     }
+    naming?.let { server ->
+        NameColourDialog(
+            shownName = server.name ?: server.url.substringAfter("://").substringBefore("/"),
+            currentName = server.name,
+            currentColour = server.colour,
+            taken = servers.filter { it.id != server.id }.mapNotNull { it.name },
+            onSave = { name, colour -> onServerLook(server, name, colour); naming = null },
+            onDismiss = { naming = null },
+        )
+    }
+    confirmLogOutOf?.let { server ->
+        ConfirmationDialog(
+            title = stringResource(Res.string.settings_navigation_log_out),
+            body = stringResource(Res.string.accounts_log_out_of_body, server.name ?: server.url),
+            buttonConfirm = stringResource(Res.string.settings_navigation_log_out),
+            buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
+            onDialogConfirm = { onLogOutOf(server); confirmLogOutOf = null },
+            onDialogDismiss = { confirmLogOutOf = null },
+        )
+    }
     if (confirmLogout) {
         ConfirmationDialog(
             title = stringResource(Res.string.settings_navigation_log_out),
@@ -278,10 +349,15 @@ private fun KomgaCard(
     user: KomgaUser,
     offline: Boolean,
     wide: Boolean,
+    server: OfflineMediaServer?,
+    showingNow: Boolean,
+    onNameAndColour: (() -> Unit)?,
     onAccount: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val libraries = vm.komgaLibraries.collectAsState().value
+    // fork (several servers, step 1): the server's colour marks the card and its libraries
+    val colour = lookColour(server?.colour, server?.id?.value ?: host)
     val hidden = vm.hidden.collectAsState().value
     val counts = vm.counts.collectAsState().value
     val hideTools = LocalHideLibraryTools.current
@@ -295,24 +371,26 @@ private fun KomgaCard(
     Surface(
         shape = cornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(if (showingNow) 2.dp else 1.dp, if (showingNow) colour else MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                LookBadge(colour, Icons.Default.Dns)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(host, style = MaterialTheme.typography.titleMedium)
+                    Text(server?.name ?: host, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (offline) stringResource(Res.string.settings_account_offline_mode)
-                        else listOfNotNull(
-                            user.email,
-                            if (isAdmin) stringResource(Res.string.accounts_admin) else null
+                        listOfNotNull(
+                            host.takeIf { server?.name != null },
+                            if (offline) stringResource(Res.string.settings_account_offline_mode) else user.email,
+                            if (isAdmin && !offline) stringResource(Res.string.accounts_admin) else null
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TypeTag(Icons.Default.Dns, stringResource(Res.string.accounts_tag_komga), komga = true)
+                if (showingNow) StatusTag(stringResource(Res.string.accounts_showing_now), strong = true)
+                else TypeTag(Icons.Default.Dns, stringResource(Res.string.accounts_tag_komga), komga = true)
             }
 
             if (libraries.isNotEmpty()) {
@@ -324,6 +402,7 @@ private fun KomgaCard(
                             row.forEach { library ->
                                 LibraryLine(
                                     library = library,
+                                    colour = colour,
                                     shown = library.id !in hidden,
                                     counts = counts[library.id],
                                     actions = if (showMenu) actions else null,
@@ -347,6 +426,9 @@ private fun KomgaCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (onNameAndColour != null) {
+                    OutlinedButton(onClick = onNameAndColour) { Text(stringResource(Res.string.looks_name_and_colour)) }
+                }
                 if (isAdmin && !offline && !hideTools) {
                     OutlinedButton(onClick = vm::scanAll) { Text(stringResource(Res.string.library_scan_files)) }
                 }
@@ -362,6 +444,7 @@ private fun KomgaCard(
 @Composable
 private fun LibraryLine(
     library: KomgaLibrary,
+    colour: Color,
     shown: Boolean,
     counts: Pair<Int, Int>?,
     actions: LibraryMenuActions?,
@@ -379,6 +462,8 @@ private fun LibraryLine(
             onCheckedChange = onShownChange,
             modifier = Modifier.semantics { contentDescription = showLabel },
         )
+        // fork (several servers, step 1): a ring in the server's colour (grey when switched off)
+        LookDot(if (shown) colour else MaterialTheme.colorScheme.outlineVariant, ring = true)
         Column(Modifier.weight(1f)) {
             Text(
                 library.name,
@@ -412,6 +497,76 @@ private fun LibraryLine(
             }
         }
     }
+}
+
+/**
+ * fork (several servers, step 1): another server a sign-in is kept for. Its libraries show once switched to (step 1
+ * shows one server at a time).
+ */
+@Composable
+private fun OtherServerCard(
+    server: OfflineMediaServer,
+    onSwitch: () -> Unit,
+    onNameAndColour: () -> Unit,
+    onLogOut: () -> Unit,
+) {
+    val host = server.url.substringAfter("://").substringBefore("/")
+    val colour = lookColour(server.colour, server.id.value)
+    val name = server.name ?: host
+    Surface(
+        shape = cornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                LookBadge(colour, Icons.Default.Dns)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        listOfNotNull(host.takeIf { server.name != null }, server.username).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                StatusTag(stringResource(Res.string.accounts_signed_in), strong = false)
+            }
+            Text(
+                stringResource(Res.string.accounts_not_shown_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                onClick = onSwitch,
+                colors = ButtonDefaults.buttonColors(containerColor = colour, contentColor = OnLookColour),
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(Res.string.accounts_switch_to, name)) }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(onClick = onNameAndColour) { Text(stringResource(Res.string.looks_name_and_colour)) }
+                OutlinedButton(onClick = onLogOut) {
+                    Text(stringResource(Res.string.accounts_log_out), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+    }
+}
+
+/** "Showing now" (the server shown) or "Signed in" (another one) in a card's top right corner. */
+@Composable
+private fun StatusTag(label: String, strong: Boolean) {
+    val container = if (strong) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
+    val content = if (strong) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    Text(
+        label,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Medium,
+        color = content,
+        modifier = Modifier.background(container, cornerShape(50.dp)).padding(horizontal = 10.dp, vertical = 3.dp),
+    )
 }
 
 /** Komga in the accent's container colour, this device in the secondary one. */
