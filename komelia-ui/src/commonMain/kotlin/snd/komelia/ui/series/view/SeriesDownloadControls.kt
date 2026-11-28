@@ -9,7 +9,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.foundation.layout.Box
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_next_count
 import snd.komelia.ui.settings.offline.downloads.DEFAULT_KEEP_NEXT
@@ -18,19 +17,15 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_nex
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_keep_next
 import snd.komelia.ui.common.components.SwitchWithLabel
 import snd.komelia.ui.LocalViewModelFactory
-import androidx.compose.foundation.layout.FlowRow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_unread_confirm
 import org.jetbrains.compose.resources.pluralStringResource
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_download_unread
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
-import snd.komelia.ui.common.components.ElevatedButton
+import snd.komelia.ui.common.components.RoundIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,9 +54,9 @@ import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.DownloadConfirmationDialog
 
 /**
- * Series page counterpart of the book page's download buttons: how many books are downloaded, plus
- * "Download series" (while any book isn't downloaded) and "Delete downloaded series" (once any is).
- * Uses the same actions and confirmations as the series actions menu.
+ * The series page's row of actions: [leading] (the Read button), then Download as a round icon with a menu
+ * ("x of y downloaded", Download series, Download unread, Delete downloaded series) and [trailing] (Find details);
+ * the experimental "keep next" switch under the row. Uses the same actions and confirmations as the series menu.
  */
 @Composable
 fun SeriesDownloadControls(
@@ -70,14 +65,18 @@ fun SeriesDownloadControls(
     downloadedBooksCount: Int?,
     unavailable: Boolean,
     modifier: Modifier = Modifier,
+    leading: @Composable () -> Unit = {},
+    trailing: @Composable () -> Unit = {},
+    below: @Composable () -> Unit = {},
 ) {
     // fork: a local series is its own files: nothing to download or delete
-    if (!LocalOfflineAvailable.current || downloadedBooksCount == null || isLocalLibrary(series.libraryId)) return
+    val offered = LocalOfflineAvailable.current && downloadedBooksCount != null && !isLocalLibrary(series.libraryId)
+    val downloaded = downloadedBooksCount ?: 0
     val isOffline = LocalOfflineMode.current.collectAsState().value
     // downloading needs the server
     val serverUnreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
-    val canDownload = !isOffline && !serverUnreachable && !unavailable && downloadedBooksCount < series.booksCount
-    val canDelete = downloadedBooksCount > 0
+    val canDownload = offered && !isOffline && !serverUnreachable && !unavailable && downloaded < series.booksCount
+    val canDelete = offered && downloaded > 0
     // unread = not finished (unread or in progress); only offered when it differs from the whole series
     val unreadCount = series.booksUnreadCount + series.booksInProgressCount
     val canDownloadUnread = canDownload && actions.downloadUnread != null &&
@@ -85,8 +84,7 @@ fun SeriesDownloadControls(
     val keepNext = LocalViewModelFactory.current.getKeepNextDownloader()
     // experimental: only once switched on in Settings > Experimental
     val keepNextEnabled = keepNext?.enabled?.collectAsState()?.value == true
-    val showKeepNext = keepNext != null && keepNextEnabled && !isOffline && !unavailable
-    if (!canDownload && !canDelete && !showKeepNext) return
+    val showKeepNext = offered && keepNext != null && keepNextEnabled && !isOffline && !unavailable
 
     var showDownloadUnreadDialog by remember { mutableStateOf(false) }
     if (showDownloadUnreadDialog) {
@@ -122,7 +120,70 @@ fun SeriesDownloadControls(
         )
     }
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Read, Download and Find details in one row; [below] (the title of the book Read opens) under it
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            leading()
+            if (canDownload || canDelete) {
+                var menuOpen by remember { mutableStateOf(false) }
+                val allDownloaded = downloaded >= series.booksCount
+                Box {
+                    RoundIconButton(
+                        icon = if (allDownloaded) Icons.Default.DownloadDone else Icons.Default.Download,
+                        label = stringResource(
+                            if (allDownloaded) Res.string.series_download_menu_done else Res.string.series_download_menu
+                        ),
+                        onClick = { menuOpen = true },
+                    )
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        if (canDelete) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(
+                                            Res.string.series_downloaded_count, downloaded, series.booksCount
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                },
+                                enabled = false,
+                                onClick = {},
+                            )
+                        }
+                        if (canDownload) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.series_download)) },
+                                leadingIcon = { Icon(Icons.Default.Download, null) },
+                                onClick = { menuOpen = false; showDownloadDialog = true },
+                            )
+                        }
+                        if (canDownloadUnread) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.series_download_unread)) },
+                                leadingIcon = { Icon(Icons.Default.Download, null) },
+                                onClick = { menuOpen = false; showDownloadUnreadDialog = true },
+                            )
+                        }
+                        if (canDelete) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(Res.string.series_delete_downloaded),
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
+                                },
+                                onClick = { menuOpen = false; showDeleteDialog = true },
+                            )
+                        }
+                    }
+                }
+            }
+            trailing()
+        }
+        below()
         if (showKeepNext && keepNext != null) {
             val keptCount = keepNext.keepSeries.collectAsState().value[series.id.value]
             val count = keptCount ?: DEFAULT_KEEP_NEXT
@@ -155,65 +216,6 @@ fun SeriesDownloadControls(
                         )
                     }
                 }
-            }
-        }
-        // one "Download" button with a menu instead of up to three buttons; the count sits next to it
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            var menuOpen by remember { mutableStateOf(false) }
-            val allDownloaded = downloadedBooksCount >= series.booksCount
-            Box {
-                ElevatedButton(onClick = { menuOpen = true }) {
-                    Icon(
-                        if (allDownloaded) Icons.Default.DownloadDone else Icons.Default.Download,
-                        contentDescription = null,
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        stringResource(
-                            if (allDownloaded) Res.string.series_download_menu_done
-                            else Res.string.series_download_menu
-                        )
-                    )
-                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    if (canDownload) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.series_download)) },
-                            leadingIcon = { Icon(Icons.Default.Download, null) },
-                            onClick = { menuOpen = false; showDownloadDialog = true },
-                        )
-                    }
-                    if (canDownloadUnread) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.series_download_unread)) },
-                            leadingIcon = { Icon(Icons.Default.Download, null) },
-                            onClick = { menuOpen = false; showDownloadUnreadDialog = true },
-                        )
-                    }
-                    if (canDelete) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(Res.string.series_delete_downloaded),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                            onClick = { menuOpen = false; showDeleteDialog = true },
-                        )
-                    }
-                }
-            }
-            if (canDelete) {
-                Text(
-                    stringResource(Res.string.series_downloaded_count, downloadedBooksCount, series.booksCount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }

@@ -1971,4 +1971,8 @@
     <string name="details_page_of">Page %1$d of %2$d</string>
     <string name="details_last_read">last %1$s</string>
     <string name="find_details_button">Find details</string>
+    <string name="series_tab_details">Details</string>
+    <string name="series_next_label_up_next">Up next</string>
+    <string name="series_next_label_reading">Reading</string>
+    <string name="series_next_label_again">Again</string>
 </resources>

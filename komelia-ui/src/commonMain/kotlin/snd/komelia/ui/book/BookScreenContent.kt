@@ -44,6 +44,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Delete
+import snd.komelia.ui.common.components.RoundIconButton
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
@@ -356,12 +358,14 @@ private const val LARGE_BOOK_BYTES = 500L * 1024 * 1024
 @Composable
 fun DeleteDownloadedButton(book: KomeliaBook, onDelete: () -> Unit) {
     var confirmDelete by remember { mutableStateOf(false) }
-    ElevatedButton(
+    // fork: a round icon in the Read button's row, like Download and Find details
+    RoundIconButton(
+        icon = Icons.Default.Delete,
+        label = stringResource(Res.string.book_delete_downloaded),
         onClick = { confirmDelete = true },
-        border = BorderStroke(2.dp, MaterialTheme.colorScheme.errorContainer)
-    ) {
-        Text(stringResource(Res.string.book_delete_downloaded))
-    }
+        tint = MaterialTheme.colorScheme.error,
+        border = MaterialTheme.colorScheme.errorContainer,
+    )
     if (confirmDelete) ConfirmationDialog(
         body = stringResource(Res.string.book_delete_downloaded_confirm, book.metadata.title),
         buttonConfirm = stringResource(Res.string.book_delete_downloaded),
@@ -383,42 +387,31 @@ fun DownloadButton(
         downloadEvents?.filter { it.bookId == book.id }?.collect { downloadEvent = it }
     }
 
-    ElevatedButton(
-        enabled = downloadEvent == null,
+    // fork: a round icon in the Read button's row; a ring around it while downloading
+    val event = downloadEvent
+    RoundIconButton(
+        icon = Icons.Default.Download,
+        label = stringResource(Res.string.book_download),
         onClick = { showDownloadConfirmation = true },
-        modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
-        elevation = null
-    ) {
-        when (val event = downloadEvent) {
-            is DownloadEvent.BookDownloadProgress -> {
-                Box(
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(
-                        progress = { event.completed / event.total.toFloat() },
-                        color = MaterialTheme.colorScheme.tertiary,
-                        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(24.dp),
-                    )
-                    Icon(
-                        imageVector = Icons.Default.Download,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+        enabled = event == null,
+        content = if (event is DownloadEvent.BookDownloadProgress) {
+            {
+                CircularProgressIndicator(
+                    progress = { event.completed / event.total.toFloat() },
+                    color = MaterialTheme.colorScheme.tertiary,
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(30.dp),
+                )
+                Icon(
+                    imageVector = Icons.Default.Download,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(18.dp),
+                )
             }
-
-            else -> {
-                Icon(Icons.Default.Download, null)
-            }
-        }
-        Spacer(Modifier.width(3.dp))
-        Text(stringResource(Res.string.book_download))
-
-
-    }
+        } else null,
+    )
 
     if (showDownloadConfirmation) {
 

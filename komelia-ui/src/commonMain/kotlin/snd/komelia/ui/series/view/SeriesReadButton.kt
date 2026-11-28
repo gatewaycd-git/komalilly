@@ -19,6 +19,14 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_read_con
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_read_start
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_read_start_number
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_next_label_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_next_label_reading
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_next_label_up_next
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.common.BookReadButton
 import snd.komelia.ui.common.cards.isUnavailableOffline
@@ -36,6 +44,8 @@ fun SeriesReadButton(
     onRefresh: suspend () -> Unit,
     onRead: (KomeliaBook, markProgress: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    /** fork: false when the book's title goes elsewhere ([SeriesNextReadTitle] under a row of buttons) */
+    showTitle: Boolean = true,
 ) {
     // re-check whenever the page is shown again, e.g. coming back from the reader
     LaunchedEffect(Unit) { onRefresh() }
@@ -62,13 +72,40 @@ fun SeriesReadButton(
             onIncognitoRead = { onRead(book, false) },
             label = label,
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = book.metadata.title,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (showTitle) {
+            Spacer(Modifier.height(4.dp))
+            SeriesNextReadTitle(nextRead)
+        }
     }
+}
+
+/**
+ * fork: which book the Read button opens, under the button (or under its row of buttons): "Up next: …", "Reading: …"
+ * or "Again: …", the label in bold and some space below so it doesn't run into the description.
+ */
+@Composable
+fun SeriesNextReadTitle(nextRead: NextRead?) {
+    val book = nextRead?.book ?: return
+    if (book.deleted || isUnavailableOffline(book) || !readIsSupported(book)) return
+    val label = stringResource(
+        when (nextRead.kind) {
+            NextRead.Kind.START -> Res.string.series_next_label_up_next
+            NextRead.Kind.CONTINUE -> Res.string.series_next_label_reading
+            NextRead.Kind.AGAIN -> Res.string.series_next_label_again
+        }
+    )
+    Text(
+        text = buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary)) {
+                append(label)
+            }
+            append("  ")
+            append(book.metadata.title)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+    )
 }

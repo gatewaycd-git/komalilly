@@ -265,6 +265,8 @@ class SeriesViewModel(
 
     enum class SeriesTab {
         BOOKS,
+        /** fork: the series' details (About, People, Tags, Links), in the layout picked in Appearance */
+        DETAILS,
         COLLECTIONS
     }
 

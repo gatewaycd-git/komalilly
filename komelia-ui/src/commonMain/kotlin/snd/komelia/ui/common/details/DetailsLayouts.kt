@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,18 +72,19 @@ private val BandOverlap = 36.dp
 @Composable
 fun DetailsSourceTag(source: LibrarySource, onClick: () -> Unit) {
     if (LocalDetailsLayout.current == DetailsLayout.BAND) return
-    LibrarySourcePills(source, Modifier.clip(CircleShape).clickable(onClick = onClick).cursorForHand())
+    LibrarySourcePills(source, Modifier.clickable(onClick = onClick).cursorForHand())
 }
 
 /**
- * The line above the title, beside the cover: where it comes from ([DetailsSourceTag]) on the left and the page's
- * [actions] (the menu, edit) on the right.
+ * Beside the cover, above the title: the page's [actions] (the menu, then edit when it shows) at the top, then where
+ * it comes from ([DetailsSourceTag]).
  */
 @Composable
 fun DetailsTopLine(source: LibrarySource, onSourceClick: () -> Unit, actions: @Composable RowScope.() -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Box(Modifier.weight(1f)) { DetailsSourceTag(source, onSourceClick) }
-        actions()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // the icon buttons' own padding would push them in from the cover; pull the row back to line up
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.offset(x = (-12).dp)) { actions() }
+        DetailsSourceTag(source, onSourceClick)
     }
 }
 

@@ -74,6 +74,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_books
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_collections
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_details
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
@@ -198,19 +199,23 @@ fun SeriesContent(
                                     mangaBakaState = mangaBaka,
                                     onLibraryClick = onLibraryClick
                                 )
-                                SeriesReadButton(
-                                    nextRead = nextRead,
-                                    onRefresh = onRefreshNextRead,
-                                    onRead = onBookReadClick,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                )
-                                // same "x of y downloaded" + download/delete buttons as the regular series header
+                                // the same row as the regular series header: Read, Download, Find details
                                 SeriesDownloadControls(
                                     series = series,
                                     actions = seriesMenuActions,
                                     downloadedBooksCount = downloadedBooksCount,
                                     unavailable = series.deleted || library.unavailable,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                    leading = {
+                                        SeriesReadButton(
+                                            nextRead = nextRead,
+                                            onRefresh = onRefreshNextRead,
+                                            onRead = onBookReadClick,
+                                            showTitle = false,
+                                        )
+                                    },
+                                    trailing = { FindDetailsSeriesButton(series) },
+                                    below = { SeriesNextReadTitle(nextRead) },
                                 )
                             }
                         } else {
@@ -232,7 +237,8 @@ fun SeriesContent(
                         TabRow(
                             currentTab = currentTab,
                             onTabChange = onTabChange,
-                            showCollectionsTab = collectionsState.collections.isNotEmpty() && !booksData.selectionMode
+                            showTabs = !booksData.selectionMode,
+                            showCollectionsTab = collectionsState.collections.isNotEmpty(),
                         )
                     }
 
@@ -254,6 +260,12 @@ fun SeriesContent(
                             upNextReading = nextRead?.kind == SeriesViewModel.NextRead.Kind.CONTINUE,
                         )
 
+                        // fork: the details, behind their own tab so the books come first
+                        SeriesTab.DETAILS -> item(span = { GridItemSpan(maxLineSpan) }) {
+                            val details = seriesDetails(series, series.deleted || library.unavailable, onFilterClick)
+                            DetailsBody(details, Modifier.padding(top = 12.dp, bottom = 16.dp))
+                        }
+
                         SeriesTab.COLLECTIONS -> item(span = { GridItemSpan(maxLineSpan) }) {
                             SeriesCollectionsContent(
                                 collections = collectionsState.collections,
@@ -268,7 +280,7 @@ fun SeriesContent(
             }
 
             val gridFullSpansCount = remember(currentTab, booksLoadState) {
-                if (currentTab == SeriesTab.COLLECTIONS) return@remember 3
+                if (currentTab != SeriesTab.BOOKS) return@remember 3
 
                 val fullSpans = when (booksLoadState) {
                     is LoadState.Success<BooksData> -> if (booksLoadState.value.totalPages > 1) 4 else 3
@@ -566,23 +578,18 @@ fun Series(
         }
     }
     val actions: @Composable () -> Unit = {
-        // the main action: read (start / continue / again), above the download controls
-        SeriesReadButton(nextRead = nextRead, onRefresh = onRefreshNextRead, onRead = onRead)
-        // Find details beside Download, in plain sight (also in the series menu)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 10.dp),
-        ) {
-            SeriesDownloadControls(
-                series = series,
-                actions = seriesMenuActions,
-                downloadedBooksCount = downloadedBooksCount,
-                unavailable = unavailable,
-            )
-            FindDetailsSeriesButton(series)
-        }
+        // the main action: read (start / continue / again), then Download and Find details as round icons beside it
+        SeriesDownloadControls(
+            series = series,
+            actions = seriesMenuActions,
+            downloadedBooksCount = downloadedBooksCount,
+            unavailable = unavailable,
+            leading = {
+                SeriesReadButton(nextRead = nextRead, onRefresh = onRefreshNextRead, onRead = onRead, showTitle = false)
+            },
+            trailing = { FindDetailsSeriesButton(series) },
+            below = { SeriesNextReadTitle(nextRead) },
+        )
     }
     val summary: @Composable () -> Unit = {
         Box(Modifier.widthIn(max = page.readingWidth)) {
@@ -616,7 +623,6 @@ fun Series(
             }
         }
         if (compact) summary()
-        DetailsBody(details, Modifier.padding(bottom = 6.dp))
     }
 }
 
@@ -624,15 +630,14 @@ fun Series(
 private fun TabRow(
     currentTab: SeriesTab,
     onTabChange: (SeriesTab) -> Unit,
+    showTabs: Boolean,
     showCollectionsTab: Boolean,
 ) {
     val chipColors = AppFilterChipDefaults.filterChipColors()
     Column {
-        AnimatedVisibility(showCollectionsTab) {
+        // fork: Books | Details always (like Browse's Series | Books), Collections when the series is in any
+        AnimatedVisibility(showTabs) {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.clickable { onTabChange(SeriesTab.BOOKS) }) {
-
-                }
                 FilterChip(
                     onClick = { onTabChange(SeriesTab.BOOKS) },
                     selected = currentTab == SeriesTab.BOOKS,
@@ -641,6 +646,13 @@ private fun TabRow(
                     border = null,
                 )
                 FilterChip(
+                    onClick = { onTabChange(SeriesTab.DETAILS) },
+                    selected = currentTab == SeriesTab.DETAILS,
+                    label = { Text(stringResource(Res.string.series_tab_details)) },
+                    colors = chipColors,
+                    border = null,
+                )
+                if (showCollectionsTab) FilterChip(
                     onClick = { onTabChange(SeriesTab.COLLECTIONS) },
                     selected = currentTab == SeriesTab.COLLECTIONS,
                     label = { Text(stringResource(Res.string.series_tab_collections)) },
