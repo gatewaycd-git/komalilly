@@ -120,9 +120,10 @@ class MainScreenViewModel(
     val goesOnWithoutShown: StateFlow<Boolean> =
         shownDownButOthersAnswer.stateIn(screenModelScope, SharingStarted.Eagerly, false)
 
-    private val savedServerList = savedServers?.all ?: flowOf(emptyList())
+    private val savedServerStates: StateFlow<List<OfflineMediaServer>> =
+        savedServers?.all ?: MutableStateFlow(emptyList())
     val serversInTrouble: StateFlow<ServersInTrouble> = combine(
-        serverConnections?.troubles ?: flowOf(emptyMap()), savedServerList, shownDownButOthersAnswer, this.serverUrl,
+        serverConnections?.troubles ?: flowOf(emptyMap()), savedServerStates, shownDownButOthersAnswer, this.serverUrl,
     ) { troubles, saved, shownDown, shown ->
         fun name(url: String) =
             saved.firstOrNull { it.url == url }?.name ?: url.substringAfter("://").substringBefore("/")
@@ -134,6 +135,12 @@ class MainScreenViewModel(
                 .map { name(it) }.sorted(),
         )
     }.stateIn(screenModelScope, SharingStarted.Eagerly, ServersInTrouble())
+
+    /** "Sign in" on the bar: the first server whose sign-in ran out. */
+    fun serverToSignInTo(): OfflineMediaServer? {
+        val urls = serverTroubles.value.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
+        return savedServerStates.value.filter { it.url in urls }.minByOrNull { it.name ?: it.url }
+    }
 
     /** "Try again" on the bar: every server is asked now. */
     val askServersAgain: () -> Unit = {

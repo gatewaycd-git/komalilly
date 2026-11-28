@@ -47,9 +47,11 @@ import snd.komga.client.user.KomgaUser
 fun PasswordChangeDialog(
     user: KomgaUser?,
     onDismiss: () -> Unit,
+    /** fork: the server the account is on; null: the one shown */
+    serverUrl: String? = null,
 ) {
     val viewModelFactory = LocalViewModelFactory.current
-    val vm = remember { viewModelFactory.getPasswordChangeDialogViewModel(user) }
+    val vm = remember { viewModelFactory.getPasswordChangeDialogViewModel(user, serverUrl) }
 
     PasswordChangeDialog(
         onPasswordChange = vm::changePassword,

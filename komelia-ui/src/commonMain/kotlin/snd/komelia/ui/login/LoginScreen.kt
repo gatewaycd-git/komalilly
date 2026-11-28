@@ -15,6 +15,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.ui.dialogs.ConfirmationDialog
+import kotlin.jvm.Transient
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_switch_account_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_switch_account_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_switch_account_confirm
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,9 +53,13 @@ import snd.komelia.ui.settings.SettingsScreenContainer
 
 /**
  * [addingServer] (fork, several servers): "Add another Komga server" from Settings: the form starts empty, and Back
- * returns to the server used before, which stays signed in.
+ * returns to the server used before, which stays signed in. [signInTo]: the server to sign in to again.
  */
-class LoginScreen(private val addingServer: Boolean = false) : Screen {
+class LoginScreen(
+    private val addingServer: Boolean = false,
+    @Transient
+    private val signInTo: OfflineMediaServer? = null,
+) : Screen {
 
     @Composable
     override fun Content() {
@@ -60,7 +70,7 @@ class LoginScreen(private val addingServer: Boolean = false) : Screen {
         val vm = rememberScreenModel(isOffline.value.toString()) { viewModelFactory.getLoginViewModel() }
         val hasLanPermission = hasLanPermission()
 
-        LaunchedEffect(Unit) { vm.initialize(hasLanPermission, addingServer) }
+        LaunchedEffect(Unit) { vm.initialize(hasLanPermission, addingServer, signInTo) }
         Column {
             PlatformTitleBar { }
             when (platform) {
@@ -117,6 +127,22 @@ class LoginScreen(private val addingServer: Boolean = false) : Screen {
                 onUse = viewModel::finishNaming,
             )
             return
+        }
+
+        // fork (several servers, step 6): one account per server: switch to the one typed?
+        viewModel.switchingAccount.collectAsState().value?.let { server ->
+            ConfirmationDialog(
+                title = stringResource(Res.string.login_switch_account_title),
+                body = stringResource(
+                    Res.string.login_switch_account_body,
+                    server.name ?: server.url,
+                    server.username.orEmpty(),
+                    viewModel.user.collectAsState().value,
+                ),
+                buttonConfirm = stringResource(Res.string.login_switch_account_confirm),
+                onDialogConfirm = { viewModel.switchAccount(true) },
+                onDialogDismiss = { viewModel.switchAccount(false) },
+            )
         }
 
         // fork (several servers, step 1): the other servers still signed in, one tap to switch to

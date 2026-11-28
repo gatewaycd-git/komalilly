@@ -70,6 +70,12 @@ class ExposedOfflineMediaServerRepository(
         }
     }
 
+    override suspend fun setPlainHttpAllowed(id: OfflineMediaServerId, allowed: Boolean) {
+        transaction {
+            serverTable.update({ serverTable.id.eq(id.value) }) { it[plainHttpAllowed] = allowed }
+        }
+    }
+
     override suspend fun get(id: OfflineMediaServerId): OfflineMediaServer {
         return find(id) ?: throw IllegalStateException("server id $id is not found")
     }
@@ -132,5 +138,6 @@ class ExposedOfflineMediaServerRepository(
         lastUsedDate = this[serverTable.lastUsedDate]?.let { Instant.fromEpochMilliseconds(it) },
         dataSyncDate = this[serverTable.dataSyncDate]?.let { Instant.fromEpochSeconds(it) },
         readProgressSyncDate = this[serverTable.readProgressSyncDate]?.let { Instant.fromEpochSeconds(it) },
+        plainHttpAllowed = this[serverTable.plainHttpAllowed],
     )
 }

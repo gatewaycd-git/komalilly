@@ -30,13 +30,13 @@ import snd.komelia.ui.strings.AppStrings
 import snd.komga.client.user.KomgaUser
 
 @Composable
-fun AccountSettingsContent(user: KomgaUser) {
+fun AccountSettingsContent(user: KomgaUser, serverUrl: String? = null) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         EmailDetails(user)
         RolesDetails(user)
-        PasswordDetails(user)
+        PasswordDetails(user, serverUrl)
     }
 }
 
@@ -73,7 +73,7 @@ private fun RolesDetails(user: KomgaUser) {
 }
 
 @Composable
-private fun PasswordDetails(user: KomgaUser) {
+private fun PasswordDetails(user: KomgaUser, serverUrl: String?) {
 
     var showPasswordDialog by remember { mutableStateOf(false) }
     FilledTonalButton(
@@ -83,7 +83,11 @@ private fun PasswordDetails(user: KomgaUser) {
         Text(stringResource(Res.string.settings_account_change_password))
     }
     if (showPasswordDialog) {
-        PasswordChangeDialog(user = user, onDismiss = { showPasswordDialog = false })
+        PasswordChangeDialog(
+            user = user,
+            onDismiss = { showPasswordDialog = false },
+            serverUrl = serverUrl,
+        )
     }
 }
 

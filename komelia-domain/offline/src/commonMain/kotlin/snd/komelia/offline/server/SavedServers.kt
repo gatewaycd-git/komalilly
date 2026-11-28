@@ -51,6 +51,13 @@ class SavedServers(
         return servers.find(server.id) ?: server
     }
 
+    /** Whether plain http:// may be used for the server at [url]; nothing to do for one not known here yet. */
+    suspend fun setPlainHttpAllowed(url: String, allowed: Boolean) {
+        val server = servers.findByUrl(url) ?: return
+        servers.setPlainHttpAllowed(server.id, allowed)
+        refresh()
+    }
+
     /** Logged out of [url]: its sign-in is no longer kept (its name, colour and downloads stay). */
     suspend fun signedOut(url: String) {
         val server = servers.findByUrl(url) ?: return

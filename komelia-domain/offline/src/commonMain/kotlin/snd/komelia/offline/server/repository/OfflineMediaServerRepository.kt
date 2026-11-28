@@ -19,6 +19,8 @@ interface OfflineMediaServerRepository {
     suspend fun setDataSyncDate(id: OfflineMediaServerId, date: Instant)
     suspend fun setReadProgressSyncDate(id: OfflineMediaServerId, date: Instant)
 
+    suspend fun setPlainHttpAllowed(id: OfflineMediaServerId, allowed: Boolean)
+
     suspend fun get(id: OfflineMediaServerId): OfflineMediaServer
     suspend fun find(id: OfflineMediaServerId): OfflineMediaServer?
     suspend fun findAll(): List<OfflineMediaServer>

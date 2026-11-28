@@ -4,6 +4,7 @@ package snd.komelia
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komga.client.library.KomgaLibrary
@@ -28,6 +29,12 @@ class ServerLibraries(
     /** [of] the server shown, following every change. */
     val shown: Flow<List<KomgaLibrary>> = if (savedServers == null) follow(allLibraries, shownUrl)
     else combine(allLibraries, shownUrl, savedServers) { _, url, _ -> of(url) }
+
+    /** The libraries of every server signed in to and of the one shown, by address, following every change. */
+    val byServer: Flow<Map<String, List<KomgaLibrary>>> =
+        combine(allLibraries, shownUrl, savedServers ?: flowOf(emptyList())) { _, shown, saved ->
+            (saved.filter { it.signedIn }.map { it.url } + shown).distinct().associateWith { of(it) }
+        }
 
     private fun follow(libraries: StateFlow<List<KomgaLibrary>>, url: StateFlow<String>) =
         combine(libraries, url) { _, shown -> of(shown) }

@@ -58,6 +58,8 @@ import snd.komga.client.user.KomgaUserId
 import kotlin.time.Instant
 
 class NoopOfflineMediaServerRepository : OfflineMediaServerRepository {
+    override suspend fun setPlainHttpAllowed(id: OfflineMediaServerId, allowed: Boolean) = Unit
+
     override suspend fun save(server: OfflineMediaServer) {
     }
 
@@ -844,6 +846,8 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
 
     override suspend fun putOfflineMode(offline: Boolean) {
     }
+
+    override suspend fun goOfflineForNow() = Unit
 
     override fun getUserId(): Flow<KomgaUserId> {
         return flowOf(KomgaUserId("123"))

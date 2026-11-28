@@ -3,6 +3,9 @@ package snd.komelia.ui
 
 import kotlinx.coroutines.flow.flow
 import snd.komelia.ServerLibraries
+import snd.komelia.api.RemoteUserApi
+import snd.komelia.komga.api.KomgaUserApi
+import snd.komelia.offline.server.ServerConnection
 import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsSheetViewModel.SaveBlock as FindDetailsBlock
 import kotlinx.coroutines.flow.stateIn
@@ -631,15 +634,27 @@ class ViewModelFactory(
     )
 
 
-    fun getAccountViewModel(): AccountSettingsViewModel {
-        val user = requireNotNull(dependencies.komgaSharedState.authenticatedUser.value)
-        return AccountSettingsViewModel(user)
+    /** fork (several servers, step 6): the account on the server at [serverUrl] (null: the one shown) */
+    fun getAccountViewModel(serverUrl: String? = null): AccountSettingsViewModel {
+        val user = connectionOf(serverUrl)?.user?.value ?: dependencies.komgaSharedState.authenticatedUser.value
+        return AccountSettingsViewModel(requireNotNull(user))
     }
 
-    fun getAuthenticationActivityViewModel(forMe: Boolean): AuthenticationActivityViewModel {
+    /** The connection of a server that isn't the one shown; null for that one. */
+    private fun connectionOf(serverUrl: String?): ServerConnection? = serverUrl
+        ?.let { dependencies.offlineDependencies?.serverConnections?.all?.value?.get(it) }
+        ?.takeUnless { it.isShown }
+
+    private fun userApiOf(serverUrl: String?): KomgaUserApi =
+        connectionOf(serverUrl)?.let { RemoteUserApi(it.clients.userClient()) } ?: komgaApi.userApi
+
+    fun getAuthenticationActivityViewModel(
+        forMe: Boolean,
+        serverUrl: String? = null,
+    ): AuthenticationActivityViewModel {
         return AuthenticationActivityViewModel(
             forMe,
-            komgaApi.userApi,
+            userApiOf(serverUrl),
             dependencies.appNotifications
         )
     }
@@ -649,9 +664,9 @@ class ViewModelFactory(
         return UsersViewModel(dependencies.appNotifications, komgaApi.userApi, user)
     }
 
-    fun getPasswordChangeDialogViewModel(user: KomgaUser?) = PasswordChangeDialogViewModel(
+    fun getPasswordChangeDialogViewModel(user: KomgaUser?, serverUrl: String? = null) = PasswordChangeDialogViewModel(
         dependencies.appNotifications,
-        komgaApi.userApi,
+        userApiOf(serverUrl),
         user
     )
 
@@ -706,6 +721,8 @@ class ViewModelFactory(
         bookApi = komgaApi.bookApi,
         notifications = dependencies.appNotifications,
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
+        connections = dependencies.offlineDependencies?.serverConnections,
+        heartbeat = dependencies.serverHeartbeat,
     )
 
     fun getLocalLibrariesViewModel(): LocalLibrariesViewModel {

@@ -15,11 +15,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_ad
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_row_desc
-import snd.komelia.http.needsPlainHttp
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_desc
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_off_title
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_off_body
 import androidx.compose.foundation.layout.size
 import snd.komelia.ui.common.cards.BookImageCard
 import androidx.compose.ui.text.font.FontFamily
@@ -357,6 +352,35 @@ private fun OfflineModeSwitch(vm: OfflineSettingsViewModel) {
     )
 }
 
+/** fork (several servers, step 6): the account pages of a server that isn't the one shown. */
+class OtherAccountScreen(private val serverUrl: String, private val email: String) : Screen {
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        SettingsScreenContainer(stringResource(Res.string.settings_section_account)) {
+            HubGroup {
+                HubRow(
+                    title = email,
+                    description = stringResource(Res.string.settings_account_signed_in, serverUrl),
+                    onClick = null,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            HubGroup {
+                HubRow(
+                    stringResource(Res.string.settings_navigation_my_account),
+                    onClick = { navigator.push(AccountSettingsScreen(serverUrl)) }
+                )
+                RowDivider()
+                HubRow(
+                    stringResource(Res.string.settings_navigation_my_auth_activity),
+                    onClick = { navigator.push(AuthenticationActivityScreen(true, serverUrl)) }
+                )
+            }
+        }
+    }
+}
+
 /** Who you're signed in as, your account pages and logging out, and the account's switches. */
 class AccountHubScreen : Screen {
     @Composable
@@ -371,7 +395,6 @@ class AccountHubScreen : Screen {
         val offlineVm =
             if (offlineAvailable) rememberScreenModel { factory.getOfflineModeSettingsViewModel() } else null
         var confirmLogout by remember { mutableStateOf(false) }
-        var confirmPlainHttpOff by remember { mutableStateOf(false) }
 
         SettingsScreenContainer(stringResource(Res.string.settings_section_account)) {
             HubGroup {
@@ -411,39 +434,11 @@ class AccountHubScreen : Screen {
                     vm.useNewLookups.collectAsState().value,
                     { vm.setUseNewLookups(it) },
                 )
-                // plain http:// is refused unless this is on; turning it off with an http:// server logs out
-                RowDivider()
-                val serverUrl = vm.serverUrl.collectAsState().value
-                HubSwitchRow(
-                    stringResource(Res.string.settings_allow_plain_http),
-                    stringResource(Res.string.settings_allow_plain_http_desc),
-                    vm.allowPlainHttp.collectAsState().value,
-                    { allow ->
-                        if (!allow && needsPlainHttp(serverUrl)) confirmPlainHttpOff = true
-                        else vm.setAllowPlainHttp(allow)
-                    },
-                )
                 if (offlineVm != null) {
                     RowDivider()
                     OfflineModeSwitch(offlineVm)
                 }
             }
-        }
-        if (confirmPlainHttpOff) {
-            ConfirmationDialog(
-                title = stringResource(Res.string.settings_allow_plain_http_off_title),
-                body = stringResource(
-                    Res.string.settings_allow_plain_http_off_body,
-                    vm.serverUrl.collectAsState().value,
-                ),
-                buttonConfirm = stringResource(Res.string.settings_navigation_log_out),
-                buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
-                onDialogConfirm = {
-                    vm.setAllowPlainHttp(false)
-                    vm.logout()
-                },
-                onDialogDismiss = { confirmPlainHttpOff = false },
-            )
         }
         if (confirmLogout) {
             ConfirmationDialog(

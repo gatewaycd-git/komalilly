@@ -103,7 +103,7 @@ import snd.komelia.ui.topbar.OfflineBanner
 import snd.komelia.ui.topbar.ServerDownBanner
 import snd.komelia.ui.topbar.ServersInTrouble
 import snd.komelia.ui.topbar.ServersInTroubleBar
-import snd.komelia.ui.settings.accounts.AccountsLibrariesScreen
+import snd.komelia.ui.login.LoginScreen
 
 class MainScreen(
     private val defaultScreen: Screen = HomeScreen()
@@ -332,7 +332,7 @@ class MainScreen(
         ServersInTroubleBar(
             servers = servers,
             onTryAgain = vm.askServersAgain,
-            onSignIn = { navigator.parent?.push(AccountsLibrariesScreen()) },
+            onSignIn = { vm.serverToSignInTo()?.let { navigator.parent?.replaceAll(LoginScreen(true, it)) } },
             onDismiss = { dismissed = servers },
         )
     }

@@ -8,6 +8,12 @@ import snd.komga.client.user.KomgaUserId
 interface OfflineSettingsRepository {
     fun getOfflineMode(): Flow<Boolean>
     suspend fun putOfflineMode(offline: Boolean)
+
+    /**
+     * fork: offline by itself, because no server answered: not stored, so the app tries the servers again when it's
+     * started the next time. [putOfflineMode], either way, ends it.
+     */
+    suspend fun goOfflineForNow()
     fun getUserId(): Flow<KomgaUserId>
     suspend fun putUserId(userId: KomgaUserId)
 

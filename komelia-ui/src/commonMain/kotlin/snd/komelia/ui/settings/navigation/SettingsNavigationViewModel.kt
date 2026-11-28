@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.server.SavedServers
+import snd.komelia.offline.server.model.OfflineMediaServer
 import kotlinx.coroutines.flow.flowOf
 import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.settings.model.SettingsLayout
@@ -177,6 +178,8 @@ class SettingsNavigationViewModel(
             runCatching { savedServers?.signedOut(url) }
             forgetSignIn(url)
             komgaSharedState.reset()
+            // fork (several servers, step 6): the app goes on with another server signed in to
+            savedServers?.all?.value?.firstOrNull { it.signedIn }?.let { switchServer?.invoke(it.url, it.username) }
 
             when (platformType) {
                 MOBILE, DESKTOP -> rootNavigator.replaceAll(LoginScreen())
@@ -200,6 +203,11 @@ class SettingsNavigationViewModel(
             komgaSharedState.reset()
             rootNavigator.replaceAll(LoginScreen())
         }
+    }
+
+    /** fork (several servers, step 6): the sign-in ran out: the form with [server]'s address filled in. */
+    fun signInAgain(server: OfflineMediaServer) {
+        rootNavigator.replaceAll(LoginScreen(addingServer = true, signInTo = server))
     }
 
     /** "Add another Komga server": the sign-in form, empty; the server used now stays signed in. */

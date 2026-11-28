@@ -324,6 +324,7 @@ private class FakeServers : OfflineMediaServerRepository {
     override suspend fun setDataSyncDate(id: OfflineMediaServerId, date: kotlin.time.Instant) = unused()
     override suspend fun setReadProgressSyncDate(id: OfflineMediaServerId, date: kotlin.time.Instant) = unused()
     override suspend fun setLook(id: OfflineMediaServerId, name: String?, colour: Long?) = unused()
+    override suspend fun setPlainHttpAllowed(id: OfflineMediaServerId, allowed: Boolean) = unused()
     override suspend fun setSignIn(
         id: OfflineMediaServerId,
         username: String?,

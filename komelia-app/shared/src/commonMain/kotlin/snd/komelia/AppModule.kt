@@ -23,7 +23,9 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
+import snd.komelia.http.PlainHttpChoices
 import snd.komelia.http.PlainHttpGuard
+import snd.komelia.offline.server.model.OfflineMediaServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -118,9 +120,17 @@ abstract class AppModule {
         // plain http:// is refused unless the "Allow plain HTTP" setting is on (installed with config so every
         // client derived from these keeps the guard)
         val allowPlainHttp = appRepositories.settingsRepository.getAllowPlainHttp().stateIn(initScope)
+        // fork (several servers, step 6): each server its own choice, once the device's data is up
+        val knownServers = MutableStateFlow<List<OfflineMediaServer>>(
+            offlineRepositories?.mediaServerRepository?.findAll().orEmpty()
+        )
+        val plainHttp = PlainHttpChoices(
+            servers = { knownServers.value.associate { it.url to it.plainHttpAllowed } },
+            others = { allowPlainHttp.value },
+        )
         val guardPlainHttp: HttpClient.() -> HttpClient = {
             if (!enforcePlainHttpSetting) this
-            else config { install(PlainHttpGuard) { isAllowed = { allowPlainHttp.value } } }
+            else config { install(PlainHttpGuard) { isAllowed = plainHttp::isAllowed } }
         }
         // fork: covers live in the HTTP client's disk cache; "Keep more covers" makes it bigger (read at start-up)
         val coverCacheBytes =
@@ -242,6 +252,7 @@ abstract class AppModule {
                 clientsOf = { url -> clientsOf(url, ktorWithoutCache) },
             )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
         }
+        offlineModule?.savedServers?.all?.drop(1)?.onEach { knownServers.value = it }?.launchIn(initScope)
         // fork (upstream #124): progress read online is also kept on the device for kept books, as the signed-in user
         val progressMirror = offlineModule?.let { DeviceProgressMirror(it) { currentUserFlow.value?.id } }
         ownerUrls.owners = offlineModule?.itemOwners

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import snd.komga.client.user.KomgaUser
 import snd.komga.client.user.KomgaUserId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -74,6 +75,15 @@ class ServerConnections(
     val users: Flow<Map<String, KomgaUserId?>> = connections.flatMapLatest { all ->
         if (all.isEmpty()) flowOf(emptyMap())
         else combine(all.values.map { connection -> connection.user.map { connection.url to it?.id } }) { it.toMap() }
+    }.distinctUntilChanged()
+
+    /** The account on each server that answers now, by its address. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val accounts: Flow<Map<String, KomgaUser>> = connections.flatMapLatest { all ->
+        if (all.isEmpty()) flowOf(emptyMap())
+        else combine(all.values.map { connection -> connection.user.map { connection.url to it } }) { pairs ->
+            pairs.mapNotNull { (url, user) -> user?.let { url to it } }.toMap()
+        }
     }.distinctUntilChanged()
 
     /** Whether a server other than the one shown answers: the app then goes on while the shown one doesn't. */

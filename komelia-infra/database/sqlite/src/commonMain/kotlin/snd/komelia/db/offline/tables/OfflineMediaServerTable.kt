@@ -13,6 +13,7 @@ object OfflineMediaServerTable : Table("OFFLINE_MEDIA_SERVER") {
     val lastUsedDate = long("last_used_date").nullable()
     val dataSyncDate = long("data_sync_date").nullable()
     val readProgressSyncDate = long("read_progress_sync_date").nullable()
+    val plainHttpAllowed = bool("plain_http_allowed").nullable()
 
     override val primaryKey = PrimaryKey(id)
 }

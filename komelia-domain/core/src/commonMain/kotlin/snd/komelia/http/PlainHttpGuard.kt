@@ -15,7 +15,7 @@ class PlainHttpNotAllowedException(val url: String) :
     IOException("Plain HTTP is turned off; $url isn't an https:// address")
 
 class PlainHttpGuardConfig {
-    var isAllowed: () -> Boolean = { false }
+    var isAllowed: (Url) -> Boolean = { false }
 }
 
 /** Refuses every http:// request (except to this device) while [PlainHttpGuardConfig.isAllowed] is false. */
@@ -23,10 +23,28 @@ val PlainHttpGuard = createClientPlugin("PlainHttpGuard", ::PlainHttpGuardConfig
     val isAllowed = pluginConfig.isAllowed
     onRequest { request, _ ->
         val url = request.url
-        if (url.protocol == URLProtocol.HTTP && !isLoopback(url.host) && !isAllowed()) {
+        if (url.protocol == URLProtocol.HTTP && !isLoopback(url.host) && !isAllowed(url.build())) {
             throw PlainHttpNotAllowedException(url.buildString())
         }
     }
+}
+
+/**
+ * Plain HTTP per server (several servers, step 6): for a server known here its own choice counts, [others] for an
+ * address being signed in to for the first time, and for servers it was never chosen for.
+ */
+class PlainHttpChoices(
+    private val servers: () -> Map<String, Boolean?>,
+    private val others: () -> Boolean,
+) {
+    fun isAllowed(url: Url): Boolean {
+        val origin = originOf(url)
+        val chosen = servers().entries.firstOrNull { (address, _) -> originOf(address) == origin }?.value
+        return chosen ?: others()
+    }
+
+    private fun originOf(address: String) = runCatching { originOf(Url(address)) }.getOrNull()
+    private fun originOf(url: Url) = "${url.protocol.name}://${url.host.lowercase()}:${url.port}"
 }
 
 /** An address that is http:// and not this device, i.e. one the guard would refuse while plain HTTP is off. */

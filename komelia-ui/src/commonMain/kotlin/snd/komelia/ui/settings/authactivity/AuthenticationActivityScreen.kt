@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.authactivity
 
 import androidx.compose.material3.Text
@@ -18,13 +19,16 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.settings.SettingsScreenContainer
 
-class AuthenticationActivityScreen(val forMe: Boolean) : Screen {
-    override val key: ScreenKey = "SettingsAuthActivityScreen$forMe"
+/** [serverUrl] (fork): the server it's about; null: the one shown. */
+class AuthenticationActivityScreen(val forMe: Boolean, private val serverUrl: String? = null) : Screen {
+    override val key: ScreenKey = "SettingsAuthActivityScreen$forMe$serverUrl"
 
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel(forMe.toString()) { viewModelFactory.getAuthenticationActivityViewModel(forMe) }
+        val vm = rememberScreenModel("$forMe$serverUrl") {
+            viewModelFactory.getAuthenticationActivityViewModel(forMe, serverUrl)
+        }
         LaunchedEffect(forMe) { vm.initialize() }
 
         SettingsScreenContainer(stringResource(Res.string.settings_auth_activity_title)) {

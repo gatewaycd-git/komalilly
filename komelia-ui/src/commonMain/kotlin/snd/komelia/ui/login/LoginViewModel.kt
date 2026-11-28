@@ -29,6 +29,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import snd.komga.client.user.KomgaUser
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
@@ -100,6 +102,9 @@ class LoginViewModel(
     /** fork (several servers, step 1): the other servers a sign-in is kept for (the sign-in pages offer them). */
     val signedInElsewhere = MutableStateFlow<List<OfflineMediaServer>>(emptyList())
 
+    /** fork (several servers, step 6): the server signed in to as someone else, while it's asked whether to switch. */
+    val switchingAccount = MutableStateFlow<OfflineMediaServer?>(null)
+
     /** The names other servers have, not offered again as flowers. */
     val takenServerNames = MutableStateFlow<List<String>>(emptyList())
 
@@ -140,19 +145,26 @@ class LoginViewModel(
 
     /** An http:// address while plain HTTP is off: say so instead of trying. */
     private suspend fun refusePlainHttp(): Boolean {
-        if (!needsPlainHttp(url.value) || settingsRepository.getAllowPlainHttp().first()) return false
+        if (!needsPlainHttp(url.value)) return false
+        val known = savedServers?.findByUrl(url.value)?.plainHttpAllowed
+        if (known == true) return false
+        if (allowPlainHttp.value) {
+            // fork (several servers, step 6): this server's own choice; a new one gets it once signed in
+            savedServers?.setPlainHttpAllowed(url.value, true)
+            return false
+        }
         userLoginError.value = getString(Res.string.login_plain_http_off)
         mutableState.value = LoadState.Error(PlainHttpNotAllowedException(url.value))
         return true
     }
 
-    fun initialize(hasLanPermission: Boolean, addingServer: Boolean = false) {
+    fun initialize(hasLanPermission: Boolean, addingServer: Boolean = false, signInTo: OfflineMediaServer? = null) {
         this.hasLanPermission.value = hasLanPermission
 
         if (state.value !is Uninitialized) return
         loadSignedInElsewhere()
         if (addingServer) {
-            startAddingServer()
+            startAddingServer(signInTo)
             return
         }
 
@@ -197,11 +209,13 @@ class LoginViewModel(
     }
 
     /** fork (several servers, step 1): "Another Komga server": an empty form; Back returns to the server before. */
-    private fun startAddingServer() = screenModelScope.launch {
+    private fun startAddingServer(signInTo: OfflineMediaServer?) = screenModelScope.launch {
         val previousUrl = settingsRepository.getServerUrl().first()
         addingFrom.value = previousUrl to settingsRepository.getCurrentUser().first()
-        url.value = ""
-        user.value = ""
+        // fork (several servers, step 6): signing in again to a server whose sign-in ran out: its address filled in
+        url.value = signInTo?.url.orEmpty()
+        user.value = signInTo?.username.orEmpty()
+        signInTo?.plainHttpAllowed?.let { allowPlainHttp.value = it }
         mutableState.value = LoadState.Error(RuntimeException("Adding a server"))
     }
 
@@ -283,11 +297,35 @@ class LoginViewModel(
     fun loginWithCredentials() {
         screenModelScope.launch {
             userLoginError.value = null
-            if (refusePlainHttp()) return@launch
-            settingsRepository.putServerUrl(url.value)
-            settingsRepository.putCurrentUser(user.value)
-            tryUserLogin(user.value, password.value)
+            if (refusePlainHttp() || asksToSwitchAccount()) return@launch
+            signInWithCredentials()
         }
+    }
+
+    private suspend fun signInWithCredentials() {
+        settingsRepository.putServerUrl(url.value)
+        settingsRepository.putCurrentUser(user.value)
+        tryUserLogin(user.value, password.value)
+    }
+
+    /**
+     * fork (several servers, step 6): adding a server that's signed in to already, as someone else: there is one
+     * account per server, so it's asked whether to switch to the one typed. Takes the address as it's kept here.
+     */
+    private suspend fun asksToSwitchAccount(): Boolean {
+        if (addingFrom.value == null) return false
+        val known = savedServers?.all?.value.orEmpty().firstOrNull { it.signedIn && sameAddress(it.url, url.value) }
+            ?: return false
+        url.value = known.url
+        if (known.username.equals(user.value.trim(), ignoreCase = true)) return false
+        switchingAccount.value = known
+        return true
+    }
+
+    /** The answer to "Switch to this account instead?". */
+    fun switchAccount(confirmed: Boolean) {
+        switchingAccount.value = null
+        if (confirmed) screenModelScope.launch { signInWithCredentials() }
     }
 
     /** The naming step's choice: saved, then the app opens. */
@@ -407,7 +445,7 @@ class LoginViewModel(
         if (!settings.getAutoOfflineOnStartup().first()) return false
 
         return try {
-            settings.putOfflineMode(true)
+            settings.goOfflineForNow()
             settings.putUserId(user.id)
             serverHeartbeat?.markStartupOffline()
             komgaAuthState.setStateValues(user.toKomgaUser(), libraryApi.getLibraries())
@@ -422,6 +460,19 @@ class LoginViewModel(
         }
     }
 
+    /**
+     * fork (several servers, step 6): one server by two addresses (at home and from outside) is still one server:
+     * Komga's account ids are random, so the same one under another address signed in to means the same server.
+     */
+    private suspend fun refuseSecondAddress(user: KomgaUser) {
+        val address = settingsRepository.getServerUrl().first()
+        val known = offlineServerRepository?.findByUserId(user.id) ?: return
+        if (known.signedIn && !sameAddress(known.url, address)) {
+            secretsRepository.deleteCookie(address)
+            throw AlreadyAddedException(known)
+        }
+    }
+
     private suspend fun tryUserLogin(username: String?, password: String?) {
         try {
             tryLogin(username, password, byHand = true)
@@ -431,6 +482,8 @@ class LoginViewModel(
             logger.warn(e) { "Sign-in failed" }
             mutableState.value = LoadState.Error(e)
             userLoginError.value = when (e) {
+                is AlreadyAddedException ->
+                    getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> {
@@ -459,6 +512,7 @@ class LoginViewModel(
             if (username != null && password != null) userApi.getMe(username, password, true)
             else userApi.getMe()
 
+        if (byHand) refuseSecondAddress(user)
         val libraries = libraryApi.getLibraries()
         komgaAuthState.setStateValues(user, libraries)
         // fork (several servers, step 1): the sign-in is kept for this server; a new one gets the naming step.
@@ -466,7 +520,12 @@ class LoginViewModel(
         // is reading downloads, not a sign-in
         val offline = offlineSettingsRepository?.getOfflineMode()?.first() == true
         val server = savedServers?.takeUnless { offline }?.let { saved ->
-            runCatching { saved.signedIn(settingsRepository.getServerUrl().first(), user.email) }
+            runCatching {
+                val address = settingsRepository.getServerUrl().first()
+                saved.signedIn(address, user.email).also {
+                    if (byHand && needsPlainHttp(address)) saved.setPlainHttpAllowed(address, true)
+                }
+            }
                 .onFailure { logger.warn(it) { "Couldn't record the sign-in" } }
                 .getOrNull()
         }
@@ -478,6 +537,13 @@ class LoginViewModel(
         mutableState.value = LoadState.Success(Unit)
     }
 }
+
+/** A server that's signed in to already, reached by another address. */
+private class AlreadyAddedException(val server: OfflineMediaServer) : RuntimeException()
+
+/** Whether two addresses are the same but for capitals and a slash at the end. */
+internal fun sameAddress(one: String, other: String): Boolean =
+    one.trim().trimEnd('/').equals(other.trim().trimEnd('/'), ignoreCase = true)
 
 /** How long each other server gets to answer when the one used last doesn't (several servers, step 5). */
 private val OTHER_SERVER_ANSWERS_WITHIN = 8.seconds

@@ -10,6 +10,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_intro_short
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_servers
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local_one
 import snd.komelia.offline.user.model.OfflineUser
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
@@ -148,7 +149,9 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
                     // fork (several servers, step 1): the server's name when it has one
                     val url = vm.serverUrl.collectAsState().value
                     val servers = vm.savedServers?.all?.collectAsState()?.value.orEmpty()
-                    servers.firstOrNull { it.url == url }?.name
+                    val signedIn = servers.count { it.signedIn }
+                    if (signedIn > 1) stringResource(Res.string.accounts_sum_servers, signedIn)
+                    else servers.firstOrNull { it.url == url }?.name
                         ?: url.substringAfter("://").substringBefore("/").ifBlank { null }
                 }
             }
@@ -304,7 +307,7 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.settings_offline_mode_switch),
             stringResource(Res.string.settings_navigation_log_out),
             stringResource(Res.string.settings_use_new_lookups),
-            stringResource(Res.string.settings_allow_plain_http)))
+            stringResource(Res.string.accounts_plain_http)))
         addAll(e(SettingsSection.SERVER, stringResource(Res.string.settings_navigation_server_general),
             stringResource(Res.string.settings_navigation_server_users), stringResource(
                 Res.string.settings_navigation_server_media_management

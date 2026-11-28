@@ -4,6 +4,7 @@ package snd.komelia.http
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.get
+import io.ktor.http.Url
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +15,7 @@ import kotlin.test.assertTrue
 class PlainHttpGuardTest {
     private var allowed = false
     private val client = HttpClient(OkHttp) {
-        install(PlainHttpGuard) { isAllowed = { allowed } }
+        install(PlainHttpGuard) { isAllowed = { _ -> allowed } }
     }
 
     @Test
@@ -39,6 +40,30 @@ class PlainHttpGuardTest {
             val e = runCatching { client.get(url) }.exceptionOrNull()
             assertFalse(e is PlainHttpNotAllowedException, "$url was refused")
         }
+    }
+
+    @Test
+    fun `each server has its own choice, others follow the switch`() {
+        var others = false
+        val choices = PlainHttpChoices(
+            servers = {
+                mapOf("http://home.lan:25600" to true, "http://friend.lan:25600/" to false, "http://old.lan" to null)
+            },
+            others = { others },
+        )
+        fun allowed(address: String) = choices.isAllowed(Url(address))
+
+        assertTrue(allowed("http://home.lan:25600/api/v1/books"))
+        assertTrue(allowed("http://HOME.lan:25600/api/v1/books"))
+        assertFalse(allowed("http://friend.lan:25600/api/v1/books"))
+        assertFalse(allowed("http://home.lan:8080/"), "another port is another server")
+        assertFalse(allowed("http://old.lan/"), "never chosen: as the switch")
+        assertFalse(allowed("http://new.lan/"), "being signed in to: as the switch")
+
+        others = true
+        assertFalse(allowed("http://friend.lan:25600/"), "its own choice goes before the switch")
+        assertTrue(allowed("http://old.lan/"))
+        assertTrue(allowed("http://new.lan/"))
     }
 
     @Test

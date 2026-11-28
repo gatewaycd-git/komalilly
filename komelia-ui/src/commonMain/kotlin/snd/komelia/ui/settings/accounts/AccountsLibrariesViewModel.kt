@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
+import snd.komelia.heartbeat.ServerHeartbeat
+import snd.komelia.offline.server.ServerConnection
+import snd.komelia.offline.server.ServerConnections
+import snd.komga.client.user.KomgaUser
 import snd.komelia.ServerLibraries
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -45,10 +49,24 @@ class AccountsLibrariesViewModel(
     private val bookApi: KomgaBookApi,
     private val notifications: AppNotifications,
     private val taskEmitter: OfflineTaskEmitter?,
+    private val connections: ServerConnections? = null,
+    private val heartbeat: ServerHeartbeat? = null,
 ) : ScreenModel {
     /** The Komga (or downloaded) libraries, switched off ones included; local libraries have their own cards. */
-    val komgaLibraries: StateFlow<List<KomgaLibrary>> =
-        serverLibraries.shown.stateIn(screenModelScope, Eagerly, emptyList())
+    val librariesByServer: StateFlow<Map<String, List<KomgaLibrary>>> =
+        serverLibraries.byServer.stateIn(screenModelScope, Eagerly, emptyMap())
+
+    /** fork (several servers, step 6): who is signed in on each server that answers, and what else there is to say. */
+    val accounts: StateFlow<Map<String, KomgaUser>> =
+        (connections?.accounts ?: flowOf(emptyMap())).stateIn(screenModelScope, Eagerly, emptyMap())
+    val troubles: StateFlow<Map<String, ServerConnection.Trouble>> =
+        (connections?.troubles ?: flowOf(emptyMap())).stateIn(screenModelScope, Eagerly, emptyMap())
+
+    /** "Try again" on a card: every server is asked now. */
+    fun askAgain() {
+        connections?.wake()
+        heartbeat?.wake()
+    }
 
     val hidden: StateFlow<Set<KomgaLibraryId>> = settingsRepository.getHiddenLibraries()
         .map { ids -> ids.map { KomgaLibraryId(it) }.toSet() }
@@ -59,7 +77,7 @@ class AccountsLibrariesViewModel(
     val counts = mutableCounts.asStateFlow()
 
     init {
-        komgaLibraries.map { libraries -> libraries.map { it.id } }
+        librariesByServer.map { servers -> servers.values.flatten().map { it.id } }
             .distinctUntilChanged()
             .onEach { ids -> ids.forEach { loadCounts(it) } }
             .launchIn(screenModelScope)
@@ -84,10 +102,14 @@ class AccountsLibrariesViewModel(
     }
 
     /** "Scan library files" on the card: every library of the server, like Komga's "Scan all libraries". */
-    fun scanAll() = notifications.runCatchingToNotifications(screenModelScope) {
-        serverLibraries.ofShown().forEach { libraryApi.scan(it.id) }
+    fun scanAll(serverUrl: String) = notifications.runCatchingToNotifications(screenModelScope) {
+        serverLibraries.of(serverUrl).forEach { libraryApi.scan(it.id) }
         notifications.add(AppNotification.Normal("Launched library scan"))
     }
+
+    /** fork (several servers, step 6): plain http:// for one server; off also logs out of it (the caller does). */
+    fun setPlainHttp(saved: SavedServers?, server: OfflineMediaServer, allowed: Boolean) =
+        notifications.runCatchingToNotifications(screenModelScope) { saved?.setPlainHttpAllowed(server.url, allowed) }
 
     /** fork (several servers, step 1): names a server and sets its colour. */
     fun setServerLook(saved: SavedServers?, server: OfflineMediaServer, name: String, colour: Long) =

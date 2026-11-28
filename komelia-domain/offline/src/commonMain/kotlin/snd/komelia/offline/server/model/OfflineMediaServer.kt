@@ -28,4 +28,6 @@ data class OfflineMediaServer(
     val dataSyncDate: Instant? = null,
     /** Reading progress changed since then is still to be sent to this server. */
     val readProgressSyncDate: Instant? = null,
+    /** Whether plain http:// may be used for this server; null until chosen for it (V17). */
+    val plainHttpAllowed: Boolean? = null,
 )

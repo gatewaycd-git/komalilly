@@ -1852,12 +1852,11 @@
     <string name="settings_offline_komga_copy_description">Keeps the details of every Komga series and book on this device (no covers or pages), so All libraries can show Komga and local libraries together, and offline you can see everything, with books you haven't downloaded greyed out. Turning it off removes the copy; your downloads stay.</string>
     <!-- fork: Settings > Accounts & libraries -->
     <string name="accounts_libraries_title">Accounts &amp; libraries</string>
-    <string name="accounts_libraries_intro">Your Komga server and the folders on this device. Everything here shows up in the library menu.</string>
+    <string name="accounts_libraries_intro">Your Komga servers and the folders on this device. Everything here shows up in the library menu.</string>
     <string name="accounts_add">Add</string>
     <string name="accounts_add_komga">Komga account</string>
     <string name="accounts_add_komga_desc">Sign in to a Komga server to read and download its libraries</string>
     <string name="accounts_switch_server">Switch to another server</string>
-    <string name="accounts_switch_server_desc">Signs out of %1$s first</string>
     <string name="accounts_switch_server_body">This signs you out of %1$s and opens the sign-in screen. Your downloads and local libraries stay on this device.</string>
     <string name="accounts_add_local">Local library</string>
     <string name="accounts_add_local_desc">Pick a folder on this device</string>
@@ -1874,6 +1873,15 @@
     <string name="local_libraries_hidden_note">Switched off: hidden everywhere in this app. The folder, its files and your reading progress stay.</string>
     <string name="accounts_show_library">Show %1$s in the app</string>
     <string name="accounts_library_more">More for %1$s</string>
+    <string name="accounts_sum_servers">%1$d servers</string>
+    <string name="accounts_connected">Connected</string>
+    <string name="accounts_try_again">Try again</string>
+    <string name="accounts_plain_http">Allow plain http for this server</string>
+    <string name="accounts_plain_http_off_body">%1$s is only reached over plain http. Turning this off logs you out of it; your downloaded books stay.</string>
+    <string name="login_already_added">This is %1$s, which you're signed in to at %2$s. To use this address instead, log out of it there first.</string>
+    <string name="login_switch_account_title">Switch account?</string>
+    <string name="login_switch_account_body">You're signed in to %1$s as %2$s. Switch to %3$s instead? Downloads and reading progress of the other account stay on this device.</string>
+    <string name="login_switch_account_confirm">Switch account</string>
     <string name="accounts_sum_local_one">1 local library</string>
     <string name="accounts_sum_local">%1$d local libraries</string>
     <string name="accounts_libraries_intro_short">Komga and folders on this device</string>
@@ -1950,12 +1958,9 @@
     <string name="login_still_signed_in">Still signed in on this device</string>
     <string name="looks_from_label">From:</string>
     <string name="accounts_add_server">Another Komga server</string>
-    <string name="accounts_add_server_desc">Sign in to one more server. %1$s stays signed in, and switching back is one tap.</string>
-    <string name="accounts_showing_now">Showing now</string>
-    <string name="accounts_signed_in">Signed in</string>
+    <string name="accounts_add_server_desc">Sign in to one more server. %1$s stays signed in, and both are shown together.</string>
     <string name="accounts_log_out_shown_body">Log out of %1$s? Your downloaded books stay on this device, and other servers stay signed in.</string>
     <string name="accounts_switch_to">Switch to %1$s</string>
-    <string name="accounts_not_shown_note">Its libraries and switches show here once you switch to it.</string>
     <string name="accounts_log_out_of_body">This forgets the sign-in kept for %1$s on this device. Its name, colour and downloads stay.</string>
     <string name="appearance_details_layout">Series and book details</string>
     <string name="appearance_details_pills">Slim</string>
