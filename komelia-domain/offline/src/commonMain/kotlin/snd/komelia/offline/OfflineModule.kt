@@ -235,6 +235,11 @@ abstract class OfflineModule(
             offlineUserId: StateFlow<KomgaUserId>,
             offlineServerFlow: StateFlow<OfflineMediaServer?>,
             downloadedOnly: Boolean = true,
+            /**
+             * fork: where the account is read when listing libraries (the flows follow a moment late); null for a
+             * fixed account
+             */
+            currentAccount: (suspend () -> KomgaUserId)? = { repositories.offlineSettingsRepository.getUserId().first() },
         ) =
             OfflineKomgaApi(
             actuatorApi = OfflineActuatorApi(),
@@ -256,7 +261,11 @@ abstract class OfflineModule(
                 libraryRepository = repositories.libraryRepository,
                 mediaServer = offlineServerFlow,
                 offlineUserId = offlineUserId,
-                actions = actions
+                actions = actions,
+                currentUserId = currentAccount,
+                serverOf = if (currentAccount != null) {
+                    { repositories.mediaServerRepository.findByUserId(it) }
+                } else null,
             ),
             readListApi = OfflineReadListApi(),
             referentialApi = OfflineReferentialApi(
@@ -284,11 +293,26 @@ abstract class OfflineModule(
         val komgaApi = offlineApi(offlineUserId, offlineServerFlow)
         // fork: online "All libraries" with local libraries: the Komga copy and local libraries in one list, every
         // book included (all can be read: from Komga or from this device)
-        val copyKomgaApi = offlineApi(offlineUserId, offlineServerFlow, downloadedOnly = false)
+        // fork (several servers): read as the account signed in now, not the one last used offline (which can be
+        // another server's after switching)
+        val copyUserId: StateFlow<KomgaUserId> = authenticatedUser
+            .map { it?.id ?: OfflineUser.ROOT }
+            .stateIn(moduleScope, SharingStarted.Eagerly, OfflineUser.ROOT)
+        val copyServerFlow = copyUserId
+            .map { repositories.mediaServerRepository.findByUserId(it) }
+            .filterNotNull()
+            .stateIn(moduleScope, SharingStarted.Eagerly, null)
+        val copyKomgaApi = offlineApi(
+            copyUserId,
+            copyServerFlow,
+            downloadedOnly = false,
+            currentAccount = { authenticatedUser.value?.id ?: OfflineUser.ROOT },
+        )
         // fork: the same data as this device's user: local libraries are read as it, whoever is signed in to Komga
         val localKomgaApi = offlineApi(
             MutableStateFlow(LocalDevice.USER_ID),
             MutableStateFlow(OfflineMediaServer(LocalDevice.SERVER_ID, LocalDevice.SERVER_URL)),
+            currentAccount = null,
         )
 
         val taskHandler = TaskHandler(

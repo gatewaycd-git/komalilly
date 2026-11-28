@@ -6,6 +6,9 @@ import kotlinx.coroutines.runBlocking
 import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.local.LocalLibraries.AddResult
 import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.offline.server.model.OfflineMediaServerId
+import snd.komelia.offline.user.model.OfflineUser
+import snd.komga.client.user.KomgaUserId
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -101,6 +104,75 @@ class NamesAndColoursTest {
         assertNull(saved.name)
         assertEquals(0xFF9CC79A, saved.colour)
     }
+
+    /**
+     * Switching to a server that doesn't answer goes offline as that server's account: its libraries must be listed
+     * at once, not the server before's (the account and its server reached the library list a moment late).
+     */
+    @Test
+    fun goingOfflineAsAnotherServersAccountListsThatServersLibraries() = runBlocking {
+        env.offline.startupScan?.join()
+        val home = servers.signedIn("https://home.example.net", "a@example.net")
+        val other = servers.signedIn("https://other.example.net", "b@example.net")
+        fun user(id: String, server: OfflineMediaServerId) = OfflineUser(
+            id = KomgaUserId(id), serverId = server, email = "$id@example.net", roles = emptySet(),
+            sharedAllLibraries = true, sharedLibrariesIds = emptySet(), labelsAllow = emptySet(),
+            labelsExclude = emptySet(), ageRestriction = null,
+        )
+        repos.userRepository.save(user("home-user", home.id))
+        repos.userRepository.save(user("other-user", other.id))
+        repos.libraryRepository.save(LocalDevice.newLibrary("Home Comics", "/nowhere/a").copy(mediaServerId = home.id))
+        repos.libraryRepository.save(LocalDevice.newLibrary("Other Comics", "/nowhere/b").copy(mediaServerId = other.id))
+        val libraryApi = env.offline.komgaApi.libraryApi
+
+        repos.offlineSettingsRepository.putUserId(KomgaUserId("home-user"))
+        assertTrue("Home Comics" in libraryApi.getLibraries().map { it.name })
+        repeat(20) {
+            repos.offlineSettingsRepository.putUserId(KomgaUserId("other-user"))
+            val names = libraryApi.getLibraries().map { it.name }
+            assertTrue("Other Comics" in names && "Home Comics" !in names, names.toString())
+            repos.offlineSettingsRepository.putUserId(KomgaUserId("home-user"))
+            val back = libraryApi.getLibraries().map { it.name }
+            assertTrue("Home Comics" in back && "Other Comics" !in back, back.toString())
+        }
+    }
+
+    /**
+     * Online, "All libraries" reads the Komga copy as the account signed in now: after switching servers, never as the
+     * account last used offline (another server's), and never every server's libraries.
+     */
+    @Test
+    fun theKomgaCopyIsReadAsTheAccountSignedIn() = runBlocking {
+        env.offline.startupScan?.join()
+        val home = servers.signedIn("https://home.example.net", "a@example.net")
+        val other = servers.signedIn("https://other.example.net", "b@example.net")
+        fun user(id: String, server: OfflineMediaServerId) = OfflineUser(
+            id = KomgaUserId(id), serverId = server, email = "$id@example.net", roles = emptySet(),
+            sharedAllLibraries = true, sharedLibrariesIds = emptySet(), labelsAllow = emptySet(),
+            labelsExclude = emptySet(), ageRestriction = null,
+        )
+        repos.userRepository.save(user("home-user", home.id))
+        repos.userRepository.save(user("other-user", other.id))
+        repos.libraryRepository.save(LocalDevice.newLibrary("Home Comics", "/nowhere/a").copy(mediaServerId = home.id))
+        repos.libraryRepository.save(LocalDevice.newLibrary("Other Comics", "/nowhere/b").copy(mediaServerId = other.id))
+        // last used offline: the other server's account
+        repos.offlineSettingsRepository.putUserId(KomgaUserId("other-user"))
+        val copy = env.offline.copyKomgaApi!!.libraryApi
+
+        env.onlineUser.value = komgaUser("home-user")
+        val names = copy.getLibraries().map { it.name }
+        assertTrue("Home Comics" in names && "Other Comics" !in names, names.toString())
+
+        // an account the device's data doesn't know yet: only this device's libraries
+        env.onlineUser.value = komgaUser("new-user")
+        val unknown = copy.getLibraries().map { it.name }
+        assertTrue("Home Comics" !in unknown && "Other Comics" !in unknown, unknown.toString())
+    }
+
+    private fun komgaUser(id: String) = snd.komga.client.user.KomgaUser(
+        id = KomgaUserId(id), email = "$id@example.net", roles = emptySet(), sharedAllLibraries = true,
+        sharedLibrariesIds = emptySet(), labelsAllow = emptySet(), labelsExclude = emptySet(), ageRestriction = null,
+    )
 
     @Test
     fun aLocalLibrarysColourSurvivesItsScans() = runBlocking {

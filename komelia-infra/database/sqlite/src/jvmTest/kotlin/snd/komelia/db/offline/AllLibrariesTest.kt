@@ -87,6 +87,8 @@ class AllLibrariesTest {
         val user = env.clients.userClient().getMe()
         sync.syncIfNeeded(user)
         repos.offlineSettingsRepository.putUserId(user.id)
+        // signed in: the copy is read as this account (several servers: not the one last used offline)
+        env.onlineUser.value = user
     }
 
     /** A local library holding the series "Akira" (one book). */

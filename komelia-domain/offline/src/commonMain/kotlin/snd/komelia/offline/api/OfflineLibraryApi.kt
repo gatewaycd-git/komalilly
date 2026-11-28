@@ -27,14 +27,25 @@ class OfflineLibraryApi(
     private val mediaServer: StateFlow<OfflineMediaServer?>,
     private val offlineUserId: StateFlow<KomgaUserId>,
     private val actions: OfflineActions,
+    /**
+     * fork (several servers): the account and its server read from storage when listing. [offlineUserId] and
+     * [mediaServer] follow a moment later, so right after going offline as another server's account (switching to a
+     * server that doesn't answer) they still named the server before, and its libraries were listed.
+     */
+    private val currentUserId: (suspend () -> KomgaUserId)? = null,
+    private val serverOf: (suspend (KomgaUserId) -> OfflineMediaServer?)? = null,
 ) : KomgaLibraryApi {
 
     override suspend fun getLibraries(): List<KomgaLibrary> {
-        val userId = offlineUserId.value
-        val currentMediaServer = mediaServer.value
+        val userId = currentUserId?.invoke() ?: offlineUserId.value
+        val currentMediaServer = if (serverOf != null) serverOf.invoke(userId) else mediaServer.value
         val libraries =
-            if (userId == OfflineUser.ROOT || currentMediaServer == null) {
+            if (userId == OfflineUser.ROOT || (currentMediaServer == null && serverOf == null)) {
                 libraryRepository.findAll().map { it.toKomgaLibrary() }
+            } else if (currentMediaServer == null) {
+                // fork (several servers): an account not in the device's data yet has no server here: only this
+                // device's libraries, never every server's
+                libraryRepository.findAllByMediaServer(LocalDevice.SERVER_ID).map { it.toKomgaLibrary() }
             } else {
                 // fork: this device's local libraries are listed whoever is signed in
                 (libraryRepository.findAllByMediaServer(currentMediaServer.id) +

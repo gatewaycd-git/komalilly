@@ -1049,3 +1049,10 @@ automated tests, they are named.
   library with a dot in its owner's colour (filled for a library added on its own, a ring for one inside a server
   or a folder of libraries), shows the chosen one's mark on the library button, puts a folder of libraries'
   libraries together under its own pill, and heads the Komga libraries with the server's pill instead of "Komga".
+- **Several servers, step 1: two fixes found with a second test server (Komga in Docker).** Switching to a server
+  that doesn't answer goes offline as that server's account, and its library list showed the server before's
+  libraries under the new server's name: the account and its server reached the list a moment late. The list now
+  reads them from storage (`OfflineLibraryApi`). And online, "All libraries" read the Komga copy as the account last
+  used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
+  and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
+  `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
