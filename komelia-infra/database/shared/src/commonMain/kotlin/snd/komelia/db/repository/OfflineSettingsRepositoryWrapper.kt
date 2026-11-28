@@ -7,7 +7,6 @@ import snd.komelia.db.OfflineSettings
 import snd.komelia.db.SettingsStateWrapper
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komga.client.user.KomgaUserId
-import kotlin.time.Instant
 
 class OfflineSettingsRepositoryWrapper(
     private val wrapper: SettingsStateWrapper<OfflineSettings>,
@@ -27,22 +26,6 @@ class OfflineSettingsRepositoryWrapper(
 
     override suspend fun putUserId(userId: KomgaUserId) {
         wrapper.transform { it.copy(userId = userId) }
-    }
-
-    override fun getReadProgressSyncDate(): Flow<Instant?> {
-        return wrapper.mapState { it.readProgressSyncDate }
-    }
-
-    override suspend fun putReadProgressSyncDate(timestamp: Instant) {
-        wrapper.transform { it.copy(readProgressSyncDate = timestamp) }
-    }
-
-    override fun getDataSyncDate(): Flow<Instant?> {
-        return wrapper.mapState { it.dataSyncDate }
-    }
-
-    override suspend fun putDataSyncDate(timestamp: Instant) {
-        wrapper.transform { it.copy(dataSyncDate = timestamp) }
     }
 
     override fun getDownloadDirectory(): Flow<PlatformFile> {
@@ -132,8 +115,6 @@ class OfflineSettingsRepositoryWrapper(
                 downloadDirectory = it.downloadDirectory,
                 userId = it.userId,
                 serverId = it.serverId,
-                readProgressSyncDate = it.readProgressSyncDate,
-                dataSyncDate = it.dataSyncDate,
             )
         }
     }

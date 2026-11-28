@@ -11,6 +11,8 @@ object OfflineMediaServerTable : Table("OFFLINE_MEDIA_SERVER") {
     val username = text("username").nullable()
     val signedIn = bool("signed_in").default(false)
     val lastUsedDate = long("last_used_date").nullable()
+    val dataSyncDate = long("data_sync_date").nullable()
+    val readProgressSyncDate = long("read_progress_sync_date").nullable()
 
     override val primaryKey = PrimaryKey(id)
 }

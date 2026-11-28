@@ -9,8 +9,6 @@ object OfflineSettingsTable : Table("SETTINGS") {
     val userId = text("user_id").nullable()
     val serverId = text("server_id").nullable()
     val downloadDirectory = text("download_directory")
-    val readProgressSyncDate = long("read_progress_sync_date").nullable()
-    val dataSyncDate = long("data_sync_date").nullable()
     val preferLocalContent = bool("prefer_local_content")
     val serverUnreachableTimeout = integer("server_unreachable_timeout")
     val autoOfflineOnStartup = bool("auto_offline_on_startup")

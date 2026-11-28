@@ -392,7 +392,6 @@ abstract class OfflineModule(
             bookRepository = repositories.bookRepository,
             mediaServerRepository = repositories.mediaServerRepository,
             logJournalRepository = repositories.logJournalRepository,
-            settingsRepository = repositories.offlineSettingsRepository,
             userSaveAction = actions.get(),
             libraryImportAction = actions.get(),
             seriesImportAction = actions.get(),
@@ -725,7 +724,6 @@ abstract class OfflineModule(
 
                 SyncEntrySaveAction(repositories.logJournalRepository),
                 SyncReadProgressAction(
-                    settingsRepository = repositories.offlineSettingsRepository,
                     bookClient = komgaClientFactory.bookClient(),
                     bookMetadataRepository = repositories.bookMetadataRepository,
                     readProgressRepository = repositories.readProgressRepository,

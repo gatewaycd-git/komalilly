@@ -6,7 +6,6 @@ import kotlinx.serialization.Serializable
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komga.client.user.KomgaUserId
-import kotlin.time.Instant
 
 @Serializable
 data class OfflineSettings(
@@ -14,8 +13,6 @@ data class OfflineSettings(
     val downloadDirectory: PlatformFile ,
     val userId: KomgaUserId = OfflineUser.ROOT,
     val serverId: OfflineMediaServerId? = null,
-    val readProgressSyncDate: Instant? = null,
-    val dataSyncDate: Instant? = null,
     /** Read downloaded books from the device even when online. On by default. */
     val preferLocalContent: Boolean = true,
     val serverUnreachableTimeoutSeconds: Int = 15,

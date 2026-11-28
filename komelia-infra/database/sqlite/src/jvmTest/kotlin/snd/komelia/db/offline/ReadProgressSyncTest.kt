@@ -76,7 +76,7 @@ class ReadProgressSyncTest {
     private suspend fun signInAndSync() {
         signIn()
         env.eventually("the sync finished") {
-            env.repositories.offlineSettingsRepository.getDataSyncDate().first() != null
+            env.repositories.mediaServerRepository.findAll().any { it.dataSyncDate != null }
         }
     }
 

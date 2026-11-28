@@ -1,7 +1,6 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import snd.komelia.offline.sync.model.DownloadEvent
@@ -54,7 +53,7 @@ class SyncIntegrationTest {
     private suspend fun signInAndSync() {
         signIn()
         env.eventually("the sync finished") {
-            env.repositories.offlineSettingsRepository.getDataSyncDate().first() != null
+            env.repositories.mediaServerRepository.findAll().any { it.dataSyncDate != null }
         }
     }
 

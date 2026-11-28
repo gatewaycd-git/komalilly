@@ -24,4 +24,8 @@ data class OfflineMediaServer(
     /** Whether a sign-in is kept for this server. */
     val signedIn: Boolean = false,
     val lastUsedDate: Instant? = null,
+    /** When this server's downloads' details were last refreshed (V16: one date for every server before). */
+    val dataSyncDate: Instant? = null,
+    /** Reading progress changed since then is still to be sent to this server. */
+    val readProgressSyncDate: Instant? = null,
 )

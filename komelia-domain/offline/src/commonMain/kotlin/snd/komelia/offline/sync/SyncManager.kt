@@ -24,7 +24,6 @@ import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.series.actions.SeriesKomgaImportAction
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
-import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.sync.actions.SyncReadProgressAction
 import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.logError
 import snd.komelia.offline.sync.repository.LogJournalRepository
@@ -54,7 +53,6 @@ class SyncManager(
     private val bookRepository: OfflineBookRepository,
     private val mediaServerRepository: OfflineMediaServerRepository,
     private val logJournalRepository: LogJournalRepository,
-    private val settingsRepository: OfflineSettingsRepository,
 
     private val userSaveAction: UserKomgaImportAction,
     private val libraryImportAction: LibraryKomgaImportAction,
@@ -134,13 +132,14 @@ class SyncManager(
 
     private suspend fun syncDataToLocal(onlineUser: KomgaUser) {
         val newSyncDate = Clock.System.now()
-        val lastSyncDate = settingsRepository.getDataSyncDate().first()
+        val server = mediaServerRepository.findByUserId(onlineUser.id) ?: return
+        // fork: this server's own date; one date for all of them skipped every server synced after the first
+        val lastSyncDate = server.dataSyncDate
 
         // sync all data at most every 6 hours
         if (lastSyncDate != null && lastSyncDate.plus(6.hours) > newSyncDate) {
             return
         }
-        val server = mediaServerRepository.findByUserId(onlineUser.id) ?: return
 
         if (onlineUser.id != OfflineUser.ROOT) {
             userSaveAction.execute(onlineUser, server.id)
@@ -161,7 +160,7 @@ class SyncManager(
             }
         }
 
-        settingsRepository.putDataSyncDate(newSyncDate)
+        mediaServerRepository.setDataSyncDate(server.id, newSyncDate)
     }
 
     private suspend fun syncSeriesData(library: KomgaLibrary, userId: KomgaUserId) {

@@ -58,6 +58,18 @@ class ExposedOfflineMediaServerRepository(
         }
     }
 
+    override suspend fun setDataSyncDate(id: OfflineMediaServerId, date: Instant) {
+        transaction {
+            serverTable.update({ serverTable.id.eq(id.value) }) { it[dataSyncDate] = date.epochSeconds }
+        }
+    }
+
+    override suspend fun setReadProgressSyncDate(id: OfflineMediaServerId, date: Instant) {
+        transaction {
+            serverTable.update({ serverTable.id.eq(id.value) }) { it[readProgressSyncDate] = date.epochSeconds }
+        }
+    }
+
     override suspend fun get(id: OfflineMediaServerId): OfflineMediaServer {
         return find(id) ?: throw IllegalStateException("server id $id is not found")
     }
@@ -118,5 +130,7 @@ class ExposedOfflineMediaServerRepository(
         username = this[serverTable.username],
         signedIn = this[serverTable.signedIn],
         lastUsedDate = this[serverTable.lastUsedDate]?.let { Instant.fromEpochMilliseconds(it) },
+        dataSyncDate = this[serverTable.dataSyncDate]?.let { Instant.fromEpochSeconds(it) },
+        readProgressSyncDate = this[serverTable.readProgressSyncDate]?.let { Instant.fromEpochSeconds(it) },
     )
 }

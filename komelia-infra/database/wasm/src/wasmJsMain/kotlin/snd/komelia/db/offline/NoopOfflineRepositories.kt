@@ -87,6 +87,12 @@ class NoopOfflineMediaServerRepository : OfflineMediaServerRepository {
     override suspend fun setLook(id: OfflineMediaServerId, name: String?, colour: Long?) {
     }
 
+    override suspend fun setDataSyncDate(id: OfflineMediaServerId, date: Instant) {
+    }
+
+    override suspend fun setReadProgressSyncDate(id: OfflineMediaServerId, date: Instant) {
+    }
+
     override suspend fun setSignIn(
         id: OfflineMediaServerId,
         username: String?,
@@ -843,20 +849,6 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
     }
 
     override suspend fun putUserId(userId: KomgaUserId) {
-    }
-
-    override fun getReadProgressSyncDate(): Flow<Instant?> {
-        return flowOf(null)
-    }
-
-    override suspend fun putReadProgressSyncDate(timestamp: Instant) {
-    }
-
-    override fun getDataSyncDate(): Flow<Instant?> {
-        return flowOf(null)
-    }
-
-    override suspend fun putDataSyncDate(timestamp: Instant) {
     }
 
     override fun getDownloadDirectory(): Flow<PlatformFile> {

@@ -12,7 +12,6 @@ import snd.komelia.db.offline.tables.OfflineSettingsTable
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komga.client.user.KomgaUserId
-import kotlin.time.Instant
 
 class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(database) {
 
@@ -32,8 +31,6 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
                 it[OfflineSettingsTable.userId] = settings.userId.value
                 it[OfflineSettingsTable.serverId] = settings.serverId?.value
                 it[OfflineSettingsTable.downloadDirectory] = settings.downloadDirectory.toString()
-                it[OfflineSettingsTable.readProgressSyncDate] = settings.readProgressSyncDate?.epochSeconds
-                it[OfflineSettingsTable.dataSyncDate] = settings.dataSyncDate?.epochSeconds
                 it[OfflineSettingsTable.preferLocalContent] = settings.preferLocalContent
                 it[OfflineSettingsTable.serverUnreachableTimeout] = settings.serverUnreachableTimeoutSeconds
                 it[OfflineSettingsTable.autoOfflineOnStartup] = settings.autoOfflineOnStartup
@@ -54,9 +51,6 @@ class ExposedOfflineSettingsRepository(database: Database) : ExposedRepository(d
             userId = this[OfflineSettingsTable.userId]?.let { KomgaUserId(it) } ?: OfflineUser.ROOT,
             serverId = this[OfflineSettingsTable.serverId]?.let { OfflineMediaServerId(it) },
             downloadDirectory = PlatformFile(this[OfflineSettingsTable.downloadDirectory]),
-            readProgressSyncDate = this[OfflineSettingsTable.readProgressSyncDate]
-                ?.let { Instant.fromEpochSeconds(it) },
-            dataSyncDate = this[OfflineSettingsTable.dataSyncDate]?.let { Instant.fromEpochSeconds(it) },
             preferLocalContent = this[OfflineSettingsTable.preferLocalContent],
             serverUnreachableTimeoutSeconds = this[OfflineSettingsTable.serverUnreachableTimeout],
             autoOfflineOnStartup = this[OfflineSettingsTable.autoOfflineOnStartup],

@@ -3,14 +3,12 @@ package snd.komelia.offline.sync.actions
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.first
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
 import snd.komelia.offline.book.repository.OfflineBookMetadataRepository
 import snd.komelia.offline.readprogress.OfflineReadProgress
 import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
-import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.errorLogEntry
 import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.infoLogEntry
 import snd.komelia.offline.sync.repository.LogJournalRepository
@@ -27,8 +25,6 @@ import snd.komga.client.user.KomgaUser
 import kotlin.time.Clock
 
 class SyncReadProgressAction(
-    private val settingsRepository: OfflineSettingsRepository,
-
     private val bookClient: KomgaBookClient,
     private val bookMetadataRepository: OfflineBookMetadataRepository,
     private val readProgressRepository: OfflineReadProgressRepository,
@@ -40,18 +36,20 @@ class SyncReadProgressAction(
 
     suspend fun execute(komgaUser: KomgaUser) {
         val newSyncDate = Clock.System.now()
-        val lastSyncDate = settingsRepository.getReadProgressSyncDate().first()
         var allSent = true
 
         // fork: only the reading happens in a transaction. The network calls used to run inside it too, holding the
         // database for every other part of the app (downloads, offline lists) until the last request answered or
         // timed out
-        val readProgresses = transactionTemplate.execute {
+        val (server, readProgresses) = transactionTemplate.execute {
             val offlineUser = userRepository.find(komgaUser.id) ?: return@execute null
             val server = mediaServerRepository.findByUserId(komgaUser.id) ?: return@execute null
-            lastSyncDate
+            // fork: since this server's own last sync. With one date for every server, syncing one of them made
+            // progress made offline on another before that never be sent
+            val changed = server.readProgressSyncDate
                 ?.let { readProgressRepository.findAllModifiedAfter(it, offlineUser.id, server.id) }
                 ?: readProgressRepository.findAllByServer(offlineUser.id, server.id)
+            server to changed
         } ?: return
 
         for (localProgress in readProgresses) {
@@ -61,7 +59,7 @@ class SyncReadProgressAction(
         // fork: progress that couldn't go up (server error, connection lost) used to be skipped for good, because
         // the next sync only looks at progress changed after this date; keep the old date so it's sent next time
         // (progress that did go up is skipped then, as the server's copy is newer)
-        if (allSent) settingsRepository.putReadProgressSyncDate(newSyncDate)
+        if (allSent) mediaServerRepository.setReadProgressSyncDate(server.id, newSyncDate)
     }
 
     /** Sends one book's progress if it's newer than the server's; false when that failed. */

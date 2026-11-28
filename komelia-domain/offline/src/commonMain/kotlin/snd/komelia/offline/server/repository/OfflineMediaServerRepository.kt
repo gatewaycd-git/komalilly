@@ -16,6 +16,9 @@ interface OfflineMediaServerRepository {
     /** Records the kept sign-in: the account, whether one is kept, and when it was last used. */
     suspend fun setSignIn(id: OfflineMediaServerId, username: String?, signedIn: Boolean, lastUsedDate: Instant?)
 
+    suspend fun setDataSyncDate(id: OfflineMediaServerId, date: Instant)
+    suspend fun setReadProgressSyncDate(id: OfflineMediaServerId, date: Instant)
+
     suspend fun get(id: OfflineMediaServerId): OfflineMediaServer
     suspend fun find(id: OfflineMediaServerId): OfflineMediaServer?
     suspend fun findAll(): List<OfflineMediaServer>
