@@ -1200,6 +1200,7 @@ class ViewModelFactory(
             downloadsMover = checkNotNull(sharedDownloadsMover),
             komgaCopyDropAction = offlineDependencies.actions.get(),
             komgaCopySync = offlineDependencies.komgaCopySync,
+            makeKomgaCopies = { offlineDependencies.serverConnections?.makeCopies() },
             serverHeartbeat = dependencies.serverHeartbeat,
             settingsRepository = dependencies.appRepositories.settingsRepository,
         )

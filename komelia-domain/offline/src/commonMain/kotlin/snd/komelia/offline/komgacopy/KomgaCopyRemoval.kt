@@ -41,7 +41,8 @@ class KomgaCopyRemoval(
     /** With [server], only a series of that server's copy. */
     suspend fun removeSeries(id: KomgaSeriesId, server: OfflineMediaServerId? = null) {
         val series = seriesRepository.find(id)
-        if (server != null && series != null && libraryRepository.find(series.libraryId)?.mediaServerId != server) return
+        val owner = series?.let { libraryRepository.find(it.libraryId)?.mediaServerId }
+        if (server != null && series != null && owner != server) return
         val books = bookRepository.findAll(id)
         if (books.none { it.fileDownloaded }) {
             if (series != null) seriesDelete.execute(id)

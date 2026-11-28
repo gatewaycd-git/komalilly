@@ -17,7 +17,33 @@ import java.util.zip.ZipOutputStream
  * A small Komga server for tests: real HTTP on a local port, answering the calls a download and a sync make
  * with JSON shaped like Komga's. Tests add libraries, series and books, and can make it misbehave.
  */
-class FakeKomga : AutoCloseable {
+class FakeKomga(
+    /** The id of the account signed in here (Komga's are random: another server's is another one). */
+    val userId: String = USER_ID,
+) : AutoCloseable {
+    /** What a server in trouble does with every request (several servers: the other one must not notice). */
+    enum class Trouble {
+        /** Takes the request and never answers. */
+        HANGS,
+
+        /** Announces a whole answer and hangs up half-way. */
+        HANGS_UP,
+
+        /** Answers with something that isn't what was asked for, as a Wi-Fi sign-in page does. */
+        NONSENSE,
+    }
+
+    @Volatile
+    var trouble: Trouble? = null
+
+    /** How long every answer takes. */
+    @Volatile
+    var answersAfterMillis: Long = 0
+
+    /** Whether the sign-in is still accepted; 401 for everything otherwise. */
+    @Volatile
+    var signInAccepted = true
+
     class Library(val id: String, val name: String)
     class Series(val id: String, val libraryId: String, val name: String) {
         /** When Komga last changed the series (a rescan, a book added), as an ISO date. */
@@ -71,7 +97,8 @@ class FakeKomga : AutoCloseable {
     @Volatile
     var userLibraries: List<String>? = null
 
-    private fun userJson() = userLibraries?.let { user(all = false, ids = it) } ?: user(all = true, ids = emptyList())
+    private fun userJson() =
+        userLibraries?.let { user(userId, all = false, ids = it) } ?: user(userId, all = true, ids = emptyList())
 
     /** Return a status code to fail the request for that path, or null to answer normally. */
     @Volatile
@@ -98,13 +125,32 @@ class FakeKomga : AutoCloseable {
     fun pushEvent(name: String, json: String) = eventStreams.forEach { it.put("event:$name\ndata:$json\n\n") }
 
     private val executor = Executors.newCachedThreadPool()
-    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+
+    @Volatile
+    private var server = listen(port = 0)
+    private val port = server.address.port
+    val url: String = "http://127.0.0.1:$port"
+
+    private fun listen(port: Int): HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", port), 0).apply {
         createContext("/") { exchange -> exchange.use { handle(it) } }
         // a live-event connection stays open: other requests are answered on other threads
         executor = this@FakeKomga.executor
         start()
     }
-    val url: String = "http://127.0.0.1:${server.address.port}"
+
+    /** Switched off: nothing listens at its address any more. */
+    fun switchOff() {
+        dropEventStreams()
+        server.stop(0)
+    }
+
+    /** Back at the same address, with everything it had. */
+    fun switchOn() {
+        server = listen(port)
+    }
+
+    /** The live-event connections break, with the server itself fine. */
+    fun dropEventStreams() = eventStreams.forEach { it.put(HANG_UP) }
 
     fun library(id: String, name: String) = Library(id, name).also { libraries[id] = it }
     fun series(id: String, library: Library, name: String) = Series(id, library.id, name).also { series[id] = it }
@@ -136,6 +182,9 @@ class FakeKomga : AutoCloseable {
         val method = exchange.requestMethod
         requests += "$method $path"
         requestsWithQuery += "$method $path" + (exchange.requestURI.rawQuery?.let { "?$it" } ?: "")
+        if (answersAfterMillis > 0) Thread.sleep(answersAfterMillis)
+        if (!signInAccepted) return exchange.respond(401, """{"message":"Unauthorized"}""")
+        trouble?.let { return exchange.beInTrouble(it) }
         failWith(path)?.let { return exchange.respond(it, """{"message":"fake failure"}""") }
 
         val segments = path.trim('/').split('/')
@@ -241,6 +290,25 @@ class FakeKomga : AutoCloseable {
         get() = requestURI.rawQuery.orEmpty().split('&').filter { it.startsWith("sort=") }
             .joinToString(";") { java.net.URLDecoder.decode(it.substringAfter('='), Charsets.UTF_8) }
 
+    private fun HttpExchange.beInTrouble(trouble: Trouble) {
+        when (trouble) {
+            Trouble.HANGS -> while (!closed && this@FakeKomga.trouble == Trouble.HANGS) Thread.sleep(20)
+            Trouble.NONSENSE -> {
+                responseHeaders.add("Content-Type", "text/html")
+                val page = "<html>Sign in to the Wi-Fi</html>".encodeToByteArray()
+                sendResponseHeaders(200, page.size.toLong())
+                responseBody.write(page)
+            }
+
+            Trouble.HANGS_UP -> runCatching {
+                responseHeaders.add("Content-Type", "application/json")
+                sendResponseHeaders(200, 10_000)
+                responseBody.write("{\"id\":".encodeToByteArray())
+                responseBody.flush()
+            }
+        }
+    }
+
     private fun HttpExchange.streamEvents() {
         responseHeaders.add("Content-Type", "text/event-stream")
         sendResponseHeaders(200, 0)
@@ -252,6 +320,7 @@ class FakeKomga : AutoCloseable {
             responseBody.flush()
             while (!closed) {
                 val event = queue.poll(100, TimeUnit.MILLISECONDS) ?: continue
+                if (event == HANG_UP) break
                 responseBody.write(event.encodeToByteArray())
                 responseBody.flush()
             }
@@ -400,7 +469,8 @@ class FakeKomga : AutoCloseable {
 
         const val USER_ID = "user1"
         const val DATE = "2026-01-01T00:00:00Z"
-        private fun user(all: Boolean, ids: List<String>) = """{"id":"$USER_ID","email":"reader@example.com",
+        private const val HANG_UP = "hang up"
+        private fun user(id: String, all: Boolean, ids: List<String>) = """{"id":"$id","email":"$id@example.com",
             "roles":["USER"],"sharedAllLibraries":$all,"sharedLibrariesIds":[${ids.joinToString { "\"$it\"" }}],
             "labelsAllow":[],"labelsExclude":[],"ageRestriction":null}"""
 

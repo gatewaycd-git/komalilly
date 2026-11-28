@@ -1,6 +1,13 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.server
 
+import snd.komga.client.sse.KtorKomgaSSESession
+import kotlinx.serialization.json.Json
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.plugins.sse.sseSession
+import io.ktor.client.plugins.sse.SSE
+import io.ktor.client.plugins.timeout
+import io.ktor.client.plugins.HttpTimeoutConfig
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
@@ -94,6 +101,12 @@ class ServerConnection(
     private val wakeups =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    /**
+     * Without Ktor's own reconnecting (which the Komga client sets to forever): it hides that the stream broke, and
+     * what happened meanwhile would never be caught up.
+     */
+    private val events by lazy { clients.ktor().config { install(SSE) { maxReconnectionAttempts = 0 } } }
+
     val copySync: KomgaCopySync get() = sync.copySync
 
     /** The account signed in on this server while it answers; null otherwise. */
@@ -136,9 +149,19 @@ class ServerConnection(
         mutableUser.value = user
     }
 
-    private suspend fun followTheApp(): Nothing = shownSignIn.collect { signIn ->
-        val user = signIn?.takeIf { it.url == url }?.user
-        setUser(user, if (user == null) Status.CONNECTING else Status.ONLINE)
+    private suspend fun followTheApp(): Unit = coroutineScope {
+        launch { user.collectLatest { user -> if (user != null) catchUpNowAndThen(user) } }
+        shownSignIn.collect { signIn ->
+            val user = signIn?.takeIf { it.url == url }?.user
+            setUser(user, if (user == null) Status.CONNECTING else Status.ONLINE)
+        }
+    }
+
+    private suspend fun catchUpNowAndThen(user: KomgaUser) {
+        while (true) {
+            delay(timings.catchUpEvery)
+            quietly("catching up") { copySync.syncIfNeeded(user) }
+        }
     }
 
     private suspend fun inTheBackground() = coroutineScope {
@@ -201,12 +224,7 @@ class ServerConnection(
     private suspend fun listenWhileOnline(): Nothing = user.collectLatest { user ->
         if (user == null) return@collectLatest
         coroutineScope {
-            launch {
-                while (true) {
-                    delay(timings.catchUpEvery)
-                    quietly("catching up") { copySync.syncIfNeeded(user) }
-                }
-            }
+            launch { catchUpNowAndThen(user) }
             while (true) {
                 quietly("live events") { listen() }
                 delay(timings.eventsRetry)
@@ -218,11 +236,16 @@ class ServerConnection(
     private suspend fun listen() {
         var session: KomgaSSESession? = null
         try {
-            session = clients.sseSession()
+            session = KtorKomgaSSESession(events.sseSession("sse/v1/events") { noTimeout() }, eventsJson)
             session.incoming.collect { ownEvents.emit(it) }
         } finally {
             session?.cancel()
         }
+    }
+
+    private fun HttpRequestBuilder.noTimeout() = timeout {
+        requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+        socketTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
     }
 
     private suspend fun quietly(what: String, block: suspend () -> Unit) {
@@ -237,5 +260,6 @@ class ServerConnection(
 
     private companion object {
         const val MAX_DOUBLINGS = 10
+        val eventsJson = Json { ignoreUnknownKeys = true }
     }
 }

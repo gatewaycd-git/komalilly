@@ -44,6 +44,8 @@ class OfflineSettingsViewModel(
     private val downloadsMover: DownloadsMover,
     private val komgaCopyDropAction: KomgaCopyDropAction,
     private val komgaCopySync: KomgaCopySync?,
+    /** fork (several servers): of every server that answers */
+    private val makeKomgaCopies: () -> Unit,
     /** fork: Go online asks the server first */
     private val serverHeartbeat: ServerHeartbeat?,
     private val settingsRepository: CommonSettingsRepository,
@@ -70,7 +72,7 @@ class OfflineSettingsViewModel(
             komgaCopyDropAction.execute()
         } else if (!offlineSettingsRepository.getOfflineMode().first()) {
             // offline, the copy is made on the next sync with the server
-            authState.authenticatedUser.value?.let { komgaCopySync?.startIfNeeded(it) }
+            makeKomgaCopies()
         }
     }
 
