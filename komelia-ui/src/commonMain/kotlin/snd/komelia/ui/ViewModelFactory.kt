@@ -2,6 +2,7 @@
 package snd.komelia.ui
 
 import kotlinx.coroutines.flow.flow
+import snd.komelia.ServerLibraries
 import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsSheetViewModel.SaveBlock as FindDetailsBlock
 import kotlinx.coroutines.flow.stateIn
@@ -661,12 +662,22 @@ class ViewModelFactory(
     }
 
     fun getUserEditDialogViewModel(user: KomgaUser): UserEditDialogViewModel {
-        val libraries = requireNotNull(dependencies.komgaSharedState.allLibraries.value)
         return UserEditDialogViewModel(
             dependencies.appNotifications,
             user,
-            libraries,
+            serverLibraries.shown,
             komgaApi.userApi
+        )
+    }
+
+    /** fork (several servers): one server's libraries out of the app's whole list */
+    private val serverLibraries by lazy {
+        ServerLibraries(
+            allLibraries = dependencies.komgaSharedState.allLibraries,
+            localIds = dependencies.offlineDependencies?.localLibraries?.libraryIds,
+            owners = dependencies.offlineDependencies?.itemOwners,
+            savedServers = dependencies.offlineDependencies?.savedServers?.all,
+            shownUrl = dependencies.komgaSharedState.serverUrl,
         )
     }
 
@@ -676,7 +687,7 @@ class ViewModelFactory(
             settingsApi = komgaApi.settingsApi,
             bookApi = komgaApi.bookApi,
             libraryApi = komgaApi.libraryApi,
-            libraries = dependencies.komgaSharedState.allLibraries,
+            libraries = serverLibraries::ofShown,
             taskApi = komgaApi.tasksApi,
             actuatorApi = komgaApi.actuatorApi
         )
@@ -687,8 +698,7 @@ class ViewModelFactory(
     }
 
     fun getAccountsLibrariesViewModel() = AccountsLibrariesViewModel(
-        allLibraries = dependencies.komgaSharedState.allLibraries,
-        localLibraryIds = dependencies.offlineDependencies?.localLibraries?.libraryIds,
+        serverLibraries = serverLibraries,
         settingsRepository = appRepositories.settingsRepository,
         libraryApi = komgaApi.libraryApi,
         seriesApi = komgaApi.seriesApi,

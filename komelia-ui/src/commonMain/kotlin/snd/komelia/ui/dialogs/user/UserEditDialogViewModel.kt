@@ -1,9 +1,15 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.user
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.core.model.ScreenModel
+import cafe.adriel.voyager.core.model.screenModelScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.ui.dialogs.tabs.DialogTab
@@ -26,10 +32,12 @@ import snd.komga.client.user.ROLE_USER
 class UserEditDialogViewModel(
     val appNotifications: AppNotifications,
     val user: KomgaUser,
-    val libraries: List<KomgaLibrary>,
+    /** fork: the server's own libraries */
+    librariesFlow: Flow<List<KomgaLibrary>>,
     private val userApi: KomgaUserApi,
 ) : ScreenModel {
 
+    val libraries: StateFlow<List<KomgaLibrary>> = librariesFlow.stateIn(screenModelScope, Eagerly, emptyList())
     var administratorRole by mutableStateOf(user.roleAdmin())
     var pageStreamingRole by mutableStateOf(user.rolePageStreaming())
     var fileDownloadRole by mutableStateOf(user.roleFileDownload())

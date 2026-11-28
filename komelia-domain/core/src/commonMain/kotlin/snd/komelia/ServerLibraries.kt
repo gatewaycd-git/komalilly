@@ -1,0 +1,41 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.library.KomgaLibraryId
+
+/**
+ * The libraries of one Komga server out of the app's whole list (several servers, step 4). What acts on "every library"
+ * of a server (scan all, empty trash, what a user may see) asks here, so it never reaches another server's.
+ */
+class ServerLibraries(
+    private val allLibraries: StateFlow<List<KomgaLibrary>>,
+    private val localIds: StateFlow<Set<KomgaLibraryId>>?,
+    private val owners: ItemOwners?,
+    private val savedServers: StateFlow<List<OfflineMediaServer>>?,
+    private val shownUrl: StateFlow<String>,
+) {
+    /** The libraries of the server at [url], switched off ones included; never this device's own. */
+    suspend fun of(url: String): List<KomgaLibrary> = allLibraries.value.filter { belongs(it, url) }
+
+    suspend fun ofShown(): List<KomgaLibrary> = of(shownUrl.value)
+
+    /** [of] the server shown, following every change. */
+    val shown: Flow<List<KomgaLibrary>> = if (savedServers == null) follow(allLibraries, shownUrl)
+    else combine(allLibraries, shownUrl, savedServers) { _, url, _ -> of(url) }
+
+    private fun follow(libraries: StateFlow<List<KomgaLibrary>>, url: StateFlow<String>) =
+        combine(libraries, url) { _, shown -> of(shown) }
+
+    private suspend fun belongs(library: KomgaLibrary, url: String): Boolean {
+        if (library.id in localIds?.value.orEmpty()) return false
+        val owner = owners?.ofLibrary(library.id)
+        // unknown here, or kept under an address no longer signed in to: the server shown lists it
+        return if (owner == null || !owner.signedIn) url == shownUrl.value else owner.url == url
+    }
+}

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.user
 
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -143,7 +145,7 @@ class UserSharedLibrariesTab(private val vm: UserEditDialogViewModel) : DialogTa
         UserSharedLibrariesContent(
             shareAll = vm.shareAllLibraries,
             onShareAllChange = vm::shareAllLibraries::set,
-            allLibraries = vm.libraries,
+            allLibraries = vm.libraries.collectAsState().value,
             sharedLibraries = vm.sharedLibraries,
             onLibraryCheck = vm::addSharedLibrary,
             onLibraryUncheck = vm::removeSharedLibrary

@@ -29,7 +29,8 @@ class ServerSettingsViewModel(
     private val bookApi: KomgaBookApi,
 
     private val libraryApi: KomgaLibraryApi,
-    private val libraries: StateFlow<List<KomgaLibrary>>,
+    /** fork: the server's own libraries, asked for when acting on all of them (never another server's) */
+    private val libraries: suspend () -> List<KomgaLibrary>,
     private val taskApi: KomgaTaskApi,
     private val actuatorApi: KomgaActuatorApi,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
@@ -182,14 +183,14 @@ class ServerSettingsViewModel(
 
     fun onScanAllLibraries(deep: Boolean) {
         appNotifications.runCatchingToNotifications(screenModelScope) {
-            libraries.value.forEach { libraryApi.scan(it.id, deep) }
+            libraries().forEach { libraryApi.scan(it.id, deep) }
             appNotifications.add(AppNotification.Success("Launched scan for all libraries"))
         }
     }
 
     fun onEmptyTrashForAllLibraries() {
         appNotifications.runCatchingToNotifications(screenModelScope) {
-            libraries.value.forEach { libraryApi.emptyTrash(it.id) }
+            libraries().forEach { libraryApi.emptyTrash(it.id) }
             appNotifications.add(AppNotification.Success("Emptied trash for all libraries"))
         }
     }

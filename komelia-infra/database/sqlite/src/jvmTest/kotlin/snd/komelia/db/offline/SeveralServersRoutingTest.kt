@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import snd.komelia.ServerLibraries
 import snd.komelia.api.LocalFirstBookApi
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.api.LocalRoutingApi
@@ -351,6 +352,28 @@ class SeveralServersRoutingTest {
         assertEquals(listOf("home-lib"), api.libraryApi.getLibraries().map { it.id.value })
         val all = api.seriesApi.getSeriesList(allOfSeries { }, null, null)
         assertEquals(listOf("home-ser"), all.content.map { it.id.value })
+    }
+
+    @Test
+    fun whatActsOnEveryLibraryOfAServerStaysOnThatServer() = runBlocking<Unit> {
+        bothReady()
+        val all = MutableStateFlow(api.libraryApi.getLibraries())
+        val libraries = ServerLibraries(
+            allLibraries = all,
+            localIds = null,
+            owners = env.offline.itemOwners,
+            savedServers = env.offline.savedServers!!.all,
+            shownUrl = env.serverUrl,
+        )
+
+        assertEquals(2, all.value.size)
+        assertEquals(listOf("home-lib"), libraries.ofShown().map { it.id.value })
+        assertEquals(listOf("friend-lib"), libraries.of(friend.url).map { it.id.value })
+        assertEquals(listOf("home-lib"), libraries.shown.first().map { it.id.value })
+
+        // the other one shown: it turns around
+        env.serverUrl.value = friend.url
+        assertEquals(listOf("friend-lib"), libraries.ofShown().map { it.id.value })
     }
 
     @Test

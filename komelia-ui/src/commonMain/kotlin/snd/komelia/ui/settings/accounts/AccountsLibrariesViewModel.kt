@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
+import snd.komelia.ServerLibraries
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaSeriesApi
@@ -37,8 +38,7 @@ import snd.komga.client.search.allOfSeries
  * and "Scan library files" for all of them.
  */
 class AccountsLibrariesViewModel(
-    allLibraries: StateFlow<List<KomgaLibrary>>,
-    localLibraryIds: StateFlow<Set<KomgaLibraryId>>?,
+    private val serverLibraries: ServerLibraries,
     private val settingsRepository: CommonSettingsRepository,
     private val libraryApi: KomgaLibraryApi,
     private val seriesApi: KomgaSeriesApi,
@@ -48,8 +48,7 @@ class AccountsLibrariesViewModel(
 ) : ScreenModel {
     /** The Komga (or downloaded) libraries, switched off ones included; local libraries have their own cards. */
     val komgaLibraries: StateFlow<List<KomgaLibrary>> =
-        combine(allLibraries, localLibraryIds ?: flowOf(emptySet())) { all, local -> all.filterNot { it.id in local } }
-            .stateIn(screenModelScope, Eagerly, emptyList())
+        serverLibraries.shown.stateIn(screenModelScope, Eagerly, emptyList())
 
     val hidden: StateFlow<Set<KomgaLibraryId>> = settingsRepository.getHiddenLibraries()
         .map { ids -> ids.map { KomgaLibraryId(it) }.toSet() }
@@ -86,7 +85,7 @@ class AccountsLibrariesViewModel(
 
     /** "Scan library files" on the card: every library of the server, like Komga's "Scan all libraries". */
     fun scanAll() = notifications.runCatchingToNotifications(screenModelScope) {
-        komgaLibraries.value.forEach { libraryApi.scan(it.id) }
+        serverLibraries.ofShown().forEach { libraryApi.scan(it.id) }
         notifications.add(AppNotification.Normal("Launched library scan"))
     }
 
