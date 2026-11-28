@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -86,6 +87,7 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.ReloadableScreen
 import snd.komelia.ui.collection.CollectionScreen
 import snd.komelia.ui.common.components.AppFilterChipDefaults
+import snd.komelia.ui.common.components.ScreenBackButton
 import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.errorMessage
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
@@ -584,12 +586,17 @@ fun LibraryToolBar(
         }
     }
     val title: @Composable () -> Unit = {
-        Text(
-            stringResource(Res.string.browse_title),
-            style = MaterialTheme.typography.headlineSmall,
-            maxLines = 1,
-            modifier = Modifier.padding(end = 16.dp),
-        )
+        // fork: opened from a series or book (its library pill, or a tap on a genre, tag or person), a back arrow
+        // returns there; Browse opened from the bottom bar has nowhere to go back to and shows none
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.offset(x = (-12).dp)) { ScreenBackButton() }
+            Text(
+                stringResource(Res.string.browse_title),
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1,
+                modifier = Modifier.padding(end = 16.dp),
+            )
+        }
     }
     val chips: @Composable (Modifier) -> Unit = { modifier ->
         LibraryTabChips(

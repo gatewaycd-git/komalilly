@@ -117,7 +117,8 @@ class OneshotScreen(
                     onFilterClick = { filter ->
                         navigator.popUntilRoot()
                         navigator.dispose(navigator.lastItem)
-                        navigator.replaceAll(LibraryScreen(book.libraryId, filter))
+                        // fork: on top, so the back arrow returns here (like series and book pages)
+                        navigator.push(LibraryScreen(book.libraryId, filter))
                     },
                     onBookDownload = vm::onBookDownload,
                     onBookDownloadDelete = vm::onBookDownloadDelete,
