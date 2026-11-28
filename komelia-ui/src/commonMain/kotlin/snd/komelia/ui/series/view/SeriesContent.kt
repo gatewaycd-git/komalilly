@@ -40,7 +40,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -68,17 +67,11 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_author_penciller
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_author_writers
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_genres
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_links
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_publisher
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_books
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_collections
 import org.jetbrains.compose.resources.stringResource
@@ -93,11 +86,13 @@ import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.collection.SeriesCollectionsContent
 import snd.komelia.ui.collection.SeriesCollectionsState
-import snd.komelia.ui.common.TagList
+import snd.komelia.ui.common.details.DetailsBody
+import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
+import snd.komelia.ui.common.details.DetailsHeader
+import snd.komelia.ui.common.details.DetailsTopLine
+import snd.komelia.ui.common.details.seriesDetails
+import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.common.components.AppFilterChipDefaults
-import snd.komelia.ui.common.components.DescriptionChips
-import snd.komelia.ui.common.components.LabeledEntry
-import snd.komelia.ui.common.components.LabeledEntry.Companion.stringEntry
 import snd.komelia.ui.common.images.SeriesThumbnail
 import snd.komelia.ui.common.menus.SeriesActionsMenu
 import snd.komelia.ui.common.menus.SeriesMenuActions
@@ -318,6 +313,7 @@ fun SeriesToolBar(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         ScreenBackButton()
+        val mangaBakaShown = mangaBaka != null
         val mangaBaka = mangaBaka?.titleState
         if (mangaBaka != null) {
             Row(
@@ -366,9 +362,12 @@ fun SeriesToolBar(
             }
         }
 
-        SeriesActionMenuButton(series, seriesMenuActions)
-        SeriesEditDialogButton(series)
-        KomfSeriesActionsButton(series)
+        // fork: otherwise they sit beside the cover, on the line above the title
+        if (mangaBakaShown) {
+            SeriesActionMenuButton(series, seriesMenuActions)
+            SeriesEditDialogButton(series)
+            KomfSeriesActionsButton(series)
+        }
     }
 }
 
@@ -511,9 +510,9 @@ fun KomfSeriesActionsButton(series: KomeliaSeries) {
 }
 
 /**
- * fork: the series header, laid out for the screen. Wide: the name as a heading beside the cover, the description held
- * to a reading width with publisher, genres and people beside it. Tablet portrait: the same with the details below.
- * Phone: a smaller cover beside the name, then the buttons and description full width.
+ * fork: the series header, laid out for the screen, then its details (one layout for series, books and one-shots,
+ * picked in Settings > Appearance: see common/details). Wide and tablet: the name as a heading beside the cover, with
+ * the buttons and description. Phone: a smaller cover beside the name, then the buttons and description full width.
  */
 @Composable
 fun Series(
@@ -531,6 +530,9 @@ fun Series(
     val page = LocalPageLayout.current
     val compact = width == COMPACT
     val wide = page.wide
+    val unavailable = series.deleted || library.unavailable
+    val source = librarySource(library.id, library.name)
+    val details = seriesDetails(series, unavailable, onFilterClick)
 
     val cover: @Composable (Dp) -> Unit = { coverWidth ->
         Box(
@@ -546,40 +548,41 @@ fun Series(
         }
     }
     val title: @Composable () -> Unit = {
-        Text(
-            series.metadata.title,
-            style = when {
-                compact -> MaterialTheme.typography.headlineSmall
-                wide -> MaterialTheme.typography.displaySmall
-                else -> MaterialTheme.typography.headlineLarge
-            },
-        )
-    }
-    val chips: @Composable () -> Unit = {
-        SeriesDescriptionRow(
-            library = library,
-            onLibraryClick = onLibraryClick,
-            releaseDate = series.booksMetadata.releaseDate,
-            status = series.metadata.status,
-            ageRating = series.metadata.ageRating,
-            language = series.metadata.language,
-            readingDirection = series.metadata.readingDirection,
-            deleted = series.deleted || library.unavailable,
-            alternateTitles = series.metadata.alternateTitles,
-            onFilterClick = onFilterClick,
-            modifier = Modifier,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // the menu and edit sit here, beside the cover (the top bar keeps them only for MangaBaka series)
+            DetailsTopLine(source, { onLibraryClick(library) }) {
+                SeriesActionMenuButton(series, seriesMenuActions)
+                SeriesEditDialogButton(series)
+                KomfSeriesActionsButton(series)
+            }
+            Text(
+                series.metadata.title,
+                style = when {
+                    compact -> MaterialTheme.typography.headlineSmall
+                    wide -> MaterialTheme.typography.displaySmall
+                    else -> MaterialTheme.typography.headlineLarge
+                },
+            )
+        }
     }
     val actions: @Composable () -> Unit = {
         // the main action: read (start / continue / again), above the download controls
         SeriesReadButton(nextRead = nextRead, onRefresh = onRefreshNextRead, onRead = onRead)
-        SeriesDownloadControls(
-            series = series,
-            actions = seriesMenuActions,
-            downloadedBooksCount = downloadedBooksCount,
-            unavailable = series.deleted || library.unavailable,
+        // Find details beside Download, in plain sight (also in the series menu)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(top = 10.dp),
-        )
+        ) {
+            SeriesDownloadControls(
+                series = series,
+                actions = seriesMenuActions,
+                downloadedBooksCount = downloadedBooksCount,
+                unavailable = unavailable,
+            )
+            FindDetailsSeriesButton(series)
+        }
     }
     val summary: @Composable () -> Unit = {
         Box(Modifier.widthIn(max = page.readingWidth)) {
@@ -592,104 +595,28 @@ fun Series(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 4.dp)) {
-        if (compact) {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                cover(112.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-                    title()
-                    chips()
+        DetailsHeader(source, { onLibraryClick(library) }, details) {
+            if (compact) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Bottom) {
+                        cover(112.dp)
+                        Box(Modifier.weight(1f)) { title() }
+                    }
+                    Column { actions() }
                 }
-            }
-            Column { actions() }
-            summary()
-            SeriesChipTags(series, onFilterClick)
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 32.dp else 24.dp)) {
-                cover(page.cover)
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                    title()
-                    chips()
-                    Column(Modifier.padding(top = 4.dp)) { actions() }
-                    if (wide) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(32.dp),
-                            modifier = Modifier.padding(top = 8.dp),
-                        ) {
-                            Box(Modifier.weight(1.4f, fill = false)) { summary() }
-                            Box(Modifier.weight(1f)) { SeriesChipTags(series, onFilterClick) }
-                        }
-                    } else {
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 32.dp else 24.dp)) {
+                    cover(page.cover)
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                        title()
+                        Column(Modifier.padding(top = 4.dp)) { actions() }
                         Box(Modifier.padding(top = 8.dp)) { summary() }
                     }
                 }
             }
-            if (!wide) SeriesChipTags(series, onFilterClick)
         }
-    }
-}
-
-@Composable
-fun SeriesChipTags(
-    series: KomeliaSeries,
-    onFilterClick: (SeriesScreenFilter) -> Unit,
-) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        if (series.metadata.publisher.isNotBlank()) {
-            DescriptionChips(
-                label = stringResource(Res.string.series_publisher),
-                chipValue = stringEntry(series.metadata.publisher),
-                onClick = { onFilterClick(SeriesScreenFilter(publisher = listOf(it))) },
-            )
-        }
-
-        DescriptionChips(
-            label = stringResource(Res.string.series_genres),
-            chipValues = series.metadata.genres.map { stringEntry(it) },
-            onChipClick = { onFilterClick(SeriesScreenFilter(genres = listOf(it))) },
-        )
-
-        TagList(
-            tags = series.metadata.tags,
-            secondaryTags = series.booksMetadata.tags,
-            onTagClick = { onFilterClick(SeriesScreenFilter(tags = listOf(it))) },
-        )
-
-        val uriHandler = LocalUriHandler.current
-        DescriptionChips(
-            label = stringResource(Res.string.series_links),
-            chipValues = series.metadata.links.map { LabeledEntry(it, it.label) },
-            onChipClick = { entry -> uriHandler.openUri(entry.url) },
-            icon = Icons.Default.Link,
-        )
-
-        Spacer(Modifier.height(2.dp))
-
-        series.booksMetadata.authors
-            .filter { it.role == "writer" }
-            .groupBy { it.role }
-            .forEach { (_, author) ->
-                DescriptionChips(
-                    label = stringResource(Res.string.series_author_writers),
-                    chipValues = author.map { LabeledEntry(it, it.name) },
-                    onChipClick = { onFilterClick(SeriesScreenFilter(authors = listOf(it))) },
-                    modifier = Modifier.cursorForHand()
-                )
-            }
-
-        series.booksMetadata.authors
-            .filter { it.role == "penciller" }
-            .groupBy { it.role }
-            .forEach { (_, author) ->
-                DescriptionChips(
-                    label = stringResource(Res.string.series_author_penciller),
-                    chipValues = author.map { LabeledEntry(it, it.name) },
-                    onChipClick = { onFilterClick(SeriesScreenFilter(authors = listOf(it))) },
-                    modifier = Modifier.cursorForHand()
-                )
-            }
-        Spacer(Modifier.height(2.dp))
+        if (compact) summary()
+        DetailsBody(details, Modifier.padding(bottom = 6.dp))
     }
 }
 

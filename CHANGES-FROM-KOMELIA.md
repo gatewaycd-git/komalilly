@@ -4,6 +4,21 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 (commit `9216fd18`, tagged `komelia-0.20.0`; see [README.md](README.md), "About this fork"). Where a change has
 automated tests, they are named.
 
+- **One details layout for series, books and one-shots**, from Komga or a local library alike (Settings >
+  Appearance > Style > "Series and book details", app V48): the same groups in the same order everywhere — short
+  facts (status, released, books, language, reading direction, age; for a book its number, pages and release date,
+  plus any "unavailable" warning), reading progress, people (each person once with all their roles), genres (filled)
+  and tags (outlined), then publisher, links, ISBN and file (file only with "Show file details"). Empty groups are
+  left out; anything that filtered Browse before still does when tapped. Three looks: **Swipe rows** (default; every
+  group a row of tiles you swipe, each under a small heading), **Slim** (facts and people as one-line pills you
+  swipe, the rest as chips and a list) and **Colour band** (the top of the page on a band in the colour of its server
+  or folder, named at the top, with the fact tiles overlapping its edge). Where it comes from is a tag above the
+  title (tap: its library), and the menu (⋮) and edit pencil moved from the top bar to beside the cover, on that line
+  (MangaBaka series keep them in the top bar). Replaces the series page's chips and "Publisher / Genres / Writers"
+  rows and the book page's "Release date:" rows and info column (`BookInfoContent.kt` removed). Test:
+  `DatabaseSetupTest.detailsLayoutStartsAsSwipeRowsAndSurvivesARestart`.
+- **"Find details" button beside Download** on series, book and one-shot pages (same pill style), so it isn't only
+  in the menu; it opens the same window as the menu entry and, like it, explains itself when not set up.
 - **A–Z strip in Browse** (Settings > Library & browsing > "A–Z strip in Browse", on by default): letters down the
   right edge of Browse > Series and Browse > Books jump to the first series or book starting with that letter (tap, or
   drag along the strip); letters with nothing are dimmed, "#" holds digits and signs, and "#" goes back to the very

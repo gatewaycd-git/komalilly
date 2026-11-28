@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db
 
+import snd.komelia.settings.model.DetailsLayout
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -90,6 +91,18 @@ class DatabaseSetupTest {
         val settings = ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get() ?: AppSettings()
         assertFalse(settings.findDetailsEnabled)
         assertEquals(emptySet(), settings.findDetailsSources, "Find details sources start switched off")
+    }
+
+    @Test
+    fun detailsLayoutStartsAsSwipeRowsAndSurvivesARestart() = runBlocking {
+        val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
+        val now = repository.get() ?: AppSettings()
+        assertEquals(DetailsLayout.SWIPE_ROWS, now.theme.detailsLayout, "details start as swipe rows")
+        repository.save(now.copy(theme = now.theme.copy(detailsLayout = DetailsLayout.BAND)))
+
+        val restarted = ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()
+
+        assertEquals(DetailsLayout.BAND, restarted?.theme?.detailsLayout)
     }
 
     @Test

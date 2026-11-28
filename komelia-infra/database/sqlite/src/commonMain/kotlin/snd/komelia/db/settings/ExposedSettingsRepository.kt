@@ -16,6 +16,7 @@ import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.CornerStyle
+import snd.komelia.settings.model.DetailsLayout
 import snd.komelia.settings.model.BadgeLook
 import snd.komelia.settings.model.BadgeKind
 import snd.komelia.settings.model.BadgePosition
@@ -109,6 +110,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
         this[AppSettingsTable.themeBadgeOrderSplit] = theme.badgeOrderSplit.joinToString(",") { kind -> kind.name }
         this[AppSettingsTable.themeBadgeOrderSide] = theme.badgeOrderSide.joinToString(",") { kind -> kind.name }
         this[AppSettingsTable.themeReaderFollows] = theme.readerFollowsTheme
+        this[AppSettingsTable.themeDetailsLayout] = theme.detailsLayout.name
     }
 
     private fun ResultRow.toAppSettings(): AppSettings {
@@ -189,6 +191,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             readerFollowsTheme = get(AppSettingsTable.themeReaderFollows),
             customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
                 .getOrDefault(OnAccentText.AUTO),
+            detailsLayout = runCatching { DetailsLayout.valueOf(get(AppSettingsTable.themeDetailsLayout)) }
+                .getOrDefault(DetailsLayout.SWIPE_ROWS),
     )
 
 }

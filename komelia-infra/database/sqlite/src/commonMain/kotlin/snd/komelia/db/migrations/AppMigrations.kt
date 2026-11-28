@@ -55,6 +55,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V45__find_details_sensitive.sql",
         "V46__find_details_copies.sql",
         "V47__find_details_sources_off.sql",
+        "V48__details_layout.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

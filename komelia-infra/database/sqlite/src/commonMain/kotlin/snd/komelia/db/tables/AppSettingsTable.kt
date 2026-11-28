@@ -36,6 +36,7 @@ object AppSettingsTable : Table("AppSettings") {
     val themeBadgeOrderSplit = text("theme_badge_order_split").nullable()
     val themeBadgeOrderSide = text("theme_badge_order_side").nullable()
     val themeReaderFollows = bool("theme_reader_follows")
+    val themeDetailsLayout = text("theme_details_layout")
     val showDeleted = bool("show_deleted")
     val showFileDetails = bool("show_file_details")
     val settingsLayout = text("settings_layout")

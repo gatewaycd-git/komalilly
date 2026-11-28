@@ -72,13 +72,14 @@ class AppSettingsViewModel(
         screenModelScope.launch { settingsRepository.putThemeSettings(theme) }
     }
 
-    // "Reset colours to default": the typeface, corners and badges are not colours and stay as picked
+    // "Reset colours to default": the typeface, corners, badges and details layout are not colours and stay as picked
     fun onThemeReset() = onThemeChange(
         ThemeSettings(
             headingFont = theme.headingFont, corners = theme.corners,
             separateInterfaceCorners = theme.separateInterfaceCorners, interfaceCorners = theme.interfaceCorners,
             badgePosition = theme.badgePosition, badgeLooks = theme.badgeLooks,
             badgeOrderSplit = theme.badgeOrderSplit, badgeOrderSide = theme.badgeOrderSide,
+            detailsLayout = theme.detailsLayout,
         )
     )
 

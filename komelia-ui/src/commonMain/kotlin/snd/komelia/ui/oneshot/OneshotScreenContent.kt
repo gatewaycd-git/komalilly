@@ -48,9 +48,13 @@ import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalWindowWidth
-import snd.komelia.ui.book.BookInfoColumn
-import snd.komelia.ui.book.BookInfoRow
 import snd.komelia.ui.book.DownloadButton
+import snd.komelia.ui.common.details.DetailsBody
+import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
+import snd.komelia.ui.common.details.DetailsHeader
+import snd.komelia.ui.common.details.DetailsTopLine
+import snd.komelia.ui.common.details.bookDetails
+import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.collection.SeriesCollectionsContent
 import snd.komelia.ui.common.BookReadButton
 import snd.komelia.ui.common.components.ExpandableText
@@ -66,7 +70,6 @@ import snd.komelia.ui.platform.WindowSizeClass.EXPANDED
 import snd.komelia.ui.platform.WindowSizeClass.FULL
 import snd.komelia.ui.platform.WindowSizeClass.MEDIUM
 import snd.komelia.ui.readlist.BookReadListsContent
-import snd.komelia.ui.series.view.SeriesDescriptionRow
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.readlist.KomgaReadList
@@ -94,11 +97,7 @@ fun OneshotScreenContent(
 ) {
     val scrollState: ScrollState = rememberScrollState()
     Column(modifier = Modifier.fillMaxSize()) {
-        OneshotToolBar(
-            series = series,
-            book = book,
-            bookMenuActions = oneshotMenuActions,
-        )
+        OneshotToolBar(book = book)
 
         val contentPadding = when (LocalWindowWidth.current) {
             COMPACT, MEDIUM -> Modifier.padding(5.dp)
@@ -114,6 +113,10 @@ fun OneshotScreenContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.Start
             ) {
+                // fork: the details in the layout picked in Settings > Appearance, as on series and book pages
+                val source = librarySource(library.id, library.name)
+                val details = bookDetails(book, series = series, onFilterClick = onFilterClick)
+                DetailsHeader(source, { onLibraryClick(library) }, details) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(15.dp)) {
                     BookThumbnail(
                         book.id,
@@ -126,24 +129,18 @@ fun OneshotScreenContent(
                         series = series,
                         book = book,
                         library = library,
-                        onLibraryClick = onLibraryClick,
                         onBookReadClick = onBookReadClick,
                         onDownload = onBookDownload,
                         onDownloadDelete = onBookDownloadDelete,
+                        topLine = {
+                            DetailsTopLine(source, { onLibraryClick(library) }) {
+                                ToolbarOneshotActions(series, book, oneshotMenuActions)
+                            }
+                        },
                     )
                 }
-                BookInfoColumn(
-                    publisher = series.metadata.publisher,
-                    genres = series.metadata.genres,
-                    authors = book.metadata.authors,
-                    tags = book.metadata.tags,
-                    links = book.metadata.links,
-                    sizeInMiB = book.size,
-                    mediaType = book.media.mediaType,
-                    isbn = book.metadata.isbn,
-                    fileUrl = book.url,
-                    onFilterClick = onFilterClick
-                )
+                }
+                DetailsBody(details)
                 BookReadListsContent(
                     readLists = readLists,
                     onReadListClick = onReadListClick,
@@ -163,11 +160,7 @@ fun OneshotScreenContent(
 }
 
 @Composable
-fun OneshotToolBar(
-    series: KomeliaSeries,
-    book: KomeliaBook,
-    bookMenuActions: BookMenuActions,
-) {
+fun OneshotToolBar(book: KomeliaBook) {
     Row(
         modifier = Modifier.padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -179,7 +172,7 @@ fun OneshotToolBar(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, false)
         )
-        ToolbarOneshotActions(series, book, bookMenuActions)
+        // fork: the menu and edit moved beside the cover (see OneshotMainInfo)
     }
 }
 
@@ -226,33 +219,18 @@ private fun FlowRowScope.OneshotMainInfo(
     series: KomeliaSeries,
     book: KomeliaBook,
     library: KomgaLibrary,
-    onLibraryClick: (KomgaLibrary) -> Unit,
     onBookReadClick: (markReadProgress: Boolean) -> Unit,
     onDownload: () -> Unit,
-    onDownloadDelete: () -> Unit
+    onDownloadDelete: () -> Unit,
+    topLine: @Composable () -> Unit,
 ) {
     val isDeleted = remember(series, library) { series.deleted || library.unavailable }
     Column(
         modifier = Modifier.weight(1f, false).widthIn(min = 450.dp, max = 1200.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        SeriesDescriptionRow(
-            library = library,
-            onLibraryClick = onLibraryClick,
-            releaseDate = null,
-            status = null,
-            ageRating = series.metadata.ageRating,
-            language = series.metadata.language,
-            readingDirection = series.metadata.readingDirection,
-            deleted = isDeleted,
-            alternateTitles = series.metadata.alternateTitles,
-            onFilterClick = {},
-            modifier = Modifier.widthIn(min = 200.dp),
-        )
-        BookInfoRow(
-            book = book,
-            onSeriesButtonClick = null,
-        )
+        // where it comes from, the menu and edit; its facts are in the details below
+        topLine()
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -269,6 +247,8 @@ private fun FlowRowScope.OneshotMainInfo(
             }
 
             if (book.downloaded) DeleteDownloadedButton(book, onDownloadDelete)
+            // fork: Find details beside Download, in plain sight
+            FindDetailsSeriesButton(series)
         }
 
         HorizontalDivider()

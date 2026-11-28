@@ -63,6 +63,8 @@ import snd.komelia.KomgaAuthenticationState
 import snd.komelia.KomgaAuthenticationState.DataState.AuthenticationRequired
 import snd.komelia.KomgaAuthenticationState.DataState.Loaded
 import snd.komelia.settings.model.ThemeSettings
+import snd.komelia.settings.model.DetailsLayout
+import snd.komelia.ui.common.details.LocalDetailsLayout
 import snd.komelia.ui.theme.ThemeBuilder
 import androidx.compose.foundation.isSystemInDarkTheme
 import snd.komelia.ui.Theme.ThemeType
@@ -167,6 +169,8 @@ fun MainView(
         LocalCornerStyle provides corners,
         LocalCoverCornerStyle provides coverCorners,
         LocalBadgeStyle provides badgeStyle,
+        // fork: how series and book details look (Settings > Appearance)
+        LocalDetailsLayout provides (themeSettings?.detailsLayout ?: DetailsLayout.SWIPE_ROWS),
     ) {
     MaterialTheme(colorScheme = theme.colorScheme, typography = typography, shapes = shapes) {
         ConfigurePlatformTheme(theme)

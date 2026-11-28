@@ -8,6 +8,10 @@ import snd.komelia.ui.common.cards.coversPerRow
 import snd.komelia.ui.common.cards.gridWidthOfThisScreen
 import snd.komelia.ui.common.cards.sizePosition
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_card_per_row
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_layout
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_pills
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_rows
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_band
 import snd.komelia.ui.common.cards.screenCardWidth
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_side
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_split
@@ -152,6 +156,7 @@ import snd.komelia.settings.model.OnAccentText
 import snd.komelia.settings.model.ThemeBackground
 import snd.komelia.settings.model.CornerStyle
 import snd.komelia.settings.model.HeadingFont
+import snd.komelia.settings.model.DetailsLayout
 import snd.komelia.settings.model.PaletteStrength
 import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.ThemeSettings
@@ -460,6 +465,22 @@ private fun MainPage(
                 selected = theme.interfaceCorners,
                 onPick = { onThemeChange(theme.copy(interfaceCorners = it)) },
             )
+        }
+        RowDivider()
+        // how the details on series and book pages look (the three looks of the details mockup's round 4)
+        StylePick(stringResource(Res.string.appearance_details_layout)) {
+            listOf(
+                DetailsLayout.PILLS to Res.string.appearance_details_pills,
+                DetailsLayout.SWIPE_ROWS to Res.string.appearance_details_rows,
+                DetailsLayout.BAND to Res.string.appearance_details_band,
+            ).forEach { (layout, label) ->
+                FilterChip(
+                    selected = theme.detailsLayout == layout,
+                    onClick = { onThemeChange(theme.copy(detailsLayout = layout)) },
+                    label = { Text(stringResource(label)) },
+                    modifier = Modifier.cursorForHand(),
+                )
+            }
         }
         RowDivider()
         // where the cover badges sit (Split / left / right), their order (drag) and each one's look
