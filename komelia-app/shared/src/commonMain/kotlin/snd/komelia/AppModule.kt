@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.offline.server.ServerEvent
+import snd.komelia.offline.server.ServerSignIn
 import snd.komelia.http.ServerSessions
 import snd.komelia.offline.readprogress.actions.ProgressDeleteForBookAction
 import snd.komelia.offline.readprogress.actions.ProgressMarkProgressionAction
@@ -199,6 +201,7 @@ abstract class AppModule {
             ?: MutableStateFlow(false)
         val useNewLookups = appRepositories.settingsRepository.getUseNewLookups().stateIn(initScope)
         val currentUserFlow = MutableStateFlow<KomgaUser?>(null)
+        val signInFlow = MutableStateFlow<ServerSignIn?>(null)
         val currentServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
 
         // Online, but the server has been down past the timeout and this server's books were downloaded:
@@ -213,11 +216,19 @@ abstract class AppModule {
             createOfflineModule(
                 repositories = offlineRepositories,
                 komgaClientFactory = komgaClientFactory,
-                onlineUser = currentUserFlow
-                    .combine(useOfflineData) { user, offlineData -> if (offlineData) null else user }
+                signIn = signInFlow
+                    .combine(useOfflineData) { signIn, offlineData -> if (offlineData) null else signIn }
                     .stateIn(initScope),
                 onlineServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope),
                 isOffline = isOffline,
+                clientsOf = { url ->
+                    KomgaClientFactory.Builder()
+                        .ktor(ktorWithoutCache)
+                        .baseUrl { url }
+                        .cookieStorage(sessions.cookiesOf(url))
+                        .apiKey { sessions.session(url).apiKey }
+                        .build()
+                },
             )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
         }
         // fork (upstream #124): progress read online is also kept on the device for kept books, as the signed-in user
@@ -272,6 +283,7 @@ abstract class AppModule {
                 offlineRepositories = offlineRepositories,
                 offlineEvents = offlineModule?.komgaEvents,
                 serverEvents = offlineModule?.komgaServerEvents,
+                serverUrl = { baseUrl.value },
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
@@ -287,6 +299,7 @@ abstract class AppModule {
                 offlineRepositories = offlineRepositories,
                 offlineEvents = offlineModule?.komgaEvents,
                 serverEvents = offlineModule?.komgaServerEvents,
+                serverUrl = { baseUrl.value },
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 preferLocalContent = preferLocalContent,
@@ -299,7 +312,8 @@ abstract class AppModule {
             userApi = komgaApi.map { it.userApi }.stateIn(initScope),
             libraryApi = komgaApi.map { it.libraryApi }.stateIn(initScope),
             currentUserFlow = currentUserFlow,
-            serverUrl = currentServerUrl
+            serverUrl = currentServerUrl,
+            signInFlow = signInFlow,
         )
 
         // pings the actual server (not the offline api) so it also detects when the server comes back
@@ -449,7 +463,8 @@ abstract class AppModule {
         komgaClientFactory: KomgaClientFactory,
         offlineRepositories: OfflineRepositories?,
         offlineEvents: SharedFlow<KomgaEvent>?,
-        serverEvents: MutableSharedFlow<KomgaEvent>?,
+        serverEvents: MutableSharedFlow<ServerEvent>?,
+        serverUrl: () -> String,
         komfMangaBaka: Flow<KomfMangaBakaClient?>,
         localBookApi: KomgaBookApi?,
         preferLocalContent: StateFlow<Boolean>,
@@ -503,6 +518,7 @@ abstract class AppModule {
         komgaClientFactory = komgaClientFactory,
         offlineEvents = offlineEvents ?: MutableSharedFlow(),
         serverEvents = serverEvents,
+        serverUrl = serverUrl,
     )
 
     protected fun createCoil(
@@ -615,10 +631,11 @@ abstract class AppModule {
 
     protected abstract fun createOfflineModule(
         repositories: OfflineRepositories,
-        onlineUser: StateFlow<KomgaUser?>,
+        signIn: StateFlow<ServerSignIn?>,
         onlineServerUrl: StateFlow<String>,
         isOffline: StateFlow<Boolean>,
         komgaClientFactory: KomgaClientFactory,
+        clientsOf: (serverUrl: String) -> KomgaClientFactory,
     ): OfflineModule?
 }
 

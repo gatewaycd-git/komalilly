@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.server.KomgaServerSync
+import snd.komelia.offline.server.ServerConnections
+import snd.komelia.offline.server.ServerConnection
+import snd.komelia.offline.server.SavedServers
+import snd.komelia.offline.server.ConnectionTimings
+import snd.komelia.offline.server.ServerSignIn
+import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.tasks.TaskFailure
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -88,7 +95,6 @@ import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.sync.BookDownloadService
 import snd.komelia.offline.sync.PlatformDownloadManager
-import snd.komelia.offline.sync.SyncManager
 import snd.komelia.offline.sync.actions.SyncEntrySaveAction
 import snd.komelia.offline.sync.actions.SyncReadProgressAction
 import snd.komelia.offline.sync.model.DownloadEvent
@@ -118,9 +124,7 @@ import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
 import snd.komelia.offline.komgacopy.KomgaCopyStateRepository
-import snd.komelia.offline.komgacopy.KomgaCopyLiveUpdates
 import snd.komelia.offline.komgacopy.KomgaCopyRemoval
-import snd.komelia.offline.komgacopy.KomgaCopySync
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komga.client.KomgaClientFactory
@@ -156,10 +160,14 @@ data class OfflineRepositories(
 
 abstract class OfflineModule(
     val repositories: OfflineRepositories,
-    val authenticatedUser: StateFlow<KomgaUser?>,
+    /** fork (several servers): the sign-in on the server shown, null while reading the device's data */
+    val signIn: StateFlow<ServerSignIn?>,
     val onlineServerUrl: StateFlow<String>,
     val isOffline: StateFlow<Boolean>,
     val komgaClientFactory: KomgaClientFactory,
+    /** fork (several servers): a client that only talks to the server at this address, with its own sign-in */
+    private val clientsOf: (serverUrl: String) -> KomgaClientFactory,
+    private val connectionTimings: ConnectionTimings = ConnectionTimings(),
 ) {
     private val moduleScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
@@ -297,8 +305,8 @@ abstract class OfflineModule(
         // book included (all can be read: from Komga or from this device)
         // fork (several servers): read as the account signed in now, not the one last used offline (which can be
         // another server's after switching)
-        val copyUserId: StateFlow<KomgaUserId> = authenticatedUser
-            .map { it?.id ?: OfflineUser.ROOT }
+        val copyUserId: StateFlow<KomgaUserId> = signIn
+            .map { it?.user?.id ?: OfflineUser.ROOT }
             .stateIn(moduleScope, SharingStarted.Eagerly, OfflineUser.ROOT)
         val copyServerFlow = copyUserId
             .map { repositories.mediaServerRepository.findByUserId(it) }
@@ -308,7 +316,7 @@ abstract class OfflineModule(
             copyUserId,
             copyServerFlow,
             downloadedOnly = false,
-            currentAccount = { authenticatedUser.value?.id ?: OfflineUser.ROOT },
+            currentAccount = { signIn.value?.user?.id ?: OfflineUser.ROOT },
         )
         // fork: the same data as this device's user: local libraries are read as it, whoever is signed in to Komga
         val localKomgaApi = offlineApi(
@@ -345,61 +353,21 @@ abstract class OfflineModule(
             seriesDelete = actions.get(),
             libraryDelete = actions.get(),
         )
-        val komgaCopySync = KomgaCopySync(
-            libraryClient = komgaClientFactory.libraryClient(),
-            seriesClient = komgaClientFactory.seriesClient(),
-            bookClient = komgaClientFactory.bookClient(),
-            serverSave = actions.get(),
-            userImport = actions.get(),
-            libraryImport = actions.get(),
-            seriesImport = actions.get(),
-            bookImport = actions.get(),
-            aggregate = actions.get(),
-            seriesRepository = repositories.seriesRepository,
-            libraryRepository = repositories.libraryRepository,
-            bookRepository = repositories.bookRepository,
-            removal = komgaCopyRemoval,
+        // fork: Komga's live events, passed on by the app's connection to the server shown, keep its copy current
+        val komgaServerEvents = MutableSharedFlow<ServerEvent>(extraBufferCapacity = 1024)
+        val savedServers = SavedServers(
             servers = repositories.mediaServerRepository,
-            copyStates = repositories.komgaCopyStateRepository,
-            settings = repositories.offlineSettingsRepository,
-            komgaEvents = komgaEvents,
-            serverUrl = onlineServerUrl,
+            saveServer = actions.get(),
+            scope = moduleScope,
         )
-        // fork: Komga's live events, passed on by the app's connection to the server, keep the copy current
-        val komgaServerEvents = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 1024)
-        KomgaCopyLiveUpdates(
-            copySync = komgaCopySync,
-            libraryClient = komgaClientFactory.libraryClient(),
-            seriesClient = komgaClientFactory.seriesClient(),
-            bookClient = komgaClientFactory.bookClient(),
-            libraryRepository = repositories.libraryRepository,
-            seriesRepository = repositories.seriesRepository,
-            readProgressRepository = repositories.readProgressRepository,
-            libraryImport = actions.get(),
-            seriesImport = actions.get(),
-            bookImport = actions.get(),
-            aggregate = actions.get(),
-            removal = komgaCopyRemoval,
-            onlineUser = authenticatedUser,
-        ).start(komgaServerEvents)
-        val syncManager = SyncManager(
-            onlineUser = authenticatedUser,
-            bookClient = komgaClientFactory.bookClient(),
-            seriesClient = komgaClientFactory.seriesClient(),
-            libraryClient = komgaClientFactory.libraryClient(),
-            libraryRepository = repositories.libraryRepository,
-            seriesRepository = repositories.seriesRepository,
-            bookRepository = repositories.bookRepository,
-            mediaServerRepository = repositories.mediaServerRepository,
-            logJournalRepository = repositories.logJournalRepository,
-            userSaveAction = actions.get(),
-            libraryImportAction = actions.get(),
-            seriesImportAction = actions.get(),
-            bookImportAction = actions.get(),
-            bookMarkDeletedAction = actions.get(),
-            syncReadProgressAction = actions.get(),
-            seriesDeleteAction = actions.get(),
-            komgaCopySync = komgaCopySync,
+        // fork (several servers, step 2): each signed-in server's own sync, Komga copy and live updates
+        val serverConnections = ServerConnections(
+            savedServers = savedServers.all,
+            shownUrl = onlineServerUrl,
+            create = { url ->
+                serverConnection(url, actions, komgaCopyRemoval, taskEmitter, komgaEvents, komgaServerEvents)
+            },
+            scope = moduleScope,
         )
         // fork: keep local libraries' metadata files (edits, reading progress) current
         val localSidecarWriter = LocalSidecarWriter(
@@ -439,7 +407,7 @@ abstract class OfflineModule(
             userId = { repositories.offlineSettingsRepository.getUserId().first() },
         )
         DownloadSidecarSync(writer = downloadSidecars, scope = moduleScope).start(
-            events = listOf(komgaEvents, komgaServerEvents),
+            events = listOf(komgaEvents, komgaServerEvents.map { it.event }),
             downloaded = bookDownloadEvents.filterIsInstance<DownloadEvent.BookDownloadCompleted>().map { it.bookId },
         )
         taskProcessor.initialize()
@@ -488,19 +456,44 @@ abstract class OfflineModule(
             localLibraries = localLibraries,
             localKomgaApi = localKomgaApi,
             copyKomgaApi = copyKomgaApi,
-            komgaCopySync = komgaCopySync,
             komgaServerEvents = komgaServerEvents,
             downloadSidecars = downloadSidecars,
             taskFailures = taskFailures,
             localSeriesDetails = localSeriesDetails,
             startupScan = startupScan,
             localBookCopies = snd.komelia.offline.local.LocalBookCopyStore(localAccess, repositories.seriesRepository),
-            savedServers = snd.komelia.offline.server.SavedServers(
-                servers = repositories.mediaServerRepository,
-                saveServer = actions.get(),
-                scope = moduleScope,
-            ),
+            savedServers = savedServers,
+            serverConnections = serverConnections,
         )
+    }
+
+    private fun serverConnection(
+        url: String,
+        actions: OfflineActions,
+        removal: KomgaCopyRemoval,
+        taskEmitter: OfflineTaskEmitter,
+        komgaEvents: MutableSharedFlow<KomgaEvent>,
+        komgaServerEvents: MutableSharedFlow<ServerEvent>,
+    ): ServerConnection {
+        val clients = clientsOf(url)
+        return ServerConnection(
+            url = url,
+            clients = clients,
+            sync = KomgaServerSync(url, clients, repositories, actions, removal, taskEmitter, komgaEvents, moduleScope),
+            shownSignIn = signIn,
+            shownUrl = onlineServerUrl,
+            isOffline = isOffline,
+            shownEvents = komgaServerEvents,
+            isConnectedElsewhere = { user -> isConnectedElsewhere(user, url) },
+            timings = connectionTimings,
+            parent = moduleScope,
+        )
+    }
+
+    /** Komga's user ids are random: the same one under another address signed in to is the same server. */
+    private suspend fun isConnectedElsewhere(user: KomgaUser, url: String): Boolean {
+        val known = repositories.mediaServerRepository.findByUserId(user.id)
+        return known != null && known.url != url && known.signedIn
     }
 
     // one line per offline action; a flat list is easier to scan than groups split across functions
@@ -656,6 +649,7 @@ abstract class OfflineModule(
                 LibraryKomgaImportAction(
                     libraryRepository = repositories.libraryRepository,
                     mediaServerRepository = repositories.mediaServerRepository,
+                    userRepository = repositories.userRepository,
                     logJournalRepository = repositories.logJournalRepository,
                     transactionTemplate = repositories.transactionTemplate
                 ),

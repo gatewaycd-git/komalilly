@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.offline.server.ServerSignIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +16,9 @@ class KomgaAuthenticationState(
     private val userApi: StateFlow<KomgaUserApi>,
     private val libraryApi: StateFlow<KomgaLibraryApi>,
     private val currentUserFlow: MutableStateFlow<KomgaUser?>,
-    val serverUrl: StateFlow<String>
+    val serverUrl: StateFlow<String>,
+    /** fork (several servers): the sign-in with the server it belongs to */
+    private val signInFlow: MutableStateFlow<ServerSignIn?> = MutableStateFlow(null),
 ) {
     private val _allLibraries = MutableStateFlow<List<KomgaLibrary>>(emptyList())
     private val _hiddenLibraries = MutableStateFlow<Set<KomgaLibraryId>>(emptySet())
@@ -45,6 +48,7 @@ class KomgaAuthenticationState(
     }
 
     fun setStateValues(user: KomgaUser, libraries: List<KomgaLibrary>) {
+        signInFlow.value = ServerSignIn(serverUrl.value, user)
         currentUserFlow.value = user
         _allLibraries.value = libraries
         publishLibraries()
@@ -57,6 +61,7 @@ class KomgaAuthenticationState(
     }
 
     fun reset() {
+        signInFlow.value = null
         currentUserFlow.value = null
         _allLibraries.value = emptyList()
         _libraries.value = emptyList()

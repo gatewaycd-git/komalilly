@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.komgacopy
 
+import snd.komelia.offline.library.actions.OtherServersLibraryException
+import snd.komga.client.library.KomgaLibrary
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -93,6 +95,7 @@ class KomgaCopySync(
     /** How often the whole list is read again, refreshing every detail and finding what Komga deleted. */
     private val existenceCheckEvery: Duration = 24.hours,
     private val clock: Clock = Clock.System,
+    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
 ) {
     /** A copy being made: what is being read, and how far along. */
     data class Progress(val step: Step, val done: Int, val total: Int)
@@ -101,7 +104,6 @@ class KomgaCopySync(
     private val mutableProgress = MutableStateFlow<Progress?>(null)
     val progress: StateFlow<Progress?> = mutableProgress.asStateFlow()
     private val mutex = Mutex()
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     /**
      * [syncIfNeeded] in the background, outliving the screen that asked (the switch was just turned on, or
@@ -168,6 +170,37 @@ class KomgaCopySync(
         events.forEach { (id, library) -> komgaEvents.emit(KomgaEvent.SeriesChanged(id, library)) }
     }
 
+    /**
+     * Ids already used by another server's items (several servers). Komga's ids are random, so this all but never
+     * happens; if it does, the second server's item is left out rather than two books becoming one.
+     */
+    internal class OtherServersItems(
+        private val libraries: Set<KomgaLibraryId>,
+        private val series: Set<KomgaSeriesId>,
+        private val books: Set<KomgaBookId>,
+    ) {
+        fun has(item: KomgaSeries) = item.libraryId in libraries || item.id in series
+        fun has(item: KomgaBook) = item.libraryId in libraries || item.seriesId in series || item.id in books
+    }
+
+    internal suspend fun itemsOfOtherServers(server: OfflineMediaServerId): OtherServersItems {
+        val others = libraryRepository.findAll().filter { it.mediaServerId != server }
+        return OtherServersItems(
+            libraries = others.map { it.id }.toSet(),
+            series = others.flatMap { seriesRepository.findAllByLibraryId(it.id) }.map { it.id }.toSet(),
+            books = others.flatMap { bookRepository.findAllIdsByLibraryId(it.id) }.toSet(),
+        )
+    }
+
+    /** Copies [library] unless its id is another server's; whether it did. */
+    internal suspend fun importLibrary(library: KomgaLibrary, server: OfflineMediaServerId): Boolean = try {
+        libraryImport.execute(library, server)
+        true
+    } catch (e: OtherServersLibraryException) {
+        logger.warn(e) { "Komga copy: library left out" }
+        false
+    }
+
     /** Runs [block] while no sync or catch-up is writing to the copy. */
     internal suspend fun <T> exclusive(block: suspend () -> T): T = mutex.withLock { block() }
 
@@ -182,7 +215,8 @@ class KomgaCopySync(
         val started = clock.now()
         val since = (state.catchUpDate ?: state.fullSyncDate ?: started) - catchUpOverlap
         val libraries = libraryClient.getLibraries()
-        libraries.forEach { libraryImport.execute(it, state.serverId) }
+        libraries.forEach { importLibrary(it, state.serverId) }
+        val others = itemsOfOtherServers(state.serverId)
 
         val changedLibraries = mutableSetOf<KomgaLibraryId>()
         val touched = mutableSetOf<KomgaSeriesId>()
@@ -191,13 +225,15 @@ class KomgaCopySync(
             sort = KomgaSeriesSort.byLastModifiedDateDesc(),
             modified = { it.lastModified },
             since = since,
-        ) { changed ->
+        ) { all ->
+            val changed = all.filterNot { others.has(it) }
             changed.forEach { seriesImport.execute(it, withThumbnail = false) }
             touched += changed.map { it.id }
             changedLibraries += changed.map { it.libraryId }
         }
 
-        suspend fun importBooks(changed: List<KomgaBook>) {
+        suspend fun importBooks(all: List<KomgaBook>) {
+            val changed = all.filterNot { others.has(it) }
             // a book of a series that changed after the series pass (Komga scanning right now)
             for (seriesId in changed.map { it.seriesId }.toSet() - touched) {
                 if (seriesRepository.find(seriesId) == null) {
@@ -316,16 +352,14 @@ class KomgaCopySync(
         clearMissingProgress: Boolean,
     ): Seen {
         val seen = Seen()
-        libraryClient.getLibraries().forEach {
-            libraryImport.execute(it, serverId)
-            seen.libraries += it.id
-        }
+        libraryClient.getLibraries().forEach { if (importLibrary(it, serverId)) seen.libraries += it.id }
+        val others = itemsOfOtherServers(serverId)
 
         val allSeries: suspend (KomgaPageRequest) -> Page<KomgaSeries> = { page ->
             seriesClient.getSeriesList(KomgaSeriesSearch(null, null), page)
         }
         val seriesTotal = forEachPage(allSeries) { content, total ->
-            content.forEach { seriesImport.execute(it, withThumbnail = false) }
+            content.filterNot { others.has(it) }.forEach { seriesImport.execute(it, withThumbnail = false) }
             seen.series += content.map { it.id }
             if (showProgress) mutableProgress.value = Progress(Step.SERIES, seen.series.size, total)
         }
@@ -335,8 +369,9 @@ class KomgaCopySync(
             bookClient.getBookList(KomgaBookSearch(null, null), page)
         }
         val booksTotal = forEachPage(allBooks) { content, total ->
-            bookImport.importCopy(content, user.id, clearMissingProgress = clearMissingProgress)
-            touched += content.map { it.seriesId }
+            val own = content.filterNot { others.has(it) }
+            bookImport.importCopy(own, user.id, clearMissingProgress = clearMissingProgress)
+            touched += own.map { it.seriesId }
             seen.books += content.map { it.id }
             if (showProgress) mutableProgress.value = Progress(Step.BOOKS, seen.books.size, total)
         }

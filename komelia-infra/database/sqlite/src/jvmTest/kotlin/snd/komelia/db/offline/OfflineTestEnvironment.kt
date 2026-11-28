@@ -1,6 +1,14 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
+import kotlinx.coroutines.cancel
+import snd.komelia.offline.server.ConnectionTimings
+import snd.komelia.offline.server.ServerSignIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
 import io.github.vinceglb.filekit.PlatformFile
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -38,6 +46,7 @@ import kotlin.time.Duration.Companion.seconds
 class OfflineTestEnvironment(
     folder: File? = null,
     val komga: FakeKomga = FakeKomga(),
+    timings: ConnectionTimings = ConnectionTimings(),
 ) : AutoCloseable {
     val folder: File = folder ?: createTempDirectory("komalilly-offline-test").toFile()
     private val temp: File = this.folder
@@ -86,13 +95,30 @@ class OfflineTestEnvironment(
         referentialRepository = ExposedOfflineReferentialRepository(database.offlineReadOnly),
     )
 
+    val signIn = MutableStateFlow<ServerSignIn?>(null)
+
+    /** Clients of one server each, as the app makes them for its connections. */
+    private fun clientsOf(url: String): KomgaClientFactory = KomgaClientFactory.Builder()
+        .ktor(httpClient)
+        .baseUrl { url }
+        .build()
+
     val offline: OfflineDependencies = DesktopOfflineModule(
         repositories = repositories,
-        onlineUser = onlineUser,
+        signIn = signIn,
         onlineServerUrl = serverUrl,
         isOffline = isOffline,
         komgaClientFactory = clients,
+        clientsOf = ::clientsOf,
+        connectionTimings = timings,
     ).initDependencies()
+
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+
+    init {
+        // the app signs in on the server shown: the user with that server's address
+        onlineUser.onEach { user -> signIn.value = user?.let { ServerSignIn(serverUrl.value, it) } }.launchIn(scope)
+    }
 
     /** Every file under the downloads folder, as paths relative to it with forward slashes. */
     fun downloadedFiles(): List<String> = downloads.walkTopDown().filter { it.isFile }
@@ -111,6 +137,7 @@ class OfflineTestEnvironment(
 
     /** With [keepFiles], the database, downloads and fake server stay for the next environment on [folder]. */
     fun close(keepFiles: Boolean) {
+        scope.cancel()
         httpClient.close()
         if (keepFiles) return
         komga.close()

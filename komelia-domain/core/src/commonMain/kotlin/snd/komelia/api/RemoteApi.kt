@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.api
 
+import snd.komelia.offline.server.ServerEvent
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -38,16 +39,19 @@ data class RemoteApi(
     private val komgaClientFactory: KomgaClientFactory,
     private val offlineEvents: SharedFlow<KomgaEvent>,
     /** fork: also receives the server's own events (the Komga copy's live updates) */
-    private val serverEvents: MutableSharedFlow<KomgaEvent>? = null,
+    private val serverEvents: MutableSharedFlow<ServerEvent>? = null,
+    /** fork (several servers): the server the client talks to now, whose events these are */
+    private val serverUrl: () -> String = { "" },
 ) : KomgaApi {
     override suspend fun createSSESession(): KomgaSSESession {
-        return CombinedSSESession(komgaClientFactory, offlineEvents, serverEvents)
+        return CombinedSSESession(komgaClientFactory, offlineEvents, serverEvents, serverUrl())
     }
 
     private class CombinedSSESession(
         private val komgaClientFactory: KomgaClientFactory,
         offlineEvents: SharedFlow<KomgaEvent>,
-        private val serverEvents: MutableSharedFlow<KomgaEvent>?,
+        private val serverEvents: MutableSharedFlow<ServerEvent>?,
+        private val serverUrl: String,
     ) : KomgaSSESession {
         override val incoming: MutableSharedFlow<KomgaEvent> = MutableSharedFlow()
         private val logger = KotlinLogging.logger { }
@@ -77,7 +81,7 @@ data class RemoteApi(
                 if (session == null) return@launch
 
                 session.incoming.collect {
-                    serverEvents?.emit(it)
+                    serverEvents?.emit(ServerEvent(serverUrl, it))
                     incoming.emit(it)
                 }
             }

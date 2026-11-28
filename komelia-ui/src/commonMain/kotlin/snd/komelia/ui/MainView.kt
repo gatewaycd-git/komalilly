@@ -243,7 +243,12 @@ fun MainView(
                 AppNotifications(dependencies.appNotifications, theme)
                 // fork: back in front (woken up, unlocked, switched back to): check the server right away
                 val windowFocused = LocalWindowInfo.current.isWindowFocused
-                LaunchedEffect(windowFocused) { if (windowFocused) dependencies.serverHeartbeat?.wake() }
+                LaunchedEffect(windowFocused) {
+                    if (windowFocused) {
+                        dependencies.serverHeartbeat?.wake()
+                        dependencies.offlineDependencies?.serverConnections?.wake()
+                    }
+                }
             }
 
             BackPressHandler {}

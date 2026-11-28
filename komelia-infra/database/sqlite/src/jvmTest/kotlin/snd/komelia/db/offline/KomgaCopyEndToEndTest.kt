@@ -82,6 +82,7 @@ class KomgaCopyEndToEndTest {
             komgaClientFactory = clients,
             offlineEvents = offlineEvents,
             serverEvents = env.offline.komgaServerEvents,
+            serverUrl = { env.serverUrl.value },
         )
     }
 

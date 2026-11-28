@@ -63,8 +63,9 @@ class SyncManager(
     private val seriesDeleteAction: SeriesDeleteAction,
     /** fork: makes the Komga copy after the usual sync, the first time */
     private val komgaCopySync: KomgaCopySync? = null,
+    /** fork (several servers): ends with the server's connection */
+    coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
 ) {
-    private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     init {
         coroutineScope.launch {

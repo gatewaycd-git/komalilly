@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.server.ServerConnections
+import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.local.LocalSeriesDetails
 import snd.komelia.offline.local.DownloadSidecarWriter
 import snd.komelia.offline.komgacopy.KomgaCopySync
@@ -36,13 +38,11 @@ data class OfflineDependencies(
      * "All libraries" reads when there are local libraries
      */
     val copyKomgaApi: OfflineKomgaApi? = null,
-    /** fork: makes the Komga copy (details of every Komga series and book) */
-    val komgaCopySync: KomgaCopySync? = null,
     /**
      * fork: where the app passes on Komga's own live events (not the app's), which keep the Komga copy current
      * while online
      */
-    val komgaServerEvents: MutableSharedFlow<KomgaEvent>? = null,
+    val komgaServerEvents: MutableSharedFlow<ServerEvent>? = null,
     /** fork: writes downloaded books' metadata files (see [DownloadSidecarWriter]) */
     val downloadSidecars: DownloadSidecarWriter? = null,
     /** fork: background tasks that failed (see [TaskFailure]) */
@@ -55,4 +55,9 @@ data class OfflineDependencies(
     val startupScan: Job? = null,
     /** fork: the Komga servers known here, their names, colours and kept sign-ins (several servers, step 1) */
     val savedServers: snd.komelia.offline.server.SavedServers? = null,
-)
+    /** fork: what every signed-in server does in the background (several servers, step 2) */
+    val serverConnections: ServerConnections? = null,
+) {
+    /** fork: makes the shown server's Komga copy (details of every Komga series and book) */
+    val komgaCopySync: KomgaCopySync? get() = serverConnections?.shown()?.copySync
+}

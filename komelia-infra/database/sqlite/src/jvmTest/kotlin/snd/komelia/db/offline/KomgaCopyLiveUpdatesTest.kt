@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
+import snd.komelia.offline.server.ServerEvent
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -30,6 +32,9 @@ class KomgaCopyLiveUpdatesTest {
     private val repos = env.repositories
     private val sync = checkNotNull(env.offline.komgaCopySync)
     private val serverEvents = checkNotNull(env.offline.komgaServerEvents)
+
+    /** As the app passes on the events of its connection to the server shown. */
+    private suspend fun MutableSharedFlow<ServerEvent>.emit(event: KomgaEvent) = emit(ServerEvent(komga.url, event))
 
     private val comics = komga.library("lib1", "Comics")
     private val saga = komga.series("ser1", comics, "Saga")

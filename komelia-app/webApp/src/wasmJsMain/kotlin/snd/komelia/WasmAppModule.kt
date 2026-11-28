@@ -4,6 +4,7 @@
 
 package snd.komelia
 
+import snd.komelia.offline.server.ServerSignIn
 import coil3.PlatformContext
 import coil3.memory.MemoryCache
 import com.juul.indexeddb.Database
@@ -42,7 +43,6 @@ import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.OnnxRuntimeInstaller
 import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
-import snd.komga.client.user.KomgaUser
 
 class WasmAppModule(
     val idb: Database
@@ -188,10 +188,11 @@ class WasmAppModule(
 
     override fun createOfflineModule(
         repositories: OfflineRepositories,
-        onlineUser: StateFlow<KomgaUser?>,
+        signIn: StateFlow<ServerSignIn?>,
         onlineServerUrl: StateFlow<String>,
         isOffline: StateFlow<Boolean>,
-        komgaClientFactory: KomgaClientFactory
+        komgaClientFactory: KomgaClientFactory,
+        clientsOf: (serverUrl: String) -> KomgaClientFactory,
     ): OfflineModule? {
         return null
     }

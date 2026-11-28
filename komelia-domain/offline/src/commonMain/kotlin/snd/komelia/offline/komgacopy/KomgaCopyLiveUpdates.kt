@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import snd.komelia.offline.book.actions.BookKomgaImportAction
-import snd.komelia.offline.library.actions.LibraryKomgaImportAction
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
@@ -53,7 +52,6 @@ class KomgaCopyLiveUpdates(
     private val libraryRepository: OfflineLibraryRepository,
     private val seriesRepository: OfflineSeriesRepository,
     private val readProgressRepository: OfflineReadProgressRepository,
-    private val libraryImport: LibraryKomgaImportAction,
     private val seriesImport: SeriesKomgaImportAction,
     private val bookImport: BookKomgaImportAction,
     private val aggregate: SeriesAggregateBookMetadataAction,
@@ -62,10 +60,11 @@ class KomgaCopyLiveUpdates(
     private val onlineUser: StateFlow<KomgaUser?>,
     private val window: Duration = 1.seconds,
     private val bulkLimit: Int = 50,
+    /** Ends with the server's connection (several servers). */
+    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
 ) {
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
-    /** Listens to [serverEvents] (Komga's live events) for as long as the app runs. */
+    /** Listens to [serverEvents] (Komga's live events) until [scope] ends. */
     fun start(serverEvents: Flow<KomgaEvent>): Job {
         val queue = Channel<KomgaEvent>(Channel.UNLIMITED)
         scope.launch { serverEvents.collect { queue.send(it) } }
@@ -140,8 +139,8 @@ class KomgaCopyLiveUpdates(
             // marked unread on Komga (or by this app online): offline progress was sent before going online
             ownProgressDeleted.filter { it !in batch.books }.forEach { readProgressRepository.delete(it, user.id) }
 
-            (batch.deletedBooks + gone.books).forEach { removal.removeBook(it) }
-            (batch.deletedSeries + gone.series).forEach { removal.removeSeries(it) }
+            (batch.deletedBooks + gone.books).forEach { removal.removeBook(it, server) }
+            (batch.deletedSeries + gone.series).forEach { removal.removeSeries(it, server) }
             batch.deletedLibraries.forEach { removal.removeLibrary(it, server) }
             touched.filter { seriesRepository.find(it) != null }.forEach { aggregate.execute(it) }
             copySync.announce(touched, emptyList())
@@ -168,17 +167,20 @@ class KomgaCopyLiveUpdates(
     ): Gone {
         val gone = Gone()
         for (id in batch.libraries) {
-            fetchOrNull { libraryClient.getLibrary(id) }?.let { libraryImport.execute(it, server) }
+            fetchOrNull { libraryClient.getLibrary(id) }?.let { copySync.importLibrary(it, server) }
         }
+        val others = copySync.itemsOfOtherServers(server)
         for (id in batch.series - batch.deletedSeries) {
             val series = fetchOrNull { seriesClient.getOneSeries(id) }
-            if (series == null) gone.series += id else seriesImport.execute(series, withThumbnail = false)
+            if (series == null) gone.series += id
+            else if (others.has(series)) continue
+            else seriesImport.execute(series, withThumbnail = false)
             touched += id
         }
         val books = (batch.books - batch.deletedBooks).mapNotNull { id ->
             fetchOrNull { bookClient.getOne(id) }.also { if (it == null) gone.books += id }
         }
-        importBooks(books, user, server, touched)
+        importBooks(books.filterNot { others.has(it) }, user, server, touched)
         return gone
     }
 
@@ -191,7 +193,7 @@ class KomgaCopyLiveUpdates(
         if (books.isEmpty()) return
         for (book in books) {
             if (libraryRepository.find(book.libraryId) == null) {
-                fetchOrNull { libraryClient.getLibrary(book.libraryId) }?.let { libraryImport.execute(it, server) }
+                fetchOrNull { libraryClient.getLibrary(book.libraryId) }?.let { copySync.importLibrary(it, server) }
             }
             if (book.seriesId !in touched && seriesRepository.find(book.seriesId) == null) {
                 fetchOrNull { seriesClient.getOneSeries(book.seriesId) }

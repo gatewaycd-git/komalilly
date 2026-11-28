@@ -1,0 +1,241 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.offline.server
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import snd.komelia.offline.komgacopy.KomgaCopySync
+import snd.komga.client.KomgaClientFactory
+import snd.komga.client.sse.KomgaEvent
+import snd.komga.client.sse.KomgaSSESession
+import snd.komga.client.user.KomgaUser
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+private val logger = KotlinLogging.logger { }
+
+/** How often a server in the background is asked, and how long it gets to answer. */
+data class ConnectionTimings(
+    /** While it answers. */
+    val whileUp: Duration = 60.seconds,
+    /** After one missed answer, and the first wait while it's down; doubled each time up to [whileDownAtMost]. */
+    val whileDown: Duration = 15.seconds,
+    val whileDownAtMost: Duration = 5.minutes,
+    /** While its sign-in is no longer accepted (or it's another address of a server already connected). */
+    val whileRefused: Duration = 15.minutes,
+    val answerWithin: Duration = 10.seconds,
+    /** Live events can be missed without a trace (the connection was cut and made again): look anyway. */
+    val catchUpEvery: Duration = 30.minutes,
+    /** How long before a broken stream of live events is opened again. */
+    val eventsRetry: Duration = 10.seconds,
+)
+
+/** What one server's background work needs, made by the offline module for a [ServerConnection]. */
+interface ServerSync {
+    val copySync: KomgaCopySync
+
+    /** Syncs whenever [user] appears and keeps the Komga copy current from [events], until [scope] ends. */
+    fun start(user: StateFlow<KomgaUser?>, events: Flow<KomgaEvent>, scope: CoroutineScope)
+}
+
+/**
+ * One signed-in Komga server (several servers, step 2): its own client (which only ever talks to [url]), server check,
+ * live updates, sync and Komga copy. The server shown gets its sign-in and live events from the app; any other is
+ * looked after here in the background. What goes wrong with one server stays with it.
+ */
+class ServerConnection(
+    val url: String,
+    private val clients: KomgaClientFactory,
+    private val sync: ServerSync,
+    /** The app's own sign-in; null while signed out or reading the device's data. */
+    private val shownSignIn: StateFlow<ServerSignIn?>,
+    private val shownUrl: StateFlow<String>,
+    private val isOffline: StateFlow<Boolean>,
+    /** Live events of the server shown, from the app's own connection to it. */
+    private val shownEvents: SharedFlow<ServerEvent>,
+    /** Whether this server's [KomgaUser] is already connected under another address. */
+    private val isConnectedElsewhere: suspend (KomgaUser) -> Boolean,
+    private val timings: ConnectionTimings = ConnectionTimings(),
+    parent: CoroutineScope,
+) {
+    enum class Status { CONNECTING, ONLINE, DOWN, SIGN_IN_NEEDED, CONNECTED_ELSEWHERE, OFFLINE }
+
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob(parent.coroutineContext[Job]))
+    private val started = MutableStateFlow(false)
+    private val mutableUser = MutableStateFlow<KomgaUser?>(null)
+    private val mutableStatus = MutableStateFlow(Status.CONNECTING)
+    private val ownEvents = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 1024)
+    private val wakeups =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    val copySync: KomgaCopySync get() = sync.copySync
+
+    /** The account signed in on this server while it answers; null otherwise. */
+    val user: StateFlow<KomgaUser?> = mutableUser.asStateFlow()
+    val status: StateFlow<Status> = mutableStatus.asStateFlow()
+
+    fun start() {
+        if (!started.compareAndSet(expect = false, update = true)) return
+        val fromTheApp = shownEvents.filter { it.url == url }.map { it.event }
+        sync.start(user, merge(fromTheApp, ownEvents), scope)
+        scope.launch {
+            combine(shownUrl, isOffline) { shown, offline -> (shown == url) to offline }
+                .distinctUntilChanged()
+                .collectLatest { (shown, offline) ->
+                    when {
+                        shown -> followTheApp()
+                        offline -> setUser(null, Status.OFFLINE)
+                        else -> {
+                            setUser(null, Status.CONNECTING)
+                            inTheBackground()
+                        }
+                    }
+                }
+        }
+    }
+
+    /** The app is back in front, or the server was just signed in to: ask now instead of at the next turn. */
+    fun wake() {
+        wakeups.tryEmit(Unit)
+    }
+
+    /** Ends everything this server does here (logged out); what's on the device stays. */
+    fun close() {
+        scope.cancel()
+        mutableUser.value = null
+    }
+
+    private fun setUser(user: KomgaUser?, status: Status) {
+        mutableStatus.value = status
+        mutableUser.value = user
+    }
+
+    private suspend fun followTheApp(): Nothing = shownSignIn.collect { signIn ->
+        val user = signIn?.takeIf { it.url == url }?.user
+        setUser(user, if (user == null) Status.CONNECTING else Status.ONLINE)
+    }
+
+    private suspend fun inTheBackground() = coroutineScope {
+        launch { listenWhileOnline() }
+        var misses = 0
+        while (true) {
+            when (val answer = ask()) {
+                is Answer.SignedIn -> {
+                    misses = 0
+                    if (isConnectedElsewhere(answer.user)) setUser(null, Status.CONNECTED_ELSEWHERE)
+                    else setUser(answer.user, Status.ONLINE)
+                }
+
+                Answer.Refused -> {
+                    misses = 0
+                    setUser(null, Status.SIGN_IN_NEEDED)
+                }
+
+                // one missed answer doesn't stop a sync that's running
+                Answer.None -> if (++misses > 1 || user.value == null) setUser(null, Status.DOWN)
+            }
+            withTimeoutOrNull(waitFor(misses)) { wakeups.first() }
+        }
+    }
+
+    private fun waitFor(misses: Int): Duration = when {
+        misses > 0 -> (timings.whileDown * (1 shl (misses - 1).coerceAtMost(MAX_DOUBLINGS)))
+            .coerceAtMost(timings.whileDownAtMost)
+
+        status.value == Status.ONLINE -> timings.whileUp
+        else -> timings.whileRefused
+    }
+
+    private sealed interface Answer {
+        data class SignedIn(val user: KomgaUser) : Answer
+        data object Refused : Answer
+        data object None : Answer
+    }
+
+    /** Anything that isn't a proper answer (down, errors, a Wi-Fi sign-in page) counts as none. */
+    private suspend fun ask(): Answer {
+        val answer = withTimeoutOrNull(timings.answerWithin) {
+            try {
+                Answer.SignedIn(clients.userClient().getMe())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ClientRequestException) {
+                val refused = e.response.status == HttpStatusCode.Unauthorized ||
+                    e.response.status == HttpStatusCode.Forbidden
+                if (refused) Answer.Refused else Answer.None
+            } catch (e: Exception) {
+                logger.debug(e) { "$url doesn't answer" }
+                Answer.None
+            }
+        }
+        return answer ?: Answer.None
+    }
+
+    /** This server's live events, and now and then a look for missed ones, for as long as it answers. */
+    private suspend fun listenWhileOnline(): Nothing = user.collectLatest { user ->
+        if (user == null) return@collectLatest
+        coroutineScope {
+            launch {
+                while (true) {
+                    delay(timings.catchUpEvery)
+                    quietly("catching up") { copySync.syncIfNeeded(user) }
+                }
+            }
+            while (true) {
+                quietly("live events") { listen() }
+                delay(timings.eventsRetry)
+                quietly("catching up") { copySync.syncIfNeeded(user) }
+            }
+        }
+    }
+
+    private suspend fun listen() {
+        var session: KomgaSSESession? = null
+        try {
+            session = clients.sseSession()
+            session.incoming.collect { ownEvents.emit(it) }
+        } finally {
+            session?.cancel()
+        }
+    }
+
+    private suspend fun quietly(what: String, block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            // also a session cancelled from its own side (the connection ended): only our own end goes further
+            if (currentCoroutineContext()[Job]?.isActive == false) throw e
+            logger.debug(e) { "$what failed for $url" }
+        }
+    }
+
+    private companion object {
+        const val MAX_DOUBLINGS = 10
+    }
+}

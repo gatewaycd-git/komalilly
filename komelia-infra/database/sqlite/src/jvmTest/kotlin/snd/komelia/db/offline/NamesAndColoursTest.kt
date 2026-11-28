@@ -163,14 +163,19 @@ class NamesAndColoursTest {
         repos.offlineSettingsRepository.putUserId(KomgaUserId("other-user"))
         val copy = env.offline.copyKomgaApi!!.libraryApi
 
-        env.onlineUser.value = komgaUser("home-user")
+        signInAs("home-user")
         val names = copy.getLibraries().map { it.name }
         assertTrue("Home Comics" in names && "Other Comics" !in names, names.toString())
 
         // an account the device's data doesn't know yet: only this device's libraries
-        env.onlineUser.value = komgaUser("new-user")
+        signInAs("new-user")
         val unknown = copy.getLibraries().map { it.name }
         assertTrue("Home Comics" !in unknown && "Other Comics" !in unknown, unknown.toString())
+    }
+
+    private suspend fun signInAs(id: String) {
+        env.onlineUser.value = komgaUser(id)
+        env.eventually("signed in as $id") { env.signIn.value?.user?.id == KomgaUserId(id) }
     }
 
     private fun komgaUser(id: String) = snd.komga.client.user.KomgaUser(

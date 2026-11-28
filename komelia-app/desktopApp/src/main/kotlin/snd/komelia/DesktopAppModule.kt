@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.offline.server.ServerSignIn
 import coil3.PlatformContext
 import coil3.memory.MemoryCache
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -98,7 +99,6 @@ import snd.komelia.updates.DesktopOnnxRuntimeInstaller
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
-import snd.komga.client.user.KomgaUser
 import snd.webview.WebviewSharedLibraries
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -367,17 +367,19 @@ class DesktopAppModule(
 
     override fun createOfflineModule(
         repositories: OfflineRepositories,
-        onlineUser: StateFlow<KomgaUser?>,
+        signIn: StateFlow<ServerSignIn?>,
         onlineServerUrl: StateFlow<String>,
         isOffline: StateFlow<Boolean>,
-        komgaClientFactory: KomgaClientFactory
+        komgaClientFactory: KomgaClientFactory,
+        clientsOf: (serverUrl: String) -> KomgaClientFactory,
     ): OfflineModule {
         return DesktopOfflineModule(
             repositories = repositories,
-            onlineUser = onlineUser,
+            signIn = signIn,
             onlineServerUrl = onlineServerUrl,
             isOffline = isOffline,
-            komgaClientFactory = komgaClientFactory
+            komgaClientFactory = komgaClientFactory,
+            clientsOf = clientsOf,
         )
     }
 }

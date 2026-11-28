@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.offline.server.ServerSignIn
 import android.app.Activity
 import android.content.Context
 import coil3.memory.MemoryCache
@@ -91,7 +92,6 @@ import snd.komelia.updates.AndroidOnnxModelDownloader
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
-import snd.komga.client.user.KomgaUser
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.createDirectories
 import kotlin.time.measureTime
@@ -342,17 +342,19 @@ class AndroidAppModule(
 
     override fun createOfflineModule(
         repositories: OfflineRepositories,
-        onlineUser: StateFlow<KomgaUser?>,
+        signIn: StateFlow<ServerSignIn?>,
         onlineServerUrl: StateFlow<String>,
         isOffline: StateFlow<Boolean>,
-        komgaClientFactory: KomgaClientFactory
+        komgaClientFactory: KomgaClientFactory,
+        clientsOf: (serverUrl: String) -> KomgaClientFactory,
     ): OfflineModule {
         return AndroidOfflineModule(
             repositories = repositories,
-            onlineUser = onlineUser,
+            signIn = signIn,
             onlineServerUrl = onlineServerUrl,
             isOffline = isOffline,
             komgaClientFactory = komgaClientFactory,
+            clientsOf = clientsOf,
             context = this.context,
         )
     }

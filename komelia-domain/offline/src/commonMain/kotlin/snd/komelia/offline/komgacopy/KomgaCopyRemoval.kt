@@ -27,8 +27,10 @@ class KomgaCopyRemoval(
     private val seriesDelete: SeriesDeleteAction,
     private val libraryDelete: LibraryDeleteAction,
 ) {
-    suspend fun removeBook(id: KomgaBookId) {
+    /** With [server], only a book of that server's copy (another one can have the same id). */
+    suspend fun removeBook(id: KomgaBookId, server: OfflineMediaServerId? = null) {
         val book = bookRepository.find(id) ?: return
+        if (server != null && libraryRepository.find(book.libraryId)?.mediaServerId != server) return
         if (book.fileDownloaded) {
             if (!book.remoteUnavailable) bookMarkDeleted.execute(id)
         } else {
@@ -36,10 +38,13 @@ class KomgaCopyRemoval(
         }
     }
 
-    suspend fun removeSeries(id: KomgaSeriesId) {
+    /** With [server], only a series of that server's copy. */
+    suspend fun removeSeries(id: KomgaSeriesId, server: OfflineMediaServerId? = null) {
+        val series = seriesRepository.find(id)
+        if (server != null && series != null && libraryRepository.find(series.libraryId)?.mediaServerId != server) return
         val books = bookRepository.findAll(id)
         if (books.none { it.fileDownloaded }) {
-            if (seriesRepository.find(id) != null) seriesDelete.execute(id)
+            if (series != null) seriesDelete.execute(id)
             return
         }
         books.forEach { removeBook(it.id) }
