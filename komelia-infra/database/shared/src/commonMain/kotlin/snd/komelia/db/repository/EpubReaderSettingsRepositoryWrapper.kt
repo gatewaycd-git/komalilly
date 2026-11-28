@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.repository
 
 import kotlinx.coroutines.flow.Flow
@@ -34,5 +35,9 @@ class EpubReaderSettingsRepositoryWrapper(
 
     override suspend fun putTtsuReaderSettings(settings: TtsuReaderSettings) {
         return wrapper.transform { it.copy(ttsuReaderSettings = settings) }
+    }
+
+    override suspend fun resetToDefaults() {
+        wrapper.transform { EpubReaderSettings() }
     }
 }

@@ -105,7 +105,6 @@ class HomeViewModel(
     fun saveCustomization(filters: List<HomeScreenFilter>) {
         screenModelScope.launch {
             filterRepository.putFilters(filters.mapIndexed { index, filter -> filter.withOrder(index + 1) })
-            load()
         }
     }
 
@@ -115,6 +114,8 @@ class HomeViewModel(
         load()
         startKomgaEventListener()
         listScope.distinctUntilChanged().drop(1).onEach { reload() }.launchIn(screenModelScope)
+        // fork: Customize, the filter editor or "Reset all to system defaults" changed Home's rows
+        filterRepository.getFilters().distinctUntilChanged().drop(1).onEach { reload() }.launchIn(screenModelScope)
 
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }

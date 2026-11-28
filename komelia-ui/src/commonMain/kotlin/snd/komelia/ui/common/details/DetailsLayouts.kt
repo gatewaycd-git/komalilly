@@ -42,8 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,7 +68,7 @@ import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.theme.cornerShape
 
 /** The details layout picked in Settings > Appearance; provided by MainView from the theme settings. */
-val LocalDetailsLayout = staticCompositionLocalOf { DetailsLayout.SWIPE_ROWS }
+val LocalDetailsLayout = staticCompositionLocalOf { DetailsLayout.PILLS }
 
 /** Tile sizes: phones get them about a fifth smaller, so three and a half fit across. */
 private class TileSizes(val fact: Dp, val factHeight: Dp, val icon: Dp, val person: Dp, val personHeight: Dp,
@@ -82,13 +80,9 @@ private val phoneTiles = TileSizes(72.dp, 80.dp, 18.dp, 100.dp, 104.dp, 36, 60.d
 @Composable
 private fun tileSizes() = if (LocalWindowWidth.current == COMPACT) phoneTiles else tabletTiles
 
-/** How far the fact tiles reach up over the coloured band ([DetailsLayout.BAND]). */
-private val BandOverlap = 36.dp
-
 /**
  * Where it comes from, under the name: its server or folder and library as coloured pills (a tap opens the library),
- * then [trailing] (a book's way back to its series). The pills are left out with [DetailsLayout.BAND], whose band
- * says it instead.
+ * then [trailing] (a book's way back to its series).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -99,8 +93,6 @@ fun DetailsSourceTag(
     onFilterClick: (SeriesScreenFilter) -> Unit,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val pills = LocalDetailsLayout.current != DetailsLayout.BAND
-    if (!pills && trailing == null) return
     // the library pill opens the library; "This device" and the server or folder pill open Browse on all libraries,
     // filtered to theirs
     val groups = sourceGroups(libraryId)
@@ -117,7 +109,7 @@ fun DetailsSourceTag(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (pills) LibrarySourcePills(source, taps = taps, compact = phone)
+        LibrarySourcePills(source, taps = taps, compact = phone)
         trailing?.invoke()
     }
 }
@@ -156,63 +148,6 @@ fun SeriesBackButton(seriesTitle: String, source: LibrarySource, onClick: () -> 
     }
 }
 
-/**
- * The top of the page ([header]: cover, title, buttons). With [DetailsLayout.BAND] it sits on a band in the colour of
- * where it comes from, its name at the top, and the fact tiles overlap the band's lower edge; otherwise as it is.
- */
-@Composable
-fun DetailsHeader(
-    source: LibrarySource,
-    onSourceClick: () -> Unit,
-    details: Details,
-    header: @Composable () -> Unit,
-) {
-    if (LocalDetailsLayout.current != DetailsLayout.BAND) {
-        header()
-        return
-    }
-    val band = lerp(MaterialTheme.colorScheme.surface, source.colour, 0.45f)
-    val hasFacts = details.facts.isNotEmpty()
-    Layout(
-        content = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().background(band, cornerShape(16.dp)).padding(
-                    start = 16.dp, end = 16.dp, top = 12.dp,
-                    bottom = if (hasFacts) 16.dp + BandOverlap else 16.dp,
-                ),
-            ) {
-                BandSourceName(source, onSourceClick)
-                header()
-            }
-            if (hasFacts) FactTilesRow(details.facts, raised = true, Modifier.padding(horizontal = 8.dp))
-        },
-    ) { measurables, constraints ->
-        val bandPlaceable = measurables[0].measure(constraints.copy(minHeight = 0))
-        val factsPlaceable = measurables.getOrNull(1)?.measure(constraints.copy(minHeight = 0))
-        val factsTop = bandPlaceable.height - BandOverlap.roundToPx()
-        val height = if (factsPlaceable == null) bandPlaceable.height else factsTop + factsPlaceable.height
-        layout(constraints.maxWidth, height) {
-            bandPlaceable.place(0, 0)
-            factsPlaceable?.place(0, factsTop)
-        }
-    }
-}
-
-/** The band's "SERVER › LIBRARY" line; a tap opens the library. */
-@Composable
-private fun BandSourceName(source: LibrarySource, onClick: () -> Unit) {
-    val name = listOfNotNull(source.ownerName, source.libraryName).joinToString(" › ").uppercase()
-    Text(
-        name,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).cursorForHand()
-            .padding(vertical = 4.dp),
-    )
-}
-
 /** The rest of the details, below the top of the page, in the layout picked in Settings > Appearance. */
 @Composable
 fun DetailsBody(details: Details, modifier: Modifier = Modifier) {
@@ -221,13 +156,12 @@ fun DetailsBody(details: Details, modifier: Modifier = Modifier) {
         when (layout) {
             DetailsLayout.PILLS -> PillsBody(details)
             DetailsLayout.SWIPE_ROWS -> SwipeRowsBody(details)
-            DetailsLayout.BAND -> BandBody(details)
         }
         OtherTitles(details.otherTitles)
     }
 }
 
-// ------------------------------------------------------------------------------------------------ the three bodies
+// ------------------------------------------------------------------------------------------------ the two bodies
 
 /** Slim: facts and people as one-line pills in rows you swipe, then progress, genres and tags, and a list. */
 @Composable
@@ -244,7 +178,7 @@ private fun PillsBody(details: Details) {
 private fun SwipeRowsBody(details: Details) {
     details.progress?.let { ProgressLine(it) }
     if (details.facts.isNotEmpty()) Headed(stringResource(Res.string.details_about)) {
-        FactTilesRow(details.facts, raised = false)
+        FactTilesRow(details.facts)
     }
     if (details.people.isNotEmpty()) Headed(stringResource(Res.string.details_people)) {
         SwipeRow { details.people.forEach { PersonTile(it) } }
@@ -255,19 +189,6 @@ private fun SwipeRowsBody(details: Details) {
     if (details.links.isNotEmpty()) Headed(stringResource(Res.string.details_links_file)) {
         SwipeRow { details.links.forEach { LinkTile(it) } }
     }
-}
-
-/** The facts are on the band (see [DetailsHeader]); then progress, people, genres and tags, and a list. */
-@Composable
-private fun BandBody(details: Details) {
-    details.progress?.let { ProgressLine(it) }
-    if (details.people.isNotEmpty()) Headed(stringResource(Res.string.details_people)) {
-        SwipeRow { details.people.forEach { PersonTile(it) } }
-    }
-    if (details.chips.isNotEmpty()) Headed(stringResource(Res.string.details_genres_tags)) {
-        ChipsFlow(details.chips)
-    }
-    LinksList(details.links)
 }
 
 // ------------------------------------------------------------------------------------------------ the pieces
@@ -291,21 +212,20 @@ private fun SwipeRow(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun FactTilesRow(facts: List<DetailFact>, raised: Boolean, modifier: Modifier = Modifier) {
+private fun FactTilesRow(facts: List<DetailFact>) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.height(IntrinsicSize.Max).horizontalScroll(rememberScrollState()),
-    ) { facts.forEach { FactTile(it, raised) } }
+        modifier = Modifier.height(IntrinsicSize.Max).horizontalScroll(rememberScrollState()),
+    ) { facts.forEach { FactTile(it) } }
 }
 
-/** A tile's background, border and tap; [raised] tiles (over the band) get a shadow so they stand off it. */
+/** A tile's background, border and tap. */
 @Composable
 private fun Tile(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     colour: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     border: Color = MaterialTheme.colorScheme.outlineVariant,
-    raised: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val shape = cornerShape(14.dp)
@@ -314,19 +234,17 @@ private fun Tile(
         shape = shape,
         color = colour,
         border = BorderStroke(1.dp, border),
-        shadowElevation = if (raised) 2.dp else 0.dp,
         modifier = modifier.clip(shape).then(tap),
     ) { content() }
 }
 
 @Composable
-private fun FactTile(fact: DetailFact, raised: Boolean) {
+private fun FactTile(fact: DetailFact) {
     val sizes = tileSizes()
     val colours = MaterialTheme.colorScheme
     Tile(
         onClick = fact.onClick,
         colour = if (fact.warning) colours.errorContainer else colours.surfaceContainerLow,
-        raised = raised,
         modifier = Modifier.widthIn(min = sizes.fact, max = 160.dp).heightIn(min = sizes.factHeight).fillMaxHeight(),
     ) {
         Column(

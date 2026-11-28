@@ -19,7 +19,7 @@ import kotlin.math.sqrt
  * large covers on the left to many small ones on the right (a slider until 2026-11-21), and shows "N per row". A grid
  * fills its width, so a count is also a cover size. When the screen changes (rotation, another device) the setting
  * keeps either the count's place in the range (the default: covers stay about the same size, a wider screen shows
- * more) or, with Experimental "keep the count" on, the count itself, lowered only when the screen can't fit it (covers
+ * more) or, with "Keep the number of covers per row", the count itself, lowered only when it can't fit (covers
  * grow or shrink instead). See [CardSizing].
  */
 

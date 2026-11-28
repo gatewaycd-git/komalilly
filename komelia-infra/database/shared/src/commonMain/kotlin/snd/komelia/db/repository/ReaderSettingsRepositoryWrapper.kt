@@ -18,6 +18,8 @@ import snd.komelia.settings.model.ReaderType
 
 class ReaderSettingsRepositoryWrapper(
     private val wrapper: SettingsStateWrapper<ImageReaderSettings>,
+    /** fork: a new install's settings; they differ per platform */
+    private val defaults: ImageReaderSettings = ImageReaderSettings(),
 ) : ImageReaderSettingsRepository {
 
     override fun getReaderType(): Flow<ReaderType> {
@@ -218,5 +220,9 @@ class ReaderSettingsRepositoryWrapper(
 
     override suspend fun putUpscalerOnnxModel(name: PlatformFile?) {
         wrapper.transform { it.copy(ortUpscalerUserModelPath = name) }
+    }
+
+    override suspend fun resetToDefaults() {
+        wrapper.transform { defaults }
     }
 }

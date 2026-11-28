@@ -124,4 +124,17 @@ class OfflineSettingsRepositoryWrapper(
     override suspend fun putKomgaCopyEnabled(enabled: Boolean) {
         wrapper.transform { it.copy(komgaCopyEnabled = enabled) }
     }
+
+    override suspend fun resetToDefaults() {
+        wrapper.transform {
+            OfflineSettings(
+                isOfflineModeEnabled = it.isOfflineModeEnabled,
+                downloadDirectory = it.downloadDirectory,
+                userId = it.userId,
+                serverId = it.serverId,
+                readProgressSyncDate = it.readProgressSyncDate,
+                dataSyncDate = it.dataSyncDate,
+            )
+        }
+    }
 }

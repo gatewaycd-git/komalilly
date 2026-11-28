@@ -31,13 +31,18 @@ class AppSettingsScreen : Screen {
                 is LoadState.Success -> AppearanceSettingsContent(
                     theme = vm.theme,
                     onThemeChange = vm::onThemeChange,
-                    onThemeReset = vm::onThemeReset,
                     cardWidth = vm.cardWidth,
                     onCardWidthChange = vm::onCardWidthChange,
                     onCardSizeChange = vm::onCardSizeChange,
                     preview = vm.preview,
                     textSize = vm.textSize,
                     onTextSizeChange = vm::onTextSizeChange,
+                    switches = AppearanceSwitches(
+                        keepCoverCount = vm.keepCoverCount,
+                        onKeepCoverCountChange = vm::onKeepCoverCountChange,
+                        seriesCountTotal = vm.seriesCountTotal,
+                        onSeriesCountTotalChange = vm::onSeriesCountTotalChange,
+                    ),
                 )
             }
         }

@@ -56,4 +56,10 @@ interface OfflineSettingsRepository {
     /** fork: keep a details-only copy of the Komga libraries on the device (on by default) */
     fun getKomgaCopyEnabled(): Flow<Boolean>
     suspend fun putKomgaCopyEnabled(enabled: Boolean)
+
+    /**
+     * fork: "Reset all to system defaults". Stays as it is: being offline or not, the account, the sync dates and where
+     * downloads are stored.
+     */
+    suspend fun resetToDefaults()
 }

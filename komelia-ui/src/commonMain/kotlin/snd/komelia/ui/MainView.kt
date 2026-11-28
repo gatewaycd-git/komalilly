@@ -170,7 +170,7 @@ fun MainView(
         LocalCoverCornerStyle provides coverCorners,
         LocalBadgeStyle provides badgeStyle,
         // fork: how series and book details look (Settings > Appearance)
-        LocalDetailsLayout provides (themeSettings?.detailsLayout ?: DetailsLayout.SWIPE_ROWS),
+        LocalDetailsLayout provides (themeSettings?.detailsLayout ?: DetailsLayout.PILLS),
     ) {
     MaterialTheme(colorScheme = theme.colorScheme, typography = typography, shapes = shapes) {
         ConfigurePlatformTheme(theme)

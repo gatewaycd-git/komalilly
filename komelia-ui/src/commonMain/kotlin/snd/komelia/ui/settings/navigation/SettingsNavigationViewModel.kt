@@ -1,7 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
-import kotlinx.coroutines.flow.map
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_reset_done
+import org.jetbrains.compose.resources.getString
+import snd.komelia.AppNotification
+import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.settings.model.AlphabetStripStyle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.launchIn
@@ -12,7 +16,6 @@ import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.server.SavedServers
 import kotlinx.coroutines.flow.flowOf
 import snd.komelia.settings.model.ThemeSettings
-import snd.komelia.settings.model.ThemeMode
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.settings.CommonSettingsRepository
 import androidx.compose.runtime.getValue
@@ -66,6 +69,7 @@ class SettingsNavigationViewModel(
     /** fork (several servers, step 1): the servers a sign-in is kept for, and switching between them */
     val savedServers: SavedServers? = null,
     private val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
+    private val settingsReset: SettingsReset,
 ) : ScreenModel {
     /** fork: (libraries, books) for the Local libraries row; null while loading or without local libraries. */
     val localLibraryCounts = MutableStateFlow<Pair<Int, Int>?>(null)
@@ -82,7 +86,7 @@ class SettingsNavigationViewModel(
         }
     }
 
-    // what the Settings hub shows next to each section, and its quick toggles
+    // what the Settings hub shows next to each section
     val theme = settingsRepository.getThemeSettings().stateIn(screenModelScope, Eagerly, ThemeSettings())
     val showDeleted = settingsRepository.getShowDeleted().stateIn(screenModelScope, Eagerly, false)
     // fork: for the Find details row's summary
@@ -93,33 +97,19 @@ class SettingsNavigationViewModel(
         .stateIn(screenModelScope, Eagerly, true)
     val preferDownloads = (offlineSettingsRepository?.getPreferLocalContent() ?: flowOf(false))
         .stateIn(screenModelScope, Eagerly, false)
-    val autoOffline = (offlineSettingsRepository?.getAutoOfflineOnStartup() ?: flowOf(true))
-        .stateIn(screenModelScope, Eagerly, true)
     val serverUrl = currentServerUrl.stateIn(screenModelScope, Eagerly, "")
     val offline: StateFlow<Boolean> = isOffline
 
-    fun setDarkMode(dark: Boolean) = screenModelScope.launch {
-        settingsRepository.putThemeSettings(theme.value.copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT))
-    }
+    val experimentalFeatures = settingsRepository.getExperimentalFeatures().stateIn(screenModelScope, Eagerly, false)
+    fun setExperimentalFeatures(enabled: Boolean) =
+        screenModelScope.launch { settingsRepository.putExperimentalFeatures(enabled) }
 
-    fun setWifiOnly(enabled: Boolean) = screenModelScope.launch {
-        offlineSettingsRepository?.putWifiOnlyDownloads(enabled)
-    }
-    fun setPreferDownloads(enabled: Boolean) = screenModelScope.launch {
-        offlineSettingsRepository?.putPreferLocalContent(enabled)
-    }
-    fun setAutoOffline(enabled: Boolean) = screenModelScope.launch {
-        offlineSettingsRepository?.putAutoOfflineOnStartup(enabled)
-    }
     fun setLayout(layout: SettingsLayout) = screenModelScope.launch { settingsRepository.putSettingsLayout(layout) }
 
     val showFileDetails = settingsRepository.getShowFileDetails().stateIn(screenModelScope, Eagerly, false)
     val endlessScroll = settingsRepository.getEndlessScroll().stateIn(screenModelScope, Eagerly, true)
     val hideLibraryTools = settingsRepository.getHideLibraryTools().stateIn(screenModelScope, Eagerly, true)
     fun setHideLibraryTools(hide: Boolean) = screenModelScope.launch { settingsRepository.putHideLibraryTools(hide) }
-    fun setSeparateInterfaceCorners(separate: Boolean) = screenModelScope.launch {
-        settingsRepository.putThemeSettings(theme.value.copy(separateInterfaceCorners = separate))
-    }
     val useNewLookups = settingsRepository.getUseNewLookups().stateIn(screenModelScope, Eagerly, true)
     fun setUseNewLookups(use: Boolean) = screenModelScope.launch { settingsRepository.putUseNewLookups(use) }
     val allowPlainHttp = settingsRepository.getAllowPlainHttp().stateIn(screenModelScope, Eagerly, false)
@@ -128,11 +118,6 @@ class SettingsNavigationViewModel(
     fun setShowSearchTab(show: Boolean) = screenModelScope.launch { settingsRepository.putShowSearchTab(show) }
     val libraryButtonHomeOnly = settingsRepository.getLibraryButtonHomeOnly().stateIn(screenModelScope, Eagerly, true)
     val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu().stateIn(screenModelScope, Eagerly, false)
-    val seriesCountTotal = settingsRepository.getSeriesCountTotal().stateIn(screenModelScope, Eagerly, false)
-    fun setSeriesCountTotal(total: Boolean) = screenModelScope.launch { settingsRepository.putSeriesCountTotal(total) }
-    val keepCoverCount = settingsRepository.getCardSizing().map { it.keepCount }
-        .stateIn(screenModelScope, Eagerly, false)
-    fun setKeepCoverCount(keep: Boolean) = screenModelScope.launch { settingsRepository.putKeepCoverCount(keep) }
     val alphabetStrip = settingsRepository.getAlphabetStrip().stateIn(screenModelScope, Eagerly, true)
     fun setAlphabetStrip(show: Boolean) = screenModelScope.launch { settingsRepository.putAlphabetStrip(show) }
     val alphabetStripStyle = settingsRepository.getAlphabetStripStyle()
@@ -167,6 +152,18 @@ class SettingsNavigationViewModel(
             if (pageResponse.numberOfElements > 0) {
                 hasMediaErrors = true
             }
+        }
+    }
+
+    /**
+     * fork: "Reset all to system defaults". [forgetSections]: the other sections may hold the old choices (beside the
+     * list, on wide screens, they outlive Settings) and would save them again.
+     */
+    fun resetAllSettings(forgetSections: () -> Unit) {
+        appNotifications.runCatchingToNotifications(screenModelScope) {
+            settingsReset.resetAll()
+            forgetSections()
+            appNotifications.add(AppNotification.Success(getString(Res.string.settings_reset_done)))
         }
     }
 

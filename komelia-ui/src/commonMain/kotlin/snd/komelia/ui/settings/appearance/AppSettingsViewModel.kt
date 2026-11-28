@@ -47,12 +47,22 @@ class AppSettingsViewModel(
     var textSize by mutableStateOf(TextSize.AUTO)
         private set
 
+    /** fork: Card layout: on a screen change keep the covers per row instead of their size */
+    var keepCoverCount by mutableStateOf(false)
+        private set
+
+    /** fork: Badge options: the series Count badge counts all books, not those left to read */
+    var seriesCountTotal by mutableStateOf(false)
+        private set
+
     suspend fun initialize() {
         if (state.value !is LoadState.Uninitialized) return
         mutableState.value = LoadState.Loading
         cardWidth = settingsRepository.getCardWidth().map { it.dp }.first()
         theme = settingsRepository.getThemeSettings().first()
         textSize = settingsRepository.getTextSize().first()
+        keepCoverCount = settingsRepository.getCardSizing().first().keepCount
+        seriesCountTotal = settingsRepository.getSeriesCountTotal().first()
         mutableState.value = LoadState.Success(Unit)
         screenModelScope.launch { preview = loadPreview() }
     }
@@ -72,22 +82,20 @@ class AppSettingsViewModel(
         screenModelScope.launch { settingsRepository.putThemeSettings(theme) }
     }
 
-    // "Reset colours to default": the typeface, corners, badges and details layout are not colours and stay as picked
-    fun onThemeReset() = onThemeChange(
-        ThemeSettings(
-            headingFont = theme.headingFont, corners = theme.corners,
-            separateInterfaceCorners = theme.separateInterfaceCorners, interfaceCorners = theme.interfaceCorners,
-            badgePosition = theme.badgePosition, badgeLooks = theme.badgeLooks,
-            badgeOrderSplit = theme.badgeOrderSplit, badgeOrderSide = theme.badgeOrderSide,
-            detailsLayout = theme.detailsLayout,
-        )
-    )
-
     fun onTextSizeChange(size: TextSize) {
         textSize = size
         screenModelScope.launch { settingsRepository.putTextSize(size) }
     }
 
+    fun onKeepCoverCountChange(keep: Boolean) {
+        keepCoverCount = keep
+        screenModelScope.launch { settingsRepository.putKeepCoverCount(keep) }
+    }
+
+    fun onSeriesCountTotalChange(total: Boolean) {
+        seriesCountTotal = total
+        screenModelScope.launch { settingsRepository.putSeriesCountTotal(total) }
+    }
 
     private suspend fun loadPreview(): ThemePreviewContent {
         // the last book opened, else the last book read, else the first book alphabetically

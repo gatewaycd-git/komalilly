@@ -48,7 +48,7 @@ data class AppSettings(
     val hideLocalEditTools: Boolean = false,
     // fork: Komga libraries switched off in Accounts & libraries (hidden in this app only)
     val hiddenLibraries: Set<String> = emptySet(),
-    // fork: Experimental "Count shows total books"; Library & browsing "A-Z strip in Browse"
+    // fork: "Count shows total books"; Library & browsing "A-Z strip in Browse"
     val seriesCountTotal: Boolean = false,
     val alphabetStrip: Boolean = true,
     // fork: the A-Z strip's look and Browse's "Split by letter" per tab (V40)
@@ -59,6 +59,8 @@ data class AppSettings(
     val cardSizePosition: Float? = null,
     val cardCoverCount: Int? = null,
     val keepCoverCount: Boolean = false,
+    /** fork: "Enable experimental features" (V50): the experimental switches are shown; off turns them all off. */
+    val experimentalFeatures: Boolean = false,
     // fork: the last book opened in a reader, for Appearance's preview (V41)
     val lastOpenedBookId: String? = null,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */

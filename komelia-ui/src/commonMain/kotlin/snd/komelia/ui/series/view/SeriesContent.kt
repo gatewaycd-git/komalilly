@@ -103,7 +103,6 @@ import snd.komelia.ui.common.components.topBarTitle
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
-import snd.komelia.ui.common.details.DetailsHeader
 import snd.komelia.ui.common.details.DetailsSourceTag
 import snd.komelia.ui.common.details.seriesDetails
 import snd.komelia.ui.common.looks.librarySource
@@ -560,7 +559,6 @@ fun Series(
     val wide = page.wide
     val unavailable = series.deleted || library.unavailable
     val source = librarySource(library.id, library.name)
-    val details = seriesDetails(series, unavailable, onFilterClick)
 
     val cover: @Composable (Dp) -> Unit = { coverWidth ->
         Box(
@@ -623,27 +621,25 @@ fun Series(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 4.dp)) {
-        DetailsHeader(source, { onLibraryClick(library) }, details) {
-            if (compact) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    // the cover about a third of the phone's width, so it and the name beside it end together
-                    BoxWithConstraints {
-                        val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                            cover(coverWidth)
-                            Box(Modifier.weight(1f)) { title() }
-                        }
+        if (compact) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                // the cover about a third of the phone's width, so it and the name beside it end together
+                BoxWithConstraints {
+                    val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                        cover(coverWidth)
+                        Box(Modifier.weight(1f)) { title() }
                     }
-                    Column { actions() }
                 }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 32.dp else 24.dp)) {
-                    Box(Modifier.foldCover(fold)) { cover(page.cover) }
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                        title()
-                        Column(Modifier.padding(top = 4.dp)) { actions() }
-                        Box(Modifier.padding(top = 8.dp)) { summary() }
-                    }
+                Column { actions() }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(if (wide) 32.dp else 24.dp)) {
+                Box(Modifier.foldCover(fold)) { cover(page.cover) }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                    title()
+                    Column(Modifier.padding(top = 4.dp)) { actions() }
+                    Box(Modifier.padding(top = 8.dp)) { summary() }
                 }
             }
         }

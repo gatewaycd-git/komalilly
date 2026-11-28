@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsSheetViewModel.SaveBlock as FindDetailsBlock
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.first
@@ -725,6 +726,13 @@ class ViewModelFactory(
             localLibraries = dependencies.offlineDependencies?.localLibraries,
             savedServers = dependencies.offlineDependencies?.savedServers,
             switchServer = dependencies.switchServer,
+            settingsReset = SettingsReset(
+                settings = appRepositories.settingsRepository,
+                imageReader = appRepositories.imageReaderSettingsRepository,
+                epubReader = appRepositories.epubReaderSettingsRepository,
+                homeFilters = appRepositories.homeScreenFilterRepository,
+                offline = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
+            ),
         )
     }
 

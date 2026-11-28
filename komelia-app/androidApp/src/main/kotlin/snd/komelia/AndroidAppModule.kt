@@ -156,11 +156,13 @@ class AndroidAppModule(
                 )
             },
             imageReaderSettingsRepository = ExposedImageReaderSettingsRepository(databases.app).let { repository ->
+                val defaults = ImageReaderSettings(upsamplingMode = UpsamplingMode.BILINEAR)
                 ReaderSettingsRepositoryWrapper(
                     SettingsStateWrapper(
-                        settings = repository.get() ?: ImageReaderSettings(upsamplingMode = UpsamplingMode.BILINEAR),
+                        settings = repository.get() ?: defaults,
                         saveSettings = repository::save
-                    )
+                    ),
+                    defaults = defaults,
                 )
             },
             fontsRepository = ExposedUserFontsRepository(databases.app),

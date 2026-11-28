@@ -9,10 +9,9 @@ automated tests, they are named.
   facts (status, released, books, language, reading direction, age; for a book its number, pages and release date,
   plus any "unavailable" warning), reading progress, people (each person once with all their roles), genres (filled)
   and tags (outlined), then publisher, links, ISBN and file (file only with "Show file details"). Empty groups are
-  left out; anything that filtered Browse before still does when tapped. Three looks: **Swipe rows** (default; every
-  group a row of tiles you swipe, each under a small heading), **Slim** (facts and people as one-line pills you
-  swipe, the rest as chips and a list) and **Colour band** (the top of the page on a band in the colour of its server
-  or folder, named at the top, with the fact tiles overlapping its edge). Where it comes from is a tag above the
+  left out; anything that filtered Browse before still does when tapped. Two looks: **Slim** (default; facts and
+  people as one-line pills you swipe, the rest as chips and a list) and **Swipe rows** (every group a row of tiles you
+  swipe, each under a small heading). A third look, Colour band, was removed; V49 sets existing installs to Slim once. Where it comes from is a tag above the
   title, the name level with the cover's top; on a book page a third pill after them, in the same look with the series
   icon and the series' name, goes back to its series (it replaces the big series button). The menu (⋮) and edit
   pencil are in the top bar's right corner. Browse opened from a series or book (a library pill, or a tap on a genre,
@@ -24,9 +23,9 @@ automated tests, they are named.
   page is open) is the one that follows Home, with no filter. The filter holds on every tab: Series, Books, Collections
   and Read lists, each with the chip; removing it on one tab, or "Clear all" or the filters' Reset, clears it on all. The
   description has taller lines and more room around it. On a series page the details are behind a **Details** tab beside
-  **Books** (Books first, the same chips as Browse's Series | Books); with Colour band the facts stay on the band. Replaces the series page's chips and "Publisher / Genres / Writers"
+  **Books** (Books first, the same chips as Browse's Series | Books). Replaces the series page's chips and "Publisher / Genres / Writers"
   rows and the book page's "Release date:" rows and info column (`BookInfoContent.kt` removed). Test:
-  `DatabaseSetupTest.detailsLayoutStartsAsSwipeRowsAndSurvivesARestart`.
+  `DatabaseSetupTest.detailsLayoutStartsAsSlimAndSurvivesARestart`.
 - **Series and book pages fitted to phones** (wider screens unchanged): the top bar's title stays hidden while the
   big name is on screen and fades in once it scrolls up under the bar; the name is a step smaller (at most 3 lines)
   beside a cover about a third of the screen wide; the pills are smaller and wrap under the name; Read stretches
@@ -61,7 +60,7 @@ automated tests, they are named.
     strip shows). On, each letter (or, in Books' number order, each series' letter) gets a heading that stays pinned
     while scrolling, and each letter starts a new row; jumps land on the heading. Off, one continuous grid.
 - **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
-  only never-opened books). Settings > Advanced > Experimental > "Count shows total books" (off) makes it count all
+  only never-opened books). Settings > Appearance > Badge options > "Count shows total books" (off) makes it count all
   of the series' books instead (app V39, with the A–Z switch).
 - **Even rows on series pages**: while one book carries the "Up next" / "Reading" label, every card keeps that
   line's space, so the rows of book covers stay evenly spaced.
@@ -194,18 +193,18 @@ automated tests, they are named.
   The reader keeps a black background unless "Reader follows the theme" is on. The Appearance screen opens with a
   live preview made from your own library: the series you're reading, its books as a shrunk copy of Browse's grid,
   and the page you're on in the reader. The preview book is the last one you opened in a reader, even without
-  turning a page (else the last one you read, else the first book of the alphabetically first series). Card width is in Appearance > Style (under Text size): the preview's
+  turning a page (else the last one you read, else the first book of the alphabetically first series). Card layout (was Card width) is in Appearance > Style (under Text size): the preview's
   cover row is Browse's grid at that width, as many covers per row as fit this screen ("N covers per row in Browse
   on this screen"), shrunk to the preview's width in a box of fixed height, so picking a count changes the number and size
   of the covers without moving the rest of the preview. In two columns (landscape
   tablets) the preview may take nearly the whole height, so the reader strip is no longer squeezed out.
-  Card width counts covers per row ("N per row"): one pill, like Theme's, with a segment for each count that fits
+  Card layout counts covers per row ("N per row"): one pill, like Theme's, with a segment for each count that fits
   this screen with covers 90 to 420 dp wide, a few large covers on the left and many small ones on the right (a
   slider until 21 November). The grids work the count out from
   their own width (Browse's A-Z strip makes its grid a little narrower), so a count never drops a cover. When the
   screen changes (rotation, another device) the count's place in the range is kept: covers stay about the same size and a
-  wider screen shows more (7 per row in tablet landscape is 4 in portrait). Experimental "Keep the number of
-  covers per row" keeps the count instead, lowered only when the screen can't fit it (never more covers than
+  wider screen shows more (7 per row in tablet landscape is 4 in portrait). The switch under it, "Keep the number of
+  covers per row" (off), keeps the count instead, lowered only when the screen can't fit it (never more covers than
   chosen); turning it off goes back to the position. Until a count is first picked, the width older versions
   saved decides, shrunk on narrow windows as before, so an existing setting looks the same (migration V42,
   `CardSize.kt`, `CardSizing.kt`, `CardSizeTest`).
@@ -219,8 +218,12 @@ automated tests, they are named.
   **Corners** (Square, Soft, Round, Extra round), which sets how round covers, cards, chips, dialogs, sheets and
   buttons are across the app. Round is the default and the look as before. Fixed corner radii in the screens now
   go through `cornerShape()`, and the screens use the fork's `Button` wrappers (`ThemedButtons.kt`), because
-  Material has no app-wide button shape. "Reset colours to default" leaves typeface and corners alone.
-- **Badges** (Settings > Appearance > Style > "Badge position"): Split, All on the left or All on the right, then the
+  Material has no app-wide button shape.
+- **Reset all to system defaults** (the last row of Settings > Advanced): after a warning, every setting goes back to how a new
+  install starts, Home's rows included (`SettingsReset.kt`). Accounts, servers, libraries (and which are switched on),
+  Allow plain HTTP, downloads and where they're stored, reading progress, keys and per-book colour corrections stay.
+  Replaces "Reset colours to default" in Appearance. Test: `DatabaseSetupTest.resetAll...`.
+- **Badges** (Settings > Appearance > Style > "Badge options", "Badge position" before): Split, All on the left or All on the right, then the
   four cover badges (Read: the open-book button on books; Count: unread books on series; Downloaded; Downloading) as
   one list to drag (Split / Left / Right is a three-way switch like Theme's), handle on the left as in Customize Home;
   each move is saved while the finger is still down, so the "where it lands" lines and the preview follow the drag, each with a line saying where it lands and one
@@ -464,11 +467,10 @@ automated tests, they are named.
   and panel modes a quick sideways swipe turns the page (following the reading direction). A zoomed-in page pans
   first and turns only once it is at its edge; a pinch never turns. The swipe is watched without taking events
   from the page's own pan and zoom. Continuous mode scrolls as before; both EPUB readers already swipe.
-  **Experimental** (Advanced > Experimental > "Reader controls by double tap or swipe up", off): a tap in the middle
+  **Reader controls by double tap or swipe up** (Settings > Reading, off): a tap in the middle
   no longer opens the reader controls; a double tap or a long swipe up does. App migration V34.
-- **Interface corners** (experimental; Settings > Advanced > Experimental > "Interface corners", off by default):
-  adds a second corners setting to Appearance. "Corners" becomes "Cover corners" and only changes covers;
-  "Interface corners" changes cards, chips, dialogs, sheets and buttons. Off, the one Corners setting changes both.
+- **Interface corners** (Settings > Appearance, the switch under Corners, off by default): shows a second corners
+  choice under it. "Corners" becomes "Cover corners" and only changes covers; "Interface corners" changes cards, chips, dialogs, sheets and buttons. Off, the one Corners setting changes both.
   Outlines drawn around a cover (the "Up next"/"Reading" accent, the Appearance preview's reading outline, Komf's
   selected result) follow the cover corners, so they always hug the cover.
 - **The Appearance preview stays in view**: once the page scrolls past it, the preview is pinned at the top and the
@@ -496,7 +498,7 @@ automated tests, they are named.
   (including offline accounts and log out), Server (admins only, with Komf) and Advanced (experimental features, logs,
   about). Each section shows its current state ("Wi-Fi only · prefer downloads"). Tablets and desktop keep the list on
   the left and the open section on the right. Settings > Advanced > Experimental > "Enable search in Settings" (off by
-  default) adds a search box with quick toggles on top. (An earlier navigation-rail layout was removed.)
+  default) adds a search box on top of the same list (it had quick toggles and an ungrouped list at first). (An earlier navigation-rail layout was removed.)
 - **Downloading badge on series cards**: while a book of a series is downloading, its card shows a white badge with
   a download arrow and that book's progress as a ring, next to the downloaded count; the arrow alone while its books
   are waiting (for Wi-Fi or their turn).
@@ -691,7 +693,9 @@ automated tests, they are named.
   - the bundled typefaces (moved here from the License page).
   MIT and BSD libraries whose generated text is only a template get their own license file with the real copyright
   line. `OpenSourceLicensesTest` fails when a listed file is missing or a library has only a template text.
-- **Experimental settings** (Settings > Experimental): features being tried out, off by default.
+- **Experimental settings** (Settings > Experimental): features being tried out, off by default. Their switches
+  show once "Enable experimental features" (Settings > Advanced, off; app V50, on where one is already in use) is on;
+  turning it off turns them all off.
 - **Keep next books downloaded** (experimental, off by default; enable under Settings > Experimental): a per-series switch on the series page keeps the next unfinished books (2 by
   default, 1-5 chosen per series on its page) downloaded automatically as you read, refreshed when you
   turn it on, when the app connects and when reading progress changes. Nothing is deleted automatically.

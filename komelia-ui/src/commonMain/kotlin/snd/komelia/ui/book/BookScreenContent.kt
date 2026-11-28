@@ -20,14 +20,12 @@ import snd.komelia.ui.common.components.topBar
 import snd.komelia.ui.common.components.topBarTitle
 import androidx.compose.foundation.layout.BoxWithConstraints
 import snd.komelia.ui.settings.finddetails.FindDetailsBookButton
-import snd.komelia.ui.common.details.DetailsHeader
 import snd.komelia.ui.common.details.DetailsSourceTag
 import snd.komelia.ui.common.details.SeriesBackButton
 import snd.komelia.ui.series.view.summaryStyle
 import snd.komelia.ui.common.details.bookDetails
 import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.common.looks.LibrarySource
-import snd.komelia.ui.common.details.Details
 import snd.komelia.ui.common.canEdit
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.clip
@@ -166,7 +164,6 @@ fun BookScreenContent(
                 BookPageTop(
                     book = book,
                     source = source,
-                    details = details,
                     titleState = titleState,
                     onLibraryPillClick = { onFilterClick(SeriesScreenFilter()) },
                     onFilterClick = onFilterClick,
@@ -203,7 +200,6 @@ fun BookScreenContent(
 internal fun BookPageTop(
     book: KomeliaBook,
     source: LibrarySource,
-    details: Details,
     titleState: TopBarTitleState,
     onLibraryPillClick: () -> Unit,
     onFilterClick: (SeriesScreenFilter) -> Unit,
@@ -253,36 +249,34 @@ internal fun BookPageTop(
         }
     }
 
-    DetailsHeader(source, onLibraryPillClick, details) {
-        if (compact) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.Top,
-                    modifier = Modifier.padding(top = 4.dp),
-                ) {
-                    // the cover about a third of the phone's width, ending with the name beside it
-                    BoxWithConstraints(Modifier.weight(1f)) {
-                        val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            cover(coverWidth)
-                            Box(Modifier.weight(1f)) { title() }
-                        }
-                    }
-                }
-                actions()
-            }
-        } else {
+    if (compact) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(if (page.wide) 32.dp else 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.Top,
                 modifier = Modifier.padding(top = 4.dp),
             ) {
-                Box(Modifier.foldCover(fold)) { cover(page.cover) }
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
-                    title()
-                    actions()
-                    summary()
+                // the cover about a third of the phone's width, ending with the name beside it
+                BoxWithConstraints(Modifier.weight(1f)) {
+                    val coverWidth = (maxWidth * 0.3f).coerceIn(96.dp, 124.dp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        cover(coverWidth)
+                        Box(Modifier.weight(1f)) { title() }
+                    }
                 }
+            }
+            actions()
+        }
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(if (page.wide) 32.dp else 24.dp),
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            Box(Modifier.foldCover(fold)) { cover(page.cover) }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
+                title()
+                actions()
+                summary()
             }
         }
     }

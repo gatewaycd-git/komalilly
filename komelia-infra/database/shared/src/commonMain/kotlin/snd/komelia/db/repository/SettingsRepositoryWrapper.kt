@@ -48,6 +48,23 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(cardSizePosition = position, cardCoverCount = count) }
     }
 
+    override fun getExperimentalFeatures(): Flow<Boolean> {
+        return wrapper.state.map { it.experimentalFeatures }.distinctUntilChanged()
+    }
+
+    override suspend fun putExperimentalFeatures(enabled: Boolean) {
+        wrapper.transform {
+            if (enabled) it.copy(experimentalFeatures = true)
+            else it.copy(
+                experimentalFeatures = false,
+                settingsLayout = SettingsLayout.LIST,
+                libraryButtonHomeOnly = true,
+                addLocalLibraryInMenu = false,
+                showSearchTab = false,
+            )
+        }
+    }
+
     override suspend fun putKeepCoverCount(keep: Boolean) {
         wrapper.transform { it.copy(keepCoverCount = keep) }
     }
@@ -295,5 +312,20 @@ class SettingsRepositoryWrapper(
 
     override suspend fun putThemeSettings(settings: ThemeSettings) {
         wrapper.transform { it.copy(theme = settings) }
+    }
+
+    override suspend fun resetToDefaults() {
+        wrapper.transform {
+            AppSettings(
+                username = it.username,
+                serverUrl = it.serverUrl,
+                allowPlainHttp = it.allowPlainHttp,
+                hiddenLibraries = it.hiddenLibraries,
+                lastOpenedBookId = it.lastOpenedBookId,
+                updateLastCheckedTimestamp = it.updateLastCheckedTimestamp,
+                updateLastCheckedReleaseVersion = it.updateLastCheckedReleaseVersion,
+                updateDismissedVersion = it.updateDismissedVersion,
+            )
+        }
     }
 }

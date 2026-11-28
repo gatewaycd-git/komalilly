@@ -1,7 +1,11 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db
 
+import snd.komelia.settings.model.CornerStyle
 import snd.komelia.settings.model.DetailsLayout
+import snd.komelia.settings.model.ThemeSettings
+import snd.komelia.db.repository.SettingsRepositoryWrapper
+import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -94,15 +98,74 @@ class DatabaseSetupTest {
     }
 
     @Test
-    fun detailsLayoutStartsAsSwipeRowsAndSurvivesARestart() = runBlocking {
+    fun detailsLayoutStartsAsSlimAndSurvivesARestart() = runBlocking {
         val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
         val now = repository.get() ?: AppSettings()
-        assertEquals(DetailsLayout.SWIPE_ROWS, now.theme.detailsLayout, "details start as swipe rows")
-        repository.save(now.copy(theme = now.theme.copy(detailsLayout = DetailsLayout.BAND)))
+        assertEquals(DetailsLayout.PILLS, now.theme.detailsLayout, "details start as Slim")
+        repository.save(now.copy(theme = now.theme.copy(detailsLayout = DetailsLayout.SWIPE_ROWS)))
 
         val restarted = ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()
 
-        assertEquals(DetailsLayout.BAND, restarted?.theme?.detailsLayout)
+        assertEquals(DetailsLayout.SWIPE_ROWS, restarted?.theme?.detailsLayout)
+    }
+
+    @Test
+    fun turningExperimentalFeaturesOffTurnsEachOfThemOff() = runBlocking {
+        val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
+        val settings = SettingsRepositoryWrapper(SettingsStateWrapper(AppSettings(), repository::save))
+        assertFalse(settings.getExperimentalFeatures().first(), "off on a new install")
+        settings.putExperimentalFeatures(true)
+        settings.putShowSearchTab(true)
+        settings.putAddLocalLibraryInMenu(true)
+        settings.putLibraryButtonHomeOnly(false)
+        assertTrue(ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!.experimentalFeatures)
+
+        settings.putExperimentalFeatures(false)
+
+        assertEquals(AppSettings(), ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get())
+    }
+
+    @Test
+    fun resetAllKeepsTheAccountAndRestoresEverySetting() = runBlocking {
+        val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
+        val changed = AppSettings(
+            username = "reader@example.org",
+            serverUrl = "http://komga.example.org",
+            allowPlainHttp = true,
+            hiddenLibraries = setOf("hidden"),
+            endlessScroll = false,
+            findDetailsEnabled = true,
+            theme = ThemeSettings(detailsLayout = DetailsLayout.SWIPE_ROWS, corners = CornerStyle.SQUARE),
+        )
+        val settings = SettingsRepositoryWrapper(SettingsStateWrapper(changed, repository::save))
+
+        settings.resetToDefaults()
+
+        val expected = AppSettings(
+            username = "reader@example.org",
+            serverUrl = "http://komga.example.org",
+            allowPlainHttp = true,
+            hiddenLibraries = setOf("hidden"),
+        )
+        assertEquals(expected, ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get())
+    }
+
+    @Test
+    fun resetAllKeepsTheDownloadFolderAndOfflineMode() = runBlocking {
+        val settings = openOfflineSettings()
+        val folder = PlatformFile(temp.resolve("elsewhere"))
+        settings.putDownloadDirectory(folder)
+        settings.putOfflineMode(true)
+        settings.putWifiOnlyDownloads(false)
+        settings.putKeepNextSeries(mapOf("series" to 2))
+
+        settings.resetToDefaults()
+
+        val restarted = openOfflineSettings()
+        assertEquals(folder.path, restarted.getDownloadDirectory().first().path)
+        assertTrue(restarted.getOfflineMode().first())
+        assertTrue(restarted.getWifiOnlyDownloads().first())
+        assertEquals(emptyMap(), restarted.getKeepNextSeries().first())
     }
 
     @Test

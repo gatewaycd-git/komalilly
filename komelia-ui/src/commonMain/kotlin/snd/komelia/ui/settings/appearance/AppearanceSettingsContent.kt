@@ -11,7 +11,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_card
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_layout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_pills
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_rows
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_details_band
 import snd.komelia.ui.common.cards.screenCardWidth
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_side
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_hint_split
@@ -119,7 +118,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -188,6 +186,14 @@ import kotlin.math.roundToInt
 private enum class AppearancePage { MAIN, CUSTOM }
 private enum class AppearanceSheet { SECOND_COLOUR }
 
+/** The Appearance switches that are not part of [ThemeSettings]: under Card layout and under Badge options. */
+class AppearanceSwitches(
+    val keepCoverCount: Boolean,
+    val onKeepCoverCountChange: (Boolean) -> Unit,
+    val seriesCountTotal: Boolean,
+    val onSeriesCountTotalChange: (Boolean) -> Unit,
+)
+
 /**
  * Settings > Appearance: a live preview made from your own library (the series you're reading, its books as real
  * cards, the page you're on in the reader), then the theme controls on the page itself: a four-way mode switch,
@@ -200,7 +206,6 @@ private enum class AppearanceSheet { SECOND_COLOUR }
 fun AppearanceSettingsContent(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
-    onThemeReset: () -> Unit,
     cardWidth: Dp,
     onCardWidthChange: (Dp) -> Unit,
     preview: ThemePreviewContent?,
@@ -208,6 +213,7 @@ fun AppearanceSettingsContent(
     onTextSizeChange: (TextSize) -> Unit = {},
     /** fork: the card size's place in this screen's range (0 smallest covers, 1 largest) and its covers per row */
     onCardSizeChange: (position: Float, count: Int) -> Unit = { _, _ -> },
+    switches: AppearanceSwitches,
 ) {
     var page by rememberSaveable { mutableStateOf(AppearancePage.MAIN) }
     // Palette and Custom colours replace the main page in place: remember where the main page was scrolled to,
@@ -249,18 +255,19 @@ fun AppearanceSettingsContent(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MainPage(
-                        theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange,
+                        theme, onThemeChange, shownWidth, onCardWidthChange,
                         onCardSizeChange, preview,
                         onOpen =
                             { go(it) }, showPreview = false, textSize = textSize, onTextSizeChange = onTextSizeChange,
-                        pin = pin,
+                        pin = pin, switches = switches,
                     )
                 }
             } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MainPage(
-                    theme, onThemeChange, onThemeReset, shownWidth, onCardWidthChange,
+                    theme, onThemeChange, shownWidth, onCardWidthChange,
                     onCardSizeChange, preview,
                     onOpen = { go(it) }, textSize = textSize, onTextSizeChange = onTextSizeChange, pin = pin,
+                    switches = switches,
                 )
             }
 
@@ -276,7 +283,6 @@ fun AppearanceSettingsContent(
 private fun MainPage(
     theme: ThemeSettings,
     onThemeChange: (ThemeSettings) -> Unit,
-    onThemeReset: () -> Unit,
     cardWidth: Dp,
     onCardWidthChange: (Dp) -> Unit,
     onCardSizeChange: (position: Float, count: Int) -> Unit,
@@ -286,6 +292,7 @@ private fun MainPage(
     textSize: TextSize = TextSize.AUTO,
     onTextSizeChange: (TextSize) -> Unit = {},
     pin: PreviewPin,
+    switches: AppearanceSwitches,
 ) {
     var sheet by remember { mutableStateOf<AppearanceSheet?>(null) }
     val palette = Palettes.of(theme)
@@ -412,7 +419,7 @@ private fun MainPage(
         val counts = coverCounts(gridWidth)
         val count = coversPerRow(gridWidth, cardWidth).coerceIn(counts)
         PickHeader(
-            stringResource(Res.string.appearance_card_width),
+            stringResource(Res.string.appearance_card_layout),
             pluralStringResource(Res.plurals.appearance_card_per_row, count, count),
         )
         SegmentedSwitch(
@@ -424,6 +431,13 @@ private fun MainPage(
                 onCardSizeChange(sizePosition(gridWidth, chosen), chosen)
             },
             topPadding = 0.dp,
+        )
+        // on a screen change keep the covers per row instead of their size
+        SwitchRow(
+            title = stringResource(Res.string.appearance_keep_cover_count),
+            description = stringResource(Res.string.appearance_keep_cover_count_desc),
+            checked = switches.keepCoverCount,
+            onCheckedChange = switches.onKeepCoverCountChange,
         )
         RowDivider()
         // each typeface's chip is drawn in that typeface; A to Z, with System (the device's own font) last
@@ -449,7 +463,7 @@ private fun MainPage(
             }
         }
         RowDivider()
-        // one Corners row for everything; with the experimental switch on, covers and the interface get one each
+        // one Corners row for everything; with "Interface corners" on, covers and the interface get one each
         val separate = theme.separateInterfaceCorners
         CornersPick(
             title = stringResource(
@@ -458,21 +472,23 @@ private fun MainPage(
             selected = theme.corners,
             onPick = { onThemeChange(theme.copy(corners = it)) },
         )
-        if (separate) {
-            RowDivider()
-            CornersPick(
-                title = stringResource(Res.string.appearance_interface_corners),
-                selected = theme.interfaceCorners,
-                onPick = { onThemeChange(theme.copy(interfaceCorners = it)) },
-            )
-        }
+        SwitchRow(
+            title = stringResource(Res.string.appearance_interface_corners),
+            description = stringResource(Res.string.appearance_interface_corners_desc),
+            checked = separate,
+            onCheckedChange = { onThemeChange(theme.copy(separateInterfaceCorners = it)) },
+        )
+        if (separate) CornersPick(
+            title = null,
+            selected = theme.interfaceCorners,
+            onPick = { onThemeChange(theme.copy(interfaceCorners = it)) },
+        )
         RowDivider()
-        // how the details on series and book pages look (the three looks of the details mockup's round 4)
+        // how the details on series and book pages look (two of the looks of the details mockup's round 4)
         StylePick(stringResource(Res.string.appearance_details_layout)) {
             listOf(
                 DetailsLayout.PILLS to Res.string.appearance_details_pills,
                 DetailsLayout.SWIPE_ROWS to Res.string.appearance_details_rows,
-                DetailsLayout.BAND to Res.string.appearance_details_band,
             ).forEach { (layout, label) ->
                 FilterChip(
                     selected = theme.detailsLayout == layout,
@@ -484,16 +500,11 @@ private fun MainPage(
         }
         RowDivider()
         // where the cover badges sit (Split / left / right), their order (drag) and each one's look
-        BadgeSettings(theme, onThemeChange)
+        BadgeSettings(theme, onThemeChange, switches)
     }
 
     SectionLabel(stringResource(Res.string.appearance_status_colours))
     StatusColours()
-
-    OutlinedButton(
-        onClick = onThemeReset,
-        modifier = Modifier.padding(top = 10.dp).cursorForHand(),
-    ) { Text(stringResource(Res.string.appearance_reset)) }
 
     when (sheet) {
         // your own second accent, on any palette
@@ -1058,7 +1069,7 @@ private fun StatusColours() {
 }
 
 @Composable
-private fun CornersPick(title: String, selected: CornerStyle, onPick: (CornerStyle) -> Unit) {
+private fun CornersPick(title: String?, selected: CornerStyle, onPick: (CornerStyle) -> Unit) {
     StylePick(title) {
         CornerStyle.entries.forEach { style ->
             FilterChip(
@@ -1082,9 +1093,9 @@ private fun CornersPick(title: String, selected: CornerStyle, onPick: (CornerSty
 
 /** A style setting: its name, then the options as chips. */
 @Composable
-private fun StylePick(title: String, options: @Composable () -> Unit) {
+private fun StylePick(title: String?, options: @Composable () -> Unit) {
     Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp)) {
-        Text(title)
+        if (title != null) Text(title)
         FlowRowCompat(options)
     }
 }
@@ -1136,13 +1147,25 @@ private fun RowDivider() = HorizontalDivider(
 )
 
 @Composable
-private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    description: String? = null,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.cursorForHand()
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
-        Text(title, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title)
+            if (description != null) Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
@@ -1289,16 +1312,21 @@ private fun backgroundLabel(background: ThemeBackground): StringResource = when 
 }
 
 /**
- * Appearance > Style > Badge position: Split / All on the left / All on the right, then the badges as one list to
+ * Appearance > Style > Badge options: Split / All on the left / All on the right, "Count shows total books", then the
+ * badges as one list to
  * drag (handle on the left, as in Customize Home), each with its own Solid / See-through / Off. One corner: the list
  * is the stack, top first. Split: the list alternates left, right, left, right. Split and one corner each keep
  * their own order.
  */
 @Composable
-private fun BadgeSettings(theme: ThemeSettings, onThemeChange: (ThemeSettings) -> Unit) {
+private fun BadgeSettings(
+    theme: ThemeSettings,
+    onThemeChange: (ThemeSettings) -> Unit,
+    switches: AppearanceSwitches,
+) {
     val split = theme.badgePosition == BadgePosition.SPLIT
     // the same three-way switch as Theme and Palette strength
-    PickHeader(stringResource(Res.string.appearance_badge_position), null)
+    PickHeader(stringResource(Res.string.appearance_badge_options), null)
     SegmentedSwitch(
         options = listOf(BadgePosition.SPLIT, BadgePosition.LEFT, BadgePosition.RIGHT),
         selected = theme.badgePosition,
@@ -1314,11 +1342,18 @@ private fun BadgeSettings(theme: ThemeSettings, onThemeChange: (ThemeSettings) -
         onChange = { onThemeChange(theme.copy(badgePosition = it)) },
         topPadding = 0.dp,
     )
+    SwitchRow(
+        title = stringResource(Res.string.appearance_series_count_total),
+        description = stringResource(Res.string.appearance_series_count_total_desc),
+        checked = switches.seriesCountTotal,
+        onCheckedChange = switches.onSeriesCountTotalChange,
+    )
+    RowDivider()
     Text(
         stringResource(if (split) Res.string.appearance_badge_hint_split else Res.string.appearance_badge_hint_side),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp),
+        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 4.dp),
     )
     // a short list with its own fixed height inside the page, so the reorder library's lazy list can report each
     // move while the finger is still down: every move is saved at once, so "where it lands" and the preview follow

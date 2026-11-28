@@ -242,7 +242,7 @@ fun ReaderControlsOverlay(
         else if (readingDirection == LayoutDirection.Ltr) coroutineScope.launch { onPrevPageClick() }
         else coroutineScope.launch { onNexPageClick() }
     }
-    // with "controls by double tap" (experimental) a tap in the middle does nothing; double tap / swipe up opens them
+    // with "controls by double tap" a tap in the middle does nothing; double tap / swipe up opens them
     val centerAction = { if (!gestures.controlsByDoubleTap || isSettingsMenuOpen) onSettingsMenuToggle() }
     val rightAction = {
         if (isSettingsMenuOpen) onSettingsMenuToggle()
@@ -345,7 +345,7 @@ private fun ReaderTypeNotification(
 }
 
 
-/** Settings > Reading > "Swipe to turn pages" and the experimental "Reader controls by double tap or swipe up". */
+/** Settings > Reading > "Swipe to turn pages" and "Reader controls by double tap or swipe up". */
 data class ReaderGestures(val swipeToTurnPages: Boolean = true, val controlsByDoubleTap: Boolean = false)
 
 val LocalReaderGestures = staticCompositionLocalOf { ReaderGestures() }

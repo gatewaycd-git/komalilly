@@ -12,6 +12,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_preload_downloaded_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_slider_previews
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_slider_previews_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_controls_double_tap
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_controls_double_tap_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_swipe_pages_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_volume_key_navigation
@@ -39,6 +41,8 @@ fun ImageReaderSettingsContent(
     onPreloadDownloadedChange: (Boolean) -> Unit,
     swipeToTurnPages: Boolean = true,
     onSwipeToTurnPagesChange: (Boolean) -> Unit = {},
+    controlsByDoubleTap: Boolean = false,
+    onControlsByDoubleTapChange: (Boolean) -> Unit = {},
 
     onCacheClear: () -> Unit,
     onnxRuntimeSettingsState: OnnxRuntimeSettingsState,
@@ -58,6 +62,14 @@ fun ImageReaderSettingsContent(
             stringResource(Res.string.settings_image_swipe_pages_desc),
             swipeToTurnPages,
             onSwipeToTurnPagesChange,
+        )
+        // comics: a tap in the middle can turn into a swipe; open the controls on purpose instead
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.settings_image_controls_double_tap),
+            stringResource(Res.string.settings_image_controls_double_tap_desc),
+            controlsByDoubleTap,
+            onControlsByDoubleTapChange,
         )
         if (platform == PlatformType.MOBILE) {
             RowDivider()

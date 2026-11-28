@@ -44,7 +44,7 @@ val LocalHideLibraryTools = compositionLocalOf { true }
 /** fork: Settings > Library & browsing > "Hide edit tools for local libraries" (off by default). */
 val LocalHideLocalEditTools = compositionLocalOf { false }
 
-/** fork: Experimental "Count shows total books": the series Count badge counts all books, not those left to read. */
+/** fork: "Count shows total books": the series Count badge counts all books, not those left to read. */
 val LocalSeriesCountTotal = compositionLocalOf { false }
 
 /** fork: Library & browsing "A-Z strip in Browse" (on by default). */

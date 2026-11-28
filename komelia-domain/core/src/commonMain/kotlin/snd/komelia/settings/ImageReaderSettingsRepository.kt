@@ -91,4 +91,7 @@ interface ImageReaderSettingsRepository {
 
     fun getUpscalerOnnxModel(): Flow<PlatformFile?>
     suspend fun putUpscalerOnnxModel(name: PlatformFile?)
+
+    /** fork: "Reset all to system defaults" */
+    suspend fun resetToDefaults()
 }

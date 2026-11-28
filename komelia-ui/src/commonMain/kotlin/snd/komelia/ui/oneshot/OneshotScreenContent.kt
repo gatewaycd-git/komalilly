@@ -98,7 +98,6 @@ fun OneshotScreenContent(
                 BookPageTop(
                     book = book,
                     source = source,
-                    details = details,
                     titleState = titleState,
                     onLibraryPillClick = { onLibraryClick(library) },
                     onFilterClick = onFilterClick,

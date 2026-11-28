@@ -42,15 +42,15 @@ enum class BadgeKind { READ, COUNT, DOWNLOADED, DOWNLOADING }
 
 /**
  * How a series' or book's details look on its page: [PILLS] = the short facts and the people as one-line pills in
- * rows you swipe; [SWIPE_ROWS] = every group (facts, people, genres and tags, links and file) a swipe row of tiles;
- * [BAND] = the cover on a band in the colour of where it comes from, the fact tiles overlapping its edge.
+ * rows you swipe; [SWIPE_ROWS] = every group (facts, people, genres and tags, links and file) a swipe row of tiles.
+ * A stored value that no longer exists (the removed colour band) reads as [PILLS].
  */
-enum class DetailsLayout { PILLS, SWIPE_ROWS, BAND }
+enum class DetailsLayout { PILLS, SWIPE_ROWS }
 
 /**
  * The app's colours: a [mode], a palette (one of the built-in presets by id, or [CUSTOM_PALETTE]),
  * the user's own colours for the custom palette, and two switches; plus the style picks that are not colours
- * ([headingFont], [corners], the badges, [detailsLayout]), which "Reset colours to default" leaves alone.
+ * ([headingFont], [corners], the badges, [detailsLayout]).
  * Colours are stored as 0xAARRGGBB.
  */
 @Serializable
@@ -74,7 +74,7 @@ data class ThemeSettings(
     val headingFont: HeadingFont = HeadingFont.LITERATA,
     /** How round corners are: everything, or only covers when [separateInterfaceCorners] is on. */
     val corners: CornerStyle = CornerStyle.ROUND,
-    /** Experimental: the interface (cards, chips, dialogs, buttons) gets its own corner style, [interfaceCorners]. */
+    /** The interface (cards, chips, dialogs, buttons) gets its own corner style, [interfaceCorners]. */
     val separateInterfaceCorners: Boolean = false,
     val interfaceCorners: CornerStyle = CornerStyle.ROUND,
     /** The reader's page background follows the theme too, not only its controls. */
@@ -87,7 +87,7 @@ data class ThemeSettings(
     /** The badges' order in one corner ([BadgePosition.LEFT] / [BadgePosition.RIGHT]), top to bottom. */
     val badgeOrderSide: List<BadgeKind> = DEFAULT_BADGE_ORDER_SIDE,
     /** How the details on series and book pages look. */
-    val detailsLayout: DetailsLayout = DetailsLayout.SWIPE_ROWS,
+    val detailsLayout: DetailsLayout = DetailsLayout.PILLS,
 ) {
     fun badgeLook(kind: BadgeKind): BadgeLook = badgeLooks[kind] ?: BadgeLook.SOLID
 

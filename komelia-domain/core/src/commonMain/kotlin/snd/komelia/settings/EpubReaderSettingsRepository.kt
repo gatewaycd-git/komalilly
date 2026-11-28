@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings
 
 import kotlinx.coroutines.flow.Flow
@@ -14,4 +15,7 @@ interface EpubReaderSettingsRepository {
 
     suspend fun getTtsuReaderSettings(): TtsuReaderSettings
     suspend fun putTtsuReaderSettings(settings: TtsuReaderSettings)
+
+    /** fork: "Reset all to system defaults" */
+    suspend fun resetToDefaults()
 }

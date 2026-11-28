@@ -17,7 +17,6 @@ import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,11 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TabletAndroid
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -56,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,7 +62,6 @@ import snd.komelia.ui.LocalOfflineAvailable
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
 import snd.komelia.ui.theme.Palettes
-import snd.komelia.ui.theme.ThemeBuilder
 import snd.webview.webviewIsAvailable
 
 /** The Settings screen's view model, for section screens that need the hub's state or actions (logout, layout). */
@@ -172,59 +167,25 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
     }
 }
 
-// ---------------------------------------------------------------- layout A: grouped list
+// ---------------------------------------------------------------- the list of sections
 
-/** Layout A: sections grouped into Your app / You / Server, each with an icon and its current state. */
+/**
+ * Sections grouped into Your app / You / Server, each with an icon and its current state. With [search] (experimental)
+ * a search box over every setting sits on top; while it has text its hits take the list's place.
+ */
 @Composable
 fun SettingsHubList(
     vm: SettingsNavigationViewModel,
     selected: SettingsSection?,
     onOpen: (SettingsSection) -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val sections = visibleSections(vm)
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp)) {
-        val groups = listOf(
-            Res.string.settings_group_app to listOf(
-                SettingsSection.APPEARANCE, SettingsSection.LIBRARY,
-                SettingsSection.READING, SettingsSection.OFFLINE, SettingsSection.FIND_DETAILS,
-            ),
-            Res.string.settings_group_you to listOf(SettingsSection.ACCOUNT),
-            Res.string.settings_group_server to listOf(SettingsSection.SERVER),
-            null to listOf(SettingsSection.ADVANCED),
-        )
-        groups.forEach { (label, members) ->
-            val shown = members.filter { it in sections }
-            if (shown.isEmpty()) return@forEach
-            if (label != null) GroupLabel(stringResource(label)) else Spacer(Modifier.height(14.dp))
-            HubGroup {
-                shown.forEachIndexed { i, section ->
-                    if (i > 0) RowDivider()
-                    SectionRow(section, sectionSummary(section, vm), selected == section) { onOpen(section) }
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-    }
-}
-
-// ---------------------------------------------------------------- layout B: search + quick settings
-
-private data class SearchEntry(val section: SettingsSection, val label: String)
-
-/** Layout B (experimental): a search box over every setting, four quick toggles, then the sections. */
-@Composable
-fun SettingsHubSearch(
-    vm: SettingsNavigationViewModel,
-    selected: SettingsSection?,
-    onOpen: (SettingsSection) -> Unit,
-    modifier: Modifier = Modifier,
+    search: Boolean = false,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
     val sections = visibleSections(vm)
-    val index = searchIndex().filter { it.section in sections }
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp)) {
-        OutlinedTextField(
+        if (search) OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             placeholder = { Text(stringResource(Res.string.settings_search_hint)) },
@@ -233,74 +194,68 @@ fun SettingsHubSearch(
             shape = cornerShape(24.dp),
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         )
-        if (query.isNotBlank()) {
-            val hits = index.filter { it.label.contains(query.trim(), ignoreCase = true) }
-            Spacer(Modifier.height(10.dp))
-            if (hits.isEmpty()) {
-                Text(
-                    stringResource(Res.string.settings_search_none, query.trim()),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
-            } else HubGroup {
-                hits.forEachIndexed { i, hit ->
-                    if (i > 0) RowDivider()
-                    HubRow(
-                        title = hit.label,
-                        overline = stringResource(hit.section.title),
-                        onClick = { onOpen(hit.section) },
-                    )
-                }
-            }
-            return@Column
+        if (search && query.isNotBlank()) SearchHits(query.trim(), sections) {
+            // the keyboard would stay over the section just opened
+            focusManager.clearFocus()
+            onOpen(it)
         }
+        else SectionGroups(vm, sections, selected, onOpen)
+        Spacer(Modifier.height(16.dp))
+    }
+}
 
-        val offlineAvailable = LocalOfflineAvailable.current
-        val dark = ThemeBuilder.resolveMode(vm.theme.collectAsState().value.mode, isSystemInDarkTheme()) != ThemeMode
-            .LIGHT
-        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuickTile(
-                    Icons.Default.DarkMode,
-                    stringResource(Res.string.settings_quick_dark),
-                    dark,
-                    Modifier.weight(1f)
-                ) { vm.setDarkMode(!dark) }
-                if (offlineAvailable) {
-                    val wifi = vm.wifiOnly.collectAsState().value
-                    QuickTile(
-                        Icons.Default.Wifi,
-                        stringResource(Res.string.settings_quick_wifi),
-                        wifi,
-                        Modifier.weight(1f)
-                    ) { vm.setWifiOnly(!wifi) }
-                }
-            }
-            if (offlineAvailable) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val auto = vm.autoOffline.collectAsState().value
-                val prefer = vm.preferDownloads.collectAsState().value
-                QuickTile(
-                    Icons.Default.CloudOff,
-                    stringResource(Res.string.settings_quick_auto_offline),
-                    auto,
-                    Modifier.weight(1f)
-                ) { vm.setAutoOffline(!auto) }
-                QuickTile(
-                    Icons.Default.TabletAndroid,
-                    stringResource(Res.string.settings_quick_prefer),
-                    prefer,
-                    Modifier.weight(1f)
-                ) { vm.setPreferDownloads(!prefer) }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
+@Composable
+private fun SectionGroups(
+    vm: SettingsNavigationViewModel,
+    sections: List<SettingsSection>,
+    selected: SettingsSection?,
+    onOpen: (SettingsSection) -> Unit,
+) {
+    val groups = listOf(
+        Res.string.settings_group_app to listOf(
+            SettingsSection.APPEARANCE, SettingsSection.LIBRARY,
+            SettingsSection.READING, SettingsSection.OFFLINE, SettingsSection.FIND_DETAILS,
+        ),
+        Res.string.settings_group_you to listOf(SettingsSection.ACCOUNT),
+        Res.string.settings_group_server to listOf(SettingsSection.SERVER),
+        Res.string.settings_section_advanced to listOf(SettingsSection.ADVANCED),
+    )
+    groups.forEach { (label, members) ->
+        val shown = members.filter { it in sections }
+        if (shown.isEmpty()) return@forEach
+        GroupLabel(stringResource(label))
         HubGroup {
-            sections.forEachIndexed { i, section ->
+            shown.forEachIndexed { i, section ->
                 if (i > 0) RowDivider()
                 SectionRow(section, sectionSummary(section, vm), selected == section) { onOpen(section) }
             }
         }
-        Spacer(Modifier.height(16.dp))
+    }
+}
+
+// ---------------------------------------------------------------- search in Settings
+
+private data class SearchEntry(val section: SettingsSection, val label: String)
+
+@Composable
+private fun SearchHits(query: String, sections: List<SettingsSection>, onOpen: (SettingsSection) -> Unit) {
+    val hits = searchIndex().filter { it.section in sections && it.label.contains(query, ignoreCase = true) }
+    Spacer(Modifier.height(10.dp))
+    if (hits.isEmpty()) {
+        Text(
+            stringResource(Res.string.settings_search_none, query),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(16.dp),
+        )
+    } else HubGroup {
+        hits.forEachIndexed { i, hit ->
+            if (i > 0) RowDivider()
+            HubRow(
+                title = hit.label,
+                overline = stringResource(hit.section.title),
+                onClick = { onOpen(hit.section) },
+            )
+        }
     }
 }
 
@@ -312,7 +267,12 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.appearance_mode), stringResource(Res.string.appearance_palette),
             stringResource(Res.string.appearance_custom_colours), stringResource(Res.string.appearance_second_accent),
             stringResource(Res.string.appearance_reader_follows), stringResource(Res.string.appearance_text_on_accent),
-            stringResource(Res.string.appearance_text_size), stringResource(Res.string.appearance_card_width)))
+            stringResource(Res.string.appearance_text_size), stringResource(Res.string.appearance_card_layout),
+            stringResource(Res.string.appearance_keep_cover_count), stringResource(Res.string.appearance_corners),
+            stringResource(Res.string.appearance_interface_corners),
+            stringResource(Res.string.appearance_details_layout),
+            stringResource(Res.string.appearance_badge_options),
+            stringResource(Res.string.appearance_series_count_total)))
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.accounts_libraries_title),
             stringResource(Res.string.local_libraries_title), stringResource(Res.string.local_libraries_add)))
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.settings_endless_scroll),
@@ -321,6 +281,7 @@ private fun searchIndex(): List<SearchEntry> {
                 Res.string.appearance_show_file_details
             )))
         addAll(e(SettingsSection.READING, stringResource(Res.string.settings_search_page_previews),
+            stringResource(Res.string.settings_image_controls_double_tap),
             stringResource(Res.string.settings_image_volume_key_navigation), stringResource(
                 Res.string.settings_image_preload_downloaded
             ),
@@ -352,37 +313,17 @@ private fun searchIndex(): List<SearchEntry> {
                 Res.string.settings_navigation_announcements
             )))
         addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_title),
+            stringResource(Res.string.experimental_enable), stringResource(Res.string.settings_reset_all),
             stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_search_in_settings),
             stringResource(Res.string.settings_show_search_tab),
-            stringResource(Res.string.experimental_interface_corners),
-            stringResource(Res.string.experimental_keep_cover_count),
+            stringResource(Res.string.experimental_separate_library_selectors),
+            stringResource(Res.string.experimental_add_local_library_in_menu),
             stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about),
             stringResource(Res.string.oss_title)))
     }
 }
 
-@Composable
-private fun QuickTile(icon: ImageVector, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val container = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-    val content = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-    Surface(
-        color = container,
-        contentColor = content,
-        shape = cornerShape(16.dp),
-        modifier = modifier.heightIn(min = 64.dp).clip(cornerShape(16.dp)).clickable(onClick = onClick).cursorForHand(),
-    ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            Icon(icon, null, modifier = Modifier.size(20.dp))
-            Text(label, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                stringResource(if (on) Res.string.settings_on else Res.string.settings_off),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-}
-
-/** The hub for [layout]: the grouped list, with or without the search box and quick toggles. */
+/** The hub for [layout]: the grouped list, with or without the search box. */
 @Composable
 fun SettingsHubForLayout(
     layout: SettingsLayout,
@@ -391,10 +332,7 @@ fun SettingsHubForLayout(
     onOpen: (SettingsSection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    when (layout) {
-        SettingsLayout.SEARCH -> SettingsHubSearch(vm, selected, onOpen, modifier)
-        else -> SettingsHubList(vm, selected, onOpen, modifier)
-    }
+    SettingsHubList(vm, selected, onOpen, modifier, search = layout == SettingsLayout.SEARCH)
 }
 
 // ---------------------------------------------------------------- building blocks (also used by section screens)

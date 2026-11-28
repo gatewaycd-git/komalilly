@@ -219,7 +219,7 @@ private fun SeriesImageOverlay(
             buildMap {
                 if (downloaded > 0) put(BadgeKind.DOWNLOADED) { DownloadedCountBadge(downloaded) }
                 if (isDownloading) put(BadgeKind.DOWNLOADING) { DownloadingBadge(downloading?.get(series.id)) }
-                // books left to read (never opened or in progress), or with the Experimental switch all its books
+                // books left to read (never opened or in progress), or with "Count shows total books" all its books
                 val count = if (LocalSeriesCountTotal.current) series.booksCount
                 else series.booksUnreadCount + series.booksInProgressCount
                 if (count > 0) put(BadgeKind.COUNT) { UnreadCountBadge(count) }

@@ -649,8 +649,13 @@
     <string name="settings_offline_mode_switch">Offline mode</string>
     <string name="settings_offline_mode_switch_desc">Read only what's on this device. Turning it off checks that the server answers first.</string>
     <string name="settings_offline_mode_switch_unavailable">Nothing from this account is on this device yet</string>
+    <string name="settings_reset_all">Reset all to system defaults</string>
+    <string name="settings_reset_all_ask">Reset all settings?</string>
+    <string name="settings_reset_all_body">Every setting you changed will be lost: appearance, badges, Home's rows, Browse, reading, downloads, Find details and Experimental all go back to how they started. This can't be undone.\n\nYour accounts, servers, libraries, downloads and reading progress stay.</string>
+    <string name="settings_reset_all_confirm">Reset all</string>
+    <string name="settings_reset_done">All settings are back to their defaults</string>
     <string name="settings_search_in_settings">Enable search in Settings</string>
-    <string name="settings_search_in_settings_desc">Adds a search box and quick toggles to the top of Settings.</string>
+    <string name="settings_search_in_settings_desc">Adds a search box to the top of Settings.</string>
     <string name="settings_advanced_logs">Download and sync logs</string>
     <string name="settings_advanced_about">About</string>
     <string name="settings_about_license">License</string>
@@ -702,8 +707,8 @@
     <string name="experimental_separate_library_selectors_desc">Browse gets its own library button and remembers its own library. Off: the button is only on Home and Browse follows it.</string>
     <string name="settings_image_swipe_pages">Swipe to turn pages</string>
     <string name="settings_image_swipe_pages_desc">Comics read page by page or panel by panel: swipe sideways for the next or previous page. A zoomed-in page pans first. The EPUB readers swipe on their own.</string>
-    <string name="experimental_reader_controls_double_tap">Reader controls by double tap or swipe up</string>
-    <string name="experimental_reader_controls_double_tap_desc">Comics: a tap in the middle no longer opens the controls; double-tap anywhere or swipe a long way up instead. Taps on the sides still turn pages.</string>
+    <string name="settings_image_controls_double_tap">Reader controls by double tap or swipe up</string>
+    <string name="settings_image_controls_double_tap_desc">Comics: a tap in the middle no longer opens the controls; double-tap anywhere or swipe a long way up instead. Taps on the sides still turn pages.</string>
     <string name="settings_use_new_lookups">Use Komga's newer lookups</string>
     <string name="settings_use_new_lookups_desc">Only turn off if your Komga server is older than 1.26.0.</string>
     <string name="settings_show_search_tab">Search button on the bottom bar</string>
@@ -713,12 +718,6 @@
     <string name="settings_hide_local_edit_tools">Hide edit tools for local libraries</string>
     <string name="settings_hide_local_edit_tools_desc">Hides the edit buttons on series and books in local libraries.</string>
     <string name="settings_endless_scroll_desc">Browse loads more as you scroll. Off: page numbers and a page size choice.</string>
-    <string name="settings_quick_dark">Dark mode</string>
-    <string name="settings_quick_wifi">Wi-Fi only</string>
-    <string name="settings_quick_auto_offline">Auto offline</string>
-    <string name="settings_quick_prefer">Prefer downloads</string>
-    <string name="settings_on">On</string>
-    <string name="settings_off">Off</string>
     <!-- fork: Appearance (theme) screen -->
     <string name="appearance_preview">Preview</string>
     <string name="appearance_preview_empty">Your own series show up here once there's something in your library.</string>
@@ -743,13 +742,13 @@
     <string name="appearance_reader_follows_on">Pages sit on the theme background</string>
     <string name="appearance_reader_follows_off">Pages keep a black background</string>
     <string name="appearance_cards">Display</string>
-    <string name="appearance_card_width">Card width</string>
+    <string name="appearance_card_layout">Card layout</string>
     <plurals name="appearance_card_per_row">
         <item quantity="one">%1$d per row</item>
         <item quantity="other">%1$d per row</item>
     </plurals>
-    <string name="experimental_keep_cover_count">Keep the number of covers per row</string>
-    <string name="experimental_keep_cover_count_desc">When the screen turns or you use another device, keep the card width's number of covers per row (fewer only if they don't fit), so covers grow or shrink. Off: covers stay about the same size and a wider screen shows more.</string>
+    <string name="appearance_keep_cover_count">Keep the number of covers per row</string>
+    <string name="appearance_keep_cover_count_desc">When the screen turns or you use another device, keep the number of covers per row (fewer only if they don't fit), so covers grow or shrink. Off: covers stay about the same size and a wider screen shows more.</string>
     <plurals name="appearance_covers_per_row">
         <item quantity="one">%1$d cover per row in Browse on this screen</item>
         <item quantity="other">%1$d covers per row in Browse on this screen</item>
@@ -759,7 +758,6 @@
     <string name="appearance_status_warning">Server not responding</string>
     <string name="appearance_status_error">Can't reach the server</string>
     <string name="appearance_status_success">Downloaded</string>
-    <string name="appearance_reset">Reset colours to default</string>
     <string name="appearance_done">Done</string>
     <string name="appearance_accent">Accent</string>
     <string name="appearance_hue">Any colour</string>
@@ -776,7 +774,7 @@
     <string name="appearance_heading_typeface_system">System</string>
     <string name="appearance_corners">Corners</string>
     <string name="appearance_cover_corners">Cover corners</string>
-    <string name="appearance_badge_position">Badge position</string>
+    <string name="appearance_badge_options">Badge options</string>
     <string name="appearance_badge_position_split">Split</string>
     <string name="appearance_badge_position_left">Left</string>
     <string name="appearance_badge_position_right">Right</string>
@@ -804,8 +802,7 @@
     <string name="appearance_badge_example_downloading">Downloading</string>
     <string name="appearance_badge_example_waiting">Waiting</string>
     <string name="appearance_interface_corners">Interface corners</string>
-    <string name="experimental_interface_corners">Interface corners</string>
-    <string name="experimental_interface_corners_desc">Adds a second corners setting to Appearance for cards, buttons and dialogs. Corners then only changes covers.</string>
+    <string name="appearance_interface_corners_desc">Cards, buttons and dialogs get their own corners; the ones above are then only for covers.</string>
     <string name="appearance_corners_square">Square</string>
     <string name="appearance_corners_soft">Soft</string>
     <string name="appearance_corners_round">Round</string>
@@ -1369,6 +1366,8 @@
     <string name="series_keep_next_count">How many:</string>
     <string name="experimental_title">Experimental</string>
     <string name="experimental_intro">Features that are still being tried out. They're off by default and may change or be removed.</string>
+    <string name="experimental_enable">Enable experimental features</string>
+    <string name="experimental_enable_desc">Shows their switches. Turning this off turns all of them off.</string>
     <string name="experimental_keep_next">Keep next books downloaded</string>
     <string name="experimental_keep_next_description">Adds a switch to series pages that automatically keeps the next unfinished books of that series downloaded as you read.</string>
     <string name="reader_finished">Finished:</string>
@@ -1864,8 +1863,8 @@
     <string name="accounts_sum_local">%1$d local libraries</string>
     <string name="accounts_libraries_intro_short">Komga and folders on this device</string>
     <string name="accounts_footer">Files in local libraries are read where they are: never copied, moved or deleted.</string>
-    <string name="experimental_series_count_total">Count shows total books</string>
-    <string name="experimental_series_count_total_desc">The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).</string>
+    <string name="appearance_series_count_total">Count shows total books</string>
+    <string name="appearance_series_count_total_desc">The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).</string>
     <string name="settings_alphabet_strip">A–Z strip in Browse</string>
     <string name="settings_alphabet_strip_style">Strip style</string>
     <string name="settings_alphabet_strip_style_pill">Pill</string>
@@ -1946,7 +1945,6 @@
     <string name="appearance_details_layout">Series and book details</string>
     <string name="appearance_details_pills">Slim</string>
     <string name="appearance_details_rows">Swipe rows</string>
-    <string name="appearance_details_band">Colour band</string>
     <string name="details_about">About</string>
     <string name="details_people">People</string>
     <string name="details_genres_tags">Genres and tags</string>

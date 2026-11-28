@@ -916,4 +916,7 @@ class NoopOfflineSettingsRepository : OfflineSettingsRepository {
 
     override suspend fun putWifiOnlyDownloads(enabled: Boolean) {
     }
+
+    override suspend fun resetToDefaults() {
+    }
 }

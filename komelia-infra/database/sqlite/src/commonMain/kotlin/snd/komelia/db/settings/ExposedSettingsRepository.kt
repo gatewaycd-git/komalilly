@@ -48,6 +48,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[cardSizePosition] = settings.cardSizePosition
                 it[cardCoverCount] = settings.cardCoverCount
                 it[keepCoverCount] = settings.keepCoverCount
+                it[experimentalFeatures] = settings.experimentalFeatures
 
                 it[seriesPageLoadSize] = settings.seriesPageLoadSize
                 it[bookPageLoadSize] = settings.bookPageLoadSize
@@ -121,6 +122,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             cardSizePosition = get(AppSettingsTable.cardSizePosition),
             cardCoverCount = get(AppSettingsTable.cardCoverCount),
             keepCoverCount = get(AppSettingsTable.keepCoverCount),
+            experimentalFeatures = get(AppSettingsTable.experimentalFeatures),
             seriesPageLoadSize = get(AppSettingsTable.seriesPageLoadSize),
             bookPageLoadSize = get(AppSettingsTable.bookPageLoadSize),
             bookListLayout = BooksLayout.valueOf(get(AppSettingsTable.bookListLayout)),
@@ -192,7 +194,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             customTextOnAccent = runCatching { OnAccentText.valueOf(get(AppSettingsTable.themeCustomTextOnAccent)) }
                 .getOrDefault(OnAccentText.AUTO),
             detailsLayout = runCatching { DetailsLayout.valueOf(get(AppSettingsTable.themeDetailsLayout)) }
-                .getOrDefault(DetailsLayout.SWIPE_ROWS),
+                .getOrDefault(DetailsLayout.PILLS),
     )
 
 }

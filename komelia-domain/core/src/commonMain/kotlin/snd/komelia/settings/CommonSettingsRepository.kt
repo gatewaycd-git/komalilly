@@ -23,6 +23,10 @@ interface CommonSettingsRepository {
     /** fork: Experimental "keep the number of covers per row" on screen changes */
     suspend fun putKeepCoverCount(keep: Boolean)
 
+    /** fork: the experimental switches are shown; switching it off also turns every experimental feature here off */
+    fun getExperimentalFeatures(): Flow<Boolean>
+    suspend fun putExperimentalFeatures(enabled: Boolean)
+
     fun getCurrentUser(): Flow<String>
     suspend fun putCurrentUser(username: String)
 
@@ -140,4 +144,10 @@ interface CommonSettingsRepository {
 
     fun getThemeSettings(): Flow<ThemeSettings>
     suspend fun putThemeSettings(settings: ThemeSettings)
+
+    /**
+     * fork: "Reset all to system defaults". Stays as it is: the server and user, plain HTTP (sign-ins may need it),
+     * which libraries are switched on, the last book opened and the update check's record.
+     */
+    suspend fun resetToDefaults()
 }

@@ -1,13 +1,12 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import cafe.adriel.voyager.core.annotation.InternalVoyagerApi
+import snd.komelia.ui.settings.offline.downloads.KeepNextDownloader
 import snd.komelia.settings.model.AlphabetStripStyle
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total_desc
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_series_count_total
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_keep_cover_count
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_keep_cover_count_desc
 import snd.komelia.ui.settings.offline.OfflineSettingsViewModel
 import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools_desc
@@ -209,6 +208,8 @@ class ReadingSettingsScreen : Screen {
                 onPreloadDownloadedChange = imageVm::onPreloadDownloadedChange,
                 swipeToTurnPages = imageVm.swipeToTurnPages.collectAsState().value,
                 onSwipeToTurnPagesChange = imageVm::onSwipeToTurnPagesChange,
+                controlsByDoubleTap = imageVm.controlsByDoubleTap.collectAsState().value,
+                onControlsByDoubleTapChange = imageVm::onControlsByDoubleTapChange,
                 onCacheClear = imageVm::onClearImageCache,
                 onnxRuntimeSettingsState = imageVm.onnxRuntimeSettingsState,
             )
@@ -516,15 +517,13 @@ class ServerHubScreen : Screen {
 
 /** Experimental features (including the Settings layout), logs, updates and the version. */
 class AdvancedSettingsScreen : Screen {
+    @OptIn(InternalVoyagerApi::class)
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val vm = rememberSettingsVm()
         val keepNext = LocalViewModelFactory.current.getKeepNextDownloader()
         val offlineAvailable = LocalOfflineAvailable.current
-        val factory = LocalViewModelFactory.current
-        val imageVm = rememberScreenModel { factory.getImageReaderSettingsViewModel() }
-        LaunchedEffect(Unit) { imageVm.initialize() }
 
         SettingsScreenContainer(stringResource(Res.string.settings_section_advanced)) {
             GroupLabel(stringResource(Res.string.experimental_title))
@@ -534,79 +533,7 @@ class AdvancedSettingsScreen : Screen {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
             )
-            HubGroup {
-                // a search box and quick toggles on top of Settings
-                HubSwitchRow(
-                    stringResource(Res.string.settings_search_in_settings),
-                    stringResource(Res.string.settings_search_in_settings_desc),
-                    vm.layout.collectAsState().value == SettingsLayout.SEARCH,
-                    { vm.setLayout(if (it) SettingsLayout.SEARCH else SettingsLayout.LIST) },
-                )
-                RowDivider()
-                HubSwitchRow(
-                    stringResource(Res.string.experimental_separate_library_selectors),
-                    stringResource(Res.string.experimental_separate_library_selectors_desc),
-                    // stored the other way round: the library button only on Home is the default
-                    !vm.libraryButtonHomeOnly.collectAsState().value,
-                    { vm.setLibraryButtonHomeOnly(!it) },
-                )
-                if (LocalOfflineAvailable.current) {
-                    RowDivider()
-                    HubSwitchRow(
-                        stringResource(Res.string.experimental_add_local_library_in_menu),
-                        stringResource(Res.string.experimental_add_local_library_in_menu_desc),
-                        vm.addLocalLibraryInMenu.collectAsState().value,
-                        { vm.setAddLocalLibraryInMenu(it) },
-                    )
-                }
-                RowDivider()
-                HubSwitchRow(
-                    stringResource(Res.string.experimental_series_count_total),
-                    stringResource(Res.string.experimental_series_count_total_desc),
-                    vm.seriesCountTotal.collectAsState().value,
-                    { vm.setSeriesCountTotal(it) },
-                )
-                // Appearance > Card width: on a screen change keep the covers per row instead of their size
-                RowDivider()
-                HubSwitchRow(
-                    stringResource(Res.string.experimental_keep_cover_count),
-                    stringResource(Res.string.experimental_keep_cover_count_desc),
-                    vm.keepCoverCount.collectAsState().value,
-                    { vm.setKeepCoverCount(it) },
-                )
-                RowDivider()
-                HubSwitchRow(
-                    stringResource(Res.string.experimental_interface_corners),
-                    stringResource(Res.string.experimental_interface_corners_desc),
-                    vm.theme.collectAsState().value.separateInterfaceCorners,
-                    { vm.setSeparateInterfaceCorners(it) },
-                )
-                // the original app's Search tab: kept as an option, off by default
-                RowDivider()
-                HubSwitchRow(
-                    stringResource(Res.string.settings_show_search_tab),
-                    stringResource(Res.string.settings_show_search_tab_desc),
-                    vm.showSearchTab.collectAsState().value,
-                    { vm.setShowSearchTab(it) },
-                )
-                // comics: a tap in the middle can turn into a swipe; open the controls on purpose instead
-                RowDivider()
-                HubSwitchRow(
-                    stringResource(Res.string.experimental_reader_controls_double_tap),
-                    stringResource(Res.string.experimental_reader_controls_double_tap_desc),
-                    imageVm.controlsByDoubleTap.collectAsState().value,
-                    imageVm::onControlsByDoubleTapChange,
-                )
-                if (keepNext != null) {
-                    RowDivider()
-                    HubSwitchRow(
-                        stringResource(Res.string.experimental_keep_next),
-                        stringResource(Res.string.experimental_keep_next_description),
-                        keepNext.enabled.collectAsState().value,
-                        keepNext::setEnabled,
-                    )
-                }
-            }
+            ExperimentalFeatures(vm, keepNext)
             GroupLabel(stringResource(Res.string.settings_advanced_about))
             HubGroup {
                 if (offlineAvailable) {
@@ -647,6 +574,13 @@ class AdvancedSettingsScreen : Screen {
                     onClick = { uriHandler.openUri("https://github.com/Snd-R/Komelia/tree/$UPSTREAM_VERSION") },
                 )
             }
+            Spacer(Modifier.height(14.dp))
+            ResetAllRow {
+                vm.resetAllSettings(forgetSections = {
+                    SettingsSection.entries.filter { it != SettingsSection.ADVANCED }
+                        .forEach { navigator.dispose(it.screen()) }
+                })
+            }
         }
     }
 }
@@ -676,4 +610,88 @@ class LicenseScreen : Screen {
             )
         }
     }
+}
+
+/** "Enable experimental features", and while it is on the experimental switches under it. Off turns them all off. */
+@Composable
+private fun ExperimentalFeatures(vm: SettingsNavigationViewModel, keepNext: KeepNextDownloader?) {
+    val enabled = vm.experimentalFeatures.collectAsState().value
+    // "Keep next books downloaded" is stored apart: where it was already on, this starts on too
+    val keepNextOn = keepNext?.enabled?.collectAsState()?.value ?: false
+    LaunchedEffect(keepNextOn) { if (keepNextOn) vm.setExperimentalFeatures(true) }
+    HubGroup {
+        HubSwitchRow(
+            stringResource(Res.string.experimental_enable),
+            stringResource(Res.string.experimental_enable_desc),
+            enabled,
+            {
+                vm.setExperimentalFeatures(it)
+                if (!it) keepNext?.setEnabled(false)
+            },
+        )
+        if (!enabled) return@HubGroup
+        RowDivider()
+        // a search box on top of Settings
+        HubSwitchRow(
+            stringResource(Res.string.settings_search_in_settings),
+            stringResource(Res.string.settings_search_in_settings_desc),
+            vm.layout.collectAsState().value == SettingsLayout.SEARCH,
+            { vm.setLayout(if (it) SettingsLayout.SEARCH else SettingsLayout.LIST) },
+        )
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.experimental_separate_library_selectors),
+            stringResource(Res.string.experimental_separate_library_selectors_desc),
+            // stored the other way round: the library button only on Home is the default
+            !vm.libraryButtonHomeOnly.collectAsState().value,
+            { vm.setLibraryButtonHomeOnly(!it) },
+        )
+        if (LocalOfflineAvailable.current) {
+            RowDivider()
+            HubSwitchRow(
+                stringResource(Res.string.experimental_add_local_library_in_menu),
+                stringResource(Res.string.experimental_add_local_library_in_menu_desc),
+                vm.addLocalLibraryInMenu.collectAsState().value,
+                { vm.setAddLocalLibraryInMenu(it) },
+            )
+        }
+        // the original app's Search tab: kept as an option, off by default
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.settings_show_search_tab),
+            stringResource(Res.string.settings_show_search_tab_desc),
+            vm.showSearchTab.collectAsState().value,
+            { vm.setShowSearchTab(it) },
+        )
+        if (keepNext != null) {
+            RowDivider()
+            HubSwitchRow(
+                stringResource(Res.string.experimental_keep_next),
+                stringResource(Res.string.experimental_keep_next_description),
+                keepNextOn,
+                keepNext::setEnabled,
+            )
+        }
+    }
+}
+
+/** The last row of Advanced: every setting back to how it started, after a warning. */
+@Composable
+private fun ResetAllRow(onReset: () -> Unit) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    HubGroup {
+        HubRow(
+            title = stringResource(Res.string.settings_reset_all),
+            danger = true,
+            onClick = { confirm = true },
+        )
+    }
+    if (confirm) ConfirmationDialog(
+        title = stringResource(Res.string.settings_reset_all_ask),
+        body = stringResource(Res.string.settings_reset_all_body),
+        buttonConfirm = stringResource(Res.string.settings_reset_all_confirm),
+        buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
+        onDialogConfirm = onReset,
+        onDialogDismiss = { confirm = false },
+    )
 }
