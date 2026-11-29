@@ -5,6 +5,17 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The shrunk Android release build** is made for arm64-v8a and x86_64 only (a few 32-bit libraries would have let it be
+  installed where it can't run; `-Psnd.android.abi=arm64-v8a` for one), without SQLite for other systems, and keeps the
+  classes the log's setup names.
+- **A sign-in with http after a failed try with https was lost** at the next start, and the copy of the library list
+  wasn't made: the cookie was kept with the https address (`ServerSessionsTest`).
+- **Sort & filter on a series page asked the wrong place** for its tags and authors when the series is on another server
+  than the one shown, or in a local library; also Browse's books, and the authors searched for in Browse's filters.
+  Offline and in local libraries a tag several books have was listed several times, and a library's books offered the
+  tags of all libraries (`SeveralServersRoutingTest`, `LocalRoutingTest`).
+- **Reader, light themes:** "Finished", "There's no next book" and the like were dark on the reader's black background
+  (`ReaderTextColorTest`).
 - **Bugs found by the code audit**, each reproduced by a test first: offline, "previous book" opened the last book of the
   series (Komelia's) and a book's format read "READY" (Komelia's; `BookSiblingsOfflineTest`); of two messages at the
   same moment one was lost (`AppNotificationsTest`); a reader page's image was freed while it was still being resized,

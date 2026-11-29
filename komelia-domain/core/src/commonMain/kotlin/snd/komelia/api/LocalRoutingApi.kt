@@ -226,6 +226,19 @@ internal class Router(
     suspend fun sourceOf(libraryIds: Collection<KomgaLibraryId>?): Source =
         source(Named().apply { libraryIds?.let { libraries += it } })
 
+    /** Where what can be filtered by is asked: the tags, authors and so on of a library, series, collection or list. */
+    suspend fun sourceOf(
+        libraryIds: List<KomgaLibraryId> = emptyList(),
+        seriesId: KomgaSeriesId? = null,
+        collectionId: KomgaCollectionId? = null,
+        readListId: KomgaReadListId? = null,
+    ): Source = source(Named().apply {
+        libraries += libraryIds
+        seriesId?.let { series += it }
+        collectionId?.let { collections += it }
+        readListId?.let { readLists += it }
+    })
+
     private suspend fun source(named: Named): Source {
         if (named.collections.isNotEmpty() || named.readLists.isNotEmpty()) return listsServer(named)
         otherServer(named)?.let { return Source.Other(it) }
@@ -507,12 +520,42 @@ private class RoutingReferentialApi(
     private val device: KomgaReferentialApi?,
     private val router: Router,
 ) : KomgaReferentialApi by current {
-    private suspend fun of(libraryIds: List<KomgaLibraryId>) = when (val source = router.sourceOf(libraryIds)) {
+    private suspend fun of(libraryIds: List<KomgaLibraryId>) = of(router.sourceOf(libraryIds))
+
+    private fun of(source: Source) = when (source) {
         Source.Local -> local
         Source.Device -> device ?: current
         Source.Current -> current
         is Source.Other -> source.api.referentialApi
     }
+
+    override suspend fun getAuthors(
+        search: String?,
+        role: String?,
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+        seriesId: KomgaSeriesId?,
+        readListId: KomgaReadListId?,
+        pageRequest: KomgaPageRequest?,
+    ) = of(router.sourceOf(libraryIds, seriesId, collectionId, readListId))
+        .getAuthors(search, role, libraryIds, collectionId, seriesId, readListId, pageRequest)
+
+    override suspend fun getBookTags(
+        seriesId: KomgaSeriesId?,
+        readListId: KomgaReadListId?,
+        libraryIds: List<KomgaLibraryId>,
+    ) = of(router.sourceOf(libraryIds, seriesId, readListId = readListId)).getBookTags(seriesId, readListId, libraryIds)
+
+    override suspend fun getSeriesTags(
+        libraryId: KomgaLibraryId?,
+        collectionId: KomgaCollectionId?,
+    ) = of(router.sourceOf(listOfNotNull(libraryId), collectionId = collectionId))
+        .getSeriesTags(libraryId, collectionId)
+
+    override suspend fun getSharingLabels(
+        libraryIds: List<KomgaLibraryId>,
+        collectionId: KomgaCollectionId?,
+    ) = of(libraryIds).getSharingLabels(libraryIds, collectionId)
 
     override suspend fun getGenres(
         libraryIds: List<KomgaLibraryId>,

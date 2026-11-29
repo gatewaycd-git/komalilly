@@ -126,6 +126,27 @@ class SeveralServersRoutingTest : TwoServersTest() {
         assertEquals(emptyList(), asked(home))
     }
 
+    /** Sort & filter on a series page, and Browse's books of one library. */
+    @Test
+    fun theTagsAndAuthorsToFilterByComeFromTheSeriesOrLibrarysServer() = runBlocking<Unit> {
+        bothReady()
+        val lookups = api.referentialApi
+
+        assertEquals(listOf("noir", "southern"), lookups.getBookTags(seriesId = friendSeriesId))
+        assertEquals(listOf("Jason Aaron"), lookups.getAuthors(seriesId = friendSeriesId).content.map { it.name })
+        lookups.getBookTags(libraryIds = listOf(friendLibraryId))
+        lookups.getAuthors(search = "aar", libraryIds = listOf(friendLibraryId))
+        lookups.getSharingLabels(libraryIds = listOf(friendLibraryId))
+        lookups.getSeriesTags(libraryId = friendLibraryId)
+
+        assertEquals(6, asked(friend).size, asked(friend).toString())
+        assertEquals(emptyList(), asked(home))
+
+        lookups.getBookTags(seriesId = KomgaSeriesId("home-ser"))
+        assertEquals(1, asked(home).size)
+        assertEquals(6, asked(friend).size)
+    }
+
     @Test
     fun somethingUnknownIsAskedAtTheShownServer() = runBlocking<Unit> {
         bothReady()

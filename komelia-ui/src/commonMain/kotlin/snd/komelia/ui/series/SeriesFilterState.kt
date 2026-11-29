@@ -310,7 +310,7 @@ class SeriesFilterState(
 
     suspend fun onAuthorsSearch(search: String) {
         if (search.isBlank()) this.authorsOptions = emptyList()
-        else this.authorsOptions = referentialApi.getAuthors(search).content
+        else this.authorsOptions = referentialApi.getAuthors(search, libraryIds = libraries.value).content
     }
 
     fun onAuthorSelect(author: KomgaAuthor) {

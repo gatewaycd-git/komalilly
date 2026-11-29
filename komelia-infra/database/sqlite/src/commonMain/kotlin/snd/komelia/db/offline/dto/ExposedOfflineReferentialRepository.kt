@@ -374,10 +374,28 @@ class ExposedOfflineReferentialRepository(
         return emptyList()
     }
 
+    override suspend fun findAllBookTagsByLibraries(libraryIds: List<KomgaLibraryId>): List<String> {
+        return transaction {
+            bookMetaTagTable
+                .join(
+                    otherTable = bookTable,
+                    joinType = JoinType.LEFT,
+                    onColumn = bookMetaTagTable.bookId,
+                    otherColumn = bookTable.id,
+                )
+                .select(bookMetaTagTable.tag)
+                .withDistinct()
+                .where { bookTable.libraryId.inList(libraryIds.map { it.value }) }
+                .orderBy(bookMetaTagTable.tag)
+                .map { it[bookMetaTagTable.tag] }
+        }
+    }
+
     override suspend fun findAllBookTags(): List<String> {
         return transaction {
             bookMetaTagTable
                 .select(bookMetaTagTable.tag)
+                .withDistinct()
                 .orderBy(bookMetaTagTable.tag)
                 .map { it[bookMetaTagTable.tag] }
         }
@@ -393,6 +411,7 @@ class ExposedOfflineReferentialRepository(
                     otherColumn = bookTable.id,
                 )
                 .select(bookMetaTagTable.tag)
+                .withDistinct()
                 .where { bookTable.seriesId.eq(seriesId.value) }
                 .orderBy(bookMetaTagTable.tag)
                 .map { it[bookMetaTagTable.tag] }

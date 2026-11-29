@@ -60,13 +60,36 @@ class LocalRoutingTest {
         temp.deleteRecursively()
     }
 
-    private fun cbz(file: File) {
+    private fun cbz(file: File, comicInfo: String? = null) {
         file.parentFile.mkdirs()
         ZipOutputStream(file.outputStream()).use { zip ->
             zip.putNextEntry(ZipEntry("1.png"))
             zip.write("page".toByteArray())
             zip.closeEntry()
+            comicInfo?.let {
+                zip.putNextEntry(ZipEntry("ComicInfo.xml"))
+                zip.write(it.toByteArray())
+                zip.closeEntry()
+            }
         }
+    }
+
+    /** Sort & filter on a local series' page, whatever server or downloads are shown. */
+    @Test
+    fun theTagsAndAuthorsToFilterALocalSeriesByAreItsOwn() = runBlocking {
+        val info = "<ComicInfo><Writer>Jeff Smith</Writer><Tags>fantasy</Tags></ComicInfo>"
+        for (number in 1..3) cbz(temp.resolve("Comics/Bone/Bone 0$number.cbz"), info)
+        val other = "<ComicInfo><Writer>Ann Other</Writer><Tags>crime</Tags></ComicInfo>"
+        cbz(temp.resolve("Comics/Else/Else 01.cbz"), other)
+        val library = addLocal()
+        val series = repos.seriesRepository.findAllByLibraryId(library).single { it.name == "Bone" }
+
+        // each once, though three books have it
+        assertEquals(listOf("fantasy"), api.referentialApi.getBookTags(seriesId = series.id))
+        assertEquals(listOf("Jeff Smith"), api.referentialApi.getAuthors(seriesId = series.id).content.map { it.name })
+        assertEquals(listOf("crime", "fantasy"), api.referentialApi.getBookTags(libraryIds = listOf(library)))
+        val downloads = env.offline.komgaApi.referentialApi
+        assertEquals(emptyList(), downloads.getBookTags(libraryIds = listOf(KomgaLibraryId("x"))))
     }
 
     private fun addLocal(): KomgaLibraryId = runBlocking {

@@ -104,10 +104,19 @@ android {
             AndroidVariant.PLAY -> "false"
         }
         buildConfigField("boolean", "ENABLE_SELF_UPDATES", enableSelfUpdates)
+
+        // fork: only what the app's own native libraries are built for. Libraries bring a few for 32-bit processors,
+        // which would let the app be installed there and fail. -Psnd.android.abi=arm64-v8a makes a smaller APK
+        ndk {
+            abiFilters += (project.findProperty("snd.android.abi") as String?)?.split(",")
+                ?: listOf("arm64-v8a", "x86_64")
+        }
     }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1,README.txt}"
+            // fork: SQLite for other systems; Android's is among the native libraries
+            excludes += "/org/sqlite/native/**"
             pickFirsts += "/META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         }
     }

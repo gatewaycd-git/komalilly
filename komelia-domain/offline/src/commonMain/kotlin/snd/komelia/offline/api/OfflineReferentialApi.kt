@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api
 
 import snd.komelia.komga.api.KomgaReferentialApi
@@ -109,7 +110,7 @@ class OfflineReferentialApi(
         return when {
             seriesId != null -> referentialRepository.findAllBookTagsBySeries(seriesId)
             readListId != null -> referentialRepository.findAllBookTagsByReadList(readListId)
-            libraryIds.isNotEmpty() -> referentialRepository.findAllBookTags()
+            libraryIds.isNotEmpty() -> referentialRepository.findAllBookTagsByLibraries(libraryIds)
             else -> referentialRepository.findAllBookTags()
         }
     }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType.Companion.KeyUp
 import androidx.compose.ui.input.key.isAltPressed
@@ -150,7 +153,12 @@ fun ReaderContent(
             return
         }
 
-        CompositionLocalProvider(LocalReaderGestures provides readerGestures) {
+        // text between the pages ("Finished", "Previous") is on the reader's background, not the theme's
+        val textColor = textColorOn(LocalTheme.current.colors.readerBackground)
+        CompositionLocalProvider(
+            LocalReaderGestures provides readerGestures,
+            LocalContentColor provides textColor,
+        ) {
         when (commonReaderState.readerType.collectAsState().value) {
             PAGED -> {
                 PagedReaderContent(
@@ -293,6 +301,9 @@ fun ReaderControlsOverlay(
         content()
     }
 }
+
+internal fun textColorOn(background: Color): Color =
+    if (background.luminance() > 0.5f) Color.Black else Color.White
 
 @Composable
 private fun ReaderTypeNotification(

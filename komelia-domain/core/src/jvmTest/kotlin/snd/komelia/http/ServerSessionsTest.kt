@@ -57,6 +57,23 @@ class ServerSessionsTest {
         assertEquals(emptyList(), shown.get(Url("https://books.example/comics2/api")))
     }
 
+    /** A first try with https fails, the same address with http works: the sign-in belongs to http. */
+    @Test
+    fun aFailedTryWithHttpsDoesNotTakeTheSignInOfHttp() = runBlocking {
+        val secure = "https://nas.example:25600"
+        sessions.load(secure)
+
+        sessions.cookiesByAddress { home }.addCookie(Url("$home/api/v2/users/me"), rememberMe("home-cookie"))
+
+        assertEquals(setOf(home), secrets.cookies.keys)
+        assertEquals(listOf("home-cookie"), sessions.cookiesOf(home).get(Url("$home/api")).map { it.value })
+        val restarted = ServerSessions(secrets).cookiesOf(home)
+        assertEquals(listOf("home-cookie"), restarted.get(Url("$home/api")).map { it.value })
+        // nor is the cookie of an https address ever sent without encryption
+        signIn(secure, "secure-cookie")
+        assertEquals(emptyList(), sessions.cookiesOf(secure).get(Url("$home/api")))
+    }
+
     @Test
     fun theKeptSignInIsLoadedAfterARestart() = runBlocking {
         signIn(home, "home-cookie")

@@ -676,6 +676,10 @@ class NoopOfflineReferentialRepository : OfflineReferentialRepository {
         TODO("Not yet implemented")
     }
 
+    override suspend fun findAllBookTagsByLibraries(libraryIds: List<KomgaLibraryId>): List<String> {
+        TODO("Not yet implemented")
+    }
+
     override suspend fun findAllBookTags(): List<String> {
         TODO("Not yet implemented")
     }

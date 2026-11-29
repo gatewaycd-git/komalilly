@@ -507,6 +507,7 @@ class FakeKomga(
             "/api/v2/age-ratings" to listOf("13", "18"),
             "/api/v2/sharing-labels" to listOf("\"kids\""),
             "/api/v2/series/release-years" to listOf("\"2014\"", "\"2022\""),
+            "/api/v2/authors" to listOf("""{"name":"Jason Aaron","role":"writer"}"""),
             "/api/v2/authors/names" to listOf("\"Jason Aaron\""),
             "/api/v2/authors/roles" to listOf("\"writer\""),
         )

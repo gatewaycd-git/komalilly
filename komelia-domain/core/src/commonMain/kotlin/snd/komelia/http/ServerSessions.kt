@@ -144,10 +144,11 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
     }
 }
 
-/** Whether [request] goes to the server at [serverUrl]: same host and port, at or under its path. */
+/** Whether [request] goes to the server at [serverUrl]: same http or https, host and port, at or under its path. */
 internal fun belongsTo(request: Url, serverUrl: String): Boolean {
     val server = runCatching { Url(serverUrl) }.getOrNull() ?: return false
     val path = server.encodedPath.trimEnd('/')
     val inPath = path.isEmpty() || request.encodedPath == path || request.encodedPath.startsWith("$path/")
-    return request.host.equals(server.host, ignoreCase = true) && request.port == server.port && inPath
+    return request.protocol == server.protocol && request.host.equals(server.host, ignoreCase = true) &&
+        request.port == server.port && inPath
 }

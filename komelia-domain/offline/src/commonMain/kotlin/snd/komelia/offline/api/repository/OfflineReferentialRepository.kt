@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api.repository
 
 import kotlinx.datetime.LocalDate
@@ -101,6 +102,8 @@ interface OfflineReferentialRepository {
     ): List<String>
 
     suspend fun findAllBookTags(): List<String>
+
+    suspend fun findAllBookTagsByLibraries(libraryIds: List<KomgaLibraryId>): List<String>
 
     suspend fun findAllBookTagsBySeries(
         seriesId: KomgaSeriesId,
