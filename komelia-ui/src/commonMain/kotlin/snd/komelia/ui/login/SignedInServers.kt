@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_switch_to
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_still_signed_in
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_use_other_servers
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.ui.common.looks.OnLookColour
@@ -32,16 +33,24 @@ fun SignedInServers(servers: List<OfflineMediaServer>, onSwitch: (OfflineMediaSe
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        servers.forEach { server ->
-            val name = server.name ?: server.url.substringAfter("://").substringBefore("/")
-            Button(
-                onClick = { onSwitch(server) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = lookColour(server.colour, server.id.value),
-                    contentColor = OnLookColour,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(Res.string.accounts_switch_to, name)) }
+        // every server is shown at once: several need no choosing, and the app opens on whichever answers
+        val only = servers.singleOrNull()
+        if (only != null) ContinueWith(only, onSwitch)
+        else Button(onClick = { onSwitch(servers.first()) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.login_use_other_servers))
         }
     }
+}
+
+@Composable
+private fun ContinueWith(server: OfflineMediaServer, onSwitch: (OfflineMediaServer) -> Unit) {
+    val name = server.name ?: server.url.substringAfter("://").substringBefore("/")
+    Button(
+        onClick = { onSwitch(server) },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = lookColour(server.colour, server.id.value),
+            contentColor = OnLookColour,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(Res.string.accounts_switch_to, name)) }
 }

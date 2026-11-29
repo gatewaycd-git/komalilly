@@ -166,8 +166,8 @@ class LoginViewModel(
         this.hasLanPermission.value = hasLanPermission
 
         if (state.value !is Uninitialized) return
-        // adding one more: the others are shown all along, there is nothing to continue with
-        if (!addingServer || signInTo != null) loadSignedInElsewhere(signInTo)
+        // adding one more, or signing in to one again: every server is shown all along, and Back returns to them
+        if (!addingServer) loadSignedInElsewhere()
         if (addingServer) {
             startAddingServer(signInTo)
             return
@@ -205,14 +205,14 @@ class LoginViewModel(
     }
 
     /** fork (several servers, step 1): the other servers still signed in, for "Continue with …" on these pages. */
-    private fun loadSignedInElsewhere(signInTo: OfflineMediaServer?) = screenModelScope.launch {
+    private fun loadSignedInElsewhere() = screenModelScope.launch {
         runCatching {
             // the one this form is for isn't "still signed in"; another that refuses its sign-in isn't either
-            val formIsFor = signInTo?.url ?: settingsRepository.getServerUrl().first()
+            val formIsFor = settingsRepository.getServerUrl().first()
             val kept = savedServers?.let { it.refresh(); it.all.value }.orEmpty()
             signedInElsewhere.value = kept.filter {
                 it.signedIn && it.url != formIsFor && !refusesSignIn(it.url) && hasSignIn(it.url)
-            }
+            }.sortedBy { (it.name ?: it.url).lowercase() }
         }
     }
 

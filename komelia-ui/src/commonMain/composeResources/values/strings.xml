@@ -1972,6 +1972,7 @@
     <string name="looks_save">Save</string>
     <string name="looks_from">From</string>
     <string name="login_still_signed_in">Still signed in on this device</string>
+    <string name="login_use_other_servers">Use your other servers</string>
     <string name="looks_from_label">From:</string>
     <string name="accounts_add_server">Another Komga server</string>
     <string name="accounts_add_server_desc">Sign in to one more server. The ones you're signed in to stay, and all are shown together.</string>
