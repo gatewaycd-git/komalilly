@@ -129,7 +129,10 @@ class ServerHeartbeat(
     /** Pings the server once, right now, and updates [HeartbeatState.serverReachable]. */
     suspend fun checkNow(): Boolean {
         val reachable = probe()
-        _state.value = _state.value.copy(serverReachable = reachable)
+        _state.value = _state.value.copy(
+            serverReachable = reachable,
+            signInNeeded = signInRefused && !isOffline.first(),
+        )
         return reachable
     }
 

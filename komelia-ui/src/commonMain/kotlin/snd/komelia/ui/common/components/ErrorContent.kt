@@ -49,7 +49,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_server_unreachable
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.seconds
+
+private val CHECK_SIGN_IN_AFTER = 2.seconds
 
 @Composable
 fun ErrorContent(
@@ -90,6 +94,11 @@ private fun ErrorPage(
             waited = false
             onReload?.invoke()
         }
+    }
+    // a request still on its way with a sign-in since renewed: looked at again, instead of staying here
+    if (kind == ErrorKind.SIGN_IN_REFUSED && availability != null) LaunchedEffect(details) {
+        delay(CHECK_SIGN_IN_AFTER)
+        if (availability.signInWorks()) onReload?.invoke()
     }
     ErrorBody(message, details, kind, onReload, onExit)
 }

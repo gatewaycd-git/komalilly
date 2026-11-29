@@ -415,6 +415,7 @@ class ViewModelFactory(
             bookRepository = dependencies.offlineDependencies?.repositories?.bookRepository,
             scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
             showingDownloads = dependencies.serverDownFallback,
+            connections = dependencies.offlineDependencies?.serverConnections,
         )
     }
 

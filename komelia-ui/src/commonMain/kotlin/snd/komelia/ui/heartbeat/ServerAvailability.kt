@@ -41,6 +41,7 @@ import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.server.ServerConnection.Trouble
+import snd.komelia.offline.server.ServerConnections
 import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.series.KomgaSeriesId
@@ -55,7 +56,7 @@ enum class UnavailableItem { BOOK, SERIES }
  * navigating to a page that would only show a connection error.
  */
 class ServerAvailability(
-    heartbeat: ServerHeartbeat?,
+    private val heartbeat: ServerHeartbeat?,
     private val isOffline: StateFlow<Boolean>,
     private val bookRepository: OfflineBookRepository?,
     scope: CoroutineScope,
@@ -65,6 +66,8 @@ class ServerAvailability(
      * "Go offline".
      */
     val showingDownloads: StateFlow<Boolean> = MutableStateFlow(false),
+    /** fork (several servers, step 6): the other servers signed in to */
+    private val connections: ServerConnections? = null,
 ) {
     /**
      * Online and the server isn't answering: from the first failed check (the amber "retrying" bar) on, not only
@@ -107,6 +110,13 @@ class ServerAvailability(
     suspend fun openSeries(seriesId: KomgaSeriesId, unreachable: Boolean, open: () -> Unit) {
         if ((unreachable || isOffline.value) && !hasDownloads(seriesId)) blocked = UnavailableItem.SERIES
         else open()
+    }
+
+    /** Asks the servers whether the sign-ins still work: whether the one shown accepts it. */
+    suspend fun signInWorks(): Boolean {
+        connections?.wake()
+        val check = heartbeat ?: return false
+        return check.checkNow() && !check.state.value.signInNeeded
     }
 
     fun dismiss() {
