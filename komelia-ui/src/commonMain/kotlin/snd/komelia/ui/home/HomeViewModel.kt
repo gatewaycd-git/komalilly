@@ -15,7 +15,6 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +29,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotifications
+import snd.komelia.settled
 import snd.komelia.homefilters.BooksHomeScreenFilter
 import snd.komelia.homefilters.HomeScreenFilter
 import snd.komelia.homefilters.HomeScreenFilterRepository
@@ -118,10 +118,10 @@ class HomeViewModel(
         // fork: Customize, the filter editor or "Reset all to system defaults" changed Home's rows
         filterRepository.getFilters().distinctUntilChanged().drop(1).onEach { reload() }.launchIn(screenModelScope)
 
-        reloadJobsFlow.onEach {
+        // fork: once changes stop coming, so a scan on the server doesn't reload Home every few seconds
+        reloadJobsFlow.settled().onEach {
             reloadEventsEnabled.first { it }
             load()
-            delay(5000)
         }.launchIn(screenModelScope)
     }
 
@@ -250,11 +250,7 @@ class HomeViewModel(
 
     private suspend fun heroFor(book: KomeliaBook): HomeHero {
         val upNext = runCatching {
-            bookApi.getBookList(
-                conditionBuilder = allOfBooks { seriesId { isEqualTo(book.seriesId) } },
-                fullTextSearch = null,
-                pageRequest = KomgaPageRequest(unpaged = true, sort = KomgaSort.KomgaBooksSort.byNumberAsc()),
-            ).content.filter { it.metadata.numberSort > book.metadata.numberSort }.take(3)
+            bookApi.upNextAfter(book.seriesId, book.metadata.numberSort, count = 3)
         }.getOrDefault(emptyList())
         return HomeHero(book, upNext)
     }

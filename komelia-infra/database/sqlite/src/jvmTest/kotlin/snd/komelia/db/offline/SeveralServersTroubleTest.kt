@@ -52,6 +52,22 @@ class SeveralServersTroubleTest : TwoServersTest() {
     }
 
     @Test
+    fun whileTheAppIsNotOnScreenTheServersAreNotAskedAndThenAtOnce() = runBlocking<Unit> {
+        bothReady()
+        env.visible.value = false
+        delay(800)
+        friend.requests.clear()
+        delay(3_000)
+        assertEquals(emptyList(), friend.requests.filter { "users/me" in it }, "asked while hidden")
+
+        friend.switchOff()
+        delay(1_000)
+        assertEquals(Status.ONLINE, status(friend), "not noticed while hidden")
+        env.visible.value = true
+        env.eventually("noticed when back") { status(friend) == Status.DOWN }
+    }
+
+    @Test
     fun aPortThatTakesConnectionsAndSaysNothingIsDown() = runBlocking<Unit> {
         bothReady()
         ServerSocket(0).use { mute ->

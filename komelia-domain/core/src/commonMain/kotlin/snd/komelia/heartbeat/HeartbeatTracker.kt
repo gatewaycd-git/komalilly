@@ -41,6 +41,11 @@ class HeartbeatTracker(nowMs: Long) {
         unreachableDismissed = false
     }
 
+    /** Counts from now again, as after an answer. */
+    fun answeredAt(nowMs: Long) {
+        lastSuccessMs = nowMs
+    }
+
     fun onPingResult(
         reachable: Boolean,
         nowMs: Long,

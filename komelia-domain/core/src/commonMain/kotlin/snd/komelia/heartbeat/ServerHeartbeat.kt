@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.IOException
@@ -55,6 +56,8 @@ class ServerHeartbeat(
     private val isOffline: Flow<Boolean>,
     private val unreachableTimeoutSeconds: Flow<Int>,
     private val scope: CoroutineScope,
+    /** fork: the app is on screen; while it isn't (Android, in the background) the server isn't asked. */
+    private val isVisible: Flow<Boolean> = flowOf(true),
     private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
     private val tracker = HeartbeatTracker(nowMs())
@@ -138,6 +141,7 @@ class ServerHeartbeat(
 
     private suspend fun runLoop(offline: Boolean) {
         while (true) {
+            waitUntilVisible()
             val timeout = unreachableTimeoutSeconds.first().coerceAtLeast(1).seconds
             val reachable = probe()
             _state.value = tracker.onPingResult(
@@ -154,6 +158,16 @@ class ServerHeartbeat(
             // a wake-up cuts the wait short
             withTimeoutOrNull(interval) { wakeups.first() }
         }
+    }
+
+    /**
+     * Back on screen after a pause, a server that answered before gets its time again: Wi-Fi is often still connecting
+     * then, and one missed answer after a long pause would look like a long outage.
+     */
+    private suspend fun waitUntilVisible() {
+        if (isVisible.first()) return
+        isVisible.first { it }
+        if (_state.value.serverReachable == true) tracker.answeredAt(nowMs())
     }
 
     /** The latest answer refused the sign-in. */

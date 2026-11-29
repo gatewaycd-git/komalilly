@@ -103,6 +103,8 @@ class AndroidAppModule(
     private val context: Context,
     private val mainActivity: StateFlow<Activity?>,
 ) : AppModule() {
+    override val isVisible = AppVisibility.isVisible
+
     private val databases = KomeliaDatabase(context.filesDir.absolutePath.toString())
 
     private val okHttpLogger = KotlinLogging.logger("http.logging")

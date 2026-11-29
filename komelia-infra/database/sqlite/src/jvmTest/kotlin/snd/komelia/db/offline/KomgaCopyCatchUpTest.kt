@@ -130,8 +130,23 @@ class KomgaCopyCatchUpTest {
 
         sync.syncIfNeeded(user())
 
-        // 150 changed books in pages of 100: two pages for the changes; the progress list needs one
-        assertEquals(3, komga.requests.count { it == "POST /api/v1/books/list" })
+        // 150 changed books in pages of 100: two pages for the changes; the progress list's newest says it needs none
+        val lists = komga.requestsWithQuery.filter { it.startsWith("POST /api/v1/books/list") }
+        assertEquals(2, lists.count { "size=100" in it }, "$lists")
+        assertEquals(2, lists.count { "size=1&" in it || it.endsWith("size=1") }, "$lists")
+    }
+
+    @Test
+    fun whenNothingChangedOnlyTheNewestItemsAreAskedFor() = runBlocking<Unit> {
+        repeat(300) { komga.book("x$it", bone, 10 + it, pageCount = 1) }
+        copyMade()
+        komga.requestsWithQuery.clear()
+
+        sync.syncIfNeeded(user())
+
+        val lists = komga.requestsWithQuery.filter { "/list" in it }
+        assertEquals(3, lists.size, "series, books, reading progress: $lists")
+        assertTrue(lists.none { "size=100" in it }, "$lists")
     }
 
     @Test

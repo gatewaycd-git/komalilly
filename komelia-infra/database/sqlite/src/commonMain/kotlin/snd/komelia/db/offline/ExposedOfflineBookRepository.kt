@@ -8,7 +8,9 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.count
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.notInList
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.or
@@ -230,6 +232,24 @@ class ExposedOfflineBookRepository(database: Database) : OfflineBookRepository, 
                 .where { bookTable.fileDownloaded.eq(true).and { bookTable.deleted.eq(false) } }
                 .map { it.toModel() }
         }
+    }
+
+    override suspend fun findLibrariesWithDownloads(): Set<KomgaLibraryId> = transaction {
+        bookTable.select(bookTable.libraryId).withDistinct()
+            .where { bookTable.fileDownloaded.eq(true).and { bookTable.deleted.eq(false) } }
+            .map { KomgaLibraryId(it[bookTable.libraryId]) }
+            .toSet()
+    }
+
+    override suspend fun countDownloadedBySeries(
+        exceptLibraries: Collection<KomgaLibraryId>,
+    ): Map<KomgaSeriesId, Int> = transaction {
+        val count = bookTable.id.count()
+        bookTable.select(bookTable.seriesId, count)
+            .where { bookTable.fileDownloaded.eq(true).and { bookTable.deleted.eq(false) } }
+            .andWhere { bookTable.libraryId.notInList(exceptLibraries.map { it.value }) }
+            .groupBy(bookTable.seriesId)
+            .associate { KomgaSeriesId(it[bookTable.seriesId]) to it[count].toInt() }
     }
 
     override suspend fun delete(id: KomgaBookId) {

@@ -26,6 +26,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -183,6 +184,9 @@ abstract class OfflineModule(
 
     /** fork: makes local books' covers; set by the app (it owns the image decoder) before [initDependencies]. */
     var localCoverMaker: LocalCoverMaker? = null
+
+    /** fork: the app is on screen (always, on desktop); set by the app before [initDependencies]. */
+    var isVisible: Flow<Boolean> = flowOf(true)
 
     // wiring: one step per dependency, in the order they are needed; splitting it would only scatter the list
     @Suppress("LongMethod")
@@ -535,6 +539,7 @@ abstract class OfflineModule(
             shownEvents = komgaServerEvents,
             isConnectedElsewhere = { user -> isConnectedElsewhere(user, url) },
             timings = connectionTimings,
+            isVisible = isVisible,
             parent = moduleScope,
         )
     }

@@ -88,6 +88,10 @@ class LocalFirstBookApiTest {
         override suspend fun findAll(id: KomgaSeriesId): List<OfflineBook> = unused()
         override suspend fun findAllNotDeleted(id: KomgaSeriesId): List<OfflineBook> = unused()
         override suspend fun findAllDownloaded(): List<OfflineBook> = unused()
+        override suspend fun findLibrariesWithDownloads(): Set<KomgaLibraryId> = unused()
+        override suspend fun countDownloadedBySeries(
+            exceptLibraries: Collection<KomgaLibraryId>,
+        ): Map<KomgaSeriesId, Int> = unused()
         override suspend fun delete(id: KomgaBookId) = unused()
         override suspend fun delete(ids: Collection<KomgaBookId>) = unused()
         private fun unused(): Nothing = error("not used by LocalFirstBookApi")

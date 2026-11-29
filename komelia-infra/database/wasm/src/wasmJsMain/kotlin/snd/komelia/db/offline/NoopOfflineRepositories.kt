@@ -189,6 +189,10 @@ class NoopOfflineBookRepository : OfflineBookRepository {
 
     // the web version doesn't download books
     override suspend fun findAllDownloaded(): List<OfflineBook> = emptyList()
+    override suspend fun findLibrariesWithDownloads(): Set<KomgaLibraryId> = emptySet()
+    override suspend fun countDownloadedBySeries(
+        exceptLibraries: Collection<KomgaLibraryId>,
+    ): Map<KomgaSeriesId, Int> = emptyMap()
 
     override suspend fun delete(id: KomgaBookId) {
         TODO("Not yet implemented")

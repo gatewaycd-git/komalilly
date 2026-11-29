@@ -12,7 +12,8 @@
         </encoder>
     </appender>
 
-    <root level="DEBUG">
+    <!-- fork: was DEBUG -->
+    <root level="INFO">
         <appender-ref ref="logcat" />
     </root>
 </configuration>

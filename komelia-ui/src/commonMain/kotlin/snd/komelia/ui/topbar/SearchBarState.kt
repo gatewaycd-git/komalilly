@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
 import androidx.compose.runtime.getValue
@@ -8,6 +9,9 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -45,7 +49,8 @@ class SearchBarState(
                     else 500
                 }
                 .distinctUntilChanged()
-                .collect { handleQuery(it) }
+                // fork: typing on replaces a search still running (it waited for the old one's answer)
+                .collectLatest { handleQuery(it) }
         }
     }
 
@@ -57,15 +62,20 @@ class SearchBarState(
                 series = emptyList()
                 books = emptyList()
             } else {
-                series = seriesApi.getSeriesList(
-                    KomgaSeriesSearch(fullTextSearch = query),
-                    pageRequest = KomgaPageRequest(size = 10)
-                ).content
-
-                books = bookApi.getBookList(
-                    KomgaBookSearch(fullTextSearch = query),
-                    KomgaPageRequest(size = 10)
-                ).content
+                // fork: both at once
+                coroutineScope {
+                    val foundBooks = async {
+                        bookApi.getBookList(
+                            KomgaBookSearch(fullTextSearch = query),
+                            KomgaPageRequest(size = 10)
+                        ).content
+                    }
+                    series = seriesApi.getSeriesList(
+                        KomgaSeriesSearch(fullTextSearch = query),
+                        pageRequest = KomgaPageRequest(size = 10)
+                    ).content
+                    books = foundBooks.await()
+                }
             }
 
             isLoading = false

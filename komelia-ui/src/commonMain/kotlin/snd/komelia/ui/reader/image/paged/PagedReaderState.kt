@@ -136,6 +136,8 @@ class PagedReaderState(
 
     fun stop() {
         stateScope.coroutineContext.cancelChildren()
+        // fork: the pages still being loaded too
+        pageLoadScope.coroutineContext.cancelChildren()
         imageCache.invalidateAll()
     }
 

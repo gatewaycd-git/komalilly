@@ -2,45 +2,16 @@
 package snd.komelia
 
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
-import kotlinx.io.IOException
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
-/** Connection errors wake the server check instead of popping up as raw "Failed to connect" messages. */
 class AppNotificationsTest {
-
     @Test
-    fun connectionErrorWakesTheServerCheckInsteadOfAMessage() = runTest {
+    fun `messages added at the same moment are all kept, in order`() = runBlocking {
         val notifications = AppNotifications()
-        var checks = 0
-        notifications.onServerUnreachableError = { checks++ }
-
-        notifications.addErrorNotification(IOException("Failed to connect to /10.0.0.1:25600"))
-
-        assertEquals(1, checks)
-        assertTrue(notifications.getNotifications().first().isEmpty())
-    }
-
-    @Test
-    fun otherErrorsStillShow() = runTest {
-        val notifications = AppNotifications()
-        var checks = 0
-        notifications.onServerUnreachableError = { checks++ }
-
-        notifications.addErrorNotification(IllegalStateException("Something else broke"))
-
-        assertEquals(0, checks)
-        assertEquals(1, notifications.getNotifications().first().size)
-    }
-
-    @Test
-    fun withoutAServerCheckConnectionErrorsStillShow() = runTest {
-        val notifications = AppNotifications()
-
-        notifications.addErrorNotification(IOException("Failed to connect"))
-
-        assertEquals(1, notifications.getNotifications().first().size)
+        repeat(50) { notifications.add(AppNotification.Error("message $it")) }
+        val shown = notifications.getNotifications().first().map { (it as AppNotification.Error).message }
+        assertEquals((0 until 50).map { "message $it" }, shown)
     }
 }

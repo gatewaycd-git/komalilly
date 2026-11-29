@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -101,6 +102,8 @@ class ServerConnection(
     /** Whether this server's [KomgaUser] is already connected under another address. */
     private val isConnectedElsewhere: suspend (KomgaUser) -> Boolean,
     private val timings: ConnectionTimings = ConnectionTimings(),
+    /** The app is on screen; while it isn't (Android, in the background) nothing is asked or caught up. */
+    private val isVisible: Flow<Boolean> = flowOf(true),
     parent: CoroutineScope,
 ) {
     enum class Status { CONNECTING, ONLINE, DOWN, SIGN_IN_NEEDED, CONNECTED_ELSEWHERE, OFFLINE }
@@ -195,6 +198,7 @@ class ServerConnection(
     private suspend fun catchUpNowAndThen(user: KomgaUser) {
         while (true) {
             delay(timings.catchUpEvery)
+            isVisible.first { it }
             quietly("catching up") { copySync.syncIfNeeded(user) }
         }
     }
@@ -217,6 +221,7 @@ class ServerConnection(
         launch { listenWhileOnline() }
         var misses = 0
         while (true) {
+            isVisible.first { it }
             when (val answer = ask()) {
                 is Answer.SignedIn -> {
                     misses = 0
@@ -277,6 +282,7 @@ class ServerConnection(
             while (true) {
                 quietly("live events") { listen() }
                 delay(timings.eventsRetry)
+                isVisible.first { it }
                 quietly("catching up") { copySync.syncIfNeeded(user) }
             }
         }

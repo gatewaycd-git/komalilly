@@ -118,7 +118,8 @@ class DownloadSidecarWriter(
     }
 
     private fun seriesFolderOf(book: OfflineBook): String? =
-        runCatching { access.parentOf(access.locationKey(book.fileDownloadPath)) }.getOrNull()
+        if (!isWholePath(book.fileDownloadPath.toString())) null
+        else runCatching { access.parentOf(access.locationKey(book.fileDownloadPath)) }.getOrNull()
 
     /** Into the series' .komalilly folder, only when the content differs from what's there. */
     private suspend fun write(seriesFolder: String, name: String, text: String) = withContext(io) {
@@ -185,3 +186,10 @@ class DownloadSidecarSync(
         }
     }
 }
+
+/**
+ * Whether a book's place says where it is. A book that was never downloaded has only its file's name there: files
+ * written "beside" it would end up in whatever folder the app was started from.
+ */
+internal fun isWholePath(place: String): Boolean =
+    "://" in place || place.startsWith("/") || place.startsWith("\\\\") || place.drop(1).startsWith(":")

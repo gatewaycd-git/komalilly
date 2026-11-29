@@ -5,6 +5,22 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Bugs found by the code audit**, each reproduced by a test first: offline, "previous book" opened the last book of the
+  series (Komelia's) and a book's format read "READY" (Komelia's; `BookSiblingsOfflineTest`); of two messages at the
+  same moment one was lost (`AppNotificationsTest`); a reader page's image was freed while it was still being resized,
+  on closing it and on changing colours or cropping, and the latter decoded the page again and lost track of the first
+  image (`ReaderImageCloseTest`); closing the reader didn't stop the pages being loaded (`ReaderStopTest`); a download
+  without a whole path could write its details file into the folder the app was started from.
+- **Offline data, faster with large libraries:** indexes on books by series and by date and series by library (offline
+  V18), kept read connections, totals counted over only the tables a filter uses, On deck looking only at begun series,
+  downloads counted instead of read (`OfflineSpeedTest`).
+- **Fewer and smaller requests:** Home reloads once changes settle instead of every five seconds during a scan
+  (`SettledTest`); the Continue reading card asks for the books it shows, not the whole series (`ContinueReadingTest`);
+  the sync looks at the newest item before asking for a page of a hundred (`KomgaCopyCatchUpTest`); typing on replaces
+  a running search, which waited for the old one, and series and books are asked for at once (`SearchBarTest`); on
+  Android servers aren't asked how they are while the app isn't on screen (`ServerHeartbeatTest`,
+  `SeveralServersTroubleTest`). Logs: no line per request (`-Dkomalilly.log.requests=true` for those), Android at INFO.
+- **CI compiles the web version.**
 - **Linux: the app starts on systems with an older GLib or libstdc++** (Ubuntu 24.04, Debian 12 and 13): the system's GLib, loaded
   with WebKitGTK, was mixed with the app's newer one and libvips didn't load. The newer of the two is now used alone
   (`LinuxLibrary`; GCC 14's libstdc++ comes along the same way). Covers, pages and unpacked libraries are kept in the account's own cache folder instead of `/tmp`,

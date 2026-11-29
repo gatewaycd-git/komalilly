@@ -104,7 +104,13 @@ class LocalBookDetailsTest {
         val until = Clock.System.now().toEpochMilliseconds() + 5_000
         while (Clock.System.now().toEpochMilliseconds() < until) {
             if (file.exists()) {
-                val s = LocalSidecars.parseBook(file.readText())?.metadata?.summary
+                // Windows: not readable in the moment the app puts a new one in its place
+                val text = try {
+                    file.readText()
+                } catch (ignored: java.io.IOException) {
+                    ""
+                }
+                val s = LocalSidecars.parseBook(text)?.metadata?.summary
                 if (s != null) return s
             }
             Thread.sleep(50)

@@ -56,11 +56,19 @@ class KomeliaDatabase(databaseDir: String) {
             enforceForeignKeys(true)
             setReadOnly(true)
         }
-        val offlineReadOnlyDatasource = SQLiteDataSource(offlineReadOnlyConfig)
-            .apply { url = offlineUrl }
-
         flywayMigrate(appDatasource, AppMigrations())
         flywayMigrate(offlineWriteDatasource, OfflineMigrations())
+
+        // fork: kept connections: opening one for every lookup took most of its time
+        val offlineReadOnlyDatasource = HikariDataSource(
+            HikariConfig().apply {
+                dataSource = SQLiteDataSource(offlineReadOnlyConfig).apply { url = offlineUrl }
+                poolName = "DB offline read pool"
+                maximumPoolSize = 4
+                minimumIdle = 1
+                isReadOnly = true
+            }
+        )
 
         app = Database.connect(appDatasource)
         offline = Database.connect(offlineWriteDatasource)

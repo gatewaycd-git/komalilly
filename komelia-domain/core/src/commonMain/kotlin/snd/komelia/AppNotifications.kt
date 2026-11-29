@@ -15,7 +15,8 @@ import kotlinx.coroutines.launch
 import snd.komf.client.toKomfErrorResponse
 import snd.komga.client.common.toErrorResponse
 import snd.komga.client.common.toViolationResponse
-import kotlin.time.Clock
+import kotlin.concurrent.atomics.AtomicLong
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 class AppNotifications {
     /**
@@ -120,7 +121,12 @@ private suspend fun parseJsonErrorMessage(exception: ResponseException): String?
             ?.violations?.firstOrNull()?.let { "${it.fieldName}: ${it.message}" }
 }
 
-sealed class AppNotification(val id: Long = Clock.System.now().toEpochMilliseconds()) {
+@OptIn(ExperimentalAtomicApi::class)
+private val nextNotificationId = AtomicLong(1)
+
+@OptIn(ExperimentalAtomicApi::class)
+// fork: a number of its own (it was the time in milliseconds: of two messages at once, one was lost)
+sealed class AppNotification(val id: Long = nextNotificationId.fetchAndAdd(1)) {
     class Success(val message: String) : AppNotification()
     class Normal(val message: String) : AppNotification()
     class Error(val message: String) : AppNotification()

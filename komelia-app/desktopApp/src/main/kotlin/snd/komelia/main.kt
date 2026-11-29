@@ -353,6 +353,13 @@ private fun configureLogging() {
     val loggerContext = LoggerFactory.getILoggerFactory() as LoggerContext
     val rootLogger = loggerContext.getLogger(ROOT_LOGGER_NAME)
     rootLogger.level = Level.INFO
+    // fork: not every request and server event: -Dkomalilly.log.requests=true for those
+    if (!System.getProperty("komalilly.log.requests").toBoolean()) {
+        loggerContext.getLogger("http.logging").level = Level.WARN
+        loggerContext.getLogger("snd.komelia.ManagedKomgaEvents").level = Level.WARN
+    }
+    // and not to the console as well
+    rootLogger.detachAppender("console")
 //    loggerContext.getLogger("Exposed").level = Level.DEBUG
 
     val logEncoder = PatternLayoutEncoder()

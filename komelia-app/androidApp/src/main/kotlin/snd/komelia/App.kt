@@ -18,6 +18,7 @@ val dependencies = MutableStateFlow<DependencyContainer?>(null)
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(AppVisibility)
         GlobalExceptionHandler.initialize(applicationContext)
         setupNotificationChannels()
         initWorkManager()
@@ -38,7 +39,7 @@ class App : Application() {
 
     private fun initWorkManager() {
         val config = Configuration.Builder()
-            .setMinimumLoggingLevel(android.util.Log.DEBUG)
+            .setMinimumLoggingLevel(android.util.Log.INFO)
             .setWorkerFactory(MyWorkerFactory(dependencies.filterNotNull().map { it.offlineDependencies }))
             .setWorkerCoroutineContext(Dispatchers.IO)
             .build()

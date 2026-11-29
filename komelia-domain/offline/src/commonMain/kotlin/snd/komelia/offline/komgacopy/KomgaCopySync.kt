@@ -298,6 +298,9 @@ class KomgaCopySync(
         since: Instant,
         onChanged: suspend (List<T>) -> Unit,
     ) {
+        // fork: mostly nothing changed, and the newest item alone says so (a page of them is over 100 KB)
+        val newest = newestOrNull(sort, fetch)
+        if (newest != null && modified(newest)?.let { it >= since } != true) return
         var index = 0
         while (true) {
             val page = pages.read(KomgaPageRequest(pageIndex = index, size = catchUpPageSize, sort = sort), fetch)
@@ -306,6 +309,14 @@ class KomgaCopySync(
             if (changed.size < page.content.size || page.last || page.isEmpty) return
             index++
         }
+    }
+
+    /** The first item of [fetch]'s list sorted by [sort]; null when there is none, or it can't be read. */
+    private suspend fun <T> newestOrNull(sort: KomgaSort, fetch: suspend (KomgaPageRequest) -> Page<T>): T? = try {
+        fetch(KomgaPageRequest(pageIndex = 0, size = 1, sort = sort)).content.firstOrNull()
+    } catch (e: Exception) {
+        if (!isUnreadableAnswer(e)) throw e
+        null
     }
 
     private suspend fun fullSync(serverId: OfflineMediaServerId, user: KomgaUser) {

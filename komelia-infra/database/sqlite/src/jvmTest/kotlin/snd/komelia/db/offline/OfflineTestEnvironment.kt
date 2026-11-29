@@ -98,6 +98,9 @@ class OfflineTestEnvironment(
 
     val signIn = MutableStateFlow<ServerSignIn?>(null)
 
+    /** The app is on screen. */
+    val visible = MutableStateFlow(true)
+
     /** Clients of one server each, as the app makes them for its connections. */
     private fun clientsOf(url: String): KomgaClientFactory = KomgaClientFactory.Builder()
         .ktor(httpClient)
@@ -112,7 +115,7 @@ class OfflineTestEnvironment(
         komgaClientFactory = clients,
         clientsOf = ::clientsOf,
         connectionTimings = timings,
-    ).initDependencies()
+    ).also { it.isVisible = visible }.initDependencies()
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 

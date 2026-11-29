@@ -364,6 +364,9 @@ private class FakeBooks : OfflineBookRepository {
 
     override suspend fun findAll(id: KomgaSeriesId) = items.values.filter { it.seriesId == id }
     override suspend fun findAllDownloaded() = items.values.filter { it.fileDownloaded && !it.deleted }
+    override suspend fun findLibrariesWithDownloads() = findAllDownloaded().map { it.libraryId }.toSet()
+    override suspend fun countDownloadedBySeries(exceptLibraries: Collection<KomgaLibraryId>) =
+        findAllDownloaded().filter { it.libraryId !in exceptLibraries }.groupingBy { it.seriesId }.eachCount()
     override suspend fun find(id: KomgaBookId): OfflineBook? = unused()
     override suspend fun exists(id: KomgaBookId): Boolean = unused()
     override suspend fun findIn(ids: Collection<KomgaBookId>): List<OfflineBook> = unused()

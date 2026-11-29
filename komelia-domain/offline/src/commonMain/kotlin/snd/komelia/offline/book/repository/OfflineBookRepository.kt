@@ -40,7 +40,10 @@ interface OfflineBookRepository {
     suspend fun findAllDownloaded(): List<OfflineBook>
 
     /** fork: the libraries with at least one of those. */
-    suspend fun findLibrariesWithDownloads(): Set<KomgaLibraryId> = findAllDownloaded().map { it.libraryId }.toSet()
+    suspend fun findLibrariesWithDownloads(): Set<KomgaLibraryId>
+
+    /** fork: how many of those each series has, leaving out those in [exceptLibraries]. */
+    suspend fun countDownloadedBySeries(exceptLibraries: Collection<KomgaLibraryId>): Map<KomgaSeriesId, Int>
     suspend fun delete(id: KomgaBookId)
 
     suspend fun delete(ids: Collection<KomgaBookId>)

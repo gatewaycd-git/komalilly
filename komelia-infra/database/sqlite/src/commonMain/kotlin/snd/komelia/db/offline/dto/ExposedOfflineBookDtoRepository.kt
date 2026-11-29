@@ -6,6 +6,7 @@ import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.lowerCase
 import snd.komelia.db.offline.visibleLibraryIds
 import kotlinx.datetime.LocalDate
+import org.jetbrains.exposed.v1.core.ColumnSet
 import org.jetbrains.exposed.v1.core.IntegerColumnType
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.Op
@@ -17,6 +18,7 @@ import org.jetbrains.exposed.v1.core.case
 import org.jetbrains.exposed.v1.core.countDistinct
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.greaterEq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.inSubQuery
@@ -173,7 +175,7 @@ class ExposedOfflineBookDtoRepository(
         searchTerm: String?,
         joins: Set<RequiredJoin>
     ): Page<KomeliaBook> {
-        val count = countAll(conditions, userId, searchTerm)
+        val count = countAll(conditions, userId, searchTerm, joins)
 
         val orderBy = pageRequest.sort.orders.flatMap {
             it.toSortFields(sorts)
@@ -196,40 +198,39 @@ class ExposedOfflineBookDtoRepository(
         }
     }
 
-    /** How many books match: the same tables as the page query, so [conditions] can use any of them. */
-    private fun countAll(conditions: Op<Boolean>, userId: KomgaUserId, searchTerm: String?): Long {
-        return bookTable
-            .join(
-                otherTable = mediaTable,
-                joinType = JoinType.LEFT,
-                onColumn = bookTable.id,
-                otherColumn = mediaTable.bookId,
+    /**
+     * How many books match. fork: only the tables the conditions say they use ([joins]) and the search looks in: with
+     * all of them, as the page needs, counting took many times longer than the page itself.
+     */
+    private fun countAll(
+        conditions: Op<Boolean>,
+        userId: KomgaUserId,
+        searchTerm: String?,
+        joins: Set<RequiredJoin>,
+    ): Long {
+        var tables: ColumnSet = bookTable
+        if (RequiredJoin.Media in joins) {
+            tables = tables.join(mediaTable, JoinType.LEFT, bookTable.id, mediaTable.bookId)
+        }
+        if (RequiredJoin.BookMetadata in joins || searchTerm != null) {
+            tables = tables.join(bookMetaTable, JoinType.LEFT, bookTable.id, bookMetaTable.bookId)
+        }
+        if (RequiredJoin.SeriesMetadata in joins || searchTerm != null) {
+            tables = tables.join(seriesMetaTable, JoinType.LEFT, bookTable.seriesId, seriesMetaTable.seriesId)
+        }
+        if (joins.any { it is RequiredJoin.ReadProgress }) {
+            tables = tables.join(
+                readProgressTable, JoinType.LEFT, bookTable.id, readProgressTable.bookId,
+                additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) },
             )
-            .join(
-                otherTable = bookMetaTable,
-                joinType = JoinType.LEFT,
-                onColumn = bookTable.id,
-                otherColumn = bookMetaTable.bookId,
-            )
-            .join(
-                otherTable = readProgressTable,
-                joinType = JoinType.LEFT,
-                onColumn = bookTable.id,
-                otherColumn = readProgressTable.bookId,
-                additionalConstraint = { readProgressTable.userId.inList(progressOwners(userId)) }
-            )
-            .join(
-                otherTable = seriesMetaTable,
-                joinType = JoinType.LEFT,
-                onColumn = bookTable.seriesId,
-                otherColumn = seriesMetaTable.seriesId,
-            )
-            .select(bookTable.id.countDistinct())
+        }
+        val count = bookTable.id.countDistinct()
+        return tables.select(count)
             .where { conditions }
             .limitedTo(userId, searchTerm)
             // no groupBy here: grouping by book made every group count 1, so the total was always 1
             .firstOrNull()
-            ?.let { it[bookTable.id.countDistinct()] } ?: 0
+            ?.let { it[count] } ?: 0
     }
 
     override suspend fun get(
@@ -346,6 +347,8 @@ class ExposedOfflineBookDtoRepository(
                     andWhere { seriesTable.libraryId.inSubQuery(serverLibrariesCondition(userId)) }
                 }
             }
+            // fork: only series with something read; the others were all counted through first
+            .andWhere { seriesTable.id.inSubQuery(seriesWithSomethingRead(userId)) }
             .groupBy(seriesTable.id)
             .having({
                 countUnread.greaterEq(1)
@@ -355,6 +358,11 @@ class ExposedOfflineBookDtoRepository(
             .orderBy(readProgressTable.lastModifiedDate.max(), SortOrder.DESC)
             .map { it[seriesTable.id] }
     }
+
+    private fun seriesWithSomethingRead(userId: KomgaUserId): Query = readProgressTable
+        .join(bookTable, JoinType.INNER, readProgressTable.bookId, bookTable.id)
+        .select(bookTable.seriesId)
+        .where { readProgressTable.userId.inList(progressOwners(userId)) and readProgressTable.completed.eq(true) }
 
     /** The series' first never-opened book by number. */
     private fun firstUnreadBook(seriesId: String, userId: KomgaUserId, downloaded: Op<Boolean>): KomeliaBook? =
@@ -446,7 +454,11 @@ class ExposedOfflineBookDtoRepository(
         return selectBase(userId)
             .where {
                 bookTable.seriesId.eq(seriesId)
-                    .and { bookMetaTable.numberSort.greater(numberSort) }
+                    // fork: the previous book was looked for among those after this one too: it was the last one
+                    .and {
+                        if (next) bookMetaTable.numberSort.greater(numberSort)
+                        else bookMetaTable.numberSort.less(numberSort)
+                    }
             }
             .orderBy(bookMetaTable.numberSort, if (next) SortOrder.ASC else SortOrder.DESC)
             .limit(1)
@@ -574,7 +586,7 @@ class ExposedOfflineBookDtoRepository(
     private fun ResultRow.toKomgaMedia(): Media {
         return Media(
             status = KomgaMediaStatus.valueOf(this[mediaTable.status]),
-            mediaType = this[mediaTable.status],
+            mediaType = this[mediaTable.mediaType],
             pagesCount = this[mediaTable.pageCount],
             comment = this[mediaTable.comment],
             epubDivinaCompatible = this[mediaTable.epubDivinaCompatible],

@@ -25,6 +25,7 @@ class OfflineMigrations : MigrationResourcesProvider() {
         "V15__names_colours_saved_servers.sql",
         "V16__sync_dates_per_server.sql",
         "V17__plain_http_per_server.sql",
+        "V18__indexes.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

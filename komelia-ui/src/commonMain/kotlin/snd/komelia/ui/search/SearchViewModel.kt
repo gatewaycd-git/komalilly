@@ -15,11 +15,11 @@ import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
@@ -73,15 +73,17 @@ class SearchViewModel(
         initialQuery?.let { query = it }
         loadSearchResults()
 
-        snapshotFlow { query }
-            .drop(if (initialQuery != null) 1 else 0)
-            .debounce {
-                if (it.isBlank()) 0
-                else 500
-            }
-            .distinctUntilChanged()
-            .onEach { loadSearchResults() }
-            .launchIn(screenModelScope)
+        screenModelScope.launch {
+            snapshotFlow { query }
+                .drop(if (initialQuery != null) 1 else 0)
+                .debounce {
+                    if (it.isBlank()) 0
+                    else 500
+                }
+                .distinctUntilChanged()
+                // fork: typing on replaces a search still running
+                .collectLatest { loadSearchResults() }
+        }
         mutableState.value = LoadState.Success(Unit)
     }
 
@@ -95,8 +97,11 @@ class SearchViewModel(
 
     private suspend fun loadSearchResults() {
         currentTab = userSelectedTab
-        loadSeriesPage(1)
-        loadBooksPage(1)
+        // fork: both at once
+        coroutineScope {
+            launch { loadSeriesPage(1) }
+            launch { loadBooksPage(1) }
+        }
         if (seriesResults.isEmpty() && bookResults.isNotEmpty() && currentTab == SearchResultsTab.SERIES) {
             currentTab = SearchResultsTab.BOOKS
         }

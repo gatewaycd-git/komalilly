@@ -29,7 +29,10 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.selects.select
 import snd.komelia.image.processing.ImageProcessingPipeline
 import kotlin.concurrent.Volatile
@@ -68,6 +71,10 @@ abstract class TilingReaderImage(
     private val animationScope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
     protected val processingScope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
 
+    // fork: held while [image] is worked on: changing a processing step frees it
+    private val imageUse = Mutex()
+    private val loading = Mutex()
+
     private val jobFlow = MutableSharedFlow<UpdateRequest>(1, 0, BufferOverflow.DROP_OLDEST)
     private val frameData = MutableStateFlow<FrameData?>(null)
     protected val image = MutableStateFlow<KomeliaImage?>(null)
@@ -104,12 +111,13 @@ abstract class TilingReaderImage(
             }.launchIn(processingScope)
 
         processingPipeline.changeFlow.onEach {
-            val currentImage = image.value
-            if (currentImage !== originalImage) {
-                currentImage?.close()
+            imageUse.withLock {
+                val currentImage = image.value
+                if (currentImage !== originalImage) {
+                    currentImage?.close()
+                }
+                image.value = null
             }
-
-            image.value = null
             originalSize.value = originalImage?.let { IntSize(it.width, it.pageHeight) }
             currentSize.value = null
             loadImage()
@@ -189,10 +197,10 @@ abstract class TilingReaderImage(
         }
     }
 
-    private suspend fun loadImage() {
+    // fork: the page is decoded once: a changed processing step decoded it again and dropped the first, unfreed
+    private suspend fun loadImage() = loading.withLock {
         try {
-            val originalImage = decodeImage(imageSource)
-            this.originalImage = originalImage
+            val originalImage = originalImage ?: decodeImage(imageSource).also { this.originalImage = it }
             val processed = processingPipeline.process(pageId, originalImage)
             image.value = processed
             originalSize.value = IntSize(processed.width, processed.pageHeight)
@@ -242,7 +250,14 @@ abstract class TilingReaderImage(
     private suspend fun doUpdate(request: UpdateRequest) {
         lastUpdateRequest = request
 
-        val image = getCurrentImage()
+        getCurrentImage()
+        imageUse.withLock {
+            // gone again: a processing step changed, and the request is repeated once it's back
+            image.value?.let { updateWith(it, request) }
+        }
+    }
+
+    private suspend fun updateWith(image: KomeliaImage, request: UpdateRequest) {
         val displaySize = calculateSizeForArea(request.maxDisplaySize, stretchImages.value) ?: return
         val widthRatio = displaySize.width.toDouble() / image.width
         val heightRatio = displaySize.height.toDouble() / image.pageHeight
@@ -443,16 +458,21 @@ abstract class TilingReaderImage(
         )
     }
 
+    // fork: freed once the work on it has ended (a resize in native code can't be interrupted): it was freed first
     override fun close() {
+        processingScope.cancel()
+        imageAwaitScope.cancel()
+        animationScope.cancel()
+        processingScope.coroutineContext.job.invokeOnCompletion { free() }
+    }
+
+    private fun free() {
         originalImage?.close()
         frameData.value?.frames
             ?.flatMap { it.tiles }
             ?.let { closeTileBitmaps(it) }
         image.value?.close()
         imageSource.close()
-        processingScope.cancel()
-        imageAwaitScope.cancel()
-        animationScope.cancel()
     }
 
     protected abstract fun closeTileBitmaps(tiles: List<ReaderImageTile>)

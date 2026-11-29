@@ -27,6 +27,7 @@ class ServerHeartbeatTest {
     private val loggedIn = MutableStateFlow(true)
     private val offline = MutableStateFlow(false)
     private val timeoutSeconds = MutableStateFlow(30)
+    private val visible = MutableStateFlow(true)
 
     /** What the fake server does when pinged; null answers. */
     private var pingFailure: Throwable? = null
@@ -43,6 +44,7 @@ class ServerHeartbeatTest {
         isOffline = offline,
         unreachableTimeoutSeconds = timeoutSeconds,
         scope = backgroundScope,
+        isVisible = visible,
         nowMs = { testScheduler.currentTime },
     )
 
@@ -350,5 +352,61 @@ class ServerHeartbeatTest {
         assertEquals(5.seconds, intervalFor(10.seconds))
         assertEquals(3.seconds, intervalFor(6.seconds))
         assertEquals(3.seconds, intervalFor(1.seconds))
+    }
+
+    @Test
+    fun `nothing is asked while the app isn't on screen, and at once when it's back`() = runTest {
+        started()
+        visible.value = false
+        wait(10)
+        val before = pings
+        wait(3600)
+        assertEquals(before, pings, "asked while hidden")
+        visible.value = true
+        runCurrent()
+        assertEquals(before + 1, pings, "asked when back")
+        wait(30)
+        assertTrue(pings > before + 2, "and then as before")
+    }
+
+    @Test
+    fun `one missed answer right after a long pause isn't an outage`() = runTest {
+        val heartbeat = started()
+        visible.value = false
+        wait(3600)
+        pingFailure = IOException("Wi-Fi is still connecting")
+        visible.value = true
+        runCurrent()
+        assertFalse(heartbeat.state.value.serverDown)
+        assertTrue(heartbeat.state.value.reconnecting)
+        wait(60)
+        assertTrue(heartbeat.state.value.serverDown, "it still is one when it lasts")
+    }
+
+    @Test
+    fun `a server that was down before the pause still is after it`() = runTest {
+        val heartbeat = started()
+        pingFailure = IOException("down")
+        wait(60)
+        assertTrue(heartbeat.state.value.serverDown)
+        visible.value = false
+        wait(600)
+        visible.value = true
+        runCurrent()
+        assertTrue(heartbeat.state.value.serverDown)
+        pingFailure = null
+        wait(30)
+        assertFalse(heartbeat.state.value.serverDown)
+    }
+
+    @Test
+    fun `a wake-up while hidden doesn't ask`() = runTest {
+        val heartbeat = started()
+        visible.value = false
+        wait(30)
+        val before = pings
+        heartbeat.wake()
+        wait(60)
+        assertEquals(before, pings)
     }
 }

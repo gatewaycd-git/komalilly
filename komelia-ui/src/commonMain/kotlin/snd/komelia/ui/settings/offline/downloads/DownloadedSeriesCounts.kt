@@ -59,11 +59,7 @@ class DownloadedSeriesCounts(
             val localLibraries = libraryRepository.findAll()
                 .filter { LocalDevice.isLocal(it.mediaServerId) }
                 .map { it.id }
-                .toSet()
-            mutableCounts.value = bookRepository.findAllDownloaded()
-                .filter { it.libraryId !in localLibraries }
-                .groupingBy { it.seriesId }
-                .eachCount()
+            mutableCounts.value = bookRepository.countDownloadedBySeries(exceptLibraries = localLibraries)
         }
     }
 }

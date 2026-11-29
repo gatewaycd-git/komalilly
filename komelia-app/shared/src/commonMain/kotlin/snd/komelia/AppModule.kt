@@ -114,6 +114,9 @@ abstract class AppModule {
     protected val appNotifications = AppNotifications()
     private var oldServerNoticeShown = false
 
+    /** fork: the app is on screen; Android says when it isn't, and servers aren't asked how they are then. */
+    protected open val isVisible: Flow<Boolean> = flowOf(true)
+
     // wiring: one step per dependency, in the order they are needed; splitting it would only scatter the list
     @Suppress("LongMethod", "CyclomaticComplexMethod")
     suspend fun initDependencies(): DependencyContainer {
@@ -253,7 +256,10 @@ abstract class AppModule {
                 onlineServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope),
                 isOffline = isOffline,
                 clientsOf = { url -> clientsOf(url, ktorWithoutCache) },
-            )?.also { it.localCoverMaker = DecoderCoverMaker(imageDecoder) }?.initDependencies()
+            )?.also {
+                it.localCoverMaker = DecoderCoverMaker(imageDecoder)
+                it.isVisible = isVisible
+            }?.initDependencies()
         }
         offlineModule?.savedServers?.all?.drop(1)?.onEach { knownServers.value = it }?.launchIn(initScope)
         // fork (upstream #124): progress read online is also kept on the device for kept books, as the signed-in user
@@ -391,6 +397,7 @@ abstract class AppModule {
                 isOffline = isOffline,
                 unreachableTimeoutSeconds = offlineSettings.getServerUnreachableTimeout(),
                 scope = initScope,
+                isVisible = isVisible,
             ).also { it.start() }
         }
         serverHeartbeat?.let { heartbeat ->
