@@ -4,6 +4,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 (commit `9216fd18`, tagged `komelia-0.20.0`; see [README.md](README.md), "About this fork"). Where a change has
 automated tests, they are named.
 
+- **The three Android builds are apps of their own**, so they can be installed side by side: standalone
+  `app.komalilly` (as before), F-Droid `app.komalilly.stainedglass`, Play `app.komalilly.watercolor`. All are called
+  Komalilly; the launcher icon tells them apart: the black lily bud, the same bud in stained glass, and in watercolor
+  (`src/<build>/res`). Themed icons show the plain bud for all three.
 - **Desktop: its own data, apart from Komelia's.** Data moved from `%APPDATA%\Komelia` to `%APPDATA%\Komalilly`
   (`DesktopFolders`, also `-Dkomalilly.data.dir` for test runs), the log to `komalilly.log`, the temporary files to
   `%TEMP%\komalilly`, the saved sign-ins to the credential service name "komalilly". The first start copies what is

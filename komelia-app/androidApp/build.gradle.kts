@@ -79,14 +79,20 @@ android {
         AndroidVariant.PLAY -> "AndroidManifestPlay.xml"
     }
     sourceSets["main"].manifest.srcFile("src/main/$manifestFile")
-    sourceSets["main"].res.srcDirs("src/main/res")
+    // fork: each build has a launcher icon of its own
+    sourceSets["main"].res.srcDirs("src/main/res", "src/${androidVariant.name.lowercase()}/res")
 
     buildFeatures {
         buildConfig = true
     }
     defaultConfig {
-        // own app id so the fork installs next to the official Komelia (different signing key)
-        applicationId = "app.komalilly"
+        // own app ids so the fork installs next to the official Komelia (different signing key), and each build
+        // next to the others, told apart by their icons; once published an id can't change
+        applicationId = when (androidVariant) {
+            AndroidVariant.STANDALONE -> "app.komalilly"
+            AndroidVariant.FDROID -> "app.komalilly.stainedglass"
+            AndroidVariant.PLAY -> "app.komalilly.watercolor"
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = libs.versions.android.versionCode.get().toInt()
