@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import snd.komelia.offline.server.ServerConnection
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +55,9 @@ import snd.komga.client.library.KomgaLibraryId
 @Composable
 fun AppBar(
     onMenuButtonPress: suspend () -> Unit,
+    /** fork: the sidebar is slid away, and what there is to say about the servers while it is */
+    sidebarHidden: Boolean,
+    serverTroubles: Map<String, ServerConnection.Trouble>,
     query: String,
     onQueryChange: (String) -> Unit,
     isLoading: Boolean,
@@ -81,12 +84,12 @@ fun AppBar(
     PlatformTitleBar {
         val coroutineScope = rememberCoroutineScope()
 
-        IconButton(
-            modifier = Modifier.align(Alignment.Start),
+        SidebarButton(
+            hidden = sidebarHidden,
+            troubles = serverTroubles,
             onClick = { coroutineScope.launch { onMenuButtonPress() } },
-        ) {
-            Icon(Icons.Rounded.Menu, null)
-        }
+            modifier = Modifier.align(Alignment.Start),
+        )
 
         val navigator = LocalNavigator.currentOrThrow
         IconButton(

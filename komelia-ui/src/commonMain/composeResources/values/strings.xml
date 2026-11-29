@@ -117,6 +117,14 @@
     <string name="server_not_answering">Not answering</string>
     <string name="server_sign_in_again">Sign in again</string>
     <string name="server_getting_list">Getting its list</string>
+    <string name="sidebar_show">Show the sidebar (Ctrl+B)</string>
+    <string name="sidebar_hide">Hide the sidebar (Ctrl+B)</string>
+    <string name="sidebar_fold">Hide %1$s’s libraries</string>
+    <string name="sidebar_unfold">Show %1$s’s libraries</string>
+    <string name="sidebar_asking">Asking…</string>
+    <string name="sidebar_try_again">%1$s isn’t answering. Try again</string>
+    <string name="sidebar_sign_in">Sign in to %1$s again</string>
+    <string name="sidebar_badge">A server needs attention</string>
     <string name="library_label">Library - %1$s</string>
     <string name="library_tab_series">Series</string>
     <string name="library_tab_collections">Collections</string>

@@ -66,6 +66,14 @@ interface CommonSettingsRepository {
     fun getChooseSeveralLibraries(): Flow<Boolean>
     suspend fun putChooseSeveralLibraries(enabled: Boolean)
 
+    /** The desktop sidebar is shown (default) or slid away. */
+    fun getSidebarOpen(): Flow<Boolean>
+    suspend fun putSidebarOpen(open: Boolean)
+
+    /** The servers and folders folded in the desktop sidebar, by the key of their group. */
+    fun getSidebarFolded(): Flow<Set<String>>
+    suspend fun putSidebarFolded(keys: Set<String>)
+
     /** The library button is only on Home and its choice applies to Browse too (default); off = separate selectors. */
     fun getLibraryButtonHomeOnly(): Flow<Boolean>
     suspend fun putLibraryButtonHomeOnly(homeOnly: Boolean)

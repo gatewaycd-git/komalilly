@@ -54,6 +54,10 @@ class LibraryMenuGroup(
     val kind: LibrarySource.Kind,
     val libraries: List<KomgaLibrary>,
     val trouble: Trouble? = null,
+    /** What it is remembered by (folded in the sidebar). */
+    val key: String = "",
+    /** A server's address. */
+    val serverUrl: String? = null,
 ) {
     val ids: List<KomgaLibraryId> = libraries.map { it.id }
 
@@ -76,7 +80,7 @@ fun libraryMenuGroups(libraries: List<KomgaLibrary>, kinds: LibraryKinds): List<
             LibrarySource.Kind.SERVER -> "server:" + kinds.urlOf(library.id)
         }
     }
-    return libraries.groupBy(keyOf).values.map { group ->
+    return libraries.groupBy(keyOf).map { (key, group) ->
         val first = group.first()
         val source = sources.getValue(first.id)
         val isServer = source.kind == LibrarySource.Kind.SERVER
@@ -86,20 +90,25 @@ fun libraryMenuGroups(libraries: List<KomgaLibrary>, kinds: LibraryKinds): List<
             kind = source.kind,
             libraries = if (isServer) group else group.sortedBy { it.name.lowercase() },
             trouble = if (isServer) kinds.troubles[kinds.urlOf(first.id)] else null,
+            key = key,
+            serverUrl = if (isServer) kinds.urlOf(first.id) else null,
         )
-    }.sortedWith(
-        compareBy(
-            { group ->
-                when (group.kind) {
-                    LibrarySource.Kind.SERVER -> 0
-                    LibrarySource.Kind.FOLDER -> 1
-                    LibrarySource.Kind.LOCAL_LIBRARY -> 2
-                }
-            },
-            { it.name.lowercase() },
-        )
-    )
+    }.inMenuOrder()
 }
+
+/** Servers, folders of libraries, single local libraries; each A-Z. */
+fun List<LibraryMenuGroup>.inMenuOrder(): List<LibraryMenuGroup> = sortedWith(
+    compareBy(
+        { group ->
+            when (group.kind) {
+                LibrarySource.Kind.SERVER -> 0
+                LibrarySource.Kind.FOLDER -> 1
+                LibrarySource.Kind.LOCAL_LIBRARY -> 2
+            }
+        },
+        { it.name.lowercase() },
+    )
+)
 
 /** "All libraries" and every group's libraries. A name shows just that ([onShowOnly]); a box adds it ([onTick]). */
 @Composable

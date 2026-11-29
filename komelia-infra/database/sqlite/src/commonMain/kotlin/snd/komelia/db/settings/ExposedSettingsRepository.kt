@@ -50,6 +50,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[keepCoverCount] = settings.keepCoverCount
                 it[experimentalFeatures] = settings.experimentalFeatures
                 it[chooseSeveralLibraries] = settings.chooseSeveralLibraries
+                it[sidebarOpen] = settings.sidebarOpen
+                it[sidebarFolded] = settings.sidebarFolded.sorted().joinToString("\n")
 
                 it[seriesPageLoadSize] = settings.seriesPageLoadSize
                 it[bookPageLoadSize] = settings.bookPageLoadSize
@@ -125,6 +127,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             keepCoverCount = get(AppSettingsTable.keepCoverCount),
             experimentalFeatures = get(AppSettingsTable.experimentalFeatures),
             chooseSeveralLibraries = get(AppSettingsTable.chooseSeveralLibraries),
+            sidebarOpen = get(AppSettingsTable.sidebarOpen),
+            sidebarFolded = get(AppSettingsTable.sidebarFolded).lines().filter { it.isNotBlank() }.toSet(),
             seriesPageLoadSize = get(AppSettingsTable.seriesPageLoadSize),
             bookPageLoadSize = get(AppSettingsTable.bookPageLoadSize),
             bookListLayout = BooksLayout.valueOf(get(AppSettingsTable.bookListLayout)),

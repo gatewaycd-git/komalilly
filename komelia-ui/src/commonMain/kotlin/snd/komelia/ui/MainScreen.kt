@@ -58,6 +58,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType.Companion.KeyUp
 import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -103,6 +104,11 @@ import snd.komelia.ui.topbar.OfflineBanner
 import snd.komelia.ui.topbar.ServerDownBanner
 import snd.komelia.ui.topbar.ServersInTrouble
 import snd.komelia.ui.topbar.ServersInTroubleBar
+import snd.komelia.ui.topbar.SidebarState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
+import kotlinx.coroutines.flow.first
 
 class MainScreen(
     private val defaultScreen: Screen = HomeScreen()
@@ -193,13 +199,29 @@ class MainScreen(
         val width = LocalWindowWidth.current
         LaunchedEffect(width) {
             when (width) {
-                FULL -> vm.navBarState.snapTo(Open)
+                // fork: as it was left; a narrow window starts without it
+                FULL -> vm.navBarState.snapTo(if (vm.sidebarOpen.first()) Open else Closed)
                 else -> vm.navBarState.snapTo(Closed)
+            }
+        }
+        val toggleSidebar: suspend () -> Unit = {
+            if (width == FULL) {
+                val open = vm.navBarState.targetValue != Open
+                vm.setSidebarOpen(open)
+                vm.navBarState.snapTo(if (open) Open else Closed)
+            } else vm.toggleNavBar()
+        }
+        val keyEvents = LocalKeyEvents.current
+        LaunchedEffect(width) {
+            keyEvents.collect { event ->
+                if (event.type == KeyUp && event.key == Key.B && event.isCtrlPressed) toggleSidebar()
             }
         }
         Column {
             AppBar(
-                onMenuButtonPress = { vm.toggleNavBar() },
+                onMenuButtonPress = toggleSidebar,
+                sidebarHidden = vm.navBarState.targetValue != Open,
+                serverTroubles = vm.sidebarTroubles.collectAsState().value,
                 query = vm.searchBarState.currentQuery(),
                 onQueryChange = vm.searchBarState::onQueryChange,
                 isLoading = vm.searchBarState.isLoading,
@@ -230,7 +252,11 @@ class MainScreen(
 
             when (width) {
                 FULL -> Row {
-                    if (vm.navBarState.targetValue == Open) NavBar(vm, navigator, width)
+                    AnimatedVisibility(
+                        visible = vm.navBarState.targetValue == Open,
+                        enter = expandHorizontally(expandFrom = Alignment.End),
+                        exit = shrinkHorizontally(shrinkTowards = Alignment.End),
+                    ) { NavBar(vm, navigator, width) }
                     CurrentScreen()
                 }
 
@@ -481,6 +507,13 @@ class MainScreen(
             currentScreen = navigator.lastItem,
             libraries = vm.libraries.collectAsState().value,
             libraryActions = vm.getLibraryActions(),
+            sidebar = SidebarState(
+                troubles = vm.sidebarTroubles.collectAsState().value,
+                folded = vm.sidebarFolded.collectAsState().value,
+                onFold = vm::toggleSidebarFold,
+                onTryAgain = vm.askServersAgain,
+                onSignIn = vm::signInAgainTo,
+            ),
             onHomeClick = {
                 navigator.replaceAll(HomeScreen())
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }

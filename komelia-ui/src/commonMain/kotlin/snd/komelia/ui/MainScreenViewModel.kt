@@ -162,8 +162,13 @@ class MainScreenViewModel(
     }
 
     /** "Sign in" on the bar: the form with that server's address filled in. */
-    fun signInAgain() {
-        val server = serverToSignInTo() ?: return
+    fun signInAgain() = signInAgain(serverToSignInTo())
+
+    /** "Sign in again" beside a server's name in the desktop sidebar. */
+    fun signInAgainTo(url: String) = signInAgain(savedServerStates.value.firstOrNull { it.url == url })
+
+    private fun signInAgain(server: OfflineMediaServer?) {
+        if (server == null) return
         val root = navigator.parent ?: return
         leaveForSignIn()
         root.replaceAll(LoginScreen(addingServer = true, signInTo = server))
@@ -179,6 +184,39 @@ class MainScreenViewModel(
     val serverTroubles: StateFlow<Map<String, ServerConnection.Trouble>> =
         (serverConnections?.troubles ?: flowOf(emptyMap()))
             .stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** The desktop sidebar's: [serverTroubles] and the server shown, by address; none in offline mode. */
+    val sidebarTroubles: StateFlow<Map<String, ServerConnection.Trouble>> = combine(
+        serverTroubles,
+        this.serverUrl,
+        serverHeartbeat?.state?.map { it.serverDown } ?: flowOf(false),
+        shownNeedsSignIn,
+        offlineSettingsRepository?.getOfflineMode() ?: flowOf(false),
+    ) { others, shown, shownDown, shownSignIn, offline ->
+        when {
+            offline -> emptyMap()
+            shown.isBlank() -> others
+            shownSignIn -> others + (shown to ServerConnection.Trouble.SIGN_IN_AGAIN)
+            shownDown -> others + (shown to ServerConnection.Trouble.NOT_ANSWERING)
+            else -> others
+        }
+    }.stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** The desktop sidebar: whether it is shown (in a wide window), and what is folded in it. */
+    val sidebarOpen = settingsRepository.getSidebarOpen()
+    val sidebarFolded = settingsRepository.getSidebarFolded()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun setSidebarOpen(open: Boolean) {
+        screenModelScope.launch { settingsRepository.putSidebarOpen(open) }
+    }
+
+    fun toggleSidebarFold(key: String) {
+        val folded = sidebarFolded.value
+        screenModelScope.launch {
+            settingsRepository.putSidebarFolded(if (key in folded) folded - key else folded + key)
+        }
+    }
 
     /** fork (several servers, step 7): the servers signed in to, those you're an admin on, and whose each list is. */
     val signedInServers: StateFlow<List<OfflineMediaServer>> =

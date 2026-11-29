@@ -4,6 +4,14 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 (commit `9216fd18`, tagged `komelia-0.20.0`; see [README.md](README.md), "About this fork"). Where a change has
 automated tests, they are named.
 
+- **Desktop: the sidebar lists libraries under their server or folder**, in the library menu's order; a click on a
+  server or folder folds it. A label beside a server's name says when it isn't answering (a click asks again) or needs
+  a sign-in (a click opens it), for every server, also one without libraries here. The menu button is the square
+  sidebar icon (or Ctrl+B): the sidebar slides in and out, open at first, then as it was left (app V52). While it is
+  hidden and a server needs attention the icon has a red badge; it flashes three times, in the server's colour,
+  when that begins. "Add library"
+  is on each server you're an admin of, under the mouse. Test: `SidebarTest`.
+- **CI: a newer push cancels the older run**, whose changes it has.
 - **Welcome page: one filled button.** With servers still signed in ("Use your other servers"), "Connect to a server"
   is outlined.
 - **The three Android builds are apps of their own**, so they can be installed side by side: standalone

@@ -63,6 +63,9 @@ data class AppSettings(
     val experimentalFeatures: Boolean = false,
     /** fork: the library menu has boxes to show several libraries at once (V51). */
     val chooseSeveralLibraries: Boolean = true,
+    /** fork: the desktop sidebar is shown, and the servers and folders folded in it (V52). */
+    val sidebarOpen: Boolean = true,
+    val sidebarFolded: Set<String> = emptySet(),
     // fork: the last book opened in a reader, for Appearance's preview (V41)
     val lastOpenedBookId: String? = null,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */

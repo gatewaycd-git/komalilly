@@ -1,7 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.isLocalLibrary
+import snd.komelia.ui.common.looks.LibrarySource
+import snd.komelia.ui.common.looks.LookDot
+import snd.komelia.ui.common.looks.librarySource
 import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.LocalHideLibraryTools
 import androidx.compose.foundation.BasicTooltipBox
@@ -80,17 +84,20 @@ fun NavBarContent(
     currentScreen: Screen,
     libraries: List<KomgaLibrary>,
     libraryActions: LibraryMenuActions,
+    /** fork: how the servers are doing and what is folded */
+    sidebar: SidebarState,
     onHomeClick: () -> Unit,
     onLibrariesClick: () -> Unit,
     onLibraryClick: (KomgaLibraryId) -> Unit,
     onSettingsClick: () -> Unit,
     taskQueueStatus: TaskQueueStatus?,
 ) {
-    Surface(Modifier.width(230.dp)) {
+    Surface(Modifier.width(250.dp)) {
         NavMenu(
             currentScreen = currentScreen,
             libraries = libraries,
             libraryActions = libraryActions,
+            sidebar = sidebar,
             onHomeClick = onHomeClick,
             onLibrariesClick = onLibrariesClick,
             onLibraryClick = onLibraryClick,
@@ -141,6 +148,8 @@ fun ColumnScope.LibrariesNavBarContent(
     libraryActions: LibraryMenuActions,
     onLibrariesClick: () -> Unit,
     onLibraryClick: (KomgaLibraryId) -> Unit,
+    /** fork: the desktop sidebar's: libraries under their server or folder; null: one list */
+    sidebar: SidebarState? = null,
 ) {
     var showLibraryAddDialog by remember { mutableStateOf(false) }
     if (showLibraryAddDialog) {
@@ -150,15 +159,18 @@ fun ColumnScope.LibrariesNavBarContent(
         )
     }
 
+    val groups = if (sidebar == null) emptyList() else sidebarGroups(libraries, sidebar.troubles)
+    val grouped = needsHeadings(groups)
     val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    val hideTools = LocalHideLibraryTools.current // fork: Hide edit and library tools
+    val toolsOff = isOffline || LocalHideLibraryTools.current // fork: Hide edit and library tools
     NavButton(
         onClick = { onLibrariesClick() },
         icon = Icons.AutoMirrored.Filled.LibraryBooks,
         label = stringResource(Res.string.navbar_libraries),
         isSelected = false,
-        actionButton = if (!isAdmin || isOffline || hideTools) null else {
+        // fork: under headings each server has its own
+        actionButton = if (grouped || !isAdmin || toolsOff) null else {
             {
                 IconButton(onClick = { showLibraryAddDialog = true }) {
                     Icon(
@@ -170,45 +182,67 @@ fun ColumnScope.LibrariesNavBarContent(
         }
     )
 
-    libraries.forEach { library ->
-        // fork: no Komga library menu for local libraries (managed in Accounts & libraries)
-        val toolsShown = isOffline || (isAdmin && !hideTools) || snd.komelia.ui.LocalFindDetailsAvailable.current
-        val hasMenu = toolsShown && !isLocalLibrary(library.id)
-        NavButton(
-            onClick = { onLibraryClick(library.id) },
-            icon = null,
-            label = library.name,
-            errorLabel = if (library.unavailable) stringResource(Res.string.navbar_libraries_unavailable) else null,
-            isSelected = currentScreen is LibraryScreen && currentScreen.libraryId == library.id,
-            actionButton = if (!hasMenu) null else {
-                {
-                    var showMenu by remember { mutableStateOf(false) }
-                    IconButton(onClick = { showMenu = true }) {
-
-                        Icon(
-                            Icons.Default.MoreVert,
-                            contentDescription = null,
-                        )
-
-                        LibraryActionsMenu(
-                            library = library,
-                            actions = libraryActions,
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false }
-                        )
-                    }
-                }
+    if (sidebar != null && grouped) {
+        groups.forEach { group ->
+            val folded = group.key in sidebar.folded
+            SidebarHeading(group, folded, sidebar)
+            if (!folded) group.libraries.forEach {
+                LibraryNavButton(it, currentScreen, libraryActions, onLibraryClick, dotted = true)
             }
-        )
-    }
+        }
+    } else libraries.forEach { LibraryNavButton(it, currentScreen, libraryActions, onLibraryClick) }
 }
 
+@Composable
+private fun LibraryNavButton(
+    library: KomgaLibrary,
+    currentScreen: Screen,
+    libraryActions: LibraryMenuActions,
+    onLibraryClick: (KomgaLibraryId) -> Unit,
+    /** fork: with the mark of its server or folder, under its heading */
+    dotted: Boolean = false,
+) {
+    val isAdmin = isAdminOf(library.id)
+    val isOffline = LocalOfflineMode.current.collectAsState().value
+    val hideTools = LocalHideLibraryTools.current
+    // fork: no Komga library menu for local libraries (managed in Accounts & libraries)
+    val toolsShown = isOffline || (isAdmin && !hideTools) || snd.komelia.ui.LocalFindDetailsAvailable.current
+    val hasMenu = toolsShown && !isLocalLibrary(library.id)
+    NavButton(
+        onClick = { onLibraryClick(library.id) },
+        icon = null,
+        dot = if (dotted) librarySource(library.id, library.name) else null,
+        label = library.name,
+        errorLabel = if (library.unavailable) stringResource(Res.string.navbar_libraries_unavailable) else null,
+        isSelected = currentScreen is LibraryScreen && currentScreen.libraryId == library.id,
+        actionButton = if (!hasMenu) null else {
+            {
+                var showMenu by remember { mutableStateOf(false) }
+                IconButton(onClick = { showMenu = true }) {
+
+                    Icon(
+                        Icons.Default.MoreVert,
+                        contentDescription = null,
+                    )
+
+                    LibraryActionsMenu(
+                        library = library,
+                        actions = libraryActions,
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false }
+                    )
+                }
+            }
+        }
+    )
+}
 
 @Composable
 private fun NavMenu(
     currentScreen: Screen,
     libraries: List<KomgaLibrary>,
     libraryActions: LibraryMenuActions,
+    sidebar: SidebarState,
     onHomeClick: () -> Unit,
     onLibrariesClick: () -> Unit,
     onLibraryClick: (KomgaLibraryId) -> Unit,
@@ -244,7 +278,8 @@ private fun NavMenu(
                 libraries = libraries,
                 libraryActions = libraryActions,
                 onLibrariesClick = onLibrariesClick,
-                onLibraryClick = onLibraryClick
+                onLibraryClick = onLibraryClick,
+                sidebar = sidebar,
             )
 
             HorizontalDivider(Modifier.padding(0.dp, 20.dp))
@@ -267,6 +302,7 @@ private fun NavButton(
     onClick: () -> Unit,
     icon: ImageVector?,
     label: String,
+    dot: LibrarySource? = null,
     errorLabel: String? = null,
     actionButton: (@Composable () -> Unit)? = null,
     isSelected: Boolean,
@@ -294,6 +330,10 @@ private fun NavButton(
                     contentDescription = null,
                     modifier = Modifier.padding(10.dp, 0.dp, 20.dp, 0.dp)
                 )
+            } else if (dot != null) {
+                Box(Modifier.padding(start = 42.dp, end = 12.dp)) {
+                    LookDot(dot.colour, ring = dot.libraryName != null)
+                }
             } else {
                 Box(Modifier.padding(30.dp, 0.dp)) {}
             }

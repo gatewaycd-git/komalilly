@@ -10,6 +10,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# A newer push has all of an older one's changes: the older run is cancelled.
+concurrency:
+  group: build-${{ gitea.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest

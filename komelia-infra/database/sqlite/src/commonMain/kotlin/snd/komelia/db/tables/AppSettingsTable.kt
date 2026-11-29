@@ -13,6 +13,9 @@ object AppSettingsTable : Table("AppSettings") {
     val keepCoverCount = bool("keep_cover_count")
     val experimentalFeatures = bool("experimental_features")
     val chooseSeveralLibraries = bool("choose_several_libraries")
+    val sidebarOpen = bool("sidebar_open")
+    /** One key a line. */
+    val sidebarFolded = text("sidebar_folded")
     val seriesPageLoadSize = integer("series_page_load_size")
 
     val bookPageLoadSize = integer("book_page_load_size")
