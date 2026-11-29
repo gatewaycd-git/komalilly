@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -94,9 +95,10 @@ fun WelcomeContent(
         )
         Spacer(Modifier.height(12.dp))
         otherServers?.invoke()
-        Button(onClick = onConnect, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(Res.string.welcome_connect))
-        }
+        val connect: @Composable RowScope.() -> Unit = { Text(stringResource(Res.string.welcome_connect)) }
+        // one filled button on the page: the servers still signed in, when there are any
+        if (otherServers != null) OutlinedButton(onConnect, Modifier.fillMaxWidth(), content = connect)
+        else Button(onConnect, Modifier.fillMaxWidth(), content = connect)
         onAddLocalLibrary?.let { add ->
             OutlinedButton(onClick = add, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.CreateNewFolder, null, modifier = Modifier.size(20.dp))

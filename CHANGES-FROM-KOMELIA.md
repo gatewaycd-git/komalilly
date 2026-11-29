@@ -4,6 +4,8 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 (commit `9216fd18`, tagged `komelia-0.20.0`; see [README.md](README.md), "About this fork"). Where a change has
 automated tests, they are named.
 
+- **Welcome page: one filled button.** With servers still signed in ("Use your other servers"), "Connect to a server"
+  is outlined.
 - **The three Android builds are apps of their own**, so they can be installed side by side: standalone
   `app.komalilly` (as before), F-Droid `app.komalilly.meadow`, Play `app.komalilly.garden`. All are called
   Komalilly; the launcher icon tells them apart: the black lily bud, the same bud in stained glass, and in watercolor
