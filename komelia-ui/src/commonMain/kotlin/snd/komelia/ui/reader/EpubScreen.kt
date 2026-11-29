@@ -15,8 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_outdated_copy_downloading
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
 import snd.komelia.ui.LocalNotifications
@@ -148,7 +150,13 @@ class EpubScreen(
         }
         OutdatedCopyDialog(outdatedCopyPrompt)
         val loadError = (state as? LoadState.Error)?.exception
-        LaunchedEffect(loadError) { loadError?.let { unavailableGuard.onLoadError(it) } }
+        val coroutineScope = rememberCoroutineScope()
+        LaunchedEffect(loadError) {
+            // outside this effect, which loading again ends
+            if (loadError != null) coroutineScope.launch {
+                unavailableGuard.onLoadError(bookId, loadError) { vm.reload(navigator) }
+            }
+        }
         UnavailableBookDialog(unavailableGuard, onBack = {
             if (navigator.canPop) navigator.pop()
             else navigator.replaceAll(

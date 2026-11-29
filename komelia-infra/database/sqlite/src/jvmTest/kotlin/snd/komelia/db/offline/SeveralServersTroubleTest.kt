@@ -67,6 +67,24 @@ class SeveralServersTroubleTest : TwoServersTest() {
         env.eventually("noticed when back") { status(friend) == Status.DOWN }
     }
 
+    /** Between two checks (a minute apart) a server that's gone still counts as up; a failed request tells. */
+    @Test
+    fun aServerThatJustWentAwayIsDownAsSoonAsSomethingFailedToReachIt() = runBlocking<Unit> {
+        bothReady()
+        env.visible.value = false // so it isn't noticed by itself
+        delay(800)
+        friend.switchOff()
+        assertTrue(runCatching { api.bookApi.getOne(friendBookId) }.isFailure)
+        assertEquals(Status.ONLINE, status(friend))
+
+        assertEquals(false, connections.otherAnswersNow(friendBookId))
+
+        assertEquals(Status.DOWN, status(friend))
+        assertEquals("Volume 1", api.bookApi.getOne(friendBookId).metadata.title, "from the device")
+        assertEquals(null, connections.otherAnswersNow(KomgaBookId("home-b1")), "the one shown is watched by the app")
+        theOthersStillAnswer()
+    }
+
     @Test
     fun aPortThatTakesConnectionsAndSaysNothingIsDown() = runBlocking<Unit> {
         bothReady()

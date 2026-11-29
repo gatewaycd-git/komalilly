@@ -7,7 +7,11 @@ import snd.komelia.settings.model.ThemeSettings
 import snd.komelia.db.repository.SettingsRepositoryWrapper
 import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import snd.komelia.AppNotification
+import snd.komelia.AppNotifications
+import snd.komelia.api.OldServerNotice
 import kotlinx.coroutines.runBlocking
 import snd.komelia.db.migrations.AppMigrations
 import snd.komelia.db.migrations.MigrationResourcesProvider
@@ -122,6 +126,29 @@ class DatabaseSetupTest {
 
         assertFalse(restarted.sidebarOpen)
         assertEquals(folded, restarted.sidebarFolded)
+    }
+
+    @Test
+    fun anOldServerIsSaidOnceAlsoAfterARestart() = runBlocking {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+        suspend fun start(vararg old: String): List<String> {
+            val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
+            val settings = SettingsRepositoryWrapper(
+                SettingsStateWrapper(repository.get() ?: AppSettings(), repository::save)
+            )
+            val messages = AppNotifications()
+            val notice = OldServerNotice(settings, messages, { if ("one" in it) "Poppy" else null }, scope)
+            old.forEach { notice.onOldServer(it) }
+            kotlinx.coroutines.delay(1_500)
+            return messages.getNotifications().first().map { (it as AppNotification.Normal).message }
+        }
+
+        val first = start("http://one:25600", "http://one:25600", "http://two:25600")
+        assertEquals(2, first.size, first.toString())
+        assertTrue(first.any { it.startsWith("Poppy ") } && first.any { it.startsWith("two:25600 ") }, first.toString())
+        assertEquals(emptyList(), start("http://one:25600", "http://two:25600"))
+        assertEquals(1, start("http://one:25600", "http://three:25600").size)
+        scope.cancel()
     }
 
     @Test

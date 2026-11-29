@@ -62,6 +62,7 @@ object AppSettingsTable : Table("AppSettings") {
     val splitBooksByLetter = bool("split_books_by_letter")
     val lastOpenedBookId = text("last_opened_book_id").nullable()
     val useNewLookups = bool("use_new_lookups")
+    val oldServersTold = text("old_servers_told")
     val allowPlainHttp = bool("allow_plain_http")
     val largeCoverCache = bool("large_cover_cache")
     val findDetailsEnabled = bool("find_details_enabled")

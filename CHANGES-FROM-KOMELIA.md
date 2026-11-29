@@ -14,6 +14,11 @@ automated tests, they are named. These are the changes made leading up to versio
   than the one shown, or in a local library; also Browse's books, and the authors searched for in Browse's filters.
   Offline and in local libraries a tag several books have was listed several times, and a library's books offered the
   tags of all libraries (`SeveralServersRoutingTest`, `LocalRoutingTest`).
+- **An older Komga is said once per server**, by its name, not at every start (app V53), and "Use Komga's newer
+  lookups" off for one server no longer breaks the filters of a Komga 2.0 beside it: each server is asked the other way
+  when it says it doesn't have the first (`LookupsIntegrationTest`, `DatabaseSetupTest`).
+- **A downloaded book opens when its server has just gone away** and isn't known to be down yet (up to a minute for a
+  server that isn't the main one); "isn't downloaded" was said (`SeveralServersTroubleTest`).
 - **Reader, light themes:** "Finished", "There's no next book" and the like were dark on the reader's black background
   (`ReaderTextColorTest`).
 - **Bugs found by the code audit**, each reproduced by a test first: offline, "previous book" opened the last book of the

@@ -110,6 +110,9 @@ class ServerConnections(
     }.distinctUntilChanged()
 
     /** The connection that takes care of a book: its server's, when signed in there; otherwise the one shown. */
+    /** See [ServerConnection.answersNow]; null when the book is on the server shown, which the app watches itself. */
+    suspend fun otherAnswersNow(id: KomgaBookId): Boolean? = ofBook(id).takeUnless { it.isShown }?.answersNow()
+
     suspend fun ofBook(id: KomgaBookId): ServerConnection = of(owners.ofBook(id))
     suspend fun ofSeries(id: KomgaSeriesId): ServerConnection = of(owners.ofSeries(id))
     suspend fun ofLibrary(id: KomgaLibraryId): ServerConnection = of(owners.ofLibrary(id))

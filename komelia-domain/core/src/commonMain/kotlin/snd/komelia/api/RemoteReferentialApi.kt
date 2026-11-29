@@ -10,6 +10,8 @@ import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import snd.komelia.komga.api.KomgaReferentialApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.Page
@@ -24,18 +26,21 @@ import snd.komga.client.series.KomgaSeriesId
  *
  * Fork: komga-client (0.11.0, the latest) still calls the /api/v1 lookups, which Komga 2.0 removes. Their /api/v2
  * replacements exist since Komga 1.26.0, so with [useNewLookups] on (the default) this class calls those itself
- * through [ktor], and uses the client's v1 calls only when the setting is off. A server older than 1.26.0 answers
- * the v2 calls with "not found": the v1 calls are then used for the rest of the session and [onOldServer] is told
- * once, so the user can be pointed at the setting.
+ * through [ktor], and the client's v1 calls when the setting is off. A server without the ones asked for first (older
+ * than 1.26.0; or Komga 2.0 with the setting off, say for another server's sake) answers "not found": the others are
+ * then used there for the rest of the session. [onOldServer] hears of a server older than 1.26.0, with its address.
  */
 class RemoteReferentialApi(
     private val referentialClient: KomgaReferentialClient,
     private val ktor: HttpClient? = null,
     private val useNewLookups: () -> Boolean = { false },
-    private val onOldServer: () -> Unit = {},
+    private val serverUrl: () -> String = { "" },
+    private val onOldServer: (url: String) -> Unit = {},
 ) : KomgaReferentialApi {
-    /** The server said it has no v2 lookups: stop asking for this session. */
-    private var serverLacksNewLookups = false
+    private enum class Lookups { NEW, OLD }
+
+    /** What servers said they don't have, by address (the server shown changes): not asked again this session. */
+    private val lacking = MutableStateFlow<Set<Pair<String, Lookups>>>(emptySet())
 
     // already on /api/v2 in komga-client
     override suspend fun getAuthors(
@@ -136,14 +141,22 @@ class RemoteReferentialApi(
     )
 
     private suspend fun <T> lookup(new: suspend () -> T, old: suspend () -> T): T {
-        if (ktor == null || !useNewLookups() || serverLacksNewLookups) return old()
+        if (ktor == null) return old()
+        val url = serverUrl()
+        val first = if (useNewLookups()) Lookups.NEW else Lookups.OLD
+        val second = if (first == Lookups.NEW) Lookups.OLD else Lookups.NEW
+        suspend fun ask(lookups: Lookups) = if (lookups == Lookups.NEW) new() else old()
+
+        if (url to first in lacking.value) return ask(second)
         return try {
-            new()
+            ask(first)
         } catch (e: ClientRequestException) {
             if (e.response.status != HttpStatusCode.NotFound) throw e
-            serverLacksNewLookups = true
-            onOldServer()
-            old()
+            val found = ask(second)
+            // only once the others did answer: a server with neither, or something that isn't there, says nothing
+            lacking.update { it + (url to first) }
+            if (first == Lookups.NEW) onOldServer(url)
+            found
         }
     }
 

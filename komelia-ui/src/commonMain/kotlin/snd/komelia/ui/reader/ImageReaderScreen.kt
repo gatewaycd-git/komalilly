@@ -196,7 +196,12 @@ class ImageReaderScreen(
         }
         OutdatedCopyDialog(outdatedCopyPrompt)
         val loadError = (vmState.value as? LoadState.Error)?.exception
-        LaunchedEffect(loadError) { loadError?.let { unavailableGuard.onLoadError(it) } }
+        LaunchedEffect(loadError) {
+            // outside this effect, which loading again ends
+            if (loadError != null) coroutineScope.launch {
+                unavailableGuard.onLoadError(KomgaBookId(currentBookId), loadError) { vm.initialize(bookId) }
+            }
+        }
         UnavailableBookDialog(unavailableGuard, onBack = { exitToBook(navigator, currentBook) })
     }
 

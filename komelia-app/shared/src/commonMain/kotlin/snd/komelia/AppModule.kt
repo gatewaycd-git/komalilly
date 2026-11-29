@@ -59,6 +59,7 @@ import snd.komelia.api.RemoteCollectionsApi
 import snd.komelia.api.RemoteFileSystemApi
 import snd.komelia.api.RemoteLibraryApi
 import snd.komelia.api.RemoteReadListApi
+import snd.komelia.api.OldServerNotice
 import snd.komelia.api.RemoteReferentialApi
 import snd.komelia.api.RemoteSeriesApi
 import snd.komelia.api.RemoteSettingsApi
@@ -112,7 +113,7 @@ private val logger = KotlinLogging.logger { }
 abstract class AppModule {
     protected val initScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     protected val appNotifications = AppNotifications()
-    private var oldServerNoticeShown = false
+    private var onOldServer: (url: String) -> Unit = {}
 
     /** fork: the app is on screen; Android says when it isn't, and servers aren't asked how they are then. */
     protected open val isVisible: Flow<Boolean> = flowOf(true)
@@ -234,6 +235,12 @@ abstract class AppModule {
             ?.stateIn(initScope)
             ?: MutableStateFlow(false)
         val useNewLookups = appRepositories.settingsRepository.getUseNewLookups().stateIn(initScope)
+        onOldServer = OldServerNotice(
+            settings = appRepositories.settingsRepository,
+            notifications = appNotifications,
+            nameOf = { url -> offlineRepositories?.mediaServerRepository?.findByUrl(url)?.name },
+            scope = initScope,
+        )::onOldServer
         val currentUserFlow = MutableStateFlow<KomgaUser?>(null)
         val signInFlow = MutableStateFlow<ServerSignIn?>(null)
         val currentServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
@@ -580,16 +587,8 @@ abstract class AppModule {
             referentialClient = komgaClientFactory.referentialClient(),
             ktor = komgaClientFactory.ktor(),
             useNewLookups = { useNewLookups.value },
-            onOldServer = {
-                // once per run, however many API instances notice
-                if (!oldServerNoticeShown) appNotifications.add(
-                    AppNotification.Normal(
-                        "This Komga server is older than 1.26.0. Using the older lookups for now; " +
-                            "to make that permanent, turn off \"Use Komga's newer lookups\" in Settings > Account."
-                    )
-                )
-                oldServerNoticeShown = true
-            },
+            serverUrl = serverUrl,
+            onOldServer = { onOldServer(it) },
         ),
         seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komfMangaBaka),
         settingsApi = RemoteSettingsApi(komgaClientFactory.settingsClient()),

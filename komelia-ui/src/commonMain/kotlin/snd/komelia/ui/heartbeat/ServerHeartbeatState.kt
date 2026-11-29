@@ -2,11 +2,13 @@
 package snd.komelia.ui.heartbeat
 
 import cafe.adriel.voyager.navigator.Navigator
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import snd.komelia.offline.server.ServerConnections
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.heartbeat.HeartbeatState
@@ -20,6 +22,7 @@ import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.ui.login.LoginScreen
 import snd.komga.client.book.KomgaBookId
+import kotlin.time.Duration.Companion.seconds
 
 /** Actions behind the server heartbeat dialog: switching to offline mode. */
 class ServerHeartbeatState(
@@ -64,6 +67,25 @@ class ServerHeartbeatState(
 
     /** Whether [bookId]'s content is on the device (reading it doesn't need the server). */
     suspend fun isLocal(bookId: KomgaBookId): Boolean = bookApi.isContentLocal(bookId)
+
+    /**
+     * Opening a downloaded book failed because its server just went away: waits until the app reads from the device
+     * (another server's at once, the one shown after the retry phase) or the server answers again.
+     */
+    suspend fun waitForCopyOrServer() {
+        heartbeat.wake()
+        withTimeoutOrNull(SHOWN_SERVER_WAIT) {
+            heartbeat.state.first { it.serverDown || it.serverReachable == true }
+        }
+        delay(FALLBACK_SETTLES)
+    }
+
+    suspend fun otherServerAnswersNow(bookId: KomgaBookId): Boolean? = connections?.otherAnswersNow(bookId)
+
+    private companion object {
+        val SHOWN_SERVER_WAIT = 30.seconds
+        val FALLBACK_SETTLES = 1.seconds
+    }
 
     suspend fun goOffline(navigator: Navigator) {
         notifications.runCatchingToNotifications {

@@ -176,6 +176,19 @@ class ServerConnection(
         wakeups.tryEmit(Unit)
     }
 
+    /**
+     * Something the user asked of this server just failed to reach it: asks now whether it answers. If not, it counts
+     * as down at once, so that what's on the device is used without waiting for the next check (a minute away).
+     */
+    suspend fun answersNow(): Boolean {
+        val answers = ask() != Answer.None
+        if (!answers && !isShown) {
+            setUser(null, Status.DOWN)
+            wake()
+        }
+        return answers
+    }
+
     /** Ends everything this server does here (logged out); what's on the device stays. */
     fun close() {
         scope.cancel()

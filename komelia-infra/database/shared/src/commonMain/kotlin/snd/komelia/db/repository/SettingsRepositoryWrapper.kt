@@ -222,6 +222,12 @@ class SettingsRepositoryWrapper(
         return wrapper.state.map { it.useNewLookups }.distinctUntilChanged()
     }
 
+    override fun getOldServersTold(): Flow<Set<String>> =
+        wrapper.state.map { it.oldServersTold }.distinctUntilChanged()
+
+    override suspend fun addOldServerTold(url: String) =
+        wrapper.transform { it.copy(oldServersTold = it.oldServersTold + url) }
+
     override suspend fun putUseNewLookups(use: Boolean) {
         wrapper.transform { it.copy(useNewLookups = use) }
     }

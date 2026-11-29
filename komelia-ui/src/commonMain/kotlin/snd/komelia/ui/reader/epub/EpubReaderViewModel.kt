@@ -45,6 +45,12 @@ class EpubReaderViewModel(
     /** fork: whether the book opens from a downloaded copy; null until worked out. */
     val loadingLocalCopy = MutableStateFlow<Boolean?>(null)
 
+    /** Loads again after a failure. */
+    suspend fun reload(navigator: Navigator) {
+        if (state.value is LoadState.Error) mutableState.value = LoadState.Uninitialized
+        initialize(navigator)
+    }
+
     suspend fun initialize(navigator: Navigator) {
         when (val state = state.value) {
             LoadState.Loading, is LoadState.Error -> {}

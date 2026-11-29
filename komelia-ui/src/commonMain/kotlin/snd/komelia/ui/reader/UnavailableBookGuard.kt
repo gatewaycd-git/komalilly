@@ -15,6 +15,8 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_ok
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_unavailable_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_unavailable_downloaded_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_unavailable_message
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_unavailable_message_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_unavailable_title
@@ -36,6 +38,11 @@ class UnavailableBookGuard(private val actions: ServerHeartbeatState?) {
     var canGoOffline by mutableStateOf(false)
         private set
 
+    /** The book is on the device; only its server being away keeps it from opening. */
+    var downloaded by mutableStateOf(false)
+        private set
+    private var triedAgain = false
+
     /** Whether the book can't be opened right now; shows the dialog if so. Checks before loading anything. */
     suspend fun blocks(bookId: KomgaBookId): Boolean {
         val actions = actions ?: return false
@@ -44,9 +51,21 @@ class UnavailableBookGuard(private val actions: ServerHeartbeatState?) {
         return true
     }
 
-    /** Shows the dialog when a reader's load failed because the server is unreachable. */
-    suspend fun onLoadError(error: Throwable) {
-        if (actions != null && isServerUnreachable(error)) show()
+    /**
+     * A reader's load failed. With the server unreachable: a downloaded book is opened again from the device (its
+     * server had just gone away and wasn't known to be down yet); otherwise the dialog says what can be done.
+     */
+    suspend fun onLoadError(bookId: KomgaBookId, error: Throwable, reload: suspend () -> Unit) {
+        val actions = actions ?: return
+        if (!isServerUnreachable(error)) return
+        downloaded = actions.isLocal(bookId)
+        if (downloaded && !triedAgain) {
+            triedAgain = true
+            if (actions.otherServerAnswersNow(bookId) == null) actions.waitForCopyOrServer()
+            reload()
+            return
+        }
+        show()
     }
 
     fun hide() {
@@ -86,8 +105,12 @@ fun UnavailableBookDialog(guard: UnavailableBookGuard, onBack: () -> Unit) {
         text = {
             Text(
                 stringResource(
-                    if (guard.canGoOffline) Res.string.reader_unavailable_message_offline
-                    else Res.string.reader_unavailable_message
+                    when {
+                        guard.downloaded && guard.canGoOffline -> Res.string.reader_unavailable_downloaded_offline
+                        guard.downloaded -> Res.string.reader_unavailable_downloaded
+                        guard.canGoOffline -> Res.string.reader_unavailable_message_offline
+                        else -> Res.string.reader_unavailable_message
+                    }
                 )
             )
         },

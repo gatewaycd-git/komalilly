@@ -113,6 +113,10 @@ interface CommonSettingsRepository {
     fun getUseNewLookups(): Flow<Boolean>
     suspend fun putUseNewLookups(use: Boolean)
 
+    /** The addresses of servers the user was told are older than Komga 1.26.0: said once, not at every start. */
+    fun getOldServersTold(): Flow<Set<String>>
+    suspend fun addOldServerTold(url: String)
+
     /** Plain (unencrypted) http:// addresses may be used (off by default; this device's own addresses always may). */
     fun getAllowPlainHttp(): Flow<Boolean>
     suspend fun putAllowPlainHttp(allow: Boolean)

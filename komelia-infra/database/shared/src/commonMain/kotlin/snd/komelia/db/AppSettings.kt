@@ -70,6 +70,7 @@ data class AppSettings(
     val lastOpenedBookId: String? = null,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
+    val oldServersTold: Set<String> = emptySet(),
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */
     val allowPlainHttp: Boolean = false,
     /** fork: up to 256 MB of covers kept on the device instead of 64 MB (V43). */

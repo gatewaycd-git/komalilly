@@ -29,10 +29,12 @@ class LookupsIntegrationTest {
         .build()
     private var useNew = true
     private var oldServerNotices = 0
+    private var address = "http://one"
     private val api = RemoteReferentialApi(
         referentialClient = clients.referentialClient(),
         ktor = clients.ktor(),
         useNewLookups = { useNew },
+        serverUrl = { address },
         onOldServer = { oldServerNotices++ },
     )
 
@@ -97,6 +99,39 @@ class LookupsIntegrationTest {
         assertEquals(1, oldServerNotices, "one notice, not one per lookup")
         // asked for v2 once, got "not found", and did not ask again
         assertEquals(1, lookupRequests().count { it.startsWith("/api/v2/") })
+    }
+
+    /** The setting is for all servers: off for an old one, a Komga 2.0 beside it still has to work. */
+    @Test
+    fun switchedOffAKomga2WithoutTheOldLookupsIsAskedTheNewOnes() = runBlocking {
+        useNew = false
+        komga.hasOldLookups = false
+
+        assertEquals(expected, allLookups())
+        assertEquals(0, oldServerNotices, "it isn't old")
+        assertEquals(1, lookupRequests().count { it.startsWith("/api/v1/") }, "asked for v1 once")
+    }
+
+    @Test
+    fun whatOneServerLacksSaysNothingAboutTheNextOneShown() = runBlocking {
+        komga.hasNewLookups = false
+        api.getGenres()
+        address = "http://two"
+        komga.hasNewLookups = true
+        komga.hasOldLookups = false
+
+        assertEquals(expected, allLookups())
+    }
+
+    @Test
+    fun anUpgradedServerOrASwitchFlippedBothWaysKeepsWorking() = runBlocking {
+        komga.hasNewLookups = false
+        api.getGenres()
+        useNew = false
+        api.getGenres()
+        useNew = true
+        assertEquals(expected, allLookups())
+        assertEquals(1, oldServerNotices)
     }
 
     @Test
