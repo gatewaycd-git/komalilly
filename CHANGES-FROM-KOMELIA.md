@@ -1106,8 +1106,8 @@ automated tests, they are named.
   servers. …"). "Add to collection" offers the series' own server's. A server that doesn't answer is left out. Search
   covers every server and says when one's results come from the copy on this device. Edit tools, menus, scanning and
   Find details ask whether you're an admin on the server the book, series or library is on; libraries are added to, and
-  their folders picked on, the server named. The admin pages (settings, users, media, sign-ins, announcements) are for
-  a given server. The cards' "Switch to" is gone: every server is shown at once. Tests: `SeveralServersListsTest`
+  their folders picked on, the server named. A server's settings (general, users, media, sign-ins, announcements) fold out of
+  its card in Accounts & libraries, for its admins, and name the server; Settings has no Server section any more. The cards' "Switch to" is gone: every server is shown at once. Tests: `SeveralServersListsTest`
   (collections and read lists listed, paged, opened, changed, made, refused, a server down), `TwoServersTest` (shared
   set-up, split off `SeveralServersRoutingTest`).
 - **Several servers, step 6: settings.** Accounts & libraries has a card per Komga server signed in to, by name, with

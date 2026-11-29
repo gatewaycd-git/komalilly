@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
+import cafe.adriel.voyager.core.screen.ScreenKey
 import snd.komelia.ui.settings.server.ServerAdminPage
 import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
@@ -25,7 +26,10 @@ import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.settings.SettingsScreenContainer
 
-class MediaAnalysisScreen : Screen {
+/** [serverUrl] (fork): the server it's about; null: the one shown. */
+class MediaAnalysisScreen(private val serverUrl: String? = null) : Screen {
+    override val key: ScreenKey = "MediaAnalysisScreen$serverUrl"
+
     @Composable
     @OptIn(InternalVoyagerApi::class)
     override fun Content() {
@@ -33,8 +37,8 @@ class MediaAnalysisScreen : Screen {
         val viewModelFactory = LocalViewModelFactory.current
 
         SettingsScreenContainer(stringResource(Res.string.settings_media_analysis_title)) {
-            ServerAdminPage { server ->
-                val vm = rememberScreenModel(server) { viewModelFactory.getMediaAnalysisViewModel(server) }
+            ServerAdminPage(serverUrl) {
+                val vm = rememberScreenModel(serverUrl) { viewModelFactory.getMediaAnalysisViewModel(serverUrl) }
                 LaunchedEffect(vm) { vm.initialize() }
                 when (val state = vm.state.collectAsState().value) {
                     Uninitialized, Loading -> LoadingMaxSizeIndicator()

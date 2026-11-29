@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
+import cafe.adriel.voyager.core.screen.ScreenKey
 import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,15 +22,18 @@ import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.settings.SettingsScreenContainer
 import snd.komga.client.settings.KomgaThumbnailSize
 
-class ServerSettingsScreen : Screen {
+/** [serverUrl] (fork): the server it's about; null: the one shown. */
+class ServerSettingsScreen(private val serverUrl: String? = null) : Screen {
+    override val key: ScreenKey = "ServerSettingsScreen$serverUrl"
+
 
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
 
         SettingsScreenContainer(stringResource(Res.string.settings_server)) {
-            ServerAdminPage { server ->
-                val vm = rememberScreenModel(server) { viewModelFactory.getServerSettingsViewModel(server) }
+            ServerAdminPage(serverUrl) {
+                val vm = rememberScreenModel(serverUrl) { viewModelFactory.getServerSettingsViewModel(serverUrl) }
                 LaunchedEffect(vm) { vm.initialize() }
                 val state = vm.state.collectAsState().value
                 when (state) {

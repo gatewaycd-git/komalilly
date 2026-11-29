@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import androidx.compose.runtime.remember
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.runtime.getValue
@@ -79,12 +80,8 @@ fun visibleSections(vm: SettingsNavigationViewModel): List<SettingsSection> {
     val offline = vm.offline.collectAsState().value
     val offlineAvailable = LocalOfflineAvailable.current
     val findDetailsAvailable = snd.komelia.ui.LocalFindDetailsAvailable.current
-    // fork (several servers, step 7): an admin on any server
-    val adminServers = LocalViewModelFactory.current.serverAdmin.servers.collectAsState(emptyList()).value
-    val isAdmin = adminServers.isNotEmpty() || (user?.roleAdmin() ?: true)
     return SettingsSection.entries.filter {
         when (it) {
-            SettingsSection.SERVER -> isAdmin && !offline
             SettingsSection.OFFLINE -> offlineAvailable
             SettingsSection.FIND_DETAILS -> findDetailsAvailable
             else -> true
@@ -168,7 +165,6 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
             listOfNotNull(komga, local).joinToString(" · ").ifEmpty { fallback }
         }
 
-        SettingsSection.SERVER -> stringResource(Res.string.settings_sum_server)
         SettingsSection.ADVANCED -> stringResource(Res.string.settings_sum_advanced)
     }
 }
@@ -223,7 +219,6 @@ private fun SectionGroups(
             SettingsSection.READING, SettingsSection.OFFLINE,
         ),
         Res.string.settings_group_content to listOf(SettingsSection.ACCOUNT, SettingsSection.FIND_DETAILS),
-        Res.string.settings_group_server to listOf(SettingsSection.SERVER),
         Res.string.settings_section_advanced to listOf(SettingsSection.ADVANCED),
     )
     groups.forEach { (label, members) ->
@@ -267,6 +262,8 @@ private fun SearchHits(query: String, sections: List<SettingsSection>, onOpen: (
 
 @Composable
 private fun searchIndex(): List<SearchEntry> {
+    val factory = LocalViewModelFactory.current
+    val isServerAdmin = remember { factory.getAdminServers() }.collectAsState(emptySet()).value.isNotEmpty()
     fun e(section: SettingsSection, vararg labels: String) = labels.map { SearchEntry(section, it) }
     return buildList {
         addAll(e(SettingsSection.APPEARANCE, stringResource(Res.string.settings_navigation_appearance),
@@ -311,7 +308,9 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.settings_navigation_log_out),
             stringResource(Res.string.settings_use_new_lookups),
             stringResource(Res.string.accounts_plain_http)))
-        addAll(e(SettingsSection.SERVER, stringResource(Res.string.settings_navigation_server_general),
+        // a server's settings are on its card, for its admins
+        if (isServerAdmin) addAll(e(SettingsSection.ACCOUNT,
+            stringResource(Res.string.settings_navigation_server_settings),
             stringResource(Res.string.settings_navigation_server_users), stringResource(
                 Res.string.settings_navigation_server_media_management
             ),
@@ -452,12 +451,10 @@ fun HubPanel(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun SectionRow(section: SettingsSection, summary: String, selected: Boolean, onClick: () -> Unit) {
-    val badge = if (section == SettingsSection.SERVER) stringResource(Res.string.settings_badge_admin) else null
     HubRow(
         title = stringResource(section.title),
         description = summary,
         icon = section.icon,
-        badge = badge,
         selected = selected,
         onClick = onClick,
     )

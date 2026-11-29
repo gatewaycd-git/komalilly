@@ -44,7 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
@@ -63,8 +62,6 @@ import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.settings.SettingsScreenContainer
 import snd.komelia.ui.settings.account.AccountSettingsScreen
-import snd.komelia.ui.settings.analysis.MediaAnalysisScreen
-import snd.komelia.ui.settings.announcements.AnnouncementsScreen
 import snd.komelia.ui.settings.authactivity.AuthenticationActivityScreen
 import snd.komelia.ui.settings.epub.EpubReaderSettingsContent
 import snd.komelia.ui.settings.imagereader.ImageReaderSettingsContent
@@ -76,8 +73,6 @@ import snd.komelia.ui.settings.offline.downloads.OfflineDownloadsContent
 import snd.komelia.ui.settings.offline.logs.OfflineLogsContent
 import snd.komelia.ui.settings.offline.storage.StorageScreen
 import snd.komelia.ui.settings.offline.users.OfflineUserSettingsContent
-import snd.komelia.ui.settings.server.ServerSettingsScreen
-import snd.komelia.ui.settings.users.UsersScreen
 import snd.komelia.updates.AppVersion
 import snd.webview.webviewIsAvailable
 import kotlin.math.roundToInt
@@ -448,61 +443,6 @@ class AccountHubScreen : Screen {
                 buttonConfirmColor = MaterialTheme.colorScheme.errorContainer,
                 onDialogConfirm = vm::logout,
                 onDialogDismiss = { confirmLogout = false },
-            )
-        }
-    }
-}
-
-// ---------------------------------------------------------------- Server (admins)
-
-/** Server administration (Komf greyed out for now), one level down from the hub. */
-class ServerHubScreen : Screen {
-    @Composable
-    override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
-        val vm = rememberSettingsVm()
-        LaunchedEffect(Unit) { vm.initialize() }
-        SettingsScreenContainer(stringResource(Res.string.settings_section_server)) {
-            HubGroup {
-                HubRow(
-                    stringResource(Res.string.settings_navigation_server_general),
-                    onClick = { navigator.push(ServerSettingsScreen()) }
-                )
-                RowDivider()
-                HubRow(
-                    stringResource(Res.string.settings_navigation_server_users),
-                    onClick = { navigator.push(UsersScreen()) }
-                )
-                RowDivider()
-                HubRow(
-                    stringResource(Res.string.settings_navigation_server_media_management),
-                    onClick = { navigator.push(MediaAnalysisScreen()) },
-                    value = if (vm.hasMediaErrors) "!" else null,
-                )
-                RowDivider()
-                HubRow(
-                    stringResource(Res.string.settings_navigation_server_auth_activity),
-                    onClick = { navigator.push(AuthenticationActivityScreen(false)) }
-                )
-                RowDivider()
-                HubRow(
-                    stringResource(Res.string.settings_navigation_announcements),
-                    onClick = { navigator.push(AnnouncementsScreen()) }
-                )
-            }
-            // fork: Komf (series details from online catalogues, a separate server) is left for a later version;
-            // its section shows greyed out and can't be opened (its screens are still in the code)
-            Column(Modifier.alpha(0.38f)) {
-                GroupLabel(stringResource(Res.string.settings_navigation_komf_settings))
-                HubGroup {
-                    HubRow(stringResource(Res.string.settings_navigation_komf_connection), onClick = null)
-                }
-            }
-            Text(
-                stringResource(Res.string.settings_komf_future),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
             )
         }
     }

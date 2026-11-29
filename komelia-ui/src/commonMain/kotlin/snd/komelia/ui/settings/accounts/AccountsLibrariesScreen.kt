@@ -448,6 +448,11 @@ private fun KomgaCard(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             KomgaCardHeader(state, colour, actions)
             KomgaCardLibraries(vm, state, colour, wide)
+            if (state.isAdmin && !state.offline && state.trouble == null) ServerAdminSection(
+                serverUrl = state.url,
+                hasMediaErrors = state.url in vm.mediaErrors.collectAsState().value,
+                onOpened = { vm.checkMedia(state.url) },
+            )
             if (actions.onPlainHttpOff != null) PlainHttpRow(actions.onPlainHttpOff)
             KomgaCardButtons(state, actions) { vm.scanAll(state.url) }
         }

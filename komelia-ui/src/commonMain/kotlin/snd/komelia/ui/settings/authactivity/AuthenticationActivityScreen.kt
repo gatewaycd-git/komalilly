@@ -29,7 +29,7 @@ class AuthenticationActivityScreen(val forMe: Boolean, private val serverUrl: St
     override fun Content() {
         SettingsScreenContainer(stringResource(Res.string.settings_auth_activity_title)) {
             if (forMe) Activity(serverUrl)
-            else ServerAdminPage { server -> Activity(server) }
+            else ServerAdminPage(serverUrl) { Activity(serverUrl) }
         }
     }
 

@@ -6,7 +6,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.*
 import snd.komelia.ui.settings.accounts.AccountsLibrariesScreen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ManageSearch
@@ -26,9 +25,9 @@ enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
     OFFLINE(Icons.Default.Download, Res.string.settings_section_offline),
     // fork: looking up series details online (desktop and Android)
     FIND_DETAILS(Icons.Default.ManageSearch, Res.string.find_details_title),
-    // fork: Account and Local libraries in one (Accounts & libraries); the Account page is a button on the Komga card
+    // fork: Account and Local libraries in one (Accounts & libraries); the Account page is a button on the Komga card,
+    // and a server's settings fold out of it (several servers, step 7; they were a section here)
     ACCOUNT(Icons.Default.Person, Res.string.accounts_libraries_title),
-    SERVER(Icons.Default.Dns, Res.string.settings_section_server),
     ADVANCED(Icons.Default.Science, Res.string.settings_section_advanced);
 
     fun screen(): Screen = when (this) {
@@ -38,7 +37,6 @@ enum class SettingsSection(val icon: ImageVector, val title: StringResource) {
         OFFLINE -> DownloadsOfflineSettingsScreen()
         FIND_DETAILS -> snd.komelia.ui.settings.finddetails.FindDetailsSettingsScreen()
         ACCOUNT -> AccountsLibrariesScreen()
-        SERVER -> ServerHubScreen()
         ADVANCED -> AdvancedSettingsScreen()
     }
 }

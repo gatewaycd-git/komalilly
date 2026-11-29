@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.accounts
 
+import kotlinx.coroutines.flow.update
+import snd.komga.client.book.KomgaMediaStatus
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +53,7 @@ class AccountsLibrariesViewModel(
     private val taskEmitter: OfflineTaskEmitter?,
     private val connections: ServerConnections? = null,
     private val heartbeat: ServerHeartbeat? = null,
+    private val bookApiOf: (serverUrl: String) -> KomgaBookApi = { bookApi },
 ) : ScreenModel {
     /** The Komga (or downloaded) libraries, switched off ones included; local libraries have their own cards. */
     val librariesByServer: StateFlow<Map<String, List<KomgaLibrary>>> =
@@ -65,6 +68,27 @@ class AccountsLibrariesViewModel(
     /** Whether the server shown refuses the sign-in. */
     val shownNeedsSignIn: StateFlow<Boolean> =
         (heartbeat?.state?.map { it.signInNeeded } ?: flowOf(false)).stateIn(screenModelScope, Eagerly, false)
+
+    /** Servers with books that can't be read; looked at when a card's server settings are opened. */
+    private val mutableMediaErrors = MutableStateFlow<Set<String>>(emptySet())
+    val mediaErrors = mutableMediaErrors.asStateFlow()
+
+    fun checkMedia(serverUrl: String) = screenModelScope.launch {
+        // only a mark: without an answer there is none, and the page itself says what's wrong
+        runCatching {
+            bookApiOf(serverUrl).getBookList(
+                allOfBooks {
+                    anyOf {
+                        mediaStatus { isEqualTo(KomgaMediaStatus.ERROR) }
+                        mediaStatus { isEqualTo(KomgaMediaStatus.UNSUPPORTED) }
+                    }
+                },
+                null, KomgaPageRequest(size = 0),
+            ).totalElements > 0
+        }.onSuccess { found ->
+            mutableMediaErrors.update { if (found) it + serverUrl else it - serverUrl }
+        }
+    }
 
     /** "Try again" on a card: every server is asked now. */
     fun askAgain() {

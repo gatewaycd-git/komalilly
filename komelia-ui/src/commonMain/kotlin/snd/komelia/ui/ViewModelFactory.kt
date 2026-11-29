@@ -1,12 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
-import snd.komelia.ui.settings.server.ServerAdminState
 import kotlinx.coroutines.flow.flow
 import snd.komelia.ServerLibraries
 import snd.komelia.api.RemoteUserApi
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.offline.server.ServerConnection
+import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsSheetViewModel.SaveBlock as FindDetailsBlock
 import kotlinx.coroutines.flow.stateIn
@@ -663,16 +663,14 @@ class ViewModelFactory(
         )
     }
 
-    /** fork (several servers, step 7): the servers you're an admin on, and the one the admin pages are on */
-    val serverAdmin by lazy {
-        val connections = dependencies.offlineDependencies?.serverConnections
-        ServerAdminState(
-            admins = connections?.accounts?.map { all -> all.filterValues { it.roleAdmin() }.keys }
-                ?: flowOf(emptySet()),
-            saved = dependencies.offlineDependencies?.savedServers?.all ?: flowOf(emptyList()),
-            shownUrl = { dependencies.komgaSharedState.serverUrl.value },
-        )
-    }
+    /** fork (several servers, step 7): the servers signed in to, and the addresses of those you're an admin on */
+    fun getSignedInServers(): Flow<List<OfflineMediaServer>> =
+        (dependencies.offlineDependencies?.savedServers?.all ?: flowOf(emptyList()))
+            .map { all -> all.filter { it.signedIn } }
+
+    fun getAdminServers(): Flow<Set<String>> =
+        dependencies.offlineDependencies?.serverConnections?.accounts
+            ?.map { all -> all.filterValues { it.roleAdmin() }.keys } ?: flowOf(emptySet())
 
     /** The API of the server at [url]; the app's own for the one shown (or none given). */
     private fun apiOf(url: String?): KomgaApi = url?.let { dependencies.apiOfServer(it) } ?: komgaApi
@@ -743,6 +741,7 @@ class ViewModelFactory(
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
         connections = dependencies.offlineDependencies?.serverConnections,
         heartbeat = dependencies.serverHeartbeat,
+        bookApiOf = { url -> apiOf(url).bookApi },
     )
 
     fun getLocalLibrariesViewModel(): LocalLibrariesViewModel {
