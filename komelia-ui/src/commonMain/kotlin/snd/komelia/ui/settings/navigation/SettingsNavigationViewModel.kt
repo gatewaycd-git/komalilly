@@ -207,11 +207,13 @@ class SettingsNavigationViewModel(
 
     /** fork (several servers, step 6): the sign-in ran out: the form with [server]'s address filled in. */
     fun signInAgain(server: OfflineMediaServer) {
+        komgaSharedState.leaveForSignIn()
         rootNavigator.replaceAll(LoginScreen(addingServer = true, signInTo = server))
     }
 
     /** "Add another Komga server": the sign-in form, empty; the server used now stays signed in. */
     fun addServer() {
+        komgaSharedState.leaveForSignIn()
         rootNavigator.replaceAll(LoginScreen(addingServer = true))
     }
 

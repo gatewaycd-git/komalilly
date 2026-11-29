@@ -76,6 +76,13 @@ class KomgaAuthenticationState(
         }
     }
 
+    /**
+     * fork (several servers, step 6): for the sign-in form. While the server shown doesn't answer or refuses its
+     * sign-in, everything is read from the device; a sign-in has to ask the server, so that ends first (the server
+     * check stops with the sign-in). Back on the form signs in to the one used before again.
+     */
+    fun leaveForSignIn() = reset()
+
     fun reset() {
         signInFlow.value = null
         currentUserFlow.value = null

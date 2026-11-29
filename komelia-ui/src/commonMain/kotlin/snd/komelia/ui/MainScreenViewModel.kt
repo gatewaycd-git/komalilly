@@ -93,6 +93,8 @@ class MainScreenViewModel(
     /** fork (several servers, step 4): which server each library is on, and how the servers are doing */
     itemOwners: ItemOwners? = null,
     serverConnections: ServerConnections? = null,
+    /** fork (several servers, step 6): before the sign-in form opens (see KomgaAuthenticationState.leaveForSignIn) */
+    private val leaveForSignIn: () -> Unit = {},
 ) : ScreenModel {
     /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
     val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
@@ -148,10 +150,18 @@ class MainScreenViewModel(
     }.stateIn(screenModelScope, SharingStarted.Eagerly, ServersInTrouble())
 
     /** "Sign in" on the bar: the first server whose sign-in ran out. */
-    fun serverToSignInTo(): OfflineMediaServer? {
+    private fun serverToSignInTo(): OfflineMediaServer? {
         val others = serverTroubles.value.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
         val urls = if (shownNeedsSignIn.value) others + serverUrl.value else others
         return savedServerStates.value.filter { it.url in urls }.minByOrNull { it.name ?: it.url }
+    }
+
+    /** "Sign in" on the bar: the form with that server's address filled in. */
+    fun signInAgain() {
+        val server = serverToSignInTo() ?: return
+        val root = navigator.parent ?: return
+        leaveForSignIn()
+        root.replaceAll(LoginScreen(addingServer = true, signInTo = server))
     }
 
     /** "Try again" on the bar: every server is asked now. */

@@ -1112,7 +1112,9 @@ automated tests, they are named.
 - **A sign-in that ran out is said, with Sign in.** The server shown refusing its sign-in (it expired, or the password
   was changed) gave raw 401 pages; at start-up the welcome page, also with another server fine. Now the bar names it
   with a Sign in button (address and name filled in), its books come from the device, and the app opens on another
-  server. Tests: `ServerHeartbeatTest`.
+  server. The sign-in form asks the server itself: while the
+  app read from the device it asked the device, and signing in again (or adding a server) did nothing.
+  Tests: `ServerHeartbeatTest`.
 - **Errors in plain words.** Error pages, notices, sign-in, downloads and settings pages showed requests, servers' raw
   replies and class names. They now say what it means ("This isn't on the server any more.", "That doesn't look like a
   server address. …"), with the error as it is behind "Details" on pages. Test: `ErrorKindTest`. Home's Continue

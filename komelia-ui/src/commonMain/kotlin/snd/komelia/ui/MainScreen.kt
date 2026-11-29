@@ -103,7 +103,6 @@ import snd.komelia.ui.topbar.OfflineBanner
 import snd.komelia.ui.topbar.ServerDownBanner
 import snd.komelia.ui.topbar.ServersInTrouble
 import snd.komelia.ui.topbar.ServersInTroubleBar
-import snd.komelia.ui.login.LoginScreen
 
 class MainScreen(
     private val defaultScreen: Screen = HomeScreen()
@@ -258,7 +257,7 @@ class MainScreen(
                             onGoOnline = vm::goOnline,
                         )
                     } else if (vm.barNamesServers.collectAsState().value) {
-                        ServersInTroubleBanner(vm, navigator)
+                        ServersInTroubleBanner(vm)
                     } else if (vm.reconnecting.collectAsState().value) {
                         ReconnectingBanner(
                             switchesToDownloads = vm.canGoOffline.collectAsState().value &&
@@ -270,7 +269,7 @@ class MainScreen(
                             showingDownloads = vm.showingDownloads.collectAsState().value,
                             onGoOffline = vm::showOfflineOffer,
                         )
-                    } else ServersInTroubleBanner(vm, navigator)
+                    } else ServersInTroubleBanner(vm)
                     if (railNavigation) {
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
                     } else {
@@ -325,14 +324,14 @@ class MainScreen(
 
     /** Names the servers that don't answer while another does, so it's clear why their books are greyed out. */
     @Composable
-    private fun ServersInTroubleBanner(vm: MainScreenViewModel, navigator: Navigator) {
+    private fun ServersInTroubleBanner(vm: MainScreenViewModel) {
         val servers = vm.serversInTrouble.collectAsState().value
         var dismissed by remember { mutableStateOf<ServersInTrouble?>(null) }
         if (servers.isEmpty || servers == dismissed) return
         ServersInTroubleBar(
             servers = servers,
             onTryAgain = vm.askServersAgain,
-            onSignIn = { vm.serverToSignInTo()?.let { navigator.parent?.replaceAll(LoginScreen(true, it)) } },
+            onSignIn = vm::signInAgain,
             onDismiss = { dismissed = servers },
         )
     }
