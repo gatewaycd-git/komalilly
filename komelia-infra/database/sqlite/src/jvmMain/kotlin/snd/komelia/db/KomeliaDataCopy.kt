@@ -195,9 +195,14 @@ class KomeliaDataCopy(
 
     private fun <T> lockFile(action: () -> T): T {
         val file = new.resolve("copying.lock")
-        return FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
-            channel.lock().use { action() }
-        }.also { runCatching { file.deleteIfExists() } }
+        return try {
+            FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
+                channel.lock().use { action() }
+            }
+        } finally {
+            // in use by another window that waits: that one deletes it
+            runCatching { file.deleteIfExists() }
+        }
     }
 
     private fun open(file: Path, readOnly: Boolean = false): Connection {

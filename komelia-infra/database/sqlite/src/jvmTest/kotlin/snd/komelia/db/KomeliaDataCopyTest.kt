@@ -82,6 +82,7 @@ class KomeliaDataCopyTest {
         assertFalse(new.resolve("komelia.sqlite").exists())
         assertFalse(new.resolve("offline.sqlite").exists())
         assertFalse(new.resolve("copying-from-komelia").exists())
+        assertFalse(new.resolve("copying.lock").exists())
     }
 
     @Test
