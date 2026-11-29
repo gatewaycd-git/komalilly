@@ -58,9 +58,9 @@ class OtherServerApis(
         .filter { !it.isShown && it.user.value != null }
         .associate { it.url to onlineApi(it) }
 
-    /** The server at [url] itself, whether it answers or not; null for the one shown. */
-    fun onlineApiOf(url: String): KomgaApi? =
-        connections.all.value[url]?.takeUnless { it.isShown }?.let { onlineApi(it) }
+    /** The server at [url] itself, whether it answers or not; null for the one shown, unless [shownToo]. */
+    fun onlineApiOf(url: String, shownToo: Boolean = false): KomgaApi? =
+        connections.all.value[url]?.takeIf { shownToo || !it.isShown }?.let { onlineApi(it) }
 
     override suspend fun byUrl(url: String): KomgaApi? {
         val connection = connections.all.value[url]?.takeUnless { it.isShown } ?: return null

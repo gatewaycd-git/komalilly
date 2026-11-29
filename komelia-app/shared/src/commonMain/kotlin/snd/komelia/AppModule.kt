@@ -517,7 +517,8 @@ abstract class AppModule {
                 baseUrl.first { it == url }
             },
             forgetSignIn = { url -> sessions.forget(url) },
-            apiOfServer = { url -> others?.onlineApiOf(url) },
+            // the server's own pages (users, problem books...) ask it, never the device (whose lists mix every server)
+            apiOfServer = { url -> others?.onlineApiOf(url, shownToo = !isOffline.value) },
             listOwners = listOwners,
         )
         afterInit(dependencies)
@@ -677,7 +678,6 @@ abstract class AppModule {
         return if (lookup == null) this else LocalRoutingApi(this, local, lookup, device, others)
     }
 
-    protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder
     /** fork (several servers): everything is read from the downloads, those of every server signed in to. */
     private fun KomgaApi.routedOffline(offline: OfflineDependencies, lookup: LocalLibraryLookup?): KomgaApi {
         val together = offline.offlineTogether
@@ -692,6 +692,7 @@ abstract class AppModule {
         )
     }
 
+    protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder
     protected abstract suspend fun createReaderImageFactory(
         imageDecoder: KomeliaImageDecoder,
         pipeline: ImageProcessingPipeline,

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
 import androidx.compose.runtime.getValue
@@ -37,8 +38,11 @@ class MediaAnalysisViewModel(
                 mutableState.value = LoadState.Loading
                 val pageResponse = bookApi.getBookList(
                     conditionBuilder = allOfBooks {
-                        mediaStatus { isEqualTo(KomgaMediaStatus.ERROR) }
-                        mediaStatus { isEqualTo(KomgaMediaStatus.UNSUPPORTED) }
+                        // fork: either one (a book has one status, so asking for both at once found nothing, ever)
+                        anyOf {
+                            mediaStatus { isEqualTo(KomgaMediaStatus.ERROR) }
+                            mediaStatus { isEqualTo(KomgaMediaStatus.UNSUPPORTED) }
+                        }
                     },
 //                    KomgaBookQuery(mediaStatus = listOf(KomgaMediaStatus.ERROR, KomgaMediaStatus.UNSUPPORTED)),
                     pageRequest = KomgaPageRequest(pageIndex = page - 1, size = pageLoadSize)

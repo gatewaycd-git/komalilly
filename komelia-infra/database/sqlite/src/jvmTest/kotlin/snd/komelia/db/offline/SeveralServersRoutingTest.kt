@@ -102,6 +102,21 @@ class SeveralServersRoutingTest : TwoServersTest() {
     }
 
     @Test
+    fun aServersOwnPagesListOnlyItsBooksTheShownOnesToo() = runBlocking<Unit> {
+        bothReady()
+
+        val homes = checkNotNull(others.onlineApiOf(home.url, shownToo = true)).bookApi.getBookList(allOfBooks { })
+        val friends = checkNotNull(others.onlineApiOf(friend.url)).bookApi.getBookList(allOfBooks { })
+
+        assertEquals(listOf("home-b1"), homes.content.map { it.id.value })
+        assertEquals(listOf("friend-b1"), friends.content.map { it.id.value })
+        assertEquals(null, others.onlineApiOf(home.url))
+        home.switchOff()
+        val page = runCatching { others.onlineApiOf(home.url, shownToo = true)!!.bookApi.getBookList(allOfBooks { }) }
+        assertTrue(page.isFailure, "a server that's down has no answer, not the device's")
+    }
+
+    @Test
     fun theFiltersOfAnotherServersLibraryAreItsOwn() = runBlocking<Unit> {
         bothReady()
 
@@ -281,21 +296,6 @@ class SeveralServersRoutingTest : TwoServersTest() {
         assertEquals("Garden Walls", down.seriesApi.getOneSeries(KomgaSeriesId("home-ser")).metadata.title)
     }
 
-    @Test
-    fun whetherAnotherServerAnswersFollowsIt() = runBlocking<Unit> {
-        bothReady()
-        assertTrue(connections.othersAnswer.first())
-        assertEquals(false, connections.isOtherServerDown(friendBookId))
-        assertEquals(null, connections.isOtherServerDown(KomgaBookId("home-b1")))
-
-        friend.switchOff()
-        env.eventually("no other answers") { !connections.othersAnswer.first() }
-        assertEquals(true, connections.isOtherServerDown(friendBookId))
-
-        friend.switchOn()
-        env.eventually("it answers again") { connections.othersAnswer.first() }
-    }
-
     // ------------------------------------------------------------------------------- offline mode, every server's
 
     /** A book of each downloaded, then offline as the account on [home]. */
@@ -399,6 +399,21 @@ class SeveralServersRoutingTest : TwoServersTest() {
         env.eventually("read as the friend's account") {
             offlineMode().bookApi.getBookList(allOfBooks { }).content.map { it.id.value } == listOf("friend-b1")
         }
+    }
+
+    @Test
+    fun whetherAnotherServerAnswersFollowsIt() = runBlocking<Unit> {
+        bothReady()
+        assertTrue(connections.othersAnswer.first())
+        assertEquals(false, connections.isOtherServerDown(friendBookId))
+        assertEquals(null, connections.isOtherServerDown(KomgaBookId("home-b1")))
+
+        friend.switchOff()
+        env.eventually("no other answers") { !connections.othersAnswer.first() }
+        assertEquals(true, connections.isOtherServerDown(friendBookId))
+
+        friend.switchOn()
+        env.eventually("it answers again") { connections.othersAnswer.first() }
     }
 
     @Test
