@@ -1,8 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.cards.screenCardWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +42,8 @@ class CollectionScreen(val collectionId: KomgaCollectionId) : ReloadableScreen {
 
         val navigator = LocalNavigator.currentOrThrow
 
-        when (vm.state.collectAsState().value) {
+        val reloadScope = rememberCoroutineScope()
+        when (val state = vm.state.collectAsState().value) {
             Uninitialized -> LoadingMaxSizeIndicator()
             is Success, Loading -> {
                 val collection = vm.collection
@@ -74,7 +77,11 @@ class CollectionScreen(val collectionId: KomgaCollectionId) : ReloadableScreen {
                     )
             }
 
-            is Error -> Text("Error")
+            is Error -> ErrorContent(
+                state.exception,
+                onReload = { reloadScope.launch { vm.reload() } },
+                onExit = { navigator.pop() },
+            )
         }
 
         BackPressHandler { navigator.pop() }

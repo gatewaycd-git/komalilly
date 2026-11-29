@@ -75,6 +75,12 @@ class ServerSettingsViewModel(
         }
     }
 
+    /** fork: "Try again" after the settings couldn't be loaded. */
+    fun reload() {
+        mutableState.value = Uninitialized
+        screenModelScope.launch { initialize() }
+    }
+
     suspend fun initialize() {
         if (state.value != Uninitialized) return
         mutableState.value = LoadState.Loading

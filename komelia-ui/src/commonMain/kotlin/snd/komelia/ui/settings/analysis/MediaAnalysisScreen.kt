@@ -1,10 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
+import snd.komelia.ui.common.components.ErrorContent
 import cafe.adriel.voyager.core.screen.ScreenKey
 import snd.komelia.ui.settings.server.ServerAdminPage
-import snd.komelia.ui.error.plainError
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,7 +41,7 @@ class MediaAnalysisScreen(private val serverUrl: String? = null) : Screen {
                 LaunchedEffect(vm) { vm.initialize() }
                 when (val state = vm.state.collectAsState().value) {
                     Uninitialized, Loading -> LoadingMaxSizeIndicator()
-                    is Error -> Text(plainError(state.exception))
+                    is Error -> ErrorContent(state.exception, onReload = { vm.loadPage(1) })
                     is Success -> MediaAnalysisContent(
                         books = vm.books,
                         onBookClick = {

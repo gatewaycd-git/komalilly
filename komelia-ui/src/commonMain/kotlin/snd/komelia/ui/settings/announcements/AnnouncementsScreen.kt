@@ -1,9 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.announcements
 
+import snd.komelia.ui.common.components.ErrorContent
 import cafe.adriel.voyager.core.screen.ScreenKey
 import snd.komelia.ui.settings.server.ServerAdminPage
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import cafe.adriel.voyager.core.model.rememberScreenModel
@@ -36,7 +36,7 @@ class AnnouncementsScreen(private val serverUrl: String? = null) : Screen {
                     is Success -> AnnouncementsContent(result.value.items)
                     LoadState.Uninitialized, Loading -> LoadingMaxSizeIndicator()
 
-                    is Error -> Text("Error")
+                    is Error -> ErrorContent(result.exception, onReload = vm::load)
                 }
             }
         }

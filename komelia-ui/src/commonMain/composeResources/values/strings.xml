@@ -1877,6 +1877,8 @@
     <string name="error_sign_in_refused">Your sign-in to this server has run out. Sign in again to go on.</string>
     <string name="error_page_details">Details</string>
     <string name="error_page_title_sign_in">Sign in again</string>
+    <string name="error_out_of_memory">The Komga server ran out of memory making this. Try again. If it keeps happening, Komga needs more Java memory: that's changed on the server, not in this app (JAVA_TOOL_OPTIONS=-Xmx2g, then restart Komga).</string>
+    <string name="error_out_of_memory_on">%1$s ran out of memory making this. Try again. If it keeps happening, Komga needs more Java memory. That's changed on the %1$s server (%2$s), not in this app: set JAVA_TOOL_OPTIONS=-Xmx2g there and restart Komga.</string>
     <string name="error_not_allowed">Your account on this server isn't allowed to do that.</string>
     <string name="error_not_found">This isn't on the server any more.</string>
     <string name="error_too_large">The server refused this because it's too large.</string>
@@ -1971,9 +1973,9 @@
     <string name="login_still_signed_in">Still signed in on this device</string>
     <string name="looks_from_label">From:</string>
     <string name="accounts_add_server">Another Komga server</string>
-    <string name="accounts_add_server_desc">Sign in to one more server. %1$s stays signed in, and both are shown together.</string>
+    <string name="accounts_add_server_desc">Sign in to one more server. The ones you're signed in to stay, and all are shown together.</string>
     <string name="accounts_log_out_shown_body">Log out of %1$s? Your downloaded books stay on this device, and other servers stay signed in.</string>
-    <string name="accounts_switch_to">Switch to %1$s</string>
+    <string name="accounts_switch_to">Continue with %1$s</string>
     <string name="accounts_log_out_of_body">This forgets the sign-in kept for %1$s on this device. Its name, colour and downloads stay.</string>
     <string name="appearance_details_layout">Series and book details</string>
     <string name="appearance_details_pills">Slim</string>

@@ -14,9 +14,14 @@ import kotlin.test.assertEquals
 
 /** What an error is said to be: never a request, a server's raw reply or a class name on screen. */
 class ErrorKindTest {
-    private fun kindOf(status: Int): ErrorKind {
+    private fun kindOf(status: Int, answer: String = ""): ErrorKind {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/") { it.sendResponseHeaders(status, -1); it.close() }
+        server.createContext("/") { exchange ->
+            val body = answer.encodeToByteArray()
+            exchange.sendResponseHeaders(status, if (body.isEmpty()) -1 else body.size.toLong())
+            if (body.isNotEmpty()) exchange.responseBody.write(body)
+            exchange.close()
+        }
         server.start()
         try {
             val error = runBlocking {
@@ -39,6 +44,16 @@ class ErrorKindTest {
         assertEquals(ErrorKind.TOO_MANY_REQUESTS, kindOf(429))
         assertEquals(ErrorKind.NO_ANSWER, kindOf(500))
         assertEquals(ErrorKind.NO_ANSWER, kindOf(503))
+    }
+
+    @Test
+    fun aServerOutOfMemoryIsToldFromOneThatsDown() {
+        val komga = """{"timestamp":"2026-11-28T12:00:00","status":500,"error":"Internal Server Error",
+            "message":"Handler dispatch failed: java.lang.OutOfMemoryError: Java heap space"}"""
+        assertEquals(ErrorKind.SERVER_OUT_OF_MEMORY, kindOf(500, komga))
+        assertEquals(ErrorKind.SERVER_OUT_OF_MEMORY, kindOf(500, """{"message":"Java heap space"}"""))
+        assertEquals(ErrorKind.NO_ANSWER, kindOf(500, """{"message":"Something else"}"""))
+        assertEquals(ErrorKind.NOT_FOUND, kindOf(404, """{"message":"No book named Java heap space"}"""))
     }
 
     @Test

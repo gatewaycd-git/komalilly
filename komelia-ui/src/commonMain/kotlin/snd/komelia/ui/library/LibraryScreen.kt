@@ -502,7 +502,7 @@ class LibraryScreen(
 
         when (val state = readListTabState.state.collectAsState().value) {
             Uninitialized -> LoadingMaxSizeIndicator()
-            is Error -> Text("Error")
+            is Error -> ErrorContent(state.exception, onReload = readListTabState::reload)
             else -> {
                 val loading = state is Loading
                 LibraryReadListsContent(

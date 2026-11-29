@@ -19,7 +19,7 @@ import java.util.zip.ZipOutputStream
  */
 class FakeKomga(
     /** The id of the account signed in here (Komga's are random: another server's is another one). */
-    val userId: String = USER_ID,
+    @Volatile var userId: String = USER_ID,
 ) : AutoCloseable {
     /** What a server in trouble does with every request (several servers: the other one must not notice). */
     enum class Trouble {
@@ -107,6 +107,10 @@ class FakeKomga(
     /** Called before a page of a paged list is answered (e.g. to change the list while it is being read). */
     @Volatile
     var beforeListPage: (path: String, page: Int) -> Unit = { _, _ -> }
+
+    /** Books whose answers hold something no client understands, as a newer Komga's could. */
+    @Volatile
+    var garbledBooks: Set<String> = emptySet()
 
     /** When set, book files end after this many bytes although the full length was announced. */
     @Volatile
@@ -461,10 +465,11 @@ class FakeKomga(
 
     private fun bookJson(book: Book): String {
         val series = series.getValue(book.seriesId)
+        val number = if (book.id in garbledBooks) "\"first\"" else book.number.toString()
         return """
             {"id":"${book.id}","seriesId":"${series.id}","seriesTitle":"${series.name}",
             "libraryId":"${series.libraryId}","name":"${book.title}",
-            "url":"/comics/${series.name}/${book.fileName}","number":${book.number},
+            "url":"/comics/${series.name}/${book.fileName}","number":$number,
             "created":"$DATE","lastModified":"${book.lastModified}","fileLastModified":"$DATE",
             "sizeBytes":${book.file.size},"size":"1 KiB",
             "media":{"status":"READY","mediaType":"application/zip","pagesCount":${book.pages.size},"comment":"",

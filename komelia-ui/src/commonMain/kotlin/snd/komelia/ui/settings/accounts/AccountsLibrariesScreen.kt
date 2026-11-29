@@ -324,7 +324,7 @@ private fun AccountsLibrariesContent(
                         if (hasKomga) Res.string.accounts_add_server else Res.string.accounts_add_komga
                     ),
                     description = if (hasKomga) {
-                        stringResource(Res.string.accounts_add_server_desc, current?.name ?: host)
+                        stringResource(Res.string.accounts_add_server_desc)
                     } else stringResource(Res.string.accounts_add_komga_desc),
                     komga = true,
                 ) {

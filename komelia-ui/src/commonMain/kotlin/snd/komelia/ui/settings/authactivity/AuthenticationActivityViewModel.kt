@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.authactivity
 
 import androidx.compose.runtime.getValue
@@ -50,7 +51,7 @@ class AuthenticationActivityViewModel(
                 activity = page.content
 
                 mutableState.value = LoadState.Success(Unit)
-            }
+            }.onFailure { mutableState.value = LoadState.Error(it) }
         }
     }
 

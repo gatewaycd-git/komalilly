@@ -1,6 +1,18 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_out_of_memory
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_details
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.clickable
+import snd.komelia.ui.error.plainError
+import snd.komelia.technicalText
+import snd.komelia.errorKind
+import snd.komelia.ErrorKind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +66,9 @@ enum class PageErrorKind(val message: StringResource) {
     /** 401 / 403: the login is no longer accepted. */
     REFUSED(Res.string.reader_page_error_refused),
 
+    /** Komga's Java ran out of memory making the page. */
+    OUT_OF_MEMORY(Res.string.error_out_of_memory),
+
     /** Any other answer from the server (5xx and the rest). */
     SERVER(Res.string.reader_page_error_server),
 
@@ -69,6 +84,7 @@ enum class PageErrorKind(val message: StringResource) {
 }
 
 fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?): PageErrorKind {
+    if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {
         return when (error.response.status.value) {
             404 -> PageErrorKind.NOT_FOUND
@@ -113,7 +129,8 @@ fun PageErrorCard(error: Throwable) {
                 color = Color.Black,
             )
             Text(
-                stringResource(kind.message),
+                // out of memory: names the server, as that's where something can be done about it
+                if (kind == PageErrorKind.OUT_OF_MEMORY) plainError(error) else stringResource(kind.message),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.Black,
                 textAlign = TextAlign.Center,
@@ -125,13 +142,15 @@ fun PageErrorCard(error: Throwable) {
                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
                 Text(stringResource(Res.string.reader_page_retry))
             }
+            var showDetails by remember(error) { mutableStateOf(false) }
             Text(
-                "${error::class.simpleName}: ${error.message}",
+                if (showDetails) technicalText(error) else stringResource(Res.string.error_page_details),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.DarkGray,
                 textAlign = TextAlign.Center,
-                maxLines = 3,
+                maxLines = 6,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickable(role = Role.Button) { showDetails = !showDetails }.padding(8.dp),
             )
         }
     }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.announcements
 
 import cafe.adriel.voyager.core.model.StateScreenModel
@@ -18,6 +19,11 @@ class AnnouncementsViewModel(
 ) : StateScreenModel<LoadState<KomgaJsonFeed>>(Loading) {
 
     init {
+        load()
+    }
+
+    fun load() {
+        mutableState.value = Loading
         screenModelScope.launch {
 
             appNotifications.runCatchingToNotifications {

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.oneshot
 
 import androidx.compose.runtime.getValue
@@ -63,6 +64,12 @@ class OneshotEditDialogViewModel(
             posterTab,
             sharingTab
         )
+    }
+
+    /** fork: "Try again" after it couldn't be loaded. */
+    suspend fun reload() {
+        loadState.value = Uninitialized
+        initialize()
     }
 
     suspend fun initialize() {

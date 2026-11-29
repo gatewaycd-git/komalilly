@@ -1100,6 +1100,20 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 8: errors said plainly, everywhere.** Collections, read lists, users, announcements, media
+  analysis, sign-in activity, server settings and Appearance show the ordinary error page with Try again (several only
+  said "Error"; sign-in activity waited forever and Appearance caught nothing). The one-shot edit dialog says why it
+  can't open instead of closing. A reader page that fails keeps the technical text behind Details. "Sign in again" has a
+  Sign in button for the server it came from. **Komga out of memory** ("Java heap space") is told apart from a server
+  that's down, with advice naming the server and its address: the memory is changed there (JAVA_TOOL_OPTIONS), not in
+  the app. Adding a server no longer offers "Switch to ...". Tests: `ErrorKindTest`.
+- **Several servers, step 8: unreadable items, and another Komga at the same address.** One book or series the app
+  doesn't understand no longer stops the whole Komga copy: its page is asked for in smaller parts and only that item is
+  left out (and nothing is removed from the copy on that pass; more than 20 and the server is taken to be at fault). An
+  account the copy doesn't know (someone else, or a new Komga at that address) makes the whole list be looked at again at
+  once instead of at the daily check. One downloaded series that can't be read no longer ends the sync. Tests:
+  `SeveralServersTroubleTest` (12 situations: addresses that don't resolve, bad certificates, a replaced server, log-out
+  during downloads, paging while a server goes down, both down, ...).
 - **Several servers, step 7: the rest of the app.** Collections and read lists of every server are listed together, under
   each server's heading with several signed in; opening, changing and their covers go to their own server, a new one is
   made where its series or books are, and one server's collection can't take another's ("These are on different

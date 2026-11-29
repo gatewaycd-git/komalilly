@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.oneshot
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_retry
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title
+import snd.komelia.ui.error.plainError
+import snd.komelia.ui.dialogs.ConfirmationDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +52,15 @@ fun OneshotEditDialog(
             onDismissRequest = onDismissRequest
         )
 
-        is Error -> onDismissRequest()
+        // fork: says why instead of closing without a word
+        is Error -> ConfirmationDialog(
+            title = stringResource(Res.string.error_page_title),
+            body = plainError(loadState.exception),
+            buttonConfirm = stringResource(Res.string.error_page_retry),
+            dismissOnConfirm = false,
+            onDialogConfirm = { coroutineScope.launch { vm.reload() } },
+            onDialogDismiss = onDismissRequest,
+        )
     }
 
 }

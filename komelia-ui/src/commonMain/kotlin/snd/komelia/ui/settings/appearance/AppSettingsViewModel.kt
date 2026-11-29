@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import snd.komelia.settings.model.TextSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +36,8 @@ data class ThemePreviewContent(
     val current: KomeliaBook?,
 )
 
+private val logger = KotlinLogging.logger { }
+
 class AppSettingsViewModel(
     private val settingsRepository: CommonSettingsRepository,
     private val bookApi: KomgaBookApi,
@@ -55,15 +59,32 @@ class AppSettingsViewModel(
     var seriesCountTotal by mutableStateOf(false)
         private set
 
+    /** fork: "Try again" after the choices couldn't be read. */
+    fun reload() {
+        mutableState.value = LoadState.Uninitialized
+        screenModelScope.launch { initialize() }
+    }
+
     suspend fun initialize() {
         if (state.value !is LoadState.Uninitialized) return
         mutableState.value = LoadState.Loading
+        try {
+            load()
+            mutableState.value = LoadState.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Appearance couldn't be read" }
+            mutableState.value = LoadState.Error(e)
+        }
+    }
+
+    private suspend fun load() {
         cardWidth = settingsRepository.getCardWidth().map { it.dp }.first()
         theme = settingsRepository.getThemeSettings().first()
         textSize = settingsRepository.getTextSize().first()
         keepCoverCount = settingsRepository.getCardSizing().first().keepCount
         seriesCountTotal = settingsRepository.getSeriesCountTotal().first()
-        mutableState.value = LoadState.Success(Unit)
         screenModelScope.launch { preview = loadPreview() }
     }
 

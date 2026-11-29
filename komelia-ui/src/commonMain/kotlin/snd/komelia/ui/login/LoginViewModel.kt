@@ -163,7 +163,8 @@ class LoginViewModel(
         this.hasLanPermission.value = hasLanPermission
 
         if (state.value !is Uninitialized) return
-        loadSignedInElsewhere()
+        // adding one more: the others are shown all along, there is nothing to continue with
+        if (!addingServer || signInTo != null) loadSignedInElsewhere()
         if (addingServer) {
             startAddingServer(signInTo)
             return
@@ -200,7 +201,7 @@ class LoginViewModel(
         }
     }
 
-    /** fork (several servers, step 1): the other servers still signed in, for "Switch to …" on these pages. */
+    /** fork (several servers, step 1): the other servers still signed in, for "Continue with …" on these pages. */
     private fun loadSignedInElsewhere() = screenModelScope.launch {
         runCatching {
             val current = settingsRepository.getServerUrl().first()
@@ -241,7 +242,7 @@ class LoginViewModel(
     private suspend fun hasSignIn(url: String) =
         secretsRepository.getCookie(url) != null || secretsRepository.getApiKey(url) != null
 
-    /** fork (several servers, step 1): "Switch to …" on the sign-in pages: that server's kept sign-in, no password. */
+    /** fork (several servers, step 1): "Continue with …" on the sign-in pages: its kept sign-in, no password. */
     fun switchTo(server: OfflineMediaServer) {
         screenModelScope.launch {
             addingFrom.value = null

@@ -1,12 +1,12 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
-import io.ktor.client.call.NoTransformationFoundException
+import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.http.URLParserException
-import kotlinx.serialization.SerializationException
 import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.heartbeat.isSignInRefused
+import snd.komelia.offline.isUnreadableAnswer
 
 /**
  * What an error means for whoever is reading, so it can be said in plain words: the error's own text (a request, a
@@ -14,6 +14,9 @@ import snd.komelia.heartbeat.isSignInRefused
  */
 enum class ErrorKind {
     NO_ANSWER,
+
+    /** Komga answers, but its Java ran out of memory doing what was asked (a page of a big PDF, say). */
+    SERVER_OUT_OF_MEMORY,
     SIGN_IN_REFUSED,
     NOT_ALLOWED,
     NOT_FOUND,
@@ -33,14 +36,24 @@ enum class ErrorKind {
 }
 
 fun errorKind(e: Throwable): ErrorKind = when {
+    isOutOfMemory(e) -> ErrorKind.SERVER_OUT_OF_MEMORY
     isServerUnreachable(e) -> ErrorKind.NO_ANSWER
     isSignInRefused(e) -> ErrorKind.SIGN_IN_REFUSED
     e is ResponseException -> kindOfStatus(e.response.status.value)
-    e is NoTransformationFoundException || e is SerializationException -> ErrorKind.UNREADABLE_ANSWER
+    isUnreadableAnswer(e) -> ErrorKind.UNREADABLE_ANSWER
     e is URLParserException -> ErrorKind.BAD_ADDRESS
     e.message.isNullOrBlank() || e::class.simpleName in TECHNICAL -> ErrorKind.UNKNOWN
     else -> ErrorKind.OWN_WORDS
 }
+
+/** Komga passes Java's own words on in its answer. */
+private fun isOutOfMemory(e: Throwable): Boolean {
+    if (e !is ServerResponseException) return false
+    val words = e.message
+    return OUT_OF_MEMORY.any { it in words }
+}
+
+private val OUT_OF_MEMORY = listOf("Java heap space", "OutOfMemoryError", "GC overhead limit exceeded")
 
 private fun kindOfStatus(status: Int): ErrorKind = when (status) {
     403 -> ErrorKind.NOT_ALLOWED

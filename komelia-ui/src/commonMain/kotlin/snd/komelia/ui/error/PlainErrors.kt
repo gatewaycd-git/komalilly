@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.error
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_out_of_memory_on
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_out_of_memory
 import androidx.compose.runtime.Composable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_bad_address
@@ -22,6 +24,8 @@ import snd.komelia.errorKind
 /** The words for an error; null: the app's own, its message as it is. */
 private fun wordsFor(kind: ErrorKind): StringResource? = when (kind) {
     ErrorKind.NO_ANSWER -> Res.string.error_server_unreachable
+    // the server isn't known here: said without its name ([plainError] on pages names it)
+    ErrorKind.SERVER_OUT_OF_MEMORY -> Res.string.error_out_of_memory
     ErrorKind.SIGN_IN_REFUSED -> Res.string.error_sign_in_refused
     ErrorKind.NOT_ALLOWED -> Res.string.error_not_allowed
     ErrorKind.NOT_FOUND -> Res.string.error_not_found
@@ -35,6 +39,13 @@ private fun wordsFor(kind: ErrorKind): StringResource? = when (kind) {
 }
 
 @Composable
-fun plainError(e: Throwable): String = wordsFor(errorKind(e))?.let { stringResource(it) } ?: e.message.orEmpty()
+fun plainError(e: Throwable): String {
+    val kind = errorKind(e)
+    if (kind == ErrorKind.SERVER_OUT_OF_MEMORY) {
+        val address = serverAddressOf(e).orEmpty()
+        return stringResource(Res.string.error_out_of_memory_on, rememberServerOf(e)?.name ?: address, address)
+    }
+    return wordsFor(kind)?.let { stringResource(it) } ?: e.message.orEmpty()
+}
 
 suspend fun plainErrorText(e: Throwable): String = wordsFor(errorKind(e))?.let { getString(it) } ?: e.message.orEmpty()

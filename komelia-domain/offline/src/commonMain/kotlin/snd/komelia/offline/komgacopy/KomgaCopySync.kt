@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.komgacopy
 
+import snd.komelia.offline.isUnreadableAnswer
+import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.offline.library.actions.OtherServersLibraryException
 import snd.komga.client.library.KomgaLibrary
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -79,6 +81,7 @@ class KomgaCopySync(
     private val bookRepository: OfflineBookRepository,
     private val removal: KomgaCopyRemoval,
     private val servers: OfflineMediaServerRepository,
+    private val users: OfflineUserRepository,
     private val copyStates: KomgaCopyStateRepository,
     private val settings: OfflineSettingsRepository,
     private val komgaEvents: MutableSharedFlow<KomgaEvent>,
@@ -123,7 +126,11 @@ class KomgaCopySync(
     suspend fun syncIfNeeded(user: KomgaUser) = mutex.withLock {
         if (!settings.getKomgaCopyEnabled().first()) return@withLock
         val server = serverSave.execute(serverUrl.value)
-        val state = copyStates.find(server.id)
+        val known = copyStates.find(server.id)
+        // another account than before, or another Komga set up at this address (its accounts are others): everything
+        // is looked at again, as what's here may not be there or not be theirs. Kept until that has gone through
+        val newcomer = known?.fullSyncDate != null && users.findAllByServer(server.id).none { it.id == user.id }
+        val state = if (newcomer) known?.copy(existenceCheckDate = null)?.also { copyStates.save(it) } else known
         userImport.execute(user, server.id)
         if (state?.fullSyncDate != null) {
             val checked = state.existenceCheckDate
@@ -219,9 +226,11 @@ class KomgaCopySync(
         libraries.forEach { importLibrary(it, state.serverId) }
         val others = itemsOfOtherServers(state.serverId)
 
+        val pages = ReadablePages()
         val changedLibraries = mutableSetOf<KomgaLibraryId>()
         val touched = mutableSetOf<KomgaSeriesId>()
         forEachNewer(
+            pages,
             fetch = { page -> seriesClient.getSeriesList(KomgaSeriesSearch(null, null), page) },
             sort = KomgaSeriesSort.byLastModifiedDateDesc(),
             modified = { it.lastModified },
@@ -234,18 +243,18 @@ class KomgaCopySync(
         }
 
         suspend fun importBooks(all: List<KomgaBook>) {
-            val changed = all.filterNot { others.has(it) }
+            var changed = all.filterNot { others.has(it) }
             // a book of a series that changed after the series pass (Komga scanning right now)
             for (seriesId in changed.map { it.seriesId }.toSet() - touched) {
-                if (seriesRepository.find(seriesId) == null) {
-                    seriesImport.execute(seriesClient.getOneSeries(seriesId), withThumbnail = false)
-                }
+                if (seriesRepository.find(seriesId) != null) continue
+                if (!importReadableSeries(seriesId)) changed = changed.filterNot { it.seriesId == seriesId }
             }
             bookImport.importCopy(changed, user.id, updateDownloadedProgress = true)
             touched += changed.map { it.seriesId }
             changedLibraries += changed.map { it.libraryId }
         }
         forEachNewer(
+            pages,
             fetch = { page -> bookClient.getBookList(KomgaBookSearch(null, null), page) },
             sort = KomgaBooksSort.byLastModifiedDateDesc(),
             modified = { it.lastModified },
@@ -253,6 +262,7 @@ class KomgaCopySync(
             onChanged = { importBooks(it) },
         )
         forEachNewer(
+            pages,
             fetch = { page -> bookClient.getBookList(KomgaBookSearch(null, null), page) },
             sort = KomgaBooksSort(listOf(KomgaSort.Order("readProgress.lastModified", KomgaSort.Direction.DESC))),
             modified = { it.readProgress?.lastModified },
@@ -266,11 +276,22 @@ class KomgaCopySync(
         announce(touched, changedLibraries)
     }
 
+    /** Copies the series unless Komga's answer about it can't be read; whether it did. */
+    private suspend fun importReadableSeries(id: KomgaSeriesId): Boolean = try {
+        seriesImport.execute(seriesClient.getOneSeries(id), withThumbnail = false)
+        true
+    } catch (e: Exception) {
+        if (!isUnreadableAnswer(e)) throw e
+        logger.warn(e) { "Komga copy: series $id can't be read, left out" }
+        false
+    }
+
     /**
      * Reads [fetch]'s pages sorted newest first by [sort] and hands over the items [modified] since [since], until
      * the first older (or never modified) item.
      */
     private suspend fun <T> forEachNewer(
+        pages: ReadablePages,
         fetch: suspend (KomgaPageRequest) -> Page<T>,
         sort: KomgaSort,
         modified: (T) -> Instant?,
@@ -279,10 +300,10 @@ class KomgaCopySync(
     ) {
         var index = 0
         while (true) {
-            val page = fetch(KomgaPageRequest(pageIndex = index, size = catchUpPageSize, sort = sort))
+            val page = pages.read(KomgaPageRequest(pageIndex = index, size = catchUpPageSize, sort = sort), fetch)
             val changed = page.content.takeWhile { item -> modified(item)?.let { it >= since } == true }
             if (changed.isNotEmpty()) onChanged(changed)
-            if (changed.size < page.content.size || page.last || page.content.isEmpty()) return
+            if (changed.size < page.content.size || page.last || page.isEmpty) return
             index++
         }
     }
@@ -310,8 +331,11 @@ class KomgaCopySync(
         val started = clock.now()
         val seen = readAll(state.serverId, user, showProgress = false, clearMissingProgress = true)
         if (!seen.complete) {
-            logger.warn { "Komga copy check: Komga's lists changed while being read; nothing removed this time" }
-            copyStates.save(state.copy(catchUpDate = started))
+            logger.warn { "Komga copy check: Komga's lists changed or had unreadable items; nothing removed this time" }
+            // with an item that can't be read, reading everything again at the next sync would change nothing
+            val checked = if (seen.skipped > 0) started else state.existenceCheckDate
+            copyStates.save(state.copy(catchUpDate = started, existenceCheckDate = checked))
+            announce(seen.series, seen.libraries)
             return
         }
         var removed = 0
@@ -343,6 +367,7 @@ class KomgaCopySync(
         val series = mutableSetOf<KomgaSeriesId>()
         val books = mutableSetOf<KomgaBookId>()
         var complete = true
+        var skipped = 0
     }
 
     /** Every library, series and book the user can see, copied as details only, a page at a time. */
@@ -355,11 +380,12 @@ class KomgaCopySync(
         val seen = Seen()
         libraryClient.getLibraries().forEach { if (importLibrary(it, serverId)) seen.libraries += it.id }
         val others = itemsOfOtherServers(serverId)
+        val pages = ReadablePages()
 
         val allSeries: suspend (KomgaPageRequest) -> Page<KomgaSeries> = { page ->
             seriesClient.getSeriesList(KomgaSeriesSearch(null, null), page)
         }
-        val seriesTotal = forEachPage(allSeries) { content, total ->
+        val seriesTotal = forEachPage(pages, allSeries) { content, total ->
             content.filterNot { others.has(it) }.forEach { seriesImport.execute(it, withThumbnail = false) }
             seen.series += content.map { it.id }
             if (showProgress) mutableProgress.value = Progress(Step.SERIES, seen.series.size, total)
@@ -369,8 +395,10 @@ class KomgaCopySync(
         val allBooks: suspend (KomgaPageRequest) -> Page<KomgaBook> = { page ->
             bookClient.getBookList(KomgaBookSearch(null, null), page)
         }
-        val booksTotal = forEachPage(allBooks) { content, total ->
+        val booksTotal = forEachPage(pages, allBooks) { content, total ->
+            // the books of a series that couldn't be read have nowhere to go
             val own = content.filterNot { others.has(it) }
+                .filter { pages.skipped == 0 || seriesRepository.find(it.seriesId) != null }
             bookImport.importCopy(own, user.id, clearMissingProgress = clearMissingProgress)
             touched += own.map { it.seriesId }
             seen.books += content.map { it.id }
@@ -378,24 +406,26 @@ class KomgaCopySync(
         }
         // authors, tags and release dates of each series, from its books (filters and sorting use them)
         touched.forEach { aggregate.execute(it) }
+        seen.skipped = pages.skipped
         seen.complete = seriesTotal == seen.series.size && booksTotal == seen.books.size
         return seen
     }
 
     /** Reads every page; returns the total reported, or -1 when the pages disagreed on it. */
     private suspend fun <T> forEachPage(
+        pages: ReadablePages,
         fetch: suspend (KomgaPageRequest) -> Page<T>,
         onPage: suspend (List<T>, Int) -> Unit,
     ): Int {
         var index = 0
         var total: Int? = null
         do {
-            val page = fetch(KomgaPageRequest(pageIndex = index, size = pageSize))
-            if (total != null && total != page.totalElements) total = -1
-            if (total == null) total = page.totalElements
-            onPage(page.content, page.totalElements)
+            val page = pages.read(KomgaPageRequest(pageIndex = index, size = pageSize), fetch)
+            if (total != null && total != page.total) total = -1
+            if (total == null) total = page.total
+            onPage(page.content, page.total)
             index++
-        } while (!page.last && page.content.isNotEmpty())
+        } while (!page.last && !page.isEmpty)
         return total ?: 0
     }
 }

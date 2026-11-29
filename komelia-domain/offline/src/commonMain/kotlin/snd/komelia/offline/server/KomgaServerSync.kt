@@ -82,6 +82,7 @@ class KomgaServerSync(
         bookRepository = repositories.bookRepository,
         removal = removal,
         servers = repositories.mediaServerRepository,
+        users = repositories.userRepository,
         copyStates = repositories.komgaCopyStateRepository,
         settings = repositories.offlineSettingsRepository,
         komgaEvents = komgaEvents,

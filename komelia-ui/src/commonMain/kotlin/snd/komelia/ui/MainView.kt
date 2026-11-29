@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.error.LocalSignInAgain
+import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.settings.model.AlphabetStripStyle
 import androidx.compose.ui.platform.LocalWindowInfo
 import snd.komelia.ui.theme.LocalCoverCornerStyle
@@ -309,9 +311,17 @@ private fun MainContent(
             }
         }
 
-        if (canProceed) CurrentScreen()
-
         val viewModelFactory = LocalViewModelFactory.current
+        val knownServers = remember { viewModelFactory.getSignedInServers() }.collectAsState(emptyList()).value
+        val signInAgain: (OfflineMediaServer?) -> Unit = { server ->
+            val shown = komgaSharedState.serverUrl.value
+            komgaSharedState.leaveForSignIn()
+            navigator.replaceAll(
+                LoginScreen(addingServer = true, signInTo = server ?: knownServers.firstOrNull { it.url == shown })
+            )
+        }
+        if (canProceed) CompositionLocalProvider(LocalSignInAgain provides signInAgain) { CurrentScreen() }
+
         val heartbeatState = remember { viewModelFactory.getServerHeartbeatState() }
         if (heartbeatState != null) ServerHeartbeatDialogs(heartbeatState, navigator)
         ServerAvailabilityDialog(viewModelFactory.getServerAvailability(), heartbeatState, navigator)

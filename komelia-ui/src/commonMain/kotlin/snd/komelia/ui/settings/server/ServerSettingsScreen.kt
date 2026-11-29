@@ -1,9 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
+import snd.komelia.ui.common.components.ErrorContent
 import cafe.adriel.voyager.core.screen.ScreenKey
-import snd.komelia.ui.error.plainError
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,7 +36,7 @@ class ServerSettingsScreen(private val serverUrl: String? = null) : Screen {
                 LaunchedEffect(vm) { vm.initialize() }
                 val state = vm.state.collectAsState().value
                 when (state) {
-                    is LoadState.Error -> Text(plainError(state.exception))
+                    is LoadState.Error -> ErrorContent(state.exception, onReload = vm::reload)
                     LoadState.Loading, LoadState.Uninitialized -> LoadingMaxSizeIndicator()
                     is LoadState.Success -> {
                         val thumbnailSize = vm.thumbnailSize.collectAsState()

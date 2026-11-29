@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.isUnreadableAnswer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
 import snd.komelia.offline.komgacopy.KomgaCopySync
@@ -208,6 +209,11 @@ class SyncManager(
                 logJournalRepository.logError(e) {
                     "Series import error '${offlineSeries.name}'"
                 }
+            } catch (e: Exception) {
+                // fork: one series this app can't read leaves the rest of the sync to go on; anything else ends it
+                currentCoroutineContext().ensureActive()
+                if (!isUnreadableAnswer(e)) throw e
+                logJournalRepository.logError(e) { "Series import error '${offlineSeries.name}'" }
             }
         }
     }

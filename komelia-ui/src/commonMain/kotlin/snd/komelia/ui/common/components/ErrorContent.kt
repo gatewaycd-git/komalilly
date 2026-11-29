@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_bar_sign_in
+import snd.komelia.ui.error.rememberServerOf
+import snd.komelia.ui.error.LocalSignInAgain
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title_sign_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_details
 import snd.komelia.ui.error.plainError
@@ -61,7 +64,11 @@ fun ErrorContent(
     onReload: (() -> Unit)? = null,
     onExit: (() -> Unit)? = null,
 ) {
-    ErrorPage(plainError(exception), technicalText(exception), errorKind(exception), onReload, onExit)
+    val signIn = LocalSignInAgain.current
+    val server = rememberServerOf(exception)
+    val kind = errorKind(exception)
+    val onSignIn = if (kind == ErrorKind.SIGN_IN_REFUSED && signIn != null) ({ signIn(server) }) else null
+    ErrorPage(plainError(exception), technicalText(exception), kind, onReload, onExit, onSignIn)
 }
 
 @Composable
@@ -79,6 +86,7 @@ private fun ErrorPage(
     kind: ErrorKind,
     onReload: (() -> Unit)?,
     onExit: (() -> Unit)?,
+    onSignIn: (() -> Unit)? = null,
 ) {
     // online but the server isn't answering: wait calmly instead of showing an error, and reload once it's back
     val availability = LocalServerAvailability.current
@@ -100,7 +108,7 @@ private fun ErrorPage(
         delay(CHECK_SIGN_IN_AFTER)
         if (availability.signInWorks()) onReload?.invoke()
     }
-    ErrorBody(message, details, kind, onReload, onExit)
+    ErrorBody(message, details, kind, onReload, onExit, onSignIn)
 }
 
 @Composable
@@ -131,6 +139,7 @@ private fun ErrorBody(
     kind: ErrorKind,
     onReload: (() -> Unit)?,
     onExit: (() -> Unit)?,
+    onSignIn: (() -> Unit)?,
 ) {
     // the same calm layout as the "Waiting for the server" page: icon, short title, the details, one clear action
     val serverUnreachable = kind == ErrorKind.NO_ANSWER ||
@@ -169,6 +178,9 @@ private fun ErrorBody(
             }
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (onSignIn != null) {
+                    Button(onClick = onSignIn) { Text(stringResource(Res.string.servers_bar_sign_in)) }
+                }
                 if (onReload != null) {
                     FilledTonalButton(onClick = onReload) {
                         Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
