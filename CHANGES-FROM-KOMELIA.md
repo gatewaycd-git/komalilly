@@ -1100,6 +1100,21 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 8: offline mode covers every server, and what the networking run found.** Offline (chosen,
+  started without network, or no server answering) only the downloads of the server used last were listed; now those
+  of every server signed in to are, in one list, with each book's progress kept for its own account and sent to its
+  own server later (`OfflineTogether`, `OfflineOtherServers`). Reading offline as an account that was logged out of
+  still shows only its downloads. The bar says "No server is answering" with several. A server's own pages (users,
+  problem books, sign-in activity...) always ask that server; the shown one's Media analysis listed the device's copy of
+  every server. Media analysis and its mark looked for books that are both unreadable and unsupported, so never
+  listed any: either is enough now. A card's "N books downloaded" counted every known book while its server was down.
+  "Still signed in on this device" no longer offers the server whose sign-in ran out. Spin again offers colours
+  nothing else here has while there are any (Zinnia and Freesia came up in the same orange). Tests:
+  `ServersAndLocalLibrariesTest` (8: two servers, two folders of libraries and two single libraries with servers going
+  down, folders vanishing, scans and syncs at once), offline mode in `SeveralServersRoutingTest`, `FlowersTest`. Run
+  on the tablet emulator with five Komga servers: several down at once, flapping, frozen, airplane mode, started
+  without network, EDGE with 400-800 ms, killed mid-sync, Wi-Fi-only downloads, expired sign-ins; and the tests of
+  several servers three times in a container with 2 busy CPUs.
 - **Several servers, step 8: errors said plainly, everywhere.** Collections, read lists, users, announcements, media
   analysis, sign-in activity, server settings and Appearance show the ordinary error page with Try again (several only
   said "Error"; sign-in activity waited forever and Appearance caught nothing). The one-shot edit dialog says why it
