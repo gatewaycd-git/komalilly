@@ -22,14 +22,38 @@ class FlowersTest {
 
     @Test
     fun aNameAlreadyUsedIsNotOfferedWhileOthersAreLeft() {
-        val taken = Flowers.all.drop(1).map { it.name.uppercase() } // case doesn't matter
+        val taken = Flowers.all.drop(1).map { TakenLook(it.name.uppercase(), 0L) } // case doesn't matter
         repeat(20) { seed -> assertEquals(Flowers.all.first(), Flowers.pick(taken, Random(seed))) }
     }
 
     @Test
     fun withEveryNameUsedOneIsStillOffered() {
-        val flower = Flowers.pick(Flowers.all.map { it.name }, Random(1))
+        val flower = Flowers.pick(Flowers.all.map { TakenLook(it.name, it.colour) }, Random(1))
         assertTrue(flower in Flowers.all)
+    }
+
+    @Test
+    fun aColourAlreadyUsedIsNotOfferedWhileOthersAreLeft() {
+        val marigold = Flowers.all.first { it.name == "Marigold" }
+        val taken = listOf(TakenLook("Something", marigold.colour))
+        repeat(200) { seed -> assertNotEquals(marigold.colour, Flowers.pick(taken, Random(seed)).colour) }
+        var current = Flowers.pick(taken, Random(0))
+        repeat(200) { seed ->
+            current = Flowers.spin(current, taken, Random(seed))
+            assertNotEquals(marigold.colour, current.colour)
+        }
+    }
+
+    @Test
+    fun withEveryColourUsedANameNotUsedIsStillOffered() {
+        val taken = Flowers.swatches.map { TakenLook(null, it) } + TakenLook("Peony", Flowers.swatches.first())
+        repeat(50) { seed -> assertNotEquals("Peony", Flowers.pick(taken, Random(seed)).name) }
+    }
+
+    @Test
+    fun theColourOfSomethingUnnamedCountsAsUsed() {
+        assertEquals(Flowers.fallbackColour("a"), TakenLook(null, null, "a").colour)
+        assertEquals(5L, TakenLook(null, 5L, "a").colour)
     }
 
     @Test

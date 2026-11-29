@@ -29,6 +29,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_use
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.ui.common.looks.NameColourPicker
+import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.common.looks.rememberNameColourState
 
 /**
@@ -38,10 +39,10 @@ import snd.komelia.ui.common.looks.rememberNameColourState
 @Composable
 fun ServerNamingContent(
     server: OfflineMediaServer,
-    takenNames: List<String>,
+    taken: List<TakenLook>,
     onUse: (name: String, colour: Long) -> Unit,
 ) {
-    val state = rememberNameColourState(currentName = null, currentColour = null, taken = takenNames)
+    val state = rememberNameColourState(currentName = null, currentColour = null, taken = taken)
     Column(
         verticalArrangement = Arrangement.spacedBy(18.dp),
         modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()

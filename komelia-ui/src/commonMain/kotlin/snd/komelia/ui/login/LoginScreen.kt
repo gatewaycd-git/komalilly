@@ -123,7 +123,7 @@ class LoginScreen(
         if (naming != null) {
             ServerNamingContent(
                 server = naming,
-                takenNames = viewModel.takenServerNames.collectAsState().value,
+                taken = viewModel.takenServerLooks.collectAsState().value,
                 onUse = viewModel::finishNaming,
             )
             return

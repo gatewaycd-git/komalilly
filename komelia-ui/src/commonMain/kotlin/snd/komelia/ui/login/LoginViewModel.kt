@@ -58,6 +58,7 @@ import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.SecretsRepository
 import snd.komelia.ui.LoadState
+import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.PlatformType.DESKTOP
@@ -106,8 +107,8 @@ class LoginViewModel(
     /** fork (several servers, step 6): the server signed in to as someone else, while it's asked whether to switch. */
     val switchingAccount = MutableStateFlow<OfflineMediaServer?>(null)
 
-    /** The names other servers have, not offered again as flowers. */
-    val takenServerNames = MutableStateFlow<List<String>>(emptyList())
+    /** The names and colours other servers have, not offered again. */
+    val takenServerLooks = MutableStateFlow<List<TakenLook>>(emptyList())
 
     var url = MutableStateFlow("")
     var user = MutableStateFlow("")
@@ -535,7 +536,8 @@ class LoginViewModel(
                 .getOrNull()
         }
         if (byHand && server != null && server.name == null) {
-            takenServerNames.value = savedServers?.all?.value.orEmpty().mapNotNull { it.name }
+            takenServerLooks.value = savedServers?.all?.value.orEmpty().filter { it.id != server.id }
+                .map { TakenLook(it.name, it.colour, it.id.value) }
             namingServer.value = server
             return
         }

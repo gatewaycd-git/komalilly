@@ -28,7 +28,7 @@ fun NameColourDialog(
     /** Its id: with no colour chosen, the colour it's shown in (see [Flowers.fallbackColour]) is where it starts. */
     colourKey: String,
     ownNameSuggestion: String = shownName,
-    taken: Collection<String> = emptyList(),
+    taken: Collection<TakenLook> = emptyList(),
     onSave: (name: String, colour: Long) -> Unit,
     onDismiss: () -> Unit,
 ) {

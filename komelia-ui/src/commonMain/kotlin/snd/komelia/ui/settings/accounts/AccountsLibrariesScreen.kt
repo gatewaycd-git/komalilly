@@ -109,6 +109,7 @@ import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.ui.common.looks.LookBadge
 import snd.komelia.ui.common.looks.LookDot
 import snd.komelia.ui.common.looks.NameColourDialog
+import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.common.looks.lookColour
 import androidx.compose.ui.graphics.Color
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_server
@@ -377,7 +378,7 @@ private fun AccountsLibrariesContent(
             currentName = server.name,
             currentColour = server.colour,
             colourKey = server.id.value,
-            taken = servers.filter { it.id != server.id }.mapNotNull { it.name },
+            taken = servers.filter { it.id != server.id }.map { TakenLook(it.name, it.colour, it.id.value) },
             onSave = { name, colour -> onServerLook(server, name, colour); naming = null },
             onDismiss = { naming = null },
         )

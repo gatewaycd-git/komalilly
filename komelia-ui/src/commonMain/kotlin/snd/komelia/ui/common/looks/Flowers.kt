@@ -11,6 +11,12 @@ import kotlin.random.Random
  */
 data class Flower(val name: String, val colour: Long)
 
+/** What something else here is called (null: not named) and the colour it's shown in: neither is offered again. */
+data class TakenLook(val name: String?, val colour: Long) {
+    /** [chosen]: its colour, or null for the one [Flowers.fallbackColour] gives [key]. */
+    constructor(name: String?, chosen: Long?, key: String) : this(name, chosen ?: Flowers.fallbackColour(key))
+}
+
 object Flowers {
     val all = listOf(
         Flower("Peony", 0xFFE29AAB),
@@ -45,16 +51,20 @@ object Flowers {
         0xFF8FCBB2, 0xFF93B4E3, 0xFF9C95DC, 0xFFC39AD6, 0xFFCF9CBE,
     )
 
-    /** A flower to offer, not one of [taken] (the names already used here) while others are left. */
-    fun pick(taken: Collection<String> = emptyList(), random: Random = Random.Default): Flower {
-        val used = taken.map { it.lowercase() }.toSet()
-        val free = all.filterNot { it.name.lowercase() in used }
-        return (free.ifEmpty { all }).random(random)
+    /**
+     * A flower to offer: not one whose name is [taken] while others are left, and among those one in a colour nothing
+     * else here has while there are any.
+     */
+    fun pick(taken: Collection<TakenLook> = emptyList(), random: Random = Random.Default): Flower {
+        val usedNames = taken.mapNotNull { it.name?.lowercase() }.toSet()
+        val usedColours = taken.map { it.colour }.toSet()
+        val freeNames = all.filterNot { it.name.lowercase() in usedNames }.ifEmpty { all }
+        return freeNames.filterNot { it.colour in usedColours }.ifEmpty { freeNames }.random(random)
     }
 
     /** The next flower after [current] for "Spin again": never the same one twice in a row. */
-    fun spin(current: Flower?, taken: Collection<String> = emptyList(), random: Random = Random.Default): Flower {
-        val others = taken + listOfNotNull(current?.name)
+    fun spin(current: Flower?, taken: Collection<TakenLook> = emptyList(), random: Random = Random.Default): Flower {
+        val others = taken + listOfNotNull(current?.let { TakenLook(it.name, it.colour) })
         return pick(others, random).takeIf { it != current } ?: all.first { it != current }
     }
 

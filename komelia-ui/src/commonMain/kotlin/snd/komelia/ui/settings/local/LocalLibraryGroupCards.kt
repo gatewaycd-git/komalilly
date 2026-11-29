@@ -64,6 +64,7 @@ import snd.komelia.ui.common.looks.LibrarySource
 import snd.komelia.ui.common.looks.LookBadge
 import snd.komelia.ui.common.looks.LookDot
 import snd.komelia.ui.common.looks.NameColourDialog
+import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.common.looks.lookColour
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_and_colour
 import snd.komga.client.library.KomgaLibraryId
@@ -117,7 +118,8 @@ internal fun LocalLibraryGroupCards(
             currentColour = group.colour,
             colourKey = group.id,
             ownNameSuggestion = group.name,
-            taken = groups.filter { it.id != group.id && it.named }.map { it.name },
+            taken = groups.filter { it.id != group.id }
+                .map { other -> TakenLook(other.name.takeIf { other.named }, other.colour, other.id) },
             onSave = { name, colour -> vm.setGroupLook(group.id, name, colour); naming = null },
             onDismiss = { naming = null },
         )

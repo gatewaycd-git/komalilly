@@ -18,7 +18,7 @@ class NameColourState(
     ownName: String,
     initialColour: Long?,
     startOnOwnName: Boolean,
-    private val taken: Collection<String>,
+    private val taken: Collection<TakenLook>,
 ) {
     var flower by mutableStateOf(initialFlower)
         private set
@@ -44,15 +44,15 @@ class NameColourState(
 
 /**
  * [currentName]: the name it has now (null: none chosen, start on a flower). [ownNameSuggestion]: what "Name it
- * yourself" starts with when there's no current name (a folder's own name, say). [taken]: names already used here,
- * not offered again while other flowers are left.
+ * yourself" starts with when there's no current name (a folder's own name, say). [taken]: the names and
+ * colours already used here, not offered again while others are left.
  */
 @Composable
 fun rememberNameColourState(
     currentName: String?,
     currentColour: Long?,
     ownNameSuggestion: String = "",
-    taken: Collection<String> = emptyList(),
+    taken: Collection<TakenLook> = emptyList(),
 ): NameColourState = remember(currentName, currentColour) {
     NameColourState(
         initialFlower = Flowers.all.firstOrNull { it.name == currentName } ?: Flowers.pick(taken),

@@ -72,6 +72,7 @@ import snd.komelia.ui.common.looks.LibrarySource
 import snd.komelia.ui.common.looks.LookDot
 import snd.komelia.ui.common.looks.LookBadge
 import snd.komelia.ui.common.looks.NameColourDialog
+import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.common.looks.lookColour
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_and_colour
 import snd.komga.client.library.KomgaLibraryId
@@ -150,7 +151,8 @@ internal fun LocalLibraryCards(
             currentName = library.name,
             currentColour = library.colour,
             colourKey = library.libraryId.value,
-            taken = rows.orEmpty().filter { it.libraryId != library.libraryId }.map { it.name },
+            taken = rows.orEmpty().filter { it.libraryId != library.libraryId }
+                .map { TakenLook(it.name, it.colour, it.libraryId.value) },
             onSave = { name, colour -> vm.setLook(library.libraryId, name, colour); naming = null },
             onDismiss = { naming = null },
         )
