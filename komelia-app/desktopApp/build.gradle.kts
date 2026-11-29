@@ -24,7 +24,7 @@ aboutLibraries {
     }
 }
 
-group = "io.github.snd-r.komelia"
+group = "app.komalilly"
 version = libs.versions.app.version.get()
 
 kotlin {
@@ -46,6 +46,7 @@ dependencies {
     implementation(projects.komeliaInfra.webview)
     implementation(projects.komeliaInfra.database.sqlite)
     implementation(projects.komeliaInfra.imageDecoder.vips)
+    implementation(projects.komeliaInfra.jni)
     implementation(projects.komeliaInfra.onnxruntime.jvm)
     implementation(libs.kotlin.logging)
     implementation(libs.kotlinx.coroutines.core)
@@ -71,7 +72,7 @@ compose.desktop {
             packageName = "Komalilly"
             packageVersion = libs.versions.app.version.get()
             description = "Komga media client"
-            vendor = "Snd-R"
+            vendor = "Komalilly"
             appResourcesRootDir.set(
                 project.projectDir.resolve("desktopUnpackedResources")
             )

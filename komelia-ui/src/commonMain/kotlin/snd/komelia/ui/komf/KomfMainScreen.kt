@@ -11,9 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.CurrentScreen
 import cafe.adriel.voyager.navigator.Navigator
-import cafe.adriel.voyager.transitions.CrossfadeTransition
 import snd.komelia.ui.platform.PlatformTitleBar
+import snd.komelia.ui.settings.openSection
 import snd.komelia.ui.settings.SettingsScreenLayout
 import snd.komelia.ui.settings.komf.general.KomfSettingsScreen
 import snd.komelia.ui.settings.settingsDesktopNavMenuWidth
@@ -39,14 +40,15 @@ class KomfMainScreen : Screen {
                             Spacer(Modifier.weight(1f))
                             KomfNavigationContent(
                                 currentScreen = navigator.lastItem,
-                                onNavigation = { navigator.replaceAll(it) },
+                                onNavigation = { navigator.openSection(it) },
                                 contentColor = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.width(settingsDesktopNavMenuWidth)
                             )
                         }
                     },
                     dismissButton = {},
-                    content = { CrossfadeTransition(navigator) },
+                    // fork: no fade (see DesktopSettingsScreen)
+                    content = { CurrentScreen() },
                 )
             }
         }

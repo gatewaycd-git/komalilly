@@ -2,9 +2,13 @@
 package snd.komelia.settings
 
 import com.github.javakeyring.PasswordAccessException
+import io.github.oshai.kotlinlogging.KotlinLogging
 import snd.komelia.secrets.AppKeyring
 
-private const val KEYRING_SERVICE_NAME = "komelia"
+private const val KEYRING_SERVICE_NAME = "komalilly"
+
+/** The name the original Komelia uses, and earlier Komalilly versions did. */
+private const val KOMELIA_SERVICE_NAME = "komelia"
 
 class KeyringSecretsRepository(private val keyring: AppKeyring) : SecretsRepository {
 
@@ -56,3 +60,28 @@ class KeyringSecretsRepository(private val keyring: AppKeyring) : SecretsReposit
 }
 
 private const val SECRET_PREFIX = "secret:"
+
+/**
+ * Copies the sign-ins to [serverUrls], and the keys typed into Settings, from the name the app used before. The old
+ * ones stay. One that can't be copied is left out: the app asks to sign in to that server again.
+ */
+fun copyKomeliaSignIns(
+    serverUrls: List<String>,
+    read: (service: String, account: String) -> String?,
+    write: (service: String, account: String, password: String) -> Unit,
+) {
+    val addresses = serverUrls.flatMap { listOf(it, it.trimEnd('/'), it.trimEnd('/') + "/") }
+    for (account in (addresses + (SECRET_PREFIX + COMICVINE_KEY)).distinct()) {
+        try {
+            if (read(KEYRING_SERVICE_NAME, account) != null) continue
+            read(KOMELIA_SERVICE_NAME, account)?.let { write(KEYRING_SERVICE_NAME, account, it) }
+        } catch (e: Exception) {
+            logger.warn(e) { "a sign-in couldn't be copied" }
+        }
+    }
+}
+
+private val logger = KotlinLogging.logger { }
+
+/** FindDetails.COMICVINE_KEY, which not every build has. */
+private const val COMICVINE_KEY = "find-details.comicvine-key"

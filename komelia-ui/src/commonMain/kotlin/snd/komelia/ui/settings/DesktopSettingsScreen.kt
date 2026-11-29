@@ -30,10 +30,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.CurrentScreen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import cafe.adriel.voyager.transitions.CrossfadeTransition
 import kotlinx.coroutines.flow.SharedFlow
 import snd.komelia.ui.LocalKeyEvents
 import snd.komelia.ui.LocalViewModelFactory
@@ -63,7 +63,7 @@ class SettingsScreen : Screen {
             screen = AppSettingsScreen(),
             onBackPressed = null
         ) { navigator ->
-            val open: (SettingsSection) -> Unit = { section = it; navigator.replaceAll(it.screen()) }
+            val open: (SettingsSection) -> Unit = { section = it; navigator.openSection(it.screen()) }
             Column {
                 PlatformTitleBar()
                 SettingsScreenLayout(
@@ -86,7 +86,8 @@ class SettingsScreen : Screen {
                             content = { Icon(Icons.Default.Close, null) }
                         )
                     },
-                    content = { CrossfadeTransition(navigator) },
+                    // fork: no fade: it draws two pages at once, and crashed when both were the same section
+                    content = { CurrentScreen() },
                 )
 
             }

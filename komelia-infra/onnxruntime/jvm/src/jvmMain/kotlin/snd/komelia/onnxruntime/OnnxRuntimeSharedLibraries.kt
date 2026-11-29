@@ -1,7 +1,8 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.onnxruntime
 
-import dev.dirs.ProjectDirectories
 import io.github.oshai.kotlinlogging.KotlinLogging
+import snd.jni.DesktopFolders
 import snd.jni.DesktopPlatform
 import snd.jni.SharedLibrariesLoader
 import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider.CPU
@@ -14,7 +15,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.fileSize
 import kotlin.io.path.listDirectoryEntries
@@ -24,8 +24,7 @@ import kotlin.io.path.notExists
 object OnnxRuntimeSharedLibraries {
     private val logger = KotlinLogging.logger { }
 
-    private val dataDir = Path(ProjectDirectories.from("io.github.snd-r.komelia", "", "Komelia").dataDir)
-        .resolve("onnxruntime").createDirectories()
+    private val dataDir = DesktopFolders.data.resolve("onnxruntime").createDirectories()
     private val ortSearchPath = System.getProperty("ort.search.path") ?: dataDir.toString()
     private val initialized = AtomicBoolean(false)
 

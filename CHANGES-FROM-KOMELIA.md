@@ -4,6 +4,18 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 (commit `9216fd18`, tagged `komelia-0.20.0`; see [README.md](README.md), "About this fork"). Where a change has
 automated tests, they are named.
 
+- **Desktop: its own data, apart from Komelia's.** Data moved from `%APPDATA%\Komelia` to `%APPDATA%\Komalilly`
+  (`DesktopFolders`, also `-Dkomalilly.data.dir` for test runs), the log to `komalilly.log`, the temporary files to
+  `%TEMP%\komalilly`, the saved sign-ins to the credential service name "komalilly". The first start copies what is
+  there (`KomeliaDataCopy`): both databases as complete copies even while the old app is open, fonts and helper files,
+  and the sign-ins; only data Komalilly made, not the original Komelia's. The old folder is left as it is; downloaded
+  books stay in it and are still used. Cut off halfway, it is done again at the next start; a full disk, a locked or
+  damaged database or a folder without access is said in plain words with Try again, Start without it and Close.
+  "Restart" after a failed start really starts again (it waited forever). Windows are named Komalilly, the installer's
+  vendor too, and CI compiles the desktop app. Tests: `KomeliaDataCopyTest`, `CopyKomeliaSignInsTest`.
+- **Desktop: clicking the open Settings section crashed the app** ("Key ...:transition was used multiple times"), and
+  so did going back to one quickly: the fade between sections drew the same page twice. Sections now change without
+  a fade, as on tablets (Komf's too), and the open one isn't opened again. Test: `OpenSectionTest`.
 - **One details layout for series, books and one-shots**, from Komga or a local library alike (Settings >
   Appearance > Style > "Series and book details", app V48): the same groups in the same order everywhere — short
   facts (status, released, books, language, reading direction, age; for a book its number, pages and release date,

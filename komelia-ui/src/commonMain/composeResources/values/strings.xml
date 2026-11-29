@@ -2014,4 +2014,16 @@
     <string name="series_next_label_up_next">Up next</string>
     <string name="series_next_label_reading">Reading</string>
     <string name="series_next_label_again">Again</string>
+    <!-- fork: desktop, the first start with its own data folder -->
+    <string name="data_copy_title">Your settings couldn’t be copied</string>
+    <string name="data_copy_no_space">Komalilly now has a data folder of its own, but there isn’t enough free space on the drive it is on (%1$s). Free up some space, then try again.</string>
+    <string name="data_copy_in_use">Komalilly now has a data folder of its own, but another program is using the old data. Close Komelia and any other Komalilly window, then try again.</string>
+    <string name="data_copy_damaged">Komalilly now has a data folder of its own, but the old data is damaged and can’t be read (%1$s).</string>
+    <string name="data_copy_no_access">Komalilly now has a data folder of its own, but this account isn’t allowed to read the old one (%1$s) or write to the new one (%2$s).</string>
+    <string name="data_copy_other">Komalilly now has a data folder of its own, but copying the old data to it didn’t work.</string>
+    <string name="data_copy_kept">Nothing is lost: the old data is untouched in %1$s.</string>
+    <string name="data_copy_try_again">Try again</string>
+    <string name="data_copy_start_without">Start without it</string>
+    <string name="data_copy_start_without_note">Starting without it means signing in again and setting the app up anew. The old data isn’t copied later.</string>
+    <string name="data_copy_exit">Close</string>
 </resources>

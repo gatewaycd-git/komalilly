@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.jni
 
 import org.slf4j.LoggerFactory
@@ -16,8 +17,7 @@ import kotlin.io.path.name
 object SharedLibrariesLoader {
     private val logger = LoggerFactory.getLogger(SharedLibrariesLoader::class.java)
     private val composeResourcesDir = System.getProperty("compose.application.resources.dir")?.let { Path(it) }
-    val tempDir: Path = Path(System.getProperty("java.io.tmpdir"))
-        .resolve("komelia")
+    val tempDir: Path = DesktopFolders.temp
         .resolve("libs")
         .createDirectories()
 

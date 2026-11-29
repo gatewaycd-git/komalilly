@@ -99,6 +99,10 @@ jobs:
           path: "**/build/reports/tests/jvmTest"
           retention-days: 14
 
+      # Compiled only: running or packaging it needs native libraries the CI image doesn't have.
+      - name: Desktop app compiles
+        run: ./gradlew --no-configuration-cache :komelia-app:desktopApp:classes
+
       - name: Build debug APK
         run: |
           ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug

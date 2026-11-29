@@ -53,6 +53,7 @@ kotlin {
             implementation(libs.hikariCP)
             implementation(libs.flyway.core)
             implementation(libs.sqlite.xerial.jdbc)
+            implementation(libs.kotlin.logging)
         }
         // fork: integration tests of downloads and sync against a real database and a fake Komga server
         jvmTest.dependencies {

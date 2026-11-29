@@ -56,8 +56,14 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import org.slf4j.Logger.ROOT_LOGGER_NAME
 import org.slf4j.LoggerFactory
-import snd.komelia.AppDirectories.projectDirectories
+import snd.jni.DesktopFolders
 import snd.komelia.DesktopPlatform.Linux
+import snd.komelia.db.DataCopyException
+import snd.komelia.db.KomeliaDataCopy
+import snd.komelia.secrets.AppKeyring
+import snd.komelia.settings.copyKomeliaSignIns
+import snd.komelia.ui.error.DataCopyProblem
+import snd.komelia.ui.error.DataCopyProblemView
 import snd.komelia.ui.DependencyContainer
 import snd.komelia.ui.LocalAwtWindowState
 import snd.komelia.ui.LocalWindow
@@ -71,12 +77,15 @@ import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.windowBorder
 import java.awt.Dimension
 import java.awt.event.WindowEvent
-import java.nio.file.Path
 import kotlin.system.exitProcess
 
 
 private val logger = KotlinLogging.logger {}
 private var shouldRestart = true
+
+/** Chosen when the old data can't be copied; from then on there is new data, and nothing is copied over it. */
+@Volatile
+private var startWithoutOldData = false
 private val appWindow = MutableStateFlow<ComposeWindow?>(null)
 private val windowState = AwtWindowState(appWindow.filterNotNull())
 
@@ -87,7 +96,7 @@ private val keyEvents = MutableSharedFlow<KeyEvent>(extraBufferCapacity = Int.MA
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     configureLogging()
-    FileKit.init(appId = "komelia")
+    FileKit.init(appId = "komalilly")
 
     if (DesktopPlatform.Current == Linux) {
         // try to load system glib2 and gtk libraries by loading webkit2gtk first
@@ -103,8 +112,9 @@ fun main() {
     val dependencies = MutableStateFlow<DependencyContainer?>(null)
     val initError = MutableStateFlow<Throwable?>(null)
 
-    initScope.launch {
+    fun start() = initScope.launch {
         try {
+            if (!startWithoutOldData) komeliaDataCopy().run()
             val module = DesktopAppModule(windowState)
             dependencies.value = module.initDependencies()
         } catch (e: Throwable) {
@@ -112,6 +122,7 @@ fun main() {
             initError.value = e
         }
     }
+    start()
 
     while (shouldRestart) {
         application(exitProcessOnExit = false) {
@@ -150,6 +161,8 @@ fun main() {
                 onRestart = {
                     shouldRestart = true
                     lastError.value = null
+                    // fork: the start itself failed: it is done again (the window waited for it forever)
+                    if (dependencies.value == null) start()
                 },
                 onExit = { shouldRestart = false }
             )
@@ -249,7 +262,7 @@ private fun ApplicationScope.MainAppContent(
         }
 
         Window(
-            title = "Komelia Logs",
+            title = "Komalilly Logs",
             onCloseRequest = { showLogWindow = false },
             state = logWindowState,
             icon = BitmapPainter(useResource("ic_launcher.png", ::loadImageBitmap)),
@@ -275,7 +288,7 @@ private fun errorApp(
         )
 
         Window(
-            title = "Komelia Error",
+            title = "Komalilly Error",
             onCloseRequest = {
                 onExit()
                 exitApplication()
@@ -284,21 +297,54 @@ private fun errorApp(
             icon = BitmapPainter(useResource("ic_launcher.png", ::loadImageBitmap)),
         ) {
 
-            ErrorView(
-                exception = error,
-                onRestart = {
-                    onRestart()
-                    exitApplication()
-                },
-                onExit = {
-                    onExit()
-                    exitApplication()
-                }
-            )
+            val restart = {
+                onRestart()
+                exitApplication()
+            }
+            val exit = {
+                onExit()
+                exitApplication()
+            }
+            if (error is DataCopyException) {
+                var current by remember { mutableStateOf<DataCopyException>(error) }
+                DataCopyProblemView(
+                    problem = DataCopyProblem.valueOf(current.reason.name),
+                    oldFolder = DesktopFolders.komeliaData.toString(),
+                    newFolder = DesktopFolders.data.toString(),
+                    technicalDetails = current.stackTraceToString(),
+                    onTryAgain = restart,
+                    onStartWithout = {
+                        try {
+                            komeliaDataCopy().giveUp()
+                            startWithoutOldData = true
+                            restart()
+                        } catch (e: DataCopyException) {
+                            current = e
+                        }
+                    },
+                    onExit = exit,
+                )
+            } else {
+                ErrorView(exception = error, onRestart = restart, onExit = exit)
+            }
         }
 
     }
 }
+
+/** The data of the time the app used the original Komelia's folder. */
+private fun komeliaDataCopy() = KomeliaDataCopy(
+    old = DesktopFolders.komeliaData,
+    new = DesktopFolders.data,
+    onServers = { urls ->
+        // runCatching: without a working credential service it is an Error, not an Exception
+        runCatching {
+            val keyring = AppKeyring()
+            copyKomeliaSignIns(urls, keyring::getPassword, keyring::setPassword)
+            keyring.close()
+        }.onFailure { logger.warn(it) { "the sign-ins couldn't be copied" } }
+    },
+)
 
 private fun configureLogging() {
     val loggerContext = LoggerFactory.getILoggerFactory() as LoggerContext
@@ -312,7 +358,7 @@ private fun configureLogging() {
     logEncoder.start()
 
     val fileAppender = FileAppender<ILoggingEvent>()
-    val logFile = Path.of(projectDirectories.dataDir).resolve("komelia.log").toString()
+    val logFile = DesktopFolders.data.resolve("komalilly.log").toString()
     fileAppender.file = logFile
     fileAppender.isAppend = false
     fileAppender.encoder = logEncoder
