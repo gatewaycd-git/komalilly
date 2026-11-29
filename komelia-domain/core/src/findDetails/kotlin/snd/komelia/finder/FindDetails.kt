@@ -157,3 +157,11 @@ private class StoredGateHistory(
 }
 
 private const val GATE_ROW = "gate"
+
+/** Find details as this build has it (see src/noFindDetails for the build without). */
+suspend fun createFindDetails(
+    settings: CommonSettingsRepository,
+    secrets: SecretsRepository,
+    httpClient: HttpClient,
+    copies: FindDetailsCopiesRepository?,
+): FindDetails? = FindDetails(settings, secrets, httpClient, copies).also { it.initialize() }

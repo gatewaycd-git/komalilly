@@ -1100,6 +1100,17 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Two builds from one code base: F-Droid's leaves Find details out.** Find details asks online services that aren't
+  free software, so with `snd.android.variant` = `fdroid` (upstream's setting) none of it is compiled: its code is in
+  source folders of its own (`src/findDetails` in `komelia-ui` and `komelia-domain:core`, and the whole
+  `komelia-domain:finder`), with stand-ins in `src/noFindDetails`; its entries and its settings aren't shown. The
+  standalone and Play builds are as before. CI builds both and `.gitea/ci/check-builds.sh` fails the run if anything of
+  Find details is in the F-Droid APK (or missing from the other). What its windows work with moved from
+  `ViewModelFactory` to `FindDetailsModels`; its tests moved with it.
+- **The library menu keeps one order, and "Use your other servers".** The library menu always lists Komga servers, then
+  folders of libraries, then single local libraries, each A-Z; the server used last came first before, so the order
+  changed with it. Signing in to a server again no longer lists "Continue with ..." for every other one (Back returns
+  to them); logged out with nothing to open on, one button does for all of them.
 - **Several servers, step 8: offline mode covers every server, and what the networking run found.** Offline (chosen,
   started without network, or no server answering) only the downloads of the server used last were listed; now those
   of every server signed in to are, in one list, with each book's progress kept for its own account and sent to its

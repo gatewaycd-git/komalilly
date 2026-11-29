@@ -54,7 +54,7 @@ import snd.komelia.ui.settings.hub.RowDivider
 class FindDetailsSettingsScreen : Screen {
     @Composable
     override fun Content() {
-        val factory = LocalViewModelFactory.current
+        val factory = LocalViewModelFactory.current.findDetailsModels
         val vm = rememberScreenModel { factory.getFindDetailsSettingsViewModel() }
         var showHelp by remember { mutableStateOf(false) }
         var showKeyHelp by remember { mutableStateOf(false) }

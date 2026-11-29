@@ -75,7 +75,7 @@ import snd.komelia.image.coil.CoilDecoder
 import snd.komelia.image.coil.FileMapper
 import snd.komelia.image.coil.KomeliaFetcherFactory
 import snd.komelia.image.coil.SavedCovers
-import snd.komelia.finder.FindDetails
+import snd.komelia.finder.createFindDetails
 import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
@@ -209,12 +209,12 @@ abstract class AppModule {
 
         // fork: "Find details" (desktop and Android). Its own client without the HTTP cache: answers are kept in
         // memory for a day instead, and nothing of it should outlive the app
-        val findDetails = if (!hasCoverCache) null else FindDetails(
+        val findDetails = if (!hasCoverCache) null else createFindDetails(
             settings = appRepositories.settingsRepository,
             secrets = appRepositories.secretsRepository,
             httpClient = ktorWithoutCache,
             copies = appRepositories.findDetailsCopiesRepository,
-        ).also { it.initialize() }
+        )
 
         val komfClientFactory = KomfClientFactory.Builder()
             .baseUrl { komfUrl.value }

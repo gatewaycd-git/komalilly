@@ -65,7 +65,7 @@ enum class AndroidVariant {
 
 val androidVariant = runCatching {
     AndroidVariant.valueOf(
-        (project.extraProperties["snd.android.variant"] as String).uppercase()
+        (project.extraProperties["snd.android.variant"] as String).trim('"').uppercase()
     )
 }.getOrDefault(AndroidVariant.STANDALONE)
 

@@ -14,6 +14,10 @@ plugins {
 group = "io.github.snd-r.komelia.ui"
 version = "unspecified"
 
+// fork: F-Droid's build leaves Find details out (it asks online services that aren't free software)
+val hasFindDetails = providers.gradleProperty("snd.android.variant").orNull?.trim('"')?.lowercase() != "fdroid"
+if (!hasFindDetails) layout.buildDirectory = layout.projectDirectory.dir("build/fdroid") // never mixed with the other
+
 kotlin {
     android {
         namespace = "io.github.snd_r.komelia.ui"
@@ -45,6 +49,8 @@ kotlin {
             languageSettings.optIn("kotlin.time.ExperimentalTime")
             languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
         }
+        commonMain { kotlin.srcDir(if (hasFindDetails) "src/findDetails/kotlin" else "src/noFindDetails/kotlin") }
+        if (hasFindDetails) jvmTest { kotlin.srcDir("src/jvmTest/findDetails") }
         commonMain.dependencies {
             api(projects.komeliaDomain.core)
             api(projects.komeliaDomain.komgaApi)

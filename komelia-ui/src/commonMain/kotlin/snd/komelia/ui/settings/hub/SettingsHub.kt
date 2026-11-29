@@ -130,8 +130,7 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
 
         SettingsSection.FIND_DETAILS -> {
             val names = vm.findDetailsSources.collectAsState().value
-            val on = snd.komelia.finder.FinderSource.entries.filter { it.name in names }
-                .joinToString(", ") { it.displayName }
+            val on = snd.komelia.ui.settings.finddetails.findDetailsSourceNames(names).joinToString(", ")
             when {
                 !vm.findDetailsEnabled.collectAsState().value -> stringResource(Res.string.find_details_sum_off)
                 on.isEmpty() -> stringResource(Res.string.find_details_sum_no_sources)

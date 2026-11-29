@@ -80,7 +80,7 @@ import snd.komelia.ui.theme.cornerShape
  */
 @Composable
 fun FindDetailsSheet(series: KomeliaSeries, onDismiss: () -> Unit) {
-    val factory = LocalViewModelFactory.current
+    val factory = LocalViewModelFactory.current.findDetailsModels
     val scope = rememberCoroutineScope()
     val vm = remember(series.id) { factory.getFindDetailsSheetViewModel(series, scope) }
     DisposableEffect(vm) { onDispose { vm.closed() } }

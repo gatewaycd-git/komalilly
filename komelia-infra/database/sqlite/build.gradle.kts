@@ -12,6 +12,10 @@ plugins {
 group = "io.github.snd_r.komelia.db.sqlite"
 version = "unspecified"
 
+// fork: F-Droid's build leaves Find details out (see komelia-ui)
+val hasFindDetails = providers.gradleProperty("snd.android.variant").orNull?.trim('"')?.lowercase() != "fdroid"
+if (!hasFindDetails) layout.buildDirectory = layout.projectDirectory.dir("build/fdroid") // never mixed with the other
+
 kotlin {
     jvm {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
@@ -29,6 +33,7 @@ kotlin {
             languageSettings.optIn("kotlin.time.ExperimentalTime")
             languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
         }
+        if (hasFindDetails) jvmTest { kotlin.srcDir("src/jvmTest/findDetails") }
         commonMain.dependencies {
             implementation(projects.komeliaDomain.core)
             implementation(projects.komeliaDomain.offline)

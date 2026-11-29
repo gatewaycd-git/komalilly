@@ -100,10 +100,21 @@ jobs:
           retention-days: 14
 
       - name: Build debug APK
-        run: ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug
+        run: |
+          ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug
+          mkdir -p build/apks && cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-debug.apk
+
+      # F-Droid's build leaves Find details out; the check fails the job if anything of it got in.
+      - name: Build the F-Droid debug APK
+        run: |
+          ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug -Psnd.android.variant=fdroid
+          cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-fdroid-debug.apk
+
+      - name: Find details is not in the F-Droid build
+        run: bash .gitea/ci/check-builds.sh build/apks/komalilly-debug.apk build/apks/komalilly-fdroid-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: komalilly-debug-apk
-          path: komelia-app/androidApp/build/outputs/apk/debug/*.apk
+          path: build/apks/*.apk
           retention-days: 14

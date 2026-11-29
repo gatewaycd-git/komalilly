@@ -64,7 +64,7 @@ import snd.komga.client.book.KomgaBookId
  */
 @Composable
 fun FindDetailsBookSheet(book: KomeliaBook, onDismiss: () -> Unit) {
-    val factory = LocalViewModelFactory.current
+    val factory = LocalViewModelFactory.current.findDetailsModels
     val scope = rememberCoroutineScope()
     val enabled by factory.findDetailsReady().collectAsState(initial = true)
     val isOn by factory.findDetailsEnabled().collectAsState(initial = true)

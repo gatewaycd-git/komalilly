@@ -13,6 +13,10 @@ plugins {
 group = "io.github.snd-r.komelia.domain.core"
 version = "unspecified"
 
+// fork: F-Droid's build leaves Find details out (it asks online services that aren't free software)
+val hasFindDetails = providers.gradleProperty("snd.android.variant").orNull?.trim('"')?.lowercase() != "fdroid"
+if (!hasFindDetails) layout.buildDirectory = layout.projectDirectory.dir("build/fdroid") // never mixed with the other
+
 kotlin {
     android {
         namespace = "io.github.snd_r.komelia.domain.core"
@@ -36,9 +40,11 @@ kotlin {
             languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
             languageSettings.optIn("kotlin.js.ExperimentalWasmJsInterop")
         }
+        commonMain { kotlin.srcDir(if (hasFindDetails) "src/findDetails/kotlin" else "src/noFindDetails/kotlin") }
+        if (hasFindDetails) jvmTest { kotlin.srcDir("src/jvmTest/findDetails") }
         commonMain.dependencies {
             api(projects.komeliaDomain.komgaApi)
-            api(projects.komeliaDomain.finder)
+            if (hasFindDetails) api(projects.komeliaDomain.finder)
             api(projects.komeliaDomain.offline)
             api(projects.komeliaInfra.database.transaction)
             api(projects.komeliaInfra.imageDecoder.shared)

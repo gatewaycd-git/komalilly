@@ -71,7 +71,7 @@ fun FindDetailsRunDialog(series: List<KomeliaSeries>, onDismiss: () -> Unit) {
 @Composable
 private fun FindDetailsRunDialog(target: RunTarget, onDismiss: () -> Unit) {
     val library = target
-    val factory = LocalViewModelFactory.current
+    val factory = LocalViewModelFactory.current.findDetailsModels
     val scope = rememberCoroutineScope()
     // off, or on with no source switched on yet: say what's missing instead of a run that can't find anything
     val ready by factory.findDetailsReady().collectAsState(initial = true)
