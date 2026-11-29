@@ -16,7 +16,7 @@ server at all. It runs on Android; desktop (Windows, Linux) and web builds are i
 
 ## About this fork
 
-Komalilly (app ID `app.komalilly`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R,
+Komalilly (app ID `app.komalilly`; from F-Droid `app.komalilly.meadow`, from Google Play `app.komalilly.garden`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R,
 distributed under the same [Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the Komelia
 project. Files changed from Komelia carry a "Modified in this fork" notice at the top; files added by the fork are new
 work under the same license and are marked "Added in this fork". Exceptions: database migrations already shipped (the
@@ -30,7 +30,8 @@ tagged `komelia-0.20.0` in this repository. Everything after it is this fork's o
 been merged since. No effort is made to keep the code mergeable with Komelia. The app shows the same point of
 departure in Settings > Advanced > "Based on Komelia by Snd-R".
 
-Every change made since is listed in [CHANGES-FROM-KOMELIA.md](CHANGES-FROM-KOMELIA.md).
+Every change made since, up to version 1.0.0, is listed in [CHANGES-FROM-KOMELIA.md](CHANGES-FROM-KOMELIA.md); what is
+new in each version from there on is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Translations
 

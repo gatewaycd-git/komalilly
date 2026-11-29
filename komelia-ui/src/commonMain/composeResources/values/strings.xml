@@ -2034,4 +2034,5 @@
     <string name="data_copy_start_without">Start without it</string>
     <string name="data_copy_start_without_note">Starting without it means signing in again and setting the app up anew. The old data isn’t copied later.</string>
     <string name="data_copy_exit">Close</string>
+    <string name="no_password_store">This computer has no password store (GNOME Keyring or KWallet), so sign-ins are only kept until Komalilly is closed.</string>
 </resources>

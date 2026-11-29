@@ -59,6 +59,7 @@ import org.slf4j.LoggerFactory
 import snd.jni.DesktopFolders
 import snd.komelia.DesktopPlatform.Linux
 import snd.komelia.db.DataCopyException
+import snd.komelia.image.VipsSharedLibraries
 import snd.komelia.db.KomeliaDataCopy
 import snd.komelia.secrets.AppKeyring
 import snd.komelia.settings.copyKomeliaSignIns
@@ -99,6 +100,8 @@ fun main() {
     FileKit.init(appId = "komalilly")
 
     if (DesktopPlatform.Current == Linux) {
+        // fork: the bundled glib2 and libstdc++ go first when they are newer than the system's
+        VipsSharedLibraries.loadNewerThanTheSystems()
         // try to load system glib2 and gtk libraries by loading webkit2gtk first
         // loading in this order should prevent conflict between system gtk and bundled glib2 version
         loadWebviewLibraries()

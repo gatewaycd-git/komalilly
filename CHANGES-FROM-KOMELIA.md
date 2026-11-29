@@ -2,8 +2,16 @@
 
 Everything Komalilly changed after departing from [Komelia](https://github.com/Snd-R/Komelia) at release 0.20.0
 (commit `9216fd18`, tagged `komelia-0.20.0`; see [README.md](README.md), "About this fork"). Where a change has
-automated tests, they are named.
+automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
+[CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Linux: the app starts on systems with an older GLib or libstdc++** (Ubuntu 24.04, Debian 12 and 13): the system's GLib, loaded
+  with WebKitGTK, was mixed with the app's newer one and libvips didn't load. The newer of the two is now used alone
+  (`LinuxLibrary`; GCC 14's libstdc++ comes along the same way). Covers, pages and unpacked libraries are kept in the account's own cache folder instead of `/tmp`,
+  which all accounts share (the EPUB reader's WebKit extension too: the app tells the native code where it is, which
+  had `/tmp/komelia` built in). Without a password store (GNOME Keyring, KWallet) the app didn't start: it does now, keeps
+  sign-ins until it is closed and says so on the sign-in form; the same when the store refuses (`AppKeyring`). `packaging/linux/package.sh` builds .deb, .rpm, AppImage and what flatpak-builder needs.
+  Tests: `LinuxLibraryTest`, `AppKeyringTest`.
 - **Desktop: the sidebar lists libraries under their server or folder**, in the library menu's order; a click on a
   server or folder folds it. A label beside a server's name says when it isn't answering (a click asks again) or needs
   a sign-in (a click opens it), for every server, also one without libraries here. The menu button is the square

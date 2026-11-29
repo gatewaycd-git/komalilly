@@ -79,6 +79,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.no_password_store
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_android_lan_access_dialog
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_go_offline
@@ -133,6 +134,8 @@ fun LoginContent(
     onAddLocalLibrary: (() -> Unit)? = null,
     /** fork (several servers, step 1): the other servers still signed in, one tap to switch to */
     otherServers: (@Composable () -> Unit)? = null,
+    /** fork: false: a sign-in lasts until the app is closed */
+    keepsSignIns: Boolean = true,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -165,6 +168,11 @@ fun LoginContent(
                 onLogin = onLogin,
                 allowPlainHttp = allowPlainHttp,
                 onAllowPlainHttpChange = onAllowPlainHttpChange,
+            )
+            if (!keepsSignIns) Text(
+                stringResource(Res.string.no_password_store),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

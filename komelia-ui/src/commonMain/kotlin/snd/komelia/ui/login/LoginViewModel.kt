@@ -106,6 +106,9 @@ class LoginViewModel(
     /** fork (several servers, step 1): the other servers a sign-in is kept for (the sign-in pages offer them). */
     val signedInElsewhere = MutableStateFlow<List<OfflineMediaServer>>(emptyList())
 
+    /** fork: false: there is nowhere to keep sign-ins; the form says so. */
+    val keepsSignIns: Boolean get() = secretsRepository.keepsSignIns
+
     /** fork (several servers, step 6): the server signed in to as someone else, while it's asked whether to switch. */
     val switchingAccount = MutableStateFlow<OfflineMediaServer?>(null)
 

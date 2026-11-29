@@ -11,6 +11,7 @@ private const val KEYRING_SERVICE_NAME = "komalilly"
 private const val KOMELIA_SERVICE_NAME = "komelia"
 
 class KeyringSecretsRepository(private val keyring: AppKeyring) : SecretsRepository {
+    override val keepsSignIns: Boolean get() = keyring.isAvailable
 
     override suspend fun getCookie(url: String): String? {
         return try {

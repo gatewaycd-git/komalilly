@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Komalilly
+Comment=Read comics and books from Komga or your own folders
+Exec=Komalilly
+Icon=app.komalilly.Komalilly
+Terminal=false
+Categories=Graphics;Viewer;
+StartupWMClass=snd-komelia-MainKt

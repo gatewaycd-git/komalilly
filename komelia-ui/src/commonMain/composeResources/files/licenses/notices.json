@@ -19,6 +19,15 @@
    "note": null
   },
   {
+    "name": "libstdc++ (GNU C++ library, Linux only)",
+    "version": "14",
+    "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "file": "native-libstdcxx.txt",
+    "website": "https://gcc.gnu.org/onlinedocs/libstdc++/",
+    "source": null,
+    "note": "Used on systems with an older one. The GCC Runtime Library Exception allows it in programs under any license."
+  },
+  {
    "name": "proxy-libintl",
    "version": "0.5",
    "license": "LGPL-2.0-or-later",

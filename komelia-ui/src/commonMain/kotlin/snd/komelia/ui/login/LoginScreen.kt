@@ -180,6 +180,7 @@ class LoginScreen(
                         userLoginError = viewModel.userLoginError.collectAsState().value,
                         autoLoginError = viewModel.autoLoginError.collectAsState().value,
                         onAutoLoginRetry = viewModel::retryAutoLogin,
+                        keepsSignIns = viewModel.keepsSignIns,
                         onLogin = viewModel::loginWithCredentials,
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                         onOfflineSelect = {

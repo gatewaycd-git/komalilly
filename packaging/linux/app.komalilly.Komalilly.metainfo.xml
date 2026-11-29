@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.komalilly.Komalilly</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>@LICENSE@</project_license>
+  <name>Komalilly</name>
+  <summary>Read comics and books from Komga or your own folders</summary>
+  <description>
+    <p>Komalilly reads the comics and books on your Komga servers or in folders on this computer, and downloads from Komga to read anywhere, even without a connection.</p>
+  </description>
+  <launchable type="desktop-id">app.komalilly.Komalilly.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

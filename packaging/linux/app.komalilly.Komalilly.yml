@@ -1,0 +1,32 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# The Flatpak: the app built by package.sh, on GNOME's runtime (it has the WebKitGTK the EPUB reader needs).
+app-id: app.komalilly.Komalilly
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: komalilly
+finish-args:
+  - --share=network
+  - --share=ipc
+  # the app's window is an X11 one, also in a Wayland session
+  - --socket=x11
+  - --device=dri
+  # saved sign-ins
+  - --talk-name=org.freedesktop.secrets
+  # local libraries: any folder of yours, and drives
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --filesystem=/mnt
+modules:
+  - name: komalilly
+    buildsystem: simple
+    build-commands:
+      - cp -r Komalilly /app/Komalilly
+      - install -Dm755 komalilly.sh /app/bin/komalilly
+      - install -Dm644 app.komalilly.Komalilly.desktop -t /app/share/applications
+      - install -Dm644 app.komalilly.Komalilly.png -t /app/share/icons/hicolor/512x512/apps
+      - install -Dm644 app.komalilly.Komalilly.metainfo.xml -t /app/share/metainfo
+    sources:
+      - type: dir
+        path: .

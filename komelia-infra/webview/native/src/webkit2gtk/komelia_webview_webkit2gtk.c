@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "../komelia_webview.h"
 #include "../komelia_callbacks.h"
 #include <gtk/gtk.h>
@@ -119,16 +120,26 @@ GtkWidget *xembed_gtk_plug(JNIEnv *env, jobject awt_component) {
     return gtk_plug_new(awt_xwindow);
 }
 
+// fork: the app says where it put the extension, before the first webview
+JNIEXPORT void JNICALL Java_snd_webview_WebviewSharedLibraries_setExtensionsDirectory(
+    JNIEnv *env,
+    jobject this,
+    jstring directory
+) {
+    const char *chars = (*env)->GetStringUTFChars(env, directory, 0);
+    if (chars == NULL) return;
+    g_mutex_lock(&mutex);
+    g_free(extensions_dir);
+    extensions_dir = g_strdup(chars);
+    g_mutex_unlock(&mutex);
+    (*env)->ReleaseStringUTFChars(env, directory, chars);
+}
+
 static void
 initialize_web_extensions(WebKitWebContext *context, gpointer) {
-    if (extensions_dir == NULL) {
-        const gchar *tmp_dir = g_get_tmp_dir();
-        extensions_dir = malloc(sizeof(char) * (strlen(tmp_dir) + 32));
-        strcpy(extensions_dir, tmp_dir);
-        strcat(extensions_dir, "/komelia/libs/webkit");
+    if (extensions_dir != NULL) {
+        webkit_web_context_set_web_extensions_directory(context, extensions_dir);
     }
-
-    webkit_web_context_set_web_extensions_directory(context, extensions_dir);
 }
 
 void komelia_register_request_interceptor(komelia_webview_t webview, request_interceptor *interceptor) {

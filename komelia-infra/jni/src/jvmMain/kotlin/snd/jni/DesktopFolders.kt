@@ -19,6 +19,12 @@ object DesktopFolders {
             ?: ProjectDirectories.from("io.github.snd-r.komelia", "", "Komelia").dataDir
     )
 
-    /** Covers, pages and unpacked native libraries: can be deleted at any time. */
-    val temp: Path = Path(System.getProperty("java.io.tmpdir")).resolve("komalilly")
+    /**
+     * Covers, pages and unpacked native libraries: can be deleted at any time. Not in Linux's temporary folder: every
+     * account on the computer shares that one, and the second to start the app couldn't write there.
+     */
+    val temp: Path =
+        if (DesktopPlatform.Current == DesktopPlatform.Linux)
+            Path(ProjectDirectories.from("app", "", "Komalilly").cacheDir)
+        else Path(System.getProperty("java.io.tmpdir")).resolve("komalilly")
 }

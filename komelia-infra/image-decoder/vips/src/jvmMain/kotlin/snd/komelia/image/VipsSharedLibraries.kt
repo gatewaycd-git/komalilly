@@ -30,13 +30,17 @@ object VipsSharedLibraries {
     var loadError: Throwable? = null
         private set
 
-    private val linuxLibs = listOf(
+    // fork: loaded before anything of the system's, or not at all (see LinuxLibrary)
+    private val linuxGlibLibs = listOf(
         "z",
         "ffi",
         "glib-2.0",
         "gmodule-2.0",
         "gobject-2.0",
         "gio-2.0",
+    )
+
+    private val linuxLibs = listOf(
         "lcms2",
         "exif",
         "de265",
@@ -124,6 +128,20 @@ object VipsSharedLibraries {
             ) {
                 libVipsIsBundled = true
             }
+        }
+    }
+
+    /** fork: on Linux, before anything of the system's is loaded: what is newer here than there. */
+    fun loadNewerThanTheSystems() {
+        if (LinuxLibrary.CXX.useBundled) loadFirst(listOf("stdc++"))
+        if (LinuxLibrary.GLIB.useBundled) loadFirst(linuxGlibLibs)
+    }
+
+    private fun loadFirst(libs: List<String>) {
+        try {
+            loadLibs(libs)
+        } catch (e: UnsatisfiedLinkError) {
+            logger.warn("the app's own $libs couldn't be loaded", e)
         }
     }
 

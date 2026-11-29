@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.webview
 
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -53,5 +54,9 @@ object WebviewSharedLibraries {
         libFile.deleteOnExit()
 
         SharedLibrariesLoader.loadLibrary("komelia_webview")
+        setExtensionsDirectory(extensionDir.toString())
     }
+
+    /** fork: Linux: where WebKitGTK finds the extension that hands the EPUB reader its files. */
+    private external fun setExtensionsDirectory(directory: String)
 }

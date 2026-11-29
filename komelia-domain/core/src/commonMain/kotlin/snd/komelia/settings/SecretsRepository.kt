@@ -2,6 +2,8 @@ package snd.komelia.settings
 
 
 interface SecretsRepository {
+    /** fork: false: there is nowhere to keep sign-ins, they last until the app is closed (Linux without a keyring). */
+    val keepsSignIns: Boolean get() = true
 
     suspend fun getCookie(url: String): String?
 
