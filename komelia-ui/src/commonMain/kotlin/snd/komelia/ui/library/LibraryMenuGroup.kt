@@ -64,7 +64,7 @@ class LibraryMenuGroup(
     val actsAsOne: Boolean get() = named || libraries.size > 1
 }
 
-/** The menu's groups: this device's first, then the server shown, then the others by name. */
+/** The menu's groups, always in this order: servers, folders of libraries, single local libraries; each A-Z. */
 @Composable
 fun libraryMenuGroups(libraries: List<KomgaLibrary>, kinds: LibraryKinds): List<LibraryMenuGroup> {
     val local = stringResource(Res.string.library_heading_local)
@@ -89,9 +89,13 @@ fun libraryMenuGroups(libraries: List<KomgaLibrary>, kinds: LibraryKinds): List<
         )
     }.sortedWith(
         compareBy(
-            { it.kind == LibrarySource.Kind.SERVER },
-            { it.kind == LibrarySource.Kind.LOCAL_LIBRARY },
-            { it.libraries.first().id in kinds.otherServers },
+            { group ->
+                when (group.kind) {
+                    LibrarySource.Kind.SERVER -> 0
+                    LibrarySource.Kind.FOLDER -> 1
+                    LibrarySource.Kind.LOCAL_LIBRARY -> 2
+                }
+            },
             { it.name.lowercase() },
         )
     )
