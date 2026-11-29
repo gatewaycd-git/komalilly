@@ -1100,6 +1100,16 @@ automated tests, they are named.
   used offline, so after switching, Home showed the other server's new books: it now reads as the account signed in,
   and an account the device's data doesn't know yet sees only this device's libraries, never every server's. Tests:
   `NamesAndColoursTest` (both fail without the fix), `AllLibrariesTest` signs in like the app.
+- **Several servers, step 7: the rest of the app.** Collections and read lists of every server are listed together, under
+  each server's heading with several signed in; opening, changing and their covers go to their own server, a new one is
+  made where its series or books are, and one server's collection can't take another's ("These are on different
+  servers. …"). "Add to collection" offers the series' own server's. A server that doesn't answer is left out. Search
+  covers every server and says when one's results come from the copy on this device. Edit tools, menus, scanning and
+  Find details ask whether you're an admin on the server the book, series or library is on; libraries are added to, and
+  their folders picked on, the server named. The admin pages (settings, users, media, sign-ins, announcements) are for
+  a given server. The cards' "Switch to" is gone: every server is shown at once. Tests: `SeveralServersListsTest`
+  (collections and read lists listed, paged, opened, changed, made, refused, a server down), `TwoServersTest` (shared
+  set-up, split off `SeveralServersRoutingTest`).
 - **Several servers, step 6: settings.** Accounts & libraries has a card per Komga server signed in to, by name, with
   its state ("Connected", "Not answering · Try again", "Its sign-in has run out · Sign in"), its own libraries with
   their switches and menus, Name & colour, Scan (admins), Account (password and sign-in activity of that server's
@@ -1107,8 +1117,7 @@ automated tests, they are named.
   logs out of that one only. Adding a server that's signed in to as someone else asks whether to switch account; the
   same server by another address is refused, naming it. Logging out of one server goes on with another. A folder of
   libraries has a double-folder icon; local libraries added one by one have a heading with the folder icon in the
-  library menu, and their card heads with the icon and has its switch in a line below, as the other cards. Until step 7
-  a card still offers "Switch to". Tests: `PlainHttpGuardTest`, `OfflineForNowTest`, `SameAddressTest`.
+  library menu, and their card heads with the icon and has its switch in a line below, as the other cards. Tests: `PlainHttpGuardTest`, `OfflineForNowTest`, `SameAddressTest`.
 - **A sign-in that ran out is said, with Sign in.** The server shown refusing its sign-in (it expired, or the password
   was changed) gave raw 401 pages; at start-up the welcome page, also with another server fine. Now the bar names it
   with a Sign in button (address and name filled in), its books come from the device, and the app opens on another
