@@ -113,6 +113,8 @@ data class LibraryKinds(
     val onAskAgain: () -> Unit = {},
     val collectionServers: Map<KomgaCollectionId, String> = emptyMap(),
     val readListServers: Map<KomgaReadListId, String> = emptyMap(),
+    /** fork: greyed: their server isn't answering and none of their books is on this device */
+    val nothingHere: Set<KomgaLibraryId> = emptySet(),
 ) {
     /** The server a library that isn't local is on; null when it has no name or colour known yet. */
     fun serverOf(library: KomgaLibraryId): OfflineMediaServer? = otherServers[library] ?: server

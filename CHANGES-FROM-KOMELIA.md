@@ -18,7 +18,8 @@ automated tests, they are named. These are the changes made leading up to versio
   sidebar icon (or Ctrl+B): the sidebar slides in and out, open at first, then as it was left (app V52). While it is
   hidden and a server needs attention the icon has a red badge; it flashes three times, in the server's colour,
   when that begins. "Add library"
-  is on each server you're an admin of, under the mouse. Test: `SidebarTest`.
+  is on each server you're an admin of, under the mouse. While a server isn't answering, its libraries with no book on
+  the device are greyed, here and in the library menu. Tests: `SidebarTest`, `NothingHereTest`.
 - **CI: a newer push cancels the older run**, whose changes it has.
 - **Welcome page: one filled button.** With servers still signed in ("Use your other servers"), "Connect to a server"
   is outlined.

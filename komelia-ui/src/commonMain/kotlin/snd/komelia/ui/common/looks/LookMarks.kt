@@ -38,8 +38,8 @@ fun LookBadge(colour: Color, icon: ImageVector, size: Dp = 36.dp) {
 
 /** A dot: filled for something named, a ring for a library inside it. */
 @Composable
-fun LookDot(colour: Color, ring: Boolean, size: Dp = 12.dp) {
-    val shape = Modifier.size(size).clip(CircleShape)
+fun LookDot(colour: Color, ring: Boolean, size: Dp = 12.dp, modifier: Modifier = Modifier) {
+    val shape = modifier.size(size).clip(CircleShape)
     Box(
         if (ring) shape.border(2.5.dp, colour, CircleShape)
         else shape.background(colour)

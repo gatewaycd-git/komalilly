@@ -269,6 +269,9 @@ class ViewModelFactory(
             serverConnections = dependencies.offlineDependencies?.serverConnections,
             leaveForSignIn = dependencies.komgaSharedState::leaveForSignIn,
             listOwners = dependencies.listOwners,
+            librariesWithDownloads = {
+                dependencies.offlineDependencies?.repositories?.bookRepository?.findLibrariesWithDownloads().orEmpty()
+            },
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             serverHeartbeat = dependencies.serverHeartbeat,

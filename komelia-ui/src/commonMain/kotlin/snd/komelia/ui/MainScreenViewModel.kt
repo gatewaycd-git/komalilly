@@ -67,7 +67,16 @@ import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.ui.library.LibraryChoice
 import snd.komelia.ui.library.libraryScreen
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import snd.komelia.ui.library.librariesWithNothingHere
+
+private val logger = KotlinLogging.logger { }
 
 class MainScreenViewModel(
     private val libraryApi: KomgaLibraryApi,
@@ -100,6 +109,8 @@ class MainScreenViewModel(
     private val leaveForSignIn: () -> Unit = {},
     /** fork (several servers, step 7): which server collections and read lists are on */
     private val listOwners: ListOwners? = null,
+    /** fork: the libraries with books on this device */
+    private val librariesWithDownloads: suspend () -> Set<KomgaLibraryId> = { emptySet() },
 ) : ScreenModel {
     /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
     val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
@@ -235,6 +246,32 @@ class MainScreenViewModel(
         localLibraries?.looks ?: MutableStateFlow(emptyMap())
 
     val localLibraryIds: StateFlow<Set<KomgaLibraryId>> = localLibraries?.libraryIds ?: MutableStateFlow(emptySet())
+    /** Greyed in the sidebar and the library menu; looked up again when books come or go while a server is down. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val nothingHere: StateFlow<Set<KomgaLibraryId>> = combine(
+        sidebarTroubles,
+        libraries,
+        otherServers,
+        localLibraryIds,
+        komgaEvents.filter { it is KomgaEvent.BookEvent }.map { }.onStart { emit(Unit) },
+    ) { troubles, all, others, local, _ ->
+        val shown = this.serverUrl.value
+        troubles to all.map { it.id }.filter { it !in local }.associateWith { others[it]?.url ?: shown }
+    }.conflate().mapLatest { (troubles, servers) ->
+        if (ServerConnection.Trouble.NOT_ANSWERING !in troubles.values) emptySet()
+        else librariesWithNothingHere(servers, troubles, downloadedLibraries())
+    }.stateIn(screenModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** All of them when the database can't be read: greying is only a hint, and a wrong one is worse than none. */
+    private suspend fun downloadedLibraries(): Set<KomgaLibraryId> = try {
+        librariesWithDownloads()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logger.warn(e) { "couldn't look up which libraries have downloads" }
+        libraries.value.map { it.id }.toSet()
+    }
+
     val addLocalLibraryInMenu = settingsRepository.getAddLocalLibraryInMenu()
         .stateIn(screenModelScope, SharingStarted.Eagerly, false)
 

@@ -23,6 +23,7 @@ import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -149,9 +150,11 @@ fun LibraryMenuList(
                 onShowOnly = { onShowOnly(listOf(library.id)) },
                 onTick = { onTick(LibraryChoice.toggle(chosen, listOf(library.id), existing)) },
             ) {
-                LookDot(source.colour, ring = source.libraryName != null)
+                val greyed = greyedIfNothingHere(library.id)
+                LookDot(source.colour, ring = source.libraryName != null, modifier = greyed)
                 Text(
                     library.name,
+                    modifier = greyed,
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -227,6 +230,11 @@ private fun GroupHeading(group: LibraryMenuGroup) {
         overflow = TextOverflow.Ellipsis,
     )
 }
+
+/** For a library whose server isn't answering and that has no book on this device; it can still be opened. */
+@Composable
+fun greyedIfNothingHere(id: KomgaLibraryId): Modifier =
+    if (id in LocalLibraryKinds.current.nothingHere) Modifier.alpha(0.45f) else Modifier
 
 /** The switch that puts boxes in the menu, or takes them away. */
 @Composable

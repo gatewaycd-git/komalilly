@@ -38,6 +38,9 @@ interface OfflineBookRepository {
 
     /** fork: every book whose file is on the device and not deleted, in one query (download counts, Storage). */
     suspend fun findAllDownloaded(): List<OfflineBook>
+
+    /** fork: the libraries with at least one of those. */
+    suspend fun findLibrariesWithDownloads(): Set<KomgaLibraryId> = findAllDownloaded().map { it.libraryId }.toSet()
     suspend fun delete(id: KomgaBookId)
 
     suspend fun delete(ids: Collection<KomgaBookId>)

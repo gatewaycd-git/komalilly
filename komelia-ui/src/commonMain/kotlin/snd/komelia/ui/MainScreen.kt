@@ -158,6 +158,7 @@ class MainScreen(
                     onAskAgain = vm.askServersAgain,
                     collectionServers = vm.collectionServers.collectAsState().value,
                     readListServers = vm.readListServers.collectAsState().value,
+                    nothingHere = vm.nothingHere.collectAsState().value,
                 ),
             ) {
                 // the stored library choices are read first, so Home loads once and for the right library

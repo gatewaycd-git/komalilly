@@ -74,6 +74,7 @@ import snd.komelia.ui.common.menus.LibraryMenuActions
 import snd.komelia.ui.dialogs.libraryedit.LibraryEditDialogs
 import snd.komelia.ui.home.HomeScreen
 import snd.komelia.ui.library.LibraryScreen
+import snd.komelia.ui.library.greyedIfNothingHere
 import snd.komelia.ui.platform.VerticalScrollbar
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
@@ -212,6 +213,7 @@ private fun LibraryNavButton(
         onClick = { onLibraryClick(library.id) },
         icon = null,
         dot = if (dotted) librarySource(library.id, library.name) else null,
+        labelModifier = greyedIfNothingHere(library.id),
         label = library.name,
         errorLabel = if (library.unavailable) stringResource(Res.string.navbar_libraries_unavailable) else null,
         isSelected = currentScreen is LibraryScreen && currentScreen.libraryId == library.id,
@@ -303,6 +305,7 @@ private fun NavButton(
     icon: ImageVector?,
     label: String,
     dot: LibrarySource? = null,
+    labelModifier: Modifier = Modifier,
     errorLabel: String? = null,
     actionButton: (@Composable () -> Unit)? = null,
     isSelected: Boolean,
@@ -331,7 +334,7 @@ private fun NavButton(
                     modifier = Modifier.padding(10.dp, 0.dp, 20.dp, 0.dp)
                 )
             } else if (dot != null) {
-                Box(Modifier.padding(start = 42.dp, end = 12.dp)) {
+                Box(labelModifier.padding(start = 42.dp, end = 12.dp)) {
                     LookDot(dot.colour, ring = dot.libraryName != null)
                 }
             } else {
@@ -339,7 +342,7 @@ private fun NavButton(
             }
 
             Column(modifier = Modifier.weight(1.0f)) {
-                Text(label, style = MaterialTheme.typography.labelLarge)
+                Text(label, style = MaterialTheme.typography.labelLarge, modifier = labelModifier)
                 if (errorLabel != null) {
                     Text(
                         text = errorLabel,
