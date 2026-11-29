@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.collectionadd
 
 import androidx.compose.runtime.getValue
@@ -23,8 +24,12 @@ class AddToCollectionDialogViewModel(
         private set
 
     suspend fun initialize() {
-        collections = collectionApi.getAll(pageRequest = KomgaPageRequest(unpaged = true))
-            .content.sortedByDescending { it.lastModifiedDate }
+        // fork (several servers, step 7): those of the series' own server; a failure is said, not thrown
+        val first = series.firstOrNull() ?: return
+        appNotifications.runCatchingToNotifications {
+            collections = collectionApi.getAllFor(first.id, pageRequest = KomgaPageRequest(unpaged = true))
+                .content.sortedByDescending { it.lastModifiedDate }
+        }
     }
 
     suspend fun addTo(collection: KomgaCollection) {

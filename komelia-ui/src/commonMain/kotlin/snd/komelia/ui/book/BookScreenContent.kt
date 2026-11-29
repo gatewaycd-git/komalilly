@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.common.isAdminOf
 import androidx.compose.ui.layout.ContentScale
 import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
@@ -96,7 +97,6 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.ui.LocalBookDownloadEvents
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineAvailable
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.LocalWindowWidth
@@ -322,7 +322,7 @@ internal fun ToolbarBookActions(
             )
         }
 
-        val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+        val isAdmin = isAdminOf(book.libraryId)
         val isOffline = LocalOfflineMode.current.collectAsState().value
         var showEditDialog by remember { mutableStateOf(false) }
 

@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus.bulk
 
+import snd.komelia.ui.common.isAdminOfReadList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LayersClear
 import androidx.compose.runtime.Composable
@@ -17,7 +19,6 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.model.KomeliaBook
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.dialogs.ConfirmationDialog
@@ -61,7 +62,7 @@ fun rememberReadListBulkActionsState(
 ): ReadListBulkActinsState {
     val factory = LocalViewModelFactory.current
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val isAdmin = isAdminOfReadList(readList.id)
     return remember(readList, books) {
         val actions = factory.getReadListBulkActions()
         ReadListBulkActinsState(

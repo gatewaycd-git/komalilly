@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.foundation.background
@@ -35,7 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalKomfIntegration
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.collectionadd.AddToCollectionDialog
@@ -51,7 +51,7 @@ fun OneshotActionsMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
 ) {
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val isAdmin = isAdminOf(book.libraryId)
     val isOffline = LocalOfflineMode.current.collectAsState().value
     var showDeleteDownloadedDialog by remember { mutableStateOf(false) }
     if (showDeleteDownloadedDialog) {

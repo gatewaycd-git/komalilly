@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
+import snd.komelia.ui.settings.server.ServerAdminPage
 import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,24 +31,26 @@ class MediaAnalysisScreen : Screen {
     override fun Content() {
         val rootNavigator = LocalNavigator.currentOrThrow.parent ?: LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel { viewModelFactory.getMediaAnalysisViewModel() }
-        LaunchedEffect(Unit) { vm.initialize() }
 
         SettingsScreenContainer(stringResource(Res.string.settings_media_analysis_title)) {
-            when (val state = vm.state.collectAsState().value) {
-                Uninitialized, Loading -> LoadingMaxSizeIndicator()
-                is Error -> Text(plainError(state.exception))
-                is Success -> MediaAnalysisContent(
-                    books = vm.books,
-                    onBookClick = {
-                        rootNavigator.pop()
-                        rootNavigator.dispose(rootNavigator.lastItem)
-                        rootNavigator.replaceAll(MainScreen(bookScreen(it)))
-                    },
-                    currentPage = vm.currentPage,
-                    totalPages = vm.totalPages,
-                    onPageChange = vm::loadPage
-                )
+            ServerAdminPage { server ->
+                val vm = rememberScreenModel(server) { viewModelFactory.getMediaAnalysisViewModel(server) }
+                LaunchedEffect(vm) { vm.initialize() }
+                when (val state = vm.state.collectAsState().value) {
+                    Uninitialized, Loading -> LoadingMaxSizeIndicator()
+                    is Error -> Text(plainError(state.exception))
+                    is Success -> MediaAnalysisContent(
+                        books = vm.books,
+                        onBookClick = {
+                            rootNavigator.pop()
+                            rootNavigator.dispose(rootNavigator.lastItem)
+                            rootNavigator.replaceAll(MainScreen(bookScreen(it)))
+                        },
+                        currentPage = vm.currentPage,
+                        totalPages = vm.totalPages,
+                        onPageChange = vm::loadPage
+                    )
+                }
             }
         }
     }

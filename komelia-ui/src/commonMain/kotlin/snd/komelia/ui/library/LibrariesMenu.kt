@@ -1,6 +1,11 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komga.client.readlist.KomgaReadListId
+import snd.komga.client.collection.KomgaCollectionId
+import snd.komelia.ui.settings.server.LocalAdminServer
+import snd.komelia.ui.common.isAdminOf
+import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.LocalHideLibraryTools
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add
 import snd.komelia.ui.settings.local.AddLocalLibraryFlow
@@ -55,7 +60,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_add_new
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_actions
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_all_libraries
 import org.jetbrains.compose.resources.stringResource
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalLibraries
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.common.menus.LibraryActionsMenu
@@ -102,6 +106,13 @@ data class LibraryKinds(
     /** fork (several servers, step 4): the menu has boxes to show several libraries at once */
     val chooseSeveral: Boolean = true,
     val onChooseSeveral: (Boolean) -> Unit = {},
+    /** fork (several servers, step 7): the servers signed in to, where you're an admin, and whose each list is */
+    val servers: List<OfflineMediaServer> = emptyList(),
+    val admins: Set<String> = emptySet(),
+    /** asks every server whether it answers, now */
+    val onAskAgain: () -> Unit = {},
+    val collectionServers: Map<KomgaCollectionId, String> = emptyMap(),
+    val readListServers: Map<KomgaReadListId, String> = emptyMap(),
 ) {
     /** The server a library that isn't local is on; null when it has no name or colour known yet. */
     fun serverOf(library: KomgaLibraryId): OfflineMediaServer? = otherServers[library] ?: server
@@ -134,7 +145,7 @@ fun LibraryPill(
 ) {
     val libraries = LocalLibraries.current.collectAsState().value
     val library = libraries.firstOrNull { it.id == chosen.singleOrNull() }
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val isAdmin = isAdminOf(library?.id)
     val isOffline = LocalOfflineMode.current.collectAsState().value
     // fork: library maintenance (scan, analyze, refresh, empty trash) and adding libraries follow
     // Settings > Library & browsing > Hide edit and library tools; offline the menu only manages downloads
@@ -146,7 +157,9 @@ fun LibraryPill(
     val hasActions = (isAdmin && !hideTools) || isOffline || findDetails
     val isKomgaLibrary = library != null && library.id !in kinds.localIds
     val showActions = actions != null && isKomgaLibrary && hasActions
-    val showAdd = actions != null && isAdmin && !isOffline && !hideTools
+    // fork (several servers, step 7): a library is added to one of the servers you're an admin on
+    val addTo = if (actions == null || isOffline || hideTools) emptyList() else libraryAddTargets()
+    val showAdd = addTo.isNotEmpty()
     val showAddLocal = kinds.addInMenu && kinds.service != null
     val hasMenuItems = showActions || showAdd || showAddLocal
     if (libraries.size < 2 && !hasMenuItems) return
@@ -156,8 +169,12 @@ fun LibraryPill(
     // the boxes as they are in the open menu
     var ticked by remember(chosen) { mutableStateOf(chosen) }
     var actionsOpen by remember { mutableStateOf(false) }
-    var showAddLibrary by remember { mutableStateOf(false) }
-    if (showAddLibrary) LibraryEditDialogs(library = null, onDismissRequest = { showAddLibrary = false })
+    var addingTo by remember { mutableStateOf<LibraryAddTarget?>(null) }
+    addingTo?.let { target ->
+        CompositionLocalProvider(LocalAdminServer provides target.url) {
+            LibraryEditDialogs(library = null, onDismissRequest = { addingTo = null })
+        }
+    }
     var addingLocal by remember { mutableStateOf(false) }
     if (addingLocal && kinds.service != null) {
         AddLocalLibraryFlow(
@@ -208,18 +225,16 @@ fun LibraryPill(
                     onClick = { expanded = false; actionsOpen = true },
                 )
             }
-            if (showAdd) {
-                // with several servers, the one the library is made on is named
-                val server = kinds.server?.name?.takeIf { kinds.otherServers.isNotEmpty() }
+            addTo.forEach { target ->
                 DropdownMenuItem(
                     text = {
                         Text(
-                            if (server == null) stringResource(Res.string.library_add_new)
-                            else stringResource(Res.string.library_add_on, server)
+                            if (target.name == null) stringResource(Res.string.library_add_new)
+                            else stringResource(Res.string.library_add_on, target.name)
                         )
                     },
                     leadingIcon = { Icon(Icons.Default.Add, null) },
-                    onClick = { expanded = false; showAddLibrary = true },
+                    onClick = { expanded = false; addingTo = target },
                 )
             }
         }
@@ -233,6 +248,17 @@ fun LibraryPill(
             )
         }
     }
+}
+
+/** A server a library can be added to; [name] only with several servers. */
+private class LibraryAddTarget(val url: String?, val name: String?)
+
+@Composable
+private fun libraryAddTargets(): List<LibraryAddTarget> {
+    val kinds = LocalLibraryKinds.current
+    if (kinds.servers.size < 2) return if (isAdminOf(null)) listOf(LibraryAddTarget(null, null)) else emptyList()
+    return kinds.servers.filter { it.url in kinds.admins }
+        .map { LibraryAddTarget(it.url, it.name ?: it.url.substringAfter("://")) }
 }
 
 /** The button itself: a dot per server or folder shown, and the library's, the server's or "3 libraries"' name. */

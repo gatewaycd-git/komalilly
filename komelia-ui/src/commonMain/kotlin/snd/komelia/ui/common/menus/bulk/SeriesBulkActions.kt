@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus.bulk
 
+import snd.komelia.ui.common.isAdminOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.BookmarkAdd
@@ -41,7 +42,6 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.ui.LocalKomfIntegration
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineAvailable
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.LocalViewModelFactory
@@ -148,7 +148,7 @@ fun rememberSeriesBulkActionsState(
     val coroutineScope = rememberCoroutineScope()
     val factory = LocalViewModelFactory.current
     val isOffline = LocalOfflineMode.current.collectAsState().value
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val isAdmin = isAdminOf(series.map { it.libraryId })
     val isKomfEnabled = LocalKomfIntegration.current.collectAsState(false).value
     val offlineAvailable = LocalOfflineAvailable.current
     val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current

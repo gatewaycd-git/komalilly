@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.users
 
+import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -272,6 +273,7 @@ private fun UserActions(
     }
     if (showChangePasswordDialog) {
         PasswordChangeDialog(
+            serverUrl = LocalAdminServer.current,
             user = if (user.id != currentUser.id) user else null,
             onDismiss = { showChangePasswordDialog = false }
         )

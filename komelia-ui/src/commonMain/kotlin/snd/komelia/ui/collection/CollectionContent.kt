@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.collection
 
+import snd.komelia.ui.common.isAdminOfCollection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_kind_collection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_edit
 import snd.komelia.ui.common.components.ListScreenHeader
@@ -39,7 +40,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_seri
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaSeries
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.common.components.PageSizeSelectionDropdown
 import snd.komelia.ui.common.itemlist.SeriesLazyCardGrid
@@ -149,7 +149,7 @@ private fun CollectionToolbar(
         pageSize = pageSize,
         onPageSizeChange = onPageSizeChange,
     ) {
-        val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+        val isAdmin = isAdminOfCollection(collection.id)
         if (isAdmin) {
             Box {
                 var expandActions by remember { mutableStateOf(false) }

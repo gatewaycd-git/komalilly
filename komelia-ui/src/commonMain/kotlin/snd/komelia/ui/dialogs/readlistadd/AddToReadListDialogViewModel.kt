@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.readlistadd
 
 import androidx.compose.runtime.getValue
@@ -23,8 +24,12 @@ class AddToReadListDialogViewModel(
         private set
 
     suspend fun initialize() {
-        readLists = readListApi.getAll(pageRequest = KomgaPageRequest(unpaged = true))
-            .content.sortedByDescending { it.lastModifiedDate }
+        // fork (several servers, step 7): those of the books' own server; a failure is said, not thrown
+        val first = books.firstOrNull() ?: return
+        appNotifications.runCatchingToNotifications {
+            readLists = readListApi.getAllFor(first.id, pageRequest = KomgaPageRequest(unpaged = true))
+                .content.sortedByDescending { it.lastModifiedDate }
+        }
     }
 
     suspend fun addTo(readList: KomgaReadList) {

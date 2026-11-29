@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -78,7 +79,9 @@ fun visibleSections(vm: SettingsNavigationViewModel): List<SettingsSection> {
     val offline = vm.offline.collectAsState().value
     val offlineAvailable = LocalOfflineAvailable.current
     val findDetailsAvailable = snd.komelia.ui.LocalFindDetailsAvailable.current
-    val isAdmin = user?.roleAdmin() ?: true
+    // fork (several servers, step 7): an admin on any server
+    val adminServers = LocalViewModelFactory.current.serverAdmin.servers.collectAsState(emptyList()).value
+    val isAdmin = adminServers.isNotEmpty() || (user?.roleAdmin() ?: true)
     return SettingsSection.entries.filter {
         when (it) {
             SettingsSection.SERVER -> isAdmin && !offline

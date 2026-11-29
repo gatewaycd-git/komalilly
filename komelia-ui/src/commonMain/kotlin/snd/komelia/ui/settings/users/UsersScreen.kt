@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.users
 
+import snd.komelia.ui.settings.server.ServerAdminPage
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,20 +24,22 @@ class UsersScreen : Screen {
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel { viewModelFactory.getUsersViewModel() }
-        LaunchedEffect(Unit) { vm.initialize() }
 
         SettingsScreenContainer(stringResource(Res.string.settings_users_title)) {
-            when (vm.state.collectAsState().value) {
-                is Error -> Text("Error")
-                Uninitialized, Loading -> LoadingMaxSizeIndicator()
+            ServerAdminPage { server ->
+                val vm = rememberScreenModel(server) { viewModelFactory.getUsersViewModel(server) }
+                LaunchedEffect(vm) { vm.initialize() }
+                when (vm.state.collectAsState().value) {
+                    is Error -> Text("Error")
+                    Uninitialized, Loading -> LoadingMaxSizeIndicator()
 
-                is Success -> UsersContent(
-                    currentUser = vm.currentUser,
-                    users = vm.users,
-                    onUserReloadRequest = vm::loadUserList,
-                    onUserDelete = vm::onUserDelete
-                )
+                    is Success -> UsersContent(
+                        currentUser = vm.currentUser,
+                        users = vm.users,
+                        onUserReloadRequest = vm::loadUserList,
+                        onUserDelete = vm::onUserDelete
+                    )
+                }
             }
         }
     }

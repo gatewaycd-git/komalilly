@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.settings.server.ServerAdminState
 import kotlinx.coroutines.flow.flow
 import snd.komelia.ServerLibraries
 import snd.komelia.api.RemoteUserApi
@@ -276,6 +277,7 @@ class ViewModelFactory(
             itemOwners = dependencies.offlineDependencies?.itemOwners,
             serverConnections = dependencies.offlineDependencies?.serverConnections,
             leaveForSignIn = dependencies.komgaSharedState::leaveForSignIn,
+            listOwners = dependencies.listOwners,
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             serverHeartbeat = dependencies.serverHeartbeat,
@@ -518,11 +520,11 @@ class ViewModelFactory(
         )
     }
 
-    fun getLibraryEditDialogViewModel(library: KomgaLibrary?, onDismissRequest: () -> Unit) =
+    fun getLibraryEditDialogViewModel(library: KomgaLibrary?, serverUrl: String?, onDismissRequest: () -> Unit) =
         LibraryEditDialogViewModel(
             library = library,
             onDialogDismiss = onDismissRequest,
-            libraryApi = komgaApi.libraryApi,
+            libraryApi = apiOf(serverUrl).libraryApi,
             appNotifications = dependencies.appNotifications,
         )
 
@@ -623,8 +625,8 @@ class ViewModelFactory(
             appNotifications = dependencies.appNotifications,
         )
 
-    fun getFileBrowserDialogViewModel() =
-        FileBrowserDialogViewModel(komgaApi.fileSystemApi, dependencies.appNotifications)
+    fun getFileBrowserDialogViewModel(serverUrl: String?) =
+        FileBrowserDialogViewModel(apiOf(serverUrl).fileSystemApi, dependencies.appNotifications)
 
 
     fun getSearchViewModel() = SearchViewModel(
@@ -661,9 +663,23 @@ class ViewModelFactory(
         )
     }
 
-    fun getUsersViewModel(): UsersViewModel {
-        val user = requireNotNull(dependencies.komgaSharedState.authenticatedUser.value)
-        return UsersViewModel(dependencies.appNotifications, komgaApi.userApi, user)
+    /** fork (several servers, step 7): the servers you're an admin on, and the one the admin pages are on */
+    val serverAdmin by lazy {
+        val connections = dependencies.offlineDependencies?.serverConnections
+        ServerAdminState(
+            admins = connections?.accounts?.map { all -> all.filterValues { it.roleAdmin() }.keys }
+                ?: flowOf(emptySet()),
+            saved = dependencies.offlineDependencies?.savedServers?.all ?: flowOf(emptyList()),
+            shownUrl = { dependencies.komgaSharedState.serverUrl.value },
+        )
+    }
+
+    /** The API of the server at [url]; the app's own for the one shown (or none given). */
+    private fun apiOf(url: String?): KomgaApi = url?.let { dependencies.apiOfServer(it) } ?: komgaApi
+
+    fun getUsersViewModel(serverUrl: String?): UsersViewModel {
+        val user = connectionOf(serverUrl)?.user?.value ?: dependencies.komgaSharedState.authenticatedUser.value
+        return UsersViewModel(dependencies.appNotifications, apiOf(serverUrl).userApi, requireNotNull(user))
     }
 
     fun getPasswordChangeDialogViewModel(user: KomgaUser?, serverUrl: String? = null) = PasswordChangeDialogViewModel(
@@ -672,19 +688,20 @@ class ViewModelFactory(
         user
     )
 
-    fun getUserAddDialogViewModel(): UserAddDialogViewModel {
+    fun getUserAddDialogViewModel(serverUrl: String?): UserAddDialogViewModel {
         return UserAddDialogViewModel(
             appNotifications = dependencies.appNotifications,
-            userApi = komgaApi.userApi
+            userApi = apiOf(serverUrl).userApi
         )
     }
 
-    fun getUserEditDialogViewModel(user: KomgaUser): UserEditDialogViewModel {
+    fun getUserEditDialogViewModel(user: KomgaUser, serverUrl: String?): UserEditDialogViewModel {
         return UserEditDialogViewModel(
             dependencies.appNotifications,
             user,
-            serverLibraries.shown,
-            komgaApi.userApi
+            if (serverUrl == null) serverLibraries.shown
+            else serverLibraries.byServer.map { it[serverUrl].orEmpty() },
+            apiOf(serverUrl).userApi
         )
     }
 
@@ -699,20 +716,21 @@ class ViewModelFactory(
         )
     }
 
-    fun getServerSettingsViewModel(): ServerSettingsViewModel {
+    fun getServerSettingsViewModel(serverUrl: String?): ServerSettingsViewModel {
+        val api = apiOf(serverUrl)
         return ServerSettingsViewModel(
             appNotifications = dependencies.appNotifications,
-            settingsApi = komgaApi.settingsApi,
-            bookApi = komgaApi.bookApi,
-            libraryApi = komgaApi.libraryApi,
-            libraries = serverLibraries::ofShown,
-            taskApi = komgaApi.tasksApi,
-            actuatorApi = komgaApi.actuatorApi
+            settingsApi = api.settingsApi,
+            bookApi = api.bookApi,
+            libraryApi = api.libraryApi,
+            libraries = { if (serverUrl == null) serverLibraries.ofShown() else serverLibraries.of(serverUrl) },
+            taskApi = api.tasksApi,
+            actuatorApi = api.actuatorApi
         )
     }
 
-    fun getAnnouncementsViewModel(): AnnouncementsViewModel {
-        return AnnouncementsViewModel(dependencies.appNotifications, komgaApi.announcementsApi)
+    fun getAnnouncementsViewModel(serverUrl: String?): AnnouncementsViewModel {
+        return AnnouncementsViewModel(dependencies.appNotifications, apiOf(serverUrl).announcementsApi)
     }
 
     fun getAccountsLibrariesViewModel() = AccountsLibrariesViewModel(
@@ -793,9 +811,9 @@ class ViewModelFactory(
         )
     }
 
-    fun getMediaAnalysisViewModel(): MediaAnalysisViewModel {
+    fun getMediaAnalysisViewModel(serverUrl: String?): MediaAnalysisViewModel {
         return MediaAnalysisViewModel(
-            bookApi = komgaApi.bookApi,
+            bookApi = apiOf(serverUrl).bookApi,
             appNotifications = dependencies.appNotifications,
         )
     }
@@ -1025,7 +1043,7 @@ class ViewModelFactory(
                 server = { appRepositories.settingsRepository.getServerUrl().first() },
             )
         },
-        komgaBlock = findDetailsKomgaBlock(scope),
+        komgaBlock = findDetailsKomgaBlock(scope, series.libraryId),
         initial = series,
         scope = scope,
         onCoverChanged = {
@@ -1050,13 +1068,21 @@ class ViewModelFactory(
     }
 
     /** Why a Komga series or book can't be saved right now: Komga is written on the server, by an admin. */
-    private fun findDetailsKomgaBlock(scope: kotlinx.coroutines.CoroutineScope) = kotlinx.coroutines.flow.combine(
+    private fun findDetailsKomgaBlock(
+        scope: kotlinx.coroutines.CoroutineScope,
+        libraryId: KomgaLibraryId? = null,
+    ) = kotlinx.coroutines.flow.combine(
         dependencies.isOffline,
         dependencies.serverDownFallback,
         dependencies.komgaSharedState.authenticatedUser,
-    ) { offline, serverDown, user ->
+        dependencies.offlineDependencies?.serverConnections?.accounts ?: flowOf(emptyMap()),
+    ) { offline, serverDown, shownUser, accounts ->
+        // fork (several servers, step 7): the server it is on
+        val owner = libraryId?.let { dependencies.offlineDependencies?.itemOwners?.ofLibrary(it) }
+        val isOther = owner != null && owner.signedIn && owner.url != dependencies.komgaSharedState.serverUrl.value
+        val user = if (isOther) accounts[owner.url] else shownUser
         when {
-            offline || serverDown -> FindDetailsBlock.OFFLINE
+            offline || (serverDown && !isOther) || (isOther && user == null) -> FindDetailsBlock.OFFLINE
             user?.roleAdmin() != true -> FindDetailsBlock.NOT_ADMIN
             else -> null
         }
@@ -1153,7 +1179,8 @@ class ViewModelFactory(
             ?: return null
         val local = dependencies.offlineDependencies?.localSeriesDetails?.isLocal(series.id) == true
         val block: kotlinx.coroutines.flow.StateFlow<FindDetailsBlock?> =
-            if (local) kotlinx.coroutines.flow.MutableStateFlow(null) else findDetailsKomgaBlock(scope)
+            if (local) kotlinx.coroutines.flow.MutableStateFlow(null)
+            else findDetailsKomgaBlock(scope, series.libraryId)
         return getFindDetailsBooksViewModel(series.id, series.libraryId, match, block, scope, onlyBook = book.id)
     }
 
@@ -1170,7 +1197,8 @@ class ViewModelFactory(
         val series = runCatching { komgaApi.seriesApi.getOneSeries(book.seriesId) }.getOrNull() ?: return null
         val local = dependencies.offlineDependencies?.localSeriesDetails?.isLocal(series.id) == true
         val block: kotlinx.coroutines.flow.StateFlow<FindDetailsBlock?> =
-            if (local) kotlinx.coroutines.flow.MutableStateFlow(null) else findDetailsKomgaBlock(scope)
+            if (local) kotlinx.coroutines.flow.MutableStateFlow(null)
+            else findDetailsKomgaBlock(scope, series.libraryId)
         return snd.komelia.ui.settings.finddetails.FindDetailsBookSearch(
             book = book,
             findDetails = findDetails,

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.readlist
 
+import snd.komelia.ui.common.isAdminOfReadList
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_kind_readlist
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.list_edit
 import snd.komelia.ui.common.components.ListScreenHeader
@@ -41,7 +42,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_readli
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.common.components.PageSizeSelectionDropdown
 import snd.komelia.ui.common.itemlist.BookLazyCardGrid
@@ -156,7 +156,7 @@ private fun ReadListToolbar(
         pageSize = pageSize,
         onPageSizeChange = onPageSizeChange,
     ) {
-        val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+        val isAdmin = isAdminOfReadList(readList.id)
         if (isAdmin) {
             Box {
                 var expandActions by remember { mutableStateOf(false) }

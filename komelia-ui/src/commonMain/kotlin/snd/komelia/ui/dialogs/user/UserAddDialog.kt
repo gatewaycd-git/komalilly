@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.user
 
+import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,7 +47,8 @@ fun UserAddDialog(
     afterConfirm: () -> Unit
 ) {
     val viewModelFactory = LocalViewModelFactory.current
-    val vm = remember { viewModelFactory.getUserAddDialogViewModel() }
+    val server = LocalAdminServer.current
+    val vm = remember { viewModelFactory.getUserAddDialogViewModel(server) }
     if (vm.state.collectAsState().value is LoadState.Success) {
         onDismiss()
     }

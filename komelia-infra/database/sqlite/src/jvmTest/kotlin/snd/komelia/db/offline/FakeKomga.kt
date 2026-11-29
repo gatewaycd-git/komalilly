@@ -213,24 +213,7 @@ class FakeKomga(
             segments.take(3) == listOf("api", "v1", "libraries") && id != null && tail.isEmpty() ->
                 exchange.respondOrNotFound(libraries[id]?.let(::libraryJson))
 
-            path == "/api/v1/collections" || path == "/api/v1/readlists" ->
-                exchange.answerLists(if ("readlists" in path) readLists else collections, "readlists" in path)
-
-            (path.startsWith("/api/v1/collections/") || path.startsWith("/api/v1/readlists/")) && tail.isEmpty() -> {
-                val isReadList = "readlists" in path
-                val list = (if (isReadList) readLists else collections)[id]
-                if (method == "PATCH" && list != null) {
-                    list.items = ID.findAll(exchange.requestBody.readBytes().decodeToString().substringAfter("["))
-                        .map { it.groupValues[1] }.toList()
-                    exchange.sendResponseHeaders(204, -1)
-                    exchange.close()
-                } else exchange.respondOrNotFound(list?.let { listJson(it, isReadList) })
-            }
-
-            segments.take(3) == listOf("api", "v1", "series") && id != null && tail == "collections" ->
-                exchange.respond(
-                    200, collections.values.filter { id in it.items }.joinToString(",", "[", "]") { listJson(it, false) },
-                )
+            "collections" in path || "readlists" in path -> exchange.answerLists(segments, id, tail)
 
             segments.take(3) == listOf("api", "v1", "series") && id != null -> when (tail) {
                 "" -> exchange.respondOrNotFound(series[id]?.let(::seriesJson))
@@ -278,15 +261,36 @@ class FakeKomga(
     fun readList(id: String, name: String, vararg books: Book) =
         ItemList(id, name, books.map { it.id }).also { readLists[id] = it }
 
-    private fun HttpExchange.answerLists(lists: MutableMap<String, ItemList>, isReadList: Boolean) {
-        if (requestMethod == "POST") {
-            val body = requestBody.readBytes().decodeToString()
-            val name = Regex(""""name"\s*:\s*"([^"]*)"""").find(body)!!.groupValues[1]
-            val made = ItemList("$userId-$name", name, ID.findAll(body.substringAfter("[")).map { it.groupValues[1] }.toList())
-            lists[made.id] = made
-            respond(200, listJson(made, isReadList))
-        } else respond(200, pageJson(lists.values.sortedBy { it.name }.map { listJson(it, isReadList) }))
+    /** /collections, /readlists, one of them, or a series' collections. */
+    private fun HttpExchange.answerLists(segments: List<String>, id: String?, tail: String) {
+        val isReadList = "readlists" in segments
+        val lists = if (isReadList) readLists else collections
+        when {
+            segments[2] == "series" && tail == "collections" -> {
+                val holding = collections.values.filter { id in it.items }
+                respond(200, holding.joinToString(",", "[", "]") { listJson(it, isReadList = false) })
+            }
+
+            segments[2] !in listOf("collections", "readlists") -> notHandled()
+            id == null && requestMethod == "POST" -> respond(200, listJson(newList(lists), isReadList))
+            id == null -> respond(200, pageJson(lists.values.sortedBy { it.name }.map { listJson(it, isReadList) }))
+            requestMethod == "PATCH" -> {
+                lists.getValue(id).items = idsIn(requestBody.readBytes().decodeToString())
+                sendResponseHeaders(204, -1)
+                close()
+            }
+
+            else -> respondOrNotFound(lists[id]?.let { listJson(it, isReadList) })
+        }
     }
+
+    private fun HttpExchange.newList(lists: MutableMap<String, ItemList>): ItemList {
+        val body = requestBody.readBytes().decodeToString()
+        val name = Regex(""""name"\s*:\s*"([^"]*)"""").find(body)!!.groupValues[1]
+        return ItemList("$userId-$name", name, idsIn(body)).also { lists[it.id] = it }
+    }
+
+    private fun idsIn(body: String) = ID.findAll(body.substringAfter("[")).map { it.groupValues[1] }.toList()
 
     private fun listJson(list: ItemList, isReadList: Boolean): String {
         val items = list.items.joinToString(",", "[", "]") { "\"$it\"" }

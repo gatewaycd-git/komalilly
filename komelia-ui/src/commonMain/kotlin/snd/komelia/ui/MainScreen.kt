@@ -147,6 +147,11 @@ class MainScreen(
                     troubles = vm.serverTroubles.collectAsState().value,
                     chooseSeveral = vm.chooseSeveral.collectAsState().value,
                     onChooseSeveral = vm::setChooseSeveral,
+                    servers = vm.signedInServers.collectAsState().value,
+                    admins = vm.adminServers.collectAsState().value,
+                    onAskAgain = vm.askServersAgain,
+                    collectionServers = vm.collectionServers.collectAsState().value,
+                    readListServers = vm.readListServers.collectAsState().value,
                 ),
             ) {
                 // the stored library choices are read first, so Home loads once and for the right library

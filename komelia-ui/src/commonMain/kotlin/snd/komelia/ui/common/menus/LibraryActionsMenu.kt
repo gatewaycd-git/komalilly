@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import snd.komelia.ui.settings.server.LocalAdminServer
+import androidx.compose.runtime.CompositionLocalProvider
+import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
@@ -48,7 +51,6 @@ import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.ui.LocalKomfIntegration
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.dialogs.ConfirmationDialog
@@ -78,10 +80,14 @@ fun LibraryActionsMenu(
     }
     var showLibraryEditDialog by remember { mutableStateOf(false) }
     if (showLibraryEditDialog) {
-        LibraryEditDialogs(
-            library = library,
-            onDismissRequest = { showLibraryEditDialog = false }
-        )
+        // fork (several servers, step 7): folders are picked on the library's own server
+        val server = snd.komelia.ui.library.LocalLibraryKinds.current.otherServers[library.id]?.url
+        CompositionLocalProvider(LocalAdminServer provides server) {
+            LibraryEditDialogs(
+                library = library,
+                onDismissRequest = { showLibraryEditDialog = false }
+            )
+        }
     }
 
     var showAnalyzeDialog by remember { mutableStateOf(false) }
@@ -142,7 +148,7 @@ fun LibraryActionsMenu(
         )
     }
 
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val isAdmin = isAdminOf(library.id)
     val isOffline = LocalOfflineMode.current.collectAsState().value
     // fork: the menu can open just for Find details; Komga's own tools still follow "Hide Komga edit and library tools"
     val tools = isAdmin && !isOffline && !snd.komelia.ui.LocalHideLibraryTools.current

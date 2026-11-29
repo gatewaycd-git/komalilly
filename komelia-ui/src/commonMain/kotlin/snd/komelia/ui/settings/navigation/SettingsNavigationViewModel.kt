@@ -190,21 +190,6 @@ class SettingsNavigationViewModel(
         }
     }
 
-    /**
-     * fork (several servers, step 1): switches to another server signed in to before: its kept sign-in is used, so
-     * no password. The sign-in screen does the signing in, as at start-up (a server that doesn't answer is said
-     * there, with going offline when it has downloads).
-     */
-    fun switchTo(url: String, username: String?) {
-        val switch = switchServer ?: return
-        appNotifications.runCatchingToNotifications(screenModelScope) {
-            switch(url, username)
-            offlineSettingsRepository?.putOfflineMode(false)
-            komgaSharedState.reset()
-            rootNavigator.replaceAll(LoginScreen())
-        }
-    }
-
     /** fork (several servers, step 6): the sign-in ran out: the form with [server]'s address filled in. */
     fun signInAgain(server: OfflineMediaServer) {
         komgaSharedState.leaveForSignIn()

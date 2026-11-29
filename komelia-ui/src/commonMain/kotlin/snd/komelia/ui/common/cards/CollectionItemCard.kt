@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import snd.komelia.ui.common.isAdminOfCollection
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -30,7 +32,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_series_count
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.common.images.CollectionThumbnail
 import snd.komelia.ui.common.menus.CollectionActionsMenu
 import snd.komga.client.collection.KomgaCollection
@@ -81,7 +82,7 @@ private fun CollectionCardHoverOverlay(
     ) {
         content()
 
-        val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+        val isAdmin = isAdminOfCollection(collection.id)
         if (showOverlay.value && isAdmin) {
             Row(
                 modifier = Modifier.fillMaxSize(),

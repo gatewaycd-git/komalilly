@@ -285,7 +285,7 @@ abstract class AppModule {
 
         // fork (several servers): the other servers' APIs, with (covers, lists) or without (pages) the HTTP cache
         val listOwners = ListOwners()
-        fun otherServers(http: HttpClient): OtherServers? {
+        fun otherServers(http: HttpClient): OtherServerApis? {
             val module = offlineModule ?: return null
             val connections = module.serverConnections ?: return null
             val owners = module.itemOwners ?: return null
@@ -511,6 +511,8 @@ abstract class AppModule {
                 baseUrl.first { it == url }
             },
             forgetSignIn = { url -> sessions.forget(url) },
+            apiOfServer = { url -> others?.onlineApiOf(url) },
+            listOwners = listOwners,
         )
         afterInit(dependencies)
         return dependencies

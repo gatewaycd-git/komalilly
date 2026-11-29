@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.common.isLocalLibrary
 import snd.komelia.ui.common.canEdit
@@ -46,7 +47,6 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.ui.LocalKomfIntegration
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineAvailable
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.dialogs.ConfirmationDialog
@@ -65,7 +65,7 @@ fun SeriesActionsMenu(
     showDownloadOption: Boolean,
     onDismissRequest: () -> Unit,
 ) {
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val isAdmin = isAdminOf(series.libraryId)
     val hideLibraryTools = LocalHideLibraryTools.current
     val local = isLocalLibrary(series.libraryId)
     val isOffline = LocalOfflineMode.current.collectAsState().value

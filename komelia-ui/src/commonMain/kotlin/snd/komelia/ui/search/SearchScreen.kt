@@ -1,6 +1,16 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_bar_try_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.search_from_copy
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.ui.library.LocalLibraryKinds
+import snd.komelia.offline.server.ServerConnection.Trouble
+import snd.komelia.ui.common.components.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Row
 import snd.komelia.ui.common.cards.screenCardWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
@@ -52,6 +62,7 @@ class SearchScreen(
             ) {
                 if (LocalPlatform.current == PlatformType.MOBILE)
                     SearchField(vm)
+                ServersNotSearched()
 
                 when (val state = vm.state.collectAsState().value) {
                     is LoadState.Error -> ErrorContent(
@@ -106,5 +117,27 @@ class SearchScreen(
             // only on a fresh search; coming back to existing results shouldn't pop up the keyboard
             if (vm.query.isEmpty()) focusRequester.requestFocus()
         }
+    }
+}
+
+/** Servers that don't answer: their results come from the Komga copy (several servers, step 7). */
+@Composable
+private fun ServersNotSearched() {
+    val kinds = LocalLibraryKinds.current
+    val silent = kinds.servers
+        .filter { kinds.troubles[it.url] in listOf(Trouble.NOT_ANSWERING, Trouble.SIGN_IN_AGAIN) }
+        .map { it.name ?: it.url.substringAfter("://") }.sorted()
+    if (silent.isEmpty()) return
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin),
+    ) {
+        Text(
+            stringResource(Res.string.search_from_copy, silent.joinToString(", ")),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        TextButton(onClick = kinds.onAskAgain) { Text(stringResource(Res.string.servers_bar_try_again)) }
     }
 }

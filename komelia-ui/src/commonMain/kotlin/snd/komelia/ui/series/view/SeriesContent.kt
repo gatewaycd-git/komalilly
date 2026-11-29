@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.common.cards.screenCardWidth
 import androidx.compose.ui.unit.Dp
@@ -82,7 +83,6 @@ import snd.komelia.settings.model.BooksLayout
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalKomfIntegration
 import snd.komelia.ui.LocalKomfMangaBakaIntegration
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.collection.SeriesCollectionsContent
@@ -422,7 +422,7 @@ fun SeriesActionMenuButton(
 
 @Composable
 fun SeriesEditDialogButton(series: KomeliaSeries) {
-    val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+    val isAdmin = isAdminOf(series.libraryId)
     val isOffline = LocalOfflineMode.current.collectAsState().value
     var showEditDialog by remember { mutableStateOf(false) }
     if (canEdit(series.libraryId)) {

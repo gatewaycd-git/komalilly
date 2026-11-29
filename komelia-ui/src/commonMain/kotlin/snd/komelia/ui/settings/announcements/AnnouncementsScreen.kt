@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.announcements
 
+import snd.komelia.ui.settings.server.ServerAdminPage
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -21,15 +23,17 @@ class AnnouncementsScreen : Screen {
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel { viewModelFactory.getAnnouncementsViewModel() }
-        val state = vm.state.collectAsState()
 
         SettingsScreenContainer(stringResource(Res.string.settings_announcements_title)) {
-            when (val result = state.value) {
-                is Success -> AnnouncementsContent(result.value.items)
-                LoadState.Uninitialized, Loading -> LoadingMaxSizeIndicator()
+            ServerAdminPage { server ->
+                val vm = rememberScreenModel(server) { viewModelFactory.getAnnouncementsViewModel(server) }
+                val state = vm.state.collectAsState()
+                when (val result = state.value) {
+                    is Success -> AnnouncementsContent(result.value.items)
+                    LoadState.Uninitialized, Loading -> LoadingMaxSizeIndicator()
 
-                is Error -> Text("Error")
+                    is Error -> Text("Error")
+                }
             }
         }
 

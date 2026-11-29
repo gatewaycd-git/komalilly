@@ -1,5 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.libraryedit
 
+import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,7 +22,8 @@ fun LibraryEditDialogs(
     onDismissRequest: () -> Unit
 ) {
     val viewModelFactory = LocalViewModelFactory.current
-    val vm = remember { viewModelFactory.getLibraryEditDialogViewModel(library, onDismissRequest) }
+    val server = LocalAdminServer.current
+    val vm = remember { viewModelFactory.getLibraryEditDialogViewModel(library, server, onDismissRequest) }
     val coroutineScope = rememberCoroutineScope()
 
     val title =

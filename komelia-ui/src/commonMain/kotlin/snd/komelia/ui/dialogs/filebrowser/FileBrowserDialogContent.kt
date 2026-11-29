@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.filebrowser
 
+import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -55,7 +56,8 @@ fun FileBrowserDialogContent(
     onDirectoryChoice: (String) -> Unit,
 ) {
     val viewModelFactory = LocalViewModelFactory.current
-    val viewmodel = remember { viewModelFactory.getFileBrowserDialogViewModel() }
+    val server = LocalAdminServer.current
+    val viewmodel = remember { viewModelFactory.getFileBrowserDialogViewModel(server) }
     LaunchedEffect(Unit) {
         viewmodel.selectDirectory("")
     }

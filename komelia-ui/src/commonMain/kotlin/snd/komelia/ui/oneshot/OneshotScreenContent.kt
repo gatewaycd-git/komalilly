@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
+import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.canEdit
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.foundation.ScrollState
@@ -32,7 +33,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
-import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.common.details.DetailsBody
 import snd.komelia.ui.settings.finddetails.FindDetailsSeriesButton
 import snd.komelia.ui.book.BookMainInfo
@@ -176,7 +176,7 @@ private fun ToolbarOneshotActions(
             )
         }
 
-        val isAdmin = LocalKomgaState.current.authenticatedUser.collectAsState().value?.roleAdmin() ?: true
+        val isAdmin = isAdminOf(series.libraryId)
         var showEditDialog by remember { mutableStateOf(false) }
         if (canEdit(series.libraryId)) {
             IconButton(onClick = { showEditDialog = true }) {

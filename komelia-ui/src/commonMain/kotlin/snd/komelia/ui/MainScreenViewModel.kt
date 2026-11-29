@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komga.client.readlist.KomgaReadListId
+import snd.komga.client.collection.KomgaCollectionId
+import snd.komelia.api.ListOwners
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_back_online
 import snd.komelia.offline.local.LocalLibraries
 import kotlinx.coroutines.flow.filter
@@ -95,6 +98,8 @@ class MainScreenViewModel(
     serverConnections: ServerConnections? = null,
     /** fork (several servers, step 6): before the sign-in form opens (see KomgaAuthenticationState.leaveForSignIn) */
     private val leaveForSignIn: () -> Unit = {},
+    /** fork (several servers, step 7): which server collections and read lists are on */
+    private val listOwners: ListOwners? = null,
 ) : ScreenModel {
     /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
     val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
@@ -174,6 +179,18 @@ class MainScreenViewModel(
     val serverTroubles: StateFlow<Map<String, ServerConnection.Trouble>> =
         (serverConnections?.troubles ?: flowOf(emptyMap()))
             .stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** fork (several servers, step 7): the servers signed in to, those you're an admin on, and whose each list is. */
+    val signedInServers: StateFlow<List<OfflineMediaServer>> =
+        (savedServers?.all ?: flowOf(emptyList())).map { all -> all.filter { it.signedIn } }
+            .stateIn(screenModelScope, SharingStarted.Eagerly, emptyList())
+    val adminServers: StateFlow<Set<String>> =
+        (serverConnections?.accounts?.map { all -> all.filterValues { it.roleAdmin() }.keys } ?: flowOf(emptySet()))
+            .stateIn(screenModelScope, SharingStarted.Eagerly, emptySet())
+    val collectionServers: StateFlow<Map<KomgaCollectionId, String>> =
+        listOwners?.collections ?: MutableStateFlow(emptyMap())
+    val readListServers: StateFlow<Map<KomgaReadListId, String>> =
+        listOwners?.readLists ?: MutableStateFlow(emptyMap())
 
     /** How each local library is marked: its own look, or its folder of libraries'. */
     val localLooks: StateFlow<Map<KomgaLibraryId, LocalLibraries.Look>> =

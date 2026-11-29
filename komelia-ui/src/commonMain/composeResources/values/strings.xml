@@ -106,6 +106,7 @@
     <string name="library_tick">Show %1$s too</string>
     <string name="library_on_this_device">Folder on this device</string>
     <string name="library_add_on">Add library on %1$s</string>
+    <string name="search_from_copy">%1$s didn't answer. Results from there come from the copy on this device.</string>
     <string name="servers_and">%1$s and %2$s</string>
     <string name="servers_bar_one_down">%1$s isn't answering. Its books that aren't on this device are greyed out.</string>
     <string name="servers_bar_several_down">%1$s aren't answering. Their books that aren't on this device are greyed out.</string>

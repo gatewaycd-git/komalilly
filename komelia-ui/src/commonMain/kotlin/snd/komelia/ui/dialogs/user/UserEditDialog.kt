@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.user
 
+import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,7 +69,8 @@ fun UserEditDialog(
     onDismiss: () -> Unit
 ) {
     val viewModelFactory = LocalViewModelFactory.current
-    val vm = remember { viewModelFactory.getUserEditDialogViewModel(user) }
+    val server = LocalAdminServer.current
+    val vm = remember { viewModelFactory.getUserEditDialogViewModel(user, server) }
     val coroutineScope = rememberCoroutineScope()
 
     TabDialog(

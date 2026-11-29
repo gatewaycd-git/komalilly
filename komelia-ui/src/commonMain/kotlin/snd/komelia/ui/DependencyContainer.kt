@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.api.ListOwners
 import coil3.ImageLoader
 import coil3.PlatformContext
 import kotlinx.coroutines.flow.StateFlow
@@ -63,5 +64,9 @@ data class DependencyContainer(
     val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
     /** fork (several servers): drops the sign-in kept for a server, in use and stored (logging out of it). */
     val forgetSignIn: suspend (url: String) -> Unit = {},
+    /** fork (several servers, step 7): the API of a server that isn't the one shown, by address; null for that one */
+    val apiOfServer: (url: String) -> KomgaApi? = { null },
+    /** fork (several servers, step 7): which server collections and read lists are on */
+    val listOwners: ListOwners = ListOwners(),
 )
 

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.authactivity
 
+import snd.komelia.ui.settings.server.ServerAdminPage
 import snd.komelia.ui.error.plainError
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,24 +27,30 @@ class AuthenticationActivityScreen(val forMe: Boolean, private val serverUrl: St
 
     @Composable
     override fun Content() {
-        val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel("$forMe$serverUrl") {
-            viewModelFactory.getAuthenticationActivityViewModel(forMe, serverUrl)
-        }
-        LaunchedEffect(forMe) { vm.initialize() }
-
         SettingsScreenContainer(stringResource(Res.string.settings_auth_activity_title)) {
-            when (val state = vm.state.collectAsState().value) {
-                Uninitialized, Loading -> LoadingMaxSizeIndicator()
-                is Error -> Text(plainError(state.exception))
-                is Success -> AuthenticationActivityContent(
-                    activity = vm.activity,
-                    forMe = forMe,
-                    totalPages = vm.totalPages,
-                    currentPage = vm.currentPage,
-                    onPageChange = vm::loadPage
-                )
-            }
+            if (forMe) Activity(serverUrl)
+            else ServerAdminPage { server -> Activity(server) }
+        }
+    }
+
+    @Composable
+    private fun Activity(server: String?) {
+        val viewModelFactory = LocalViewModelFactory.current
+        val vm = rememberScreenModel("$forMe$server") {
+            viewModelFactory.getAuthenticationActivityViewModel(forMe, server)
+        }
+        LaunchedEffect(vm) { vm.initialize() }
+
+        when (val state = vm.state.collectAsState().value) {
+            Uninitialized, Loading -> LoadingMaxSizeIndicator()
+            is Error -> Text(plainError(state.exception))
+            is Success -> AuthenticationActivityContent(
+                activity = vm.activity,
+                forMe = forMe,
+                totalPages = vm.totalPages,
+                currentPage = vm.currentPage,
+                onPageChange = vm::loadPage
+            )
         }
     }
 }

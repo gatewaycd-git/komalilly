@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.accounts
 
+import snd.komelia.ui.library.LocalLibraryKinds
+import snd.komelia.ui.library.LibraryKinds
+import androidx.compose.runtime.CompositionLocalProvider
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts_downloaded
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import androidx.compose.foundation.BorderStroke
@@ -112,7 +115,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_se
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_server_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_log_out_of_body
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_log_out_shown_body
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_switch_to
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_name_and_colour
 import snd.komelia.http.needsPlainHttp
 import snd.komelia.offline.server.ServerConnection.Trouble
@@ -150,7 +152,6 @@ class AccountsLibrariesScreen : Screen {
             servers = settings.savedServers?.all?.collectAsState()?.value.orEmpty(),
             canNameServers = settings.savedServers != null,
             onServerLook = { server, name, colour -> vm.setServerLook(settings.savedServers, server, name, colour) },
-            onSwitchTo = { settings.switchTo(it.url, it.username) },
             onLogOutOf = { settings.logOutOf(it.url) },
             onAddServer = settings::addServer,
             onSignInAgain = settings::signInAgain,
@@ -174,7 +175,6 @@ private fun AccountsLibrariesContent(
     servers: List<OfflineMediaServer>,
     canNameServers: Boolean,
     onServerLook: (OfflineMediaServer, String, Long) -> Unit,
-    onSwitchTo: (OfflineMediaServer) -> Unit,
     onLogOutOf: (OfflineMediaServer) -> Unit,
     onAddServer: () -> Unit,
     onSignInAgain: (OfflineMediaServer) -> Unit,
@@ -228,7 +228,18 @@ private fun AccountsLibrariesContent(
             }
         }
         Spacer(Modifier.height(4.dp))
-        BoxWithConstraints {
+        // the library menus on the cards ask the library's own server
+        val byServer = vm.librariesByServer.collectAsState().value
+        val cardKinds = LibraryKinds(
+            serverUrl = serverUrl,
+            otherServers = byServer.filterKeys { it != serverUrl }.flatMap { (url, libraries) ->
+                val server = servers.firstOrNull { it.url == url }
+                if (server == null) emptyList() else libraries.map { it.id to server }
+            }.toMap(),
+            servers = signedIn,
+            admins = vm.accounts.collectAsState().value.filterValues { it.roleAdmin() }.keys,
+        )
+        CompositionLocalProvider(LocalLibraryKinds provides cardKinds) { BoxWithConstraints {
             val wide = maxWidth >= 640.dp
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (hasKomga && user != null) {
@@ -277,7 +288,6 @@ private fun AccountsLibrariesContent(
                                     else -> null
                                 },
                                 onLogout = { if (shown) confirmLogout = true else confirmLogOutOf = server },
-                                onSwitch = if (shown) null else ({ onSwitchTo(server) }),
                                 onTryAgain = vm::askAgain,
                                 onSignInAgain = { onSignInAgain(server) },
                                 onPlainHttpOff = if (needsPlainHttp(server.url)) ({ plainHttpOff = server }) else null,
@@ -294,7 +304,7 @@ private fun AccountsLibrariesContent(
                     TypeTag(Icons.Default.TabletAndroid, stringResource(Res.string.accounts_tag_device), komga = false)
                 }
             }
-        }
+        } }
     }
     if (showLocalHelp) LocalLibrariesHelpDialog(onDismiss = { showLocalHelp = false })
 
@@ -415,7 +425,6 @@ private class KomgaCardActions(
     val onAccount: (() -> Unit)?,
     val onLogout: () -> Unit,
     val onNameAndColour: (() -> Unit)? = null,
-    val onSwitch: (() -> Unit)? = null,
     val onTryAgain: () -> Unit = {},
     val onSignInAgain: () -> Unit = {},
     val onPlainHttpOff: (() -> Unit)? = null,
@@ -562,10 +571,6 @@ private fun KomgaCardButtons(state: KomgaCardState, actions: KomgaCardActions, o
         }
         actions.onAccount?.let {
             OutlinedButton(onClick = it) { Text(stringResource(Res.string.accounts_account)) }
-        }
-        // until collections, read lists and server admin ask per server (step 7), they show one server's
-        actions.onSwitch?.let {
-            OutlinedButton(onClick = it) { Text(stringResource(Res.string.accounts_switch_to, state.name)) }
         }
         OutlinedButton(onClick = actions.onLogout) {
             Text(stringResource(Res.string.accounts_log_out), color = MaterialTheme.colorScheme.error)

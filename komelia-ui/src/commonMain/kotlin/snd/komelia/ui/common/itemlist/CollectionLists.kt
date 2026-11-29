@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.itemlist
 
+import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,9 @@ fun CollectionLazyCardGrid(
     minSize: Dp = 200.dp,
     scrollState: LazyGridState = rememberLazyGridState(),
 ) {
+    // fork (several servers, step 7): under their server's heading
+    val owners = LocalLibraryKinds.current.collectionServers
+    val groups = byServer(collections) { owners[it.id] }
     val coroutineScope = rememberCoroutineScope()
     Box {
         LazyVerticalGrid(
@@ -60,13 +64,18 @@ fun CollectionLazyCardGrid(
                     )
             }
 
-            items(collections, key = { it.id.value }) {
-                CollectionImageCard(
-                    collection = it,
-                    onCollectionClick = { onCollectionClick(it.id) },
-                    onCollectionDelete = { onCollectionDelete(it.id) },
-                    modifier = Modifier.fillMaxSize(),
-                )
+            groups.forEach { group ->
+                group.url?.let { url ->
+                    item(span = { GridItemSpan(maxLineSpan) }) { ServerGroupHeading(url) }
+                }
+                items(group.items, key = { it.id.value }) {
+                    CollectionImageCard(
+                        collection = it,
+                        onCollectionClick = { onCollectionClick(it.id) },
+                        onCollectionDelete = { onCollectionDelete(it.id) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
 
             item(
