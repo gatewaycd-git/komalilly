@@ -3,10 +3,11 @@ package snd.komelia.offline
 
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Mutex
-import snd.komelia.offline.user.model.accountOf
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.server.ItemOwnerRepository
 import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.OfflineTogether
+import snd.komelia.offline.server.ServerAccounts
 import snd.komelia.offline.server.KomgaServerSync
 import snd.komelia.offline.server.ServerConnections
 import snd.komelia.offline.server.ServerConnection
@@ -29,7 +30,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
-import snd.komelia.offline.user.model.AccountsTogether
 import kotlinx.coroutines.flow.stateIn
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineActions
@@ -242,6 +242,7 @@ abstract class OfflineModule(
             },
             scope = moduleScope,
         )
+        val serverAccounts = ServerAccounts(repositories, serverConnections)
         val downloadService = BookDownloadService(
             libraryDownloadPath = repositories.offlineSettingsRepository.getDownloadDirectory(),
             connectionOf = { serverConnections.ofBook(it) },
@@ -344,7 +345,7 @@ abstract class OfflineModule(
         val copyUserId: StateFlow<KomgaUserId> = combine(
             signIn, savedServers.all, serverConnections.users, onlineServerUrl,
         ) { signIn, _, _, shown -> signIn to shown }
-            .map { (signIn, shown) -> accountsTogether(signIn, shown, serverConnections) }
+            .map { (signIn, shown) -> serverAccounts.together(signIn, shown) }
             .stateIn(moduleScope, SharingStarted.Eagerly, OfflineUser.ROOT)
         val copyServerFlow = copyUserId
             .map { repositories.mediaServerRepository.findByUserId(it) }
@@ -364,20 +365,27 @@ abstract class OfflineModule(
         )
 
         // fork (several servers): the device's data read as the account on one server, while that one doesn't answer
-        val deviceApis = mutableMapOf<KomgaUserId, OfflineKomgaApi>()
+        val deviceApis = mutableMapOf<Pair<KomgaUserId, Boolean>, OfflineKomgaApi>()
         val deviceApisLock = Mutex()
-        suspend fun deviceApiOf(serverUrl: String): OfflineKomgaApi? {
+        suspend fun deviceApiOf(serverUrl: String, downloadedOnly: Boolean): OfflineKomgaApi? {
             val server = repositories.mediaServerRepository.findByUrl(serverUrl) ?: return null
-            val account = accountOn(server.id, serverConnections) ?: return null
+            val account = serverAccounts.on(server.id) ?: return null
             return deviceApisLock.withLock {
-                deviceApis.getOrPut(account) {
+                deviceApis.getOrPut(account to downloadedOnly) {
                     offlineApi(
                         MutableStateFlow(account), MutableStateFlow(server),
-                        downloadedOnly = false, currentAccount = null,
+                        downloadedOnly = downloadedOnly, currentAccount = null,
                     )
                 }
             }
         }
+        // fork (several servers): offline mode covers every server signed in to, not only the one used last
+        val offlineTogether = OfflineTogether(
+            servers = repositories.mediaServerRepository,
+            offlineAccount = { repositories.offlineSettingsRepository.getUserId().first() },
+            accountOn = { serverAccounts.on(it.id) },
+        )
+        val togetherKomgaApi = offlineApi(offlineTogether.accounts, offlineServerFlow)
 
         val taskHandler = TaskHandler(
             actions = actions,
@@ -432,7 +440,7 @@ abstract class OfflineModule(
             series = repositories.seriesRepository,
             seriesMetadata = repositories.seriesMetadataRepository,
             progress = repositories.readProgressRepository,
-            userOf = { accountOn(it, serverConnections) },
+            userOf = { serverAccounts.on(it) },
         )
         DownloadSidecarSync(writer = downloadSidecars, scope = moduleScope).start(
             events = listOf(komgaEvents, komgaServerEvents.map { it.event }, serverConnections.backgroundEvents),
@@ -493,7 +501,15 @@ abstract class OfflineModule(
             savedServers = savedServers,
             serverConnections = serverConnections,
             itemOwners = itemOwners,
-            deviceApiOf = ::deviceApiOf,
+            deviceApiOf = { deviceApiOf(it, downloadedOnly = false) },
+            downloadsApiOf = { deviceApiOf(it, downloadedOnly = true) },
+            offlineTogether = offlineTogether,
+            togetherKomgaApi = togetherKomgaApi,
+            offlineLibraries = {
+                val others = offlineTogether.others()
+                    .flatMap { deviceApiOf(it.url, downloadedOnly = true)?.libraryApi?.getLibraries().orEmpty() }
+                (komgaApi.libraryApi.getLibraries() + others).distinctBy { it.id }
+            },
         )
     }
 
@@ -521,33 +537,6 @@ abstract class OfflineModule(
             timings = connectionTimings,
             parent = moduleScope,
         )
-    }
-
-    /** The account used on a server: the one signed in now, else the one last used offline or signed in there. */
-    private suspend fun accountOn(server: OfflineMediaServerId, connections: ServerConnections): KomgaUserId? {
-        val row = repositories.mediaServerRepository.find(server) ?: return null
-        val online = connections.all.value[row.url]?.user?.value?.id
-        val offline = repositories.offlineSettingsRepository.getUserId().first()
-        val accounts = repositories.userRepository.findAll()
-        return accounts.accountOf(server, online ?: offline, row.username)?.id
-    }
-
-    /** The account signed in on the server shown and the one on every other server signed in to, read as one. */
-    private suspend fun accountsTogether(
-        signIn: ServerSignIn?,
-        shownUrl: String,
-        connections: ServerConnections,
-    ): KomgaUserId {
-        // the server shown doesn't answer (step 5): the account used on it, so its items keep their place
-        val shown = signIn?.user?.id ?: repositories.mediaServerRepository.findByUrl(shownUrl)
-            ?.takeIf { it.signedIn }?.let { accountOn(it.id, connections) }
-        val others = repositories.mediaServerRepository.findAll()
-            .filter { it.signedIn && it.url != (signIn?.url ?: shownUrl) }
-            .mapNotNull { server ->
-                val answering = connections.all.value[server.url]?.user?.value?.id
-                answering ?: accountOn(server.id, connections)
-            }
-        return AccountsTogether.idOf(listOfNotNull(shown) + others)
     }
 
     /** Komga's user ids are random: the same one under another address signed in to is the same server. */

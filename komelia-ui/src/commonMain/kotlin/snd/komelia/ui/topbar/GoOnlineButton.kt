@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_showing_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_showing_downloads_several
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_waiting
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_waiting_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline_options
@@ -110,6 +111,7 @@ fun OfflineBanner(
 fun ServerDownButton(
     canGoOffline: Boolean,
     showingDownloads: Boolean,
+    severalServers: Boolean,
     onGoOffline: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -130,7 +132,7 @@ fun ServerDownButton(
         Text(
             stringResource(
                 when {
-                    showingDownloads -> Res.string.heartbeat_showing_downloads
+                    showingDownloads -> showingDownloadsText(severalServers)
                     canGoOffline -> Res.string.heartbeat_waiting_go_offline
                     else -> Res.string.heartbeat_waiting
                 }
@@ -138,6 +140,9 @@ fun ServerDownButton(
         )
     }
 }
+
+private fun showingDownloadsText(severalServers: Boolean) =
+    if (severalServers) Res.string.heartbeat_showing_downloads_several else Res.string.heartbeat_showing_downloads
 
 /**
  * Persistent bar above the mobile bottom navigation while online and the server is down, so dismissing the
@@ -148,6 +153,7 @@ fun ServerDownButton(
 fun ServerDownBanner(
     canGoOffline: Boolean,
     showingDownloads: Boolean,
+    severalServers: Boolean,
     onGoOffline: () -> Unit,
 ) {
     Row(
@@ -167,7 +173,7 @@ fun ServerDownBanner(
         )
         Text(
             text = stringResource(
-                if (showingDownloads) Res.string.heartbeat_showing_downloads
+                if (showingDownloads) showingDownloadsText(severalServers)
                 else Res.string.heartbeat_waiting
             ),
             style = MaterialTheme.typography.labelLarge,

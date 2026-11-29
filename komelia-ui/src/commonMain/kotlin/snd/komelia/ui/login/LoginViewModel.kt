@@ -49,7 +49,6 @@ import snd.komelia.http.PlainHttpNotAllowedException
 import snd.komelia.http.needsPlainHttp
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaUserApi
-import snd.komelia.offline.api.OfflineLibraryApi
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.model.OfflineUser
@@ -58,12 +57,13 @@ import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.SecretsRepository
 import snd.komelia.ui.LoadState
-import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.LoadState.Uninitialized
+import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
+import snd.komga.client.library.KomgaLibrary
 
 private val logger = KotlinLogging.logger { }
 
@@ -80,7 +80,7 @@ class LoginViewModel(
     private val offlineUserRepository: OfflineUserRepository?,
     private val offlineServerRepository: OfflineMediaServerRepository?,
     private val offlineSettingsRepository: OfflineSettingsRepository?,
-    private val offlineLibraryApi: OfflineLibraryApi?,
+    private val offlineLibraries: (suspend () -> List<KomgaLibrary>)?,
     private val serverHeartbeat: ServerHeartbeat?,
     /** fork: for adding a local library from the welcome and sign-in screens */
     val localLibraries: LocalLibraries? = null,
@@ -370,7 +370,7 @@ class LoginViewModel(
         notifications.runCatchingToNotifications(screenModelScope) {
             checkNotNull(offlineSettingsRepository).putOfflineMode(true)
             offlineSettingsRepository.putUserId(user.id)
-            komgaAuthState.setStateValues(user.toKomgaUser(), checkNotNull(offlineLibraryApi).getLibraries())
+            komgaAuthState.setStateValues(user.toKomgaUser(), checkNotNull(offlineLibraries).invoke())
             mutableState.value = LoadState.Success(Unit)
         }
     }
@@ -381,7 +381,7 @@ class LoginViewModel(
             val root = checkNotNull(offlineUserRepository).get(OfflineUser.ROOT)
             checkNotNull(offlineSettingsRepository).putUserId(root.id)
             offlineSettingsRepository.putOfflineMode(true)
-            komgaAuthState.setStateValues(root.toKomgaUser(), checkNotNull(offlineLibraryApi).getLibraries())
+            komgaAuthState.setStateValues(root.toKomgaUser(), checkNotNull(offlineLibraries).invoke())
             mutableState.value = LoadState.Success(Unit)
         }
     }
@@ -446,7 +446,7 @@ class LoginViewModel(
      */
     private suspend fun tryAutoOffline(): Boolean {
         val settings = offlineSettingsRepository ?: return false
-        val libraryApi = offlineLibraryApi ?: return false
+        val offlineLibraries = offlineLibraries ?: return false
         val user = offlineUser.value ?: return false
         if (!settings.getAutoOfflineOnStartup().first()) return false
 
@@ -454,7 +454,7 @@ class LoginViewModel(
             settings.goOfflineForNow()
             settings.putUserId(user.id)
             serverHeartbeat?.markStartupOffline()
-            komgaAuthState.setStateValues(user.toKomgaUser(), libraryApi.getLibraries())
+            komgaAuthState.setStateValues(user.toKomgaUser(), offlineLibraries())
             notifications.add(AppNotification.Normal(getString(Res.string.heartbeat_startup_offline)))
             mutableState.value = LoadState.Success(Unit)
             true

@@ -75,6 +75,7 @@ fun AppBar(
     reconnecting: Boolean,
     canGoOffline: Boolean,
     showingDownloads: Boolean,
+    severalServers: Boolean,
     onGoOffline: () -> Unit,
 ) {
     PlatformTitleBar {
@@ -139,6 +140,7 @@ fun AppBar(
             ServerDownButton(
                 canGoOffline = canGoOffline,
                 showingDownloads = showingDownloads,
+                severalServers = severalServers,
                 onGoOffline = onGoOffline,
                 modifier = Modifier.align(Alignment.End).padding(end = 10.dp),
             )

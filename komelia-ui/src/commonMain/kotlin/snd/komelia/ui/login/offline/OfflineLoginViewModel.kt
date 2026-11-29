@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
-import snd.komelia.offline.api.OfflineLibraryApi
 import snd.komelia.offline.server.actions.MediaServerDeleteAction
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.offline.server.model.OfflineMediaServerId
@@ -19,6 +18,7 @@ import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.ui.MainScreen
+import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.user.KomgaUserId
 
 class OfflineLoginViewModel(
@@ -27,7 +27,7 @@ class OfflineLoginViewModel(
     private val userRepository: OfflineUserRepository,
     private val serverRepository: OfflineMediaServerRepository,
     private val komgaAuthState: KomgaAuthenticationState,
-    private val offlineLibraryApi: OfflineLibraryApi,
+    private val offlineLibraries: suspend () -> List<KomgaLibrary>,
     private val serverDeleteAction: MediaServerDeleteAction,
     private val userDeleteAction: UserDeleteAction,
 ) : ScreenModel {
@@ -51,7 +51,7 @@ class OfflineLoginViewModel(
             val user = userRepository.get(userId)
             offlineSettingsRepository.putUserId(user.id)
             offlineSettingsRepository.putOfflineMode(true)
-            komgaAuthState.setStateValues(user.toKomgaUser(), offlineLibraryApi.getLibraries())
+            komgaAuthState.setStateValues(user.toKomgaUser(), offlineLibraries())
             navigator.value?.replaceAll(MainScreen())
         }
     }

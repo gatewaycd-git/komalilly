@@ -224,6 +224,7 @@ class MainScreen(
                 reconnecting = vm.reconnecting.collectAsState().value,
                 canGoOffline = vm.canGoOffline.collectAsState().value,
                 showingDownloads = vm.showingDownloads.collectAsState().value,
+                severalServers = vm.signedInServers.collectAsState().value.size > 1,
                 onGoOffline = vm::showOfflineOffer,
             )
 
@@ -272,6 +273,7 @@ class MainScreen(
                         ServerDownBanner(
                             canGoOffline = vm.canGoOffline.collectAsState().value,
                             showingDownloads = vm.showingDownloads.collectAsState().value,
+                            severalServers = vm.signedInServers.collectAsState().value.size > 1,
                             onGoOffline = vm::showOfflineOffer,
                         )
                     } else ServersInTroubleBanner(vm)

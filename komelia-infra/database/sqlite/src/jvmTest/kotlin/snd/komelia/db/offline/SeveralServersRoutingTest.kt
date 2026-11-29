@@ -256,21 +256,6 @@ class SeveralServersRoutingTest : TwoServersTest() {
         assertEquals("friend-b1 001.jpg", api.bookApi.getPage(friendBookId, 1).decodeToString())
     }
 
-    /** What the app reads through while the server shown is down and another answers (see AppModule). */
-    private fun withoutShownServer() = LocalRoutingApi(
-        current = env.offline.komgaApi,
-        local = checkNotNull(env.offline.localKomgaApi),
-        lookup = localLookup,
-        device = env.offline.copyKomgaApi,
-        others = others,
-    )
-
-    private suspend fun shownServerGoesDown() {
-        home.switchOff()
-        repos.offlineSettingsRepository.putUserId(KomgaUserId("home-user"))
-        env.onlineUser.value = null
-    }
-
     @Test
     fun whileTheShownServerIsDownTheListsStillMix() = runBlocking<Unit> {
         bothReady()
@@ -309,6 +294,111 @@ class SeveralServersRoutingTest : TwoServersTest() {
 
         friend.switchOn()
         env.eventually("it answers again") { connections.othersAnswer.first() }
+    }
+
+    // ------------------------------------------------------------------------------- offline mode, every server's
+
+    /** A book of each downloaded, then offline as the account on [home]. */
+    private suspend fun bothDownloadedThenOffline() {
+        bothReady()
+        for (id in listOf(KomgaBookId("home-b1"), friendBookId)) {
+            assertIs<DownloadEvent.BookDownloadCompleted>(env.offline.downloadService.downloadBook(id).toList().last())
+        }
+        goOfflineAs("home-user")
+        home.requests.clear()
+        friend.requests.clear()
+    }
+
+    @Test
+    fun offlineListsHoldTheDownloadsOfEveryServer() = runBlocking<Unit> {
+        bothDownloadedThenOffline()
+        val offline = offlineMode()
+
+        val books = offline.bookApi.getBookList(allOfBooks { }).content.map { it.id.value }.toSet()
+        val series = offline.seriesApi.getSeriesList(allOfSeries { }, null, null).content.map { it.id.value }.toSet()
+
+        assertEquals(setOf("home-b1", "friend-b1"), books)
+        assertEquals(setOf("home-ser", "friend-ser"), series)
+        assertEquals(setOf("home-lib", "friend-lib"), offline.libraryApi.getLibraries().map { it.id.value }.toSet())
+        val friends = offline.bookApi.getBookList(allOfBooks { library { isEqualTo(friendLibraryId) } })
+        assertEquals(listOf("friend-b1"), friends.content.map { it.id.value })
+        assertEquals(emptyList(), asked(home) + asked(friend))
+    }
+
+    @Test
+    fun offlineEveryServerIsListedBeforeTheServerListIsRead() = runBlocking<Unit> {
+        bothDownloadedThenOffline()
+        val justStarted = offlineMode(MutableStateFlow(emptyList()))
+
+        assertEquals(setOf("home-lib", "friend-lib"), justStarted.libraryApi.getLibraries().map { it.id.value }.toSet())
+        assertEquals(setOf("home-lib", "friend-lib"), env.offline.offlineLibraries().map { it.id.value }.toSet())
+        assertEquals(2, justStarted.bookApi.getBookList(allOfBooks { }).content.size)
+    }
+
+    @Test
+    fun offlineListsHoldOnlyWhatIsDownloaded() = runBlocking<Unit> {
+        bothReady()
+        env.offline.downloadService.downloadBook(KomgaBookId("home-b1")).toList()
+        goOfflineAs("home-user")
+        val offline = offlineMode()
+
+        assertEquals(listOf("home-b1"), offline.bookApi.getBookList(allOfBooks { }).content.map { it.id.value })
+        val friends = offline.bookApi.getBookList(allOfBooks { library { isEqualTo(friendLibraryId) } })
+        assertEquals(emptyList(), friends.content)
+    }
+
+    @Test
+    fun whatIsReadOfflineIsKeptForTheBooksOwnAccountAndSentThere() = runBlocking<Unit> {
+        bothDownloadedThenOffline()
+        val offline = offlineMode()
+
+        offline.bookApi.markReadProgress(friendBookId, KomgaBookReadProgressUpdateRequest(page = 4))
+
+        assertEquals("friend-b1 001.jpg", offline.bookApi.getPage(friendBookId, 1).decodeToString())
+        assertEquals(4, progress(friendBook, "friend-user")?.page)
+        assertEquals(null, progress(friendBook, "home-user"))
+        val listed = offline.bookApi.getBookList(allOfBooks { }).content.first { it.id == friendBookId }
+        assertEquals(4, listed.readProgress?.page)
+
+        env.isOffline.value = false
+        env.onlineUser.value = env.clients.userClient().getMe()
+        env.eventually("the friend's server has page 4") { friendBook.pageRead == 4 }
+        assertEquals(emptyList(), home.progressUpdates.toList())
+    }
+
+    @Test
+    fun goingOfflineAsTheOtherAccountListsBothStill() = runBlocking<Unit> {
+        bothDownloadedThenOffline()
+        val offline = offlineMode()
+        offline.bookApi.getBookList(allOfBooks { })
+
+        repos.offlineSettingsRepository.putUserId(KomgaUserId("friend-user"))
+
+        val books = offline.bookApi.getBookList(allOfBooks { }).content.map { it.id.value }.toSet()
+        assertEquals(setOf("home-b1", "friend-b1"), books)
+        offline.bookApi.markReadProgress(KomgaBookId("home-b1"), KomgaBookReadProgressUpdateRequest(page = 2))
+        assertEquals(2, progress(homeBook, "home-user")?.page)
+        assertEquals(null, progress(homeBook, "friend-user"))
+    }
+
+    @Test
+    fun offlineAServerLoggedOutOfIsNotListed() = runBlocking<Unit> {
+        bothDownloadedThenOffline()
+        env.offline.savedServers!!.signedOut(friend.url)
+        val offline = offlineMode()
+
+        assertEquals(listOf("home-b1"), offline.bookApi.getBookList(allOfBooks { }).content.map { it.id.value })
+        assertEquals(listOf("home-lib"), offline.libraryApi.getLibraries().map { it.id.value })
+    }
+
+    @Test
+    fun offlineAsAnAccountLoggedOutOfOnlyItsOwnDownloadsAreListed() = runBlocking<Unit> {
+        bothDownloadedThenOffline()
+        env.offline.savedServers!!.signedOut(friend.url)
+        repos.offlineSettingsRepository.putUserId(KomgaUserId("friend-user"))
+        env.eventually("read as the friend's account") {
+            offlineMode().bookApi.getBookList(allOfBooks { }).content.map { it.id.value } == listOf("friend-b1")
+        }
     }
 
     @Test

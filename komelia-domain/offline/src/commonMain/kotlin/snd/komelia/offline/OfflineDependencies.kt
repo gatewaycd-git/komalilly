@@ -2,6 +2,7 @@
 package snd.komelia.offline
 
 import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.OfflineTogether
 import snd.komelia.offline.server.ServerConnections
 import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.local.LocalSeriesDetails
@@ -18,6 +19,7 @@ import snd.komelia.offline.sync.BookDownloadService
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.offline.tasks.TaskFailure
+import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.sse.KomgaEvent
 
 data class OfflineDependencies(
@@ -65,6 +67,13 @@ data class OfflineDependencies(
      * read while that server doesn't answer (several servers, step 3)
      */
     val deviceApiOf: suspend (serverUrl: String) -> OfflineKomgaApi? = { null },
+    /** fork: the same with downloaded books only, for offline mode (several servers, step 8) */
+    val downloadsApiOf: suspend (serverUrl: String) -> OfflineKomgaApi? = { null },
+    /** fork: offline mode's lists, with the downloads of every server signed in to (several servers, step 8) */
+    val offlineTogether: OfflineTogether? = null,
+    val togetherKomgaApi: OfflineKomgaApi? = null,
+    /** fork: the libraries offline mode has, whichever account is read offline, every signed-in server's */
+    val offlineLibraries: suspend () -> List<KomgaLibrary> = { komgaApi.libraryApi.getLibraries() },
 ) {
     /** fork: makes the shown server's Komga copy (details of every Komga series and book) */
     val komgaCopySync: KomgaCopySync? get() = serverConnections?.shown()?.copySync

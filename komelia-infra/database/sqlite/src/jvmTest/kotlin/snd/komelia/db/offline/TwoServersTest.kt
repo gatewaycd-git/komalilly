@@ -3,12 +3,15 @@ package snd.komelia.db.offline
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import snd.komelia.api.LocalFirstBookApi
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.api.LocalRoutingApi
+import snd.komelia.api.OfflineOtherServers
+import snd.komelia.api.OfflineTogetherLookup
 import snd.komelia.api.OtherServerApis
 import snd.komelia.api.RemoteActuatorApi
 import snd.komelia.api.RemoteAnnouncementsApi
@@ -25,6 +28,7 @@ import snd.komelia.api.RemoteTaskApi
 import snd.komelia.api.RemoteUserApi
 import snd.komelia.offline.server.ConnectionTimings
 import snd.komelia.offline.server.ServerConnection.Status
+import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komga.client.KomgaClientFactory
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.library.KomgaLibraryId
@@ -154,6 +158,43 @@ abstract class TwoServersTest {
     protected val friendSeriesId = KomgaSeriesId("friend-ser")
     protected val homeLibraryId = KomgaLibraryId("home-lib")
     protected val friendLibraryId = KomgaLibraryId("friend-lib")
+
+    /** What the app reads through while the server shown is down and another answers (see AppModule). */
+    protected fun withoutShownServer() = LocalRoutingApi(
+        current = env.offline.komgaApi,
+        local = checkNotNull(env.offline.localKomgaApi),
+        lookup = localLookup,
+        device = env.offline.copyKomgaApi,
+        others = others,
+    )
+
+    protected suspend fun shownServerGoesDown() {
+        home.switchOff()
+        repos.offlineSettingsRepository.putUserId(KomgaUserId("home-user"))
+        env.onlineUser.value = null
+    }
+
+    /** What the app reads through in offline mode, or while no server answers (see AppModule). */
+    protected fun offlineMode(
+        servers: StateFlow<List<OfflineMediaServer>> = env.offline.savedServers!!.all,
+    ): LocalRoutingApi {
+        val together = checkNotNull(env.offline.offlineTogether)
+        return LocalRoutingApi(
+            current = env.offline.komgaApi,
+            local = checkNotNull(env.offline.localKomgaApi),
+            lookup = OfflineTogetherLookup(localLookup, together),
+            device = env.offline.togetherKomgaApi,
+            others = OfflineOtherServers(
+                servers, env.offline.itemOwners!!, together, env.offline.downloadsApiOf,
+            ),
+        )
+    }
+
+    protected suspend fun goOfflineAs(user: String) {
+        repos.offlineSettingsRepository.putUserId(KomgaUserId(user))
+        env.isOffline.value = true
+        env.onlineUser.value = null
+    }
 
     protected suspend fun progress(book: FakeKomga.Book, user: String) =
         repos.readProgressRepository.find(KomgaBookId(book.id), KomgaUserId(user))

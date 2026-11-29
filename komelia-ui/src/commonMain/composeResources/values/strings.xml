@@ -1349,6 +1349,7 @@
     <string name="heartbeat_reconnecting_with_downloads">Server not responding · retrying. If it stays down, you'll switch to your downloads.</string>
     <string name="heartbeat_reconnecting_short">Reconnecting…</string>
     <string name="heartbeat_showing_downloads">Server unreachable · showing downloads</string>
+    <string name="heartbeat_showing_downloads_several">No server is answering · showing downloads</string>
     <string name="settings_offline_mode_wifi_only">Download over Wi-Fi only</string>
     <string name="settings_offline_mode_wifi_only_description">Downloads wait for Wi-Fi instead of using mobile data</string>
     <string name="downloads_title">Downloads</string>

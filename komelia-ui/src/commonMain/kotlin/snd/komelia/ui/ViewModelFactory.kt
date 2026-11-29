@@ -392,7 +392,7 @@ class ViewModelFactory(
             offlineUserRepository = dependencies.offlineDependencies?.repositories?.userRepository,
             offlineServerRepository = dependencies.offlineDependencies?.repositories?.mediaServerRepository,
             offlineSettingsRepository = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
-            offlineLibraryApi = dependencies.offlineDependencies?.komgaApi?.libraryApi,
+            offlineLibraries = dependencies.offlineDependencies?.offlineLibraries,
             serverHeartbeat = dependencies.serverHeartbeat,
             localLibraries = dependencies.offlineDependencies?.localLibraries,
             savedServers = dependencies.offlineDependencies?.savedServers,
@@ -1278,7 +1278,7 @@ class ViewModelFactory(
             userRepository = offlineDependencies.repositories.userRepository,
             serverRepository = offlineDependencies.repositories.mediaServerRepository,
             komgaAuthState = dependencies.komgaSharedState,
-            offlineLibraryApi = offlineDependencies.komgaApi.libraryApi,
+            offlineLibraries = offlineDependencies.offlineLibraries,
             serverDeleteAction = offlineDependencies.actions.get(),
             userDeleteAction = offlineDependencies.actions.get(),
         )

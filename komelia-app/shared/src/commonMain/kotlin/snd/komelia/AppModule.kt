@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.api.OtherServerApis
+import snd.komelia.api.OfflineOtherServers
+import snd.komelia.api.OfflineTogetherLookup
 import snd.komelia.api.OtherServers
 import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.server.ServerSignIn
@@ -326,7 +328,10 @@ abstract class AppModule {
 
         val komgaApi = dataSource.map { source ->
             if (source.fromDevice && offlineModule != null)
-                offlineModule.komgaApi.routedLocally(offlineModule, localLookup, others, online = source.mixed)
+                offlineModule.komgaApi.let {
+                    if (source.mixed) it.routedLocally(offlineModule, localLookup, others, online = true)
+                    else it.routedOffline(offlineModule, localLookup)
+                }
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactory,
                 offlineRepositories = offlineRepositories,
@@ -343,9 +348,10 @@ abstract class AppModule {
 
         val komgaNoRemoteCacheApi = dataSource.map { source ->
             if (source.fromDevice && offlineModule != null)
-                offlineModule.komgaApi.routedLocally(
-                    offlineModule, localLookup, othersWithoutCache, online = source.mixed,
-                )
+                offlineModule.komgaApi.let {
+                    if (source.mixed) it.routedLocally(offlineModule, localLookup, othersWithoutCache, online = true)
+                    else it.routedOffline(offlineModule, localLookup)
+                }
             else createRemoteApi(
                 komgaClientFactory = komgaClientFactoryNoCache,
                 offlineRepositories = offlineRepositories,
@@ -672,6 +678,20 @@ abstract class AppModule {
     }
 
     protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder
+    /** fork (several servers): everything is read from the downloads, those of every server signed in to. */
+    private fun KomgaApi.routedOffline(offline: OfflineDependencies, lookup: LocalLibraryLookup?): KomgaApi {
+        val together = offline.offlineTogether
+        val others = OfflineOtherServers.of(offline)
+        if (lookup == null || together == null) return routedLocally(offline, lookup, others)
+        return LocalRoutingApi(
+            current = this,
+            local = offline.localKomgaApi ?: return this,
+            lookup = OfflineTogetherLookup(lookup, together),
+            device = offline.togetherKomgaApi,
+            others = others,
+        )
+    }
+
     protected abstract suspend fun createReaderImageFactory(
         imageDecoder: KomeliaImageDecoder,
         pipeline: ImageProcessingPipeline,
