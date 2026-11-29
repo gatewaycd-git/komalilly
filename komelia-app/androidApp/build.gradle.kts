@@ -90,8 +90,8 @@ android {
         // next to the others, told apart by their icons; once published an id can't change
         applicationId = when (androidVariant) {
             AndroidVariant.STANDALONE -> "app.komalilly"
-            AndroidVariant.FDROID -> "app.komalilly.stainedglass"
-            AndroidVariant.PLAY -> "app.komalilly.watercolor"
+            AndroidVariant.FDROID -> "app.komalilly.meadow"
+            AndroidVariant.PLAY -> "app.komalilly.garden"
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
