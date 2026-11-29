@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.komga.api
 
 import snd.komelia.komga.api.model.KomeliaBook
@@ -20,6 +21,13 @@ interface KomgaReadListApi {
         libraryIds: List<KomgaLibraryId>? = null,
         pageRequest: KomgaPageRequest? = null,
     ): Page<KomgaReadList>
+
+    /** fork: those that could hold it: its own server's (several servers, step 7). */
+    suspend fun getAllFor(
+        bookId: KomgaBookId,
+        search: String? = null,
+        pageRequest: KomgaPageRequest? = null,
+    ): Page<KomgaReadList> = getAll(search, null, pageRequest)
 
     suspend fun getOne(id: KomgaReadListId): KomgaReadList
     suspend fun addOne(request: KomgaReadListCreateRequest): KomgaReadList

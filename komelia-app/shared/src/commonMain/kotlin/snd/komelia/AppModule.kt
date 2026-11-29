@@ -85,6 +85,7 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.OfflineDependencies
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.book.KomgaBookId
+import snd.komelia.api.ListOwners
 import snd.komelia.api.LocalRoutingApi
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.offline.local.DecoderCoverMaker
@@ -283,6 +284,7 @@ abstract class AppModule {
         }
 
         // fork (several servers): the other servers' APIs, with (covers, lists) or without (pages) the HTTP cache
+        val listOwners = ListOwners()
         fun otherServers(http: HttpClient): OtherServers? {
             val module = offlineModule ?: return null
             val connections = module.serverConnections ?: return null
@@ -307,6 +309,7 @@ abstract class AppModule {
                 },
                 fromDevice = module.deviceApiOf,
                 copiesKept = { offlineRepositories.offlineSettingsRepository.getKomgaCopyEnabled().first() },
+                listOwners = listOwners,
             )
         }
 

@@ -275,6 +275,12 @@ private class SwitchingKomgaCollectionsApi(
     ): Page<KomgaCollection> =
         current().getAll(search, libraryIds, pageRequest)
 
+    override suspend fun getAllFor(
+        seriesId: KomgaSeriesId,
+        search: String?,
+        pageRequest: KomgaPageRequest?,
+    ): Page<KomgaCollection> = current().getAllFor(seriesId, search, pageRequest)
+
     override suspend fun getOne(id: KomgaCollectionId): KomgaCollection =
         current().getOne(id)
 
@@ -370,6 +376,12 @@ private class SwitchingKomgaReadListApi(
         pageRequest: KomgaPageRequest?
     ): Page<KomgaReadList> =
         current().getAll(search, libraryIds, pageRequest)
+
+    override suspend fun getAllFor(
+        bookId: KomgaBookId,
+        search: String?,
+        pageRequest: KomgaPageRequest?,
+    ): Page<KomgaReadList> = current().getAllFor(bookId, search, pageRequest)
 
     override suspend fun getOne(id: KomgaReadListId): KomgaReadList =
         current().getOne(id)

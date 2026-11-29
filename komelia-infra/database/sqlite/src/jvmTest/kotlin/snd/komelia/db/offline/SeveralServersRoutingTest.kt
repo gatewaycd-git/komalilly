@@ -12,6 +12,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import snd.komelia.ServerLibraries
+import snd.komelia.api.SeveralServersInOneListException
+import snd.komga.client.collection.KomgaCollectionCreateRequest
+import snd.komga.client.collection.KomgaCollectionId
+import snd.komga.client.collection.KomgaCollectionUpdateRequest
+import snd.komga.client.common.PatchValue
+import kotlin.test.assertFailsWith
 import snd.komelia.api.LocalFirstBookApi
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.api.LocalRoutingApi
@@ -620,6 +626,126 @@ class SeveralServersRoutingTest {
         }
         friend.signInAccepted = true
         env.eventually("nothing to say") { connections.troubles.first().isEmpty() }
+    }
+
+    // ------------------------------------------------------------------------------ collections and read lists
+
+    private suspend fun collectionNames() =
+        api.collectionsApi.getAll(pageRequest = KomgaPageRequest(unpaged = true)).content.map { it.name }
+
+    @Test
+    fun collectionsAndReadListsOfEveryServerAreListedTheShownOnesFirst() = runBlocking<Unit> {
+        home.collection("home-col", "Zinnias", homeSeries)
+        friend.collection("friend-col", "Asters", friendSeries)
+        home.readList("home-rl", "Mine", homeBook)
+        friend.readList("friend-rl", "Theirs", friendBook)
+        bothReady()
+
+        assertEquals(listOf("Zinnias", "Asters"), collectionNames())
+        val lists = api.readListApi.getAll(pageRequest = KomgaPageRequest(unpaged = true)).content
+        assertEquals(listOf("Mine", "Theirs"), lists.map { it.name })
+    }
+
+    @Test
+    fun collectionsArePagedAcrossServers() = runBlocking<Unit> {
+        (1..3).forEach { home.collection("home-col$it", "Home $it", homeSeries) }
+        (1..4).forEach { friend.collection("friend-col$it", "Friend $it", friendSeries) }
+        bothReady()
+
+        val pages = (0..2).map { api.collectionsApi.getAll(pageRequest = KomgaPageRequest(pageIndex = it, size = 3)) }
+
+        assertEquals(listOf(3, 3, 1), pages.map { it.content.size })
+        assertEquals(7, pages.flatMap { page -> page.content.map { it.id } }.toSet().size)
+        assertTrue(pages.all { it.totalElements == 7 && it.totalPages == 3 })
+        assertEquals(7, api.collectionsApi.getAll(pageRequest = KomgaPageRequest(size = 0)).totalElements)
+    }
+
+    @Test
+    fun aCollectionOfAnotherServerIsOpenedAndChangedThere() = runBlocking<Unit> {
+        val theirs = friend.collection("friend-col", "Asters", friendSeries)
+        friend.series("friend-ser2", friendComics, "Low Water")
+        bothReady()
+        val id = KomgaCollectionId("friend-col")
+
+        // not listed before (opened after a restart): found where it is
+        assertEquals("Asters", api.collectionsApi.getOne(id).name)
+        val series = listOf(KomgaSeriesId("friend-ser"), KomgaSeriesId("friend-ser2"))
+        api.collectionsApi.updateOne(id, KomgaCollectionUpdateRequest(seriesIds = PatchValue.Some(series)))
+
+        assertEquals(listOf("friend-ser", "friend-ser2"), theirs.items)
+        assertTrue(home.requests.none { it.startsWith("PATCH") })
+    }
+
+    @Test
+    fun aSeriesCollectionsAreItsOwnServers() = runBlocking<Unit> {
+        home.collection("home-col", "Zinnias", homeSeries)
+        friend.collection("friend-col", "Asters", friendSeries)
+        bothReady()
+
+        assertEquals(listOf("Asters"), api.seriesApi.getAllCollectionsBySeries(friendSeriesId).map { it.name })
+        val offered = api.collectionsApi.getAllFor(friendSeriesId, pageRequest = KomgaPageRequest(unpaged = true))
+        assertEquals(listOf("Asters"), offered.content.map { it.name })
+        // now it's known whose it is: opening it asks only there
+        home.requests.clear()
+        api.collectionsApi.getOne(KomgaCollectionId("friend-col"))
+        assertEquals(emptyList(), asked(home))
+    }
+
+    @Test
+    fun aNewCollectionIsMadeWhereItsSeriesAre() = runBlocking<Unit> {
+        bothReady()
+
+        val made = api.collectionsApi.addOne(KomgaCollectionCreateRequest("New", false, listOf(friendSeriesId)))
+
+        assertEquals(listOf("friend-ser"), friend.collections.getValue(made.id.value).items)
+        assertTrue(home.collections.isEmpty())
+        assertEquals("New", api.collectionsApi.getOne(made.id).name)
+    }
+
+    @Test
+    fun aCollectionHoldsOneServersSeriesOnly() = runBlocking<Unit> {
+        val mine = home.collection("home-col", "Zinnias", homeSeries)
+        bothReady()
+        collectionNames()
+        val both = listOf(KomgaSeriesId("home-ser"), friendSeriesId)
+
+        assertFailsWith<SeveralServersInOneListException> {
+            api.collectionsApi.addOne(KomgaCollectionCreateRequest("Both", false, both))
+        }
+        assertFailsWith<SeveralServersInOneListException> {
+            api.collectionsApi.updateOne(
+                KomgaCollectionId("home-col"), KomgaCollectionUpdateRequest(seriesIds = PatchValue.Some(both)),
+            )
+        }
+
+        assertEquals(listOf("home-ser"), mine.items)
+        assertTrue(friend.collections.isEmpty())
+        assertTrue((home.requests + friend.requests).none { it.startsWith("POST /api/v1/coll") || "PATCH" in it })
+    }
+
+    @Test
+    fun aServerThatsDownLeavesTheOthersCollections() = runBlocking<Unit> {
+        home.collection("home-col", "Zinnias", homeSeries)
+        friend.collection("friend-col", "Asters", friendSeries)
+        bothReady()
+
+        friend.failWith = { path -> if ("collections" in path) 500 else null }
+        assertEquals(listOf("Zinnias"), collectionNames())
+        friend.failWith = { null }
+        friend.switchOff()
+        env.eventually("down") { status(friend) == Status.DOWN }
+        assertEquals(listOf("Zinnias"), collectionNames())
+    }
+
+    @Test
+    fun onlyTheServersOfTheChosenLibrariesAreAskedForCollections() = runBlocking<Unit> {
+        bothReady()
+
+        api.collectionsApi.getAll(libraryIds = listOf(friendLibraryId))
+        assertEquals(emptyList(), asked(home))
+        friend.requests.clear()
+        api.collectionsApi.getAll(libraryIds = listOf(homeLibraryId))
+        assertEquals(emptyList(), asked(friend))
     }
 
     // ---------------------------------------------------------------------------------------------- downloads

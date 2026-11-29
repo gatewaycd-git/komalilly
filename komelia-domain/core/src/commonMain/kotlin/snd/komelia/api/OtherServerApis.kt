@@ -27,6 +27,7 @@ class OtherServerApis(
     private val fromDevice: suspend (serverUrl: String) -> KomgaApi?,
     /** Whether the Komga libraries are copied to this device; without that, only the server shown can be listed. */
     private val copiesKept: suspend () -> Boolean = { true },
+    private val listOwners: ListOwners = ListOwners(),
 ) : OtherServers {
     private val apis = MutableStateFlow<Map<ServerConnection, KomgaApi>>(emptyMap())
 
@@ -42,6 +43,25 @@ class OtherServerApis(
         return connections.all.value.values
             .filterNot { it.isShown }
             .flatMap { fromDevice(it.url)?.libraryApi?.getLibraries().orEmpty() }
+    }
+
+    override val lists: ListOwners? get() = listOwners
+    override val shownUrl: String get() = connections.shown().url
+    override suspend fun urlOfLibrary(id: KomgaLibraryId) = otherUrl(owners.ofLibrary(id))
+    override suspend fun urlOfSeries(id: KomgaSeriesId) = otherUrl(owners.ofSeries(id))
+    override suspend fun urlOfBook(id: KomgaBookId) = otherUrl(owners.ofBook(id))
+
+    private fun otherUrl(owner: OfflineMediaServer?): String? =
+        owner?.takeIf { it.signedIn && connections.all.value[it.url]?.isShown == false }?.url
+
+    override suspend fun answering(): Map<String, KomgaApi> = connections.all.value.values
+        .filter { !it.isShown && it.user.value != null }
+        .associate { it.url to onlineApi(it) }
+
+    override suspend fun byUrl(url: String): KomgaApi? {
+        val connection = connections.all.value[url]?.takeUnless { it.isShown } ?: return null
+        if (connection.user.value == null) fromDevice(url)?.let { return it }
+        return onlineApi(connection)
     }
 
     private suspend fun of(owner: OfflineMediaServer?): KomgaApi? {

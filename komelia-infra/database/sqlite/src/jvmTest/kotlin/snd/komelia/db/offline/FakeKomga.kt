@@ -213,6 +213,25 @@ class FakeKomga(
             segments.take(3) == listOf("api", "v1", "libraries") && id != null && tail.isEmpty() ->
                 exchange.respondOrNotFound(libraries[id]?.let(::libraryJson))
 
+            path == "/api/v1/collections" || path == "/api/v1/readlists" ->
+                exchange.answerLists(if ("readlists" in path) readLists else collections, "readlists" in path)
+
+            (path.startsWith("/api/v1/collections/") || path.startsWith("/api/v1/readlists/")) && tail.isEmpty() -> {
+                val isReadList = "readlists" in path
+                val list = (if (isReadList) readLists else collections)[id]
+                if (method == "PATCH" && list != null) {
+                    list.items = ID.findAll(exchange.requestBody.readBytes().decodeToString().substringAfter("["))
+                        .map { it.groupValues[1] }.toList()
+                    exchange.sendResponseHeaders(204, -1)
+                    exchange.close()
+                } else exchange.respondOrNotFound(list?.let { listJson(it, isReadList) })
+            }
+
+            segments.take(3) == listOf("api", "v1", "series") && id != null && tail == "collections" ->
+                exchange.respond(
+                    200, collections.values.filter { id in it.items }.joinToString(",", "[", "]") { listJson(it, false) },
+                )
+
             segments.take(3) == listOf("api", "v1", "series") && id != null -> when (tail) {
                 "" -> exchange.respondOrNotFound(series[id]?.let(::seriesJson))
                 "thumbnails" -> exchange.respond(200, "[]")
@@ -245,6 +264,35 @@ class FakeKomga(
 
             else -> exchange.notHandled()
         }
+    }
+
+    /** A collection (of series) or a read list (of books). */
+    class ItemList(val id: String, val name: String, @Volatile var items: List<String>)
+
+    val collections = java.util.concurrent.ConcurrentHashMap<String, ItemList>()
+    val readLists = java.util.concurrent.ConcurrentHashMap<String, ItemList>()
+
+    fun collection(id: String, name: String, vararg series: Series) =
+        ItemList(id, name, series.map { it.id }).also { collections[id] = it }
+
+    fun readList(id: String, name: String, vararg books: Book) =
+        ItemList(id, name, books.map { it.id }).also { readLists[id] = it }
+
+    private fun HttpExchange.answerLists(lists: MutableMap<String, ItemList>, isReadList: Boolean) {
+        if (requestMethod == "POST") {
+            val body = requestBody.readBytes().decodeToString()
+            val name = Regex(""""name"\s*:\s*"([^"]*)"""").find(body)!!.groupValues[1]
+            val made = ItemList("$userId-$name", name, ID.findAll(body.substringAfter("[")).map { it.groupValues[1] }.toList())
+            lists[made.id] = made
+            respond(200, listJson(made, isReadList))
+        } else respond(200, pageJson(lists.values.sortedBy { it.name }.map { listJson(it, isReadList) }))
+    }
+
+    private fun listJson(list: ItemList, isReadList: Boolean): String {
+        val items = list.items.joinToString(",", "[", "]") { "\"$it\"" }
+        val kind = if (isReadList) """"summary":"","bookIds":$items""" else """"seriesIds":$items"""
+        return """{"id":"${list.id}","name":"${list.name}","ordered":false,$kind,"createdDate":"$DATE",
+            "lastModifiedDate":"$DATE","filtered":false}"""
     }
 
     private fun HttpExchange.respondPaged(list: () -> List<String>) {
@@ -440,6 +488,7 @@ class FakeKomga(
     """.trimIndent()
 
     companion object {
+        private val ID = Regex(""""([^"]+)"""")
         /** The v2 lookups and what each answers (already JSON values). Age ratings are numbers in v2. */
         val NEW_LOOKUPS = mapOf(
             "/api/v2/genres" to listOf("\"Crime\"", "\"Horror\""),
