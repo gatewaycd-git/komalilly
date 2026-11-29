@@ -277,6 +277,7 @@ private fun AccountsLibrariesContent(
                                 isAdmin = account?.roleAdmin() == true,
                                 offline = offline,
                                 trouble = trouble,
+                                downloadsOnly = offline || (shown && unreachable),
                             ),
                             wide = wide,
                             actions = KomgaCardActions(
@@ -416,6 +417,8 @@ private class KomgaCardState(
     val isAdmin: Boolean,
     val offline: Boolean,
     val trouble: Trouble? = null,
+    /** Its books are read from the downloads; another server's that doesn't answer, from all the device knows. */
+    val downloadsOnly: Boolean = offline,
 ) {
     val host = hostOf(url)
     val name = server?.name ?: host
@@ -527,12 +530,14 @@ private fun KomgaCardLibraries(vm: AccountsLibrariesViewModel, state: KomgaCardS
         rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 row.forEach { library ->
+                    val count = counts[library.id]
                     LibraryLine(
                         library = library,
                         colour = colour,
                         shown = library.id !in hidden,
-                        counts = counts[library.id],
-                        fromDevice = state.offline || state.trouble == Trouble.NOT_ANSWERING,
+                        counts = count,
+                        // as it was counted: a count from before the server stopped answering is still of every book
+                        downloadsOnly = remember(count) { state.downloadsOnly },
                         actions = if (showMenu) libraryActions else null,
                         onShownChange = { vm.setShown(library.id, it) },
                         modifier = Modifier.weight(1f),
@@ -590,8 +595,8 @@ private fun LibraryLine(
     colour: Color,
     shown: Boolean,
     counts: Pair<Int, Int>?,
-    /** counted on this device: offline, or its server doesn't answer */
-    fromDevice: Boolean,
+    /** only downloaded books were counted */
+    downloadsOnly: Boolean,
     actions: LibraryMenuActions?,
     onShownChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -620,7 +625,8 @@ private fun LibraryLine(
             val caption = when {
                 !shown -> stringResource(Res.string.accounts_library_hidden)
                 counts == null -> null
-                fromDevice -> stringResource(Res.string.accounts_library_counts_downloaded, counts.first, counts.second)
+                downloadsOnly ->
+                    stringResource(Res.string.accounts_library_counts_downloaded, counts.first, counts.second)
                 counts.second == 1 -> stringResource(Res.string.accounts_library_counts_one_book, counts.first)
                 else -> stringResource(Res.string.accounts_library_counts, counts.first, counts.second)
             }

@@ -397,6 +397,9 @@ class ViewModelFactory(
             localLibraries = dependencies.offlineDependencies?.localLibraries,
             savedServers = dependencies.offlineDependencies?.savedServers,
             switchServer = dependencies.switchServer,
+            refusesSignIn = { url ->
+                connectionOf(url)?.status?.value == ServerConnection.Status.SIGN_IN_NEEDED
+            },
         )
     }
 

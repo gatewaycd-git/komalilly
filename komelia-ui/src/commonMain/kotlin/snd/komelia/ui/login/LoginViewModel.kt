@@ -87,6 +87,8 @@ class LoginViewModel(
     /** fork (several servers, step 1): records each sign-in, so the server can be switched back to without one */
     private val savedServers: SavedServers? = null,
     private val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
+    /** fork (several servers, step 8): whether the server at this address refuses its kept sign-in */
+    private val refusesSignIn: (url: String) -> Boolean = { false },
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     /**
@@ -165,7 +167,7 @@ class LoginViewModel(
 
         if (state.value !is Uninitialized) return
         // adding one more: the others are shown all along, there is nothing to continue with
-        if (!addingServer || signInTo != null) loadSignedInElsewhere()
+        if (!addingServer || signInTo != null) loadSignedInElsewhere(signInTo)
         if (addingServer) {
             startAddingServer(signInTo)
             return
@@ -203,11 +205,14 @@ class LoginViewModel(
     }
 
     /** fork (several servers, step 1): the other servers still signed in, for "Continue with …" on these pages. */
-    private fun loadSignedInElsewhere() = screenModelScope.launch {
+    private fun loadSignedInElsewhere(signInTo: OfflineMediaServer?) = screenModelScope.launch {
         runCatching {
-            val current = settingsRepository.getServerUrl().first()
+            // the one this form is for isn't "still signed in"; another that refuses its sign-in isn't either
+            val formIsFor = signInTo?.url ?: settingsRepository.getServerUrl().first()
             val kept = savedServers?.let { it.refresh(); it.all.value }.orEmpty()
-            signedInElsewhere.value = kept.filter { it.signedIn && it.url != current && hasSignIn(it.url) }
+            signedInElsewhere.value = kept.filter {
+                it.signedIn && it.url != formIsFor && !refusesSignIn(it.url) && hasSignIn(it.url)
+            }
         }
     }
 
