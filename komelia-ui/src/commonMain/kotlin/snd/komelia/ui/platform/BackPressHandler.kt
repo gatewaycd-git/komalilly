@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 expect fun BackPressHandler(onBackPressed: () -> Unit)
 
 /**
- * fork: Back also comes as a key, before [BackPressHandler] (Android before 13). From 13 on the system calls the handler
- * itself, and a key it may send besides must not count again.
+ * fork: Back also comes as a key, before [BackPressHandler] (Android before 13). From 13 on the system calls the
+ * handler itself, and a key it may send besides must not count again.
  */
 expect val backIsAKey: Boolean
 
