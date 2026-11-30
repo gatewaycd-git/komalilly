@@ -93,6 +93,7 @@ import snd.komelia.updates.AndroidOnnxModelDownloader
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
+import snd.webview.EmbeddedBrowserContext
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.createDirectories
 import kotlin.time.measureTime
@@ -132,6 +133,7 @@ class AndroidAppModule(
         }
 
         fontsDirectory = Path(context.filesDir.resolve("fonts").absolutePath)
+        EmbeddedBrowserContext.application = context.applicationContext
     }
 
 
