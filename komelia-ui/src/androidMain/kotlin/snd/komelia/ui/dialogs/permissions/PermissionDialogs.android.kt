@@ -3,7 +3,9 @@ package snd.komelia.ui.dialogs.permissions
 
 import android.provider.DocumentsContract
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,6 +29,15 @@ actual fun DownloadNotificationRequestDialog(onComplete: (granted: Boolean) -> U
     }
 }
 
+/**
+ * fork: older Androids' picker (seen on 8) opens on an empty "Recent" and hides the device's storage behind its menu
+ * unless asked for it, the way the system's own file app asks.
+ */
+private class OpenFolder : ActivityResultContracts.OpenDocumentTree() {
+    override fun createIntent(context: Context, input: Uri?): Intent =
+        super.createIntent(context, input).putExtra("android.content.extra.SHOW_ADVANCED", true)
+}
+
 @Composable
 actual fun StoragePermissionRequestDialog(
     startInDocuments: Boolean,
@@ -34,7 +45,7 @@ actual fun StoragePermissionRequestDialog(
 ) {
     val context = LocalContext.current
 
-    val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.OpenDocumentTree()) { uri ->
+    val launcher = rememberLauncherForActivityResult(contract = OpenFolder()) { uri ->
         // fork: always report back, also when the picker is cancelled - otherwise the caller keeps waiting and
         // "Change location" stops responding (the picker's top level can't be used, so cancelling is common)
         if (uri == null) {
