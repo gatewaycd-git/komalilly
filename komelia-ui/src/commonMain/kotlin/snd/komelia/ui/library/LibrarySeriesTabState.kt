@@ -42,6 +42,8 @@ import snd.komga.client.common.KomgaSort.KomgaSeriesSort
 import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfSeries
+import snd.komga.client.series.KomgaSeriesSearch
+import snd.komelia.ui.common.itemlist.letterOf
 import snd.komga.client.sse.KomgaEvent
 
 class LibrarySeriesTabState(
@@ -226,30 +228,42 @@ class LibrarySeriesTabState(
         }
         lettersJob = screenModelScope.launch {
             runCatching {
-                suspend fun count(extra: SeriesConditionBuilder.() -> Unit = {}) = seriesApi.getSeriesList(
-                    conditionBuilder = allOfSeries {
-                        inLibraries(libraries.value)
-                        filter.addConditionTo(this)
-                        extra()
-                    },
-                    fulltextSearch = filter.searchTerm.ifBlank { null },
-                    pageRequest = KomgaPageRequest(size = 1),
-                ).totalElements
-                val alphabet = ('A'..'Z').toList()
-                val counts = coroutineScope {
-                    alphabet.map { letter ->
-                        async { count { titleSort { beginsWith(letter.toString()) } } }
-                    }.awaitAll()
-                }
-                val other = (count() - counts.sum()).coerceAtLeast(0)
+                val counts = countsAtOnce(filter) ?: countsOneByOne(filter)
                 // digits and signs sort before letters
-                val entries = listOf('#' to other) + alphabet.zip(counts)
+                val entries = (listOf('#') + ('A'..'Z')).map { it to (counts[it] ?: 0) }
                 var offset = 0
                 letters.value = (if (sort == SeriesSort.TITLE_ASC) entries else entries.reversed()).map { (letter, n) ->
                     (letter to offset.takeIf { n > 0 }).also { offset += n }
                 }
             }.onFailure { if (it is CancellationException) throw it }
         }
+    }
+
+    private fun conditionFor(filter: SeriesFilter, extra: SeriesConditionBuilder.() -> Unit = {}) = allOfSeries {
+        inLibraries(libraries.value)
+        filter.addConditionTo(this)
+        extra()
+    }
+
+    private suspend fun countsAtOnce(filter: SeriesFilter): Map<Char, Int>? =
+        seriesApi.getFirstCharacterCounts(
+            KomgaSeriesSearch(conditionFor(filter).toSeriesCondition(), filter.searchTerm.ifBlank { null })
+        )?.let { byLetter(it) }
+
+    /** For lists that can't be asked for all letters in one request (what's on the device, an older Komga). */
+    private suspend fun countsOneByOne(filter: SeriesFilter): Map<Char, Int> = coroutineScope {
+        suspend fun count(extra: SeriesConditionBuilder.() -> Unit = {}) = seriesApi.getSeriesList(
+            conditionBuilder = conditionFor(filter, extra),
+            fulltextSearch = filter.searchTerm.ifBlank { null },
+            pageRequest = KomgaPageRequest(size = 1),
+        ).totalElements
+
+        val letters = ('A'..'Z').toList()
+        val counts = letters
+            .map { letter -> async { count { titleSort { beginsWith(letter.toString()) } } } }
+            .awaitAll()
+        val other = (count() - counts.sum()).coerceAtLeast(0)
+        letters.zip(counts).toMap() + ('#' to other)
     }
 
     /**
@@ -387,3 +401,7 @@ class LibrarySeriesTabState(
     }
 
 }
+
+/** The strip's letters from counts by first character: 'a' and 'A' together, anything else under '#'. */
+internal fun byLetter(byCharacter: Map<String, Int>): Map<Char, Int> =
+    byCharacter.entries.groupBy({ letterOf(it.key) }, { it.value }).mapValues { (_, counts) -> counts.sum() }

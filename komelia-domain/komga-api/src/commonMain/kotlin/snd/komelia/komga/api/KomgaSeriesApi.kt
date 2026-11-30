@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.komga.api
 
 import snd.komelia.komga.api.model.KomeliaSeries
@@ -26,6 +27,12 @@ interface KomgaSeriesApi {
         search: KomgaSeriesSearch,
         pageRequest: KomgaPageRequest? = null,
     ): Page<KomeliaSeries>
+
+    /**
+     * fork: how many of the series [search] finds start with each character (of their sort title), all in one request.
+     * Null when that can't be asked here: each letter is counted on its own then.
+     */
+    suspend fun getFirstCharacterCounts(search: KomgaSeriesSearch): Map<String, Int>? = null
 
     suspend fun getNewSeries(
         libraryIds: List<KomgaLibraryId>? = null,

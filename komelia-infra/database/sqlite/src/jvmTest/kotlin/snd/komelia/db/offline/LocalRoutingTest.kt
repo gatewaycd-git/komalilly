@@ -106,6 +106,8 @@ class LocalRoutingTest {
         assertEquals(45, lookups.getAuthors(libraryIds = listOf(library), pageRequest = all).content.size)
         val page = lookups.getAuthors(libraryIds = listOf(library), pageRequest = KomgaPageRequest(size = 10))
         assertEquals(10, page.content.size)
+        // a search that doesn't say how many (Browse's filter): all that match, as before
+        assertEquals(45, lookups.getAuthors(search = "writer", libraryIds = listOf(library)).content.size)
     }
 
     private fun addLocal(): KomgaLibraryId = runBlocking {

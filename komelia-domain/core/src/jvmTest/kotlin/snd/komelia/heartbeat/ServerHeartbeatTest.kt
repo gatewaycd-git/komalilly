@@ -4,6 +4,8 @@ package snd.komelia.heartbeat
 import io.ktor.client.request.get
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
@@ -158,6 +160,29 @@ class ServerHeartbeatTest {
         assertEquals(false, heartbeat.state.value.serverReachable)
         wait(40)
         assertTrue(heartbeat.state.value.serverDown)
+    }
+
+    /** Opening a downloaded book right after the server went away: the last answer, from before, doesn't count. */
+    @Test
+    fun aServerThatJustWentAwayIsWaitedForUntilItCountsAsDown() = runTest {
+        val heartbeat = started()
+        assertEquals(true, heartbeat.state.value.serverReachable)
+        pingFailure = IOException("connection refused")
+
+        val waiting = async { heartbeat.waitUntilUpOrDown() }
+        runCurrent()
+        assertFalse(waiting.isCompleted, "it still went by the answer from before")
+        wait(40)
+        assertTrue(waiting.isCompleted)
+        assertTrue(heartbeat.state.value.serverDown)
+    }
+
+    @Test
+    fun aServerThatAnswersAfterAllIsntWaitedFor() = runTest {
+        val heartbeat = started()
+
+        withTimeout(1.seconds) { heartbeat.waitUntilUpOrDown() }
+        assertFalse(heartbeat.state.value.serverDown)
     }
 
     @Test

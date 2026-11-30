@@ -25,7 +25,13 @@ automated tests, they are named. These are the changes made leading up to versio
 - **Picking a folder on older Androids** (seen on 8): the picker shows the device's storage, which it hid.
 - **An EPUB whose page Android ends** (short of memory) says so and can be opened again; the whole app ended with it.
 - **Continuous reading:** a tap forward at the very end went back a page (Komelia's; `ContinuousPanTest`).
-- **Back leaves color correction**, saving as its arrow does; it did nothing.
+- **Back leaves color correction**, saving as its arrow does; it did nothing. On Android 8 to 12 also after a curve was
+  touched.
+- **Leaving color correction before its page has loaded, or when it doesn't load, no longer deletes the book's saved
+  curves and levels** (Komelia's, by the arrow; `ColorCorrectionSaveTest`); a page that didn't load can be tried again.
+- **Browse's A–Z strip asks Komga once** for how many series start with each letter, not 27 times; letter by letter only
+  where that isn't answered (`LetterCountsTest`, `LettersTest`, `HiddenLibrariesTest`, `SeveralServersRoutingTest`).
+- **The system's bars come back** when an EPUB is left while it loads or after its page ended; they stayed hidden.
 - **Back leaves a book that is still loading or failed to open**; it did nothing.
 - **Back leaves the reader on Android 8 to 12** (found on 8): there it is a key, which Compose took to move the focus.
 - **The manifest no longer names the removed self-updater's receiver.**

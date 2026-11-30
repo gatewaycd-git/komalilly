@@ -1,7 +1,21 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.api
 
+import io.github.oshai.kotlinlogging.KotlinLogging
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.Serializable
+import snd.komelia.heartbeat.isServerUnreachable
+import snd.komelia.heartbeat.isSignInRefused
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komf.api.KomfServerSeriesId
@@ -18,9 +32,12 @@ import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 import snd.komga.client.series.KomgaSeriesSearch
 
+private val logger = KotlinLogging.logger {}
+
 class RemoteSeriesApi(
     private val seriesClient: KomgaSeriesClient,
     private val komfMangaBakaClient: Flow<KomfMangaBakaClient?>,
+    private val ktor: HttpClient? = null,
 ) : KomgaSeriesApi {
     override suspend fun getOneSeries(seriesId: KomgaSeriesId): KomeliaSeries {
         val series = seriesClient.getOneSeries(seriesId)
@@ -44,6 +61,30 @@ class RemoteSeriesApi(
         val seriesPage = seriesClient.getSeriesList(search, pageRequest)
         return seriesPage.toKomeliaPage()
     }
+
+    // not in komga-client (0.11.0). Where it isn't answered (an older Komga, a proxy that doesn't let it through)
+    // the letters are counted one by one, as before
+    override suspend fun getFirstCharacterCounts(search: KomgaSeriesSearch): Map<String, Int>? {
+        if (ktor == null) return null
+        return try {
+            val response = ktor.post("api/v1/series/list/alphabetical-groups") {
+                contentType(ContentType.Application.Json)
+                setBody(search)
+            }
+            if (!response.status.isSuccess()) throw ResponseException(response, "")
+            response.body<List<GroupCount>>().associate { it.group to it.count }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // without an answer the letters one by one wouldn't get through either
+            if (isSignInRefused(e) || (isServerUnreachable(e) && e !is ResponseException)) throw e
+            logger.info { "No counts by first letter: $e" }
+            null
+        }
+    }
+
+    @Serializable
+    private class GroupCount(val group: String, val count: Int)
 
     override suspend fun getNewSeries(
         libraryIds: List<KomgaLibraryId>?,

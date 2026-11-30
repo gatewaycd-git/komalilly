@@ -590,7 +590,7 @@ abstract class AppModule {
             serverUrl = serverUrl,
             onOldServer = { onOldServer(it) },
         ),
-        seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komfMangaBaka),
+        seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komfMangaBaka, komgaClientFactory.ktor()),
         settingsApi = RemoteSettingsApi(komgaClientFactory.settingsClient()),
         tasksApi = RemoteTaskApi(komgaClientFactory.taskClient()),
         userApi = RemoteUserApi(komgaClientFactory.userClient()),

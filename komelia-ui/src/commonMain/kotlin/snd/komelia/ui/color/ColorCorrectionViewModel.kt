@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color
 
 import androidx.compose.ui.unit.IntSize
@@ -164,7 +165,7 @@ class ColorCorrectionViewModel(
     }
 
     suspend fun initialize() {
-        if (state.value !is LoadState.Uninitialized) return
+        if (state.value is LoadState.Loading || state.value is LoadState.Success) return
         appNotifications.runCatchingToNotifications {
             mutableState.value = LoadState.Loading
             when (val result = imageLoader.loadImage(bookId, pageNumber)) {
@@ -202,6 +203,8 @@ class ColorCorrectionViewModel(
     }
 
     suspend fun onSave() {
+        // fork: still loading, or failed: there is nothing to save, and saving that would delete what is saved
+        if (state.value !is LoadState.Success) return
         val type = correctionType.value
         bookColorCorrectionRepository.setCurrentType(bookId, type)
         when (type) {

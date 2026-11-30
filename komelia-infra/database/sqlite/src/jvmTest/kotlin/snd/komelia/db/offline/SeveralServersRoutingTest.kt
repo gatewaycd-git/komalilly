@@ -24,6 +24,7 @@ import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.search.allOfSeries
 import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.series.KomgaSeriesSearch
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.user.KomgaUserId
 import kotlin.test.Test
@@ -114,6 +115,17 @@ class SeveralServersRoutingTest : TwoServersTest() {
         home.switchOff()
         val page = runCatching { others.onlineApiOf(home.url, shownToo = true)!!.bookApi.getBookList(allOfBooks { }) }
         assertTrue(page.isFailure, "a server that's down has no answer, not the device's")
+    }
+
+    /** The A-Z strip of another server's library. */
+    @Test
+    fun theLettersOfAnotherServersLibraryAreCountedThere() = runBlocking<Unit> {
+        bothReady()
+
+        val friends = allOfSeries { library { isEqualTo(friendLibraryId) } }.toSeriesCondition()
+        assertEquals(1, api.seriesApi.getFirstCharacterCounts(KomgaSeriesSearch(friends, null))?.values?.sum())
+        assertEquals(1, asked(friend).size, asked(friend).toString())
+        assertEquals(emptyList(), asked(home))
     }
 
     @Test

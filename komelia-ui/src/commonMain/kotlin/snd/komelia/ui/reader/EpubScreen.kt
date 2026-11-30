@@ -31,6 +31,7 @@ import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalViewModelFactory
+import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.MainScreen
 import snd.komelia.ui.book.BookScreen
@@ -39,6 +40,7 @@ import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
+import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.reader.epub.EpubContent
 import snd.komga.client.book.KomgaBookId
@@ -154,7 +156,14 @@ class EpubScreen(
         }
         OutdatedCopyDialog(outdatedCopyPrompt)
         val loadError = (state as? LoadState.Error)?.exception
+        // the reader hides the system's bars when it opens and shows them again when it closes; left in any other way
+        // (Back while it loads, its page ended by Android) they stayed hidden in the whole app
+        val windowState = LocalWindowState.current
+        val platform = LocalPlatform.current
+        val showSystemBars = { if (platform == PlatformType.MOBILE) windowState.setFullscreen(false) }
+        DisposableEffect(Unit) { onDispose { showSystemBars() } }
         LaunchedEffect(loadError) {
+            if (loadError != null) showSystemBars()
             // outside this effect, which loading again ends
             if (loadError != null) coroutineScope.launch {
                 unavailableGuard.onLoadError(bookId, loadError) { vm.reload(navigator) }
@@ -171,6 +180,7 @@ class EpubScreen(
         }
         // loading or failed: the reader itself, which handles Back, isn't there yet
         if (state !is LoadState.Success) BackPressHandler { backToBook() }
+        LaunchedEffect(state is LoadState.Success) { if (state is LoadState.Success) unavailableGuard.hide() }
         UnavailableBookDialog(unavailableGuard, onBack = { backToBook() })
     }
 

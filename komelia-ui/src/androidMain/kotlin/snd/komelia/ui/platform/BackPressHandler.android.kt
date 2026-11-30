@@ -9,8 +9,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.key.KeyEvent
 
 actual val backIsAKey: Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+
+actual val KeyEvent.isTakenBack: Boolean get() = nativeKeyEvent.isCanceled
 
 @Composable
 actual fun BackPressHandler(onBackPressed: () -> Unit) {

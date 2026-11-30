@@ -239,10 +239,10 @@ class ExposedOfflineReferentialRepository(
 
             val items = query.orderBy(sort)
                 .apply {
-                    // fork: was the wrong way round: asked for all, only the first 20 came
-                    if (pageRequest.unpaged != true)
-                        limit(pageRequest.size ?: 20)
-                            .offset(pageRequest.offset())
+                    // fork: was the wrong way round: asked for all, only the first 20 came. All, too, for a search
+                    // that doesn't say how many
+                    val size = pageRequest.size
+                    if (pageRequest.unpaged != true && size != null) limit(size).offset(pageRequest.offset())
                 }
                 .map {
                     KomgaAuthor(

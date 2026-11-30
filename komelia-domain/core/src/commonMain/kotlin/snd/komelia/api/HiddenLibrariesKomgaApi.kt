@@ -111,11 +111,14 @@ private class HiddenLibrariesSeriesApi(
     override suspend fun getSeriesList(
         search: KomgaSeriesSearch,
         pageRequest: KomgaPageRequest?,
-    ): Page<KomeliaSeries> {
+    ): Page<KomeliaSeries> = inner.getSeriesList(visible(search), pageRequest)
+
+    override suspend fun getFirstCharacterCounts(search: KomgaSeriesSearch): Map<String, Int>? =
+        inner.getFirstCharacterCounts(visible(search))
+
+    private fun visible(search: KomgaSeriesSearch): KomgaSeriesSearch {
         val condition = withoutHidden(search.condition, hidden())
-        val visible =
-            if (condition === search.condition) search else KomgaSeriesSearch(condition, search.fullTextSearch)
-        return inner.getSeriesList(visible, pageRequest)
+        return if (condition === search.condition) search else KomgaSeriesSearch(condition, search.fullTextSearch)
     }
 
     override suspend fun getNewSeries(

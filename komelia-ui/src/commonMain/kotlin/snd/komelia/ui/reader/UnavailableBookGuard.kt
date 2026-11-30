@@ -59,11 +59,17 @@ class UnavailableBookGuard(private val actions: ServerHeartbeatState?) {
         val actions = actions ?: return
         if (!isServerUnreachable(error)) return
         downloaded = actions.isLocal(bookId)
-        if (downloaded && !triedAgain) {
-            triedAgain = true
-            if (actions.otherServerAnswersNow(bookId) == null) actions.waitForCopyOrServer()
-            reload()
-            return
+        if (downloaded) {
+            // read from the device already: it's the file, as the reader's error page says, not the server
+            if (actions.isOffline()) return
+            val otherAnswers = actions.otherServerAnswersNow(bookId)
+            if (!triedAgain) {
+                triedAgain = true
+                if (otherAnswers == null) actions.waitForCopyOrServer()
+                reload()
+                return
+            }
+            if (otherAnswers ?: actions.serverAnswersNow()) return
         }
         show()
     }

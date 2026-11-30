@@ -186,7 +186,7 @@ class ImageReaderScreen(
                 is LoadState.Error -> ErrorContent(
                     exception = result.exception,
                     onExit = { exitToBook(navigator, currentBook) },
-                    onReload = { coroutineScope.launch { vm.initialize(bookId) } }
+                    onReload = { coroutineScope.launch { vm.initialize(KomgaBookId(currentBookId)) } }
                 )
 
                 LoadState.Loading, LoadState.Uninitialized ->
@@ -205,9 +205,12 @@ class ImageReaderScreen(
         LaunchedEffect(loadError) {
             // outside this effect, which loading again ends
             if (loadError != null) coroutineScope.launch {
-                unavailableGuard.onLoadError(KomgaBookId(currentBookId), loadError) { vm.initialize(bookId) }
+                // the book on screen, which isn't the first one opened once read on from there
+                val failedBook = KomgaBookId(currentBookId)
+                unavailableGuard.onLoadError(failedBook, loadError) { vm.initialize(failedBook) }
             }
         }
+        LaunchedEffect(vmState.value is Success) { if (vmState.value is Success) unavailableGuard.hide() }
         UnavailableBookDialog(unavailableGuard, onBack = { exitToBook(navigator, currentBook) })
     }
 

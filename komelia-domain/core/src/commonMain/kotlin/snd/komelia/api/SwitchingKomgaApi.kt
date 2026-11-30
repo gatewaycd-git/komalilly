@@ -577,6 +577,11 @@ private class SwitchingKomgaSeriesApi(
         ).counted()
         else current().getSeriesList(search, pageRequest)
 
+    override suspend fun getFirstCharacterCounts(search: KomgaSeriesSearch): Map<String, Int>? =
+        current().getFirstCharacterCounts(
+            if (hideDeleted()) KomgaSeriesSearch(withoutDeleted(search.condition), search.fullTextSearch) else search
+        )
+
     override suspend fun getNewSeries(
         libraryIds: List<KomgaLibraryId>?,
         oneshot: Boolean?,

@@ -15,7 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,10 +32,12 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.color_correctio
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LoadState
+import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.BackPressHandler
+import snd.komelia.ui.platform.backKey
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komga.client.book.KomgaBookId
 
@@ -48,15 +54,21 @@ class ColorCorrectionScreen(
         val navigator = LocalNavigator.currentOrThrow
 
         val coroutineScope = rememberCoroutineScope()
+        val notifications = LocalNotifications.current
+        var leaving by remember { mutableStateOf(false) }
         val leave: () -> Unit = {
-            coroutineScope.launch {
-                vm.onSave()
-                navigator.pop()
+            // a second press while saving would leave the book too
+            if (!leaving) {
+                leaving = true
+                coroutineScope.launch {
+                    notifications.runCatchingToNotifications { vm.onSave() }
+                    leaving = navigator.pop()
+                }
             }
         }
         // fork: Back did nothing here
         BackPressHandler(leave)
-        Column {
+        Column(Modifier.backKey(leave)) {
             PlatformTitleBar {
                 IconButton(
                     onClick = leave,
@@ -79,7 +91,11 @@ class ColorCorrectionScreen(
             }
             when (val state = vm.state.collectAsState().value) {
                 LoadState.Loading, LoadState.Uninitialized -> LoadingMaxSizeIndicator()
-                is LoadState.Error -> ErrorContent(state.exception, onExit = { navigator.pop() })
+                is LoadState.Error -> ErrorContent(
+                    exception = state.exception,
+                    onReload = { coroutineScope.launch { vm.initialize() } },
+                    onExit = { navigator.pop() },
+                )
                 is LoadState.Success<Unit> -> ColorCorrectionContent(
                     currentCurveType = vm.correctionType.collectAsState().value,
                     onCurveTypeChange = vm::onCurveTypeChange,

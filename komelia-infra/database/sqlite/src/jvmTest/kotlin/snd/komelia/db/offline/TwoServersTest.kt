@@ -107,7 +107,7 @@ abstract class TwoServersTest {
         libraryApi = RemoteLibraryApi(clients.libraryClient()),
         readListApi = RemoteReadListApi(clients.readListClient(), repos.bookRepository),
         referentialApi = RemoteReferentialApi(clients.referentialClient()),
-        seriesApi = RemoteSeriesApi(clients.seriesClient(), flowOf(null)),
+        seriesApi = RemoteSeriesApi(clients.seriesClient(), flowOf(null), clients.ktor()),
         settingsApi = RemoteSettingsApi(clients.settingsClient()),
         tasksApi = RemoteTaskApi(clients.taskClient()),
         userApi = RemoteUserApi(clients.userClient()),

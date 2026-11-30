@@ -31,8 +31,8 @@ import snd.webview.embeddedBrowser
 import snd.webview.KomeliaWebview
 
 class EpubReaderViewModel(
-    private val bookId: KomgaBookId,
-    private val book: KomeliaBook?,
+    private var bookId: KomgaBookId,
+    private var book: KomeliaBook?,
     private val markReadProgress: Boolean,
     private val bookApi: KomgaBookApi,
     private val seriesApi: KomgaSeriesApi,
@@ -52,14 +52,20 @@ class EpubReaderViewModel(
 
     /** The book's page ended by itself; the place read up to was saved while reading. */
     fun onWebviewGone() {
+        // the book read by then: the reader goes on to the next ones by itself
+        (state.value as? LoadState.Success)?.value?.book?.value?.let {
+            book = it
+            bookId = it.id
+        }
         screenModelScope.launch {
             mutableState.value = LoadState.Error(EpubBrowserException(getString(Res.string.epub_webview_gone)))
         }
     }
 
-    /** Loads again after a failure. */
+    /** Loads again after a failure; nothing when that is being done already. */
     suspend fun reload(navigator: Navigator) {
-        if (state.value is LoadState.Error) mutableState.value = LoadState.Uninitialized
+        if (state.value !is LoadState.Error) return
+        mutableState.value = LoadState.Uninitialized
         initialize(navigator)
     }
 

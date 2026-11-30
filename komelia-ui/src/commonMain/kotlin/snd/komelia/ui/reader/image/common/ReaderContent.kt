@@ -38,7 +38,6 @@ import androidx.compose.ui.input.key.KeyEventType.Companion.KeyUp
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -60,7 +59,7 @@ import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
-import snd.komelia.ui.platform.backIsAKey
+import snd.komelia.ui.platform.backKey
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.reader.image.ReaderState
@@ -131,12 +130,7 @@ fun ReaderContent(
             .onSizeChanged {
                 screenScaleState.setAreaSize(it)
             }
-            // Compose takes this key to move the focus out of the pages, and the reader couldn't be left
-            .onPreviewKeyEvent { event ->
-                if (!backIsAKey || event.key != Key.Back) return@onPreviewKeyEvent false
-                if (event.type == KeyUp) onBack()
-                true
-            }
+            .backKey(onBack)
             .focusable()
             .focusRequester(topLevelFocus)
             .onFocusChanged { hasFocus = it.hasFocus }

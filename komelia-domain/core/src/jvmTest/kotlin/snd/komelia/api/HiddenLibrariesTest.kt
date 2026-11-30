@@ -55,6 +55,18 @@ class HiddenLibrariesTest {
 
     private val notSnakes = KomgaSearchCondition.LibraryId(KomgaSearchOperator.IsNot(snakes))
 
+    /** The A-Z strip counts what the list shows. */
+    @Test
+    fun theLettersLeaveHiddenLibrariesOutToo() {
+        val search = KomgaSeriesSearch(null, "q")
+        val asked = capture { api(setOf(snakes)).seriesApi.getFirstCharacterCounts(search) }
+        assertEquals("getFirstCharacterCounts", asked.method)
+        val sent = asked.args.single() as KomgaSeriesSearch
+        assertEquals(KomgaSearchCondition.AllOfSeries(listOf(notSnakes)), sent.condition)
+        assertEquals("q", sent.fullTextSearch)
+        assertSame(search, capture { api(emptySet()).seriesApi.getFirstCharacterCounts(search) }.args.single())
+    }
+
     @Test
     fun allLibrariesLeavesHiddenOnesOut() {
         val api = api(setOf(snakes))

@@ -87,6 +87,10 @@ class FakeKomga(
     @Volatile
     var hasOldLookups = true
 
+    @Volatile
+    var hasLetterCounts = true
+    val letterSearches = CopyOnWriteArrayList<String>()
+
     /** Reading progress the app sent, as "bookId JSON-body", in order. */
     val progressUpdates = CopyOnWriteArrayList<String>()
 
@@ -179,6 +183,14 @@ class FakeKomga(
         executor.shutdownNow()
     }
 
+    private fun HttpExchange.answerLetterCounts() {
+        if (!hasLetterCounts) return notHandled()
+        letterSearches += requestBody.readBytes().decodeToString()
+        val groups = series.values.groupingBy { it.name.take(1).lowercase() }.eachCount()
+        val counts = groups.map { (group, count) -> """{"group":"$group","count":$count}""" }
+        respond(200, counts.joinToString(",", "[", "]"))
+    }
+
     // a routing table: one line per address the app asks for, best read top to bottom in one place
     @Suppress("CyclomaticComplexMethod")
     private fun handle(exchange: HttpExchange) {
@@ -209,6 +221,8 @@ class FakeKomga(
                 val all = libraries.values.sortedBy { it.id }
                 exchange.respond(200, all.joinToString(",", "[", "]") { libraryJson(it) })
             }
+
+            path == "/api/v1/series/list/alphabetical-groups" -> exchange.answerLetterCounts()
 
             // the whole library, a page at a time (the Komga copy's first sync)
             method == "POST" && path == "/api/v1/series/list" ->

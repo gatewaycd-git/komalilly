@@ -36,6 +36,7 @@ private val MIN_INTERVAL = 3.seconds
 /** After [ServerHeartbeat.wake] (the app is back in front): ping this often for [FAST_PERIOD], Wi-Fi reconnecting. */
 private val FAST_INTERVAL = 3.seconds
 private val FAST_PERIOD = 30.seconds
+private val AFTER_RETRY_PHASE = 15.seconds
 private val PING_TIMEOUT = 8.seconds
 private val OFFLINE_INTERVAL = 30.seconds
 
@@ -137,6 +138,19 @@ class ServerHeartbeat(
             signInNeeded = signInRefused && !isOffline.first(),
         )
         return reachable
+    }
+
+    /**
+     * Something just failed to reach the server: asks it now (what was known until here is from before that) and, when
+     * it doesn't answer, waits until it does or counts as down.
+     */
+    suspend fun waitUntilUpOrDown() {
+        if (checkNow()) return
+        wake()
+        val retryPhase = unreachableTimeoutSeconds.first().seconds
+        withTimeoutOrNull(retryPhase + AFTER_RETRY_PHASE) {
+            state.first { it.serverDown || it.serverReachable == true }
+        }
     }
 
     private suspend fun runLoop(offline: Boolean) {

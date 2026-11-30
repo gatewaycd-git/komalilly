@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import snd.komelia.offline.server.ServerConnections
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.heartbeat.HeartbeatState
@@ -73,17 +72,17 @@ class ServerHeartbeatState(
      * (another server's at once, the one shown after the retry phase) or the server answers again.
      */
     suspend fun waitForCopyOrServer() {
-        heartbeat.wake()
-        withTimeoutOrNull(SHOWN_SERVER_WAIT) {
-            heartbeat.state.first { it.serverDown || it.serverReachable == true }
-        }
+        heartbeat.waitUntilUpOrDown()
         delay(FALLBACK_SETTLES)
     }
+
+    suspend fun isOffline(): Boolean = offlineSettingsRepository.getOfflineMode().first()
+
+    suspend fun serverAnswersNow(): Boolean = heartbeat.checkNow()
 
     suspend fun otherServerAnswersNow(bookId: KomgaBookId): Boolean? = connections?.otherAnswersNow(bookId)
 
     private companion object {
-        val SHOWN_SERVER_WAIT = 30.seconds
         val FALLBACK_SETTLES = 1.seconds
     }
 

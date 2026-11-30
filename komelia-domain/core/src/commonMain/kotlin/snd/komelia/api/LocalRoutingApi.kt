@@ -432,6 +432,9 @@ private class RoutingSeriesApi(
     ): Page<KomeliaSeries> =
         api(router.sourceOf(search.condition)).getSeriesList(search, pageRequest)
 
+    override suspend fun getFirstCharacterCounts(search: KomgaSeriesSearch): Map<String, Int>? =
+        api(router.sourceOf(search.condition)).getFirstCharacterCounts(search)
+
     override suspend fun getNewSeries(
         libraryIds: List<KomgaLibraryId>?,
         oneshot: Boolean?,
