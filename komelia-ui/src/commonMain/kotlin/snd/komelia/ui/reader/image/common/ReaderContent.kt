@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.KeyEventType.Companion.KeyUp
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -119,7 +120,8 @@ fun ReaderContent(
     )
     var hasFocus by remember { mutableStateOf(false) }
 
-    BackPressHandler { if (showSettingsMenu) showSettingsMenu = false else onExit() }
+    val onBack = { if (showSettingsMenu) showSettingsMenu = false else onExit() }
+    BackPressHandler(onBack)
     Box(
         Modifier
             .fillMaxSize()
@@ -127,6 +129,13 @@ fun ReaderContent(
             .background(LocalTheme.current.colors.readerBackground)
             .onSizeChanged {
                 screenScaleState.setAreaSize(it)
+            }
+            // before Android 13 Back is a key: Compose takes it to move the focus out of the pages, and the reader
+            // couldn't be left
+            .onPreviewKeyEvent { event ->
+                if (event.key != Key.Back) return@onPreviewKeyEvent false
+                if (event.type == KeyUp) onBack()
+                true
             }
             .focusable()
             .focusRequester(topLevelFocus)

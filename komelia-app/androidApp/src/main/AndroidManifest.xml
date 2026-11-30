@@ -35,10 +35,6 @@
                 android:exported="false"
                 android:process=":error_handler"/>
 
-        <receiver
-                android:name="snd.komelia.updates.PackageInstallerStatusReceiver"
-                android:exported="false"/>
-
 
         <provider
                 android:name="androidx.startup.InitializationProvider"
