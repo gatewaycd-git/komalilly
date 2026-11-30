@@ -23,6 +23,7 @@ import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.platform.PlatformType
 import snd.komga.client.book.KomgaBookId
+import snd.webview.embeddedBrowser
 import snd.webview.KomeliaWebview
 
 class EpubReaderViewModel(
@@ -55,60 +56,69 @@ class EpubReaderViewModel(
         when (val state = state.value) {
             LoadState.Loading, is LoadState.Error -> {}
             is LoadState.Success<EpubReaderState> -> state.value.initialize(navigator)
-            LoadState.Uninitialized -> {
-                loadingLocalCopy.value = bookApi.isContentLocal(bookId)
-                // fork: the last book opened, for Appearance's preview
-                settingsRepository.putLastOpenedBookId(bookId.value)
+            LoadState.Uninitialized -> open(navigator)
+        }
+    }
 
-                when (epubSettingsRepository.getReaderType().first()) {
-                    KOMGA_EPUB -> {
-                        val komgaState = KomgaEpubReaderState(
-                            bookId = bookId,
-                            book = book,
-                            bookApi = bookApi,
-                            seriesApi = seriesApi,
-                            readListApi = readListApi,
-                            serverUrl = serverUrl,
-                            notifications = notifications,
-                            markReadProgress = markReadProgress,
-                            epubSettingsRepository = epubSettingsRepository,
-                            windowState = windowState,
-                            platformType = platformType,
-                            coroutineScope = screenModelScope,
-                            bookSiblingsContext = bookSiblingsContext,
-                        )
-                        komgaState.initialize(navigator)
-                        when (val res = komgaState.state.value) {
-                            is LoadState.Error -> mutableState.value = LoadState.Error(res.exception)
-                            is LoadState.Success<Unit> -> mutableState.value = LoadState.Success(komgaState)
-                            LoadState.Loading, LoadState.Uninitialized ->
-                                error("Unreachable. failed to initialize komga epub reader")
-                        }
-                    }
+    private suspend fun open(navigator: Navigator) {
+        loadingLocalCopy.value = bookApi.isContentLocal(bookId)
+        // fork: the last book opened, for Appearance's preview
+        settingsRepository.putLastOpenedBookId(bookId.value)
 
-                    TTSU_EPUB -> {
-                        val ttsuState = TtsuReaderState(
-                            bookId = bookId,
-                            book = book,
-                            bookApi = bookApi,
-                            notifications = notifications,
-                            markReadProgress = markReadProgress,
-                            serverUrl = serverUrl,
-                            epubSettingsRepository = epubSettingsRepository,
-                            fontsRepository = fontsRepository,
-                            windowState = windowState,
-                            platformType = platformType,
-                            coroutineScope = screenModelScope,
-                            bookSiblingsContext = bookSiblingsContext,
-                        )
-                        ttsuState.initialize(navigator)
-                        when (val res = ttsuState.state.value) {
-                            is LoadState.Error -> mutableState.value = LoadState.Error(res.exception)
-                            is LoadState.Success<Unit> -> mutableState.value = LoadState.Success(ttsuState)
-                            LoadState.Loading, LoadState.Uninitialized ->
-                                error("Unreachable. failed to initialize ttsu epub reader")
-                        }
-                    }
+        val readerType = epubSettingsRepository.getReaderType().first()
+        try {
+            checkEpubBrowser(readerType, embeddedBrowser())
+        } catch (e: EpubBrowserException) {
+            mutableState.value = LoadState.Error(e)
+            return
+        }
+        when (readerType) {
+            KOMGA_EPUB -> {
+                val komgaState = KomgaEpubReaderState(
+                    bookId = bookId,
+                    book = book,
+                    bookApi = bookApi,
+                    seriesApi = seriesApi,
+                    readListApi = readListApi,
+                    serverUrl = serverUrl,
+                    notifications = notifications,
+                    markReadProgress = markReadProgress,
+                    epubSettingsRepository = epubSettingsRepository,
+                    windowState = windowState,
+                    platformType = platformType,
+                    coroutineScope = screenModelScope,
+                    bookSiblingsContext = bookSiblingsContext,
+                )
+                komgaState.initialize(navigator)
+                when (val res = komgaState.state.value) {
+                    is LoadState.Error -> mutableState.value = LoadState.Error(res.exception)
+                    is LoadState.Success<Unit> -> mutableState.value = LoadState.Success(komgaState)
+                    LoadState.Loading, LoadState.Uninitialized ->
+                        error("Unreachable. failed to initialize komga epub reader")
+                }
+            }
+
+            TTSU_EPUB -> {
+                val ttsuState = TtsuReaderState(
+                    bookId = bookId,
+                    book = book,
+                    bookApi = bookApi,
+                    notifications = notifications,
+                    markReadProgress = markReadProgress,
+                    serverUrl = serverUrl,
+                    epubSettingsRepository = epubSettingsRepository,
+                    fontsRepository = fontsRepository,
+                    windowState = windowState,
+                    platformType = platformType,
+                    coroutineScope = screenModelScope,
+                    bookSiblingsContext = bookSiblingsContext,
+                )
+                ttsuState.initialize(navigator)
+                when (val res = ttsuState.state.value) {
+                    is LoadState.Error -> mutableState.value = LoadState.Error(res.exception)
+                    is LoadState.Success<Unit> -> mutableState.value = LoadState.Success(ttsuState)
+                    LoadState.Loading, LoadState.Uninitialized ->
+                        error("Unreachable. failed to initialize ttsu epub reader")
                 }
             }
         }

@@ -19,6 +19,8 @@ automated tests, they are named. These are the changes made leading up to versio
   when it says it doesn't have the first (`LookupsIntegrationTest`, `DatabaseSetupTest`).
 - **A downloaded book opens when its server has just gone away** and isn't known to be down yet (up to a minute for a
   server that isn't the main one); "isn't downloaded" was said (`SeveralServersTroubleTest`).
+- **EPUB on a device whose WebView is too old, missing or turned off** says so and what to do; the page stayed blank, or
+  the app crashed (`EpubBrowserCheckTest`).
 - **Back leaves the reader on Android 8 to 12** (found on 8): there it is a key, which Compose took to move the focus.
 - **The manifest no longer names the removed self-updater's receiver.**
 - **Reader, light themes:** "Finished", "There's no next book" and the like were dark on the reader's black background
