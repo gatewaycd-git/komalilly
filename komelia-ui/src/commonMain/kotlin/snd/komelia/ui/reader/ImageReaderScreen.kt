@@ -49,6 +49,7 @@ import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.color.view.ColorCorrectionScreen
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.reader.image.ReaderViewModel
@@ -162,6 +163,9 @@ class ImageReaderScreen(
 
         val vmState = vm.readerState.state.collectAsState(Dispatchers.Main.immediate)
         val currentBook = vm.readerState.booksState.collectAsState().value?.currentBook
+
+        // loading or failed: the reader itself, which handles Back, isn't there yet
+        if (vmState.value !is Success) BackPressHandler { exitToBook(navigator, currentBook) }
 
         Column {
             PlatformTitleBar(Modifier.zIndex(10f), false) {

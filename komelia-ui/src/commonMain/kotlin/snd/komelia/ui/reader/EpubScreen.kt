@@ -37,6 +37,7 @@ import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
+import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.reader.epub.EpubContent
@@ -157,7 +158,7 @@ class EpubScreen(
                 unavailableGuard.onLoadError(bookId, loadError) { vm.reload(navigator) }
             }
         }
-        UnavailableBookDialog(unavailableGuard, onBack = {
+        val backToBook = {
             if (navigator.canPop) navigator.pop()
             else navigator.replaceAll(
                 MainScreen(
@@ -165,7 +166,10 @@ class EpubScreen(
                         ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)
                 )
             )
-        })
+        }
+        // loading or failed: the reader itself, which handles Back, isn't there yet
+        if (state !is LoadState.Success) BackPressHandler { backToBook() }
+        UnavailableBookDialog(unavailableGuard, onBack = { backToBook() })
     }
 
 }

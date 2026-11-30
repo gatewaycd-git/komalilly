@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.webview.compose
 
 import android.view.ViewGroup
@@ -14,11 +15,15 @@ actual fun Webview(
 ) {
     AndroidView(
         modifier = Modifier.fillMaxSize(),
-        factory = { WebView(it).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        } },
+        factory = { context ->
+            // fork: here rather than when the app starts, which made that slower, and crash where WebView is missing
+            WebView.setWebContentsDebuggingEnabled(false)
+            WebView(context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            }
+        },
         update = { onCreated(KomeliaWebview(it)) })
 }
