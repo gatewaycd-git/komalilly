@@ -32,6 +32,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.BookSiblingsContext
@@ -139,8 +140,9 @@ class ImageReaderScreen(
                 }
             }
             vm.initialize(bookId)
-            val book = vm.readerState.booksState.value?.currentBook
-            if (book != null && book.media.mediaProfile != DIVINA && book.media.mediaProfile != PDF) {
+            // also when it only loads at a second try
+            val book = vm.readerState.booksState.filterNotNull().first().currentBook
+            if (book.media.mediaProfile != DIVINA && book.media.mediaProfile != PDF) {
                 navigator.replace(
                     readerScreen(
                         book = book,

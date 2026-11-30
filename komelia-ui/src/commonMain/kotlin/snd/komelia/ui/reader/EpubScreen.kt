@@ -77,6 +77,7 @@ class EpubScreen(
         val outdatedCopyPrompt = rememberOutdatedCopyPrompt()
         val notifications = LocalNotifications.current
         val unavailableGuard = rememberUnavailableBookGuard()
+        val coroutineScope = rememberCoroutineScope()
         LaunchedEffect(bookId) {
             // ask before loading anything; not again when returning to an already loaded reader
             if (vm.state.value == LoadState.Uninitialized) {
@@ -137,7 +138,8 @@ class EpubScreen(
                             ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)
 
                         navigator.replaceAll(MainScreen(screen))
-                    }
+                    },
+                    onReload = { coroutineScope.launch { vm.reload(navigator) } },
                 )
 
                 is LoadState.Success -> EpubContent(
@@ -145,13 +147,13 @@ class EpubScreen(
                         state.value.appTheme = theme // the web reader asks for it while loading
                         state.value.onWebviewCreated(it)
                     },
-                    onBackButtonPress = state.value::onBackButtonPress
+                    onBackButtonPress = state.value::onBackButtonPress,
+                    onWebviewGone = vm::onWebviewGone,
                 )
             }
         }
         OutdatedCopyDialog(outdatedCopyPrompt)
         val loadError = (state as? LoadState.Error)?.exception
-        val coroutineScope = rememberCoroutineScope()
         LaunchedEffect(loadError) {
             // outside this effect, which loading again ends
             if (loadError != null) coroutineScope.launch {

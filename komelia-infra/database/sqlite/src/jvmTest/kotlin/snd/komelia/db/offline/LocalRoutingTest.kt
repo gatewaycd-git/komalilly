@@ -18,6 +18,7 @@ import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfSeries
 import snd.komga.client.series.KomgaSeriesId
@@ -90,6 +91,21 @@ class LocalRoutingTest {
         assertEquals(listOf("crime", "fantasy"), api.referentialApi.getBookTags(libraryIds = listOf(library)))
         val downloads = env.offline.komgaApi.referentialApi
         assertEquals(emptyList(), downloads.getBookTags(libraryIds = listOf(KomgaLibraryId("x"))))
+    }
+
+    @Test
+    fun allAuthorsAreMoreThanOnePageOfThem() = runBlocking {
+        val writers = (1..45).joinToString(", ") { "Writer ${it.toString().padStart(2, '0')}" }
+        cbz(temp.resolve("Comics/Crowd/Crowd 01.cbz"), "<ComicInfo><Writer>$writers</Writer></ComicInfo>")
+        val library = addLocal()
+        val series = repos.seriesRepository.findAllByLibraryId(library).single { it.name == "Crowd" }
+        val lookups = api.referentialApi
+
+        val all = KomgaPageRequest(unpaged = true)
+        assertEquals(45, lookups.getAuthors(seriesId = series.id, pageRequest = all).content.size)
+        assertEquals(45, lookups.getAuthors(libraryIds = listOf(library), pageRequest = all).content.size)
+        val page = lookups.getAuthors(libraryIds = listOf(library), pageRequest = KomgaPageRequest(size = 10))
+        assertEquals(10, page.content.size)
     }
 
     private fun addLocal(): KomgaLibraryId = runBlocking {

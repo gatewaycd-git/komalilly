@@ -239,7 +239,8 @@ class ExposedOfflineReferentialRepository(
 
             val items = query.orderBy(sort)
                 .apply {
-                    if (pageRequest.unpaged == true)
+                    // fork: was the wrong way round: asked for all, only the first 20 came
+                    if (pageRequest.unpaged != true)
                         limit(pageRequest.size ?: 20)
                             .offset(pageRequest.offset())
                 }

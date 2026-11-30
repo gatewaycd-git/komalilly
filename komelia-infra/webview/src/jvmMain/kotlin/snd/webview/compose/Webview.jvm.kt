@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.webview.compose
 
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +10,7 @@ import snd.webview.KomeliaWebview
 import snd.webview.WebviewPanel
 
 @Composable
-actual fun Webview(onCreated: (KomeliaWebview) -> Unit, ) {
+actual fun Webview(onCreated: (KomeliaWebview) -> Unit, onGone: () -> Unit) {
     val webviewComponent = remember { WebviewPanel(onCreated = onCreated) }
 
     SwingPanel(

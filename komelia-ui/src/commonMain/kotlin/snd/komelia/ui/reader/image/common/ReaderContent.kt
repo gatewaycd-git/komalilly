@@ -60,6 +60,7 @@ import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
+import snd.komelia.ui.platform.backIsAKey
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.reader.image.ReaderState
@@ -130,10 +131,9 @@ fun ReaderContent(
             .onSizeChanged {
                 screenScaleState.setAreaSize(it)
             }
-            // before Android 13 Back is a key: Compose takes it to move the focus out of the pages, and the reader
-            // couldn't be left
+            // Compose takes this key to move the focus out of the pages, and the reader couldn't be left
             .onPreviewKeyEvent { event ->
-                if (event.key != Key.Back) return@onPreviewKeyEvent false
+                if (!backIsAKey || event.key != Key.Back) return@onPreviewKeyEvent false
                 if (event.type == KeyUp) onBack()
                 true
             }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.epub
 
 import androidx.compose.runtime.Composable
@@ -9,7 +10,8 @@ import snd.webview.compose.Webview
 fun EpubContent(
     onWebviewCreated: (KomeliaWebview) -> Unit,
     onBackButtonPress: () -> Unit,
+    onWebviewGone: () -> Unit = {},
 ) {
-    Webview(onWebviewCreated)
+    Webview(onWebviewCreated, onWebviewGone)
     BackPressHandler(onBackButtonPress)
 }

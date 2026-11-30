@@ -3,6 +3,7 @@ package snd.webview
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebMessage
 import android.webkit.WebMessagePort
 import android.webkit.WebMessagePort.WebMessageCallback
@@ -47,6 +48,8 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
     }
     val mainDispatcherScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
+    /** fork: see [onRenderProcessGone] */
+    internal var onGone: () -> Unit = {}
     private val isRunning = AtomicBoolean(false)
     private var currentUrl: Uri? = null
     private val bindFunctions = mutableMapOf<String, WebviewCallback>()
@@ -131,6 +134,14 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
     }
 
     override fun close() {}
+
+    /** fork: the page's process crashed or was ended for memory. Not answered with true, the whole app ends with it. */
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        logger.warn { "The web page's process ended (crashed: ${detail.didCrash()})" }
+        isRunning.set(false)
+        onGone()
+        return true
+    }
 
     suspend fun bind(name: String, callback: WebviewCallback) {
         withContext(Dispatchers.Main) {

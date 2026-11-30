@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
+import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komga.client.book.KomgaBookId
 
@@ -46,15 +48,18 @@ class ColorCorrectionScreen(
         val navigator = LocalNavigator.currentOrThrow
 
         val coroutineScope = rememberCoroutineScope()
+        val leave: () -> Unit = {
+            coroutineScope.launch {
+                vm.onSave()
+                navigator.pop()
+            }
+        }
+        // fork: Back did nothing here
+        BackPressHandler(leave)
         Column {
             PlatformTitleBar {
                 IconButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            vm.onSave()
-                            navigator.pop()
-                        }
-                    },
+                    onClick = leave,
                     modifier = Modifier
                         .align(Alignment.Start)
                         .height(32.dp)

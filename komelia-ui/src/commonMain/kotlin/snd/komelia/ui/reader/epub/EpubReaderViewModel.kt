@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.epub
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.epub_webview_gone
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import org.jetbrains.compose.resources.getString
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
@@ -45,6 +49,13 @@ class EpubReaderViewModel(
 ) : StateScreenModel<LoadState<EpubReaderState>>(LoadState.Uninitialized) {
     /** fork: whether the book opens from a downloaded copy; null until worked out. */
     val loadingLocalCopy = MutableStateFlow<Boolean?>(null)
+
+    /** The book's page ended by itself; the place read up to was saved while reading. */
+    fun onWebviewGone() {
+        screenModelScope.launch {
+            mutableState.value = LoadState.Error(EpubBrowserException(getString(Res.string.epub_webview_gone)))
+        }
+    }
 
     /** Loads again after a failure. */
     suspend fun reload(navigator: Navigator) {

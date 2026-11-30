@@ -181,6 +181,7 @@ class ServerConnection(
      * as down at once, so that what's on the device is used without waiting for the next check (a minute away).
      */
     suspend fun answersNow(): Boolean {
+        if (isOffline.value) return false
         val answers = ask() != Answer.None
         if (!answers && !isShown) {
             setUser(null, Status.DOWN)

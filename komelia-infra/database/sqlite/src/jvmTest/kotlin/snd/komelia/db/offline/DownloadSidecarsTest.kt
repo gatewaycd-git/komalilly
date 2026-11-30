@@ -103,6 +103,25 @@ class DownloadSidecarsTest {
         env.eventually("the downloads folder is empty again") { env.downloads.list()?.isEmpty() == true }
     }
 
+    /** A bare name for its place (never downloaded, or broken data): "beside it" was the folder the app ran in. */
+    @Test
+    fun aBookWithoutAWholePathGetsNoFilesAnywhere() = runBlocking {
+        download(volume1)
+        val appsFolder = File("").absoluteFile
+        val before = appsFolder.list().orEmpty().toSet()
+        val book = assertNotNull(env.repositories.bookRepository.find(KomgaBookId("b1")))
+        env.repositories.bookRepository.save(book.copy(fileDownloadPath = PlatformFile("Volume 01.cbz")))
+        assertEquals("Volume 01.cbz", env.repositories.bookRepository.find(book.id)?.fileDownloadPath.toString())
+
+        writer.writeBook(book.id)
+        writer.writeSeries(book.seriesId)
+        writer.writeAll()
+
+        val added = appsFolder.list().orEmpty().toSet() - before
+        File(appsFolder, LocalSidecars.FOLDER).takeIf { LocalSidecars.FOLDER in added }?.deleteRecursively()
+        assertEquals(emptySet(), added)
+    }
+
     @Test
     fun nothingIsRewrittenWhenNothingChanged() {
         download(volume1)

@@ -7,6 +7,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -126,15 +127,20 @@ class ReaderViewModel(
         screenScaleState = screenScaleState,
     )
 
+    private var readerModes: Job? = null
+
     suspend fun initialize(bookId: KomgaBookId) {
         val currentState = readerState.state.value
         if (currentState is LoadState.Success || currentState == LoadState.Loading) return
 
         onnxRuntimeSettingsState?.initialize()
         readerState.initialize(bookId)
+        // failed: there is no reader on screen whose size could be waited for. Loading again comes back here
+        if (readerState.state.value !is LoadState.Success) return
         screenScaleState.areaSize.takeWhile { it == IntSize.Zero }.collect()
 
-        readerState.readerType.onEach {
+        readerModes?.cancel()
+        readerModes = readerState.readerType.onEach {
             stopAllReaderModeStates()
             when (it) {
                 PAGED -> pagedReaderState.initialize()
