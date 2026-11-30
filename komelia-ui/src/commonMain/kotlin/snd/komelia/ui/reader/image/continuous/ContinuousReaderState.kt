@@ -361,7 +361,8 @@ class ContinuousReaderState(
                 lazyListState.animateScrollBy(amount, spring(stiffness = Spring.StiffnessLow))
             }
 
-            else -> scrollBy(amount)
+            // fork: the sign was the wrong way round: forward at the very end went back
+            else -> scrollBy(panFor(readingDirection.value, amount))
         }
     }
 
@@ -724,3 +725,7 @@ class ContinuousReaderState(
         val pages: List<PageMetadata>
     )
 }
+
+/** Scrolling on by [amount] as a pan: the pages move against it, except from right to left. */
+internal fun panFor(direction: ContinuousReadingDirection, amount: Float): Float =
+    if (direction == RIGHT_TO_LEFT) amount else -amount

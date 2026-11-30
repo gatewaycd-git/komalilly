@@ -24,6 +24,7 @@ automated tests, they are named. These are the changes made leading up to versio
   the app crashed (`EpubBrowserCheckTest`).
 - **Picking a folder on older Androids** (seen on 8): the picker shows the device's storage, which it hid.
 - **An EPUB whose page Android ends** (short of memory) says so and can be opened again; the whole app ended with it.
+- **Continuous reading:** a tap forward at the very end went back a page (Komelia's; `ContinuousPanTest`).
 - **Back leaves color correction**, saving as its arrow does; it did nothing.
 - **Back leaves a book that is still loading or failed to open**; it did nothing.
 - **Back leaves the reader on Android 8 to 12** (found on 8): there it is a key, which Compose took to move the focus.
