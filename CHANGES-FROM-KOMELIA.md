@@ -517,6 +517,9 @@ automated tests, they are named. These are the changes made leading up to versio
   columns stay, no migration).
 - **Introduces itself as Komalilly**: servers see the name "Komalilly" (Komga's Sign-in activity showed
   "Snd-R/Komelia (https://github.com/Snd-R/Komelia)"); `APP_USER_AGENT` in `UserAgent.kt`.
+- **ONNX Runtime left for a later version**: Settings > Reading shows its group greyed out with a note that it is under
+  review for a future version; nothing in it can be pressed (`OnnxRuntimeLaterSection`). A panel model downloaded before
+  keeps its Panels reading mode, and an ONNX Runtime already set up on desktop keeps its menu in the reader.
 - **Komf left for a later version**: Settings > Server shows the Komf section greyed out with a note that it is
   under review for a future version; it can't be opened (Komf needs its own separate server). Server's summary reads
   "Users, media, sign-ins" and Settings search no longer finds Komf. The Komf screens are still in the code.

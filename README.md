@@ -4,7 +4,7 @@ Komalilly is a reader for comics, manga and books. It connects to a [Komga](http
 read your library, downloads books to read offline, and can also read folders of files on the device itself, with no
 server at all. It runs on Android; desktop (Windows, Linux) and web builds are in the repository too.
 
-- **Read:** comics and manga page by page, panel by panel or as a continuous strip; EPUB books in two readers; PDF
+- **Read:** comics and manga page by page or as a continuous strip; EPUB books in two readers; PDF
   and folders of images.
 - **Komga:** Home shelves, Browse with filters and an A–Z strip, series and book pages, collections and read lists,
   reading progress kept in step with the server.

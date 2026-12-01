@@ -26,7 +26,7 @@ import snd.komelia.ui.settings.hub.HubActionRow
 import snd.komelia.ui.settings.hub.HubGroup
 import snd.komelia.ui.settings.hub.HubSwitchRow
 import snd.komelia.ui.settings.hub.RowDivider
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsContent
+import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeLaterSection
 import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeSupported
 
@@ -99,22 +99,9 @@ fun ImageReaderSettingsContent(
     }
 
     if (isOnnxRuntimeSupported()) {
-        OnnxRuntimeSettingsContent(
-            executionProvider = onnxRuntimeSettingsState.currentExecutionProvider,
-            availableDevices = onnxRuntimeSettingsState.availableDevices,
-            deviceId = onnxRuntimeSettingsState.deviceId.collectAsState().value,
-            onDeviceIdChange = onnxRuntimeSettingsState::onDeviceIdChange,
-            upscaleMode = onnxRuntimeSettingsState.upscaleMode.collectAsState().value,
-            onUpscaleModeChange = onnxRuntimeSettingsState::onUpscaleModeChange,
-            upscalerTileSize = onnxRuntimeSettingsState.upscalerTileSize.collectAsState().value,
-            onUpscalerTileSizeChange = onnxRuntimeSettingsState::onTileSizeChange,
-            upscaleModelPath = onnxRuntimeSettingsState.upscaleModelPath.collectAsState().value,
-            onUpscaleModelPathChange = onnxRuntimeSettingsState::onUpscaleModelPathChange,
-            onOrtInstall = onnxRuntimeSettingsState::onInstallRequest,
-            mangaJaNaiIsInstalled = onnxRuntimeSettingsState.mangaJaNaiIsInstalled.collectAsState().value,
-            onMangaJaNaiDownload = onnxRuntimeSettingsState::onMangaJaNaiDownloadRequest,
+        // fork: left for a later version; OnnxRuntimeSettingsContent has its settings
+        OnnxRuntimeLaterSection(
             panelModelIsDownloaded = onnxRuntimeSettingsState.panelModelIsDownloaded.collectAsState().value,
-            onPanelDetectionModelDownloadRequest = onnxRuntimeSettingsState::onPanelDetectionModelDownloadRequest
         )
     }
 }
