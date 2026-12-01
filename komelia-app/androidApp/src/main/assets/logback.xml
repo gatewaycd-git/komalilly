@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <configuration
         xmlns="https://tony19.github.io/logback-android/xml"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
