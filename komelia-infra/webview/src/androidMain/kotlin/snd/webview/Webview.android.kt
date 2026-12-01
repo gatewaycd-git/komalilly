@@ -2,11 +2,16 @@
 package snd.webview
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.Message
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebMessage
 import android.webkit.WebMessagePort
 import android.webkit.WebMessagePort.WebMessageCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -63,6 +68,8 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
         webview.settings.layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
         webview.settings.setSupportZoom(true)
         webview.webViewClient = this
+        webview.settings.setSupportMultipleWindows(true)
+        webview.webChromeClient = newWindows()
 
         //TODO look into WebViewCompat.addWebMessageListener() and WebViewCompat.addDocumentStartJavaScript()
         // should be possible to inject js without modifying original html document
@@ -181,7 +188,9 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
 
     // TODO non blocking
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-        val response = runBlocking { interceptor?.run(request = request.toResourceRequest()) } ?: return null
+        // fork: what the app refuses (an address outside the book's server) is refused. With null, as it was, the
+        // browser fetched it from the network itself, so a book could reach the internet
+        val response = runBlocking { interceptor?.run(request = request.toResourceRequest()) } ?: return refused()
 
         if (currentUrl == request.url) {
             val htmlDocument = Ksoup.parseInputStream(response.data.inputStream(), "")
@@ -202,6 +211,53 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
         }
 
         return WebResourceResponse(response.contentType, null, response.data.inputStream())
+    }
+
+    private fun refused() = WebResourceResponse(
+        "text/plain", "utf-8", FORBIDDEN, "Forbidden", emptyMap(), ByteArray(0).inputStream()
+    )
+
+    /**
+     * fork: the page is never left for another. A link in a book that leads to a website opens in the browser when
+     * tapped, and only then.
+     */
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+        if (request.url == currentUrl) return false
+        if (request.hasGesture()) openWebsite(view.context, request.url)
+        return true
+    }
+
+    private fun openWebsite(context: Context, url: Uri) {
+        val website = url.scheme == "https" || url.scheme == "http"
+        if (!website || url.host == currentUrl?.host) return
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: ActivityNotFoundException) {
+            logger.warn(e) { "No app to open a book's link" }
+        }
+    }
+
+    /** fork: the Komga reader opens a book's link to a website in a new window; that is the browser's */
+    private fun newWindows() = object : WebChromeClient() {
+        override fun onCreateWindow(
+            view: WebView, isDialog: Boolean, isUserGesture: Boolean, result: Message
+        ): Boolean {
+            if (!isUserGesture) return false
+            val window = WebView(view.context)
+            window.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    openWebsite(view.context, request.url)
+                    view.post { view.destroy() }
+                    return true
+                }
+
+                // only the address is wanted, nothing is loaded
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = refused()
+            }
+            (result.obj as WebView.WebViewTransport).webView = window
+            result.sendToTarget()
+            return true
+        }
     }
 
     private fun WebResourceRequest.toResourceRequest() = ResourceRequest(
@@ -244,6 +300,8 @@ actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), Aut
             """
     }
 }
+
+private const val FORBIDDEN = 403
 
 actual fun webviewIsAvailable() = true
 

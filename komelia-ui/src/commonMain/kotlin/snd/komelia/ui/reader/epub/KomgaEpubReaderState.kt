@@ -203,7 +203,9 @@ class KomgaEpubReaderState(
                 when (val urlString = request.url.toString()) {
                     "http://komelia/komga.html" -> {
                         val bytes = Res.readBytes("files/komga.html")
-                        ResourceLoadResult(data = bytes, contentType = "text/html")
+                        // fork: nothing in a book runs or reaches out (the web app's page is made another way)
+                        val page = if (platformType == WEB_KOMF) bytes else withBookPolicy(bytes, serverUrl.first())
+                        ResourceLoadResult(data = page, contentType = "text/html")
                     }
 
                     "http://komelia/favicon.ico" -> null
@@ -251,7 +253,7 @@ class KomgaEpubReaderState(
                 val document = Ksoup.parse(textResponse, xmlParser()) //strict xhtml rules
                 addCrossOriginToElements(document)
                 document.outerHtml()
-            } else textResponse
+            } else cleanBookXhtml(textResponse)
         }
             .onFailure { logger.catching(it) }
             .getOrNull()

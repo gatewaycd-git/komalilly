@@ -52,6 +52,8 @@ kotlin {
             implementation(libs.exposed.kotlin.datetime)
             implementation(libs.hikariCP)
             implementation(libs.flyway.core)
+            // fork: Flyway brings Jackson 2.15.2, which has known weaknesses
+            implementation(project.dependencies.platform(libs.jackson.bom))
             implementation(libs.sqlite.xerial.jdbc)
             implementation(libs.kotlin.logging)
         }

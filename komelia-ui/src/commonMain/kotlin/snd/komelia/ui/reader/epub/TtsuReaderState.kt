@@ -36,6 +36,7 @@ import snd.komelia.fonts.UserFontsRepository
 import snd.komelia.fonts.getSystemFontNames
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.offline.local.LocalEpubMap
 import snd.komelia.resolve
 import snd.komelia.settings.EpubReaderSettingsRepository
 import snd.komelia.settings.model.TtsuReaderSettings
@@ -261,7 +262,9 @@ class TtsuReaderState(
                 when {
                     urlString == "http://komelia/ttsu.html" -> {
                         val bytes = Res.readBytes("files/ttsu.html")
-                        ResourceLoadResult(data = bytes, contentType = "text/html")
+                        // fork: nothing in a book runs or reaches out (the web app's page is made another way)
+                        val page = if (platformType == WEB_KOMF) bytes else withBookPolicy(bytes, serverUrl.first())
+                        ResourceLoadResult(data = page, contentType = "text/html")
                     }
 
                     urlString == "http://komelia/favicon.ico" -> null
@@ -276,6 +279,10 @@ class TtsuReaderState(
                         }
                         font
                     }
+
+                    // fork: a local book's own pictures and fonts are on this host too; they were refused with the rest
+                    urlString.startsWith("${LocalEpubMap.BASE}/api/") ->
+                        proxyResourceRequest(bookApi, urlString, serverUrl)
 
                     urlString.startsWith("http://komelia") -> error("invalid request uri $urlString")
                     else -> proxyResourceRequest(bookApi, urlString, serverUrl)
@@ -473,6 +480,7 @@ class TtsuReaderState(
         }
 
         val chapterBody = chapterDocument.body()
+        cleanBookHtml(chapterBody)
         if (chapterBody.children().isEmpty()) {
             error("Unable to find valid body content while parsing EPUB")
         }

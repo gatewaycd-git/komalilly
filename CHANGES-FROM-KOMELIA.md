@@ -5,6 +5,17 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A book can't run anything or reach the internet.** An EPUB's own scripts ran in both readers, could call the
+  reader's functions and load whatever they liked, as pictures, frames and links could too: on Android what the app
+  refused was fetched by the browser itself (Komelia's). The reader page now has a content security policy (only its
+  own script runs, only the book's server and the app's internal host are asked for anything), what could run is taken
+  out of the chapters, and on Android the browser isn't let out and the page is never left for another; a link to a
+  website opens in the browser when tapped (`BookScriptsTest`). Not in the web app, which makes the page another way.
+- **A local EPUB's own pictures show in the ttsu reader**; their address was refused with the rest.
+- **Android's backup and phone-to-phone copy take nothing from the app**: sign-ins, keys, server addresses and what is
+  read stay on the device (backup was on).
+- **Newer libraries with known weaknesses fixed:** Svelte, Vue and vue-i18n in the EPUB readers (five packages of the
+  ttsu reader that nothing used are gone), Jackson (through Flyway).
 - **The shrunk Android release build** is made for arm64-v8a and x86_64 only (a few 32-bit libraries would have let it be
   installed where it can't run; `-Psnd.android.abi=arm64-v8a` for one), without SQLite for other systems, and keeps the
   classes the log's setup names.
