@@ -949,6 +949,7 @@ automated tests, they are named. These are the changes made leading up to versio
   strip hides then; Home reloads when its library changes; the Read button's colours match (it was dark on dark).
 - **CI on `main`, with graphics libraries**: two tests that draw pieces of screen need libGL, which the CI image lacked,
   so every run failed until a step installed it.
+- **Signing keys, password files and crash dumps are ignored by git**, so they can't be committed by mistake.
 - **Integration tests**: downloads and sync run end to end against a real SQLite database (created by the real
   migrations) and a small fake Komga server over HTTP (`komelia-infra/database/sqlite/src/jvmTest`). They check
   that a finished download is on disk and readable offline, that a dropped connection or a failed import leaves

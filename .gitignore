@@ -27,3 +27,15 @@ CLAUDE.local.md
 # fork: generated with the EPUB reader bundles (buildEpubReaders)
 /komelia-ui/src/commonMain/composeResources/files/*-licenses.json
 inst_user_settings.tmp
+
+# fork: signing keys, passwords and crash dumps (these hold folder names and environment values): never in the repo
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+.env
+.env.*
+hs_err_pid*.log
+replay_pid*.log
