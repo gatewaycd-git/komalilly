@@ -591,8 +591,10 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The Appearance preview stays in view**: once the page scrolls past it, the preview is pinned at the top and the
   settings scroll under it, so every change shows as it is made (also on Custom colours). While pinned it floats
   on a shadow; on a phone-width screen it is also drawn at three quarters of its size (same proportions), so more
-  of the settings show beside and under it. On screens where the
-  preview would take more than 65% of the visible height it scrolls away as before.
+  of the settings show beside and under it (the 65% rule counts that smaller size). On screens where the
+  preview would take more than 65% of the visible height, even with its reader strip at its smallest, it scrolls
+  away as before and keeps the strip at full height: a fixed size estimate had gone stale and squeezed the strip to
+  a sliver on a 7-inch tablet and a phone.
 - **Ready for Komga 2.0** (Settings > Account > "Use Komga's newer lookups", on by default; now Accounts & libraries >
   Account): the lists behind filters and edit suggestions (genres, tags, publishers, languages, age ratings, sharing
   labels, release years,
