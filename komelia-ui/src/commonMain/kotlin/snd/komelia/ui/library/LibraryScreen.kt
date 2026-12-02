@@ -608,14 +608,12 @@ fun LibraryToolBar(
 ) {
 
     // fork: a real "Browse" title like Home's, the Series | Books chips, and the library pill on the right
-    // (phones: title and pill on the first row, chips below). With the experimental "Library button only on
-    // Home" Browse has no pill and follows Home's library.
+    // (phones: title and pill on the first row like Home, chips with search and filters below). The pill is there in
+    // both modes: normally it changes Home's library too, with "Separate library selectors" only Browse's.
     val select = LocalSelectLibraries.current
     val page = LocalPageLayout.current
     val pill: @Composable () -> Unit = {
-        if (select != null && !LocalLibraryButtonHomeOnly.current) {
-            LibraryPill(chosen = libraryIds, onSelect = select, actions = libraryActions)
-        }
+        if (select != null) LibraryPill(chosen = libraryIds, onSelect = select, actions = libraryActions)
     }
     val title: @Composable () -> Unit = {
         // fork: opened from a series or book (its library pill, or a tap on a genre, tag or person), a back arrow
@@ -644,13 +642,18 @@ fun LibraryToolBar(
     }
     val padding = Modifier.fillMaxWidth().padding(start = page.margin, end = page.margin, top = 6.dp, bottom = 6.dp)
     if (LocalWindowWidth.current == COMPACT) {
-        // phones: search and filters are two icons; the magnifier opens a search row under the chips
+        // phones: title and library pill on the first row, as on Home; the chips (they scroll sideways) share the
+        // second row with search and filters as two icons; the magnifier opens a search row under them
         var searchOpen by rememberSaveable { mutableStateOf(false) }
         val showSearch = search != null && (searchOpen || search.term.isNotEmpty())
         Column(padding) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 title()
                 Spacer(Modifier.weight(1f))
+                pill()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                chips(Modifier.weight(1f))
                 if (search != null) {
                     BrowseSearchIconButton(active = showSearch) {
                         if (showSearch) {
@@ -660,9 +663,7 @@ fun LibraryToolBar(
                     }
                     FiltersButton(search.filterCount, search.onFiltersClick, iconOnly = true)
                 }
-                pill()
             }
-            chips(Modifier.fillMaxWidth())
             if (showSearch) {
                 BrowseSearchField(
                     term = search.term,

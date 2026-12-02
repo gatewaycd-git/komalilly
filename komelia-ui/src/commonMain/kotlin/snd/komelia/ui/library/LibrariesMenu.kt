@@ -81,10 +81,10 @@ val LocalHomeLibraries = compositionLocalOf<List<KomgaLibraryId>> { emptyList() 
 val LocalSelectHomeLibraries = staticCompositionLocalOf<((List<KomgaLibraryId>) -> Unit)?> { null }
 
 /**
- * The library button is only on Home and Browse follows it (off with "Separate library selectors"); provided by
- * MainScreen.
+ * The library actions (scan, analyze, Find details, add library; offline the downloads) that Home's and Browse's
+ * library buttons offer; provided by MainScreen.
  */
-val LocalLibraryButtonHomeOnly = compositionLocalOf { true }
+val LocalLibraryMenuActions = staticCompositionLocalOf<LibraryMenuActions?> { null }
 
 /**
  * fork: which libraries are local (folders on this device), the service that adds them, and whether the
@@ -134,16 +134,17 @@ fun LibrariesMenuButton() {
  * The library button in Home's and Browse's header: an outlined pill with the chosen library's name (or how many there
  * are). Tapping it lists the libraries under their server or folder ("All libraries" first when there are several):
  * a name shows just that, a box adds it to what's shown; [onSelect] gets the choice. Ticks take effect when the menu
- * closes: the button changes width with them, and the menu would move from under the finger. With [actions] (Browse)
- * the list also has the library's actions and "Add library" for admins, or the download actions offline. Nothing is
- * drawn when there is nothing to choose.
+ * closes: the button changes width with them, and the menu would move from under the finger. With [actions] (Home and
+ * Browse alike) the list also has the library's actions and "Add library" for admins, or the download actions
+ * offline. The button is there even with one library, so Home and Browse look the same; only with no library at all
+ * is nothing drawn.
  */
 @Composable
 fun LibraryPill(
     chosen: List<KomgaLibraryId>,
     onSelect: (List<KomgaLibraryId>) -> Unit,
     modifier: Modifier = Modifier,
-    actions: LibraryMenuActions? = null,
+    actions: LibraryMenuActions? = LocalLibraryMenuActions.current,
 ) {
     val libraries = LocalLibraries.current.collectAsState().value
     val library = libraries.firstOrNull { it.id == chosen.singleOrNull() }
@@ -163,8 +164,7 @@ fun LibraryPill(
     val addTo = if (actions == null || isOffline || hideTools) emptyList() else libraryAddTargets()
     val showAdd = addTo.isNotEmpty()
     val showAddLocal = kinds.addInMenu && kinds.service != null
-    val hasMenuItems = showActions || showAdd || showAddLocal
-    if (libraries.size < 2 && !hasMenuItems) return
+    if (libraries.isEmpty()) return
     val groups = libraryMenuGroups(libraries, kinds)
 
     var expanded by remember { mutableStateOf(false) }

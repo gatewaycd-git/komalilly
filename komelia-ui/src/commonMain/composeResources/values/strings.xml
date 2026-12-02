@@ -728,7 +728,7 @@
     </plurals>
     <string name="library_pick">Choose library</string>
     <string name="experimental_separate_library_selectors">Separate library selectors for Home and Browse</string>
-    <string name="experimental_separate_library_selectors_desc">Browse gets its own library button and remembers its own library. Off: the button is only on Home and Browse follows it.</string>
+    <string name="experimental_separate_library_selectors_desc">Home and Browse each remember their own library. Off: both show the same library, and changing it on one changes it on the other.</string>
     <string name="settings_image_swipe_pages">Swipe to turn pages</string>
     <string name="settings_image_swipe_pages_desc">Comics read page by page or panel by panel: swipe sideways for the next or previous page. A zoomed-in page pans first. The EPUB readers swipe on their own.</string>
     <string name="settings_image_controls_double_tap">Reader controls by double tap or swipe up</string>

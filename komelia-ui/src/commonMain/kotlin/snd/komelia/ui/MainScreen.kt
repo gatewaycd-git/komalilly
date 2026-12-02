@@ -82,7 +82,7 @@ import snd.komelia.ui.library.LibraryScreen
 import snd.komelia.ui.library.LocalOpenLibrariesMenu
 import snd.komelia.ui.library.LocalHomeLibraries
 import snd.komelia.ui.library.LocalSelectHomeLibraries
-import snd.komelia.ui.library.LocalLibraryButtonHomeOnly
+import snd.komelia.ui.library.LocalLibraryMenuActions
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -141,7 +141,8 @@ class MainScreen(
                 // fork: Home has its own library; unless "Separate library selectors" is on, Browse follows it
                 LocalHomeLibraries provides homeLibraries,
                 LocalSelectHomeLibraries provides { ids -> vm.selectHomeLibraries(ids) },
-                LocalLibraryButtonHomeOnly provides homeOnly,
+                // fork: Home's and Browse's library buttons offer the same library actions
+                LocalLibraryMenuActions provides remember(vm) { vm.getLibraryActions() },
                 LocalLibraryKinds provides LibraryKinds(
                     localIds = vm.localLibraryIds.collectAsState().value,
                     service = vm.localLibraries,

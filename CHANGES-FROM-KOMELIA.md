@@ -624,17 +624,19 @@ automated tests, they are named. These are the changes made leading up to versio
   a download arrow and that book's progress as a ring, next to the downloaded count; the arrow alone while its books
   are waiting (for Wi-Fi or their turn).
 - **Library button on Home and Browse**: Browse has a real "Browse" title like Home, and both headers carry the same
-  outlined library button (library icon, name, arrow) on the right; phones put it beside the title with the chips
-  below. Each screen keeps its own library, remembered across restarts, and Home's shelves and Continue reading card
-  now follow Home's library. The button is hidden when there is only one library and nothing else to offer. The
-  swipe-in libraries drawer is gone on phones and tablets. By default the button is only on Home and Browse follows
-  Home's choice; Settings > Advanced > Experimental > "Separate library selectors for Home and Browse" gives Browse
-  its own button and its own remembered library.
+  outlined library button (library icon, name, arrow) on the right; phones put it beside the title, with the chips
+  below (on Browse the search and filter icons share the chips' row). Both buttons open the same menu: the libraries,
+  then the chosen library's actions (scan, analyze, Find details, Add library for admins; offline its downloads). The
+  button shows even with a single library, so the two screens always look alike; only with no library is it gone.
+  By default Home and Browse show the same library, and choosing one on either screen changes both; Settings >
+  Advanced > Experimental > "Separate library selectors for Home and Browse" lets each keep its own. The choice is
+  remembered across restarts, and Home's shelves and Continue reading card follow Home's library. The swipe-in
+  libraries drawer is gone on phones and tablets.
 - **Search button off the bottom bar** (Settings > Advanced > Experimental > "Search button on the bottom bar", off by
   default): Browse already has a search box, so the bar is Browse, Home and Settings; the switch brings Search back.
 - **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide Komga edit and library tools"):
   the edit buttons, Analyze / Refresh metadata on series, book and one-shot pages, and the library actions (scan,
-  analyze, refresh metadata, empty trash) and Add library in Browse are hidden for a calmer reading app; turn the
+  analyze, refresh metadata, empty trash) and Add library on the library button are hidden for a calmer reading app; turn the
   switch off to manage the library from the app (admins).
 - **File details hidden**: a book page's size, format and file path only show with Settings > Library & browsing >
   "Show file
