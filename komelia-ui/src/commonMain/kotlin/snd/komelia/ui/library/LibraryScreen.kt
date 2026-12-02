@@ -112,6 +112,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.BoxWithConstraints
+import snd.komelia.ui.home.TWO_ROW_HEADER_BELOW
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.rememberCoroutineScope
@@ -641,7 +642,10 @@ fun LibraryToolBar(
         )
     }
     val padding = Modifier.fillMaxWidth().padding(start = page.margin, end = page.margin, top = 6.dp, bottom = 6.dp)
-    if (LocalWindowWidth.current == COMPACT) {
+    // fork: phones, and any header narrower than 840 dp (a 7" tablet, where the chips, search box, Filters and pill
+    // shared one row and the search box showed no text), use two rows
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    if (LocalWindowWidth.current == COMPACT || maxWidth < TWO_ROW_HEADER_BELOW) {
         // phones: title and library pill on the first row, as on Home; the chips (they scroll sideways) share the
         // second row with search and filters as two icons; the magnifier opens a search row under them
         var searchOpen by rememberSaveable { mutableStateOf(false) }
@@ -721,6 +725,7 @@ fun LibraryToolBar(
                 )
             }
         }
+    }
     }
 }
 

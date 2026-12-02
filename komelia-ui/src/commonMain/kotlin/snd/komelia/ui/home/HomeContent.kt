@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalDownloadedSeriesCounts
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_title
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_customize
 import snd.komelia.ui.common.components.SortFilterButton
@@ -433,7 +434,10 @@ private fun HomeTopBar(
         top = 6.dp,
         bottom = 6.dp
     )
-    if (compact) {
+    // fork: what decides is the header's own width: on a 7" tablet (600 dp) or a desktop window with the sidebar
+    // open, one row squeezed the title to ".."; under 840 dp the two-row layout is used
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    if (compact || maxWidth < TWO_ROW_HEADER_BELOW) {
         Column(padding) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 heading(true)
@@ -469,4 +473,8 @@ private fun HomeTopBar(
             customize()
         }
     }
+    }
 }
+
+/** fork: narrower than this, Home's and Browse's headers put their chips on a second row. */
+internal val TWO_ROW_HEADER_BELOW = 840.dp

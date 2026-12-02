@@ -94,8 +94,9 @@ fun coverCountFor(sizing: CardSizing, gridWidth: Dp, windowWidth: Dp): Int {
 @Composable
 fun gridWidthOfThisScreen(): Dp = windowWidthOfThisScreen() - LocalPageLayout.current.margin * 2
 
+/** The window's width in dp. */
 @Composable
-private fun windowWidthOfThisScreen(): Dp =
+internal fun windowWidthOfThisScreen(): Dp =
     with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
 
 /**

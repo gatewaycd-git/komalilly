@@ -624,14 +624,18 @@ automated tests, they are named. These are the changes made leading up to versio
   a download arrow and that book's progress as a ring, next to the downloaded count; the arrow alone while its books
   are waiting (for Wi-Fi or their turn).
 - **Library button on Home and Browse**: Browse has a real "Browse" title like Home, and both headers carry the same
-  outlined library button (library icon, name, arrow) on the right; phones put it beside the title, with the chips
-  below (on Browse the search and filter icons share the chips' row). Both buttons open the same menu: the libraries,
+  outlined library button (library icon, name, arrow) on the right; phones, and any header narrower than 840 dp (a
+  7-inch tablet upright, a desktop window with the sidebar open), put it beside the title, with the chips below (on
+  Browse the search and filter icons share the chips' row): in one row the title shrank to ".." and the search box
+  was too narrow to show its text. Both buttons open the same menu: the libraries,
   then the chosen library's actions (scan, analyze, Find details, Add library for admins; offline its downloads). The
   button shows even with a single library, so the two screens always look alike; only with no library is it gone.
   By default Home and Browse show the same library, and choosing one on either screen changes both; Settings >
   Advanced > Experimental > "Separate library selectors for Home and Browse" lets each keep its own. The choice is
   remembered across restarts, and Home's shelves and Continue reading card follow Home's library. The swipe-in
   libraries drawer is gone on phones and tablets.
+- **Settings on a 7-inch tablet**: Settings splits into a list and an open section only from 720 dp wide; at 600 dp
+  (a 7-inch tablet upright) the right pane broke words in two ("Comi / cs").
 - **Search button off the bottom bar** (Settings > Advanced > Experimental > "Search button on the bottom bar", off by
   default): Browse already has a search box, so the bar is Browse, Home and Settings; the switch brings Search back.
 - **Edit and library tools hidden** (on by default; Settings > Library & browsing > "Hide Komga edit and library tools"):

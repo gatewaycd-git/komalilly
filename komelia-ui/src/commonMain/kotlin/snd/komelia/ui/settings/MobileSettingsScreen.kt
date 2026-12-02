@@ -45,19 +45,18 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_mobile
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.ui.LocalViewModelFactory
-import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
-import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.settings.hub.LocalSettingsInPane
 import snd.komelia.ui.settings.hub.LocalSettingsNavigation
 import snd.komelia.ui.settings.hub.SettingsHubForLayout
 import snd.komelia.ui.settings.hub.SettingsSection
+import snd.komelia.ui.common.cards.windowWidthOfThisScreen
 
 /**
  * Settings on phones and tablets. Phones: the grouped hub, sections open as their own screens (layout C: chips
- * across the top instead). Tablets (medium width and up): the hub, or a rail in layout C, on the left and the open
- * section on the right.
+ * across the top instead). Tablets from 720 dp wide: the hub, or a rail in layout C, on the left and the open
+ * section on the right. (From 600 dp, a 7" tablet's right pane broke words in two: "Comi / cs".)
  */
 class MobileSettingsScreen(private val initialSection: SettingsSection? = null) : Screen {
     @Composable
@@ -67,7 +66,7 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
         val vm = rememberScreenModel { viewModelFactory.getSettingsNavigationViewModel(currentNavigator) }
         LaunchedEffect(Unit) { vm.initialize() }
         val layout = vm.layout.collectAsState().value
-        val wide = LocalWindowWidth.current >= WindowSizeClass.MEDIUM
+        val wide = windowWidthOfThisScreen() >= 720.dp
         // fork: opened at a section (e.g. from the Wi-Fi only notice): on a phone, open that section's page once
         var initialOpened by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(Unit) {
