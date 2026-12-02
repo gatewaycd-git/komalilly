@@ -639,8 +639,9 @@ private class PreviewPin {
 /**
  * Keeps the preview in view: once the page scrolls past it, it stays at the top and the settings scroll under it, so
  * a change shows in the preview as it is made. While pinned it floats: it lifts on a shadow and the settings stay
- * visible around its corners as they pass beneath. Only when the preview leaves room for the settings (at most 65%
- * of the visible height, nearly all of it in two columns); otherwise it scrolls away as before. [floats] is false
+ * visible around its corners as they pass beneath. It takes at most 65% of the visible height (nearly all of it in
+ * two columns); where it is taller even with its reader strip at its smallest (an upright phone or 7" tablet) it is
+ * drawn smaller while pinned, to half the height. [floats] is false
  * where nothing passes under it (the two-column layout).
  */
 /** The reader strip's smallest height: the one part of the preview that gives up height to fit the pinning limit. */
@@ -649,39 +650,50 @@ private val READER_STRIP_MIN_HEIGHT = 96.dp
 /** fork: the reader strip's drawn height, reported to [PinnedPreview] so it knows the rest of the preview's height. */
 private val LocalReaderStripHeight = staticCompositionLocalOf<MutableIntState?> { null }
 
-/** How big the pinned preview is drawn on a phone-width window (its smallest text stays about 9sp). */
-private const val PINNED_PHONE_SCALE = 0.75f
+/** fork: where the settings scroll under a preview too tall for 65% of the screen, it is drawn this share of it. */
+private const val PINNED_SHARE_WHEN_SHRUNK = 0.5f
+
+/** fork: drawn smaller than this, its text is too small to read; it then scrolls away instead of pinning. */
+private const val PINNED_SCALE_MIN = 0.6f
 
 @Composable
 private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Composable () -> Unit) {
     val scroll = LocalSettingsScroll.current
+    val density = LocalDensity.current
     // settings scroll under a floating preview, so it may take 65% of the height; in two columns nothing passes
     // under it and it may take nearly all of it (landscape tablets would otherwise squeeze out the reader strip)
-    // fork: on a phone-width window the pinned preview is drawn smaller (see scale below), so it may measure that
-    // much more: a phone kept it pinned only by squeezing the reader strip to a sliver
-    val phoneWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < 600.dp
-    val limit = (if (floats) 0.65f else 0.97f) / (if (floats && phoneWidth) PINNED_PHONE_SCALE else 1f)
+    val limit = if (floats) 0.65f else 0.97f
     // how far below the top of the page the preview sits, and how tall it is
     var gap by remember { mutableIntStateOf(0) }
     var height by remember { mutableIntStateOf(0) }
-    val pinned by remember(scroll) {
-        derivedStateOf { scroll != null && height <= scroll.viewportSize * limit && scroll.value > gap }
+    // fork: the preview's height with the reader strip at its smallest, measured (the rest grows with the text size
+    // and the notes under the covers; a fixed guess went stale and squeezed the strip to a sliver)
+    val stripHeight = remember { mutableIntStateOf(0) }
+    val smallestWhole = height - stripHeight.intValue + with(density) { READER_STRIP_MIN_HEIGHT.roundToPx() }
+    val viewport = scroll?.viewportSize?.takeIf { it > 0 } ?: 0
+    // fork: upright phones and 7" tablets: the preview doesn't fit 65% of the screen even with the strip at its
+    // smallest. It keeps the strip at that size and, while pinned, is drawn smaller as a whole (same proportions,
+    // nothing squeezed) to cover half the screen; the page below doesn't move. Where that would make it too small
+    // to read it scrolls away instead
+    val shrinks = floats && viewport > 0 && height > 0 && smallestWhole > viewport * limit
+    val pinnedScale = if (shrinks) (viewport * PINNED_SHARE_WHEN_SHRUNK / smallestWhole).coerceAtMost(1f) else 1f
+    val pinned by remember(scroll, shrinks, pinnedScale, viewport) {
+        derivedStateOf {
+            val fits = if (shrinks) pinnedScale >= PINNED_SCALE_MIN else height <= viewport * limit
+            scroll != null && fits && scroll.value > gap
+        }
     }
     val lift by animateDpAsState(if (pinned && floats) 12.dp else 0.dp)
-    // fork: on a phone-width window the pinned preview shrinks as a whole (same proportions, nothing overlaps) so
-    // more of the settings show under it; only drawn smaller, so the page below doesn't move
-    val scale by animateFloatAsState(if (pinned && floats && phoneWidth) PINNED_PHONE_SCALE else 1f)
-    // the most the preview may take: just under the pinning limit, so a preview that can shrink (the reader strip)
-    // does, and still pins on shorter screens; generous while the page's height isn't known yet
-    val density = LocalDensity.current
-    // fork: the cap only applies if the preview still fits it with the strip at its smallest: everything else is
-    // measured (it grows with the text size and the notes under the covers), as a fixed guess went stale and the cap
-    // squeezed the strip to a sliver on a 7" tablet. Otherwise the preview is too tall to pin, scrolls away with the
-    // page and isn't capped at all
-    val stripHeight = remember { mutableIntStateOf(0) }
-    val smallestWhole = with(density) { (height - stripHeight.intValue).toDp() } + READER_STRIP_MIN_HEIGHT
-    val maxHeight = scroll?.viewportSize?.takeIf { it > 0 && height > 0 }
-        ?.let { with(density) { (it * (limit - 0.01f)).toDp() } }?.takeIf { it >= smallestWhole } ?: 2000.dp
+    val scale by animateFloatAsState(if (pinned) pinnedScale else 1f)
+    // the most the preview may take: just under the pinning limit, so the reader strip gives up height to fit, but
+    // never below the preview with the strip at its smallest; no cap while the page's height isn't known yet, or in
+    // two columns when it can't fit anyway (it then scrolls away with the strip at full height)
+    val maxHeight = when {
+        viewport == 0 || height == 0 -> 2000.dp
+        shrinks -> with(density) { smallestWhole.toDp() }
+        viewport * (limit - 0.01f) >= smallestWhole -> with(density) { (viewport * (limit - 0.01f)).toDp() }
+        else -> 2000.dp
+    }
     Box(
         Modifier
             .heightIn(max = maxHeight)
