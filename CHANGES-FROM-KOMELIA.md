@@ -595,7 +595,9 @@ automated tests, they are named. These are the changes made leading up to versio
   preview smaller as a whole (same proportions) to cover half the screen; it scrolls away instead only where that
   would make it too small to read (under 60%). In two columns (tablets and phones on their side) nothing passes
   under it: full size, scrolling away where it can't fit. A fixed size estimate had gone stale and squeezed the
-  strip to a sliver on a 7-inch tablet and a phone; the preview's size is now measured.
+  strip to a sliver on a 7-inch tablet and a phone; the preview's size is now measured. Its page picture, fetched
+  from the server each time, stayed black if the server was down when Appearance opened; it is now tried again while
+  the preview is shown (after 5 s, doubling up to a minute) and appears soon after the server is back.
 - **Ready for Komga 2.0** (Settings > Account > "Use Komga's newer lookups", on by default; now Accounts & libraries >
   Account): the lists behind filters and edit suggestions (genres, tags, publishers, languages, age ratings, sharing
   labels, release years,

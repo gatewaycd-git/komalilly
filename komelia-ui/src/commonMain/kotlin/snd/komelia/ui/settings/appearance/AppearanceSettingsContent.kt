@@ -82,6 +82,9 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -655,6 +658,8 @@ private const val PINNED_SHARE_WHEN_SHRUNK = 0.5f
 
 /** fork: drawn smaller than this, its text is too small to read; it then scrolls away instead of pinning. */
 private const val PINNED_SCALE_MIN = 0.6f
+private val PAGE_RETRY_FIRST = 5.seconds
+private val PAGE_RETRY_LONGEST = 1.minutes
 
 @Composable
 private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Composable () -> Unit) {
@@ -924,6 +929,18 @@ private fun ReaderPreview(
     val pages = book.media.pagesCount.coerceAtLeast(1)
     val page = (book.readProgress?.page ?: 1).coerceIn(1, pages)
     val context = LocalPlatformContext.current
+    // fork: the page is fetched from the server each time (nothing keeps it), so one asked for while its server was
+    // down stayed black. A failed fetch is tried again while the preview is shown: after 5 s, then twice as long each
+    // time, up to a minute. The image is started afresh for each try (key below): an identical request is taken as
+    // "nothing changed" and never loaded again.
+    var failures by remember(book.id, page) { mutableIntStateOf(0) }
+    var attempt by remember(book.id, page) { mutableIntStateOf(0) }
+    LaunchedEffect(failures) {
+        if (failures == 0) return@LaunchedEffect
+        // 5, 10, 20, 40, then 60 s (the shift stops at 4 so the number can't overflow)
+        delay(minOf(PAGE_RETRY_FIRST * (1 shl (failures - 1).coerceAtMost(4)), PAGE_RETRY_LONGEST))
+        attempt++
+    }
     val request = remember(book.id, page) {
         ImageRequest.Builder(context)
             .data(BookPageThumbnailRequest(book.id, page))
@@ -941,12 +958,16 @@ private fun ReaderPreview(
             .background(LocalTheme.current.colors.readerBackground)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cornerShape(8.dp)),
     ) {
-        AsyncImage(
-            model = request,
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxHeight().padding(top = 10.dp, bottom = 30.dp),
-        )
+        key(attempt) {
+            AsyncImage(
+                model = request,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                onError = { failures++ },
+                onSuccess = { failures = 0 },
+                modifier = Modifier.align(Alignment.TopCenter).fillMaxHeight().padding(top = 10.dp, bottom = 30.dp),
+            )
+        }
         // the reader's progress bar, in the theme's colours
         Box(
             Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 12.dp)
