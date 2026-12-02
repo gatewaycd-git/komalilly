@@ -1,9 +1,11 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.images
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,18 +24,22 @@ fun ReadListThumbnail(
 ) {
 
     val komgaEvents = LocalKomgaEvents.current
-    var requestData by remember(readListId) { mutableStateOf(ReadListDefaultThumbnailRequest(readListId)) }
+    // fork: a cover changed on the server is shown at once. Asking again with the same request did nothing (an equal
+    // value changes no state, and an identical image request isn't loaded again), so the image is started afresh.
+    var changes by remember(readListId) { mutableIntStateOf(0) }
     LaunchedEffect(readListId) {
         komgaEvents.filterIsInstance<ThumbnailReadListEvent>().collect {
-            if (it.readListId == readListId) requestData = ReadListDefaultThumbnailRequest(readListId)
+            if (it.readListId == readListId) changes++
         }
     }
 
-    ThumbnailImage(
-        data = requestData,
-        cacheKey = readListId.value,
-        contentScale = contentScale,
-        modifier = modifier
-    )
+    key(changes) {
+        ThumbnailImage(
+            data = ReadListDefaultThumbnailRequest(readListId),
+            cacheKey = readListId.value,
+            contentScale = contentScale,
+            modifier = modifier
+        )
+    }
 
 }

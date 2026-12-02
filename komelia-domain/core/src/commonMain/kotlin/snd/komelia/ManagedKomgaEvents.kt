@@ -79,8 +79,17 @@ class ManagedKomgaEvents(
 
             when (event) {
                 is TaskQueueStatus -> {}
-                is ThumbnailBookAdded -> removeBookThumbnailCache(event.bookId)
-                is ThumbnailBookDeleted -> removeBookThumbnailCache(event.bookId)
+                // fork: the series too, as a series without a cover of its own shows its first book's; its old one
+                // stayed in memory and came back when the series cover was drawn again
+                is ThumbnailBookAdded -> {
+                    removeBookThumbnailCache(event.bookId)
+                    removeSeriesThumbnailCache(event.seriesId)
+                }
+
+                is ThumbnailBookDeleted -> {
+                    removeBookThumbnailCache(event.bookId)
+                    removeSeriesThumbnailCache(event.seriesId)
+                }
 
                 is ThumbnailSeriesAdded -> removeSeriesThumbnailCache(event.seriesId)
                 is ThumbnailSeriesDeleted -> removeSeriesThumbnailCache(event.seriesId)

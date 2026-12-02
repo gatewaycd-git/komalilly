@@ -1017,6 +1017,15 @@ automated tests, they are named. These are the changes made leading up to versio
   offline ›
   "Keep more covers" (off by default, V43) makes the cache 256 MB instead of 64 MB from the next start. Coil's own
   disk cache is gone: our fetchers hand Coil decoded images, so it was never written, only cleared at every start.
+- **A cover changed on the server shows at once**: the series page header, Browse cards, collections and read lists
+  now redraw when Komga reports a new or removed cover, without leaving the screen. Three things stood in the way:
+  each cover re-asked with an identical request, which changes nothing, so the image is now started afresh
+  (`BookThumbnail.kt`, `SeriesThumbnail.kt`, `CollectionThumbnail.kt`, `ReadListThumbnail.kt`); a book's new cover
+  didn't drop its series' cover from memory, though a series without its own shows its first book's
+  (`ManagedKomgaEvents.kt`); and collection and read-list cover events from a server that isn't the one shown were
+  filtered out (`isAboutItems` in `AppModule.kt`). Komga also sends those two kinds of cover with a second header,
+  "max-age=3600", which let the old one be reused for an hour, restarts included; covers are now saved with
+  "max-age=0" alone, so they're checked with the server every time like the others (`savedCoverCacheControl`).
 - **Find details, step 1: sources and settings.** A new module
   (`komelia-domain/finder`) asks AniList, MangaUpdates and ComicVine for series, all at once; one that is down,
   slow or refusing never holds up the others. Each request waits its turn under the source's limits

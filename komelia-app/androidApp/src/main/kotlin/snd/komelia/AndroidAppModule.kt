@@ -240,7 +240,9 @@ class AndroidAppModule(
             .addNetworkInterceptor { chain ->
                 val response = chain.proceed(chain.request())
                 val path = chain.request().url.encodedPath
-                when (val cacheControl = savedCoverCacheControl(path, response.header("Cache-Control"))) {
+                // all of them: Komga sends two for collection and read-list covers
+                val serverCacheControl = response.headers("Cache-Control").joinToString(", ").ifEmpty { null }
+                when (val cacheControl = savedCoverCacheControl(path, serverCacheControl)) {
                     null -> response
                     else -> response.newBuilder().header("Cache-Control", cacheControl).build()
                 }

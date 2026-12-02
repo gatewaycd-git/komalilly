@@ -7,7 +7,8 @@ import coil3.compose.AsyncImage
 import snd.komelia.ui.settings.finddetails.FindDetailsPreview
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -25,7 +26,9 @@ fun SeriesThumbnail(
     contentScale: ContentScale = ContentScale.Fit,
 ) {
     val komgaEvents = LocalKomgaEvents.current
-    var requestData by remember(seriesId) { mutableStateOf(SeriesDefaultThumbnailRequest(seriesId)) }
+    // fork: a cover changed on the server is shown at once. Asking again with the same request did nothing (an equal
+    // value changes no state, and an identical image request isn't loaded again), so the image is started afresh.
+    var changes by remember(seriesId) { mutableIntStateOf(0) }
 
     LaunchedEffect(seriesId) {
         komgaEvents.collect {
@@ -35,7 +38,7 @@ fun SeriesThumbnail(
                 else -> null
             }
             if (eventSeriesId == seriesId) {
-                requestData = SeriesDefaultThumbnailRequest(seriesId)
+                changes++
             }
         }
     }
@@ -45,11 +48,13 @@ fun SeriesThumbnail(
         AsyncImage(model = previewCover, contentDescription = null, contentScale = contentScale, modifier = modifier)
         return
     }
-    ThumbnailImage(
-        data = requestData,
-        cacheKey = seriesId.value,
-        contentScale = contentScale,
-        modifier = modifier
-    )
+    key(changes) {
+        ThumbnailImage(
+            data = SeriesDefaultThumbnailRequest(seriesId),
+            cacheKey = seriesId.value,
+            contentScale = contentScale,
+            modifier = modifier
+        )
+    }
 }
 

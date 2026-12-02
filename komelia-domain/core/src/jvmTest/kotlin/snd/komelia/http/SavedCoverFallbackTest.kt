@@ -120,12 +120,21 @@ class SavedCoverFallbackTest {
     }
 
     @Test
-    fun `only must-revalidate is dropped, and only from covers`() {
+    fun `covers are saved with max-age=0 and without must-revalidate, other answers untouched`() {
         val komga = "max-age=0, must-revalidate, private"
         kotlin.test.assertEquals("max-age=0, private", savedCoverCacheControl("/api/v1/series/A/thumbnail", komga))
         kotlin.test.assertEquals(null, savedCoverCacheControl("/api/v1/series/A", komga))
         kotlin.test.assertEquals(null, savedCoverCacheControl("/api/v1/series/A/thumbnail", "max-age=0, private"))
         kotlin.test.assertEquals(null, savedCoverCacheControl("/api/v1/series/A/thumbnail", null))
+        // collection and read-list covers: Komga's two headers, the second "max-age=3600"
+        kotlin.test.assertEquals(
+            "max-age=0, private",
+            savedCoverCacheControl("/api/v1/collections/C/thumbnail", "$komga, max-age=3600, private"),
+        )
+        kotlin.test.assertEquals(
+            "max-age=0, private",
+            savedCoverCacheControl("/api/v1/readlists/R/thumbnail", "max-age=3600, private"),
+        )
     }
 
     @Test

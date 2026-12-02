@@ -745,11 +745,15 @@ private class OwnerUrls {
     suspend fun ofBook(id: KomgaBookId): String? = owners?.ofBook(id)?.url
 }
 
-/** Events about series, books and reading progress; a server's own matters (its task queue, its sessions) are not. */
+/**
+ * Events about series, books, reading progress and covers; a server's own matters (its task queue, its sessions) are
+ * not. Collection and read-list covers were left out, so one changed on a server that isn't shown stayed old on screen.
+ */
 private fun isAboutItems(event: KomgaEvent): Boolean = when (event) {
     is KomgaEvent.BookEvent, is KomgaEvent.SeriesEvent,
     is KomgaEvent.ReadProgressEvent, is KomgaEvent.ReadProgressSeriesEvent,
-    is KomgaEvent.ThumbnailBookEvent, is KomgaEvent.ThumbnailSeriesEvent -> true
+    is KomgaEvent.ThumbnailBookEvent, is KomgaEvent.ThumbnailSeriesEvent,
+    is KomgaEvent.ThumbnailCollectionEvent, is KomgaEvent.ThumbnailReadListEvent -> true
 
     else -> false
 }

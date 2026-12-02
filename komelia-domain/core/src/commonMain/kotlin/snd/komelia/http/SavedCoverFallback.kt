@@ -66,16 +66,21 @@ private fun isCoverPath(pathSegments: List<String>): Boolean {
 }
 
 /**
- * The Cache-Control a cover answer is saved with, or null to keep the server's. Komga sends
- * "max-age=0, must-revalidate, private"; "must-revalidate" forbids handing out a saved copy without asking the
- * server, even when the server can't be asked, so [SavedCoverFallback] would find nothing. It is dropped from cover
- * answers only; "max-age=0" stays, so while the server answers every cover is still checked with it each time.
+ * The Cache-Control a cover answer is saved with, or null to keep the server's. [cacheControl] is all of the answer's
+ * Cache-Control headers joined with commas. Komga sends "max-age=0, must-revalidate, private"; "must-revalidate"
+ * forbids handing out a saved copy without asking the server, even when the server can't be asked, so
+ * [SavedCoverFallback] would find nothing. It is dropped from cover answers only. Collection and read-list covers
+ * also come with a second header, "max-age=3600", which kept a changed cover old on screen for an hour, restarts
+ * included; so every cover is saved with "max-age=0" alone, and while the server answers each one is checked with it
+ * every time (a short "not changed" answer when it hasn't).
  * Used by the HTTP client's network interceptor (Android and desktop).
  */
 fun savedCoverCacheControl(encodedPath: String, cacheControl: String?): String? {
     if (cacheControl == null || !isCoverPath(encodedPath)) return null
-    val kept = cacheControl.split(',').map { it.trim() }
-        .filter { it.isNotEmpty() && !it.equals("must-revalidate", true) && !it.equals("proxy-revalidate", true) }
-    if (kept.size == cacheControl.split(',').count { it.isNotBlank() }) return null
-    return kept.joinToString(", ").ifEmpty { "max-age=0" }
+    val all = cacheControl.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val kept = all.filterNot {
+        it.equals("must-revalidate", true) || it.equals("proxy-revalidate", true) || it.startsWith("max-age", true)
+    }.distinctBy { it.lowercase() }
+    val saved = (listOf("max-age=0") + kept).joinToString(", ")
+    return if (saved == all.joinToString(", ")) null else saved
 }
