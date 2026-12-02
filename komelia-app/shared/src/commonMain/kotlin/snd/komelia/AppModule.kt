@@ -50,6 +50,7 @@ import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
 import snd.komelia.AppNotification
 import snd.komelia.api.LocalFirstBookApi
+import snd.komelia.api.LocalFirstSeriesApi
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.api.RemoteActuatorApi
 import snd.komelia.api.RemoteAnnouncementsApi
@@ -85,6 +86,7 @@ import snd.komelia.image.processing.CropBordersStep
 import snd.komelia.image.processing.ImageProcessingPipeline
 import snd.komelia.komga.api.KomgaApi
 import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.offline.OfflineDependencies
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.book.KomgaBookId
@@ -317,9 +319,11 @@ abstract class AppModule {
                         serverUrl = { connection.url },
                         komfMangaBaka = komfMangaBaka,
                         localBookApi = module.komgaApi.bookApi,
+                        localSeriesApi = module.komgaApi.seriesApi,
                         preferLocalContent = preferLocalContent,
                         useNewLookups = useNewLookups,
                         progressMirror = DeviceProgressMirror(module) { connection.user.value?.id },
+                        serverDownloads = { module.downloadsApiOf(connection.url)?.bookApi },
                     )
                 },
                 fromDevice = module.deviceApiOf,
@@ -353,6 +357,7 @@ abstract class AppModule {
                 serverUrl = { baseUrl.value },
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
+                localSeriesApi = offlineModule?.komgaApi?.seriesApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
                 progressMirror = progressMirror,
@@ -373,6 +378,7 @@ abstract class AppModule {
                 serverUrl = { baseUrl.value },
                 komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
+                localSeriesApi = offlineModule?.komgaApi?.seriesApi,
                 preferLocalContent = preferLocalContent,
                 useNewLookups = useNewLookups,
                 progressMirror = progressMirror,
@@ -554,9 +560,12 @@ abstract class AppModule {
         serverUrl: () -> String,
         komfMangaBaka: Flow<KomfMangaBakaClient?>,
         localBookApi: KomgaBookApi?,
+        /** fork: the device's series, for a series Komga deleted whose downloaded books are kept */
+        localSeriesApi: KomgaSeriesApi?,
         preferLocalContent: StateFlow<Boolean>,
         useNewLookups: StateFlow<Boolean>,
         progressMirror: ProgressMirror? = null,
+        serverDownloads: (suspend () -> KomgaBookApi?)? = null,
     ) = RemoteApi(
         actuatorApi = RemoteActuatorApi(komgaClientFactory.actuatorClient()),
         announcementsApi = RemoteAnnouncementsApi(komgaClientFactory.announcementClient()),
@@ -572,6 +581,7 @@ abstract class AppModule {
                 preferLocal = preferLocalContent,
                 notifications = appNotifications,
                 progressMirror = progressMirror,
+                serverDownloads = serverDownloads ?: { localBookApi },
             )
             else remote
         },
@@ -590,7 +600,9 @@ abstract class AppModule {
             serverUrl = serverUrl,
             onOldServer = { onOldServer(it) },
         ),
-        seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komfMangaBaka, komgaClientFactory.ktor()),
+        seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komfMangaBaka, komgaClientFactory.ktor()).let {
+            if (localSeriesApi != null) LocalFirstSeriesApi(it, localSeriesApi) else it
+        },
         settingsApi = RemoteSettingsApi(komgaClientFactory.settingsClient()),
         tasksApi = RemoteTaskApi(komgaClientFactory.taskClient()),
         userApi = RemoteUserApi(komgaClientFactory.userClient()),

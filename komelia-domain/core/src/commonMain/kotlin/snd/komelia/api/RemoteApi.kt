@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import snd.komelia.komga.api.KomgaApi
 import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komga.client.KomgaClientFactory
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.sse.KomgaSSESession
@@ -32,7 +33,7 @@ data class RemoteApi(
     override val libraryApi: RemoteLibraryApi,
     override val readListApi: RemoteReadListApi,
     override val referentialApi: RemoteReferentialApi,
-    override val seriesApi: RemoteSeriesApi,
+    override val seriesApi: KomgaSeriesApi,
     override val settingsApi: RemoteSettingsApi,
     override val tasksApi: RemoteTaskApi,
     override val userApi: RemoteUserApi,

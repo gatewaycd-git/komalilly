@@ -181,9 +181,34 @@ class LocalFirstBookApiTest {
     }
 
     @Test
-    fun deletedDownloadStreamsFromTheServer() {
+    fun downloadKomgaMarksUnavailableReadsTheDeviceFile() {
+        // Komga's "Unavailable": its file is gone, so the downloaded one is read even without "prefer downloaded"
+        preferLocal.value = false
         downloaded(deleted = true)
-        assertEquals("remote", pageSource())
+        assertEquals("local", pageSource())
+    }
+
+    @Test
+    fun downloadGoneFromTheServerTakesItsDetailsFromTheDevice() = runBlocking {
+        downloaded(remoteUnavailable = true)
+        api.getOne(bookId)
+        assertEquals(listOf("getOne"), local.calls)
+        assertTrue(remote.calls.isEmpty())
+    }
+
+    @Test
+    fun downloadGoneFromTheServerKeepsProgressOffTheServer() = runBlocking {
+        downloaded(remoteUnavailable = true)
+        api.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = 2))
+        api.deleteReadProgress(bookId)
+        assertTrue(remote.calls.isEmpty())
+    }
+
+    @Test
+    fun bookStillOnTheServerTakesItsDetailsFromThere() = runBlocking {
+        downloaded()
+        api.getOne(bookId)
+        assertEquals(listOf("getOne"), remote.calls)
         assertTrue(local.calls.isEmpty())
     }
 

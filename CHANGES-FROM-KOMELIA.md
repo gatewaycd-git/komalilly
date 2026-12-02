@@ -1026,6 +1026,17 @@ automated tests, they are named. These are the changes made leading up to versio
   filtered out (`isAboutItems` in `AppModule.kt`). Komga also sends those two kinds of cover with a second header,
   "max-age=3600", which let the old one be reused for an hour, restarts included; covers are now saved with
   "max-age=0" alone, so they're checked with the server every time like the others (`savedCoverCacheControl`).
+- **A downloaded book stays readable when Komga loses it.** While Komga marks it "Unavailable" (its file gone, the
+  trash not yet emptied), the book page now offers Read, reading the downloaded file even without "Prefer downloaded
+  copies", and no longer offers to download it again (`BookScreenContent.kt`, `LocalFirstBookApi.kt`). Once the trash
+  is emptied, the book's details, cover, previous/next book and progress come from the device instead of asking Komga,
+  which only answered "not found" (or an error, for previous/next), so Read ended at "This isn't on the server any
+  more"; progress is kept on the device alone (`LocalFirstBookApi.kt`). Its series, also gone from Komga, opens from
+  the device's copy, with its cover, marked Unavailable, and lists the books still downloaded here
+  (`LocalFirstSeriesApi.kt`, `SeriesBooksState.kt`; `getDownloadedBookList` asks that server's own downloads when
+  Komga lists none, as the shown server's account can't see another server's libraries). A cover Komga answers with
+  "not found" keeps the copy saved before, and error answers are never saved over a cover (`SavedCoverFallback.kt`).
+  Tested on the 7-inch emulator with a second server: Unavailable, then deleted, then read and opened by series.
 - **Find details, step 1: sources and settings.** A new module
   (`komelia-domain/finder`) asks AniList, MangaUpdates and ComicVine for series, all at once; one that is down,
   slow or refusing never holds up the others. Each request waits its turn under the source's limits

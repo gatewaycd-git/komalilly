@@ -2,19 +2,26 @@
 package snd.komelia.api
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookPage
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
+import snd.komga.client.book.KomgaBookSearch
 import snd.komga.client.book.R2Progression
 import snd.komga.client.book.R2Positions
 import snd.komga.client.book.WPPublication
+import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.Page
+import snd.komga.client.readlist.KomgaReadList
 import kotlin.coroutines.cancellation.CancellationException
 
 private val logger = KotlinLogging.logger { }
@@ -35,6 +42,11 @@ class LocalFirstBookApi(
     private val notifications: AppNotifications? = null,
     /** fork: the device's copy of a kept book's progress, updated after Komga's (see [ProgressMirror]) */
     private val progressMirror: ProgressMirror? = null,
+    /**
+     * fork: this server's downloads, read as its own account (another server's books aren't in the shown server's
+     * account's libraries); [local] when there is no other
+     */
+    private val serverDownloads: suspend () -> KomgaBookApi? = { local },
 ) : KomgaBookApi by remote {
     private val localReadFailures = MutableStateFlow<Set<KomgaBookId>>(emptySet())
 
@@ -60,27 +72,117 @@ class LocalFirstBookApi(
             { remote.getBookEpubResource(bookId, resourceName) }
         )
 
+    /**
+     * fork: a downloaded book Komga no longer has (its trash emptied) is still read from the device: its details come
+     * from the device's copy, where asking Komga would only say "not found" and the reader could not open it.
+     */
+    override suspend fun getOne(bookId: KomgaBookId): KomeliaBook =
+        fromDeviceWhenGone(bookId, { local.getOne(bookId) }, { remote.getOne(bookId) })
+
+    // the reader asks these too; Komga answers them for a book it deleted with "not found" or a server error
+    override suspend fun getBookSiblingPrevious(bookId: KomgaBookId): KomeliaBook? =
+        fromDeviceWhenGone(bookId, { local.getBookSiblingPrevious(bookId) }, { remote.getBookSiblingPrevious(bookId) })
+
+    override suspend fun getBookSiblingNext(bookId: KomgaBookId): KomeliaBook? =
+        fromDeviceWhenGone(bookId, { local.getBookSiblingNext(bookId) }, { remote.getBookSiblingNext(bookId) })
+
+    // the device keeps the cover of each downloaded book
+    override suspend fun getDefaultThumbnail(bookId: KomgaBookId): ByteArray? =
+        fromDeviceWhenGone(bookId, { local.getDefaultThumbnail(bookId) }, { remote.getDefaultThumbnail(bookId) })
+
+    override suspend fun getReadiumProgression(bookId: KomgaBookId): R2Progression? =
+        fromDeviceWhenGone(bookId, { local.getReadiumProgression(bookId) }, { remote.getReadiumProgression(bookId) })
+
+    override suspend fun getAllReadListsByBook(bookId: KomgaBookId): List<KomgaReadList> =
+        fromDeviceWhenGone(bookId, { local.getAllReadListsByBook(bookId) }, { remote.getAllReadListsByBook(bookId) })
+
+    /**
+     * fork: when Komga lists nothing, the books downloaded here that match: a series Komga deleted still lists the
+     * books kept on this device (its page asks for its downloads, see SeriesBooksState).
+     */
+    override suspend fun getDownloadedBookList(
+        search: KomgaBookSearch,
+        pageRequest: KomgaPageRequest?,
+    ): Page<KomeliaBook> {
+        val listed = remote.getDownloadedBookList(search, pageRequest)
+        if (listed.content.isNotEmpty() || (pageRequest?.pageIndex ?: 0) > 0) return listed
+        val kept = try {
+            val downloads = serverDownloads() ?: return listed
+            downloads.getDownloadedBookList(search, pageRequest)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Couldn't list the books downloaded here" }
+            return listed
+        }
+        return if (kept.content.isEmpty()) listed else kept
+    }
+
+    /** The device answers for a downloaded book Komga no longer has; otherwise Komga, as before. */
+    private suspend fun <T> fromDeviceWhenGone(
+        bookId: KomgaBookId,
+        deviceCall: suspend () -> T,
+        serverCall: suspend () -> T,
+    ): T {
+        if (keptOnlyHere(bookId)) return deviceCall()
+        return try {
+            serverCall()
+        } catch (e: ClientRequestException) {
+            // the device may not have heard yet that the book is gone
+            if (e.response.status != HttpStatusCode.NotFound || keptCopy(bookId) == null) throw e
+            deviceCall()
+        }
+    }
+
     override suspend fun markReadProgress(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
-        remote.markReadProgress(bookId, request)
+        toServerUnlessGone(bookId) { remote.markReadProgress(bookId, request) }
         mirror(bookId) { it.marked(bookId, request) }
     }
 
     override suspend fun updateReadiumProgression(bookId: KomgaBookId, progression: R2Progression) {
-        remote.updateReadiumProgression(bookId, progression)
+        toServerUnlessGone(bookId) { remote.updateReadiumProgression(bookId, progression) }
         mirror(bookId) { it.progression(bookId, progression) }
     }
 
     override suspend fun deleteReadProgress(bookId: KomgaBookId) {
-        remote.deleteReadProgress(bookId)
+        toServerUnlessGone(bookId) { remote.deleteReadProgress(bookId) }
         mirror(bookId) { it.deleted(bookId) }
     }
+
+    /**
+     * fork: progress of a downloaded book Komga no longer has is kept on the device only (see [mirror]); Komga would
+     * refuse it with "not found", and that failed the reader's every page turn.
+     */
+    private suspend fun toServerUnlessGone(bookId: KomgaBookId, call: suspend () -> Unit) {
+        if (keptOnlyHere(bookId)) return
+        try {
+            call()
+        } catch (e: ClientRequestException) {
+            if (e.response.status != HttpStatusCode.NotFound || keptCopy(bookId) == null) throw e
+            logger.info { "Book $bookId is gone from the server; its progress is kept on this device only" }
+        }
+    }
+
+    /** The downloaded copy of [bookId], if there is one on this device. */
+    private suspend fun keptCopy(bookId: KomgaBookId) = try {
+        offlineBookRepository.find(bookId)?.takeIf { it.fileDownloaded }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logger.warn(e) { "Failed to look up offline book $bookId" }
+        null
+    }
+
+    /** Downloaded, and already known to be gone from the server. */
+    private suspend fun keptOnlyHere(bookId: KomgaBookId) = keptCopy(bookId)?.remoteUnavailable == true
 
     /** After Komga took the change: the same on the device, for a book kept there. Never fails the call. */
     private suspend fun mirror(bookId: KomgaBookId, call: suspend (ProgressMirror) -> Unit) {
         val mirror = progressMirror ?: return
         try {
             val kept = offlineBookRepository.find(bookId) ?: return
-            if (!kept.deleted) call(mirror)
+            // fork: a downloaded book keeps its progress here even when Komga marks it Unavailable
+            if (kept.fileDownloaded || !kept.deleted) call(mirror)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -103,8 +205,9 @@ class LocalFirstBookApi(
             logger.warn(e) { "Failed to look up offline book $bookId" }
             null
         } ?: return false
-        if (offlineBook.deleted || !offlineBook.fileDownloaded) return false
-        return preferLocal.value || offlineBook.remoteUnavailable
+        if (!offlineBook.fileDownloaded) return false
+        // fork: "deleted" is Komga's Unavailable (its file is gone): the downloaded file is then the only one there is
+        return preferLocal.value || offlineBook.remoteUnavailable || offlineBook.deleted
     }
 
     private suspend fun <T> localOrRemote(

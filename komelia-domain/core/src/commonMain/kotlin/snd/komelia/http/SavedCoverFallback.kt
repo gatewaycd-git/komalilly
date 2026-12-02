@@ -6,7 +6,9 @@ import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.call.HttpClientCall
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
@@ -28,7 +30,10 @@ val SavedCoverFallback = createClientPlugin("SavedCoverFallback") {
 
         val failure: Throwable = try {
             val call = proceed(request)
-            if (call.response.status.value < 500) return@on call
+            val status = call.response.status
+            // fork: "not found" is the item itself gone (a downloaded book Komga deleted): its last cover stays
+            if (status == HttpStatusCode.NotFound) return@on savedCopy(request) ?: call
+            if (status.value < 500) return@on call
             ServerResponseException(call.response, "")
         } catch (e: CancellationException) {
             throw e
@@ -38,18 +43,22 @@ val SavedCoverFallback = createClientPlugin("SavedCoverFallback") {
             e
         }
 
-        request.headers.remove(HttpHeaders.CacheControl)
-        request.headers.append(HttpHeaders.CacheControl, CACHE_ONLY)
-        val saved: HttpResponse? = try {
-            proceed(request).response.takeIf { it.status.value in 200..299 }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // not in the cache (OkHttp answers 504): fall through to the original error
-            null
-        }
-        saved?.call ?: throw failure
+        savedCopy(request) ?: throw failure
     }
+}
+
+/** The cover the cache holds for [request], however old; null when it has none (OkHttp answers 504). */
+private suspend fun Send.Sender.savedCopy(request: HttpRequestBuilder): HttpClientCall? {
+    request.headers.remove(HttpHeaders.CacheControl)
+    request.headers.append(HttpHeaders.CacheControl, CACHE_ONLY)
+    val saved: HttpResponse? = try {
+        proceed(request).response.takeIf { it.status.value in 200..299 }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+    return saved?.call
 }
 
 private const val CACHE_ONLY = "only-if-cached, max-stale=2147483647"
@@ -73,10 +82,14 @@ private fun isCoverPath(pathSegments: List<String>): Boolean {
  * also come with a second header, "max-age=3600", which kept a changed cover old on screen for an hour, restarts
  * included; so every cover is saved with "max-age=0" alone, and while the server answers each one is checked with it
  * every time (a short "not changed" answer when it hasn't).
+ * Error answers for covers are saved with "no-store", so they never replace a saved cover.
  * Used by the HTTP client's network interceptor (Android and desktop).
  */
-fun savedCoverCacheControl(encodedPath: String, cacheControl: String?): String? {
-    if (cacheControl == null || !isCoverPath(encodedPath)) return null
+fun savedCoverCacheControl(encodedPath: String, cacheControl: String?, status: Int = 200): String? {
+    if (!isCoverPath(encodedPath)) return null
+    // an error answer (a deleted item's "not found") is never saved: it would replace the cover kept from before
+    if (status !in 200..399) return "no-store"
+    if (cacheControl == null) return null
     val all = cacheControl.split(',').map { it.trim() }.filter { it.isNotEmpty() }
     val kept = all.filterNot {
         it.equals("must-revalidate", true) || it.equals("proxy-revalidate", true) || it.startsWith("max-age", true)

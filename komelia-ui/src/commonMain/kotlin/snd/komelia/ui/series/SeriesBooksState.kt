@@ -216,6 +216,8 @@ class SeriesBooksState(
         }
         val series = series.filterNotNull().first()
         return allOfBooks {
+            // fork: the library too, so a gone series' downloads are looked up with the right server
+            if (series.deleted) inLibraries(listOf(series.libraryId))
             seriesId { isEqualTo(series.id) }
             filter.addConditionTo(this)
         }
@@ -245,7 +247,9 @@ class SeriesBooksState(
         condition: BookConditionBuilder,
         pageRequest: KomgaPageRequest,
     ): Page<KomeliaBook> {
-        if (libraries != null) {
+        // fork: a series Komga no longer has (served from the device) lists the books downloaded here
+        val goneSeries = libraries == null && series.value?.deleted == true
+        if (libraries != null || goneSeries) {
             return bookApi.getDownloadedBookList(
                 search = KomgaBookSearch(
                     condition = filter.withExtraConditions(condition.toBookCondition()),

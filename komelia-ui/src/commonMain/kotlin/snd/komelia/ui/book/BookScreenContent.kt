@@ -357,7 +357,9 @@ internal fun BookMainInfo(
         ) {
             val offlineAvailable = LocalOfflineAvailable.current
 
-            if (!book.deleted && !library.unavailable) {
+            // fork: a book Komga marks Unavailable (its file gone) still reads from its downloaded copy
+            val readable = !book.deleted || isLocalCopy == true
+            if (readable && !library.unavailable) {
                 if (isUnavailableOffline(book)) {
                     Text(
                         unavailableCaption(),
@@ -379,7 +381,7 @@ internal fun BookMainInfo(
                 // fork: a local book is its own file: nothing to download or delete
                 val local = isLocalLibrary(book.libraryId)
                 val needsDownload = !book.downloaded || book.isLocalFileOutdated
-                val canDownload = offlineAvailable && !local && !serverUnreachable
+                val canDownload = offlineAvailable && !local && !serverUnreachable && !book.deleted
                 if (canDownload && needsDownload) {
                     DownloadButton(book, onDownload)
                 }

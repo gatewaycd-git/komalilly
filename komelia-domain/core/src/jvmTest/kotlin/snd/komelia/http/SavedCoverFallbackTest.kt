@@ -26,7 +26,8 @@ class SavedCoverFallbackTest {
         .addNetworkInterceptor { chain ->
             val response = chain.proceed(chain.request())
             val path = chain.request().url.encodedPath
-            when (val cacheControl = savedCoverCacheControl(path, response.header("Cache-Control"))) {
+            val serverCacheControl = response.headers("Cache-Control").joinToString(", ").ifEmpty { null }
+            when (val cacheControl = savedCoverCacheControl(path, serverCacheControl, response.code)) {
                 null -> response
                 else -> response.newBuilder().header("Cache-Control", cacheControl).build()
             }
@@ -105,9 +106,20 @@ class SavedCoverFallbackTest {
     }
 
     @Test
-    fun `not-found and other client errors are passed on, not replaced by an old cover`() = runTest {
+    fun `an item gone from the server keeps its saved cover`() = runTest {
+        // a downloaded book Komga deleted: still listed, its cover answered "not found"
         client.get(coverUrl).bodyAsBytes()
         status = 404
+        assertContentEquals(cover, client.get(coverUrl).bodyAsBytes())
+    }
+
+    @Test
+    fun `not found without a saved cover, and other client errors, are passed on`() = runTest {
+        status = 404
+        assertFailsWith<io.ktor.client.plugins.ClientRequestException> { client.get(coverUrl) }
+        status = 200
+        client.get(coverUrl).bodyAsBytes()
+        status = 403
         assertFailsWith<io.ktor.client.plugins.ClientRequestException> { client.get(coverUrl) }
     }
 

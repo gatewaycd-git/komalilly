@@ -242,7 +242,7 @@ class AndroidAppModule(
                 val path = chain.request().url.encodedPath
                 // all of them: Komga sends two for collection and read-list covers
                 val serverCacheControl = response.headers("Cache-Control").joinToString(", ").ifEmpty { null }
-                when (val cacheControl = savedCoverCacheControl(path, serverCacheControl)) {
+                when (val cacheControl = savedCoverCacheControl(path, serverCacheControl, response.code)) {
                     null -> response
                     else -> response.newBuilder().header("Cache-Control", cacheControl).build()
                 }
