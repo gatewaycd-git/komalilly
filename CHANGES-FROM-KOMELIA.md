@@ -446,7 +446,7 @@ automated tests, they are named. These are the changes made leading up to versio
   row gives the search box its full width; before, it shared the space with the Series | Books chips and left the
   half it couldn't use empty at the end of the row (tablet landscape).
 - **Removing a folder of libraries can't delete books**: on Android, removing a folder of libraries (first build,
-  86eec9f0) deleted some of its book files. The guard that refuses deleting inside a local library didn't recognise
+  f722af31) deleted some of its book files. The guard that refuses deleting inside a local library didn't recognise
   files inside a library that is itself a folder within the picked folder (their addresses continue with an encoded
   "%2F", not "/"). Now three checks: the guard understands encoded separators, it also covers folders of libraries,
   and a local library's book never asks for its file to be deleted at all. A scan that can't list the folder of
