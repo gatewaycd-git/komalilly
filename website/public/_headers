@@ -4,3 +4,5 @@
   Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+  # no-transform: Cloudflare leaves the pages as they are (it would otherwise add its Web Analytics script)
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
