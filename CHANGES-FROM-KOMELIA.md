@@ -7,7 +7,7 @@ automated tests, they are named. These are the changes made leading up to versio
 
 - **A privacy policy of Komalilly's own** (`PRIVACY_POLICY.MD`, replacing Komelia's): what goes to your Komga servers,
   plain http, what Find details sends to AniList, MangaUpdates and ComicVine (not in the F-Droid build), what stays on
-  the device and that nothing is backed up or reported. Named: justatheory.me LLC.
+  the device and that nothing is backed up or reported. Named: justatheory.me llc.
 - **Release builds are signed with Komalilly's own key** when Gradle is given the signing settings file
   (`komalilly.signing`; the key and its passwords stay outside the repo). Settings that are missing, incomplete or name
   a key file that isn't there stop the build with a plain message; without them the APK is unsigned, as before. The

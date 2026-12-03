@@ -2,7 +2,7 @@
 
 Last updated: 2 December 2026
 
-Komalilly is a free, open-source reader for comics, manga and books, made by justatheory.me LLC ("we"). This policy
+Komalilly is a free, open-source reader for comics, manga and books, made by justatheory.me llc ("we"). This policy
 covers the Komalilly apps for Android, Windows and Linux, from any source: Google Play, F-Droid, or a download from
 the project's own pages.
 
