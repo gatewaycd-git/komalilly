@@ -81,6 +81,15 @@ Then choose app build option:
 - `./gradlew :androidDebug` output in `./komelia-app/androidApp/build/outputs/apk/debug`
 - `./gradlew :androidRelease` output in `./komelia-app/androidApp/build/outputs/apk/release`
 
+A release build is signed only when Gradle is told where the signing settings are: `-Pkomalilly.signing=<file>` (or
+`komalilly.signing=<file>` in your own `~/.gradle/gradle.properties`, or the environment variable `KOMALILLY_SIGNING`).
+The file holds `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; keep it, and the key, outside the repo.
+Without it the release APK is left unsigned.
+
+Komalilly's own APKs are signed with the certificate whose SHA-256 fingerprint is
+`F8:A7:20:87:E2:CA:5E:05:E4:D4:05:AB:FB:9C:7D:AE:F5:42:07:88:72:27:1C:90:65:BC:33:B5:F8:84:15:8A`
+(`apksigner verify --print-certs <apk>` shows it). F-Droid and Google Play sign with keys of their own.
+
 
 ### Komf web UI (Wasm)
 run `./gradlew :komfWebUI` output will be in `./build/komf-webui`

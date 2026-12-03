@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Release builds are signed with Komalilly's own key** when Gradle is given the signing settings file
+  (`komalilly.signing`; the key and its passwords stay outside the repo). Settings that are missing, incomplete or name
+  a key file that isn't there stop the build with a plain message; without them the APK is unsigned, as before. The
+  certificate's fingerprint is in README.md, "Android app".
 - **A book can't run anything or reach the internet.** An EPUB's own scripts ran in both readers, could call the
   reader's functions and load whatever they liked, as pictures, frames and links could too: on Android what the app
   refused was fetched by the browser itself (Komelia's). The reader page now has a content security policy (only its

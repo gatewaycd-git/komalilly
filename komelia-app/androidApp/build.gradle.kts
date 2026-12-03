@@ -1,4 +1,5 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.extraProperties
 
@@ -69,8 +70,35 @@ val androidVariant = runCatching {
     )
 }.getOrDefault(AndroidVariant.STANDALONE)
 
+// fork: the release signing key. It never enters the repo: the Gradle property or environment variable
+// komalilly.signing / KOMALILLY_SIGNING names a properties file kept with the key (storeFile, storePassword, keyAlias,
+// keyPassword; a relative storeFile is next to that file). Not set: the release APK is left unsigned, as before.
+// Set but unusable: the build stops and says why, rather than quietly shipping an unsigned or debug-signed APK.
+val releaseSigning: Properties? = run {
+    val path = (project.findProperty("komalilly.signing") as String?) ?: System.getenv("KOMALILLY_SIGNING")
+    if (path.isNullOrBlank()) return@run null
+    val file = File(path.trim().trim('"'))
+    if (!file.isFile) throw GradleException("Signing settings not found at $file (from komalilly.signing).")
+    val props = Properties().apply { file.inputStream().use { load(it) } }
+    val missing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        .filter { props.getProperty(it).isNullOrBlank() }
+    if (missing.isNotEmpty()) throw GradleException("Signing settings in $file lack: ${missing.joinToString()}.")
+    val store = File(props.getProperty("storeFile")).let { if (it.isAbsolute) it else File(file.parentFile, it.path) }
+    if (!store.isFile) throw GradleException("The key file named in $file isn't there: $store")
+    props.setProperty("storeFile", store.absolutePath)
+    props
+}
+
 android {
     namespace = "io.github.snd_r.komelia"
+    releaseSigning?.let { props ->
+        signingConfigs.create("release") {
+            storeFile = File(props.getProperty("storeFile"))
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
+        }
+    }
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     val manifestFile = when (androidVariant) {
@@ -128,6 +156,7 @@ android {
     }
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
 
