@@ -1,0 +1,6 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia). Response headers for Cloudflare Pages (other hosts
+# ignore this file): the site runs no scripts and loads nothing from elsewhere.
+/*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

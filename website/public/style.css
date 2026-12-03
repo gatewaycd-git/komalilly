@@ -1,0 +1,30 @@
+/* Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+   komalilly.app: the colours and type of the project dashboard, light and dark by the visitor's system. */
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(/fonts/literata-semibold.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#eef5f0,#101512);--side:light-dark(#e2eee6,#151c17);--card:light-dark(#fbfefc,#19211c);--ink:light-dark(#15211a,#e7f0ea);--mut:light-dark(#516057,#9fb0a5);--line:light-dark(#cfddd4,#2c3830);--lily:#79a68a;--deep:light-dark(#2f6e4b,#9ed1b2);--tint:light-dark(#d7e9dd,#22352a);--bd:light-dark(#9c3550,#f2b3c1);--bt:light-dark(#fae6ea,#3a232a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+h1,h2,.brand b{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}h2{font-size:22px;margin:30px 0 8px}h3{font-size:17px;margin:22px 0 6px}
+p{margin:8px 0}ul{padding-left:22px;margin:8px 0}li{margin:6px 0}a{color:var(--deep)}
+code{background:var(--tint);padding:1px 6px;border-radius:5px;font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+header{background:var(--side);border-bottom:1px solid var(--line)}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}.brand .mark{width:40px;height:40px;flex:none}.brand b{font-size:22px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:7px 14px;border-radius:10px;text-decoration:none;color:inherit;font-weight:600}
+nav a:hover{background:var(--tint)}nav a[aria-current=page]{background:var(--lily);color:#0d1a12}
+main{padding:40px 0 64px}
+.hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;align-items:center;margin:0 0 30px}.hero .mark{width:120px;height:120px}
+.lead{color:var(--mut);font-size:18px;margin:12px 0 0;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:0 0 16px}
+.card h2{margin-top:0}.card>h3:first-child{margin-top:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 16px}.g2>.card{margin:0}
+.g2 .card{border-left:4px solid var(--lily)}
+.note{background:var(--bt);border-color:transparent}.note h2{color:var(--bd)}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:14px;font-weight:600;background:var(--tint);color:var(--deep)}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px clamp(18px,4vw,40px) 30px;max-width:78ch}
+.doc h1{margin-bottom:10px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer .wrap{padding-top:20px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:6px 22px}
+@media(max-width:700px){.g2{grid-template-columns:1fr}.hero{grid-template-columns:1fr;gap:16px}.hero .mark{width:84px;height:84px}}

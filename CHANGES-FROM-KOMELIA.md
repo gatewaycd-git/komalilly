@@ -5,6 +5,8 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A home page for komalilly.app** (`website/`): static, no scripts, in the dashboard's colours, light or dark; its
+  privacy page is made from `PRIVACY_POLICY.MD` by `website/build.py`, so the two can't differ.
 - **A privacy policy of Komalilly's own** (`PRIVACY_POLICY.MD`, replacing Komelia's): what goes to your Komga servers,
   plain http, what Find details sends to AniList, MangaUpdates and ComicVine (not in the F-Droid build), what stays on
   the device and that nothing is backed up or reported. Named: justatheory.me llc.

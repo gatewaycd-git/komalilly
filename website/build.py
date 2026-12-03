@@ -1,0 +1,141 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Builds komalilly.app into website/public: the home page, and the privacy page made from PRIVACY_POLICY.MD so the
+# two never differ. Plain Python, nothing to install: python website/build.py (from anywhere). Run it after changing
+# the policy or the pages below, and commit what it writes.
+import html
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+OUT = HERE / "public"
+CONTACT = "gatewaycd@justatheory.me"
+OWNER = "justatheory.me llc"
+
+
+def inline(text):
+    """Markdown inline marks used in the policy: code, bold, links. Everything else is plain text."""
+    text = html.escape(text, quote=False)
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', text)
+
+
+def markdown(source):
+    """The small part of Markdown the policy uses: headings, paragraphs, '- ' lists (continued by indented lines)."""
+    out, para, items = [], [], []
+
+    def flush():
+        if para:
+            out.append(f"<p>{inline(' '.join(para))}</p>")
+            para.clear()
+        if items:
+            out.append("<ul>" + "".join(f"<li>{inline(i)}</li>" for i in items) + "</ul>")
+            items.clear()
+
+    for line in source.splitlines():
+        heading = re.match(r"(#{1,3}) (.+)", line)
+        if heading:
+            flush()
+            level = len(heading[1])
+            out.append(f"<h{level}>{inline(heading[2])}</h{level}>")
+        elif line.startswith("- "):
+            if para:
+                flush()
+            items.append(line[2:].strip())
+        elif line.startswith("  ") and items and line.strip():
+            items[-1] += " " + line.strip()
+        elif not line.strip():
+            flush()
+        else:
+            if items:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out)
+
+
+def page(title, current, body, description):
+    mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
+    links = [("/", "Home"), ("/privacy/", "Privacy")]
+    nav = "".join(
+        f'<a href="{href}"{" aria-current=page" if href == current else ""}>{label}</a>' for href, label in links
+    )
+    return f"""<!DOCTYPE html>
+<!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia). Made by website/build.py: edit that, not this. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(description)}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/">{mark}<b>Komalilly</b></a><nav>{nav}</nav></div></header>
+<main><div class="wrap">
+{body}
+</div></main>
+<footer><div class="wrap"><span>© 2026 {OWNER}</span><a href="/privacy/">Privacy policy</a>
+<a href="mailto:{CONTACT}">{CONTACT}</a><span>Built on <a href="https://github.com/Snd-R/Komelia">Komelia</a> by Snd-R</span></div></footer>
+</body>
+</html>
+"""
+
+
+HOME = """<div class="hero">{mark}<div><h1>A reader for comics, manga and books</h1>
+<p class="lead">Komalilly reads your <a href="https://komga.org">Komga</a> libraries, keeps what you download readable
+offline, and reads folders of files on the device itself, with no server at all.</p></div></div>
+
+<div class="g2">
+<div class="card"><h3>Read</h3><p>Comics and manga page by page or as one long strip; EPUB books in two readers; PDF
+and folders of pictures.</p></div>
+<div class="card"><h3>All your servers</h3><p>Every Komga server you use, signed in at once: Home and Browse show them
+together, and reading progress stays in step with each.</p></div>
+<div class="card"><h3>Offline</h3><p>Download single books or whole series. When a server stops answering, the app
+carries on with what is on the device and sends your progress back later.</p></div>
+<div class="card"><h3>Local libraries</h3><p>Pick a folder and its series and books show up next to Komga's, read in
+place: never copied, moved or deleted.</p></div>
+<div class="card"><h3>Find details</h3><p>Look up a series on AniList, MangaUpdates or ComicVine and save what you
+choose. Off until you switch it on; not in the F-Droid build.</p></div>
+<div class="card"><h3>Your look</h3><p>Light, dark and black themes, palettes, typefaces, cover sizes and badges.</p>
+</div>
+</div>
+
+<div class="card note"><h2>Not released yet</h2><p>Komalilly is being readied for its first version, 1.0.0. It will
+come to Google Play and F-Droid, with downloads for Android, Windows and Linux. This page will say when.</p></div>
+
+<div class="card"><h2>Free, and nothing collected</h2><p>No account, no ads, no tracking, no analytics. The app talks
+only to the servers and services you choose; the <a href="/privacy/">privacy policy</a> says exactly what goes
+where.</p></div>
+
+<div class="card"><h2>Where it comes from</h2><p>Komalilly is a fork of <a href="https://github.com/Snd-R/Komelia">Komelia</a>
+by Snd-R, made from its release 0.20.0 and distributed under the same Apache License 2.0. It is not affiliated with or
+endorsed by the Komelia or Komga projects.</p></div>"""
+
+
+def main():
+    policy = (REPO / "PRIVACY_POLICY.MD").read_text(encoding="utf-8")
+    if not policy.lstrip().startswith("# "):
+        sys.exit("PRIVACY_POLICY.MD should start with its '# ' title; nothing was written.")
+    mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
+    pages = {
+        OUT / "index.html": page(
+            "Komalilly: a reader for comics, manga and books", "/", HOME.replace("{mark}", mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)")),
+            "Komalilly reads Komga libraries, downloads for offline reading, and local folders of comics, manga and books.",
+        ),
+        OUT / "privacy" / "index.html": page(
+            "Komalilly privacy policy", "/privacy/", f'<article class="doc">\n{markdown(policy)}\n</article>',
+            "What Komalilly sends where, and what stays on your device.",
+        ),
+    }
+    for path, text in pages.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        print("wrote", path.relative_to(REPO))
+
+
+if __name__ == "__main__":
+    main()
