@@ -56,11 +56,12 @@ def markdown(source):
     return "\n".join(out)
 
 
-def page(title, current, body, description):
+def page(title, current, body, description, root):
+    """root: the way back to the site's top from this page ("" or "../"), so the files work opened from a folder too."""
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
-    links = [("/", "Home"), ("/privacy/", "Privacy")]
+    links = [("index.html", "Home"), ("privacy/index.html", "Privacy")]
     nav = "".join(
-        f'<a href="{href}"{" aria-current=page" if href == current else ""}>{label}</a>' for href, label in links
+        f'<a href="{root}{href}"{" aria-current=page" if href == current else ""}>{label}</a>' for href, label in links
     )
     return f"""<!DOCTYPE html>
 <!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia). Made by website/build.py: edit that, not this. -->
@@ -70,15 +71,15 @@ def page(title, current, body, description):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description)}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="/">{mark}<b>Komalilly</b></a><nav>{nav}</nav></div></header>
+<header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><nav>{nav}</nav></div></header>
 <main><div class="wrap">
 {body}
 </div></main>
-<footer><div class="wrap"><span>© 2026 {OWNER}</span><a href="/privacy/">Privacy policy</a>
+<footer><div class="wrap"><span>© 2026 {OWNER}</span><a href="{root}privacy/index.html">Privacy policy</a>
 <a href="mailto:{CONTACT}">{CONTACT}</a><span>Built on <a href="https://github.com/Snd-R/Komelia">Komelia</a> by Snd-R</span></div></footer>
 </body>
 </html>
@@ -108,7 +109,7 @@ choose. Off until you switch it on; not in the F-Droid build.</p></div>
 come to Google Play and F-Droid, with downloads for Android, Windows and Linux. This page will say when.</p></div>
 
 <div class="card"><h2>Free, and nothing collected</h2><p>No account, no ads, no tracking, no analytics. The app talks
-only to the servers and services you choose; the <a href="/privacy/">privacy policy</a> says exactly what goes
+only to the servers and services you choose; the <a href="privacy/index.html">privacy policy</a> says exactly what goes
 where.</p></div>
 
 <div class="card"><h2>Where it comes from</h2><p>Komalilly is a fork of <a href="https://github.com/Snd-R/Komelia">Komelia</a>
@@ -123,12 +124,14 @@ def main():
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
     pages = {
         OUT / "index.html": page(
-            "Komalilly: a reader for comics, manga and books", "/", HOME.replace("{mark}", mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)")),
+            "Komalilly: a reader for comics, manga and books", "index.html", HOME.replace("{mark}", mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)")),
             "Komalilly reads Komga libraries, downloads for offline reading, and local folders of comics, manga and books.",
+            "",
         ),
         OUT / "privacy" / "index.html": page(
-            "Komalilly privacy policy", "/privacy/", f'<article class="doc">\n{markdown(policy)}\n</article>',
+            "Komalilly privacy policy", "privacy/index.html", f'<article class="doc">\n{markdown(policy)}\n</article>',
             "What Komalilly sends where, and what stays on your device.",
+            "../",
         ),
     }
     for path, text in pages.items():

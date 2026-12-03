@@ -1,6 +1,6 @@
 /* Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
    komalilly.app: the colours and type of the project dashboard, light and dark by the visitor's system. */
-@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(/fonts/literata-semibold.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(fonts/literata-semibold.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#eef5f0,#101512);--side:light-dark(#e2eee6,#151c17);--card:light-dark(#fbfefc,#19211c);--ink:light-dark(#15211a,#e7f0ea);--mut:light-dark(#516057,#9fb0a5);--line:light-dark(#cfddd4,#2c3830);--lily:#79a68a;--deep:light-dark(#2f6e4b,#9ed1b2);--tint:light-dark(#d7e9dd,#22352a);--bd:light-dark(#9c3550,#f2b3c1);--bt:light-dark(#fae6ea,#3a232a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
