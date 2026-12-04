@@ -5,6 +5,17 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Tests for the busiest screens' view models** (`komelia-ui/src/jvmTest/kotlin/snd/komelia/ui/vm/`): Home (13),
+  the main screen (15), Browse's library page (9), the series page (13) and sign-in (10), on stand-ins for Komga
+  and the settings (`Store.kt`, `TestData.kt`). Each was checked to fail when the behaviour it covers is broken. The
+  shared `suspending` helper in `Fakes.kt` now hands an error back the way a real call does.
+- **A series deleted on the server closed whatever series page was open** (`MainScreenViewModel`): any series page
+  went to its library when any series was deleted (Komelia's, a slip in the condition); now only the series deleted
+  does. A deletion that came before the main screen was ready also stopped the listener for good, so later deleted
+  books, series and libraries stayed open; it is now skipped, and one that fails is logged and the next still handled.
+  Tests: `MainScreenViewModelTest`.
+- **Komf not answering no longer turns a series page into an error page** (`SeriesViewModel`): MangaBaka's tags are
+  extras; when they can't be loaded the notice says so and the page stays. Test: `SeriesViewModelTest`.
 - **Store listing of Komalilly's own** (`fastlane/metadata/android/en-US`, which F-Droid reads): title, short and full
   description written for the F-Droid build (no Find details), its stained-glass icon, and 8 phone and 8 tablet
   screenshots in place of Komelia's. The screenshots show public-domain comics on a demo server. The home page has

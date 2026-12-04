@@ -1,0 +1,311 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.vm
+
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import snd.komelia.AppNotifications
+import snd.komelia.homefilters.BooksHomeScreenFilter
+import snd.komelia.homefilters.HomeScreenFilter
+import snd.komelia.homefilters.HomeScreenFilterRepository
+import snd.komelia.homefilters.SeriesHomeScreenFilter
+import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaSeriesApi
+import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.ui.LoadState
+import snd.komelia.ui.fake
+import snd.komelia.ui.home.HomeViewModel
+import snd.komelia.ui.suspending
+import snd.komelia.ui.vm.TestData.book
+import snd.komelia.ui.vm.TestData.page
+import snd.komelia.ui.vm.TestData.series
+import snd.komga.client.book.KomgaBookSearch
+import snd.komga.client.library.KomgaLibraryId
+import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.sse.KomgaEvent
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+
+/** Home: the Continue reading card, the shelves, On this device, and reloading when Komga reports changes. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModelTest {
+    // the server: books being read (newest first, as Komga sorts them), unread ones, the series' books in order
+    private var reading = listOf<KomeliaBook>()
+    private var unread = listOf<KomeliaBook>()
+    private var shelfBooks = listOf(book("deck1"))
+    private var heroFails = false
+    private var shelfFails = false
+
+    // what was asked
+    private val onDeckAsked = mutableListOf<List<KomgaLibraryId>?>()
+    private val updatedAsked = mutableListOf<List<KomgaLibraryId>?>()
+    private var newSeriesAsked = 0
+    private val conditionsAsked = mutableListOf<String>()
+
+    private val events = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 10)
+    private val notifications = AppNotifications()
+    private val downloaded = MutableStateFlow<Map<KomgaSeriesId, Int>>(emptyMap())
+
+    private val filters = Store<HomeScreenFilterRepository>(
+        mapOf(
+            "Filters" to listOf<HomeScreenFilter>(
+                BooksHomeScreenFilter.OnDeck(order = 1, label = "Keep reading", pageSize = 20),
+                SeriesHomeScreenFilter.RecentlyAdded(order = 2, label = "Recently added", pageSize = 20, hidden = true),
+                SeriesHomeScreenFilter.RecentlyUpdated(order = 3, label = "Recently updated", pageSize = 20),
+            )
+        )
+    )
+
+    private val bookApi = fake<KomgaBookApi> { method, args ->
+        when (method.name) {
+            "getBooksOnDeck" -> {
+                @Suppress("UNCHECKED_CAST")
+                onDeckAsked += args[0] as List<KomgaLibraryId>?
+                suspending(args) { if (shelfFails) error("server error") else page(shelfBooks) }
+            }
+
+            "getBookList" -> when (val first = args[0]) {
+                // Up next: the books after the one read, in the same series
+                is KomgaBookSearch -> suspending(args) {
+                    val all = (reading + unread).filter { it.seriesId.value in first.condition.toString() }
+                    page(all.sortedBy { it.metadata.numberSort })
+                }
+                // the Continue reading card's books being read, or On this device's unread ones
+                else -> {
+                    val condition = first!!.javaClass.getMethod("toBookCondition").invoke(first).toString()
+                    conditionsAsked += condition
+                    suspending(args) {
+                        when {
+                            heroFails -> error("server error")
+                            "IN_PROGRESS" in condition -> page(reading)
+                            else -> page(unread)
+                        }
+                    }
+                }
+            }
+
+            else -> error("unexpected ${method.name}")
+        }
+    }
+
+    private val seriesApi = fake<KomgaSeriesApi> { method, args ->
+        when (method.name) {
+            "getNewSeries" -> {
+                newSeriesAsked++
+                suspending(args) { page(listOf(series("new1"))) }
+            }
+
+            "getUpdatedSeries" -> {
+                @Suppress("UNCHECKED_CAST")
+                updatedAsked += args[0] as List<KomgaLibraryId>?
+                suspending(args) { page(listOf(series("upd1"))) }
+            }
+
+            else -> error("unexpected ${method.name}")
+        }
+    }
+
+    private var model: HomeViewModel? = null
+
+    private fun TestScope.home(libraries: List<String> = emptyList()): HomeViewModel {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        return fresh {
+            HomeViewModel(
+            libraries = libraries.map { KomgaLibraryId(it) },
+            seriesApi = seriesApi,
+            bookApi = bookApi,
+            appNotifications = notifications,
+            komgaEvents = events,
+            filterRepository = filters.repo,
+            taskEmitter = null,
+            downloadedSeries = downloaded,
+            cardWidthFlow = flowOf(150.dp),
+            )
+        }.also { model = it }
+    }
+
+    @AfterTest
+    fun tearDown() {
+        disposeTestModels()
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `the card shows the book read last and the next three of its series`() = runTest {
+        reading = listOf(
+            book("b2", number = 2f, progress = 5 to "2026-12-02T10:00:00Z"),
+            book("x1", series = "s9", progress = 3 to "2026-12-01T10:00:00Z"),
+        )
+        unread = (3..6).map { book("b$it", number = it.toFloat()) }
+        val home = home()
+
+        home.initialize()
+
+        assertIs<LoadState.Success<Unit>>(home.state.value)
+        assertEquals("b2", home.hero.value?.book?.id?.value)
+        assertEquals(listOf("b3", "b4", "b5"), home.hero.value?.upNext?.map { it.id.value })
+    }
+
+    @Test
+    fun `shelves come in their order, and a hidden one isn't loaded`() = runTest {
+        val home = home()
+
+        home.initialize()
+
+        assertEquals(listOf("Keep reading", "Recently updated"), home.currentFilters.value.map { it.filter.label })
+        assertEquals(0, newSeriesAsked, "Recently added is turned off in Customize")
+    }
+
+    @Test
+    fun `nothing being read leaves the card out`() = runTest {
+        val home = home()
+
+        home.initialize()
+
+        assertNull(home.hero.value)
+        assertIs<LoadState.Success<Unit>>(home.state.value)
+    }
+
+    @Test
+    fun `a card that can't load leaves the shelves standing`() = runTest {
+        heroFails = true
+        val home = home()
+
+        home.initialize()
+
+        assertIs<LoadState.Success<Unit>>(home.state.value)
+        assertNull(home.hero.value)
+        assertEquals(2, home.currentFilters.value.size)
+    }
+
+    @Test
+    fun `a shelf that can't load shows Home's error, with a notice`() = runTest {
+        shelfFails = true
+        val home = home()
+
+        home.initialize()
+
+        assertIs<LoadState.Error>(home.state.value)
+        assertEquals(1, notifications.getNotifications().first().size)
+    }
+
+    @Test
+    fun `Home for some libraries asks for those only`() = runTest {
+        reading = listOf(book("b1", library = "l2", progress = 1 to "2026-12-02T10:00:00Z"))
+        val home = home(libraries = listOf("l2"))
+
+        home.initialize()
+
+        assertEquals<List<List<KomgaLibraryId>?>>(listOf(listOf(KomgaLibraryId("l2"))), onDeckAsked)
+        assertEquals<List<List<KomgaLibraryId>?>>(listOf(listOf(KomgaLibraryId("l2"))), updatedAsked)
+        assertTrue(conditionsAsked.all { "l2" in it }, "the card's books too: $conditionsAsked")
+    }
+
+    @Test
+    fun `Home for all libraries names none`() = runTest {
+        val home = home()
+
+        home.initialize()
+
+        assertEquals(listOf<List<KomgaLibraryId>?>(null), onDeckAsked)
+        assertEquals(listOf<List<KomgaLibraryId>?>(null), updatedAsked)
+    }
+
+    @Test
+    fun `On this device has its own card, from the books downloaded`() = runTest {
+        reading = listOf(
+            book("streamed", series = "s1", progress = 4 to "2026-12-02T10:00:00Z"),
+            book("here", series = "s2", progress = 2 to "2026-12-01T10:00:00Z", downloaded = true),
+        )
+        val home = home()
+
+        home.initialize()
+
+        assertEquals("streamed", home.hero.value?.book?.id?.value)
+        assertEquals("here", home.heroLocal.value?.book?.id?.value)
+    }
+
+    @Test
+    fun `On this device lists the downloaded books not started yet`() = runTest {
+        downloaded.value = mapOf(KomgaSeriesId("s2") to 1)
+        unread = listOf(book("d1", series = "s2", downloaded = true), book("n1", series = "s2", number = 2f))
+        val home = home()
+        home.initialize()
+
+        home.setLocalOnly(true)
+
+        assertEquals(listOf("d1"), home.unstartedLocal.value.map { it.id.value })
+    }
+
+    @Test
+    fun `nothing downloaded asks the server nothing for On this device`() = runTest {
+        val home = home()
+        home.initialize()
+        val asked = conditionsAsked.size
+
+        home.setLocalOnly(true)
+
+        assertEquals(emptyList<KomeliaBook>(), home.unstartedLocal.value)
+        assertEquals(asked, conditionsAsked.size)
+    }
+
+    @Test
+    fun `changes on the server reload Home once they stop coming`() = runTest {
+        val home = home()
+        home.initialize()
+        assertEquals(1, onDeckAsked.size)
+
+        repeat(3) { events.emit(KomgaEvent.BookChanged(book("b$it").id, KomgaSeriesId("s1"), KomgaLibraryId("l1"))) }
+        assertEquals(1, onDeckAsked.size, "not at each change")
+        advanceTimeBy(5.seconds)
+
+        assertEquals(2, onDeckAsked.size, "once for the burst")
+    }
+
+    @Test
+    fun `while Home isn't shown, changes wait until it is`() = runTest {
+        val home = home()
+        home.initialize()
+        home.stopKomgaEventsHandler()
+
+        events.emit(KomgaEvent.BookChanged(book("b1").id, KomgaSeriesId("s1"), KomgaLibraryId("l1")))
+        advanceTimeBy(5.seconds)
+        assertEquals(1, onDeckAsked.size)
+
+        home.startKomgaEventsHandler()
+        advanceUntilIdle()
+        assertEquals(2, onDeckAsked.size)
+    }
+
+    @Test
+    fun `Customize saves the shelves in their new order, and Home follows`() = runTest {
+        val home = home()
+        home.initialize()
+        val (deck, added, updated) = filters.value<List<HomeScreenFilter>>("Filters")
+
+        home.saveCustomization(listOf(updated, deck, added.withHidden(false)))
+        advanceUntilIdle()
+
+        val saved = filters.value<List<HomeScreenFilter>>("Filters")
+        assertEquals(listOf("Recently updated" to 1, "Keep reading" to 2, "Recently added" to 3),
+            saved.map { it.label to it.order })
+        assertEquals(listOf("Recently updated", "Keep reading", "Recently added"),
+            home.currentFilters.value.map { it.filter.label })
+    }
+}

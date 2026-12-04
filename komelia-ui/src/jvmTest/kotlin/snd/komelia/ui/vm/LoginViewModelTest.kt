@@ -1,0 +1,382 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.vm
+
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_startup_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
+import snd.komelia.AppNotification
+import snd.komelia.AppNotifications
+import snd.komelia.KomgaAuthenticationState
+import snd.komelia.db.TransactionTemplate
+import snd.komelia.http.ApiKeyStore
+import snd.komelia.http.ServerSessions
+import snd.komelia.komga.api.KomgaLibraryApi
+import snd.komelia.komga.api.KomgaUserApi
+import snd.komelia.offline.server.SavedServers
+import snd.komelia.offline.server.actions.MediaServerSaveAction
+import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.offline.server.model.OfflineMediaServerId
+import snd.komelia.offline.server.repository.OfflineMediaServerRepository
+import snd.komelia.offline.settings.OfflineSettingsRepository
+import snd.komelia.offline.user.model.OfflineUser
+import snd.komelia.offline.user.repository.OfflineUserRepository
+import snd.komelia.settings.CommonSettingsRepository
+import snd.komelia.settings.SecretsRepository
+import snd.komelia.ui.LoadState
+import snd.komelia.ui.fake
+import snd.komelia.ui.login.LoginViewModel
+import snd.komelia.ui.platform.PlatformType
+import snd.komelia.ui.suspending
+import snd.komga.client.user.KomgaUser
+import snd.komga.client.user.KomgaUserId
+import java.net.ConnectException
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Instant
+
+/**
+ * The sign-in pages: signing in by itself at start, by hand, plain http, naming a new server, opening offline or on
+ * another server when the one used last doesn't answer, and one server reached by two addresses.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class LoginViewModelTest {
+    // each server, by address: who it signs in as, or null when it doesn't answer
+    private val answers = mutableMapOf<String, KomgaUser?>()
+    private val passwordsTried = mutableListOf<String>()
+    private val cookies = mutableMapOf<String, String>()
+    private val switchedTo = mutableListOf<String>()
+
+    private val settings = Store<CommonSettingsRepository>(
+        mapOf("ServerUrl" to "http://localhost:25600", "CurrentUser" to "admin@example.org")
+    )
+    private var wentOffline = false
+    private val offlineSettings = Store<OfflineSettingsRepository>(
+        initial = mapOf("UserId" to KomgaUserId("none"), "AutoOfflineOnStartup" to true),
+        answers = mapOf("goOfflineForNow" to { _ -> wentOffline = true; Unit }),
+    )
+    private val servers = Servers()
+    private var offlineUsers = listOf<OfflineUser>()
+    private val notifications = AppNotifications()
+    private val url get() = settings.value<String>("ServerUrl")
+
+    private fun user(id: String, email: String = "$id@example.org"): KomgaUser = Json.decodeFromString(
+        """{"id":"$id","email":"$email","roles":["USER"],"sharedAllLibraries":true,"sharedLibrariesIds":[],
+        "labelsAllow":[],"labelsExclude":[],"ageRestriction":null}"""
+    )
+
+    private fun answer(): KomgaUser = answers[url] ?: throw ConnectException("no answer from $url")
+
+    private val userApi = fake<KomgaUserApi> { method, args ->
+        when (method.name) {
+            "getMe" -> suspending(args) {
+                if (args.size > 1) passwordsTried += args[1] as String
+                answer()
+            }
+
+            else -> error("unexpected ${method.name}")
+        }
+    }
+
+    private val libraryApi = fake<KomgaLibraryApi> { method, args ->
+        when (method.name) {
+            "getLibraries" -> suspending(args) { listOf(TestData.library("l1")) }
+            else -> error("unexpected ${method.name}")
+        }
+    }
+
+    private val secrets = fake<SecretsRepository> { method, args ->
+        when (method.name) {
+            "getKeepsSignIns" -> true
+            "getCookie" -> suspending(args) { cookies[args[0] as String] }
+            "deleteCookie" -> suspending(args) { cookies.remove(args[0] as String); Unit }
+            "getApiKey", "getSecret" -> suspending(args) { null }
+            else -> error("unexpected ${method.name}")
+        }
+    }
+
+    private val usersRepo = fake<OfflineUserRepository> { method, args ->
+        when (method.name.substringBefore('-')) {
+            "findAll" -> suspending(args) { offlineUsers }
+            else -> error("unexpected ${method.name}")
+        }
+    }
+
+    private fun TestScope.login(): LoginViewModel {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val serverUrl = MutableStateFlow(url)
+        return fresh {
+            LoginViewModel(
+                settingsRepository = settings.repo,
+                secretsRepository = secrets,
+                apiKeyStore = ApiKeyStore(serverUrl, ServerSessions(secrets)),
+                komgaUserApi = MutableStateFlow(userApi),
+                komgaLibraryApi = MutableStateFlow(libraryApi),
+                komgaAuthState = KomgaAuthenticationState(
+                    MutableStateFlow(userApi), MutableStateFlow(libraryApi), MutableStateFlow(null), serverUrl
+                ),
+                notifications = notifications,
+                platform = PlatformType.MOBILE,
+                offlineUserRepository = usersRepo,
+                offlineServerRepository = servers,
+                offlineSettingsRepository = offlineSettings.repo,
+                offlineLibraries = { emptyList() },
+                serverHeartbeat = null,
+                savedServers = SavedServers(
+                    servers, MediaServerSaveAction(servers, TransactionTemplate.NONE), this@login.backgroundScope
+                ),
+                switchServer = { address, username ->
+                    switchedTo += address
+                    settings.repo.putServerUrl(address)
+                    username?.let { settings.repo.putCurrentUser(it) }
+                },
+            )
+        }
+    }
+
+    @AfterTest
+    fun tearDown() {
+        disposeTestModels()
+        Dispatchers.resetMain()
+    }
+
+    /** The app used [address] last, signed in as [email], with its sign-in kept. */
+    private suspend fun usedLast(address: String, email: String, named: String? = "Cornflower"): OfflineMediaServer {
+        settings.repo.putServerUrl(address)
+        settings.repo.putCurrentUser(email)
+        cookies[address] = "SESSION=1"
+        return servers.add(OfflineMediaServer(url = address, name = named, username = email, signedIn = true))
+    }
+
+    /** Waits until the sign-in has an outcome: on-screen texts are read on another thread. */
+    private suspend fun LoginViewModel.settled(): LoadState<Unit> =
+        state.first { it !is LoadState.Loading && it !is LoadState.Uninitialized }
+
+    // --- At start
+
+    @Test
+    fun `a fresh install starts on an empty form, not upstream's sample address`() = runTest {
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Error>(login.state.value)
+        assertEquals("", login.url.value)
+        assertEquals("", login.user.value)
+        assertTrue(passwordsTried.isEmpty())
+    }
+
+    @Test
+    fun `a kept sign-in signs in by itself`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Success<Unit>>(login.state.value)
+        assertNull(login.namingServer.value, "a server with a name isn't named again")
+    }
+
+    @Test
+    fun `the server used last not answering opens on another one that does`() = runTest {
+        usedLast("https://far.example", "ann@example.org")
+        usedLast("https://komga.home", "ann@example.org")
+        answers["https://far.example"] = user("ann2", "ann@example.org")
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Success<Unit>>(login.state.value)
+        assertEquals(listOf("https://far.example"), switchedTo)
+    }
+
+    @Test
+    fun `no server answering, with downloads here, opens offline and says so`() = runTest {
+        val home = usedLast("https://komga.home", "ann@example.org")
+        offlineUsers = listOf(offlineUser("ann", home.id))
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Success<Unit>>(login.settled())
+        assertTrue(wentOffline)
+        // kept as its plain value: a value class arrives unwrapped
+        assertEquals("ann", offlineSettings.value<Any>("UserId"))
+        val notices = notifications.getNotifications().first()
+        assertEquals(
+            listOf(getString(Res.string.heartbeat_startup_offline)),
+            notices.map { (it as AppNotification.Normal).message },
+        )
+    }
+
+    @Test
+    fun `no server answering, with going offline by itself off, says the server can't be reached`() = runTest {
+        offlineSettings.repo.putAutoOfflineOnStartup(false)
+        val home = usedLast("https://komga.home", "ann@example.org")
+        offlineUsers = listOf(offlineUser("ann", home.id))
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Error>(login.settled())
+        assertTrue(login.autoLoginUnreachable.value)
+        assertEquals(getString(Res.string.login_server_unreachable, "https://komga.home"), login.autoLoginError.value)
+        assertFalse(wentOffline)
+    }
+
+    // --- By hand
+
+    @Test
+    fun `an http address with insecure connections off is refused before anything is sent`() = runTest {
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        login.url.value = "http://nas.local:25600"
+        login.user.value = "ann@example.org"
+        login.password.value = "secret"
+
+        login.loginWithCredentials()
+
+        assertEquals(getString(Res.string.login_plain_http_off), login.userLoginError.value)
+        assertTrue(passwordsTried.isEmpty())
+    }
+
+    @Test
+    fun `an http address with insecure connections on is tried, and kept allowed for that server`() = runTest {
+        answers["http://nas.local:25600"] = user("ann", "ann@example.org")
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        login.setAllowPlainHttp(true)
+        login.url.value = "http://nas.local:25600"
+        login.user.value = "ann@example.org"
+        login.password.value = "secret"
+
+        login.loginWithCredentials()
+
+        assertEquals(listOf("secret"), passwordsTried)
+        assertNull(login.userLoginError.value)
+        assertEquals(true, servers.findByUrl("http://nas.local:25600")?.plainHttpAllowed)
+    }
+
+    @Test
+    fun `signing in to a new server asks for its name first, then opens`() = runTest {
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        login.url.value = "https://komga.home"
+        login.user.value = "ann@example.org"
+        login.password.value = "secret"
+
+        login.loginWithCredentials()
+        val naming = login.namingServer.value
+        assertEquals("https://komga.home", naming?.url)
+        assertFalse(login.state.value is LoadState.Success)
+
+        login.finishNaming("Magnolia", 0xFF8E5BA8)
+        advanceUntilIdle()
+
+        assertIs<LoadState.Success<Unit>>(login.state.value)
+        assertEquals("Magnolia", servers.findByUrl("https://komga.home")?.name)
+    }
+
+    @Test
+    fun `a server signed in to already, by another address, is refused and the new sign-in dropped`() = runTest {
+        val home = usedLast("https://komga.home", "ann@example.org")
+        servers.owners[KomgaUserId("ann")] = home.id
+        answers["https://komga.example.net"] = user("ann", "ann@example.org")
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true)
+        login.url.value = "https://komga.example.net"
+        login.user.value = "bob@example.org"
+        login.password.value = "secret"
+
+        login.loginWithCredentials()
+
+        assertEquals(
+            getString(Res.string.login_already_added, "Cornflower", "https://komga.home"),
+            login.userLoginError.value,
+        )
+        assertIs<LoadState.Error>(login.state.value)
+        assertNull(servers.findByUrl("https://komga.example.net"), "no second server for the same one")
+    }
+
+    @Test
+    fun `Back while adding a server returns to the one before`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true)
+        assertEquals("", login.url.value)
+
+        login.cancelAdding()
+
+        assertEquals(listOf("https://komga.home"), switchedTo)
+        assertIs<LoadState.Success<Unit>>(login.state.value)
+    }
+
+    private fun offlineUser(id: String, server: OfflineMediaServerId) = OfflineUser(
+        id = KomgaUserId(id), serverId = server, email = "$id@example.org", roles = emptySet(),
+        sharedAllLibraries = true, sharedLibrariesIds = emptySet(), labelsAllow = emptySet(),
+        labelsExclude = emptySet(), ageRestriction = null,
+    )
+}
+
+/** The servers known on this device, in memory. [owners]: whose account is on which server. */
+private class Servers : OfflineMediaServerRepository {
+    private val items = linkedMapOf<OfflineMediaServerId, OfflineMediaServer>()
+    val owners = mutableMapOf<KomgaUserId, OfflineMediaServerId>()
+
+    fun add(server: OfflineMediaServer) = server.also { items[it.id] = it }
+
+    private fun change(id: OfflineMediaServerId, how: (OfflineMediaServer) -> OfflineMediaServer) {
+        items[id]?.let { items[id] = how(it) }
+    }
+
+    override suspend fun save(server: OfflineMediaServer) {
+        items[server.id] = server
+    }
+
+    override suspend fun setLook(id: OfflineMediaServerId, name: String?, colour: Long?) =
+        change(id) { it.copy(name = name, colour = colour) }
+
+    override suspend fun setSignIn(
+        id: OfflineMediaServerId,
+        username: String?,
+        signedIn: Boolean,
+        lastUsedDate: Instant?,
+    ) =
+        change(id) { it.copy(username = username, signedIn = signedIn, lastUsedDate = lastUsedDate) }
+
+    override suspend fun setDataSyncDate(id: OfflineMediaServerId, date: Instant) =
+        change(id) { it.copy(dataSyncDate = date) }
+    override suspend fun setReadProgressSyncDate(id: OfflineMediaServerId, date: Instant) = Unit
+    override suspend fun setPlainHttpAllowed(id: OfflineMediaServerId, allowed: Boolean) =
+        change(id) { it.copy(plainHttpAllowed = allowed) }
+
+    override suspend fun get(id: OfflineMediaServerId) = items.getValue(id)
+    override suspend fun find(id: OfflineMediaServerId) = items[id]
+    override suspend fun findAll() = items.values.toList()
+    override suspend fun findByUrl(url: String) = items.values.firstOrNull { it.url == url }
+    override suspend fun findByUserId(userId: KomgaUserId) = owners[userId]?.let { items[it] }
+    override suspend fun delete(id: OfflineMediaServerId) {
+        items.remove(id)
+    }
+}

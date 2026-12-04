@@ -177,7 +177,8 @@ class SeriesViewModel(
             if (komfEnabled && mangaBakaEnabled) {
                 mangaBakaTags.value = komfMangaBakaClient.getTags()
             }
-        }.onFailure { mutableState.value = Error(it) }
+        } // fork: MangaBaka's tags are extras: when Komf doesn't answer, the notice says so and the page stays
+        // (it turned the whole series page into an error)
 
         series.filterNotNull()
             .combine(libraries) { series, libraries ->

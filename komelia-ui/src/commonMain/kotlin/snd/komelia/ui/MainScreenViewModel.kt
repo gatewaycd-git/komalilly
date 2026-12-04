@@ -463,39 +463,54 @@ class MainScreenViewModel(
     //this should switch screens in correct order in case of a library or series delete
     private suspend fun startEventListener() {
         komgaEvents.collect { event ->
-            when (event) {
-                is TaskQueueStatus -> komgaTaskQueueStatus.value = event
-                is BookDeleted -> onBookDeletedEvent(event)
-                is SeriesDeleted -> onSeriesDeleted(event)
-                is LibraryDeleted -> onLibraryDeleted(event)
-                is CollectionDeleted -> onCollectionDeleted(event)
-                is ReadListDeleted -> onReadListDeleted(event)
-                else -> {}
+            if (event is TaskQueueStatus) {
+                komgaTaskQueueStatus.value = event
+                return@collect
+            }
+            // fork: a deletion before the main screen's navigator is set has no page to leave (it threw, and the
+            // listener stopped for good: later deletions left their pages open). One that fails is logged and the
+            // next is still handled
+            val navigator = navigatorFlow.value ?: return@collect
+            try {
+                when (event) {
+                    is BookDeleted -> onBookDeletedEvent(navigator, event)
+                    is SeriesDeleted -> onSeriesDeleted(navigator, event)
+                    is LibraryDeleted -> onLibraryDeleted(navigator, event)
+                    is CollectionDeleted -> onCollectionDeleted(navigator, event)
+                    is ReadListDeleted -> onReadListDeleted(navigator, event)
+                    else -> {}
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.warn(e) { "couldn't leave the page of a deleted ${event::class.simpleName}" }
             }
         }
     }
 
-    private fun onBookDeletedEvent(event: BookDeleted) {
+    private fun onBookDeletedEvent(navigator: Navigator, event: BookDeleted) {
         val lastScreen = navigator.lastItem
         if (lastScreen is BookScreen && lastScreen.bookId == event.bookId)
             navigator.replaceAll(SeriesScreen(event.seriesId))
     }
 
-    private fun onSeriesDeleted(event: SeriesDeleted) {
-        val lastScreen = navigator.lastItem
-        when {
-            lastScreen is SeriesScreen || lastScreen is OneshotScreen && lastScreen.seriesId == event.seriesId ->
-                navigator.replaceAll(LibraryScreen(event.libraryId))
+    private fun onSeriesDeleted(navigator: Navigator, event: SeriesDeleted) {
+        // fork: only the series deleted; any series page was left for any series deleted (Komelia's)
+        val seriesOpen = when (val lastScreen = navigator.lastItem) {
+            is SeriesScreen -> lastScreen.seriesId
+            is OneshotScreen -> lastScreen.seriesId
+            else -> null
         }
+        if (seriesOpen == event.seriesId) navigator.replaceAll(LibraryScreen(event.libraryId))
     }
 
-    private fun onLibraryDeleted(event: LibraryDeleted) {
+    private fun onLibraryDeleted(navigator: Navigator, event: LibraryDeleted) {
         val lastScreen = navigator.lastItem
         if (lastScreen is LibraryScreen && lastScreen.libraryId == event.libraryId)
             navigator.replaceAll(HomeScreen())
     }
 
-    private fun onCollectionDeleted(event: CollectionDeleted) {
+    private fun onCollectionDeleted(navigator: Navigator, event: CollectionDeleted) {
         val lastScreen = navigator.lastItem
         if (lastScreen is CollectionScreen && lastScreen.collectionId == event.collectionId) {
             val success = navigator.popUntil { it is LibraryScreen }
@@ -503,7 +518,7 @@ class MainScreenViewModel(
         }
     }
 
-    private fun onReadListDeleted(event: ReadListDeleted) {
+    private fun onReadListDeleted(navigator: Navigator, event: ReadListDeleted) {
         val lastScreen = navigator.lastItem
         if (lastScreen is ReadListScreen && lastScreen.readListId == event.readListId) {
             val success = navigator.popUntil { it is LibraryScreen }
