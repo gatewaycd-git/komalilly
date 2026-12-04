@@ -1,5 +1,37 @@
-Komelia is a client application for Komga, a media server for your comics, manga, BDs, magazines and eBooks.
+Komalilly reads the comics, manga and books on your Komga servers, and in folders on your phone or tablet. Download what you want to keep close, and read it anywhere, even with no connection.
 
-Organize your CBZ, CBR, PDF and EPUB files in different libraries, collections or reading lists.
-Manage edit metadata for your series and books.
-Read your books using built-in reader.
+<b>Reading</b>
+<ul>
+<li>Comics, manga and PDF: page by page, two pages side by side, or one continuous strip.</li>
+<li>EPUB books, in two readers to choose from.</li>
+<li>Tap, swipe or use the volume keys to turn pages. Color correction, border cropping and e-ink flashing per book.</li>
+<li>At the end of a book, the next one is a tap away.</li>
+</ul>
+
+<b>Several servers, one library</b>
+<ul>
+<li>Sign in to as many Komga servers as you like, all at once.</li>
+<li>Each server and folder gets a flower name and a color, so you can always see where a book comes from.</li>
+<li>Home and Browse show everything together, or just the libraries you pick.</li>
+</ul>
+
+<b>Downloads and offline</b>
+<ul>
+<li>Download books, whole series or only the unread ones. Downloads are safe: a dropped connection never leaves a broken file.</li>
+<li>Wi-Fi only by default.</li>
+<li>When a server stops answering, the app says so in plain words and shows your downloads. Reading is never interrupted, and your progress is sent back when the server returns.</li>
+</ul>
+
+<b>Folders on your device</b>
+<ul>
+<li>Add a folder of comics and books (CBZ, PDF, EPUB or folders of pictures) as a library. No server needed.</li>
+<li>Your files are read where they are: never copied, moved or deleted.</li>
+</ul>
+
+<b>Make it yours</b>
+<ul>
+<li>Light, dark or black themes, 13 palettes or your own colors, with a live preview made from your own books.</li>
+<li>Choose the cover size, the badges and where they sit.</li>
+</ul>
+
+Komalilly is free and open source (Apache License 2.0), with no account, no ads and no tracking. It is a fork of Komelia by Snd-R, and is not affiliated with or endorsed by the Komelia or Komga projects. To read from a server you need your own Komga (komga.org); folders on the device need nothing else.

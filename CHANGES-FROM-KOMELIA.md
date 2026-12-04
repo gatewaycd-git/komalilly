@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Store listing of Komalilly's own** (`fastlane/metadata/android/en-US`, which F-Droid reads): title, short and full
+  description written for the F-Droid build (no Find details), its stained-glass icon, and 8 phone and 8 tablet
+  screenshots in place of Komelia's. The screenshots show public-domain comics on a demo server. The home page has
+  a "A look inside" section with four of them (reader on tablet and phone, Home, library menu).
 - **A home page for komalilly.app** (`website/`): static, no scripts, in the dashboard's colours, light or dark; its
   privacy page is made from `PRIVACY_POLICY.MD` by `website/build.py`, so the two can't differ.
 - **A privacy policy of Komalilly's own** (`PRIVACY_POLICY.MD`, replacing Komelia's): what goes to your Komga servers,
