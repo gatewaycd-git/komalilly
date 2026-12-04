@@ -25,6 +25,7 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.fake
+import snd.komelia.ui.home.BookFilterData
 import snd.komelia.ui.home.HomeViewModel
 import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.TestData.book
@@ -37,6 +38,7 @@ import snd.komga.client.sse.KomgaEvent
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -51,6 +53,7 @@ class HomeViewModelTest {
     private var shelfBooks = listOf(book("deck1"))
     private var heroFails = false
     private var shelfFails = false
+    private var seriesShelvesFail = false
 
     // what was asked
     private val onDeckAsked = mutableListOf<List<KomgaLibraryId>?>()
@@ -114,7 +117,7 @@ class HomeViewModelTest {
             "getUpdatedSeries" -> {
                 @Suppress("UNCHECKED_CAST")
                 updatedAsked += args[0] as List<KomgaLibraryId>?
-                suspending(args) { page(listOf(series("upd1"))) }
+                suspending(args) { if (seriesShelvesFail) error("server error") else page(listOf(series("upd1"))) }
             }
 
             else -> error("unexpected ${method.name}")
@@ -195,8 +198,48 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `a shelf that can't load shows Home's error, with a notice`() = runTest {
+    fun `a shelf that can't load leaves the other shelves, and says so on its own`() = runTest {
         shelfFails = true
+        val home = home()
+
+        home.initialize()
+
+        assertIs<LoadState.Success<Unit>>(home.state.value)
+        val (deck, updated) = home.currentFilters.value
+        assertEquals("Keep reading" to true, deck.filter.label to deck.failed)
+        assertEquals("Recently updated" to false, updated.filter.label to updated.failed)
+        assertEquals(emptyList(), notifications.getNotifications().first().toList(), "no notice: the shelf says it")
+    }
+
+    @Test
+    fun `a shelf that can't be brought up to date keeps what it showed`() = runTest {
+        val home = home()
+        home.initialize()
+
+        shelfFails = true
+        home.reload()
+
+        val deck = home.currentFilters.value.first() as BookFilterData
+        assertTrue(deck.failed)
+        assertEquals(listOf("deck1"), deck.books.map { it.id.value })
+    }
+
+    @Test
+    fun `Try again on a shelf that loads now clears its problem`() = runTest {
+        shelfFails = true
+        val home = home()
+        home.initialize()
+
+        shelfFails = false
+        home.reload()
+
+        assertFalse(home.currentFilters.value.first().failed)
+    }
+
+    @Test
+    fun `every shelf failing shows Home's error, with a notice`() = runTest {
+        shelfFails = true
+        seriesShelvesFail = true
         val home = home()
 
         home.initialize()

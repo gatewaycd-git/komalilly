@@ -18,6 +18,9 @@
     <string name="home_book_details">Book details</string>
     <string name="home_up_next">Up next in this series</string>
     <string name="home_see_all">See all</string>
+    <string name="home_shelf_not_loaded">This shelf couldn’t be loaded.</string>
+    <string name="home_shelf_not_refreshed">This shelf couldn’t be brought up to date.</string>
+    <string name="home_shelf_try_again">Try again</string>
     <string name="home_on_device">On device</string>
     <string name="home_streams">Streams</string>
     <string name="home_show_everything">Everything</string>

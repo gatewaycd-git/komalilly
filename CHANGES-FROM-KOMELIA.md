@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **One Home shelf that can't load no longer takes all of Home down** (`HomeViewModel`, `HomeShelves`): each shelf
+  loads on its own. One that fails stays in its place saying "This shelf couldn't be loaded." with Try again beside
+  it, or keeps what it showed before ("couldn't be brought up to date"); the others are shown as usual. Home's error
+  page is kept for every shelf failing, when the server itself is in trouble. Tests: `HomeViewModelTest`.
 - **Tests for the busiest screens' view models** (`komelia-ui/src/jvmTest/kotlin/snd/komelia/ui/vm/`): Home (13),
   the main screen (15), Browse's library page (9), the series page (13) and sign-in (10), on stand-ins for Komga
   and the settings (`Store.kt`, `TestData.kt`). Each was checked to fail when the behaviour it covers is broken. The

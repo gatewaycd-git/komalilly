@@ -12,6 +12,9 @@ import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_not_on_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_nothing_on_device
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_shelf_not_loaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_shelf_not_refreshed
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_shelf_try_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_downloaded_not_started
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.BorderStroke
@@ -91,6 +94,8 @@ fun HomeShelves(
     bookMenuActions: BookMenuActions,
     onBookClick: (KomeliaBook) -> Unit,
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
+    /** fork: Try again on a shelf that couldn't be loaded */
+    onRetry: () -> Unit = {},
 ) {
     val margin = LocalPageLayout.current.margin
     val listState = rememberLazyListState()
@@ -150,9 +155,14 @@ fun HomeShelves(
                 is BookFilterData -> {
                     // the book on the Continue reading card isn't repeated below it
                     val books = data.books.filter { it.id != hero?.book?.id }
-                    if (books.isEmpty()) continue
+                    if (books.isEmpty() && !data.failed) continue
                     item(key = "shelf-${data.filter.order}") {
-                        Shelf(data.filter.label, onSeeAll = { onSeeAll(data.filter.order) }) {
+                        Shelf(
+                            data.filter.label,
+                            onSeeAll = { onSeeAll(data.filter.order) }.takeIf { books.isNotEmpty() },
+                            problem = shelfProblem(data.failed, books.isEmpty()),
+                            onRetry = onRetry,
+                        ) {
                             items(books, key = { it.id.value }) { book ->
                                 BookImageCard(
                                     book = book,
@@ -168,9 +178,14 @@ fun HomeShelves(
                 }
 
                 is SeriesFilterData -> {
-                    if (data.series.isEmpty()) continue
+                    if (data.series.isEmpty() && !data.failed) continue
                     item(key = "shelf-${data.filter.order}") {
-                        Shelf(data.filter.label, onSeeAll = { onSeeAll(data.filter.order) }) {
+                        Shelf(
+                            data.filter.label,
+                            onSeeAll = { onSeeAll(data.filter.order) }.takeIf { data.series.isNotEmpty() },
+                            problem = shelfProblem(data.failed, data.series.isEmpty()),
+                            onRetry = onRetry,
+                        ) {
                             items(data.series, key = { it.id.value }) { series ->
                                 SeriesImageCard(
                                     series = series,
@@ -200,7 +215,7 @@ internal fun firstItemKey(
     if (hero != null) return "hero"
     if (unstartedLocal.isNotEmpty()) return "unstarted-local"
     if (localOnly && filters.all { it.isEmpty() }) return "nothing-local"
-    val firstShelf = filters.firstOrNull { !it.isEmpty() } ?: return null
+    val firstShelf = filters.firstOrNull { !it.isEmpty() || it.failed } ?: return null
     return "shelf-${firstShelf.filter.order}"
 }
 
@@ -209,10 +224,21 @@ private fun HomeFilterData.isEmpty() = when (this) {
     is SeriesFilterData -> series.isEmpty()
 }
 
+/** fork: what a shelf that failed to load says under its name: nothing to show, or what it showed before. */
+@Composable
+private fun shelfProblem(failed: Boolean, empty: Boolean): String? = when {
+    !failed -> null
+    empty -> stringResource(Res.string.home_shelf_not_loaded)
+    else -> stringResource(Res.string.home_shelf_not_refreshed)
+}
+
 @Composable
 private fun Shelf(
     label: String,
     onSeeAll: (() -> Unit)?,
+    /** fork: a shelf that couldn't be loaded says so here, beside Try again */
+    problem: String? = null,
+    onRetry: () -> Unit = {},
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val margin = LocalPageLayout.current.margin
@@ -229,6 +255,18 @@ private fun Shelf(
             if (onSeeAll != null) TextButton(onClick = onSeeAll) {
                 Text(stringResource(Res.string.home_see_all) + " ›")
             }
+        }
+        if (problem != null) Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp),
+        ) {
+            Text(
+                problem,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onRetry) { Text(stringResource(Res.string.home_shelf_try_again)) }
         }
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(15.dp),

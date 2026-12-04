@@ -98,6 +98,8 @@ fun HomeContent(
     bookMenuActions: BookMenuActions,
     onBookClick: (KomeliaBook) -> Unit,
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
+    /** fork: Try again on a shelf that couldn't be loaded */
+    onRetry: () -> Unit = {},
 ) {
     val gridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
@@ -141,6 +143,7 @@ fun HomeContent(
                 bookMenuActions = bookMenuActions,
                 onBookClick = onBookClick,
                 onBookReadClick = onBookReadClick,
+                onRetry = onRetry,
             )
             return@Column
         }

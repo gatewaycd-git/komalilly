@@ -13,6 +13,7 @@ import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
 import kotlinx.coroutines.flow.Flow
@@ -144,11 +145,23 @@ class HomeViewModel(
                     .onFailure { logger.warn(it) { "Continue reading card not loaded" } }
                     .getOrNull()
             }
-            val filters = filterRepository.getFilters().first()
-                .filterNot { it.hidden }
-                .map { screenModelScope.async { fetchFilterData(it) } }
+            // fork: each shelf loads on its own: one that fails keeps what it showed before (or shows that it
+            // couldn't load, with Try again) and the others stay. Only every shelf failing (the server's in
+            // trouble) shows Home's error; one failing shelf took all of Home down
+            val before = currentFilters.value
+            val shown = filterRepository.getFilters().first().filterNot { it.hidden }
+            val loaded = shown
+                .map { filter -> screenModelScope.async { filter to runCatching { fetchFilterData(filter) } } }
                 .awaitAll()
-                .filterNotNull()
+            val failures = loaded.mapNotNull { (_, result) -> result.exceptionOrNull() }
+            failures.forEach { if (it is CancellationException) throw it }
+            if (shown.isNotEmpty() && failures.size == shown.size) throw failures.first()
+            val filters = loaded.map { (filter, result) ->
+                result.getOrElse {
+                    logger.warn(it) { "Home shelf ${filter.label} not loaded" }
+                    failedShelf(filter, before.firstOrNull { old -> old.filter.order == filter.order })
+                }
+            }
             // the card first: the list keeps its place on the first shelf, so a card added later would sit above
             // the top of the screen
             val heroes = heroJob.await()
@@ -163,6 +176,21 @@ class HomeViewModel(
 
     private val libraryIds = libraries.ifEmpty { null }
 
+    /** A shelf whose load failed: what it showed before (when it's the same shelf), else nothing, marked failed. */
+    private fun failedShelf(filter: HomeScreenFilter, before: HomeFilterData?): HomeFilterData = when (filter) {
+        is BooksHomeScreenFilter -> BookFilterData(
+            books = (before as? BookFilterData)?.takeIf { it.filter == filter }?.books.orEmpty(),
+            filter = filter,
+            failed = true,
+        )
+
+        is SeriesHomeScreenFilter -> SeriesFilterData(
+            series = (before as? SeriesFilterData)?.takeIf { it.filter == filter }?.series.orEmpty(),
+            filter = filter,
+            failed = true,
+        )
+    }
+
     /** A shelf's own filter, narrowed to Home's libraries. */
     private fun inLibrary(condition: KomgaSearchCondition.BookCondition?): KomgaSearchCondition.BookCondition? {
         if (libraries.isEmpty()) return condition
@@ -176,7 +204,7 @@ class HomeViewModel(
         return if (condition == null) library else KomgaSearchCondition.AllOfSeries(listOf(library, condition))
     }
 
-    private suspend fun fetchFilterData(filter: HomeScreenFilter): HomeFilterData? {
+    private suspend fun fetchFilterData(filter: HomeScreenFilter): HomeFilterData {
         return when (filter) {
             is BooksHomeScreenFilter.CustomFilter -> {
                 val books = bookApi.getBookList(
