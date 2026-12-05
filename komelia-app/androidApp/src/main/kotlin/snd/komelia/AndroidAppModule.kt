@@ -106,6 +106,10 @@ class AndroidAppModule(
 ) : AppModule() {
     override val isVisible = AppVisibility.isVisible
 
+    // fork: what the app opens with before the server answers (RememberedStart)
+    override val rememberedStartFile =
+        kotlinx.io.files.Path(context.filesDir.resolve("remembered-start.json").absolutePath)
+
     private val databases = KomeliaDatabase(context.filesDir.absolutePath.toString())
 
     private val okHttpLogger = KotlinLogging.logger("http.logging")

@@ -38,6 +38,9 @@ import snd.komelia.homefilters.SeriesHomeScreenFilter
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.offline.tasks.OfflineTaskEmitter
+import snd.komelia.remembered.RememberedHero
+import snd.komelia.remembered.RememberedHome
+import snd.komelia.remembered.RememberedShelf
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.library.inLibraries
 import snd.komelia.ui.LoadState.Uninitialized
@@ -77,6 +80,11 @@ class HomeViewModel(
      * Settings reloads this screen even when it wasn't on screen to hear the reload then
      */
     private val listScope: Flow<Any> = emptyFlow(),
+    /**
+     * fork: Home as it was shown the last time, to show at once while the server is asked (null: nothing kept, e.g.
+     * offline, where Home shows the downloads)
+     */
+    private val remembered: RememberedHomes? = null,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
 
@@ -100,6 +108,9 @@ class HomeViewModel(
 
     val canShowLocalOnly: Boolean get() = downloadedSeries != null
 
+    /** fork: Home shows what it showed the last time and is asking the server for what's there now */
+    val refreshing = MutableStateFlow(false)
+
     /** fork: every Home filter, hidden ones included, for the Customize sheet */
     val allFilters = filterRepository.getFilters().stateIn(screenModelScope, Eagerly, emptyList())
 
@@ -113,7 +124,7 @@ class HomeViewModel(
     suspend fun initialize() {
         if (state.value !is Uninitialized) return
 
-        load()
+        if (showRemembered()) refreshRemembered() else load()
         startKomgaEventListener()
         listScope.distinctUntilChanged().drop(1).onEach { reload() }.launchIn(screenModelScope)
         // fork: Customize, the filter editor or "Reset all to system defaults" changed Home's rows
@@ -136,42 +147,117 @@ class HomeViewModel(
         reload()
     }
 
-    private suspend fun load() {
-        appNotifications.runCatchingToNotifications {
-            mutableState.value = LoadState.Loading
-
-            val heroJob = screenModelScope.async {
-                runCatching { loadHeroes() }
-                    .onFailure { logger.warn(it) { "Continue reading card not loaded" } }
-                    .getOrNull()
+    /** fork: Home as it was shown the last time, at once; false when nothing was kept for these libraries. */
+    private suspend fun showRemembered(): Boolean {
+        val home = remembered?.let { runCatching { it.load() }.getOrNull() } ?: return false
+        val shown = filterRepository.getFilters().first().filterNot { it.hidden }
+        val shelves = shown.mapNotNull { filter ->
+            val kept = home.shelves.firstOrNull { it.filter == filter } ?: return@mapNotNull null
+            when (filter) {
+                is BooksHomeScreenFilter -> BookFilterData(kept.books.orEmpty(), filter)
+                is SeriesHomeScreenFilter -> SeriesFilterData(kept.series.orEmpty(), filter)
             }
-            // fork: each shelf loads on its own: one that fails keeps what it showed before (or shows that it
-            // couldn't load, with Try again) and the others stay. Only every shelf failing (the server's in
-            // trouble) shows Home's error; one failing shelf took all of Home down
-            val before = currentFilters.value
-            val shown = filterRepository.getFilters().first().filterNot { it.hidden }
-            val loaded = shown
-                .map { filter -> screenModelScope.async { filter to runCatching { fetchFilterData(filter) } } }
-                .awaitAll()
-            val failures = loaded.mapNotNull { (_, result) -> result.exceptionOrNull() }
-            failures.forEach { if (it is CancellationException) throw it }
-            if (shown.isNotEmpty() && failures.size == shown.size) throw failures.first()
-            val filters = loaded.map { (filter, result) ->
-                result.getOrElse {
-                    logger.warn(it) { "Home shelf ${filter.label} not loaded" }
-                    failedShelf(filter, before.firstOrNull { old -> old.filter.order == filter.order })
+        }
+        if (shelves.isEmpty() && home.hero == null) return false
+        hero.value = home.hero?.let { HomeHero(it.book, it.upNext) }
+        heroLocal.value = home.heroLocal?.let { HomeHero(it.book, it.upNext) }
+        currentFilters.value = shelves
+        mutableState.value = LoadState.Success(Unit)
+        return true
+    }
+
+    /**
+     * fork: brings Home shown from what was kept up to date in place. Not answering, it stays as it is (no error
+     * page over it): the server check says what's wrong and switches to the downloads when it's down.
+     */
+    private fun refreshRemembered() {
+        refreshing.value = true
+        screenModelScope.launch {
+            try {
+                load(quiet = true)
+            } finally {
+                refreshing.value = false
+            }
+        }
+    }
+
+    private suspend fun load(quiet: Boolean = false) {
+        if (quiet) {
+            try {
+                loadShelves(showLoading = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.warn(e) { "Home not refreshed; it shows what it showed the last time" }
+                mutableState.value = LoadState.Success(Unit)
+            }
+            return
+        }
+        appNotifications.runCatchingToNotifications { loadShelves() }
+            .onFailure { mutableState.value = LoadState.Error(it) }
+    }
+
+    /** [showLoading] false: Home shows what it showed the last time meanwhile (the bud by its title breathes). */
+    private suspend fun loadShelves(showLoading: Boolean = true) {
+        if (showLoading) mutableState.value = LoadState.Loading
+
+        val heroJob = screenModelScope.async {
+            runCatching { loadHeroes() }
+                .onFailure { logger.warn(it) { "Continue reading card not loaded" } }
+                .getOrNull()
+        }
+        // fork: each shelf loads on its own: one that fails keeps what it showed before (or shows that it
+        // couldn't load, with Try again) and the others stay. Only every shelf failing (the server's in
+        // trouble) shows Home's error; one failing shelf took all of Home down
+        val before = currentFilters.value
+        val shown = filterRepository.getFilters().first().filterNot { it.hidden }
+        val loaded = shown
+            .map { filter -> screenModelScope.async { filter to runCatching { fetchFilterData(filter) } } }
+            .awaitAll()
+        val failures = loaded.mapNotNull { (_, result) -> result.exceptionOrNull() }
+        failures.forEach { if (it is CancellationException) throw it }
+        if (shown.isNotEmpty() && failures.size == shown.size) throw failures.first()
+        val filters = loaded.map { (filter, result) ->
+            result.getOrElse {
+                logger.warn(it) { "Home shelf ${filter.label} not loaded" }
+                failedShelf(filter, before.firstOrNull { old -> old.filter.order == filter.order })
+            }
+        }
+        // the card first: the list keeps its place on the first shelf, so a card added later would sit above
+        // the top of the screen
+        // fork: a card that didn't load keeps what it showed (like a shelf); it went blank
+        val heroes = heroJob.await()
+        if (heroes != null) {
+            hero.value = heroes.first
+            heroLocal.value = heroes.second
+        }
+        if (localOnly.value) loadUnstartedLocal()
+        currentFilters.value = filters
+
+        mutableState.value = LoadState.Success(Unit)
+        keep(filters, hero.value, heroLocal.value)
+    }
+
+    /** fork: what Home shows now, for the next start; shelves that didn't load keep what they showed before. */
+    private suspend fun keep(filters: List<HomeFilterData>, hero: HomeHero?, heroLocal: HomeHero?) {
+        val remembered = remembered ?: return
+        val home = RememberedHome(
+            shelves = filters.map { data ->
+                when (data) {
+                    is BookFilterData -> RememberedShelf(data.filter, books = data.books)
+                    is SeriesFilterData -> RememberedShelf(data.filter, series = data.series)
                 }
-            }
-            // the card first: the list keeps its place on the first shelf, so a card added later would sit above
-            // the top of the screen
-            val heroes = heroJob.await()
-            hero.value = heroes?.first
-            heroLocal.value = heroes?.second
-            if (localOnly.value) loadUnstartedLocal()
-            currentFilters.value = filters
-
-            mutableState.value = LoadState.Success(Unit)
-        }.onFailure { mutableState.value = LoadState.Error(it) }
+            },
+            hero = hero?.let { RememberedHero(it.book, it.upNext) },
+            heroLocal = heroLocal?.let { RememberedHero(it.book, it.upNext) },
+        )
+        try {
+            remembered.keep(home)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Home not kept for the next start" }
+        }
     }
 
     private val libraryIds = libraries.ifEmpty { null }
@@ -337,3 +423,9 @@ class HomeViewModel(
     }
 
 }
+
+/** fork: Home as it was shown the last time, for one server and choice of libraries. */
+class RememberedHomes(
+    val load: suspend () -> RememberedHome?,
+    val keep: suspend (RememberedHome) -> Unit,
+)

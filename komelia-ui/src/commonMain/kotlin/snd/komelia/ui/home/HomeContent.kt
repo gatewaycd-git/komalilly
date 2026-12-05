@@ -11,6 +11,9 @@ import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalDownloadedSeriesCounts
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_refreshing
+import snd.komelia.ui.common.components.BreathingMark
+import snd.komelia.ui.common.components.rememberBreath
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -100,6 +103,8 @@ fun HomeContent(
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
     /** fork: Try again on a shelf that couldn't be loaded */
     onRetry: () -> Unit = {},
+    /** fork: Home shows what it showed the last time and is asking the server: the small bud breathes by its title */
+    refreshing: Boolean = false,
 ) {
     val gridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
@@ -126,6 +131,7 @@ fun HomeContent(
             onLocalOnlyChange = onLocalOnlyChange,
             libraryIds = libraryIds,
             onLibrarySelect = onLibrarySelect,
+            refreshing = refreshing,
         )
         if (activeFilterNumber == 0) {
             HomeShelves(
@@ -379,6 +385,7 @@ private fun HomeTopBar(
     onLocalOnlyChange: (Boolean) -> Unit,
     libraryIds: List<KomgaLibraryId>,
     onLibrarySelect: ((List<KomgaLibraryId>) -> Unit)?,
+    refreshing: Boolean = false,
 ) {
     val page = LocalPageLayout.current
     val windowWidth = LocalWindowWidth.current
@@ -394,13 +401,24 @@ private fun HomeTopBar(
         } else {
             Spacer(Modifier.width(12.dp))
         }
-        Text(
-            title ?: stringResource(Res.string.home_title),
-            style = MaterialTheme.typography.headlineSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = fill),
-        )
+        Row(Modifier.weight(1f, fill = fill), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title ?: stringResource(Res.string.home_title),
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            // fork: shown from what was kept the last time, asking the server for what's there now
+            if (refreshing) {
+                Spacer(Modifier.width(8.dp))
+                BreathingMark(
+                    breath = rememberBreath(),
+                    size = 22.dp,
+                    contentDescription = stringResource(Res.string.home_refreshing),
+                )
+            }
+        }
     }
     val chips: @Composable () -> Unit = {
         if (localOnly != null) {

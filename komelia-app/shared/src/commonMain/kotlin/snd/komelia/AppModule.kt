@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import snd.komelia.remembered.RememberedStart
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.api.OtherServerApis
 import snd.komelia.api.OfflineOtherServers
@@ -501,6 +502,7 @@ abstract class AppModule {
             onnxRuntimeUpscaler = upscaler,
         )
 
+        val rememberedStart = RememberedStart(rememberedStartFile)
         val dependencies = DependencyContainer(
             appRepositories = appRepositories,
             apiKeyStore = apiKeyStore,
@@ -538,10 +540,15 @@ abstract class AppModule {
                 username?.let { appRepositories.settingsRepository.putCurrentUser(it) }
                 baseUrl.first { it == url }
             },
-            forgetSignIn = { url -> sessions.forget(url) },
+            forgetSignIn = { url ->
+                sessions.forget(url)
+                // fork: nothing of a server signed out of is kept to open with
+                rememberedStart.forget(url)
+            },
             // the server's own pages (users, problem books...) ask it, never the device (whose lists mix every server)
             apiOfServer = { url -> others?.onlineApiOf(url, shownToo = !isOffline.value) },
             listOwners = listOwners,
+            rememberedStart = rememberedStart,
         )
         afterInit(dependencies)
         return dependencies
@@ -551,6 +558,9 @@ abstract class AppModule {
     protected open val enforcePlainHttpSetting: Boolean = true
     /** fork: covers are kept by our HTTP client's disk cache (not the web app, where the browser caches). */
     protected open val hasCoverCache: Boolean = true
+
+    /** fork: the file the app keeps what it opens with in ([RememberedStart]); null keeps nothing (the web app). */
+    protected open val rememberedStartFile: kotlinx.io.files.Path? = null
 
     /**
      * fork: closes the HTTP client's idle kept-alive connections (ones in use, like live events, stay). Called when a

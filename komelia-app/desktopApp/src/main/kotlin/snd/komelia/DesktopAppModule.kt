@@ -310,6 +310,10 @@ class DesktopAppModule(
 
     override fun createCoilContext() = PlatformContext.INSTANCE
 
+    // fork: what the app opens with before the server answers (RememberedStart)
+    override val rememberedStartFile =
+        kotlinx.io.files.Path(AppDirectories.databaseDirectory.resolve("remembered-start.json").toString())
+
     override fun createOnnxRuntimeInstaller(updateClient: UpdateClient) = DesktopOnnxRuntimeInstaller(updateClient)
 
     override fun createOnnxModelDownloader(updateClient: UpdateClient) =

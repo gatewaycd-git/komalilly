@@ -5,6 +5,22 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The app opens at once with what it showed the last time** (`RememberedStart`, `RememberedSignInCheck`,
+  `KomgaAuthenticationState`, `LoginViewModel`, `HomeViewModel`, `HomeContent`, `MainScreenViewModel`,
+  `ServerHeartbeatState`; tested in `RememberedStartTest`, `HomeViewModelTest`, `LoginViewModelTest`): every start
+  waited for the server before anything showed (a spinner, then an empty Home; on a slow link 10 s and more). Each
+  sign-in that goes through now keeps the account and libraries, and Home keeps the rows it showed, in a small file in
+  the app's own folder. The next start opens straight away with them (the covers are in the image cache) and asks the
+  server in the background: Home is brought up to date in place, with a small lily bud breathing beside its title
+  meanwhile. A server that doesn't answer leaves Home as it is, no error page: the server check switches to the
+  downloads as before, and the app goes back online by itself when the server answers, as the start-up switch did. A
+  refused sign-in gets the usual "Sign in again" bar. Signing out forgets that server's file entry. Not used offline.
+- **A first start waits with the lily bud instead of a spinner** (`StartupWaitingContent`, `BreathingMark`;
+  tested in `StartupWaitStageTest`, `LoginViewModelTest`): with nothing kept yet, the bud takes over from the splash
+  in its place and breathes, with "Hold on…", "Taking longer than usual…" and "Almost there…" under it (the words
+  change at the low point of a breath). At about 35 s it says it can't reach the server, with what to try, Try again
+  (starts over), Read downloaded books and Details; the server is still asked meanwhile. Nothing shows for the first
+  0.7 s, so a quick server goes straight from the splash to the app. With "Remove animations" on, the bud stands still.
 - **Adding a local library says when its CBR files won't be available** (`LocalLibraries.lookForCbr`,
   `LocalNames.isCbr`, `AddLocalLibraryFlow`): a scan skips CBR (RAR) files, which nothing said outside the help
   page. The add sheet now looks through the picked folder (as deep as books can lie, at most 1,000 folders, after the

@@ -92,7 +92,9 @@ class ServerHeartbeatState(
             heartbeat.dismissUnreachable()
             offlineSettingsRepository.putUserId(user.id)
             offlineSettingsRepository.putOfflineMode(true)
-            heartbeat.markAutoOffline()
+            // fork: still opening with what was remembered (the server never answered since the start): like the
+            // start-up switch before, back online by itself once it answers
+            if (authState.unconfirmed.value) heartbeat.markStartupOffline() else heartbeat.markAutoOffline()
             authState.reset()
             // the login screen logs in as the offline user, like the offline user switch in settings
             navigator.replaceAll(LoginScreen())

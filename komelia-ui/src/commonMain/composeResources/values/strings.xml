@@ -13,6 +13,7 @@
     <string name="home_filter_edit">Edit</string>
     <string name="home_customize">Customize</string>
     <string name="home_title">Home</string>
+    <string name="home_refreshing">Updating from the server</string>
     <string name="home_continue_reading">Continue reading</string>
     <string name="home_continue">Continue</string>
     <string name="home_book_details">Book details</string>
@@ -1340,6 +1341,15 @@
     <string name="login_offline_mode">Offline mode</string>
     <string name="login_login">Log in</string>
     <string name="login_cancel">Cancel login attempt</string>
+    <string name="startup_waiting">Waiting for the server</string>
+    <string name="startup_hold_on">Hold on…</string>
+    <string name="startup_taking_longer">Taking longer than usual…</string>
+    <string name="startup_almost_there">Almost there…</string>
+    <string name="startup_step_network">Check that Wi-Fi or mobile data is on.</string>
+    <string name="startup_step_server">If you run the server, check that it's switched on.</string>
+    <string name="startup_step_reopen">Close the app and open it again.</string>
+    <string name="startup_details">Details</string>
+    <string name="startup_details_text">No answer from %1$s after %2$d seconds. The app keeps asking until you leave this screen.</string>
     <string name="login_komf_title">Full-featured web client for Komga</string>
     <string name="login_komf_desc">Requires adding this host and port to Komga CORS configuration</string>
     <string name="login_android_lan_access_dialog">In order to connect to local addresses "nearby devices" permission is required.\nPlease allow this via the following dialog box or change it via system setting</string>

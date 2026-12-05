@@ -68,5 +68,7 @@ data class DependencyContainer(
     val apiOfServer: (url: String) -> KomgaApi? = { null },
     /** fork (several servers, step 7): which server collections and read lists are on */
     val listOwners: ListOwners = ListOwners(),
+    /** fork: the account, libraries and Home kept from the last time, to open with before the server answers */
+    val rememberedStart: snd.komelia.remembered.RememberedStart? = null,
 )
 

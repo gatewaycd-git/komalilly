@@ -66,6 +66,7 @@ import snd.komelia.offline.server.ItemOwners
 import snd.komelia.offline.server.ServerConnection
 import snd.komelia.offline.server.ServerConnections
 import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.remembered.RememberedSignInCheck
 import snd.komelia.ui.library.LibraryChoice
 import snd.komelia.ui.library.libraryScreen
 import kotlinx.coroutines.flow.combine
@@ -113,6 +114,8 @@ class MainScreenViewModel(
     private val listOwners: ListOwners? = null,
     /** fork: the libraries with books on this device */
     private val librariesWithDownloads: suspend () -> Set<KomgaLibraryId> = { emptySet() },
+    /** fork: asks the server in the background when the app opened with what it remembered from the last time */
+    private val rememberedSignInCheck: RememberedSignInCheck? = null,
 ) : ScreenModel {
     /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
     val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
@@ -423,6 +426,7 @@ class MainScreenViewModel(
 
     init {
         screenModelScope.launch { startEventListener() }
+        rememberedSignInCheck?.let { check -> screenModelScope.launch { check.run() } }
         // the server went down (or came back) and pages switched data source: refresh the visible page.
         // Keyed on the api itself, not the flag, so the reload never races ahead of the switch.
         screenModelScope.launch {

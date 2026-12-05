@@ -44,6 +44,7 @@ import snd.komelia.ui.fake
 import snd.komelia.ui.login.LoginViewModel
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.suspending
+import snd.komelia.remembered.RememberedStart
 import snd.komga.client.user.KomgaUser
 import snd.komga.client.user.KomgaUserId
 import java.net.ConnectException
@@ -81,10 +82,21 @@ class LoginViewModelTest {
     private val notifications = AppNotifications()
     private val url get() = settings.value<String>("ServerUrl")
 
+    // fork: what the app opens with before the server answers, in a file of its own
+    private val rememberedFolder = java.nio.file.Files.createTempDirectory("remembered").toFile()
+    private val remembered = RememberedStart(
+        kotlinx.io.files.Path(rememberedFolder.resolve("start.json").path),
+        kotlin.coroutines.EmptyCoroutineContext,
+    )
+    private lateinit var auth: KomgaAuthenticationState
+
     private fun user(id: String, email: String = "$id@example.org"): KomgaUser = Json.decodeFromString(
         """{"id":"$id","email":"$email","roles":["USER"],"sharedAllLibraries":true,"sharedLibrariesIds":[],
         "labelsAllow":[],"labelsExclude":[],"ageRestriction":null}"""
     )
+
+    // fork: the server answers only once this is done (a slow server); null answers at once
+    private var holdAnswers: kotlinx.coroutines.CompletableDeferred<Unit>? = null
 
     // the servers that refuse the kept sign-in (it has run out)
     private val refusing = mutableSetOf<String>()
@@ -98,6 +110,7 @@ class LoginViewModelTest {
         when (method.name) {
             "getMe" -> suspending(args) {
                 if (args.size > 1) passwordsTried += args[1] as String
+                holdAnswers?.await()
                 answer()
             }
 
@@ -145,7 +158,7 @@ class LoginViewModelTest {
                 komgaLibraryApi = MutableStateFlow(libraryApi),
                 komgaAuthState = KomgaAuthenticationState(
                     MutableStateFlow(userApi), MutableStateFlow(libraryApi), MutableStateFlow(null), serverUrl
-                ),
+                ).also { auth = it },
                 notifications = notifications,
                 platform = PlatformType.MOBILE,
                 offlineUserRepository = usersRepo,
@@ -161,6 +174,7 @@ class LoginViewModelTest {
                     settings.repo.putServerUrl(address)
                     username?.let { settings.repo.putCurrentUser(it) }
                 },
+                rememberedStart = remembered,
             )
         }
     }
@@ -169,6 +183,7 @@ class LoginViewModelTest {
     fun tearDown() {
         disposeTestModels()
         Dispatchers.resetMain()
+        rememberedFolder.deleteRecursively()
     }
 
     /** The app used [address] last, signed in as [email], with its sign-in kept. */
@@ -254,6 +269,82 @@ class LoginViewModelTest {
         assertTrue(login.autoLoginUnreachable.value)
         assertEquals(getString(Res.string.login_server_unreachable, "https://komga.home"), login.autoLoginError.value)
         assertFalse(wentOffline)
+    }
+
+    // --- At start, with what was kept from the last time
+
+    @Test
+    fun `kept from the last time, the app opens at once without waiting for the server`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        remembered.rememberSignIn("https://komga.home", user("ann"), listOf(TestData.library("l1")))
+        // the server doesn't answer (yet)
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Success<Unit>>(login.state.value)
+        assertEquals("ann", auth.authenticatedUser.value?.id?.value)
+        assertTrue(auth.unconfirmed.value, "the server is asked afterwards")
+        assertFalse(wentOffline, "not offline: the server check decides that")
+        assertFalse(login.startupWait.value)
+    }
+
+    @Test
+    fun `a sign-in that goes through is kept for the next start`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Success<Unit>>(login.state.value)
+        assertFalse(auth.unconfirmed.value)
+        assertEquals("ann", remembered.server("https://komga.home")?.user?.id?.value)
+        assertEquals(listOf("l1"), remembered.server("https://komga.home")?.libraries?.map { it.id.value })
+    }
+
+    @Test
+    fun `nothing kept, the waiting screen shows while the server is asked`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        holdAnswers = gate
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Loading>(login.state.value)
+        assertTrue(login.startupWait.value, "the bud, not the spinner")
+        gate.complete(Unit)
+        assertIs<LoadState.Success<Unit>>(login.settled())
+        assertFalse(login.startupWait.value)
+    }
+
+    @Test
+    fun `Try again while waiting starts the wait over and asks again`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        holdAnswers = kotlinx.coroutines.CompletableDeferred()
+        val login = login()
+        login.initialize(hasLanPermission = true)
+
+        holdAnswers = null
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        login.restartAutoLogin()
+
+        assertEquals(1, login.waitAttempt.value)
+        assertIs<LoadState.Success<Unit>>(login.settled())
+    }
+
+    @Test
+    fun `offline, what was kept isn't used (the downloads open as before)`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        remembered.rememberSignIn("https://komga.home", user("ann"), listOf(TestData.library("l1")))
+        offlineSettings.repo.putOfflineMode(true)
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertFalse(auth.unconfirmed.value)
     }
 
     // --- By hand
@@ -398,8 +489,10 @@ class LoginViewModelTest {
     )
 }
 
+private val refused: Throwable get() = refusedSignIn
+
 /** What a real client throws for a server that answers 401: a kept sign-in that has run out. */
-private val refused: Throwable by lazy {
+internal val refusedSignIn: Throwable by lazy {
     val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
     server.createContext("/") { it.sendResponseHeaders(401, -1); it.close() }
     server.start()

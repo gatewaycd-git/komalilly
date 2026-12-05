@@ -161,7 +161,17 @@ class LoginScreen(
         }
 
         when (state.value) {
-            Uninitialized, Loading -> LoginLoadingContent(viewModel::cancel)
+            // fork: the lily bud breathing in the splash's place, with words, then what to try (was a spinner)
+            Uninitialized, Loading -> if (!viewModel.startupWait.collectAsState().value) {
+                LoginLoadingContent(viewModel::cancel)
+            } else StartupWaitingContent(
+                serverUrl = viewModel.url.collectAsState().value,
+                attempt = viewModel.waitAttempt.collectAsState().value,
+                canReadDownloads = viewModel.offlineIsAvailable.collectAsState().value,
+                onTryAgain = viewModel::restartAutoLogin,
+                onReadDownloads = { viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) } },
+                onOtherAccount = viewModel::cancel,
+            )
 
             is Error -> {
                 val autoLoginError = viewModel.autoLoginError.collectAsState().value

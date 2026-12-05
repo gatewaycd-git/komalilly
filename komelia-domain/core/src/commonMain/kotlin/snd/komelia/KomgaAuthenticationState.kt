@@ -37,6 +37,15 @@ class KomgaAuthenticationState(
     val authenticatedUser = currentUserFlow.asStateFlow()
     val authenticationState = _authenticationState.asStateFlow()
 
+    private val _unconfirmed = MutableStateFlow(false)
+
+    /**
+     * fork: the app opened with the account and libraries remembered from the last time ([setRememberedValues]) and the
+     * server hasn't confirmed the sign-in yet. Ends with the server's answer ([confirmRemembered]), or with any other
+     * sign-in or sign-out.
+     */
+    val unconfirmed = _unconfirmed.asStateFlow()
+
     /**
      * fork: the libraries shown in the app (library menu, Home, Browse): every library except the Komga ones switched
      * off in Settings > Accounts & libraries. [allLibraries] still holds those, for that screen and for looking up
@@ -57,11 +66,36 @@ class KomgaAuthenticationState(
     }
 
     fun setStateValues(user: KomgaUser, libraries: List<KomgaLibrary>) {
+        _unconfirmed.value = false
         signInFlow.value = ServerSignIn(serverUrl.value, user)
         currentUserFlow.value = user
         _allLibraries.value = libraries
         publishLibraries()
         _authenticationState.value = DataState.Loaded
+    }
+
+    /**
+     * fork: opens the app at once with what was remembered of the server from the last time; the server is asked
+     * afterwards ([confirmRemembered]).
+     */
+    fun setRememberedValues(user: KomgaUser, libraries: List<KomgaLibrary>) {
+        setStateValues(user, libraries)
+        _unconfirmed.value = true
+    }
+
+    /**
+     * fork: asks the server for the account and the libraries after opening with remembered ones: the answer replaces
+     * them and is returned (null: the answer came too late, the app signed out or went on without it meanwhile).
+     * Throws what asking threw (the server is down, refuses the sign-in); the remembered ones stay then, and the
+     * server check (heartbeat) shows what's wrong.
+     */
+    suspend fun confirmRemembered(): Pair<KomgaUser, List<KomgaLibrary>>? {
+        val user = userApi.value.getMe()
+        val libraries = libraryApi.value.getLibraries()
+        // signed out, switched to the downloads or to another server meanwhile: the answer is no longer wanted
+        if (!_unconfirmed.value) return null
+        setStateValues(user, libraries)
+        return user to libraries
     }
 
     fun updateLibraries(libraries: List<KomgaLibrary>) {
@@ -89,6 +123,7 @@ class KomgaAuthenticationState(
     fun leaveForSignIn() = reset()
 
     fun reset() {
+        _unconfirmed.value = false
         signInFlow.value = null
         currentUserFlow.value = null
         _allLibraries.value = emptyList()

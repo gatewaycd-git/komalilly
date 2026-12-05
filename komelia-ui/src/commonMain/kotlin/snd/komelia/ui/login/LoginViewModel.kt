@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import snd.komga.client.user.KomgaUser
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
@@ -57,6 +58,7 @@ import snd.komelia.offline.user.model.accountOf
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.SecretsRepository
+import snd.komelia.remembered.RememberedStart
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.common.looks.TakenLook
@@ -91,6 +93,8 @@ class LoginViewModel(
     private val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
     /** fork (several servers, step 8): whether the server at this address refuses its kept sign-in */
     private val refusesSignIn: (url: String) -> Boolean = { false },
+    /** fork: the account and libraries kept from the last time, to open with before the server answers */
+    private val rememberedStart: RememberedStart? = null,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     /**
@@ -98,6 +102,18 @@ class LoginViewModel(
      * before the app opens.
      */
     val namingServer = MutableStateFlow<OfflineMediaServer?>(null)
+
+    /** fork: the sign-in made by itself at start-up, while it runs; Try again on the waiting screen ends it first. */
+    private var autoLoginJob: Job? = null
+
+    /** fork: Try again on the waiting screen: [waitAttempt] grows, so the wait starts over from "Hold on…". */
+    val waitAttempt = MutableStateFlow(0)
+
+    /**
+     * fork: the start-up sign-in is running: the waiting screen shows (the bud), not the spinner a sign-in from the
+     * form shows.
+     */
+    val startupWait = MutableStateFlow(true)
 
     /**
      * fork (several servers, step 1): adding another server from Settings: the address and account of the one used
@@ -177,6 +193,7 @@ class LoginViewModel(
         // adding one more, or signing in to one again: every server is shown all along, and Back returns to them
         if (!addingServer) loadSignedInElsewhere()
         if (addingServer) {
+            startupWait.value = false
             startAddingServer(signInTo)
             // fork: also here: Back from this form can end on the welcome page, which offers them
             screenModelScope.launch { loadDeviceOptions() }
@@ -269,11 +286,27 @@ class LoginViewModel(
             WEB_KOMF -> apiKeyStore.apiKey != null
         }
         if (byItself) {
+            if (!isOffline && openRemembered()) return
             mutableState.value = LoadState.Loading
-            tryAutologin()
+            startAutoLogin()
         } else {
+            startupWait.value = false
             mutableState.value = LoadState.Error(RuntimeException("Not logged in"))
         }
+    }
+
+    /**
+     * fork: the server answered the last time: the app opens at once with the account and the libraries it gave then,
+     * and asks it in the background (MainScreenViewModel). Not when its sign-in is known to be refused (the form says
+     * so, as before). Returns whether it opened.
+     */
+    private suspend fun openRemembered(): Boolean {
+        startupWait.value = false
+        if (platform == WEB_KOMF || refusesSignIn(url.value)) return false
+        val remembered = rememberedStart?.server(url.value) ?: return false
+        komgaAuthState.setRememberedValues(remembered.user, remembered.libraries)
+        mutableState.value = LoadState.Success(Unit)
+        return true
     }
 
     /** fork: a sign-in to sign in with by itself: the cookie, or (several servers, step 1) an API key kept here. */
@@ -330,10 +363,27 @@ class LoginViewModel(
         }
     }
 
-    fun retryAutoLogin() {
-        screenModelScope.launch {
-            mutableState.value = LoadState.Loading
-            tryAutologin()
+    /** Try again after the start-up sign-in failed: the waiting screen again, from the start. */
+    fun retryAutoLogin() = restartAutoLogin()
+
+    /** fork: Try again on the waiting screen: the sign-in still running is dropped and asked again from the start. */
+    fun restartAutoLogin() {
+        autoLoginJob?.cancel()
+        waitAttempt.value += 1
+        mutableState.value = LoadState.Loading
+        startAutoLogin()
+    }
+
+    private fun startAutoLogin() {
+        val attempt = waitAttempt.value
+        startupWait.value = true
+        autoLoginJob = screenModelScope.launch {
+            try {
+                tryAutologin()
+            } finally {
+                // an attempt dropped for a new one leaves the wait to that one
+                if (waitAttempt.value == attempt) startupWait.value = false
+            }
         }
     }
 
@@ -604,6 +654,10 @@ class LoginViewModel(
         if (byHand) refuseSecondAddress(user)
         val libraries = libraryApi.getLibraries()
         komgaAuthState.setStateValues(user, libraries)
+        // fork: what the next start opens with; not offline (that's the device's account, not the server's answer)
+        if (offlineSettingsRepository?.getOfflineMode()?.first() != true) {
+            rememberedStart?.rememberSignIn(settingsRepository.getServerUrl().first(), user, libraries)
+        }
         // fork (several servers, step 1): the sign-in is kept for this server; a new one gets the naming step.
         // Recording it never stops the sign-in (the offline data can be missing on the web app). Opening offline
         // is reading downloads, not a sign-in

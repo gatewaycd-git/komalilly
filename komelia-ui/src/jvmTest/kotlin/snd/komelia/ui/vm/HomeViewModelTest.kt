@@ -2,6 +2,7 @@
 package snd.komelia.ui.vm
 
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -27,6 +28,10 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.fake
 import snd.komelia.ui.home.BookFilterData
 import snd.komelia.ui.home.HomeViewModel
+import snd.komelia.ui.home.RememberedHomes
+import snd.komelia.remembered.RememberedHero
+import snd.komelia.remembered.RememberedHome
+import snd.komelia.remembered.RememberedShelf
 import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.TestData.book
 import snd.komelia.ui.vm.TestData.page
@@ -55,6 +60,10 @@ class HomeViewModelTest {
     private var shelfFails = false
     private var seriesShelvesFail = false
 
+    // fork: Home kept from the last time; the server's Keep reading waits for [shelfGate] when there is one
+    private var kept: RememberedHome? = null
+    private var shelfGate: CompletableDeferred<Unit>? = null
+
     // what was asked
     private val onDeckAsked = mutableListOf<List<KomgaLibraryId>?>()
     private val updatedAsked = mutableListOf<List<KomgaLibraryId>?>()
@@ -80,7 +89,10 @@ class HomeViewModelTest {
             "getBooksOnDeck" -> {
                 @Suppress("UNCHECKED_CAST")
                 onDeckAsked += args[0] as List<KomgaLibraryId>?
-                suspending(args) { if (shelfFails) error("server error") else page(shelfBooks) }
+                suspending(args) {
+                    shelfGate?.await()
+                    if (shelfFails) error("server error") else page(shelfBooks)
+                }
             }
 
             "getBookList" -> when (val first = args[0]) {
@@ -126,7 +138,10 @@ class HomeViewModelTest {
 
     private var model: HomeViewModel? = null
 
-    private fun TestScope.home(libraries: List<String> = emptyList()): HomeViewModel {
+    private fun TestScope.home(
+        libraries: List<String> = emptyList(),
+        remembers: Boolean = false,
+    ): HomeViewModel {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         return fresh {
             HomeViewModel(
@@ -139,6 +154,7 @@ class HomeViewModelTest {
             taskEmitter = null,
             downloadedSeries = downloaded,
             cardWidthFlow = flowOf(150.dp),
+            remembered = if (!remembers) null else RememberedHomes(load = { kept }, keep = { kept = it }),
             )
         }.also { model = it }
     }
@@ -350,5 +366,91 @@ class HomeViewModelTest {
             saved.map { it.label to it.order })
         assertEquals(listOf("Recently updated", "Keep reading", "Recently added"),
             home.currentFilters.value.map { it.filter.label })
+    }
+
+    // fork: Home as it was shown the last time, at once, brought up to date in place
+
+    private val keepReading = BooksHomeScreenFilter.OnDeck(order = 1, label = "Keep reading", pageSize = 20)
+
+    private fun keptHome(vararg books: String, hero: String? = null) = RememberedHome(
+        shelves = listOf(RememberedShelf(keepReading, books = books.map { book(it) })),
+        hero = hero?.let { RememberedHero(book(it), emptyList()) },
+    )
+
+    private fun HomeViewModel.keepReadingShown() =
+        (currentFilters.value.first { it.filter.label == "Keep reading" } as BookFilterData).books.map { it.id.value }
+
+    @Test
+    fun `what Home showed the last time shows at once, before the server answers`() = runTest {
+        kept = keptHome("old1", "old2", hero = "read1")
+        shelfGate = CompletableDeferred()
+        val home = home(remembers = true)
+
+        home.initialize()
+
+        assertIs<LoadState.Success<Unit>>(home.state.value, "no waiting for the server")
+        assertEquals(listOf("old1", "old2"), home.keepReadingShown())
+        assertEquals("read1", home.hero.value?.book?.id?.value)
+        assertTrue(home.refreshing.value, "the bud breathes while the server is asked")
+    }
+
+    @Test
+    fun `the server's answer replaces it in place and is kept for the next start`() = runTest {
+        kept = keptHome("old1")
+        shelfGate = CompletableDeferred()
+        val home = home(remembers = true)
+        home.initialize()
+
+        shelfGate?.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf("deck1"), home.keepReadingShown())
+        assertFalse(home.refreshing.value)
+        assertEquals(listOf("deck1"), kept?.shelves?.first()?.books?.map { it.id.value }, "kept for the next start")
+    }
+
+    @Test
+    fun `a server that doesn't answer leaves it standing, with no error page and no notice`() = runTest {
+        kept = keptHome("old1", hero = "read1")
+        shelfFails = true
+        seriesShelvesFail = true
+        heroFails = true
+        val home = home(remembers = true)
+
+        home.initialize()
+        advanceUntilIdle()
+
+        assertIs<LoadState.Success<Unit>>(home.state.value)
+        assertEquals(listOf("old1"), home.keepReadingShown())
+        assertEquals("read1", home.hero.value?.book?.id?.value, "the card stays too")
+        assertFalse(home.refreshing.value, "the bud stops; the server check says what's wrong")
+        assertEquals(emptyList(), notifications.getNotifications().first().toList())
+    }
+
+    @Test
+    fun `nothing kept, Home waits for the server as before, then keeps what it shows`() = runTest {
+        val home = home(remembers = true)
+
+        home.initialize()
+
+        assertFalse(home.refreshing.value)
+        assertEquals(listOf("deck1"), home.keepReadingShown())
+        assertEquals(listOf("Keep reading", "Recently updated"), kept?.shelves?.map { it.filter.label })
+    }
+
+    @Test
+    fun `a shelf kept that's no longer on Home isn't shown`() = runTest {
+        kept = RememberedHome(
+            shelves = listOf(
+                RememberedShelf(keepReading, books = listOf(book("old1"))),
+                RememberedShelf(BooksHomeScreenFilter.OnDeck(order = 9, label = "Gone", pageSize = 5)),
+            ),
+        )
+        shelfGate = CompletableDeferred()
+        val home = home(remembers = true)
+
+        home.initialize()
+
+        assertEquals(listOf("Keep reading"), home.currentFilters.value.map { it.filter.label })
     }
 }

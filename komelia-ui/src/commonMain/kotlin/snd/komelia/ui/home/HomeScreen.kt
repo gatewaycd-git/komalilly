@@ -99,6 +99,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                         onFilterChange = vm::onFilterChange,
                         onEditStart = { showCustomize = true },
                         onRetry = vm::reload,
+                        refreshing = vm.refreshing.collectAsState().value,
                         libraryIds = libraryIds,
                         onLibrarySelect = selectLibrary,
 

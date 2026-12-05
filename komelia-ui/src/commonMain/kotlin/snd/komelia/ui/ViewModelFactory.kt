@@ -73,6 +73,8 @@ import snd.komelia.ui.dialogs.user.UserAddDialogViewModel
 import snd.komelia.ui.dialogs.user.UserEditDialogViewModel
 import snd.komelia.ui.home.HomeFilterData
 import snd.komelia.ui.home.HomeViewModel
+import snd.komelia.ui.home.RememberedHomes
+import snd.komelia.ui.library.LibraryChoice
 import snd.komelia.ui.home.edit.FilterEditViewModel
 import snd.komelia.ui.library.LibraryViewModel
 import snd.komelia.ui.login.LoginViewModel
@@ -220,6 +222,22 @@ class ViewModelFactory(
             cardWidthFlow = getGridCardWidth(),
             refreshKomgaCopy = ::refreshKomgaCopy,
             listScope = listScope,
+            remembered = rememberedHomes(libraryIds),
+        )
+    }
+
+    /**
+     * fork: Home as it was shown the last time on the server used now, for these libraries. Not offline: Home shows
+     * the downloads then, which isn't what the server shows.
+     */
+    private fun rememberedHomes(libraryIds: List<KomgaLibraryId>): RememberedHomes? {
+        val store = dependencies.rememberedStart ?: return null
+        if (dependencies.isOffline.value) return null
+        val choice = LibraryChoice.stored(libraryIds)
+        val url = appRepositories.settingsRepository.getServerUrl()
+        return RememberedHomes(
+            load = { store.home(url.first(), choice) },
+            keep = { home -> store.rememberHome(url.first(), choice, home) },
         )
     }
 
@@ -282,6 +300,12 @@ class ViewModelFactory(
                 val servers = dependencies.offlineDependencies?.repositories?.mediaServerRepository
                 servers == null || servers.findAll().any { !LocalDevice.isLocal(it.id) }
             },
+            rememberedSignInCheck = snd.komelia.remembered.RememberedSignInCheck(
+                authState = dependencies.komgaSharedState,
+                remembered = dependencies.rememberedStart,
+                serverUrl = { appRepositories.settingsRepository.getServerUrl().first() },
+                serverAnswers = dependencies.serverHeartbeat?.state?.map { it.serverReachable } ?: flowOf(null),
+            ),
         )
     }
 
@@ -394,6 +418,7 @@ class ViewModelFactory(
             refusesSignIn = { url ->
                 connectionOf(url)?.status?.value == ServerConnection.Status.SIGN_IN_NEEDED
             },
+            rememberedStart = dependencies.rememberedStart,
         )
     }
 
