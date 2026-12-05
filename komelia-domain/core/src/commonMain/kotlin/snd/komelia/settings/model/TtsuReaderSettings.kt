@@ -41,7 +41,10 @@ data class TtsuReaderSettings(
     val showCharacterCounter: Boolean = true,
     val viewMode: TtsuViewMode = TtsuViewMode.Continuous,
     val secondDimensionMaxValue: Int? = 0,
-    val firstDimensionMargin: Int? = 0,
+    // fork: room for the position label at the bottom (12 px text, 8 px up). With 0 it sat on the last line on a
+    // 7-inch; paged view pads the text by it, continuous view turns a page by that much less, so the covered line
+    // shows again. Stored settings leave defaults out, so installs that never changed it get this too
+    val firstDimensionMargin: Int? = 24,
     val swipeThreshold: Int = 10,
     val disableWheelNavigation: Boolean = false,
     val autoPositionOnResize: Boolean = true,

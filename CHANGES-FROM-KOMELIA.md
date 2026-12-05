@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The ッツ EPUB reader keeps the position label off the text** (`TtsuReaderSettings`): its top and bottom margin
+  was 0, so on a 7-inch held upright the label ("593 / 2993 19.81%") could sit on the last line. The default is now
+  24: paged view pads the text by it, and continuous view turns a page by that much less, so a covered line shows
+  again. Settings leave out values equal to the default, so every install that never changed the margin gets it.
+  Checked on the phone emulator at 7-inch width with a local EPUB (the setting shows 24 on an existing install).
 - **Restoring the sign-in after Android killed the app works on a slow link** (`KomgaAuthenticationState`): the
   user and libraries had 3 s to load, which always ran out at round trips over about 0.7 s, so the sign-in form came
   up instead of the page you left. It's now 8 s, like the other servers' limits, a failure is logged, and leaving
