@@ -1518,6 +1518,19 @@
         <item quantity="one">1 library found: %2$s.</item>
         <item quantity="other">%1$d libraries found: %2$s.</item>
     </plurals>
+    <!-- fork: CBR files a scan skips (CBR support is planned for 1.4.0) -->
+    <plurals name="local_libraries_cbr_skipped">
+        <item quantity="one">1 CBR file found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
+        <item quantity="other">%1$d CBR files found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
+    </plurals>
+    <plurals name="local_libraries_cbr_skipped_more">
+        <item quantity="one">At least 1 CBR file found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
+        <item quantity="other">At least %1$d CBR files found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
+    </plurals>
+    <plurals name="local_libraries_cbr_only">
+        <item quantity="one">This library will have no books to read: the only book found is a CBR file, and Komalilly can't read CBR (RAR) books yet. Support is planned for a future version; you can add the library now and it will be read then.</item>
+        <item quantity="other">This library will have no books to read: the only books found are %1$d CBR files, and Komalilly can't read CBR (RAR) books yet. Support is planned for a future version; you can add the library now and it will be read then.</item>
+    </plurals>
     <string name="local_libraries_and_more">%1$s and %2$d more</string>
     <string name="local_libraries_group_desc">Each folder directly inside %1$s becomes a library, and books lying in it directly make one more, named after it. A new folder becomes a library at the next scan, and a library goes when its folder does.</string>
     <plurals name="local_libraries_group_count">

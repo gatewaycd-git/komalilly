@@ -5,6 +5,13 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Adding a local library says when its CBR files won't be available** (`LocalLibraries.lookForCbr`,
+  `LocalNames.isCbr`, `AddLocalLibraryFlow`): a scan skips CBR (RAR) files, which nothing said outside the help
+  page. The add sheet now looks through the picked folder (as deep as books can lie, at most 1,000 folders, after the
+  series count so that isn't held up) and says how many CBR files won't be available and why. When CBRs are all it
+  holds, that note takes the place of "N series found": the library will have no books to read, and it can still be
+  added for when CBR support comes (1.4.0). Only reads folder listings; if the look fails the sheet is as before.
+  Checked on the phone emulator with a CBR-only folder and a mixed one.
 - **CBR books are refused for download, with a plain reason** (`RarBooks`, `BookDownloadService`,
   `BookContentExtractors`, `DownloadWorker`, `DownloadsTracker`, `DownloadsScreen`, `KeepNextDownloader`,
   `ViewModelFactory`; tested in `RarBooksTest`, `RefusedRarTextTest`): the app has nothing to read a RAR file with, so a

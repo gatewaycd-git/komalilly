@@ -45,6 +45,9 @@ object LocalNames {
         else -> null
     }
 
+    /** fork: a CBR (RAR) comic, which no scan reads yet (CBR support is planned); the add sheet counts them. */
+    fun isCbr(fileName: String): Boolean = extension(fileName) in setOf("cbr", "rar")
+
     /** The media type of a page image, or null when the file isn't an image a reader can show. */
     fun imageMediaType(fileName: String): String? = imageTypes[extension(fileName)]
 

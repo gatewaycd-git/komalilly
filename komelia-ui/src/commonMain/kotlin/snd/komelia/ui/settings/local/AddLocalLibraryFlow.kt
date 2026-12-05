@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -58,6 +61,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add_and_scan
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_change_folder
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_cbr_only
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_cbr_skipped
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_cbr_skipped_more
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_found
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_found_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_is_downloads
@@ -84,6 +90,8 @@ import snd.komga.client.library.KomgaLibraryId
  * fork: a folder can also be added as a folder of libraries (one per folder inside); the sheet offers both and
  * picks the one the folder's layout suggests. [onAdded] gets the new library, or null for a folder of libraries.
  */
+private val logger = KotlinLogging.logger {}
+
 @Composable
 fun AddLocalLibraryFlow(
     libraries: LocalLibraries,
@@ -137,6 +145,20 @@ private fun AddLocalLibrarySheet(
         asGroup = layout?.looksLikeFolderOfLibraries == true
     }
     val seriesFound = layout?.seriesAsOneLibrary
+    // fork: CBR files a scan will skip; looked for after the layout, so the series count isn't held up by it
+    var cbrLook by remember(folder) { mutableStateOf<LocalLibraries.CbrLook?>(null) }
+    LaunchedEffect(folder) {
+        cbrLook = try {
+            libraries.lookForCbr(folder)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // the note is only a help: without it the sheet works as before
+            logger.warn(e) { "Couldn't look for CBR files in the picked folder" }
+            null
+        }
+    }
+    val cbrOnly = cbrLook?.let { it.complete && !it.readable && it.cbr > 0 } == true
 
     val sheetState = rememberExpandedSheetState()
     ModalBottomSheet(onDismissRequest = onCancel, sheetState = sheetState) {
@@ -201,7 +223,10 @@ private fun AddLocalLibrarySheet(
                 )
             }
             NameColourPicker(look)
-            if (asGroup) {
+            if (cbrOnly) {
+                val count = cbrLook?.cbr ?: 0
+                Note(Icons.Default.Warning, pluralStringResource(Res.plurals.local_libraries_cbr_only, count, count))
+            } else if (asGroup) {
                 val shown = inside.take(4).joinToString(", ")
                 val names = if (inside.size > 4) {
                     stringResource(Res.string.local_libraries_and_more, shown, inside.size - 4)
@@ -221,6 +246,11 @@ private fun AddLocalLibrarySheet(
                 } else {
                     Note(Icons.Default.Warning, stringResource(Res.string.local_libraries_none_found))
                 }
+            }
+            cbrLook?.takeIf { !cbrOnly && it.cbr > 0 }?.let { look ->
+                val text = if (look.complete) Res.plurals.local_libraries_cbr_skipped
+                else Res.plurals.local_libraries_cbr_skipped_more
+                Note(Icons.Default.Warning, pluralStringResource(text, look.cbr, look.cbr))
             }
             Note(Icons.Default.Info, stringResource(Res.string.local_libraries_never_changed))
             refusal?.let { Note(Icons.Default.Warning, refusalText(it), error = true) }
