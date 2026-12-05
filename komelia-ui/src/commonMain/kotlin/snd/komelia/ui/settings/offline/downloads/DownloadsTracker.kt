@@ -1,6 +1,14 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.offline.sync.RarDownloadRefusedException
+import snd.komelia.AppNotifications
+import snd.komelia.AppNotification
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import snd.komelia.ui.error.plainErrorText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +42,8 @@ data class DownloadEntry(
     val sizeBytes: Long = 0,
     /** For the downloading badge on series cards; null until known. */
     val seriesId: KomgaSeriesId? = null,
+    /** fork: false when trying again can only fail the same way (a CBR book): no retry button */
+    val canRetry: Boolean = true,
 ) {
     enum class State { WAITING, DOWNLOADING, FAILED, CANCELLED, DONE }
 }
@@ -47,7 +57,14 @@ class DownloadsTracker(
     private val taskEmitter: OfflineTaskEmitter,
     private val bookApi: KomgaBookApi,
     private val scope: CoroutineScope,
+    /** fork: for one toast when CBR books are refused */
+    private val notifications: AppNotifications? = null,
 ) {
+    // fork: CBR books refused in a moment (a series download refuses them one by one) make one toast
+    private val refusedRar = Mutex()
+    private var refusedRarCount = 0
+    private var refusedRarToast: Job? = null
+
     private val entriesMap = MutableStateFlow<Map<KomgaBookId, DownloadEntry>>(emptyMap())
     val entries: StateFlow<Map<KomgaBookId, DownloadEntry>> = entriesMap.asStateFlow()
 
@@ -147,6 +164,7 @@ class DownloadsTracker(
             )
 
             is DownloadEvent.BookDownloadError -> {
+                if (event.error is RarDownloadRefusedException) toastRefusedRar()
                 val title = event.book?.metadata?.title ?: entriesMap.value[event.bookId]?.title ?: event.bookId.value
                 val cancelled = event.error is CancellationException
                 put(
@@ -156,6 +174,7 @@ class DownloadsTracker(
                         title = title,
                         state = if (cancelled) DownloadEntry.State.CANCELLED else DownloadEntry.State.FAILED,
                         error = if (cancelled) null else plainErrorText(event.error),
+                        canRetry = event.error !is RarDownloadRefusedException,
                     )
                 )
             }
@@ -173,5 +192,34 @@ class DownloadsTracker(
             )
             current + (bookId to merged)
         }
+    }
+
+    /** One toast for the CBR books refused within [RAR_TOAST_GATHER]: the first refusal waits for the rest. */
+    private fun toastRefusedRar() {
+        scope.launch {
+            refusedRar.withLock {
+                refusedRarCount++
+                if (refusedRarToast?.isActive == true) return@withLock
+                refusedRarToast = scope.launch {
+                    delay(RAR_TOAST_GATHER)
+                    val count = refusedRar.withLock { refusedRarCount.also { refusedRarCount = 0 } }
+                    notifications?.add(AppNotification.Normal(refusedRarText(count)))
+                }
+            }
+        }
+    }
+
+}
+
+private val RAR_TOAST_GATHER = 1.5.seconds
+
+/** The toast's words: a CBR book, or a number of them, weren't downloaded, and why. */
+internal fun refusedRarText(count: Int): String {
+    return if (count == 1) {
+        "A CBR (RAR) book wasn't downloaded: CBR can't be downloaded yet. Read it streamed; downloading is planned " +
+            "for a future version."
+    } else {
+        "$count CBR (RAR) books weren't downloaded: CBR can't be downloaded yet. Read them streamed; downloading is " +
+            "planned for a future version."
     }
 }

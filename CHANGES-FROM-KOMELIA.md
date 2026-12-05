@@ -5,6 +5,16 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **CBR books are refused for download, with a plain reason** (`RarBooks`, `BookDownloadService`,
+  `BookContentExtractors`, `DownloadWorker`, `DownloadsTracker`, `DownloadsScreen`, `KeepNextDownloader`,
+  `ViewModelFactory`; tested in `RarBooksTest`, `RefusedRarTextTest`): the app has nothing to read a RAR file with, so a
+  downloaded CBR could never be opened, and it failed with "Unsupported book file format". Every download passes
+  through one place, which now refuses a CBR before anything is fetched. One toast says how many weren't downloaded
+  and that they can be read streamed (a series download refuses them one by one: they make one toast); Downloads
+  shows the same reason without a retry button, and Android gets no tray notification for each. Keep next
+  downloaded skips CBRs like books with no file. A CBR downloaded by an earlier build says so in plain words when
+  opened. Reading CBRs streamed is unchanged (Komga unpacks them). CBR support itself is planned as 1.4.0. Checked on
+  the phone emulator with Komga's RAR4 and RAR5 test archives and a CBZ in one series.
 - **The ッツ EPUB reader keeps the position label off the text** (`TtsuReaderSettings`): its top and bottom margin
   was 0, so on a 7-inch held upright the label ("593 / 2993 19.81%") could sit on the last line. The default is now
   24: paged view pads the text by it, and continuous view turns a page by that much less, so a covered line shows

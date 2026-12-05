@@ -109,7 +109,11 @@ class DownloadWorker(
 
                         is BookDownloadError -> {
                             lastError = it.error
-                            setErrorNotification(it, willRetry = shouldRetry(it.error))
+                            // fork: a refused CBR is told in the app (a toast, and Downloads); one system
+                            // notification per book would fill the tray for a series of them
+                            if (it.error !is RarDownloadRefusedException) {
+                                setErrorNotification(it, willRetry = shouldRetry(it.error))
+                            }
                             logsJournalRepository.logError(it.error) {
                                 "${it.book?.metadata?.title ?: it.bookId} couldn't be downloaded"
                             }

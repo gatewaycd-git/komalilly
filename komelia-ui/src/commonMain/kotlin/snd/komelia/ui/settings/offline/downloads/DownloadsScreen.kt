@@ -153,7 +153,10 @@ private fun DownloadRow(
                 IconButton(onClick = { onCancel(entry.bookId) }) { Icon(Icons.Default.Cancel, null) }
 
             State.FAILED, State.CANCELLED ->
-                IconButton(onClick = { onRetry(entry.bookId) }) { Icon(Icons.Default.Refresh, null) }
+                // fork: not for a refused CBR, which can only be refused again
+                if (entry.canRetry) {
+                    IconButton(onClick = { onRetry(entry.bookId) }) { Icon(Icons.Default.Refresh, null) }
+                }
 
             State.DONE -> {}
         }

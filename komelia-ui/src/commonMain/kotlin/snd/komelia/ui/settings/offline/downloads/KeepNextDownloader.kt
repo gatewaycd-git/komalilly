@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.offline.sync.isRarBook
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -117,7 +118,8 @@ class KeepNextDownloader(
             val targets = books.drop(firstOpen)
                 // unavailable (deleted on the server) books have no file to download, so they don't count among
                 // the next [count]: skipped before picking them, so the next readable book is kept instead
-                .filter { it.readProgress?.completed != true && !it.deleted }
+                // fork: CBR (RAR) books can't be downloaded yet: skipped the same way
+                .filter { it.readProgress?.completed != true && !it.deleted && !isRarBook(it.media.mediaType) }
                 .take(count)
                 .filter { !it.downloaded }
             for (book in targets) {

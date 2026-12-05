@@ -428,6 +428,7 @@ class ViewModelFactory(
                 taskEmitter = offline.taskEmitter,
                 bookApi = komgaApi.bookApi,
                 scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+                notifications = dependencies.appNotifications,
             )
         }
     }

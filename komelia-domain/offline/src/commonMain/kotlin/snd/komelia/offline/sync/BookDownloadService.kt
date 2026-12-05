@@ -63,6 +63,8 @@ class BookDownloadService(
             val seriesImportAction = connection.sync.seriesImport
             val bookImportAction = connection.sync.bookImport
             val book = clients.bookClient().getOne(bookId)
+            // fork: every download comes through here, so a CBR is refused once, before anything is fetched
+            if (refusedAsRar(book)) return@flow
             try {
                 val user = clients.userClient().getMe()
                 val serverUrl = connection.url
@@ -116,6 +118,14 @@ class BookDownloadService(
                 )
             }
         }
+    }
+
+    /** fork: a CBR (RAR) book can't be read on the device: says so (see [RarDownloadRefusedException]) and stops. */
+    private suspend fun FlowCollector<DownloadEvent>.refusedAsRar(book: KomgaBook): Boolean {
+        if (!isRarBook(book.media.mediaType)) return false
+        logger.info { "Not downloading ${book.metadata.title}: CBR (RAR) books can't be read on the device" }
+        emit(DownloadEvent.BookDownloadError(bookId = book.id, error = RarDownloadRefusedException(), book = book))
+        return true
     }
 
     private suspend fun FlowCollector<DownloadEvent>.doDownload(
