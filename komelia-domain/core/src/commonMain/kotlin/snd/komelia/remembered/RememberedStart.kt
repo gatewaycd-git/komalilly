@@ -12,8 +12,14 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readString
 import kotlinx.io.writeString
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.coroutines.CoroutineContext
 import snd.komelia.homefilters.HomeScreenFilter
 import snd.komelia.komga.api.model.KomeliaBook
@@ -33,6 +39,19 @@ data class RememberedShelf(
     val books: List<KomeliaBook>? = null,
     val series: List<KomeliaSeries>? = null,
 )
+
+private val filterJson = Json { encodeDefaults = true }
+
+/**
+ * Whether this shelf was kept for [filter]: compared as written, since a row's search conditions don't compare equal
+ * once read back from the file.
+ */
+fun RememberedShelf.isFor(filter: HomeScreenFilter): Boolean =
+    this.filter == filter ||
+        runCatching {
+            filterJson.encodeToString(HomeScreenFilter.serializer(), this.filter) ==
+                filterJson.encodeToString(HomeScreenFilter.serializer(), filter)
+        }.getOrDefault(false)
 
 /** Home's Continue reading card: the book and the next ones of its series. */
 @Serializable
@@ -84,6 +103,22 @@ class RememberedStart(
         encodeDefaults = false
     }
 
+    /**
+     * [value] as the file holds it. A series' reading direction may be empty, but the client writes an empty one as
+     * null and reads only text back (blank text is empty): it is written as blank text.
+     */
+    private fun <T> encode(serializer: KSerializer<T>, value: T): String =
+        blankEmptyReadingDirections(json.encodeToJsonElement(serializer, value)).toString()
+
+    private fun blankEmptyReadingDirections(element: JsonElement): JsonElement = when (element) {
+        is JsonObject -> JsonObject(element.mapValues { (key, inside) ->
+            val emptyDirection = key == "readingDirection" && inside is JsonNull
+            if (emptyDirection) JsonPrimitive("") else blankEmptyReadingDirections(inside)
+        })
+        is JsonArray -> JsonArray(element.map { blankEmptyReadingDirections(it) })
+        else -> element
+    }
+
     /** What's known of the server at [url], or null. */
     suspend fun server(url: String): RememberedServer? = read { it.servers[url] }
 
@@ -122,9 +157,49 @@ class RememberedStart(
             val before = loadLocked()
             val after = update(before)
             if (after == before) return@withLock
-            loaded = after
-            writeLocked(after)
+            // checked item by item, off the main thread like the writing
+            val writable = withContext(fileContext) { writable(after) }
+            loaded = writable
+            writeLocked(writable)
         }
+    }
+
+    /**
+     * What can be written of [content]: an item the file can't hold, or that wouldn't read back from it (a value
+     * missing that should be there, as a library from an older install can have), is left out, so it doesn't take the
+     * rest with it. Each one left out is logged with what it holds.
+     */
+    private fun writable(content: RememberedFile): RememberedFile {
+        fun <T> List<T>.keepWritable(serializer: KSerializer<T>, what: String): List<T> = filter { item ->
+            val ok = runCatching { json.decodeFromString(serializer, encode(serializer, item)) }
+                .onFailure { logger.warn(it) { "A $what can't be kept to open with, left out: $item" } }
+                .isSuccess
+            ok
+        }
+        fun RememberedHero.writable() = takeIf { hero ->
+            listOf(hero).keepWritable(RememberedHero.serializer(), "Continue reading card").isNotEmpty()
+        }
+        return content.copy(
+            servers = content.servers.mapValues { (_, server) ->
+                server.copy(
+                    libraries = server.libraries.keepWritable(KomgaLibrary.serializer(), "library"),
+                    homes = server.homes.mapValues { (_, home) ->
+                        home.copy(
+                            shelves = home.shelves.map { shelf ->
+                                shelf.copy(
+                                    books = shelf.books?.keepWritable(KomeliaBook.serializer(), "book"),
+                                    series = shelf.series?.keepWritable(KomeliaSeries.serializer(), "series"),
+                                )
+                            }.keepWritable(RememberedShelf.serializer(), "shelf"),
+                            hero = home.hero?.writable(),
+                            heroLocal = home.heroLocal?.writable(),
+                        )
+                    },
+                )
+            }.filterValues { server ->
+                listOf(server.user).keepWritable(KomgaUser.serializer(), "account").isNotEmpty()
+            },
+        )
     }
 
     private suspend fun loadLocked(): RememberedFile {
@@ -156,7 +231,8 @@ class RememberedStart(
         val temporary = Path(path.toString() + ".new")
         try {
             path.parent?.let { if (!SystemFileSystem.exists(it)) SystemFileSystem.createDirectories(it) }
-            SystemFileSystem.sink(temporary).buffered().use { it.writeString(json.encodeToString(content)) }
+            val text = encode(RememberedFile.serializer(), content)
+            SystemFileSystem.sink(temporary).buffered().use { it.writeString(text) }
             SystemFileSystem.atomicMove(temporary, path)
         } catch (e: CancellationException) {
             throw e

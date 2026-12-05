@@ -19,6 +19,8 @@ import snd.komelia.remembered.RememberedHome
 import snd.komelia.remembered.RememberedShelf
 import snd.komelia.remembered.RememberedSignInCheck
 import snd.komelia.remembered.RememberedStart
+import snd.komelia.remembered.isFor
+import snd.komelia.ui.home.edit.getDefaultFilters
 import snd.komelia.ui.fake
 import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.refusedSignIn
@@ -154,6 +156,47 @@ class RememberedStartTest {
 
         assertNull(store().server(home))
         assertNotNull(store().server("https://friend.example"))
+    }
+
+    @Test
+    fun `an item that can't be written is left out, and the rest is kept`() = runTest {
+        // as libraries from the device came: a missing value where one must be (an old reading bug)
+        @Suppress("UNCHECKED_CAST")
+        val broken = library("bad").copy(scanDirectoryExclusions = listOf<String?>(null) as List<String>)
+        val store = store()
+
+        store.rememberSignIn(home, user("ann"), listOf(library("l1"), broken))
+
+        assertEquals(listOf("l1"), store().server(home)?.libraries?.map { it.id.value })
+    }
+
+    @Test
+    fun `a series with no reading direction is kept and reads back`() = runTest {
+        // the field may be empty, but the client's reader for it takes no empty value
+        val plain = series("s1").let { it.copy(metadata = it.metadata.copy(readingDirection = null)) }
+        store().apply {
+            rememberSignIn(home, user("ann"), emptyList())
+            rememberHome(home, "", RememberedHome(shelves = listOf(RememberedShelf(added, series = listOf(plain)))))
+        }
+
+        val kept = assertNotNull(store().home(home, ""), "the file reads back")
+        assertEquals(plain, kept.shelves.single().series?.single())
+    }
+
+    @Test
+    fun `every one of Home's default rows finds what was kept for it`() = runTest {
+        // the custom rows hold search conditions, which don't compare equal once read back
+        val rows = getDefaultFilters()
+        store().apply {
+            rememberSignIn(home, user("ann"), emptyList())
+            val shelves = rows.map { RememberedShelf(it, books = listOf(book("b"))) }
+            rememberHome(home, "", RememberedHome(shelves = shelves))
+        }
+
+        val kept = assertNotNull(store().home(home, "")).shelves
+
+        rows.forEach { row -> assertTrue(kept.any { it.isFor(row) }, "nothing found for ${row.label}") }
+        assertFalse(kept.single { it.isFor(rows[0]) }.isFor(rows[1]), "one row doesn't take another's")
     }
 
     @Test

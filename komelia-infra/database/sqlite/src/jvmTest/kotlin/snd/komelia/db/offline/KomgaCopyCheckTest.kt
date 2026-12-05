@@ -68,6 +68,14 @@ class KomgaCopyCheckTest {
         komga.requestsWithQuery.count { it.startsWith("POST /api/v1/books/list") && "sort" !in it }
 
     @Test
+    fun aLibraryWithNoExclusionsReadsBackWithNone() = runBlocking<Unit> {
+        copyMade()
+
+        val stored = assertNotNull(repos.libraryRepository.find(KomgaLibraryId(comics.id)))
+        assertEquals(emptyList(), stored.scanDirectoryExclusions, "an empty list, not one missing value")
+    }
+
+    @Test
     fun theCheckRunsOnceADay() = runBlocking<Unit> {
         copyMade(ago = 1.days / 2)
         sync.syncIfNeeded(user())

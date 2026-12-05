@@ -5,6 +5,9 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A library on the device read back with one missing exclusion** (`ExposedOfflineLibraryRepository`; tested in
+  `KomgaCopyCheckTest`): a library with no excluded folders came out of the database with a list holding one missing
+  value instead of an empty list, which broke anything that writes the library out. It reads back with none now.
 - **The app opens at once with what it showed the last time** (`RememberedStart`, `RememberedSignInCheck`,
   `KomgaAuthenticationState`, `LoginViewModel`, `HomeViewModel`, `HomeContent`, `MainScreenViewModel`,
   `ServerHeartbeatState`; tested in `RememberedStartTest`, `HomeViewModelTest`, `LoginViewModelTest`): every start
@@ -17,7 +20,7 @@ automated tests, they are named. These are the changes made leading up to versio
   refused sign-in gets the usual "Sign in again" bar. Signing out forgets that server's file entry. Not used offline.
 - **A first start waits with the lily bud instead of a spinner** (`StartupWaitingContent`, `BreathingMark`;
   tested in `StartupWaitStageTest`, `LoginViewModelTest`): with nothing kept yet, the bud takes over from the splash
-  in its place and breathes, with "Hold on…", "Taking longer than usual…" and "Almost there…" under it (the words
+  in its place and breathes, with "Hold on…", "Almost there…" and "Taking longer than usual…" under it (the words
   change at the low point of a breath). At about 35 s it says it can't reach the server, with what to try, Try again
   (starts over), Read downloaded books and Details; the server is still asked meanwhile. Nothing shows for the first
   0.7 s, so a quick server goes straight from the splash to the app. With "Remove animations" on, the bud stands still.

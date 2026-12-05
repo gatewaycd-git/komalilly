@@ -40,6 +40,7 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.remembered.RememberedHero
 import snd.komelia.remembered.RememberedHome
+import snd.komelia.remembered.isFor
 import snd.komelia.remembered.RememberedShelf
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.library.inLibraries
@@ -152,7 +153,7 @@ class HomeViewModel(
         val home = remembered?.let { runCatching { it.load() }.getOrNull() } ?: return false
         val shown = filterRepository.getFilters().first().filterNot { it.hidden }
         val shelves = shown.mapNotNull { filter ->
-            val kept = home.shelves.firstOrNull { it.filter == filter } ?: return@mapNotNull null
+            val kept = home.shelves.firstOrNull { it.isFor(filter) } ?: return@mapNotNull null
             when (filter) {
                 is BooksHomeScreenFilter -> BookFilterData(kept.books.orEmpty(), filter)
                 is SeriesHomeScreenFilter -> SeriesFilterData(kept.series.orEmpty(), filter)

@@ -13,10 +13,10 @@ class StartupWaitStageTest {
     fun `the words follow the wait`() {
         assertEquals(WaitStage.HOLD_ON, stageAt(0.0))
         assertEquals(WaitStage.HOLD_ON, stageAt(5.0))
-        assertEquals(WaitStage.TAKING_LONGER, stageAt(6.0))
-        assertEquals(WaitStage.TAKING_LONGER, stageAt(16.0))
-        assertEquals(WaitStage.ALMOST_THERE, stageAt(17.0))
-        assertEquals(WaitStage.ALMOST_THERE, stageAt(36.0))
+        assertEquals(WaitStage.ALMOST_THERE, stageAt(6.0))
+        assertEquals(WaitStage.ALMOST_THERE, stageAt(16.0))
+        assertEquals(WaitStage.TAKING_LONGER, stageAt(17.0))
+        assertEquals(WaitStage.TAKING_LONGER, stageAt(36.0))
         assertEquals(WaitStage.CANT_REACH, stageAt(37.0))
         assertEquals(WaitStage.CANT_REACH, stageAt(600.0))
     }

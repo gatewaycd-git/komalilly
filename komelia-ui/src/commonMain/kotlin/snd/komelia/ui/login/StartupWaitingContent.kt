@@ -65,22 +65,25 @@ import kotlin.time.Duration.Companion.milliseconds
 /** Nothing shows before this: a server that answers quickly goes straight from the splash to the app. */
 private val SHOW_AFTER = 700.milliseconds
 
-/** The stages of the wait, by breaths: words change only at the low point of one (about 5 s, 15 s, 35 s). */
+/**
+ * The stages of the wait, by breaths: words change only at the low point of one (about 5 s, 15 s, 35 s). Hold on,
+ * then almost there, and only then that it's taking longer than usual (the user's order, 5 Dec).
+ */
 internal enum class WaitStage(val words: StringResource?) {
     HOLD_ON(Res.string.startup_hold_on),
-    TAKING_LONGER(Res.string.startup_taking_longer),
     ALMOST_THERE(Res.string.startup_almost_there),
+    TAKING_LONGER(Res.string.startup_taking_longer),
     CANT_REACH(null);
 
     companion object {
-        private const val TAKING_LONGER_AT = 2
-        private const val ALMOST_THERE_AT = 6
+        private const val ALMOST_THERE_AT = 2
+        private const val TAKING_LONGER_AT = 6
         private const val CANT_REACH_AT = 13
 
         fun after(breaths: Int): WaitStage = when {
             breaths >= CANT_REACH_AT -> CANT_REACH
-            breaths >= ALMOST_THERE_AT -> ALMOST_THERE
             breaths >= TAKING_LONGER_AT -> TAKING_LONGER
+            breaths >= ALMOST_THERE_AT -> ALMOST_THERE
             else -> HOLD_ON
         }
     }

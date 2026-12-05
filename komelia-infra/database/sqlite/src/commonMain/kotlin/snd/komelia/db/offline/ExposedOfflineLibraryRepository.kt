@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
 import org.jetbrains.exposed.v1.core.JoinType
@@ -112,7 +113,9 @@ class ExposedOfflineLibraryRepository( database: Database) : ExposedRepository(d
     private fun Query.fetchAndMap(): List<OfflineLibrary> {
         return this.groupBy({ it[libraryTable.id] }, { it }).values
             .map { rows ->
-                val exclusions = rows.map { it[libraryExclusionsTable.exclusion] }
+                // fork: a library with no exclusions has one row from the left join, with none in it: an empty list
+                // (it was a list holding one missing value, which broke anything that writes the library out)
+                val exclusions = rows.mapNotNull { it.getOrNull(libraryExclusionsTable.exclusion) }
                 rows.first().toModel(exclusions)
             }
     }
