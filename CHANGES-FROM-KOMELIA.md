@@ -21,8 +21,8 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The start carries on the splash's bud instead of spinners** (`StartupWaitingContent`, `BreathingMark`,
   `SplashBud`, `SplashIconCapture`, `MainActivity`, `MainView`; tested in `StartupWaitStageTest`,
   `LoginViewModelTest`): as Android's splash closes (Android 12 and later) the app keeps the splash's own icon picture,
-  and draws those very pixels in their very place, in the app's colour, breathing from the high point the splash left
-  them at, while the app sets itself up (was a spinner, and a blank moment after it): one bud, same size and place on
+  and draws those very pixels in their very place, in the app's colour, held at full for half a second and then
+  breathing (4.2 s a breath, fading only; counted by frames drawn, so a pause in drawing doesn't make it jump), while the app sets itself up (was a spinner, and a blank moment after it): one bud, same size and place on
   every device and icon shape. Before Android 12, and on the desktop, the app draws its own bud
   (`komalilly_splash_mark`). If the picture can't be kept, the splash still goes within half a second. With nothing kept yet to open with, the same bud
   waits for the server on the same breath, with "Hold on…", "Almost there…" and "Taking longer than usual…" under it
