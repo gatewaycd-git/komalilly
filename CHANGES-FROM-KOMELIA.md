@@ -29,6 +29,8 @@ automated tests, they are named. These are the changes made leading up to versio
   `HomeViewModelTest`): no spinner, blank screen or empty Home in between. After naming a new server the bud stands while the
   app's pages are set up (it was blank), and the bud by Home's title breathes whenever Home loads, the first time
   too (Home showed its title and no rows, with nothing saying they were on the way).
+- On the very first open the welcome page fades in over the start-up bud as the bud fades out, a quarter of a second
+  (it replaced the bud in one frame); only that once, later visits show it at once (`StartupHandOver.kt`).
 - Changing a field of the sign-in form takes away the last attempt's error ("Invalid credentials" stayed up through
   the next attempt, after the mistake was already fixed); `LoginViewModel.fieldChanged`, tested in
   `LoginViewModelTest`. With nothing kept yet to open with, the same bud

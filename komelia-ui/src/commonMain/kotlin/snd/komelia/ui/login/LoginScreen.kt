@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.runtime.SideEffect
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.platform.BackPressHandler
@@ -179,16 +180,22 @@ class LoginScreen(
                 val autoLoginError = viewModel.autoLoginError.collectAsState().value
                 when {
                     platform != WEB_KOMF && showWelcome && autoLoginError == null &&
-                            viewModel.userLoginError.collectAsState().value == null -> WelcomeContent(
-                        offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
-                        onConnect = { showWelcome = false },
-                        onUseOffline = { viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) } },
-                        onAddLocalLibrary = addLocal,
-                        onOpenLocalLibraries = openLocal,
-                        otherServers = otherServers,
-                    )
+                            viewModel.userLoginError.collectAsState().value == null -> WelcomeFromBud {
+                        WelcomeContent(
+                            offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
+                            onConnect = { showWelcome = false },
+                            onUseOffline = {
+                                viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) }
+                            },
+                            onAddLocalLibrary = addLocal,
+                            onOpenLocalLibraries = openLocal,
+                            otherServers = otherServers,
+                        )
+                    }
 
                     platform == MOBILE || platform == DESKTOP -> {
+                        // fork: the form came first: a welcome page later doesn't fade in from the start-up bud
+                        SideEffect { StartupHandOver.done = true }
                         // fork: also with the welcome page set to show (a message keeps the form up): Back did
                         // nothing then
                         if (viewModel.autoLoginError.collectAsState().value == null) {
