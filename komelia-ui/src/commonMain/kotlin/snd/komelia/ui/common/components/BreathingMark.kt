@@ -88,6 +88,10 @@ class Breath internal constructor() {
     var level by mutableFloatStateOf(0f)
         internal set
 
+    /** How far into the current breath: 0 at its low point, 0.5 at its high point. */
+    var phase by mutableFloatStateOf(0f)
+        internal set
+
     /** Breaths since the start (a new one starts at each low point). */
     var breaths by mutableIntStateOf(0)
         internal set
@@ -151,6 +155,7 @@ fun rememberBreath(
             val count = (elapsed / BREATH_MILLIS).toInt()
             if (count != breath.breaths) breath.breaths = count
             val phase = (elapsed % BREATH_MILLIS).toFloat() / BREATH_MILLIS
+            breath.phase = phase
             breath.level = ((1 - cos(2 * PI * phase)) / 2).toFloat()
         }
     }

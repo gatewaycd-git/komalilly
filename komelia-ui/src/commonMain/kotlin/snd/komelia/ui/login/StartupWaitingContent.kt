@@ -55,6 +55,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_step_se
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.BREATH_MILLIS
+import snd.komelia.ui.common.components.Breath
 import snd.komelia.ui.common.components.BreathStart
 import snd.komelia.ui.common.components.SplashBud
 import snd.komelia.ui.common.components.splashBudCentre
@@ -126,8 +127,7 @@ fun StartupWaitingContent(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
-                    // the words fade with the bud, a little less deep
-                    modifier = Modifier.graphicsLayer { alpha = 0.25f + 0.75f * breath.level },
+                    modifier = Modifier.graphicsLayer { alpha = wordsAlpha(breath) },
                 )
             }
             // still waiting a while: a way to the sign-in form, as the spinner's Cancel was
@@ -151,6 +151,16 @@ fun StartupWaitingContent(
             )
         }
     }
+}
+
+/**
+ * The words under the bud: none until its first low point, then they fade in as it breathes in; after that they fade
+ * with it, a little less deep.
+ */
+private fun wordsAlpha(breath: Breath): Float = when {
+    breath.breaths == 0 -> 0f
+    breath.breaths == 1 && breath.phase < 0.5f -> breath.level
+    else -> 0.25f + 0.75f * breath.level
 }
 
 /** The waiting bud's size, whether it is the splash's, and how far below the window's centre the words go. */
