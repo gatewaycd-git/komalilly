@@ -23,10 +23,18 @@ import kotlinx.io.IOException
  * Only thumbnail requests: everything else (lists, progress) must fail as usual, so the app notices the server is
  * down instead of quietly showing old data. Needs an engine that honours request Cache-Control (OkHttp does) and
  * covers saved without "must-revalidate" (see [savedCoverCacheControl]).
+ *
+ * fork: for a server not known to answer ([ServerAnswering]) the saved copy is asked first, without waiting for the
+ * server.
  */
 val SavedCoverFallback = createClientPlugin("SavedCoverFallback") {
     on(Send) { request ->
         if (!isCoverRequest(request)) return@on proceed(request)
+        // fork: a server not known to answer: the saved copy at once, the server only for a cover never saved
+        if (ServerAnswering.cacheFirst(request.url.buildString())) {
+            savedCopy(request)?.let { return@on it }
+            request.headers.remove(HttpHeaders.CacheControl)
+        }
 
         val failure: Throwable = try {
             val call = proceed(request)

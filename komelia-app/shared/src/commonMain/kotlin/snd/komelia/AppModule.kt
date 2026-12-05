@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.http.ServerAnswering
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.filter
@@ -417,6 +418,15 @@ abstract class AppModule {
             ).also { it.start() }
         }
         serverHeartbeat?.let { heartbeat ->
+            // fork: covers of a server not known to answer come from the cache first (see ServerAnswering)
+            var watchedUrl: String? = null
+            baseUrl.combine(heartbeat.state) { url, state -> url to state.serverReachable }
+                .onEach { (url, answers) ->
+                    watchedUrl?.takeIf { it != url }?.let { ServerAnswering.forget(it) }
+                    watchedUrl = url
+                    ServerAnswering.set(url, answers)
+                }
+                .launchIn(initScope)
             appNotifications.serverTroubleShown = {
                 val state = heartbeat.state.value
                 !isOffline.value && (state.serverDown || state.reconnecting || state.signInNeeded)

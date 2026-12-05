@@ -29,6 +29,10 @@ automated tests, they are named. These are the changes made leading up to versio
   `HomeViewModelTest`): no spinner, blank screen or empty Home in between. After naming a new server the bud stands while the
   app's pages are set up (it was blank), and the bud by Home's title breathes whenever Home loads, the first time
   too (Home showed its title and no rows, with nothing saying they were on the way).
+- Covers of a server not known to answer (at start, before the first server check, or once it stopped answering)
+  come from the cache at once; the server is asked only for one never saved. Asking first, a server that didn't
+  answer at all kept every card blank for about a minute, until the app had switched to the downloads, so Home opened
+  from what was kept had no covers (`ServerAnswering`, `SavedCoverFallback`; tested in `SavedCoverFallbackTest`).
 - A page that comes after the big bud fades in over it as the bud fades out, a quarter of a second (it replaced the
   bud in one frame): the welcome page on the first open, and Home after the start or after naming a new server.
   Coming any other way (Back from the form) the page shows at once (`FadeInFromBud.kt`, `BudOnScreen`).

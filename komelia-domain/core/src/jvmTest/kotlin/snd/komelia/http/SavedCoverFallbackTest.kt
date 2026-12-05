@@ -15,6 +15,7 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
@@ -68,10 +69,49 @@ class SavedCoverFallbackTest {
 
     @AfterTest
     fun tearDown() {
+        ServerAnswering.clear()
         server.stop(0)
         client.close()
         okHttp.cache?.delete()
         cacheDir.deleteRecursively()
+    }
+
+    @Test
+    fun `a server not known to answer gets a saved cover at once, without being asked`() = runTest {
+        client.get(coverUrl).bodyAsBytes()
+        val asked = hits
+        ServerAnswering.set(base, null)
+
+        assertContentEquals(cover, client.get(coverUrl).bodyAsBytes())
+
+        assertEquals(asked, hits, "the server isn't asked")
+    }
+
+    @Test
+    fun `a server that stopped answering is not waited for either`() = runTest {
+        client.get(coverUrl).bodyAsBytes()
+        ServerAnswering.set(base, false)
+        server.stop(0)
+
+        assertContentEquals(cover, client.get(coverUrl).bodyAsBytes())
+    }
+
+    @Test
+    fun `a server not known to answer is asked for a cover never saved`() = runTest {
+        ServerAnswering.set(base, null)
+
+        assertContentEquals(cover, client.get(coverUrl).bodyAsBytes())
+        assertEquals(1, hits)
+    }
+
+    @Test
+    fun `a server that answers is asked whether a saved cover changed`() = runTest {
+        client.get(coverUrl).bodyAsBytes()
+        ServerAnswering.set(base, true)
+
+        client.get(coverUrl).bodyAsBytes()
+
+        assertEquals(2, hits)
     }
 
     @Test
