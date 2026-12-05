@@ -50,6 +50,7 @@ abstract class TwoServersTest {
             whileDownAtMost = 200.milliseconds,
             whileRefused = 150.milliseconds,
             answerWithin = 3.seconds,
+            answerAgainWithin = 1.seconds,
             catchUpEvery = 1.hours,
             eventsRetry = 50.milliseconds,
             syncRetry = 200.milliseconds,

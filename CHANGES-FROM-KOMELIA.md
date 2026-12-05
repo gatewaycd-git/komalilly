@@ -5,6 +5,15 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A dead kept-alive connection no longer makes a fine server look down** (`ServerHeartbeat`, `ServerConnection`,
+  `AppModule`, `AndroidAppModule`, `DesktopAppModule`, `OfflineModule`): a connection the network dropped without a
+  word (a router, a Wi-Fi change, the emulator's network) looks fine, and a server check on it hung for its whole
+  time limit, so the app said "not responding" and could switch to the downloads while the server answered in
+  milliseconds. Now a check that gets no answer in time closes the idle kept-alive connections and asks once more
+  (3 s limit) on a new one; that answer counts. Every failed check is logged with how long it took and why. A server
+  that's really down takes up to 3 s longer per check to count as down. Tests: `ServerHeartbeatTest` (1 new, 2
+  updated). Checked on the phone emulator by dropping the app's open connections with the firewall while the server
+  ran: before, "showing downloads" for ~12 s; after, no bar, answered on the second ask.
 - **A short blip no longer switches to the downloads** (`HeartbeatTracker`, `ServerHeartbeat`, `ServerConnection`):
   "unreachable for 15 s" (the setting) now counts from the first missed check, not from the last answer, which added
   the time the server was still fine (up to ~10 s: a 6 s network cut switched over), and needs two missed checks in a

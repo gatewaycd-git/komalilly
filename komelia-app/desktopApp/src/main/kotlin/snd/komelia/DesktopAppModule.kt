@@ -122,6 +122,11 @@ class DesktopAppModule(
             .setLevel(HttpLoggingInterceptor.Level.BASIC))
         .build()
 
+    // fork: both clients share this one's connection pool (newBuilder)
+    override fun dropIdleConnections() {
+        okHttpClientWithoutCache.connectionPool.evictAll()
+    }
+
     override suspend fun beforeInit() {
         if (DesktopPlatform.Current != DesktopPlatform.Linux) {
             loadVipsLibraries()

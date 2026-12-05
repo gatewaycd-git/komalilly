@@ -268,6 +268,7 @@ abstract class AppModule {
             )?.also {
                 it.localCoverMaker = DecoderCoverMaker(imageDecoder)
                 it.isVisible = isVisible
+                it.dropIdleConnections = ::dropIdleConnections
             }?.initDependencies()
         }
         offlineModule?.savedServers?.all?.drop(1)?.onEach { knownServers.value = it }?.launchIn(initScope)
@@ -411,6 +412,7 @@ abstract class AppModule {
                 unreachableTimeoutSeconds = offlineSettings.getServerUnreachableTimeout(),
                 scope = initScope,
                 isVisible = isVisible,
+                dropIdleConnections = ::dropIdleConnections,
             ).also { it.start() }
         }
         serverHeartbeat?.let { heartbeat ->
@@ -549,6 +551,12 @@ abstract class AppModule {
     protected open val enforcePlainHttpSetting: Boolean = true
     /** fork: covers are kept by our HTTP client's disk cache (not the web app, where the browser caches). */
     protected open val hasCoverCache: Boolean = true
+
+    /**
+     * fork: closes the HTTP client's idle kept-alive connections (ones in use, like live events, stay). Called when a
+     * server check timed out: a connection the network dropped without a word looks fine, and requests on it hang.
+     */
+    protected open fun dropIdleConnections() {}
     protected open suspend fun beforeInit() = Unit
     protected open suspend fun afterInit(dependencies: DependencyContainer) = Unit
 

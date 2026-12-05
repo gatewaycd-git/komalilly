@@ -34,12 +34,20 @@ class ServerHeartbeatTest {
     /** What the fake server does when pinged; null answers. */
     private var pingFailure: Throwable? = null
     private var hang = false
+
+    /** fork: only the next ping hangs (a kept-alive connection the network dropped); the one after it answers. */
+    private var hangOnce = false
+    private var idleConnectionDrops = 0
     private var pings = 0
 
     private fun TestScope.heartbeat() = ServerHeartbeat(
         ping = {
             pings++
             if (hang) awaitCancellation()
+            if (hangOnce) {
+                hangOnce = false
+                awaitCancellation()
+            }
             pingFailure?.let { throw it }
         },
         isLoggedIn = loggedIn,
@@ -48,6 +56,7 @@ class ServerHeartbeatTest {
         scope = backgroundScope,
         isVisible = visible,
         nowMs = { testScheduler.currentTime },
+        dropIdleConnections = { idleConnectionDrops++ },
     )
 
     private fun TestScope.started() = heartbeat().also {
@@ -156,9 +165,12 @@ class ServerHeartbeatTest {
     fun hangingServerCountsAsNotAnswering() = runTest {
         hang = true
         val heartbeat = started()
-        wait(8)
+        wait(11) // 8 s, then 3 s for the second ask
         assertEquals(false, heartbeat.state.value.serverReachable)
-        wait(40)
+        // misses end at 11, 32 and 53 s (10 s apart, 11 s each); the 30 s count from the first is past at the third
+        wait(41)
+        assertFalse(heartbeat.state.value.serverDown)
+        wait(1)
         assertTrue(heartbeat.state.value.serverDown)
     }
 
@@ -359,7 +371,20 @@ class ServerHeartbeatTest {
         pingFailure = null
         hang = true
         assertFalse(heartbeat.checkNow(), "a server that never answers must not block Go online forever")
+        assertEquals(11_000, testScheduler.currentTime, "8 s, then 3 s for the second ask")
+    }
+
+    /** A ping that hangs (a dropped kept-alive connection) is asked once more at once, and that answer counts. */
+    @Test
+    fun aPingThatHangsOnceIsAskedAgainAtOnce() = runTest {
+        val heartbeat = heartbeat()
+        hangOnce = true
+        assertTrue(heartbeat.checkNow())
         assertEquals(8_000, testScheduler.currentTime)
+        assertEquals(2, pings)
+        assertEquals(1, idleConnectionDrops, "the idle connections are closed before asking again")
+        assertEquals(true, heartbeat.state.value.serverReachable)
+        assertFalse(heartbeat.state.value.reconnecting)
     }
 
     @Test

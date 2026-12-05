@@ -66,6 +66,8 @@ data class ConnectionTimings(
     /** While its sign-in is no longer accepted (or it's another address of a server already connected). */
     val whileRefused: Duration = 15.minutes,
     val answerWithin: Duration = 10.seconds,
+    /** fork: the second ask after no answer within [answerWithin] (a new connection answers in moments). */
+    val answerAgainWithin: Duration = 3.seconds,
     /** Live events can be missed without a trace (the connection was cut and made again): look anyway. */
     val catchUpEvery: Duration = 30.minutes,
     /** How long before a broken stream of live events is opened again. */
@@ -112,6 +114,8 @@ class ServerConnection(
     /** The app is on screen; while it isn't (Android, in the background) nothing is asked or caught up. */
     private val isVisible: Flow<Boolean> = flowOf(true),
     parent: CoroutineScope,
+    /** fork: closes the HTTP client's idle kept-alive connections (see `ServerHeartbeat`), before asking again. */
+    private val dropIdleConnections: () -> Unit = {},
 ) {
     enum class Status { CONNECTING, ONLINE, DOWN, SIGN_IN_NEEDED, CONNECTED_ELSEWHERE, OFFLINE }
 
@@ -276,23 +280,38 @@ class ServerConnection(
         data object None : Answer
     }
 
-    /** Anything that isn't a proper answer (down, errors, a Wi-Fi sign-in page) counts as none. */
+    /**
+     * Anything that isn't a proper answer (down, errors, a Wi-Fi sign-in page) counts as none. fork: no answer in time
+     * is asked once more at once, with a shorter limit, after closing the idle kept-alive connections (one the network
+     * dropped without a word hangs), and each miss is logged with how long it took and why.
+     */
     private suspend fun ask(): Answer {
-        val answer = withTimeoutOrNull(timings.answerWithin) {
-            try {
-                Answer.SignedIn(clients.userClient().getMe())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: ClientRequestException) {
-                val refused = e.response.status == HttpStatusCode.Unauthorized ||
-                    e.response.status == HttpStatusCode.Forbidden
-                if (refused) Answer.Refused else Answer.None
-            } catch (e: Exception) {
-                logger.debug(e) { "$url doesn't answer" }
-                Answer.None
-            }
+        val started = TimeSource.Monotonic.markNow()
+        val firstAnswer = withTimeoutOrNull(timings.answerWithin) { askOnce() }
+        val answer = firstAnswer ?: run {
+            logger.info { "$url gave no answer within ${timings.answerWithin}; asking once more on a new connection" }
+            dropIdleConnections()
+            withTimeoutOrNull(timings.answerAgainWithin) { askOnce() }
+        }
+        val took = started.elapsedNow().inWholeMilliseconds
+        when {
+            answer == null -> logger.info { "$url didn't answer in time ($took ms)" }
+            firstAnswer == null && answer !is Answer.None -> logger.info { "$url answered when asked again ($took ms)" }
         }
         return answer ?: Answer.None
+    }
+
+    private suspend fun askOnce(): Answer = try {
+        Answer.SignedIn(clients.userClient().getMe())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: ClientRequestException) {
+        val refused = e.response.status == HttpStatusCode.Unauthorized ||
+            e.response.status == HttpStatusCode.Forbidden
+        if (refused) Answer.Refused else Answer.None
+    } catch (e: Exception) {
+        logger.info { "$url doesn't answer: ${e::class.simpleName}: ${e.message}" }
+        Answer.None
     }
 
     /** This server's live events, and now and then a look for missed ones, for as long as it answers. */

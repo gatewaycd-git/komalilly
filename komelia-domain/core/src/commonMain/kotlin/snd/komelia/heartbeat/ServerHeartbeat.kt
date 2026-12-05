@@ -28,6 +28,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 private val logger = KotlinLogging.logger { }
 private val DEFAULT_INTERVAL = 10.seconds
@@ -38,6 +39,9 @@ private val FAST_INTERVAL = 3.seconds
 private val FAST_PERIOD = 30.seconds
 private val AFTER_RETRY_PHASE = 15.seconds
 private val PING_TIMEOUT = 8.seconds
+
+/** fork: the second ask after a ping that timed out (a new connection answers in moments). */
+private val PING_RETRY_TIMEOUT = 3.seconds
 private val OFFLINE_INTERVAL = 30.seconds
 
 /**
@@ -60,6 +64,12 @@ class ServerHeartbeat(
     /** fork: the app is on screen; while it isn't (Android, in the background) the server isn't asked. */
     private val isVisible: Flow<Boolean> = flowOf(true),
     private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    /**
+     * fork: closes the HTTP client's idle kept-alive connections, before a ping that timed out is asked again. One
+     * the network dropped without a word looks fine and hangs; the pool held several, so asking again alone just
+     * picked the next dead one (seen on the phone emulator: switched to the downloads with the server fine).
+     */
+    private val dropIdleConnections: () -> Unit = {},
 ) {
     private val tracker = HeartbeatTracker()
     private val autoOffline = MutableStateFlow(false)
@@ -187,23 +197,48 @@ class ServerHeartbeat(
     /** The latest answer refused the sign-in. */
     private var signInRefused = false
 
+    /** fork: why the latest ping failed, for the log. */
+    private var lastFailure: String? = null
+
+    /**
+     * fork: a ping that gets no answer in time is asked once more at once, with a shorter limit. A kept-alive
+     * connection that the network dropped without a word (a router, Wi-Fi, the emulator's network) looks fine and the
+     * request on it just hangs. The idle ones are closed first ([dropIdleConnections]), so the second ask goes over a
+     * new one. Each failed ping is logged with how long it took and why.
+     */
     private suspend fun probe(): Boolean {
         signInRefused = false
-        return withTimeoutOrNull(PING_TIMEOUT) {
-            try {
-                ping()
-                true
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                signInRefused = isSignInRefused(e)
-                val unreachable = isServerUnreachable(e)
-                if (!unreachable && !signInRefused) {
-                    logger.warn(e) { "Unexpected heartbeat error, treating server as up" }
-                }
-                !unreachable
+        lastFailure = null
+        val started = TimeSource.Monotonic.markNow()
+        val firstAnswer = withTimeoutOrNull(PING_TIMEOUT) { pingOnce() }
+        val reachable = firstAnswer ?: run {
+            logger.info { "Server check got no answer within $PING_TIMEOUT; asking once more on a new connection" }
+            dropIdleConnections()
+            withTimeoutOrNull(PING_RETRY_TIMEOUT) { pingOnce() }
+        }
+        val took = started.elapsedNow().inWholeMilliseconds
+        when {
+            reachable != true -> logger.info {
+                "Server check failed after $took ms: ${lastFailure ?: "no answer in time"}"
             }
-        } ?: false
+            firstAnswer == null -> logger.info { "Server answered when asked again ($took ms in all)" }
+        }
+        return reachable ?: false
+    }
+
+    private suspend fun pingOnce(): Boolean = try {
+        ping()
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        signInRefused = isSignInRefused(e)
+        val unreachable = isServerUnreachable(e)
+        if (!unreachable && !signInRefused) {
+            logger.warn(e) { "Unexpected heartbeat error, treating server as up" }
+        }
+        if (unreachable) lastFailure = "${e::class.simpleName}: ${e.message}"
+        !unreachable
     }
 }
 

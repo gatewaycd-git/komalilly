@@ -188,6 +188,9 @@ abstract class OfflineModule(
     /** fork: the app is on screen (always, on desktop); set by the app before [initDependencies]. */
     var isVisible: Flow<Boolean> = flowOf(true)
 
+    /** fork: closes the HTTP client's idle kept-alive connections; set by the app before [initDependencies]. */
+    var dropIdleConnections: () -> Unit = {}
+
     // wiring: one step per dependency, in the order they are needed; splitting it would only scatter the list
     @Suppress("LongMethod")
     fun initDependencies(): OfflineDependencies {
@@ -541,6 +544,7 @@ abstract class OfflineModule(
             timings = connectionTimings,
             isVisible = isVisible,
             parent = moduleScope,
+            dropIdleConnections = dropIdleConnections,
         )
     }
 
