@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
+import kotlin.time.TimeMark
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -206,6 +210,13 @@ object SplashIconHolder {
  */
 @Composable
 fun SplashBud(breath: Breath, contentDescription: String?, modifier: Modifier = Modifier, onWindow: Boolean = true) {
+    DisposableEffect(Unit) {
+        BudOnScreen.shown++
+        onDispose {
+            BudOnScreen.shown--
+            BudOnScreen.goneAt = TimeSource.Monotonic.markNow()
+        }
+    }
     val icon = SplashIconHolder.icon
     if (icon == null) {
         BreathingMark(
@@ -226,6 +237,18 @@ fun SplashBud(breath: Breath, contentDescription: String?, modifier: Modifier = 
             .offset { IntOffset(icon.fromCentreX, if (onWindow) icon.fromCentreY else 0) }
             .breathing(breath),
     )
+}
+
+/** How long after the big bud went a page still fades in from it (the screens change in between). */
+private val BUD_JUST_GONE = 300.milliseconds
+
+/** fork: whether the big bud is on screen, for a page that comes after it to fade in over it ([FadeInFromBud]). */
+object BudOnScreen {
+    internal var shown = 0
+    internal var goneAt: TimeMark? = null
+
+    /** On screen now, or it went a moment ago (another screen took over). */
+    fun nowOrJustGone(): Boolean = shown > 0 || goneAt?.let { it.elapsedNow() < BUD_JUST_GONE } == true
 }
 
 /** The splash bud's height, and how far its centre is below the window's centre (for a caller placing it). */

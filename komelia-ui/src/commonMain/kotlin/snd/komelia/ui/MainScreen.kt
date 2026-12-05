@@ -1,8 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
-import snd.komelia.ui.login.StartupHandOver
-import androidx.compose.runtime.SideEffect
+import snd.komelia.ui.login.FadeInFromBud
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.library.LocalSelectLibraries
@@ -122,8 +121,6 @@ class MainScreen(
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
         val platform = LocalPlatform.current
-        // fork: the app is open: a welcome page later (signed out) doesn't fade in from the start-up bud
-        SideEffect { StartupHandOver.done = true }
 
         Navigator(
             screen = defaultScreen,
@@ -170,9 +167,12 @@ class MainScreen(
             ) {
                 // the stored library choices are read first, so Home loads once and for the right library
                 if (vm.libraryChoiceLoaded.collectAsState().value) {
-                    when (platform) {
-                        MOBILE -> MobileLayout(navigator, vm)
-                        DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
+                    // fork: Home fades in over the start-up bud (it replaced it in one frame)
+                    FadeInFromBud {
+                        when (platform) {
+                            MOBILE -> MobileLayout(navigator, vm)
+                            DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
+                        }
                     }
                 } else {
                     // fork: the start-up bud stays while they're read (a second on a cold start; it was blank)

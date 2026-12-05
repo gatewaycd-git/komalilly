@@ -16,25 +16,21 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import snd.komelia.ui.common.components.BudOnScreen
 import snd.komelia.ui.common.components.StartupMark
-
-/** The start-up bud has handed over to a page (the welcome page fades in from it only the first time). */
-object StartupHandOver {
-    var done = false
-}
 
 private const val BUD_OUT_MILLIS = 250
 private const val PAGE_IN_DELAY_MILLIS = 100
 private const val PAGE_IN_MILLIS = 300
 
 /**
- * The first open's welcome page: it fades in over the start-up bud as the bud fades out, a quarter of a second (it
- * replaced the bud in one frame, its logo in another place and size). Later visits (Back from the form) show
- * [content] at once.
+ * A page that comes after the big bud (the welcome page on the first open, Home after the start): it fades in over
+ * the bud as the bud fades out, a quarter of a second (it replaced the bud in one frame). Coming any other way (Back
+ * from the form, a tab) it shows at once.
  */
 @Composable
-fun WelcomeFromBud(content: @Composable () -> Unit) {
-    val fromBud = remember { !StartupHandOver.done }
+fun FadeInFromBud(content: @Composable () -> Unit) {
+    val fromBud = remember { BudOnScreen.nowOrJustGone() }
     if (!fromBud) {
         content()
         return
@@ -42,7 +38,6 @@ fun WelcomeFromBud(content: @Composable () -> Unit) {
     val bud = remember { Animatable(1f) }
     val page = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        StartupHandOver.done = true
         launch { bud.animateTo(0f, tween(BUD_OUT_MILLIS, easing = LinearEasing)) }
         page.animateTo(1f, tween(PAGE_IN_MILLIS, delayMillis = PAGE_IN_DELAY_MILLIS, easing = LinearEasing))
     }
