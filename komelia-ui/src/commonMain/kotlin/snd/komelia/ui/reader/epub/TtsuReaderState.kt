@@ -314,15 +314,15 @@ class TtsuReaderState(
         val totalProgress = progress.locator.locations?.totalProgression?.toDouble() ?: .0
         val textBefore = progress.locator.text?.before
 
-        val exploredCharCount = if (section != null && progress.locator.text != null) {
-            val sectionElement = data.element.getElementById(section.reference)
-            val sectionExploredChars =
-                if (sectionElement == null || textBefore == null) 0L
-                else charCountForElementBeforeText(sectionElement, textBefore)
-            section.startCharacter + sectionExploredChars
-        } else {
-            (data.characterCount * totalProgress).roundToLong()
-        }
+        // fork: the saved text not found in its chapter (saved by another reader, or spanning two paragraphs) put the
+        // reader at the chapter's start, e.g. 0% after the device turned; the book's total progress is used then
+        val sectionElement = section?.let { data.element.getElementById(it.reference) }
+        val sectionExploredChars =
+            if (sectionElement == null || textBefore == null) null
+            else charCountForElementBeforeText(sectionElement, textBefore)
+        val exploredCharCount =
+            if (section != null && sectionExploredChars != null) section.startCharacter + sectionExploredChars
+            else (data.characterCount * totalProgress).roundToLong()
 
 
         return TtuBookmarkData(
@@ -576,8 +576,8 @@ class TtsuReaderState(
     private val whitespaceRegex = "\\R|\\s".toRegex()
     private fun String.removeWhitespacesAndLineBreaks() = this.replace(whitespaceRegex, "")
 
-    /** Characters in [elem] up to and including the first [beforeText]; 0 when it isn't there. */
-    private fun charCountForElementBeforeText(elem: Element, beforeText: String): Long {
+    /** Characters in [elem] up to and including the first [beforeText]; null when it isn't there. */
+    private fun charCountForElementBeforeText(elem: Element, beforeText: String): Long? {
         var acc = 0L
         for (node in getTextOrGaijiNodes(elem)) {
             if (node !is TextNode) {
@@ -594,7 +594,7 @@ class TtsuReaderState(
             val counted = if (textEnd < nodeText.length) nodeText.substring(0, textEnd) else nodeText
             return acc + codepointsCount(counted.removeWhitespacesAndLineBreaks())
         }
-        return 0
+        return null
     }
 
     private fun charCountForElement(elem: Element): Long {

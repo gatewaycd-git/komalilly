@@ -5,6 +5,13 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Back leaves a reader again after the device turns** (`MainView`): Home's catch-all Back handler (it keeps the app
+  open) was added after the screens' own, so after the device turned it took Back from the reader, and neither
+  reader could be left with Back (comic reader from Android 13, both EPUB readers on every version). It's now added
+  before them. Checked on five emulators (phone, 7-inch, tablet, Android 12, Android 8).
+- **The ッツ EPUB reader goes by the book's progress when the saved text isn't found** (`TtsuReaderState`): the text
+  saved with the place not found in its chapter put the reader at the chapter's start (seen once as 0% after a
+  turn); it now opens at the saved percentage. The 0% couldn't be brought about again on this build.
 - **One Home shelf that can't load no longer takes all of Home down** (`HomeViewModel`, `HomeShelves`): each shelf
   loads on its own. One that fails stays in its place saying "This shelf couldn't be loaded." with Try again beside
   it, or keeps what it showed before ("couldn't be brought up to date"); the others are shown as usual. Home's error

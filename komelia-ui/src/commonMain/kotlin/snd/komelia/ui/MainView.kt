@@ -203,6 +203,10 @@ fun MainView(
             val dataSourceGeneration = remember(dependencies) {
                 dependencies.komgaApi.withIndex().map { it.index }
             }.collectAsState(0).value
+            // Back with nothing else to do (Home) keeps the app open. fork: composed BEFORE the screens: the handler
+            // added last takes Back, and after the device turns everything is added again in composition order;
+            // this one, after the screens, then took Back from the reader, which could no longer be left with Back
+            BackPressHandler {}
             CompositionLocalProvider(
                 LocalViewModelFactory provides viewModelFactory,
                 LocalNotifications provides dependencies.appNotifications,
@@ -255,8 +259,6 @@ fun MainView(
                     }
                 }
             }
-
-            BackPressHandler {}
         }
     }
     }
