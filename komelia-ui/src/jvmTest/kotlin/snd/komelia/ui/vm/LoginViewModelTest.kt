@@ -6,6 +6,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_start
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,7 +86,13 @@ class LoginViewModelTest {
         "labelsAllow":[],"labelsExclude":[],"ageRestriction":null}"""
     )
 
-    private fun answer(): KomgaUser = answers[url] ?: throw ConnectException("no answer from $url")
+    // the servers that refuse the kept sign-in (it has run out)
+    private val refusing = mutableSetOf<String>()
+
+    private fun answer(): KomgaUser {
+        if (url in refusing) throw refused
+        return answers[url] ?: throw ConnectException("no answer from $url")
+    }
 
     private val userApi = fake<KomgaUserApi> { method, args ->
         when (method.name) {
@@ -116,6 +125,10 @@ class LoginViewModelTest {
     private val usersRepo = fake<OfflineUserRepository> { method, args ->
         when (method.name.substringBefore('-')) {
             "findAll" -> suspending(args) { offlineUsers }
+            "find" -> suspending(args) {
+                val id = args[0].let { if (it is KomgaUserId) it.value else it.toString() }
+                offlineUsers.firstOrNull { it.id.value == id }
+            }
             else -> error("unexpected ${method.name}")
         }
     }
@@ -332,11 +345,72 @@ class LoginViewModelTest {
         assertIs<LoadState.Success<Unit>>(login.state.value)
     }
 
+    @Test
+    fun `a sign-in that ran out opens the form filled in and says so, not the welcome page`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        refusing += "https://komga.home"
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Error>(login.settled())
+        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.userLoginError.value)
+        assertNull(login.autoLoginError.value, "the form, not the could-not-sign-in page")
+        assertEquals("https://komga.home", login.url.value)
+        assertEquals("ann@example.org", login.user.value)
+    }
+
+    @Test
+    fun `Back while adding a server, to one whose sign-in ran out, shows the form saying so`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        refusing += "https://komga.home"
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true)
+
+        login.cancelAdding()
+
+        assertIs<LoadState.Error>(login.settled())
+        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.userLoginError.value)
+        assertEquals("https://komga.home", login.url.value)
+    }
+
+    @Test
+    fun `Back while adding a server, from reading offline, returns to reading offline`() = runTest {
+        val home = usedLast("https://komga.home", "ann@example.org")
+        refusing += "https://komga.home"
+        // (the account offline is the store's starting one: a value class put in it comes back unwrapped)
+        offlineUsers = listOf(offlineUser("none", home.id))
+        offlineSettings.repo.putOfflineMode(true)
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true)
+
+        login.cancelAdding()
+
+        assertIs<LoadState.Success<Unit>>(login.settled())
+        assertTrue(switchedTo.isEmpty(), "no server tried")
+        assertEquals(true, offlineSettings.repo.getOfflineMode().first())
+    }
+
     private fun offlineUser(id: String, server: OfflineMediaServerId) = OfflineUser(
         id = KomgaUserId(id), serverId = server, email = "$id@example.org", roles = emptySet(),
         sharedAllLibraries = true, sharedLibrariesIds = emptySet(), labelsAllow = emptySet(),
         labelsExclude = emptySet(), ageRestriction = null,
     )
+}
+
+/** What a real client throws for a server that answers 401: a kept sign-in that has run out. */
+private val refused: Throwable by lazy {
+    val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+    server.createContext("/") { it.sendResponseHeaders(401, -1); it.close() }
+    server.start()
+    try {
+        kotlinx.coroutines.runBlocking {
+            val client = HttpClient { expectSuccess = true }
+            runCatching { client.get("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!
+        }
+    } finally {
+        server.stop(0)
+    }
 }
 
 /** The servers known on this device, in memory. [owners]: whose account is on which server. */

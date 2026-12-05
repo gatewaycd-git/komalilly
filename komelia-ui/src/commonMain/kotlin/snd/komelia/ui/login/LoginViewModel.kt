@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import snd.komga.client.user.KomgaUser
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
@@ -64,6 +65,7 @@ import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.library.KomgaLibrary
+import snd.komga.client.user.KomgaUserId
 
 private val logger = KotlinLogging.logger { }
 
@@ -126,6 +128,9 @@ class LoginViewModel(
     /** fork: the one account with data on this device, if there is just one (then no account picker). */
     private val onlyOfflineAccount = MutableStateFlow<OfflineUser?>(null)
 
+    /** fork: this device has local libraries: the sign-in pages offer to open them, no server needed. */
+    val hasLocalLibraries = MutableStateFlow(false)
+
     /** The startup login failed because the server didn't answer (not e.g. a wrong password). */
     val autoLoginUnreachable = MutableStateFlow(false)
     val canGoOfflineAsCurrentUser = offlineUser.map { it != null }
@@ -173,6 +178,8 @@ class LoginViewModel(
         if (!addingServer) loadSignedInElsewhere()
         if (addingServer) {
             startAddingServer(signInTo)
+            // fork: also here: Back from this form can end on the welcome page, which offers them
+            screenModelScope.launch { loadDeviceOptions() }
             return
         }
 
@@ -192,19 +199,35 @@ class LoginViewModel(
                 user.value = ""
             }
 
-            val offlineUsers = offlineUserRepository?.findAll() ?: emptyList()
+            val offlineUsers = loadDeviceOptions()
             val offlineServer = offlineServerRepository?.findByUrl(url.value)
-            // (the root user and the local-libraries owner aren't accounts to pick; counting the owner offered
-            // "Use offline" on a fresh install, leading to an account picker with nothing in it)
-            val accounts = offlineUsers.filter { it.id != OfflineUser.ROOT && it.id != LocalDevice.USER_ID }
-            offlineIsAvailable.value = accounts.isNotEmpty()
-            onlyOfflineAccount.value = accounts.singleOrNull()
             // fork: the account last used offline, or the one last signed in, not just the first stored
             val lastOffline = offlineSettingsRepository?.getUserId()?.first()
             offlineUser.value = offlineServer?.let { offlineUsers.accountOf(it.id, lastOffline, lastSignIn) }
             val isOffline = offlineSettingsRepository?.getOfflineMode()?.first() ?: false
             signInByItselfOrAsk(isOffline, cookie)
         }
+    }
+
+    /**
+     * fork: what this device has to read without a server: accounts with downloads ("Use offline") and local
+     * libraries. Returns every offline user.
+     */
+    private suspend fun loadDeviceOptions(): List<OfflineUser> {
+        val offlineUsers = offlineUserRepository?.findAll() ?: emptyList()
+        // (the root user and the local-libraries owner aren't accounts to pick; counting the owner offered
+        // "Use offline" on a fresh install, leading to an account picker with nothing in it)
+        val accounts = offlineUsers.filter { it.id != OfflineUser.ROOT && it.id != LocalDevice.USER_ID }
+        offlineIsAvailable.value = accounts.isNotEmpty()
+        onlyOfflineAccount.value = accounts.singleOrNull()
+        hasLocalLibraries.value = try {
+            localLibraries?.overview()?.isNotEmpty() == true
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            logger.warn(e) { "Couldn't list the local libraries" }
+            false
+        }
+        return offlineUsers
     }
 
     /** fork (several servers, step 1): the other servers still signed in, for "Continue with …" on these pages. */
@@ -222,6 +245,15 @@ class LoginViewModel(
     /** fork (several servers, step 1): "Another Komga server": an empty form; Back returns to the server before. */
     private fun startAddingServer(signInTo: OfflineMediaServer?) = screenModelScope.launch {
         val previousUrl = settingsRepository.getServerUrl().first()
+        // fork: the app was offline (downloads, or this device's local libraries): Back returns there
+        addingFromOffline = try {
+            offlineSettingsRepository?.takeIf { it.getOfflineMode().first() }?.getUserId()?.first()
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            // adding goes on; Back then returns to the server used before
+            logger.warn(e) { "Couldn't read whether the app was offline" }
+            null
+        }
         addingFrom.value = previousUrl to settingsRepository.getCurrentUser().first()
         // fork (several servers, step 6): signing in again to a server whose sign-in ran out: its address filled in
         url.value = signInTo?.url.orEmpty()
@@ -272,12 +304,20 @@ class LoginViewModel(
         }
     }
 
-    /** Back while adding a server: signs in to the one used before again, with its kept sign-in. */
+    /** fork: adding a server while offline: the offline account used then, for Back. */
+    private var addingFromOffline: KomgaUserId? = null
+
+    /**
+     * Back while adding a server: signs in to the one used before again, with its kept sign-in; or, when the app was
+     * offline, goes back to that (fork: it tried the server, and a sign-in that had run out ended on the sign-in pages).
+     */
     fun cancelAdding() {
         val (previousUrl, previousUser) = addingFrom.value ?: return
         screenModelScope.launch {
             addingFrom.value = null
             userLoginError.value = null
+            mutableState.value = LoadState.Loading
+            if (backToOffline()) return@launch
             url.value = previousUrl
             user.value = previousUser
             mutableState.value = LoadState.Loading
@@ -374,6 +414,24 @@ class LoginViewModel(
         if (only == null) openPicker() else readOfflineAs(only)
     }
 
+    /** fork: Back while adding a server that was started offline: reading offline as before; false if it can't. */
+    private suspend fun backToOffline(): Boolean {
+        val id = addingFromOffline ?: return false
+        return try {
+            val user = offlineUserRepository?.find(id) ?: return false
+            checkNotNull(offlineSettingsRepository).putOfflineMode(true)
+            offlineSettingsRepository.putUserId(user.id)
+            komgaAuthState.setStateValues(user.toKomgaUser(), checkNotNull(offlineLibraries).invoke())
+            mutableState.value = LoadState.Success(Unit)
+            true
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            // the server used before is tried instead
+            logger.warn(e) { "Couldn't go back to reading offline" }
+            false
+        }
+    }
+
     private fun readOfflineAs(user: OfflineUser) {
         notifications.runCatchingToNotifications(screenModelScope) {
             checkNotNull(offlineSettingsRepository).putOfflineMode(true)
@@ -403,8 +461,18 @@ class LoginViewModel(
             val notThisServer = isServerUnreachable(e) || isSignInRefused(e)
             if (notThisServer && openOnAnotherServer()) return
             if (isServerUnreachable(e) && tryAutoOffline()) return
+            // fork: a sign-in that ran out: the form, filled in, says so (it was the first-run welcome page, as if
+            // everything on the device was gone)
+            if (isSignInRefused(e)) {
+                autoLoginUnreachable.value = false
+                autoLoginError.value = null
+                userLoginError.value = getString(Res.string.login_sign_in_ran_out, serverName(url.value))
+                mutableState.value = LoadState.Error(e)
+                return
+            }
             autoLoginUnreachable.value = isServerUnreachable(e)
-            mutableState.value = LoadState.Error(e)
+            // fork: the message first, then the error: the other way round the welcome page showed for a moment
+            // (no message yet), and a test reading the outcome could catch it without one
             autoLoginError.value = when (e) {
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
@@ -420,8 +488,14 @@ class LoginViewModel(
                     else -> plainErrorText(e)
                 }
             }
+            mutableState.value = LoadState.Error(e)
         }
     }
+
+    /** fork: the server's name, as the app lists it; its address without the scheme when it has none. */
+    private fun serverName(address: String): String =
+        savedServers?.all?.value?.firstOrNull { it.url == address }?.name
+            ?: address.substringAfter("://").trimEnd('/')
 
     /**
      * fork (several servers, step 5): the server used last doesn't answer, but another one signed in to does: the app

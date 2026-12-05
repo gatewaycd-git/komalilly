@@ -103,6 +103,9 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.semantics.Role
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_hint
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_local_libraries
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_local_libraries_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_open_local_libraries
 import snd.komelia.ui.common.components.withTextFieldNavigation
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.dialogs.permissions.AccessLocalNetworkRequestDialog
@@ -132,6 +135,8 @@ fun LoginContent(
     onBack: (() -> Unit)? = null,
     /** fork: "No server? Add a local library"; null where local libraries aren't available. */
     onAddLocalLibrary: (() -> Unit)? = null,
+    /** fork: opens the app on this device's local libraries; null when there are none */
+    onOpenLocalLibraries: (() -> Unit)? = null,
     /** fork (several servers, step 1): the other servers still signed in, one tap to switch to */
     otherServers: (@Composable () -> Unit)? = null,
     /** fork: false: a sign-in lasts until the app is closed */
@@ -155,6 +160,7 @@ fun LoginContent(
             offlineIsAvailable = offlineIsAvailable,
             onOfflineSelect = onOfflineSelect,
             onAddLocalLibrary = onAddLocalLibrary,
+            onOpenLocalLibraries = onOpenLocalLibraries,
             otherServers = otherServers,
         ) {
             LoginForm(
@@ -188,6 +194,7 @@ private fun LoginLayout(
     offlineIsAvailable: Boolean,
     onOfflineSelect: () -> Unit,
     onAddLocalLibrary: (() -> Unit)?,
+    onOpenLocalLibraries: (() -> Unit)? = null,
     otherServers: (@Composable () -> Unit)? = null,
     form: @Composable ColumnScope.() -> Unit,
 ) {
@@ -204,7 +211,7 @@ private fun LoginLayout(
                     LoginHeading(centered = false)
                     LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
                     otherServers?.invoke()
-                    onAddLocalLibrary?.let { NoServerStrip(it) }
+                    onAddLocalLibrary?.let { NoServerStrip(it, onOpenLocalLibraries) }
                 }
                 LoginCard(Modifier.width(440.dp), form)
             }
@@ -223,15 +230,18 @@ private fun LoginLayout(
                 LoginCard(Modifier.fillMaxWidth(), form)
                 LoginLinks(onBack, offlineIsAvailable, onOfflineSelect)
                 otherServers?.invoke()
-                onAddLocalLibrary?.let { NoServerStrip(it) }
+                onAddLocalLibrary?.let { NoServerStrip(it, onOpenLocalLibraries) }
             }
         }
     }
 }
 
-/** fork: for reading without a server: a strip that adds a local library (a folder on this device). */
+/**
+ * fork: for reading without a server: a strip that adds a local library (a folder on this device), or opens the ones
+ * there are ([onOpen]).
+ */
 @Composable
-private fun NoServerStrip(onAddLocalLibrary: () -> Unit) {
+private fun NoServerStrip(onAddLocalLibrary: () -> Unit, onOpen: (() -> Unit)?) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -241,14 +251,20 @@ private fun NoServerStrip(onAddLocalLibrary: () -> Unit) {
     ) {
         Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.login_no_server), style = MaterialTheme.typography.titleSmall)
             Text(
-                stringResource(Res.string.login_no_server_desc),
+                stringResource(if (onOpen != null) Res.string.login_local_libraries else Res.string.login_no_server),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                stringResource(
+                    if (onOpen != null) Res.string.login_local_libraries_desc else Res.string.login_no_server_desc
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(onClick = onAddLocalLibrary) { Text(stringResource(Res.string.welcome_add_local_library)) }
+        if (onOpen != null) TextButton(onClick = onOpen) { Text(stringResource(Res.string.login_open_local_libraries)) }
+        else TextButton(onClick = onAddLocalLibrary) { Text(stringResource(Res.string.welcome_add_local_library)) }
     }
 }
 

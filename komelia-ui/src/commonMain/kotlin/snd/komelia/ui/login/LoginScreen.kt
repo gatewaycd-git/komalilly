@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.core.annotation.InternalVoyagerApi
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.core.screen.ScreenKey
+import cafe.adriel.voyager.core.screen.uniqueScreenKey
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -60,6 +62,10 @@ class LoginScreen(
     @Transient
     private val signInTo: OfflineMediaServer? = null,
 ) : Screen {
+    // fork: each its own key. Voyager's default is the class name, so a sign-in page opened later took over the
+    // saved state of an earlier one ("show the welcome page"): adding a server opened the welcome page instead of
+    // the form, and Back from the form ended there too
+    override val key: ScreenKey = uniqueScreenKey
 
     @Composable
     override fun Content() {
@@ -100,6 +106,9 @@ class LoginScreen(
         // fork: adding a local library from here opens the app on this device's libraries
         var addingLocal by remember { mutableStateOf(false) }
         val addLocal: (() -> Unit)? = viewModel.localLibraries?.let { { addingLocal = true } }
+        // fork: the local libraries there are, opened without a server
+        val openLocal: (() -> Unit)? =
+            if (viewModel.hasLocalLibraries.collectAsState().value) viewModel::useThisDevice else null
         // fork: back from the sign-in form to the welcome page, also with the phone's Back. A failed sign-in's
         // message kept the form up (the welcome page shows only without one), so Back did nothing after an error
         val returnTo = viewModel.addingFrom.collectAsState().value
@@ -163,11 +172,14 @@ class LoginScreen(
                         onConnect = { showWelcome = false },
                         onUseOffline = { viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) } },
                         onAddLocalLibrary = addLocal,
+                        onOpenLocalLibraries = openLocal,
                         otherServers = otherServers,
                     )
 
                     platform == MOBILE || platform == DESKTOP -> {
-                        if (showWelcome.not() && viewModel.autoLoginError.collectAsState().value == null) {
+                        // fork: also with the welcome page set to show (a message keeps the form up): Back did
+                        // nothing then
+                        if (viewModel.autoLoginError.collectAsState().value == null) {
                             BackPressHandler(backToWelcome)
                         }
                         LoginContent(
@@ -193,6 +205,7 @@ class LoginScreen(
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
                         onBack = if (platform != WEB_KOMF) backToWelcome else null,
                         onAddLocalLibrary = addLocal,
+                        onOpenLocalLibraries = openLocal,
                         otherServers = otherServers,
                         )
                     }

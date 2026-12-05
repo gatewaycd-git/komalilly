@@ -1574,6 +1574,10 @@
     <string name="local_help_close">Got it</string>
     <string name="welcome_intro_local">Read the comics and books on your Komga server or in folders on this device, and download from Komga to read anywhere, even without a connection.</string>
     <string name="login_no_server">No server?</string>
+    <string name="login_open_local_libraries">Open local libraries</string>
+    <string name="login_local_libraries">Your local libraries</string>
+    <string name="login_local_libraries_desc">Read the comics and books in folders on this device.</string>
+    <string name="login_sign_in_ran_out">Your sign-in to %1$s has run out. Sign in again to go on.</string>
     <string name="experimental_add_local_library_in_menu">Add local library in the library menu</string>
     <string name="experimental_add_local_library_in_menu_desc">Adds "+ Add local library" to the end of the library menu on Home and Browse.</string>
     <string name="library_heading_local">Local</string>

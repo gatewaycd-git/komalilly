@@ -6,6 +6,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_intro_l
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_add_local_library
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.Folder
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +47,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_use_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_whats_komga
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_open_local_libraries
 import org.jetbrains.compose.resources.stringResource
 
 // fork: also linked from Settings > Accounts & libraries
@@ -62,6 +64,8 @@ fun WelcomeContent(
     onUseOffline: () -> Unit,
     /** fork: adds a local library (a folder on this device) and opens the app without a server */
     onAddLocalLibrary: (() -> Unit)? = null,
+    /** fork: opens the app on this device's local libraries; null when there are none */
+    onOpenLocalLibraries: (() -> Unit)? = null,
     /** fork (several servers, step 1): the other servers still signed in, one tap to switch to */
     otherServers: (@Composable () -> Unit)? = null,
 ) {
@@ -99,6 +103,13 @@ fun WelcomeContent(
         // one filled button on the page: the servers still signed in, when there are any
         if (otherServers != null) OutlinedButton(onConnect, Modifier.fillMaxWidth(), content = connect)
         else Button(onConnect, Modifier.fillMaxWidth(), content = connect)
+        onOpenLocalLibraries?.let { open ->
+            OutlinedButton(onClick = open, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Folder, null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.login_open_local_libraries))
+            }
+        }
         onAddLocalLibrary?.let { add ->
             OutlinedButton(onClick = add, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.CreateNewFolder, null, modifier = Modifier.size(20.dp))

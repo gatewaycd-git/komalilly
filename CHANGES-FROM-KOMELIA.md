@@ -5,6 +5,15 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **No more landing on the first-run welcome page with everything still on the device** (`LoginScreen`,
+  `LoginViewModel`, `LoginContent`, `WelcomeContent`): a server whose sign-in has run out now opens the sign-in form
+  filled in, saying "Your sign-in to (name) has run out. Sign in again to go on.", at start and after Back from adding
+  a server. The welcome page and the form offer "Open local libraries" when there are any (before, they could only be
+  reached by adding one again). Back from adding a server started offline returns to reading offline. Each sign-in
+  page has its own key: Voyager's default (the class name) let a new one take over an earlier one's saved state, so
+  adding a server could open the welcome page instead of the form. The could-not-sign-in message is now set before
+  the error, so the welcome page no longer shows for a moment first (it also made a test fail now and then). Tests:
+  `LoginViewModelTest` (3 new).
 - **Back leaves a reader again after the device turns** (`MainView`): Home's catch-all Back handler (it keeps the app
   open) was added after the screens' own, so after the device turned it took Back from the reader, and neither
   reader could be left with Back (comic reader from Android 13, both EPUB readers on every version). It's now added
