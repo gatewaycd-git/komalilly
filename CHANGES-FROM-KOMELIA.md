@@ -5,6 +5,13 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Live updates no longer stop for good on a dead connection** (`RemoteApi`, `ServerConnection`): Komga sends its
+  task queue on the live-events stream every 10 s, but a stream on a connection the network dropped without a word
+  never ended, so new books, covers and read progress from elsewhere stopped arriving until the app was restarted.
+  Live events silent for 60 s now count as a dead stream and are opened again, for the server shown and the others.
+  The server shown's stream is also opened again when it ends or fails to open with a network error (only an HTTP
+  error was tried again; anything else ended live events for good). Checked on the phone emulator by dropping only
+  the stream's connection with the firewall: before, no events for good; after, opened again 70 s later.
 - **A dead kept-alive connection no longer makes a fine server look down** (`ServerHeartbeat`, `ServerConnection`,
   `AppModule`, `AndroidAppModule`, `DesktopAppModule`, `OfflineModule`): a connection the network dropped without a
   word (a router, a Wi-Fi change, the emulator's network) looks fine, and a server check on it hung for its whole

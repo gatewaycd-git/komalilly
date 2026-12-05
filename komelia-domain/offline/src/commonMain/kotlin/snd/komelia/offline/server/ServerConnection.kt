@@ -43,6 +43,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.timeout
 import snd.komelia.offline.komgacopy.KomgaCopySync
 import snd.komga.client.KomgaClientFactory
 import snd.komga.client.sse.KomgaEvent
@@ -72,6 +74,11 @@ data class ConnectionTimings(
     val catchUpEvery: Duration = 30.minutes,
     /** How long before a broken stream of live events is opened again. */
     val eventsRetry: Duration = 10.seconds,
+    /**
+     * fork: live events silent this long count as a dead stream, opened again: Komga sends its task queue every 10 s,
+     * and a stream on a connection the network dropped without a word never ended.
+     */
+    val eventsSilentAtMost: Duration = 60.seconds,
     /**
      * fork: after the stream of live events is opened again, missed ones are looked for if the last look was this
      * long ago. Every time was too often: the stream can end every minute, and each look is heavy on Komga.
@@ -344,11 +351,12 @@ class ServerConnection(
         }
     }
 
+    @OptIn(FlowPreview::class)
     private suspend fun listen() {
         var session: KomgaSSESession? = null
         try {
             session = KtorKomgaSSESession(events.sseSession("sse/v1/events") { noTimeout() }, eventsJson)
-            session.incoming.collect { ownEvents.emit(it) }
+            session.incoming.timeout(timings.eventsSilentAtMost).collect { ownEvents.emit(it) }
         } finally {
             session?.cancel()
         }
