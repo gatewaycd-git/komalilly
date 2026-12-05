@@ -61,7 +61,7 @@ class ServerHeartbeat(
     private val isVisible: Flow<Boolean> = flowOf(true),
     private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
-    private val tracker = HeartbeatTracker(nowMs())
+    private val tracker = HeartbeatTracker()
     private val autoOffline = MutableStateFlow(false)
     private val returnOnline = MutableStateFlow(false)
     private val wakeups =
@@ -86,7 +86,7 @@ class ServerHeartbeat(
             combine(isLoggedIn, isOffline, autoOffline) { loggedIn, offline, auto -> Triple(loggedIn, offline, auto) }
                 .distinctUntilChanged()
                 .collectLatest { (loggedIn, offline, auto) ->
-                    tracker.reset(nowMs())
+                    tracker.reset()
                     _state.value = HeartbeatState()
                     // the auto-offline session ends when going back online. Only clear on an actual
                     // offline -> online transition: markAutoOffline() may run before the offline flag is stored
@@ -181,7 +181,7 @@ class ServerHeartbeat(
     private suspend fun waitUntilVisible() {
         if (isVisible.first()) return
         isVisible.first { it }
-        if (_state.value.serverReachable == true) tracker.answeredAt(nowMs())
+        if (_state.value.serverReachable == true) tracker.answered()
     }
 
     /** The latest answer refused the sign-in. */

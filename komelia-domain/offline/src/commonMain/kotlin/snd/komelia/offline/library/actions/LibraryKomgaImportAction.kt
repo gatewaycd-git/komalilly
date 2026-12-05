@@ -33,7 +33,7 @@ class LibraryKomgaImportAction(
                 logJournalRepository.logInfo { "Library updated '${library.name}'" }
             }
         } catch (e: Exception) {
-            logJournalRepository.logError(e) { "Library update error '${library.name}'" }
+            logJournalRepository.logError(e) { "The library ${library.name} couldn't be brought up to date" }
             throw e
         }
     }

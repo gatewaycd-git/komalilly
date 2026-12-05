@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.vinceglb.filekit.PlatformFile
@@ -35,6 +37,12 @@ class LocalLibrariesViewModel(
     /** A refusal from "choose folder again", shown under that library. */
     val relocateProblem = MutableStateFlow<Pair<KomgaLibraryId, LocalLibraries.AddResult>?>(null)
 
+    // fork: one at a time. They run on several signals at once (an added library's event, its scan starting and
+    // ending), and one begun before the library was added could end last and put back the list without it (seen on
+    // Android 12: added, scanned, and missing until the page was opened again).
+    // Declared before init, which already uses it.
+    private val refreshing = Mutex()
+
     init {
         screenModelScope.launch { refresh() }
         events.filter { it is KomgaEvent.LibraryEvent }.onEach { refresh() }.launchIn(screenModelScope)
@@ -43,7 +51,7 @@ class LocalLibrariesViewModel(
         groupScans.onEach { refresh() }.launchIn(screenModelScope)
     }
 
-    private suspend fun refresh() {
+    private suspend fun refresh() = refreshing.withLock {
         mutableRows.value = libraries.overview()
         mutableGroups.value = libraries.groupOverview()
     }

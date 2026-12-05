@@ -48,9 +48,9 @@ class DesktopDownloadManager(
                         is DownloadEvent.BookDownloadProgress -> {}
                         is DownloadEvent.BookDownloadQueued -> {}
                         is DownloadEvent.BookDownloadCompleted ->
-                            logsJournalRepository.logInfo { "Book downloaded ${it.book.metadata.title}" }
+                            logsJournalRepository.logInfo { "${it.book.metadata.title} downloaded" }
                         is DownloadEvent.BookDownloadError -> logsJournalRepository.logError(it.error) {
-                            "Book downloaded error ${it.book?.metadata?.title ?: it.bookId}"
+                            "${it.book?.metadata?.title ?: it.bookId} couldn't be downloaded"
                         }
                     }
                 }

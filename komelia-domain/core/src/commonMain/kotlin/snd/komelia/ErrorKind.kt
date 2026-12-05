@@ -63,6 +63,38 @@ private fun kindOfStatus(status: Int): ErrorKind = when (status) {
     else -> ErrorKind.REFUSED
 }
 
+/**
+ * fork: the kind of an error kept only as its text, "Class: message" (the download and sync log keeps it so). The same
+ * rules as [errorKind], read from the text: the class's simple name and an HTTP status in Ktor's message.
+ */
+fun errorKindOfText(text: String): ErrorKind {
+    val className = text.substringBefore(':').trim().substringAfterLast('.')
+    val message = text.substringAfter(':', "").trim()
+    val status = STATUS_IN_TEXT.find(message)?.groupValues?.get(1)?.toIntOrNull()
+    return when {
+        className == "ServerResponseException" && OUT_OF_MEMORY.any { it in message } ->
+            ErrorKind.SERVER_OUT_OF_MEMORY
+
+        className == "ServerResponseException" -> ErrorKind.NO_ANSWER
+        className in NO_ANSWER_CLASSES -> ErrorKind.NO_ANSWER
+        className in RESPONSE_CLASSES && status == 401 -> ErrorKind.SIGN_IN_REFUSED
+        className in RESPONSE_CLASSES && status != null -> kindOfStatus(status)
+        message.isBlank() || className in TECHNICAL -> ErrorKind.UNKNOWN
+        else -> ErrorKind.OWN_WORDS
+    }
+}
+
+/** Ktor's "Client request(GET …) invalid: 404 Not Found. Text: …"; a space before it, unlike a port. */
+private val STATUS_IN_TEXT = Regex(""": ([1-5]\d\d)\b""")
+private val RESPONSE_CLASSES = setOf("ClientRequestException", "RedirectResponseException", "ResponseException")
+
+/** What [isServerUnreachable] counts as no answer: timeouts and the network's errors. */
+private val NO_ANSWER_CLASSES = setOf(
+    "HttpRequestTimeoutException", "ConnectTimeoutException", "SocketTimeoutException", "ConnectException",
+    "UnknownHostException", "UnresolvedAddressException", "NoRouteToHostException", "SocketException",
+    "EOFException", "IOException", "ClosedReceiveChannelException", "SSLException", "SSLHandshakeException",
+)
+
 /** The error as it is, for "Details". */
 fun technicalText(e: Throwable): String = listOfNotNull(e::class.simpleName, e.message).joinToString(": ")
 

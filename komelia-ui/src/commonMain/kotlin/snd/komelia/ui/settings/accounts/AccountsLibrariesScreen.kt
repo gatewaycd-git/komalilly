@@ -5,6 +5,7 @@ import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komelia.ui.library.LibraryKinds
 import androidx.compose.runtime.CompositionLocalProvider
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts_downloaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts_one_book_downloaded
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -625,6 +626,8 @@ private fun LibraryLine(
             val caption = when {
                 !shown -> stringResource(Res.string.accounts_library_hidden)
                 counts == null -> null
+                downloadsOnly && counts.second == 1 ->
+                    stringResource(Res.string.accounts_library_counts_one_book_downloaded, counts.first)
                 downloadsOnly ->
                     stringResource(Res.string.accounts_library_counts_downloaded, counts.first, counts.second)
                 counts.second == 1 -> stringResource(Res.string.accounts_library_counts_one_book, counts.first)

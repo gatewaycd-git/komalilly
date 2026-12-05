@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import snd.komelia.settings.model.TextSize
@@ -85,7 +87,12 @@ class AppSettingsViewModel(
         textSize = settingsRepository.getTextSize().first()
         keepCoverCount = settingsRepository.getCardSizing().first().keepCount
         seriesCountTotal = settingsRepository.getSeriesCountTotal().first()
-        screenModelScope.launch { preview = loadPreview() }
+        // fork: a time limit: one request that never answered kept the spinner up for good. Then (or failing) the
+        // sample preview
+        screenModelScope.launch {
+            preview = withTimeoutOrNull(PREVIEW_WITHIN) { loadPreview() }
+                ?: ThemePreviewContent(null, emptyList(), null)
+        }
     }
 
     fun onCardWidthChange(cardWidth: Dp) {
@@ -123,14 +130,14 @@ class AppSettingsViewModel(
         val current = loadPreviewBook(bookApi, seriesApi, settingsRepository.getLastOpenedBookId().first())
             ?: return ThemePreviewContent(null, emptyList(), null)
 
-        val series = runCatching { seriesApi.getOneSeries(current.seriesId) }.getOrNull()
-        val seriesBooks = runCatching {
+        val series = orNull { seriesApi.getOneSeries(current.seriesId) }
+        val seriesBooks = orNull {
             bookApi.getBookList(
                 conditionBuilder = allOfBooks { seriesId { isEqualTo(current.seriesId) } },
                 fullTextSearch = null,
                 pageRequest = KomgaPageRequest(unpaged = true, sort = KomgaSort.KomgaBooksSort.byNumberAsc()),
             ).content
-        }.getOrNull().orEmpty()
+        }.orEmpty()
 
         // the current book with one before it and the next ones after, like the series page around it
         val index = seriesBooks.indexOfFirst { it.id == current.id }
@@ -139,3 +146,5 @@ class AppSettingsViewModel(
         return ThemePreviewContent(series, books, current)
     }
 }
+
+private val PREVIEW_WITHIN = 15.seconds

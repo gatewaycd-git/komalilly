@@ -40,7 +40,7 @@ class SeriesKomgaImportAction(
                 logJournalRepository.logInfo { "Series updated '${series.metadata.title}'" }
             }
         } catch (e: Exception) {
-            logJournalRepository.logError(e) { "Series update error '${series.metadata.title}'" }
+            logJournalRepository.logError(e) { "The series ${series.metadata.title} couldn't be brought up to date" }
             throw e
         }
 

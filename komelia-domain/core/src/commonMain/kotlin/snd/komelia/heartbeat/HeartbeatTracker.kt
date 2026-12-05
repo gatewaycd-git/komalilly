@@ -27,23 +27,30 @@ data class HeartbeatState(
 /**
  * Pure state machine behind [ServerHeartbeat]: turns ping results into [HeartbeatState].
  *
- * - Online: reports [HeartbeatState.serverUnreachable] once no ping has succeeded for `timeoutMs`.
+ * - Online: reports [HeartbeatState.serverUnreachable] once pings have failed for `timeoutMs`, counted from the first
+ *   failed one, and at least two in a row have failed. fork: it counted from the last answer, so a server that stopped
+ *   answering just before a ping was due counted the time it was still fine (up to one ping interval, ~10 s): a 6 s
+ *   network cut switched to the downloads with a 15 s setting. And one slow ping (it waits up to 8 s) counted as the
+ *   server being down while the server answered the next one.
  *   Dismissing it suppresses the offer until the server responds again.
  * - Offline: only tracks [HeartbeatState.serverReachable]; it never offers to go back online.
  */
-class HeartbeatTracker(nowMs: Long) {
-    private var lastSuccessMs = nowMs
+class HeartbeatTracker {
     private var unreachableDismissed = false
+    private var failuresInARow = 0
+
+    /** When the first of [failuresInARow] came in. */
+    private var failingSinceMs = 0L
 
     /** Starts tracking afresh, e.g. after switching between online and offline mode. */
-    fun reset(nowMs: Long) {
-        lastSuccessMs = nowMs
+    fun reset() {
         unreachableDismissed = false
+        failuresInARow = 0
     }
 
-    /** Counts from now again, as after an answer. */
-    fun answeredAt(nowMs: Long) {
-        lastSuccessMs = nowMs
+    /** Counts afresh from the next failed ping, as after an answer. */
+    fun answered() {
+        failuresInARow = 0
     }
 
     fun onPingResult(
@@ -55,11 +62,13 @@ class HeartbeatTracker(nowMs: Long) {
         if (isOffline) return HeartbeatState(serverReachable = reachable)
 
         if (reachable) {
-            lastSuccessMs = nowMs
             unreachableDismissed = false
+            failuresInARow = 0
             return HeartbeatState(serverReachable = true)
         }
-        val down = nowMs - lastSuccessMs >= timeoutMs
+        if (failuresInARow == 0) failingSinceMs = nowMs
+        failuresInARow++
+        val down = nowMs - failingSinceMs >= timeoutMs && failuresInARow >= FAILURES_FOR_DOWN
         return HeartbeatState(
             serverUnreachable = down && !unreachableDismissed,
             serverDown = down,
@@ -70,6 +79,10 @@ class HeartbeatTracker(nowMs: Long) {
 
     fun dismissUnreachable() {
         unreachableDismissed = true
+    }
+
+    private companion object {
+        const val FAILURES_FOR_DOWN = 2
     }
 
     /** Undoes [dismissUnreachable]: the user asked to see the offer again. */

@@ -87,7 +87,7 @@ class BookKomgaImportAction(
                 )
             }
         } catch (e: Exception) {
-            logJournalRepository.logError(e) { "Book update error '${book.metadata.title}'" }
+            logJournalRepository.logError(e) { "${book.metadata.title} couldn't be brought up to date" }
             throw e
         }
 

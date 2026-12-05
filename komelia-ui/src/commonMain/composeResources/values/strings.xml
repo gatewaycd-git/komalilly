@@ -1887,6 +1887,7 @@
     <string name="accounts_library_counts">%1$d series, %2$d books</string>
     <string name="accounts_library_counts_one_book">%1$d series, 1 book</string>
     <string name="accounts_library_counts_downloaded">%1$d series, %2$d books downloaded</string>
+    <string name="accounts_library_counts_one_book_downloaded">%1$d series, 1 book downloaded</string>
     <string name="accounts_library_hidden">Hidden in this app</string>
     <string name="accounts_hidden_note">Switched off: hidden in this app only, and downloads from it stay. Nothing changes on the server.</string>
     <string name="accounts_account">Account</string>

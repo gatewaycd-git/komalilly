@@ -309,7 +309,8 @@ class LoginViewModel(
 
     /**
      * Back while adding a server: signs in to the one used before again, with its kept sign-in; or, when the app was
-     * offline, goes back to that (fork: it tried the server, and a sign-in that had run out ended on the sign-in pages).
+     * offline, goes back to that (fork: it tried the server, and a sign-in that had run out ended on the sign-in
+     * pages).
      */
     fun cancelAdding() {
         val (previousUrl, previousUser) = addingFrom.value ?: return

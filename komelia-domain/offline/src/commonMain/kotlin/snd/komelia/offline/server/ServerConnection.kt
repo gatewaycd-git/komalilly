@@ -49,6 +49,8 @@ import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.sse.KomgaSSESession
 import snd.komga.client.user.KomgaUser
 import kotlin.time.Duration
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -68,6 +70,11 @@ data class ConnectionTimings(
     val catchUpEvery: Duration = 30.minutes,
     /** How long before a broken stream of live events is opened again. */
     val eventsRetry: Duration = 10.seconds,
+    /**
+     * fork: after the stream of live events is opened again, missed ones are looked for if the last look was this
+     * long ago. Every time was too often: the stream can end every minute, and each look is heavy on Komga.
+     */
+    val catchUpAfterReconnect: Duration = 5.minutes,
     /** How long before a failed sync is tried again. */
     val syncRetry: Duration = 30.seconds,
 )
@@ -293,11 +300,27 @@ class ServerConnection(
         if (user == null) return@collectLatest
         coroutineScope {
             launch { catchUpNowAndThen(user) }
+            var lastCatchUp: TimeMark? = null
             while (true) {
-                quietly("live events") { listen() }
+                val opened = TimeSource.Monotonic.markNow()
+                val why = try {
+                    listen()
+                    null
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    e
+                }
+                // fork: why and after how long, to find out why the stream ends (it was only a debug line)
+                logger.info {
+                    "Live events from $url ended after ${opened.elapsedNow().inWholeSeconds} s" +
+                        (why?.let { ": ${it::class.simpleName}: ${it.message}" } ?: " (closed by the server)")
+                }
                 delay(timings.eventsRetry)
                 isVisible.first { it }
-                quietly("catching up") { copySync.syncIfNeeded(user) }
+                if (lastCatchUp == null || lastCatchUp.elapsedNow() >= timings.catchUpAfterReconnect) {
+                    quietly("catching up") { copySync.syncIfNeeded(user) }
+                    lastCatchUp = TimeSource.Monotonic.markNow()
+                }
             }
         }
     }

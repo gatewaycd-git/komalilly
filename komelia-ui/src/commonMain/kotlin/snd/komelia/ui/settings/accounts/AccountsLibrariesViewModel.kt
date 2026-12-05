@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.heartbeat.ServerHeartbeat
@@ -37,6 +41,8 @@ import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.search.allOfSeries
+
+private val logger = KotlinLogging.logger { }
 
 /**
  * Settings › Accounts & libraries, the Komga card: the server's libraries with their counts and a switch each
@@ -94,6 +100,8 @@ class AccountsLibrariesViewModel(
     fun askAgain() {
         connections?.wake()
         heartbeat?.wake()
+        // fork: and the counts again (a failed one stayed blank)
+        librariesByServer.value.values.flatten().forEach { loadCounts(it.id) }
     }
 
     val hidden: StateFlow<Set<KomgaLibraryId>> = settingsRepository.getHiddenLibraries()
@@ -105,22 +113,36 @@ class AccountsLibrariesViewModel(
     val counts = mutableCounts.asStateFlow()
 
     init {
-        librariesByServer.map { servers -> servers.values.flatten().map { it.id } }
-            .distinctUntilChanged()
+        // fork: counted again when a server's state changes (back, down, or needing a sign-in): counts made while it
+        // was down are the device's (downloads only) and stayed so once it was back
+        combine(
+            librariesByServer.map { servers -> servers.values.flatten().map { it.id } }.distinctUntilChanged(),
+            troubles,
+            heartbeat?.state?.map { it.serverDown }?.distinctUntilChanged() ?: flowOf(false),
+        ) { ids, _, _ -> ids }
             .onEach { ids -> ids.forEach { loadCounts(it) } }
             .launchIn(screenModelScope)
     }
 
     // naming the library keeps these counts whole even while it's switched off
     private fun loadCounts(id: KomgaLibraryId) = screenModelScope.launch {
-        runCatching {
-            val series = seriesApi.getSeriesList(
-                allOfSeries { library { isEqualTo(id) } }, null, KomgaPageRequest(size = 0)
-            ).totalElements
-            val books = bookApi.getBookList(
-                allOfBooks { library { isEqualTo(id) } }, null, KomgaPageRequest(size = 0)
-            ).totalElements
-            mutableCounts.value += id to (series to books)
+        // fork: a failed count is tried once more a little later (it stayed blank, with nothing said)
+        repeat(COUNT_TRIES) { attempt ->
+            try {
+                val series = seriesApi.getSeriesList(
+                    allOfSeries { library { isEqualTo(id) } }, null, KomgaPageRequest(size = 0)
+                ).totalElements
+                val books = bookApi.getBookList(
+                    allOfBooks { library { isEqualTo(id) } }, null, KomgaPageRequest(size = 0)
+                ).totalElements
+                mutableCounts.value += id to (series to books)
+                return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.info { "Library ${id.value} couldn't be counted (${e::class.simpleName})" }
+                if (attempt < COUNT_TRIES - 1) delay(COUNT_RETRY)
+            }
         }
     }
 
@@ -145,3 +167,6 @@ class AccountsLibrariesViewModel(
 
     fun libraryActions() = LibraryMenuActions(libraryApi, notifications, taskEmitter, screenModelScope)
 }
+
+private const val COUNT_TRIES = 2
+private val COUNT_RETRY = 10.seconds

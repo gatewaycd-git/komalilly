@@ -28,6 +28,9 @@ class ErrorKindTest {
                 val client = HttpClient { expectSuccess = true }
                 runCatching { client.get("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!
             }
+            // fork: read back from its text as the download and sync log keeps it, both ways it's written there
+            assertEquals(errorKind(error), errorKindOfText("$error"), "from: $error")
+            assertEquals(errorKind(error), errorKindOfText("${error::class.simpleName}: ${error.message}"))
             return errorKind(error)
         } finally {
             server.stop(0)
@@ -64,5 +67,19 @@ class ErrorKindTest {
         assertEquals(ErrorKind.UNKNOWN, errorKind(IllegalStateException("Book abc is not found")))
         assertEquals(ErrorKind.UNKNOWN, errorKind(RuntimeException()))
         assertEquals(ErrorKind.OWN_WORDS, errorKind(RuntimeException("The folder can't be reached")))
+    }
+
+    @Test
+    fun otherErrorsFromTheirText() {
+        assertEquals(ErrorKind.NO_ANSWER, errorKindOfText("java.net.ConnectException: Failed to connect to /10.0.2.2"))
+        assertEquals(ErrorKind.NO_ANSWER, errorKindOfText("HttpRequestTimeoutException: Request timeout has expired"))
+        assertEquals(ErrorKind.UNKNOWN, errorKindOfText("IllegalStateException: Book abc is not found"))
+        assertEquals(ErrorKind.UNKNOWN, errorKindOfText("RuntimeException"))
+        assertEquals(ErrorKind.OWN_WORDS, errorKindOfText("RuntimeException: The folder can't be reached"))
+        // a port in the address isn't a status
+        assertEquals(
+            ErrorKind.OWN_WORDS,
+            errorKindOfText("IllegalArgumentException2: Couldn't open http://nas:25600/api: try later"),
+        )
     }
 }

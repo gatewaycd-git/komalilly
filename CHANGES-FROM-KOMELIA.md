@@ -5,6 +5,26 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A short blip no longer switches to the downloads** (`HeartbeatTracker`, `ServerHeartbeat`, `ServerConnection`):
+  "unreachable for 15 s" (the setting) now counts from the first missed check, not from the last answer, which added
+  the time the server was still fine (up to ~10 s: a 6 s network cut switched over), and needs two missed checks in a
+  row (one slow check counted as down). A short blip shows only the amber "retrying" bar. Live updates that end are
+  logged with how long they ran and why, and catching up after they come back happens at most once every 5 minutes
+  (it ran on every reconnect). Tests: `HeartbeatTrackerTest` (2 new, others updated). Checked on the phone emulator
+  with network cuts: three 6 s cuts stayed amber; a 40 s cut switched after ~20 s and came back within 4 s.
+- **A local library just added shows up at once** (`LocalLibrariesViewModel`): the list is refreshed one at a time,
+  so a refresh begun before the library was added can no longer end last and put the old list back (seen on Android
+  12: added, scanned, and missing until the page was opened again). Checked on Android 12.
+- **Library counts on Accounts & libraries come back** (`AccountsLibrariesViewModel`): they're counted again when a
+  server comes back, goes down or needs a sign-in, and on Try again (counts made while it was down were the downloads
+  only and stayed so); a failed count is tried once more after 10 seconds instead of staying blank. "1 book
+  downloaded" for one.
+- **The Appearance preview can't spin for ever** (`AppSettingsViewModel`, `PreviewBook`): after 15 seconds without
+  an answer it shows the sample preview. Its requests no longer swallow the page being left, so they stop then.
+- **Download and sync logs say what went wrong in plain words** (`OfflineLogsContent`, `ErrorKind`, `PlainErrors`,
+  `DownloadWorker`, `DesktopDownloadManager`, import actions): each entry shows its title, a plain reason ("This isn't
+  on the server any more.") and the technical text behind Details; titles are plainer; "Delete all" is greyed out
+  when there's nothing to delete. Tests: `ErrorKindTest` (new cases).
 - **No more landing on the first-run welcome page with everything still on the device** (`LoginScreen`,
   `LoginViewModel`, `LoginContent`, `WelcomeContent`): a server whose sign-in has run out now opens the sign-in form
   filled in, saying "Your sign-in to (name) has run out. Sign in again to go on.", at start and after Back from adding

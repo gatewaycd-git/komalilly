@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.logs
 
+import snd.komelia.ui.common.components.TextButton
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_details
+import snd.komelia.ui.error.plainErrorOfText
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +54,7 @@ fun OfflineLogsContent(
     onDelete: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatusFilters(selectedTab, onTabSelect, onDelete)
+        StatusFilters(selectedTab, onTabSelect, onDelete, canDelete = logs.isNotEmpty() || totalPages > 1)
 
         Pagination(
             totalPages = totalPages,
@@ -84,7 +87,9 @@ fun OfflineLogsContent(
 private fun StatusFilters(
     selectedTab: TaskTab,
     onTabSelect: (TaskTab) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    /** fork: false with nothing to delete ("Nothing to show"): the button was there all the same */
+    canDelete: Boolean = true,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -107,7 +112,7 @@ private fun StatusFilters(
         var showDeleteDialog by remember { mutableStateOf(false) }
 
         Spacer(Modifier.weight(1f))
-        FilledTonalButton(onClick = { showDeleteDialog = true }) {
+        FilledTonalButton(onClick = { showDeleteDialog = true }, enabled = canDelete) {
             Text(
                 stringResource(Res.string.settings_offline_mode_logs_delete)
             )
@@ -157,16 +162,40 @@ private fun LogEntryContent(logEntry: OfflineLogEntry) {
             when (logEntry.type) {
                 OfflineLogEntry.Type.DEBUG -> {}
                 OfflineLogEntry.Type.INFO -> Text(logEntry.message)
-                OfflineLogEntry.Type.ERROR -> Text(
-                    text = logEntry.message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(horizontal = 10.dp)
-                )
+                OfflineLogEntry.Type.ERROR -> ErrorEntry(logEntry.message)
             }
         }
 
         Text(logEntry.timestamp.toSystemTimeString())
 
+    }
+}
+
+/**
+ * fork: an error in plain words: what failed (the entry's first line) and why, with the error's own text behind
+ * Details. It was shown as it is: a Ktor exception with the request and the server's raw JSON, in red.
+ */
+@Composable
+private fun ErrorEntry(message: String) {
+    val title = message.substringBefore('\n')
+    val technical = message.substringAfter('\n', "").trim()
+    var showDetails by remember { mutableStateOf(false) }
+    Column(Modifier.padding(vertical = 4.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyMedium)
+        if (technical.isNotEmpty()) {
+            Text(
+                plainErrorOfText(technical.lineSequence().first()),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            TextButton(onClick = { showDetails = !showDetails }) {
+                Text(stringResource(Res.string.error_page_details))
+            }
+            if (showDetails) Text(
+                technical,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

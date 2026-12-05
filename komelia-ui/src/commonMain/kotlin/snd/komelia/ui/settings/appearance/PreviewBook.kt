@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlin.coroutines.cancellation.CancellationException
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
@@ -22,12 +24,12 @@ suspend fun loadPreviewBook(
     seriesApi: KomgaSeriesApi,
     lastOpenedBookId: String? = null,
 ): KomeliaBook? {
-    val lastOpened = lastOpenedBookId?.let { id -> runCatching { bookApi.getOne(KomgaBookId(id)) }.getOrNull() }
+    val lastOpened = lastOpenedBookId?.let { id -> orNull { bookApi.getOne(KomgaBookId(id)) } }
     return lastOpened ?: loadLastReadOrFirstBook(bookApi, seriesApi)
 }
 
 private suspend fun loadLastReadOrFirstBook(bookApi: KomgaBookApi, seriesApi: KomgaSeriesApi): KomeliaBook? {
-    val lastRead = runCatching {
+    val lastRead = orNull {
         bookApi.getBookList(
             conditionBuilder = allOfBooks {
                 anyOf {
@@ -38,19 +40,34 @@ private suspend fun loadLastReadOrFirstBook(bookApi: KomgaBookApi, seriesApi: Ko
             fullTextSearch = null,
             pageRequest = KomgaPageRequest(size = 1, sort = KomgaSort.KomgaBooksSort.byReadDateDesc()),
         ).content.firstOrNull()
-    }.getOrNull()
+    }
     if (lastRead != null) return lastRead
 
-    return runCatching {
+    return orNull {
         val firstSeries = seriesApi.getSeriesList(
             conditionBuilder = allOfSeries { },
             fulltextSearch = null,
             pageRequest = KomgaPageRequest(size = 1, sort = KomgaSort.KomgaSeriesSort.byTitleAsc()),
-        ).content.firstOrNull() ?: return@runCatching null
+        ).content.firstOrNull() ?: return@orNull null
         bookApi.getBookList(
             conditionBuilder = allOfBooks { seriesId { isEqualTo(firstSeries.id) } },
             fullTextSearch = null,
             pageRequest = KomgaPageRequest(size = 1, sort = KomgaSort.KomgaBooksSort.byNumberAsc()),
         ).content.firstOrNull()
-    }.getOrNull()
+    }
 }
+
+/**
+ * fork: [block]'s value, or null when it fails. Not runCatching: that also swallowed the cancellation (leaving the
+ * page, or the time limit), and the requests after it were still made.
+ */
+internal inline fun <T> orNull(block: () -> T): T? = try {
+    block()
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    previewLogger.info { "Preview content not loaded: ${e.message}" }
+    null
+}
+
+private val previewLogger = KotlinLogging.logger { }

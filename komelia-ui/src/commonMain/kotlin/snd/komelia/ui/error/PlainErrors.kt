@@ -20,6 +20,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ErrorKind
 import snd.komelia.errorKind
+import snd.komelia.errorKindOfText
 
 /** The words for an error; null: the app's own, its message as it is. */
 private fun wordsFor(kind: ErrorKind): StringResource? = when (kind) {
@@ -47,5 +48,13 @@ fun plainError(e: Throwable): String {
     }
     return wordsFor(kind)?.let { stringResource(it) } ?: e.message.orEmpty()
 }
+
+/**
+ * fork: [plainError] for an error kept only as its text, "Class: message" (the download and sync log): the words for
+ * its kind, or its message when it's the app's own.
+ */
+@Composable
+fun plainErrorOfText(text: String): String =
+    wordsFor(errorKindOfText(text))?.let { stringResource(it) } ?: text.substringAfter(':', text).trim()
 
 suspend fun plainErrorText(e: Throwable): String = wordsFor(errorKind(e))?.let { getString(it) } ?: e.message.orEmpty()
