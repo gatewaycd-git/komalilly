@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import snd.komelia.ui.common.readableSize
 import snd.komelia.ui.theme.coverShape
 import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.common.cards.cardAccent
@@ -42,7 +43,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_secti
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_waiting
 import org.jetbrains.compose.resources.stringResource
-import snd.komelia.formatDecimal
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.settings.SettingsScreenContainer
 import snd.komelia.ui.settings.offline.downloads.DownloadEntry.State
@@ -128,7 +128,7 @@ private fun DownloadRow(
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(
-                            "${mib(entry.completedBytes)} / ${mib(entry.totalBytes)} MiB",
+                            "${readableSize(entry.completedBytes)} / ${readableSize(entry.totalBytes)}",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     } else LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -143,7 +143,7 @@ private fun DownloadRow(
                 State.CANCELLED -> Status(stringResource(Res.string.downloads_cancelled))
                 State.DONE -> {
                     val done = stringResource(Res.string.downloads_done)
-                    Status(if (entry.sizeBytes > 0) "$done · ${mib(entry.sizeBytes)} MiB" else done)
+                    Status(if (entry.sizeBytes > 0) "$done · ${readableSize(entry.sizeBytes)}" else done)
                 }
             }
         }
@@ -186,4 +186,3 @@ private fun Status(text: String, error: Boolean = false) {
     )
 }
 
-private fun mib(bytes: Long) = (bytes.toFloat() / 1024 / 1024).formatDecimal(1)

@@ -246,34 +246,40 @@ class DownloadsOfflineSettingsScreen : Screen {
                 }
             }
             GroupLabel(stringResource(Res.string.settings_offline_section_options))
-            val state = vm.downloadsSate
-            OfflineDownloadsContent(
-                preferLocalContent = state.preferLocalContent.collectAsState().value,
-                onPreferLocalContentChange = state::onPreferLocalContentChange,
-                checkOutdatedDownloads = state.checkOutdatedDownloads.collectAsState().value,
-                onCheckOutdatedDownloadsChange = state::onCheckOutdatedDownloadsChange,
-                wifiOnlyDownloads = state.wifiOnlyDownloads.collectAsState(true).value,
-                onWifiOnlyDownloadsChange = state::onWifiOnlyDownloadsChange,
-                autoOfflineOnStartup = state.autoOfflineOnStartup.collectAsState().value,
-                onAutoOfflineOnStartupChange = state::onAutoOfflineOnStartupChange,
-                serverUnreachableTimeout = state.serverUnreachableTimeout.collectAsState().value,
-                onServerUnreachableTimeoutChange = state::onServerUnreachableTimeoutChange,
-                storageLocation = state.storageLocation.collectAsState().value,
-                onStorageLocationChange = state::onStorageLocationChange,
-                onStorageLocationReset = state::onStorageLocationReset,
-                moveDownloads = state.moveDownloadsOnLocationChange.collectAsState().value,
-                onMoveDownloadsChange = state::onMoveDownloadsOnLocationChange,
-                moveProgress = state.moveProgress.collectAsState().value
-            )
-            KomgaCopySwitch(
-                enabled = vm.komgaCopyEnabled.collectAsState().value,
-                onChange = vm::onKomgaCopyChange,
-                progress = vm.komgaCopyProgress?.collectAsState()?.value,
-            )
-            LargeCoverCacheSwitch(
-                enabled = vm.largeCoverCache.collectAsState().value,
-                onChange = vm::onLargeCoverCacheChange,
-            )
+            // fork: in a card like every other Settings page's rows (they were loose, further left)
+            HubGroup {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                    val state = vm.downloadsSate
+                    OfflineDownloadsContent(
+                        preferLocalContent = state.preferLocalContent.collectAsState().value,
+                        onPreferLocalContentChange = state::onPreferLocalContentChange,
+                        checkOutdatedDownloads = state.checkOutdatedDownloads.collectAsState().value,
+                        onCheckOutdatedDownloadsChange = state::onCheckOutdatedDownloadsChange,
+                        wifiOnlyDownloads = state.wifiOnlyDownloads.collectAsState(true).value,
+                        onWifiOnlyDownloadsChange = state::onWifiOnlyDownloadsChange,
+                        autoOfflineOnStartup = state.autoOfflineOnStartup.collectAsState().value,
+                        onAutoOfflineOnStartupChange = state::onAutoOfflineOnStartupChange,
+                        serverUnreachableTimeout = state.serverUnreachableTimeout.collectAsState().value,
+                        onServerUnreachableTimeoutChange = state::onServerUnreachableTimeoutChange,
+                        storageLocation = state.storageLocation.collectAsState().value,
+                        storageIsInternal = state.isInternal(state.storageLocation.collectAsState().value),
+                        onStorageLocationChange = state::onStorageLocationChange,
+                        onStorageLocationReset = state::onStorageLocationReset,
+                        moveDownloads = state.moveDownloadsOnLocationChange.collectAsState().value,
+                        onMoveDownloadsChange = state::onMoveDownloadsOnLocationChange,
+                        moveProgress = state.moveProgress.collectAsState().value
+                    )
+                    KomgaCopySwitch(
+                        enabled = vm.komgaCopyEnabled.collectAsState().value,
+                        onChange = vm::onKomgaCopyChange,
+                        progress = vm.komgaCopyProgress?.collectAsState()?.value,
+                    )
+                    LargeCoverCacheSwitch(
+                        enabled = vm.largeCoverCache.collectAsState().value,
+                        onChange = vm::onLargeCoverCacheChange,
+                    )
+                }
+            }
         }
     }
 }
@@ -296,6 +302,7 @@ class OfflineAccountsScreen : Screen {
                 serverUsers = users.offlineUsers.collectAsState().value,
                 onServerDelete = users::onServerDelete,
                 onUserDelete = users::onUserDelete,
+                signedInId = users.currentUser.collectAsState().value?.id,
             )
         }
     }

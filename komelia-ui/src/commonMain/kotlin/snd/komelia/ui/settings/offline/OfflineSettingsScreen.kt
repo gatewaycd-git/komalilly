@@ -95,6 +95,7 @@ class OfflineSettingsScreen : Screen {
                         serverUsers = userState.offlineUsers.collectAsState().value,
                         onServerDelete = userState::onServerDelete,
                         onUserDelete = userState::onUserDelete,
+                        signedInId = userState.currentUser.collectAsState().value?.id,
                     )
                 }
 
@@ -112,6 +113,9 @@ class OfflineSettingsScreen : Screen {
                         serverUnreachableTimeout = downloadsState.serverUnreachableTimeout.collectAsState().value,
                         onServerUnreachableTimeoutChange = downloadsState::onServerUnreachableTimeoutChange,
                         storageLocation = downloadsState.storageLocation.collectAsState().value,
+                        storageIsInternal = downloadsState.isInternal(
+                            downloadsState.storageLocation.collectAsState().value
+                        ),
                         onStorageLocationChange = downloadsState::onStorageLocationChange,
                         onStorageLocationReset = downloadsState::onStorageLocationReset,
                 moveDownloads = downloadsState.moveDownloadsOnLocationChange.collectAsState().value,

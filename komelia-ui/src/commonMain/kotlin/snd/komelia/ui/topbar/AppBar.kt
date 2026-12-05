@@ -73,6 +73,8 @@ fun AppBar(
     showGoOnline: Boolean = isOffline,
     isCheckingServer: Boolean,
     serverReachable: Boolean?,
+    /** fork: the latest Go online found the server still not answering */
+    stillUnreachable: Boolean = false,
     onGoOnline: () -> Unit,
     serverDown: Boolean,
     reconnecting: Boolean,
@@ -155,6 +157,7 @@ fun AppBar(
                 onClick = onGoOnline,
                 modifier = Modifier.align(Alignment.End).padding(end = 10.dp),
             )
+            if (stillUnreachable) StillUnreachableText(Modifier.align(Alignment.End).padding(end = 14.dp))
         }
     }
 }

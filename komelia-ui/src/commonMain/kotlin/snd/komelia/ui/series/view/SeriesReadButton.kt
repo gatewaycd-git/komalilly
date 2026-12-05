@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
@@ -48,9 +49,24 @@ fun SeriesReadButton(
     showTitle: Boolean = true,
     /** fork: the button fills the width it's given (phones: the row beside Download and Find details) */
     stretch: Boolean = false,
+    /**
+     * fork: [nextRead] isn't known yet: an unseen button of the same size keeps its place, so Download and Find
+     * details beside it don't jump sideways when it comes (slow loads, wide screens; on phones they're at the end)
+     */
+    loading: Boolean = false,
 ) {
     // re-check whenever the page is shown again, e.g. coming back from the reader
     LaunchedEffect(Unit) { onRefresh() }
+    if (nextRead == null && loading && !stretch) {
+        BookReadButton(
+            onRead = {},
+            onIncognitoRead = {},
+            // most series have numbered books: "Continue #1" is the usual width
+            label = stringResource(Res.string.series_read_continue_number, "1"),
+            modifier = modifier.sizeOnly(),
+        )
+        return
+    }
     val next = nextRead ?: return
     val book = next.book
     if (book.deleted || isUnavailableOffline(book) || !readIsSupported(book)) return
@@ -111,4 +127,10 @@ fun SeriesNextReadTitle(nextRead: NextRead?) {
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(top = 2.dp),
     )
+}
+
+/** fork: takes the content's size but neither draws nor places it, so it can't be seen or tapped. */
+private fun Modifier.sizeOnly() = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) {}
 }

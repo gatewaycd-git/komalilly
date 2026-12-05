@@ -85,7 +85,18 @@ class SeriesViewModel(
      */
     val nextRead = MutableStateFlow<NextRead?>(null)
 
+    /** fork: [nextRead] isn't known yet (the first look hasn't ended): the Read button keeps its place meanwhile. */
+    val nextReadLoading = MutableStateFlow(true)
+
     suspend fun refreshNextRead() {
+        try {
+            findNextRead()
+        } finally {
+            nextReadLoading.value = false
+        }
+    }
+
+    private suspend fun findNextRead() {
         val books = runCatching {
             bookApi.getBookList(
                 conditionBuilder = allOfBooks { seriesId { isEqualTo(seriesId) } },

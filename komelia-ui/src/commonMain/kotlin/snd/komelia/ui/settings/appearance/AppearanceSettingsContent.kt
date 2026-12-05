@@ -1532,6 +1532,7 @@ private fun BadgeRow(
 private fun BadgeSample(kind: BadgeKind) = when (kind) {
     BadgeKind.READ -> QuickReadButton({})
     BadgeKind.COUNT -> UnreadCountBadge(3)
-    BadgeKind.DOWNLOADED -> DownloadedBadge(outdated = false)
+    // fork: the numbered one series show: with the plain book one only, it was taken for a second Count badge
+    BadgeKind.DOWNLOADED -> DownloadedCountBadge(2)
     BadgeKind.DOWNLOADING -> DownloadingBadge(0.6f)
 }

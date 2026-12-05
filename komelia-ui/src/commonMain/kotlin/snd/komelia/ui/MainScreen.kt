@@ -243,6 +243,7 @@ class MainScreen(
                 showGoOnline = vm.showGoOnline.collectAsState().value,
                 isCheckingServer = vm.isCheckingServer.collectAsState().value,
                 serverReachable = vm.serverReachable.collectAsState().value,
+                stillUnreachable = vm.stillUnreachable.collectAsState().value,
                 onGoOnline = vm::goOnline,
                 serverDown = vm.serverDown.collectAsState().value,
                 reconnecting = vm.reconnecting.collectAsState().value,
@@ -288,6 +289,7 @@ class MainScreen(
                         if (vm.showGoOnline.collectAsState().value) OfflineBanner(
                             isChecking = vm.isCheckingServer.collectAsState().value,
                             serverReachable = vm.serverReachable.collectAsState().value,
+                            stillUnreachable = vm.stillUnreachable.collectAsState().value,
                             onGoOnline = vm::goOnline,
                         )
                     } else if (vm.barNamesServers.collectAsState().value) {

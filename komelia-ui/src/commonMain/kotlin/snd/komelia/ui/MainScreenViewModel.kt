@@ -14,10 +14,12 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_still_unreachable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -389,14 +391,28 @@ class MainScreenViewModel(
         checkServer = serverHeartbeat?.let { heartbeat -> heartbeat::checkNow },
         setOfflineMode = { offline -> requireNotNull(offlineSettingsRepository).putOfflineMode(offline) },
         notify = { notice ->
-            val message = when (notice) {
-                GoOnline.Notice.STILL_UNREACHABLE -> getString(Res.string.offline_server_still_unreachable)
-                GoOnline.Notice.BACK_ONLINE -> getString(Res.string.offline_back_online)
+            when (notice) {
+                // fork: beside Go online, for a while: a toast covered the Offline bar and its Go online button
+                GoOnline.Notice.STILL_UNREACHABLE -> showStillUnreachable()
+                GoOnline.Notice.BACK_ONLINE ->
+                    appNotifications.add(AppNotification.Normal(getString(Res.string.offline_back_online)))
             }
-            appNotifications.add(AppNotification.Normal(message))
         },
         openLogin = { navigatorFlow.filterNotNull().first().parent?.replaceAll(LoginScreen()) },
     )
+
+    /** fork: the latest "Go online" found the server still not answering; shown beside the button for a while. */
+    val stillUnreachable = MutableStateFlow(false)
+    private var stillUnreachableJob: Job? = null
+
+    private fun showStillUnreachable() {
+        stillUnreachableJob?.cancel()
+        stillUnreachable.value = true
+        stillUnreachableJob = screenModelScope.launch {
+            delay(STILL_UNREACHABLE_SHOWN)
+            stillUnreachable.value = false
+        }
+    }
 
     /** A manual "Go online" check is running. */
     val isCheckingServer: StateFlow<Boolean> = goOnlineSteps.isChecking
@@ -530,3 +546,6 @@ class MainScreenViewModel(
         notificationsState.onDispose()
     }
 }
+
+/** fork: how long "still unreachable" stays beside Go online. */
+private val STILL_UNREACHABLE_SHOWN = 8.seconds

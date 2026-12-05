@@ -112,6 +112,7 @@ class SeriesScreen(
                         seriesMenuActions = vm.seriesMenuActions(),
                         downloadedBooksCount = vm.downloadedBooksCount.collectAsState().value,
                         nextRead = vm.nextRead.collectAsState().value,
+                        nextReadLoading = vm.nextReadLoading.collectAsState().value,
                         onRefreshNextRead = { vm.refreshNextRead() },
                         onFilterClick = { filter ->
                             val series = requireNotNull(vm.series.value)

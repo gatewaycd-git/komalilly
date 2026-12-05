@@ -5,6 +5,29 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Small fixes from the UI check** (all screen sizes, checked on the emulators):
+  - Accounts & libraries asks every server again as it opens (`AccountsLibrariesViewModel`): a server that had come
+    back showed "Not answering" for up to 3 minutes, until the next slow check.
+  - Go online's "Server still unreachable" is written under the Go online button for 8 seconds instead of a toast
+    that covered the Offline bar and the button itself (`MainScreenViewModel`, `MainScreen`, `AppBar`,
+    `GoOnlineButton`).
+  - The series page keeps the Continue button's place while it is worked out (`SeriesViewModel`, `SeriesScreen`,
+    `SeriesContent`, `SeriesReadButton`): on a slow server Download and Find details jumped sideways when it came
+    (wide screens; on phones they're at the end of the row already).
+  - Sizes in Downloads and Storage are in B, KiB, MiB, GiB or TiB as fits (`ReadableSize`, `DownloadsScreen`,
+    `StorageScreen`; tested in `ReadableSizeTest`): a few hundred KiB showed as "0.2 MiB", 30 GiB as "30720.0 MiB".
+  - Downloads & offline (`SettingsSections`, `OfflineSettingsScreen`, `OfflineDownloadsContent`,
+    `OfflineDownloadsState`): the Options rows are in a card like every other Settings page's rows, the storage
+    location ("Internal") is under its title like other rows' descriptions, and "Reset to internal" is greyed out
+    while the downloads are in the app's own folder already.
+  - Accounts on this device (`OfflineSettingsContent`): servers by the name you gave them (address under it), the
+    account in use marked "Signed in now", the two delete buttons labelled apart for TalkBack ("Delete this
+    server's data", "Delete this account"), and both confirmations say what goes: the account's read progress here
+    (downloaded books stay), or everything from that server on this device; nothing changes on the server.
+  - A-Z strip, phone sideways (`AlphabetJump`): with every other letter a dot, the letters were squeezed into
+    their slot and cut top and bottom (B read as R, L as I); each now keeps its full height.
+  - Appearance > Badges (`AppearanceSettingsContent`): the Downloaded row shows the numbered badge series carry;
+    with only the plain one it was taken for a second Count badge that ignored Count's See-through look.
 - **Live updates no longer stop for good on a dead connection** (`RemoteApi`, `ServerConnection`): Komga sends its
   task queue on the live-events stream every 10 s, but a stream on a connection the network dropped without a word
   never ended, so new books, covers and read progress from elsewhere stopped arriving until the app was restarted.

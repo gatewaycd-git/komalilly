@@ -37,6 +37,9 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_accounts_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_server_data
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_server_label
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_user_label
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_signed_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_server_data_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_user_data
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_user_data_confirm
@@ -67,7 +70,9 @@ fun OfflineUserSettingsContent(
     serverUsers: Map<OfflineMediaServer, List<OfflineUser>>,
     loginAs: (KomgaUserId) -> Unit,
     onServerDelete: (OfflineMediaServerId) -> Unit,
-    onUserDelete: (KomgaUserId) -> Unit
+    onUserDelete: (KomgaUserId) -> Unit,
+    /** fork: the account signed in now, marked in the list */
+    signedInId: KomgaUserId? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
@@ -82,7 +87,8 @@ fun OfflineUserSettingsContent(
                 onServerDelete = onServerDelete,
                 goOffline = loginAs,
                 onUserDelete = onUserDelete,
-                expandByDefault = serverUsers.size == 1
+                expandByDefault = serverUsers.size == 1 || users.any { it.id == signedInId },
+                signedInId = signedInId,
             )
         }
     }
@@ -96,6 +102,7 @@ fun ServerCard(
     goOffline: (KomgaUserId) -> Unit,
     onUserDelete: (KomgaUserId) -> Unit,
     expandByDefault: Boolean,
+    signedInId: KomgaUserId? = null,
 ) {
 
     var showUsers by remember { mutableStateOf(expandByDefault || users.size == 1) }
@@ -116,21 +123,30 @@ fun ServerCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // fork: the address on one line (it isn't a link, so no underline)
-            Text(
-                server.url,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            // fork: the name you gave the server, the address under it (it isn't a link, so no underline); a server
+            // without a name shows its address alone
+            Column(Modifier.weight(1f)) {
+                Text(
+                    server.name ?: server.url,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (server.name != null) Text(
+                    server.url,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Icon(if (showUsers) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
 
             if (onServerDelete != null) {
                 IconButton(onClick = { showDeleteConfirmation = true }) {
                     Icon(
                         Icons.Default.Delete,
-                        stringResource(Res.string.settings_offline_mode_users_delete_server_data),
+                        stringResource(Res.string.settings_offline_mode_users_delete_server_label),
                     )
                 }
 
@@ -152,6 +168,7 @@ fun ServerCard(
                     user = user,
                     goOffline = goOffline,
                     onUserDelete = onUserDelete,
+                    signedIn = user.id == signedInId,
                 )
             }
         }
@@ -165,6 +182,7 @@ private fun UserCard(
     user: OfflineUser,
     goOffline: (KomgaUserId) -> Unit,
     onUserDelete: (KomgaUserId) -> Unit,
+    signedIn: Boolean = false,
 ) {
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     // fork: the address on its own line above the buttons; beside them a long one was cut to a few letters
@@ -173,10 +191,17 @@ private fun UserCard(
             Icon(Icons.Default.Person, null)
             Text(user.email, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
+        // fork: which of these is the account in use
+        if (signedIn) Text(
+            stringResource(Res.string.settings_offline_mode_users_signed_in),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 34.dp),
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
             IconButton(onClick = { showDeleteConfirmation = true }) {
-                Icon(Icons.Default.Delete, stringResource(Res.string.settings_offline_mode_users_delete_user_data))
+                Icon(Icons.Default.Delete, stringResource(Res.string.settings_offline_mode_users_delete_user_label))
             }
             FilledTonalButton(onClick = { goOffline(user.id) }) {
                 Text(stringResource(Res.string.settings_offline_mode_users_login_as))

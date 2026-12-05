@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -278,6 +279,10 @@ private fun PillStrip(
                         if (compact && i % 2 == 1 && !active) "•" else letter.toString(),
                         fontSize = if (compact) 9.sp else 10.5.sp,
                         lineHeight = if (compact) 9.sp else 11.sp,
+                        // fork: its full height, centred on a slot that can be shorter (the next one is a dot):
+                        // squeezed into it, B read as R and J, L as I (phone sideways)
+                        modifier = Modifier.wrapContentHeight(unbounded = true),
+                        softWrap = false,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         color = when {
                             active -> MaterialTheme.colorScheme.onPrimary
@@ -309,7 +314,8 @@ private fun ThumbStrip(
         val pad = 8.dp
         val padPx = with(density) { pad.toPx() }
         val slotPx = (constraints.maxHeight - padPx * 2) / letters.size.coerceAtLeast(1)
-        val compact = with(density) { slotPx.toDp() } < 12.dp
+        val slotDp = with(density) { slotPx.toDp() }
+        val compact = slotDp < 12.dp
         // the letters, only while touched
         Column(
             verticalArrangement = Arrangement.SpaceEvenly,
@@ -325,6 +331,9 @@ private fun ThumbStrip(
                     if (compact && i % 2 == 1) "•" else letter.toString(),
                     fontSize = if (compact) 9.sp else 10.5.sp,
                     lineHeight = if (compact) 9.sp else 11.sp,
+                    // fork: one slot each, the letter at its full height over it (see the strip above)
+                    modifier = Modifier.height(slotDp).wrapContentHeight(unbounded = true),
+                    softWrap = false,
                     fontWeight = if (letter == current) FontWeight.Bold else FontWeight.Medium,
                     color = when {
                         letter == current -> MaterialTheme.colorScheme.primary

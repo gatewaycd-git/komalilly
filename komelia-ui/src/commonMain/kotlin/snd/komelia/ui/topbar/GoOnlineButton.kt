@@ -40,6 +40,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_waiti
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline_options
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_unreachable_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_still_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_reachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.topbar_offline
 import org.jetbrains.compose.resources.stringResource
@@ -75,6 +76,8 @@ fun OfflineBanner(
     isChecking: Boolean,
     serverReachable: Boolean?,
     onGoOnline: () -> Unit,
+    /** fork: the latest Go online found the server still not answering: said here, beside the button */
+    stillUnreachable: Boolean = false,
 ) {
     Row(
         modifier = Modifier
@@ -85,7 +88,8 @@ fun OfflineBanner(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         StatusIcon(isChecking = false, serverReachable = serverReachable)
-        Text(
+        if (stillUnreachable) StillUnreachableText(Modifier.weight(1f))
+        else Text(
             text = if (serverReachable == true)
                 "${stringResource(Res.string.topbar_offline)} · ${stringResource(Res.string.offline_server_reachable)}"
             else stringResource(Res.string.topbar_offline),
@@ -101,6 +105,17 @@ fun OfflineBanner(
             Text(stringResource(Res.string.offline_go_online))
         }
     }
+}
+
+/** fork: "Server still unreachable, staying offline", beside Go online after it found the server still down. */
+@Composable
+fun StillUnreachableText(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(Res.string.offline_server_still_unreachable),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.error,
+        modifier = modifier,
+    )
 }
 
 /**

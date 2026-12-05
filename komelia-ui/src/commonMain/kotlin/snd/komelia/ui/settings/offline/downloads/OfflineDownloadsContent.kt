@@ -81,6 +81,8 @@ fun OfflineDownloadsContent(
     serverUnreachableTimeout: Int,
     onServerUnreachableTimeoutChange: (Int) -> Unit,
     storageLocation: PlatformFile?,
+    /** fork: [storageLocation] is the app's own folder */
+    storageIsInternal: Boolean = false,
 
     onStorageLocationChange: (PlatformFile) -> Unit,
     onStorageLocationReset: () -> Unit,
@@ -184,9 +186,11 @@ fun OfflineDownloadsContent(
         if (storageLocation != null) {
             Column {
                 Text(stringResource(Res.string.settings_offline_mode_storage_location))
+                // fork: under its title like the other rows' descriptions (it sat indented on its own)
                 Text(
                     rememberStorageLabel(storageLocation),
-                    modifier = Modifier.padding(start = 10.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -211,7 +215,8 @@ fun OfflineDownloadsContent(
                     stringResource(Res.string.settings_offline_mode_storage_location_change)
                 )
             }
-            Button(onClick = onStorageLocationReset) {
+            // fork: nothing to reset while the downloads are in the app's own folder already
+            Button(onClick = onStorageLocationReset, enabled = !storageIsInternal) {
                 Text(stringResource(Res.string.settings_offline_mode_storage_location_reset))
             }
         }

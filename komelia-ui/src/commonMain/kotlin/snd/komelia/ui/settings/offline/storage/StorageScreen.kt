@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.AppNotifications
-import snd.komelia.formatDecimal
+import snd.komelia.ui.common.readableSize
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
@@ -156,7 +156,10 @@ class StorageScreen : Screen {
                 val count = items.sumOf { it.finishedBookIds.size }
                 ConfirmationDialog(
                     body = pluralStringResource(
-                        Res.plurals.storage_free_up_confirm, count, count, mib(items.sumOf { it.finishedBytes })
+                        Res.plurals.storage_free_up_confirm,
+                        count,
+                        count,
+                        readableSize(items.sumOf { it.finishedBytes }),
                     ),
                     onDialogConfirm = { vm.freeUpSpace(items) },
                     onDialogDismiss = { confirm = null },
@@ -167,7 +170,7 @@ class StorageScreen : Screen {
                 val reclaimable = series.filter { it.finishedBookIds.isNotEmpty() }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(Res.string.storage_total, mib(series.sumOf { it.bytes })),
+                        stringResource(Res.string.storage_total, readableSize(series.sumOf { it.bytes })),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f),
                     )
@@ -190,7 +193,7 @@ class StorageScreen : Screen {
                             Text(
                                 stringResource(
                                     Res.string.storage_series_line,
-                                    item.libraryName, item.downloadedBooks, mib(item.bytes)
+                                    item.libraryName, item.downloadedBooks, readableSize(item.bytes)
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -198,7 +201,7 @@ class StorageScreen : Screen {
                         }
                         if (item.finishedBookIds.isNotEmpty()) {
                             ElevatedButton(onClick = { confirm = listOf(item) }) {
-                                Text(stringResource(Res.string.storage_free_up, mib(item.finishedBytes)))
+                                Text(stringResource(Res.string.storage_free_up, readableSize(item.finishedBytes)))
                             }
                         }
                     }
@@ -208,4 +211,3 @@ class StorageScreen : Screen {
     }
 }
 
-private fun mib(bytes: Long): String = (bytes.toFloat() / 1024 / 1024).formatDecimal(1) + " MiB"

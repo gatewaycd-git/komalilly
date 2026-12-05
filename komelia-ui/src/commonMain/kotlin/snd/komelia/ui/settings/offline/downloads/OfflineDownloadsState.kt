@@ -57,6 +57,9 @@ class OfflineDownloadsState(
     val storageLocation = settingsRepository.getDownloadDirectory()
         .stateIn(coroutineScope, SharingStarted.Eagerly,null)
 
+    /** fork: the downloads are in the app's own folder already ("Reset to internal" has nothing to do). */
+    fun isInternal(location: PlatformFile?): Boolean = location == internalDownloadDir.platformFile
+
     val preferLocalContent = settingsRepository.getPreferLocalContent()
         .stateIn(coroutineScope, SharingStarted.Eagerly, false)
 

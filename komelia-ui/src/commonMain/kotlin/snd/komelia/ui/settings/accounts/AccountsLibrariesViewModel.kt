@@ -113,6 +113,11 @@ class AccountsLibrariesViewModel(
     val counts = mutableCounts.asStateFlow()
 
     init {
+        // fork: every server is asked when the page opens: one that's down is asked less and less often (up to every
+        // 5 minutes), so one that came back showed "Not answering" for minutes here
+        connections?.wake()
+        // (waking the server check also asks often for a while: only when it last didn't answer)
+        if (heartbeat?.state?.value?.serverReachable != true) heartbeat?.wake()
         // fork: counted again when a server's state changes (back, down, or needing a sign-in): counts made while it
         // was down are the device's (downloads only) and stayed so once it was back
         combine(

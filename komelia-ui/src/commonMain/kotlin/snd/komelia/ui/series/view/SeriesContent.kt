@@ -146,6 +146,7 @@ fun SeriesContent(
     seriesMenuActions: SeriesMenuActions,
     downloadedBooksCount: Int?,
     nextRead: SeriesViewModel.NextRead?,
+    nextReadLoading: Boolean = false,
     onRefreshNextRead: suspend () -> Unit,
     onFilterClick: (SeriesScreenFilter) -> Unit,
     currentTab: SeriesTab,
@@ -225,6 +226,7 @@ fun SeriesContent(
                                     leading = {
                                         SeriesReadButton(
                                             nextRead = nextRead,
+                                            loading = nextReadLoading,
                                             onRefresh = onRefreshNextRead,
                                             onRead = onBookReadClick,
                                             showTitle = false,
@@ -244,6 +246,7 @@ fun SeriesContent(
                                 seriesMenuActions = seriesMenuActions,
                                 downloadedBooksCount = downloadedBooksCount,
                                 nextRead = nextRead,
+                                nextReadLoading = nextReadLoading,
                                 onRefreshNextRead = onRefreshNextRead,
                                 onRead = onBookReadClick,
                             )
@@ -550,6 +553,7 @@ fun Series(
     seriesMenuActions: SeriesMenuActions,
     downloadedBooksCount: Int?,
     nextRead: SeriesViewModel.NextRead?,
+    nextReadLoading: Boolean = false,
     onRefreshNextRead: suspend () -> Unit,
     onRead: (KomeliaBook, Boolean) -> Unit,
 ) {
@@ -599,7 +603,7 @@ fun Series(
             unavailable = unavailable,
             leading = {
                 SeriesReadButton(
-                    nextRead = nextRead, onRefresh = onRefreshNextRead, onRead = onRead,
+                    nextRead = nextRead, loading = nextReadLoading, onRefresh = onRefreshNextRead, onRead = onRead,
                     showTitle = false, stretch = compact,
                 )
             },
