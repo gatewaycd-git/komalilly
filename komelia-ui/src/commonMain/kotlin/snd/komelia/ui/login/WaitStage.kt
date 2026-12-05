@@ -24,10 +24,29 @@ internal enum class WaitStage(val words: StringResource?) {
         private const val CANT_REACH_AT = 9
 
         fun after(breaths: Int): WaitStage = when {
+            breaths < 0 -> HOLD_ON
             breaths >= CANT_REACH_AT -> CANT_REACH
             breaths >= TAKING_LONGER_AT -> TAKING_LONGER
             breaths >= ALMOST_THERE_AT -> ALMOST_THERE
             else -> HOLD_ON
         }
+    }
+}
+
+/**
+ * How strongly the words under the bud show, at [phase] of breath [breaths] (the bud at [level]). None until the
+ * bud's first low point. Words that are new fade in from nothing as the bud breathes in; words about to change (or to
+ * give way to "Can't reach your server") fade out to nothing as it breathes out, so they change unseen at the low
+ * point. In between they fade with the bud, a little less deep.
+ */
+internal fun wordsAlpha(breaths: Int, phase: Float, level: Float): Float {
+    val shown = WaitStage.after(breaths)
+    val new = breaths == 1 || WaitStage.after(breaths - 1) != shown
+    val leaving = WaitStage.after(breaths + 1) != shown
+    return when {
+        breaths == 0 -> 0f
+        phase < 0.5f && new -> level
+        phase >= 0.5f && leaving -> level
+        else -> 0.25f + 0.75f * level
     }
 }

@@ -26,7 +26,8 @@ automated tests, they are named. These are the changes made leading up to versio
   every device and icon shape. Before Android 12, and on the desktop, the app draws its own bud
   (`komalilly_splash_mark`). If the picture can't be kept, the splash still goes within half a second. With nothing kept yet to open with, the same bud
   waits for the server on the same breath, with "Hold on…", "Almost there…" and "Taking longer than usual…" under it
-  (the words first fade in as the bud breathes in after its first low point, and change only at a low point). At about 35 s it says it can't reach the server, with what to try,
+  (the words first fade in as the bud breathes in after its first low point; before a change they fade out to
+  nothing as it breathes out, change unseen, and fade in again). At about 35 s it says it can't reach the server, with what to try,
   Try again (starts over), Read downloaded books and Details; the server is still asked meanwhile. With "Remove
   animations" on, the bud stands still.
 - **Adding a local library says when its CBR files won't be available** (`LocalLibraries.lookForCbr`,

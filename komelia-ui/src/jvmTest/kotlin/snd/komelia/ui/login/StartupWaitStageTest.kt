@@ -29,4 +29,29 @@ class StartupWaitStageTest {
         // each change is between two whole breaths: the low point
         assertEquals(listOf(1 to 2, 3 to 4, 8 to 9), changes)
     }
+
+    @Test
+    fun `the words are unseen whenever they change, and fade in and out with the bud`() {
+        val low = 0f
+        val breathingIn = 0.25f
+        val breathingOut = 0.75f
+        // not before the bud's first low point
+        assertEquals(0f, wordsAlpha(breaths = 0, phase = breathingIn, level = 0.5f))
+        // new words fade in from nothing, with the bud
+        assertEquals(0.5f, wordsAlpha(breaths = 1, phase = breathingIn, level = 0.5f))
+        assertEquals(0f, wordsAlpha(breaths = 1, phase = low, level = 0f))
+        // the breath before a change: out to nothing at the low point, where they change
+        assertEquals(0.5f, wordsAlpha(breaths = 1, phase = breathingOut, level = 0.5f))
+        assertEquals(0f, wordsAlpha(breaths = 2, phase = low, level = 0f))
+        // a breath with no change at either end (6: "Taking longer than usual" from 4 to 8): they don't go out
+        assertEquals(0.25f, wordsAlpha(breaths = 6, phase = breathingOut, level = 0f))
+        assertEquals(0.25f, wordsAlpha(breaths = 6, phase = breathingIn, level = 0f))
+        // each change, and the last before the can't-reach page, falls on nothing
+        (1..12).forEach { breaths ->
+            if (WaitStage.after(breaths) != WaitStage.after(breaths - 1)) {
+                assertEquals(0f, wordsAlpha(breaths, phase = low, level = 0f), "at breath ${'$'}breaths")
+                assertEquals(0f, wordsAlpha(breaths - 1, phase = 0.9999f, level = 0f), "before breath ${'$'}breaths")
+            }
+        }
+    }
 }
