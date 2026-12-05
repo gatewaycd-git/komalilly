@@ -20,6 +20,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.CoroutineContext
 import snd.komelia.homefilters.HomeScreenFilter
 import snd.komelia.komga.api.model.KomeliaBook
@@ -97,6 +98,7 @@ class RememberedStart(
     private val fileContext: CoroutineContext = Dispatchers.Default,
 ) {
     private val mutex = Mutex()
+    @Volatile
     private var loaded: RememberedFile? = null
     private val json = Json {
         ignoreUnknownKeys = true
@@ -124,6 +126,13 @@ class RememberedStart(
 
     /** Home for [url]'s [libraries] choice, as it was shown last. */
     suspend fun home(url: String, libraries: String): RememberedHome? = read { it.servers[url]?.homes?.get(libraries) }
+
+    /**
+     * Home for [url]'s [libraries] choice if the file has been read already (the sign-in reads it first), without
+     * waiting: so Home's first frame can show it.
+     */
+    fun homeAlreadyRead(url: String, libraries: String): RememberedHome? =
+        loaded?.servers?.get(url)?.homes?.get(libraries)
 
     /** A sign-in went through: keeps the account and the libraries (Home stays as it was). */
     suspend fun rememberSignIn(url: String, user: KomgaUser, libraries: List<KomgaLibrary>) = change { known ->

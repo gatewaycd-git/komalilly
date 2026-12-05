@@ -115,6 +115,15 @@ class HomeViewModel(
     /** fork: every Home filter, hidden ones included, for the Customize sheet */
     val allFilters = filterRepository.getFilters().stateIn(screenModelScope, Eagerly, emptyList())
 
+    /** fork: [initialize] ran (Home may show what was kept before it does) */
+    private var initialized = false
+
+    init {
+        // fork: what was kept, on Home's very first frame (no empty Home while it is read): its rows as they were
+        // shown; initialize() then matches them to Home's rows as they are now
+        remembered?.atHand?.invoke()?.let { kept -> showKept(kept, kept.shelves.map { it.filter }) }
+    }
+
     /** fork: the Customize sheet's result: the filters in their new order, some turned off */
     fun saveCustomization(filters: List<HomeScreenFilter>) {
         screenModelScope.launch {
@@ -123,7 +132,8 @@ class HomeViewModel(
     }
 
     suspend fun initialize() {
-        if (state.value !is Uninitialized) return
+        if (initialized) return
+        initialized = true
 
         if (showRemembered()) refreshRemembered() else load()
         startKomgaEventListener()
@@ -151,7 +161,11 @@ class HomeViewModel(
     /** fork: Home as it was shown the last time, at once; false when nothing was kept for these libraries. */
     private suspend fun showRemembered(): Boolean {
         val home = remembered?.let { runCatching { it.load() }.getOrNull() } ?: return false
-        val shown = filterRepository.getFilters().first().filterNot { it.hidden }
+        return showKept(home, filterRepository.getFilters().first().filterNot { it.hidden })
+    }
+
+    /** [home] as kept, on the [shown] rows; false when nothing of it fits them. */
+    private fun showKept(home: RememberedHome, shown: List<HomeScreenFilter>): Boolean {
         val shelves = shown.mapNotNull { filter ->
             val kept = home.shelves.firstOrNull { it.isFor(filter) } ?: return@mapNotNull null
             when (filter) {
@@ -429,4 +443,6 @@ class HomeViewModel(
 class RememberedHomes(
     val load: suspend () -> RememberedHome?,
     val keep: suspend (RememberedHome) -> Unit,
+    /** what [load] gives, if it is at hand without waiting (for Home's first frame); null otherwise */
+    val atHand: () -> RememberedHome? = { null },
 )

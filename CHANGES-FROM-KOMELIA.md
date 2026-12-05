@@ -24,7 +24,9 @@ automated tests, they are named. These are the changes made leading up to versio
   and draws those very pixels in their very place, in the app's colour, held at full for half a second and then
   breathing (4.2 s a breath, fading only; counted by frames drawn, so a pause in drawing doesn't make it jump), while the app sets itself up (was a spinner, and a blank moment after it): one bud, same size and place on
   every device and icon shape. Before Android 12, and on the desktop, the app draws its own bud
-  (`komalilly_splash_mark`). If the picture can't be kept, the splash still goes within half a second. With nothing kept yet to open with, the same bud
+  (`komalilly_splash_mark`). If the picture can't be kept, the splash still goes within half a second. Opening with what was kept, the bud stays
+  until Home is drawn, and Home's first frame already has the kept rows (`RememberedStart.homeAlreadyRead`; tested in
+  `HomeViewModelTest`): no spinner, blank screen or empty Home in between. With nothing kept yet to open with, the same bud
   waits for the server on the same breath, with "Hold on…", "Almost there…" and "Taking longer than usual…" under it
   (the words first fade in as the bud breathes in after its first low point; before a change they fade out to
   nothing as it breathes out, change unseen, and fade in again). At about 35 s it says it can't reach the server, with what to try,

@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
+import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.library.LocalSelectLibraries
 import snd.komelia.ui.library.libraryScreen
 import snd.komelia.ui.library.LibraryKinds
@@ -168,6 +170,9 @@ class MainScreen(
                         MOBILE -> MobileLayout(navigator, vm)
                         DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
                     }
+                } else {
+                    // fork: the start-up bud stays while they're read (a second on a cold start; it was blank)
+                    StartupMark(contentDescription = stringResource(Res.string.startup_waiting))
                 }
             }
             // "Separate library selectors" switched off, or Home's library changed, while Browse is open

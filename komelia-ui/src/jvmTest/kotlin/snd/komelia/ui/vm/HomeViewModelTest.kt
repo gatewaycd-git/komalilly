@@ -154,7 +154,11 @@ class HomeViewModelTest {
             taskEmitter = null,
             downloadedSeries = downloaded,
             cardWidthFlow = flowOf(150.dp),
-            remembered = if (!remembers) null else RememberedHomes(load = { kept }, keep = { kept = it }),
+            remembered = if (!remembers) {
+                null
+            } else {
+                RememberedHomes(load = { kept }, keep = { kept = it }, atHand = { keptAtHand })
+            },
             )
         }.also { model = it }
     }
@@ -379,6 +383,26 @@ class HomeViewModelTest {
 
     private fun HomeViewModel.keepReadingShown() =
         (currentFilters.value.first { it.filter.label == "Keep reading" } as BookFilterData).books.map { it.id.value }
+
+    /** what the store has read already (the sign-in read it): Home shows it before initialize() */
+    private var keptAtHand: RememberedHome? = null
+
+    @Test
+    fun `what was kept and is at hand is on Home's very first frame, before it starts`() = runTest {
+        kept = keptHome("old1", "old2", hero = "read1")
+        keptAtHand = kept
+        shelfGate = CompletableDeferred()
+
+        val home = home(remembers = true)
+
+        assertIs<LoadState.Success<Unit>>(home.state.value, "no empty Home while the file is read")
+        assertEquals(listOf("old1", "old2"), home.keepReadingShown())
+        assertEquals("read1", home.hero.value?.book?.id?.value)
+
+        home.initialize()
+        assertEquals(listOf("old1", "old2"), home.keepReadingShown(), "still shown, matched to Home's rows")
+        assertTrue(home.refreshing.value, "and the server is asked")
+    }
 
     @Test
     fun `what Home showed the last time shows at once, before the server answers`() = runTest {

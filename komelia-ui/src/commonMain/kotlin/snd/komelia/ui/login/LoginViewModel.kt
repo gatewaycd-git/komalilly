@@ -301,11 +301,12 @@ class LoginViewModel(
      * so, as before). Returns whether it opened.
      */
     private suspend fun openRemembered(): Boolean {
-        startupWait.value = false
         if (platform == WEB_KOMF || refusesSignIn(url.value)) return false
         val remembered = rememberedStart?.server(url.value) ?: return false
         komgaAuthState.setRememberedValues(remembered.user, remembered.libraries)
         mutableState.value = LoadState.Success(Unit)
+        // only now: while the file was read the bud stayed (turned off first, a spinner flashed in between)
+        startupWait.value = false
         return true
     }
 

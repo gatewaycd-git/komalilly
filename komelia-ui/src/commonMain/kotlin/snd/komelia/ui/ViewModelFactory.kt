@@ -238,6 +238,7 @@ class ViewModelFactory(
         return RememberedHomes(
             load = { store.home(url.first(), choice) },
             keep = { home -> store.rememberHome(url.first(), choice, home) },
+            atHand = { store.homeAlreadyRead(dependencies.komgaSharedState.serverUrl.value, choice) },
         )
     }
 
