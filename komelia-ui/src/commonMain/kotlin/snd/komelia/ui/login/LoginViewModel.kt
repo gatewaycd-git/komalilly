@@ -397,6 +397,14 @@ class LoginViewModel(
         }
     }
 
+    /**
+     * fork: a field of the form was changed: the last attempt's error is about what was typed before, so it goes
+     * (it stayed up through the next attempt, after the mistake was already fixed).
+     */
+    fun fieldChanged() {
+        userLoginError.value = null
+    }
+
     fun loginWithCredentials() {
         screenModelScope.launch {
             userLoginError.value = null

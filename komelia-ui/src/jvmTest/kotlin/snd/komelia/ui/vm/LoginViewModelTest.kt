@@ -53,6 +53,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -361,6 +362,19 @@ class LoginViewModelTest {
 
         assertEquals(getString(Res.string.login_plain_http_off), login.userLoginError.value)
         assertTrue(passwordsTried.isEmpty())
+    }
+
+    @Test
+    fun `changing a field takes away the last attempt's error`() = runTest {
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        // what the last attempt said
+        login.userLoginError.value = "Invalid credentials"
+
+        login.password.value = "secret2"
+        login.fieldChanged()
+
+        assertNull(login.userLoginError.value, "not up through the next attempt")
     }
 
     @Test

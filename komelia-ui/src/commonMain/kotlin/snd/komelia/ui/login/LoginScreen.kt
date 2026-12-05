@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
+import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.platform.BackPressHandler
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -194,11 +196,11 @@ class LoginScreen(
                         }
                         LoginContent(
                         url = viewModel.url.collectAsState().value,
-                        onUrlChange = { viewModel.url.value = it },
+                        onUrlChange = { viewModel.url.value = it; viewModel.fieldChanged() },
                         user = viewModel.user.collectAsState().value,
-                        onUserChange = { viewModel.user.value = it },
+                        onUserChange = { viewModel.user.value = it; viewModel.fieldChanged() },
                         password = viewModel.password.collectAsState().value,
-                        onPasswordChange = { viewModel.password.value = it },
+                        onPasswordChange = { viewModel.password.value = it; viewModel.fieldChanged() },
                         userLoginError = viewModel.userLoginError.collectAsState().value,
                         autoLoginError = viewModel.autoLoginError.collectAsState().value,
                         onAutoLoginRetry = viewModel::retryAutoLogin,
@@ -222,9 +224,9 @@ class LoginScreen(
 
                     else -> KomfLoginContent(
                         url = viewModel.url.collectAsState().value,
-                        onUrlChange = { viewModel.url.value = it },
+                        onUrlChange = { viewModel.url.value = it; viewModel.fieldChanged() },
                         apiKey = viewModel.apiKey.collectAsState().value,
-                        onApiKeyChange = { viewModel.apiKey.value = it },
+                        onApiKeyChange = { viewModel.apiKey.value = it; viewModel.fieldChanged() },
                         userLoginError = viewModel.userLoginError.collectAsState().value,
                         autoLoginError = viewModel.autoLoginError.collectAsState().value,
                         onAutoLoginRetry = viewModel::retryAutoLogin,
@@ -234,6 +236,8 @@ class LoginScreen(
             }
 
             is Success -> {
+                // fork: the bud while the app's pages are set up (a third of a second blank after naming a server)
+                StartupMark(contentDescription = stringResource(Res.string.startup_waiting))
                 rootNavigator.replaceAll(MainScreen())
 
                 @OptIn(InternalVoyagerApi::class)

@@ -26,7 +26,12 @@ automated tests, they are named. These are the changes made leading up to versio
   every device and icon shape. Before Android 12, and on the desktop, the app draws its own bud
   (`komalilly_splash_mark`). If the picture can't be kept, the splash still goes within half a second. Opening with what was kept, the bud stays
   until Home is drawn, and Home's first frame already has the kept rows (`RememberedStart.homeAlreadyRead`; tested in
-  `HomeViewModelTest`): no spinner, blank screen or empty Home in between. With nothing kept yet to open with, the same bud
+  `HomeViewModelTest`): no spinner, blank screen or empty Home in between. After naming a new server the bud stands while the
+  app's pages are set up (it was blank), and the bud by Home's title breathes whenever Home loads, the first time
+  too (Home showed its title and no rows, with nothing saying they were on the way).
+- Changing a field of the sign-in form takes away the last attempt's error ("Invalid credentials" stayed up through
+  the next attempt, after the mistake was already fixed); `LoginViewModel.fieldChanged`, tested in
+  `LoginViewModelTest`. With nothing kept yet to open with, the same bud
   waits for the server on the same breath, with "Hold on…", "Almost there…" and "Taking longer than usual…" under it
   (the words first fade in as the bud breathes in after its first low point; before a change they fade out to
   nothing as it breathes out, change unseen, and fade in again). At about 35 s it says it can't reach the server, with what to try,

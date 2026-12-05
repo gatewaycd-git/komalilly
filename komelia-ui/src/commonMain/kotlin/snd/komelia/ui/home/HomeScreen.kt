@@ -99,7 +99,10 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                         onFilterChange = vm::onFilterChange,
                         onEditStart = { showCustomize = true },
                         onRetry = vm::reload,
-                        refreshing = vm.refreshing.collectAsState().value,
+                        // fork: the bud by the title breathes while Home loads, too (the first time it showed
+                        // the title and no rows, with nothing saying it was on the way)
+                        refreshing = vm.refreshing.collectAsState().value ||
+                            state is LoadState.Loading || state is LoadState.Uninitialized,
                         libraryIds = libraryIds,
                         onLibrarySelect = selectLibrary,
 
