@@ -4,10 +4,12 @@ package snd.komelia
 import snd.komelia.offline.server.ServerSignIn
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.seconds
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komga.client.library.KomgaLibrary
@@ -15,6 +17,9 @@ import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.user.KomgaUser
 
 private val logger = KotlinLogging.logger { }
+
+/** How long restoring the sign-in after Android killed the app may take. */
+private val RELOAD_WITHIN = 8.seconds
 
 class KomgaAuthenticationState(
     private val userApi: StateFlow<KomgaUserApi>,
@@ -91,13 +96,25 @@ class KomgaAuthenticationState(
         _authenticationState.value = DataState.AuthenticationRequired
     }
 
+    /**
+     * Android restored the app after killing it: the signed-in user and libraries again. Not loaded (no answer in
+     * time, refused): stays [DataState.AuthenticationRequired] and the sign-in screen takes over.
+     * fork: 8 s, like the other servers' limits (3 s always ran out at round trips over ~0.7 s, so the sign-in form
+     * flashed up); a failure is logged; leaving the screen while it runs isn't taken for a failure.
+     */
     suspend fun tryReloadState() {
-        runCatching {
-            withTimeout(3000) {
+        try {
+            withTimeout(RELOAD_WITHIN) {
                 val user = userApi.value.getMe()
                 val libraries = libraryApi.value.getLibraries()
                 setStateValues(user, libraries)
             }
+        } catch (e: TimeoutCancellationException) {
+            logger.warn(e) { "Sign-in not restored: the server didn't answer within $RELOAD_WITHIN" }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Sign-in not restored" }
         }
     }
 

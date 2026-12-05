@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Restoring the sign-in after Android killed the app works on a slow link** (`KomgaAuthenticationState`): the
+  user and libraries had 3 s to load, which always ran out at round trips over about 0.7 s, so the sign-in form came
+  up instead of the page you left. It's now 8 s, like the other servers' limits, a failure is logged, and leaving
+  the screen while it loads is no longer taken for a failure. Checked on the phone emulator at a 1 s round trip
+  (back on Home) and with the server blocked (gives up after 8 s, then the usual sign-in attempt).
 - **Small fixes from the UI check** (all screen sizes, checked on the emulators):
   - Accounts & libraries asks every server again as it opens (`AccountsLibrariesViewModel`): a server that had come
     back showed "Not answering" for up to 3 minutes, until the next slow check.
