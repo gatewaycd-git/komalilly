@@ -24,7 +24,10 @@ import snd.komelia.ui.theme.scaledTypography
 import snd.komelia.settings.model.TextSize
 import kotlinx.coroutines.flow.withIndex
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
@@ -70,7 +73,7 @@ import snd.komelia.ui.common.details.LocalDetailsLayout
 import snd.komelia.ui.theme.ThemeBuilder
 import androidx.compose.foundation.isSystemInDarkTheme
 import snd.komelia.ui.Theme.ThemeType
-import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
+import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.error.plainErrorText
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.heartbeat.ServerAvailabilityDialog
@@ -184,9 +187,10 @@ fun MainView(
                 .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
         ) {
             if (dependencies == null) {
-                Column {
+                // fork: the splash's bud carries on while the app sets itself up (was a spinner)
+                Box(Modifier.fillMaxSize()) {
+                    StartupMark(contentDescription = stringResource(Res.string.startup_waiting))
                     PlatformTitleBar { }
-                    LoadingMaxSizeIndicator()
                 }
                 return@Surface
             }
@@ -198,7 +202,14 @@ fun MainView(
                 }
             }
 
-            if (viewModelFactory == null) return@Surface
+            // fork: the start-up bud stays for the frame the screens take to be built (it was blank)
+            if (viewModelFactory == null) {
+                Box(Modifier.fillMaxSize()) {
+                    StartupMark(contentDescription = stringResource(Res.string.startup_waiting))
+                    PlatformTitleBar { }
+                }
+                return@Surface
+            }
 
             val dataSourceGeneration = remember(dependencies) {
                 dependencies.komgaApi.withIndex().map { it.index }
@@ -322,7 +333,12 @@ private fun MainContent(
                 LoginScreen(addingServer = true, signInTo = server ?: knownServers.firstOrNull { it.url == shown })
             )
         }
-        if (canProceed) CompositionLocalProvider(LocalSignInAgain provides signInAgain) { CurrentScreen() }
+        if (canProceed) {
+            CompositionLocalProvider(LocalSignInAgain provides signInAgain) { CurrentScreen() }
+        } else {
+            // fork: the start-up bud stays while the sign-in is looked at (it was blank for a moment)
+            StartupMark(contentDescription = stringResource(Res.string.startup_waiting))
+        }
 
         val heartbeatState = remember { viewModelFactory.getServerHeartbeatState() }
         if (heartbeatState != null) ServerHeartbeatDialogs(heartbeatState, navigator)

@@ -18,12 +18,17 @@ automated tests, they are named. These are the changes made leading up to versio
   meanwhile. A server that doesn't answer leaves Home as it is, no error page: the server check switches to the
   downloads as before, and the app goes back online by itself when the server answers, as the start-up switch did. A
   refused sign-in gets the usual "Sign in again" bar. Signing out forgets that server's file entry. Not used offline.
-- **A first start waits with the lily bud instead of a spinner** (`StartupWaitingContent`, `BreathingMark`;
-  tested in `StartupWaitStageTest`, `LoginViewModelTest`): with nothing kept yet, the bud takes over from the splash
-  in its place and breathes, with "Hold on…", "Almost there…" and "Taking longer than usual…" under it (the words
-  change at the low point of a breath). At about 35 s it says it can't reach the server, with what to try, Try again
-  (starts over), Read downloaded books and Details; the server is still asked meanwhile. Nothing shows for the first
-  0.7 s, so a quick server goes straight from the splash to the app. With "Remove animations" on, the bud stands still.
+- **The start carries on the splash's bud instead of spinners** (`StartupWaitingContent`, `BreathingMark`,
+  `SplashBud`, `SplashIconCapture`, `MainActivity`, `MainView`; tested in `StartupWaitStageTest`,
+  `LoginViewModelTest`): as Android's splash closes (Android 12 and later) the app keeps the splash's own icon picture,
+  and draws those very pixels in their very place, in the app's colour, breathing from the high point the splash left
+  them at, while the app sets itself up (was a spinner, and a blank moment after it): one bud, same size and place on
+  every device and icon shape. Before Android 12, and on the desktop, the app draws its own bud
+  (`komalilly_splash_mark`). If the picture can't be kept, the splash still goes within half a second. With nothing kept yet to open with, the same bud
+  waits for the server on the same breath, with "Hold on…", "Almost there…" and "Taking longer than usual…" under it
+  (the words change at the low point of a breath). At about 35 s it says it can't reach the server, with what to try,
+  Try again (starts over), Read downloaded books and Details; the server is still asked meanwhile. With "Remove
+  animations" on, the bud stands still.
 - **Adding a local library says when its CBR files won't be available** (`LocalLibraries.lookForCbr`,
   `LocalNames.isCbr`, `AddLocalLibraryFlow`): a scan skips CBR (RAR) files, which nothing said outside the help
   page. The add sheet now looks through the picked folder (as deep as books can lie, at most 1,000 folders, after the

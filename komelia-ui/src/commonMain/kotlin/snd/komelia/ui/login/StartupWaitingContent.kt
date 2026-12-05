@@ -27,7 +27,6 @@ import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,50 +47,21 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_o
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_read_downloads
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_try_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_startup_unreachable_title
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_almost_there
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_details
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_details_text
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_hold_on
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_step_network
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_step_reopen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_step_server
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_taking_longer
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
-import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.BREATH_MILLIS
+import snd.komelia.ui.common.components.BreathStart
+import snd.komelia.ui.common.components.SplashBud
+import snd.komelia.ui.common.components.splashBudCentre
+import snd.komelia.ui.common.components.centredOnWindow
 import snd.komelia.ui.common.components.BreathingMark
 import snd.komelia.ui.common.components.rememberBreath
 import snd.komelia.ui.common.components.stillBreath
-import kotlin.time.Duration.Companion.milliseconds
-
-/** Nothing shows before this: a server that answers quickly goes straight from the splash to the app. */
-private val SHOW_AFTER = 700.milliseconds
-
-/**
- * The stages of the wait, by breaths: words change only at the low point of one (about 5 s, 15 s, 35 s). Hold on,
- * then almost there, and only then that it's taking longer than usual (the user's order, 5 Dec).
- */
-internal enum class WaitStage(val words: StringResource?) {
-    HOLD_ON(Res.string.startup_hold_on),
-    ALMOST_THERE(Res.string.startup_almost_there),
-    TAKING_LONGER(Res.string.startup_taking_longer),
-    CANT_REACH(null);
-
-    companion object {
-        private const val ALMOST_THERE_AT = 2
-        private const val TAKING_LONGER_AT = 6
-        private const val CANT_REACH_AT = 13
-
-        fun after(breaths: Int): WaitStage = when {
-            breaths >= CANT_REACH_AT -> CANT_REACH
-            breaths >= TAKING_LONGER_AT -> TAKING_LONGER
-            breaths >= ALMOST_THERE_AT -> ALMOST_THERE
-            else -> HOLD_ON
-        }
-    }
-}
 
 /**
  * fork: the app's first wait for the server, when nothing is kept from the last time to open with (the first start,
@@ -106,32 +80,45 @@ fun StartupWaitingContent(
     onReadDownloads: () -> Unit,
     onOtherAccount: () -> Unit,
 ) {
-    var shown by remember(attempt) { mutableStateOf(attempt > 0) }
-    LaunchedEffect(attempt) {
-        if (shown) return@LaunchedEffect
-        delay(SHOW_AFTER)
-        shown = true
-    }
-    if (!shown) {
-        Box(Modifier.fillMaxSize())
-        return
-    }
-    val breath = rememberBreath(running = true, restartKey = attempt)
+    // the start-up bud's breath carries on (one bud from the splash); Try again starts a fresh one
+    val breath = rememberBreath(
+        running = true,
+        restartKey = attempt,
+        startHigh = true,
+        start = if (attempt == 0) BreathStart.CARRY_ON_STARTUP else BreathStart.FRESH,
+    )
     val stage = WaitStage.after(breath.breaths)
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        // as large as the splash's, in the same place; smaller where the screen is low (a phone on its side)
-        val markSize: Dp = if (maxHeight < 560.dp) 112.dp else 240.dp
-        val belowMark = markSize / 2 + 8.dp
+    // where this screen starts in the window: the bud is centred on the window, as the splash's was
+    var topInWindow by remember { mutableStateOf(0f) }
+    BoxWithConstraints(Modifier.fillMaxSize().onPlaced { topInWindow = it.positionInWindow().y }) {
+        // the splash's bud, its size and place, in any orientation; only a screen too low for it and the words gets
+        // a small one
+        val (splashHeight, splashBelowCentre) = splashBudCentre()
+        val low = maxHeight < splashHeight * 2
+        val mark = if (low) {
+            WaitingMark(112.dp, splash = false, wordsBelow = 88.dp)
+        } else {
+            // the words' middle a little below the picture (the stem ends just above its lower edge)
+            WaitingMark(splashHeight, splash = true, wordsBelow = splashBelowCentre + splashHeight / 2 + 20.dp)
+        }
         if (stage != WaitStage.CANT_REACH) {
-            BreathingMark(
-                breath = breath,
-                size = markSize,
-                contentDescription = stringResource(Res.string.startup_waiting),
-                modifier = Modifier.align(Alignment.Center),
-            )
+            if (mark.splash) {
+                SplashBud(
+                    breath = breath,
+                    contentDescription = stringResource(Res.string.startup_waiting),
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            } else {
+                BreathingMark(
+                    breath = breath,
+                    size = mark.size,
+                    contentDescription = stringResource(Res.string.startup_waiting),
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
             Column(
-                modifier = Modifier.align(Alignment.Center).offset(y = belowMark + 24.dp),
+                modifier = Modifier.align(Alignment.Center).centredOnWindow().offset(y = mark.wordsBelow),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -152,7 +139,9 @@ fun StartupWaitingContent(
             }
         } else {
             CantReachServer(
-                markSize = markSize,
+                mark = mark,
+                topInWindow = with(LocalDensity.current) { topInWindow.toDp() },
+                budBelowCentre = if (mark.splash) splashBelowCentre else 0.dp,
                 serverUrl = serverUrl,
                 waitedSeconds = (breath.breaths * BREATH_MILLIS / 1000).toInt(),
                 canReadDownloads = canReadDownloads,
@@ -164,10 +153,15 @@ fun StartupWaitingContent(
     }
 }
 
+/** The waiting bud's size, whether it is the splash's, and how far below the window's centre the words go. */
+private class WaitingMark(val size: Dp, val splash: Boolean, val wordsBelow: Dp)
+
 /** The bud stops, faint, where it breathed; under it what to try and the ways on. */
 @Composable
 private fun BoxWithConstraintsScope.CantReachServer(
-    markSize: Dp,
+    mark: WaitingMark,
+    topInWindow: Dp,
+    budBelowCentre: Dp,
     serverUrl: String,
     waitedSeconds: Int,
     canReadDownloads: Boolean,
@@ -179,13 +173,20 @@ private fun BoxWithConstraintsScope.CantReachServer(
     val host = serverUrl.removePrefix("https://").removePrefix("http://").trimEnd('/')
     val still = remember { stillBreath() }
     // the bud keeps its place; the rest scrolls if the screen is too low for all of it
-    val top = (maxHeight / 2 - markSize / 2).coerceAtLeast(16.dp)
+    // where it breathed: centred on the window (this screen may start below the status bar)
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val centre = (if (windowHeight > 0.dp) windowHeight / 2 - topInWindow else maxHeight / 2) + budBelowCentre
+    val top = (centre - mark.size / 2).coerceAtLeast(16.dp)
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.height(top))
-        BreathingMark(breath = still, size = markSize, contentDescription = null)
+        if (mark.splash) {
+            SplashBud(breath = still, contentDescription = null, onWindow = false)
+        } else {
+            BreathingMark(breath = still, size = mark.size, contentDescription = null)
+        }
         Column(
             modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 28.dp).padding(top = 8.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

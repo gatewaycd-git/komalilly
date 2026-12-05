@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import snd.komelia.ui.common.components.keepSplashIcon
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,6 +40,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // fork: the splash's icon, kept as it closes, so the app's bud carries on in its very place
+        keepSplashIcon(this)
         FileKit.init(this)
         mainActivity.value = this
 
