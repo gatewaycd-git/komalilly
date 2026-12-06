@@ -5,6 +5,15 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Books in the app's own storage are said to go with the app** (`LocalFolderAccess.goesWithTheApp`,
+  `ServerRemoval`, `RemoveServerDialog`, `LocalLibraryCards`, `OfflineDownloadsContent.android`; tested in
+  `RemoveServerDialogTest` and `LocalFolderAccessTest`). On Android the default download folder is the app's private
+  storage, which uninstalling (or clearing its storage) deletes. Removing a signed-out server whose downloads are
+  there, keeping them, now says so and points to choosing a folder of your own first (that moves them; local
+  libraries are never moved); a kept library still there says it on its card. Paths there read "App storage › …",
+  the download location reads "This app's own storage: deleted with the app" or "Internal storage › Documents › …"
+  (was "Internal" or "primary:Documents/…"), and "Reset to internal" is "Use app storage". Nothing is moved or
+  pressed on anyone: it is said where it matters.
 - **Signing in and out stays on Accounts & libraries, and is called Sign in / Sign out everywhere** (`LoginScreen`,
   `SettingsNavigationViewModel`, `SettingsScreen`, strings; tested in `ScreensAfterSignInTest`). Signing out of the
   server shown, with another still signed in, used to land on Home; Sign in on a signed-out card and Add another

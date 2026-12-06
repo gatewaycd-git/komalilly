@@ -189,6 +189,8 @@ class AccountsLibrariesViewModel(
         val working: Boolean = false,
         val error: String? = null,
         val gone: Boolean = false,
+        /** Its downloads are in the app's own storage: kept, they'd still be deleted with the app. */
+        val goesWithTheApp: Boolean = false,
     )
 
     private val mutableRemoving = MutableStateFlow<Removing?>(null)
@@ -205,7 +207,15 @@ class AccountsLibrariesViewModel(
                 logger.warn(e) { "Couldn't tell whether ${server.url} has downloads" }
                 true
             }
-            mutableRemoving.update { it?.takeIf { it.server.id == server.id }?.copy(hasDownloads = has) }
+            // can't tell: not said (a note, not a question; the books are where they always were)
+            val withTheApp = has && runCatching { removal.downloadsGoWithTheApp(server.id) }.getOrElse { e ->
+                if (e is CancellationException) throw e
+                logger.warn(e) { "Couldn't tell where ${server.url}'s downloads are" }
+                false
+            }
+            mutableRemoving.update {
+                it?.takeIf { it.server.id == server.id }?.copy(hasDownloads = has, goesWithTheApp = withTheApp)
+            }
         }
     }
 

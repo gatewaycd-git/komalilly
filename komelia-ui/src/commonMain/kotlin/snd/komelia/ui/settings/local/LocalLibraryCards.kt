@@ -5,6 +5,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_show_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_library_in_app_storage
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_hidden_note
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -212,6 +213,12 @@ private fun LibraryCard(
                     Text(library.name, style = MaterialTheme.typography.titleMedium)
                     Text(
                         library.place,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    // fork (the user, 6 Dec): a removed server's kept downloads, still in the app's own storage
+                    if (library.goesWithTheApp) Text(
+                        stringResource(Res.string.local_library_in_app_storage),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

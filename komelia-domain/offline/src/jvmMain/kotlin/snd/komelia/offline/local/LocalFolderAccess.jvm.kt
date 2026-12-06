@@ -67,6 +67,9 @@ actual class LocalFolderAccess actual constructor() {
 
     actual fun fileOf(key: String): PlatformFile = PlatformFile(File(key))
 
+    /** A desktop app's folders stay when it's uninstalled. */
+    actual fun goesWithTheApp(key: String): Boolean = false
+
     actual fun renameFolder(key: String, name: String): String {
         val folder = File(key).absoluteFile.normalize()
         val target = File(folder.parentFile, name)

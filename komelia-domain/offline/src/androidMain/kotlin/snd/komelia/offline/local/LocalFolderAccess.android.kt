@@ -153,7 +153,7 @@ actual class LocalFolderAccess actual constructor() {
     }
 
     actual fun displayPath(key: String): String {
-        if (!isContent(key)) return File(key).absolutePath
+        if (!isContent(key)) return appStoragePath(key) ?: File(key).absolutePath
         val id = documentIdOf(Uri.parse(key))
         val volume = id.substringBefore(':')
         val parts = id.substringAfter(':', "").split('/').filter { it.isNotEmpty() }
@@ -199,6 +199,32 @@ actual class LocalFolderAccess actual constructor() {
             ?: error("Can't rename $key to $name")
         return DocumentsContract.buildDocumentUriUsingTree(treeOf(Uri.parse(key)), documentIdOf(renamed)).toString()
     }
+
+    actual fun goesWithTheApp(key: String): Boolean {
+        if (isContent(key)) return false
+        val path = canonical(File(key)) ?: return false
+        return appOwnFolders().any { path == it || path.startsWith(it + File.separator) }
+    }
+
+    /** The app's data (files, databases...) and its folders on shared storage (Android/data/<package>). */
+    private fun appOwnFolders(): List<String> {
+        val context = FileKit.context
+        val external = runCatching { context.getExternalFilesDirs(null).toList() }.getOrDefault(emptyList())
+        return (listOf(context.filesDir.parentFile) + external.map { it?.parentFile })
+            .mapNotNull { it?.let(::canonical) }
+            .distinct()
+    }
+
+    /** "App storage › offline › …" for a folder in the app's own files (its full path means nothing to people). */
+    private fun appStoragePath(key: String): String? {
+        val files = canonical(FileKit.context.filesDir) ?: return null
+        val path = canonical(File(key)) ?: return null
+        if (path != files && !path.startsWith(files + File.separator)) return null
+        val parts = path.removePrefix(files).split(File.separatorChar).filter { it.isNotEmpty() }
+        return (listOf("App storage") + parts).joinToString(" › ")
+    }
+
+    private fun canonical(file: File): String? = runCatching { file.canonicalPath }.getOrNull()
 
     actual fun fileOf(key: String): PlatformFile =
         if (isContent(key)) PlatformFile(Uri.parse(key)) else PlatformFile(File(key))

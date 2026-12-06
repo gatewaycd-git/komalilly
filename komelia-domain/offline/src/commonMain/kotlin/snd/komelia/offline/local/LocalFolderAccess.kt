@@ -77,6 +77,13 @@ expect class LocalFolderAccess() {
      */
     fun renameFolder(key: String, name: String): String
 
+    /**
+     * fork (6 Dec): whether [key] is in the app's own storage, which the system deletes with the app (uninstalled, or
+     * its storage cleared) and other apps can't reach: on Android, the app's data and its Android/data folder. The
+     * default download folder is there; so are a removed server's downloads kept as local libraries.
+     */
+    fun goesWithTheApp(key: String): Boolean
+
     /** Blocking: call it off the main thread. Page reads use it from the readers' IO threads. */
     fun readBytes(key: String): ByteArray
 

@@ -33,6 +33,12 @@ class LocalFolderAccessTest {
     }
 
     @Test
+    fun onADesktopNothingGoesWithTheApp() {
+        // a desktop app's folders stay when it's uninstalled: no note about it on any card
+        assertEquals(false, access.goesWithTheApp(key()))
+    }
+
+    @Test
     fun aFileIsNotAFolder() {
         val file = temp.resolve("loose.cbz").apply { writeText("x") }
         assertNull(access.keyOf(PlatformFile(file)))

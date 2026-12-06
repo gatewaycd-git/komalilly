@@ -38,6 +38,15 @@ class ServerRemoval(
     /** Whether anything of the server is downloaded (with nothing, Remove doesn't ask). */
     suspend fun hasDownloads(serverId: OfflineMediaServerId): Boolean = downloadsByLibrary(serverId).isNotEmpty()
 
+    /**
+     * Whether any of its downloads is in the app's own storage, which goes with the app: kept as local libraries, they
+     * would stay there (local libraries are never moved), so the dialog says so while choosing another folder can
+     * still move them.
+     */
+    suspend fun downloadsGoWithTheApp(serverId: OfflineMediaServerId): Boolean =
+        downloadsByLibrary(serverId).values.flatten()
+            .any { access.goesWithTheApp(access.locationKey(it.fileDownloadPath)) }
+
     /** Whether the server is no longer known here (removed, even if keeping its downloads then went wrong). */
     suspend fun isGone(serverId: OfflineMediaServerId): Boolean = servers.find(serverId) == null
 

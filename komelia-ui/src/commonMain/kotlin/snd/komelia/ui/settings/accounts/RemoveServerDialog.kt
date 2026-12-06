@@ -33,6 +33,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove_body_none
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove_delete
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove_delete_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove_in_app_storage
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove_keep
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove_keep_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove_title
@@ -94,6 +95,12 @@ internal fun RemoveServerDialog(
                                 onSelect = { keep = false },
                             )
                         }
+                        // fork (the user, 6 Dec): said, not pushed: safe from Remove, not from uninstalling
+                        if (removing.goesWithTheApp) Text(
+                            stringResource(Res.string.accounts_remove_in_app_storage),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 if (removing.error != null) Text(

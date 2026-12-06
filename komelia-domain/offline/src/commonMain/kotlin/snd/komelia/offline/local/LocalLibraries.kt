@@ -147,6 +147,8 @@ class LocalLibraries(
         val groupId: String? = null,
         /** Its own colour (ARGB) when added on its own; null: none chosen. */
         val colour: Long? = null,
+        /** fork (6 Dec): in the app's own storage (a removed server's kept downloads): deleted with the app. */
+        val goesWithTheApp: Boolean = false,
     )
 
     /** A folder of libraries as Settings lists it, with its libraries. */
@@ -194,6 +196,7 @@ class LocalLibraries(
             lastScan = local.lastScanDate,
             groupId = local.groupId,
             colour = local.colour,
+            goesWithTheApp = access.goesWithTheApp(local.folder),
         )
     }.sortedBy { it.name.lowercase() }
 

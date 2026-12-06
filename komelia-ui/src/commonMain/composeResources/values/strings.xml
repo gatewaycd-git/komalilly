@@ -937,8 +937,9 @@
     <string name="settings_offline_mode_downloads_tab">Downloads</string>
     <string name="settings_offline_mode_logs_tab">Logs</string>
     <string name="settings_offline_mode_storage_location">Storage locations</string>
+    <string name="settings_offline_storage_app_own">This app's own storage: deleted with the app</string>
     <string name="settings_offline_mode_storage_location_change">Change location</string>
-    <string name="settings_offline_mode_storage_location_reset">Reset to internal</string>
+    <string name="settings_offline_mode_storage_location_reset">Use app storage</string>
     <string name="settings_offline_mode_storage_location_hint">Android doesn't let apps use the top level of storage, Download or Android. Pick or create a folder inside Documents, for example Documents/Komalilly.</string>
     <string name="settings_offline_mode_prefer_local_content">Prefer downloaded files when online</string>
     <string name="settings_offline_mode_prefer_local_content_description">Read downloaded books from local storage instead of streaming from the server</string>
@@ -1958,6 +1959,8 @@
     <string name="accounts_remove_title">Remove %1$s?</string>
     <string name="accounts_remove_body_downloads">Its card goes from this list. What should happen to the books you downloaded from it?</string>
     <string name="accounts_remove_body_none">Its card goes from this list. Nothing of it is downloaded on this device.</string>
+    <string name="accounts_remove_in_app_storage">Its downloads are in this app's own storage, which is deleted with the app: kept here, they'd go if the app is uninstalled. To keep them beyond that, first choose a download folder of your own in Settings › Downloads &amp; offline, with Move downloads on, then remove it.</string>
+    <string name="local_library_in_app_storage">In this app's own storage: uninstalling the app deletes these books.</string>
     <string name="accounts_remove_keep">Keep them as local libraries</string>
     <string name="accounts_remove_keep_desc">Each of its libraries stays, with the same name, read from this device. Its download folder is renamed “%1$s (kept)”.</string>
     <string name="accounts_remove_delete">Delete them</string>
