@@ -179,10 +179,13 @@ class SettingsNavigationViewModel(
             forgetSignIn(url)
             komgaSharedState.reset()
             // fork (several servers, step 6): the app goes on with another server signed in to
-            savedServers?.all?.value?.firstOrNull { it.signedIn }?.let { switchServer?.invoke(it.url, it.username) }
+            val next = savedServers?.all?.value?.firstOrNull { it.signedIn }
+            next?.let { switchServer?.invoke(it.url, it.username) }
+            val wentOn = next != null && switchServer != null
 
             when (platformType) {
-                MOBILE, DESKTOP -> rootNavigator.replaceAll(LoginScreen())
+                // fork (the user, 6 Dec): going on with another server lands on Accounts & libraries again, not Home
+                MOBILE, DESKTOP -> rootNavigator.replaceAll(LoginScreen(reopenAccounts = wentOn))
                 WEB_KOMF -> rootNavigator.replaceAll(KomfMainScreen())
             }
 
@@ -190,16 +193,22 @@ class SettingsNavigationViewModel(
         }
     }
 
-    /** fork (several servers, step 6): the sign-in ran out: the form with [server]'s address filled in. */
+    /**
+     * fork (several servers, step 6): the sign-in ran out, or was logged out of: the form with [server]'s address
+     * filled in. Signed in (or Back), Accounts & libraries, where it was asked from, opens again (user, 6 Dec).
+     */
     fun signInAgain(server: OfflineMediaServer) {
         komgaSharedState.leaveForSignIn()
-        rootNavigator.replaceAll(LoginScreen(addingServer = true, signInTo = server))
+        rootNavigator.replaceAll(LoginScreen(addingServer = true, signInTo = server, reopenAccounts = true))
     }
 
-    /** "Add another Komga server": the sign-in form, empty; the server used now stays signed in. */
+    /**
+     * "Add another Komga server": the sign-in form, empty; the server used now stays signed in. Signed in (or Back),
+     * Accounts & libraries, where it was asked from, opens again (user, 6 Dec).
+     */
     fun addServer() {
         komgaSharedState.leaveForSignIn()
-        rootNavigator.replaceAll(LoginScreen(addingServer = true))
+        rootNavigator.replaceAll(LoginScreen(addingServer = true, reopenAccounts = true))
     }
 
     /**

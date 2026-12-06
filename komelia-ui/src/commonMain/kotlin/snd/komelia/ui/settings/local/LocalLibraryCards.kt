@@ -247,7 +247,7 @@ private fun LibraryCard(
                             Text(stringResource(Res.string.local_libraries_choose_again))
                         }
                         OutlinedButton(onClick = onRemove) {
-                            // fork: red like the folder card's Remove and the Komga card's Log out
+                            // fork: red like the folder card's Remove and the Komga card's Sign out
                             Text(
                                 stringResource(Res.string.local_libraries_remove),
                                 color = MaterialTheme.colorScheme.error,
@@ -300,7 +300,7 @@ private fun LibraryCard(
                             Text(stringResource(Res.string.find_details_run_local_button))
                         }
                         OutlinedButton(onClick = onRemove) {
-                            // fork: red like the folder card's Remove and the Komga card's Log out
+                            // fork: red like the folder card's Remove and the Komga card's Sign out
                             Text(
                                 stringResource(Res.string.local_libraries_remove),
                                 color = MaterialTheme.colorScheme.error,

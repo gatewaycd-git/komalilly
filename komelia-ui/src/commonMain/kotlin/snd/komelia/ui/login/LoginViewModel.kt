@@ -205,7 +205,7 @@ class LoginViewModel(
             user.value = settingsRepository.getCurrentUser().first()
             val lastSignIn = user.value
             // fork: signed out (no cookie), the address and username stay filled in, so signing back in takes only
-            // the password; they were cleared, and after Log out both had to be typed again
+            // the password; they were cleared, and after Sign out both had to be typed again
             val cookie = secretsRepository.getCookie(url.value)
 
             // fork: on a fresh install the stored address and username are upstream's samples

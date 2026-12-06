@@ -95,7 +95,7 @@ class ServerRemoval(
     }
 
     private suspend fun refuseSignedIn(serverId: OfflineMediaServerId) =
-        servers.find(serverId)?.also { check(!it.signedIn) { "Log out of ${it.url} before removing it" } }
+        servers.find(serverId)?.also { check(!it.signedIn) { "Sign out of ${it.url} before removing it" } }
 
     private suspend fun downloadsByLibrary(serverId: OfflineMediaServerId): Map<OfflineLibrary, List<OfflineBook>> =
         libraries.findAllByMediaServer(serverId)

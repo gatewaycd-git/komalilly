@@ -46,7 +46,8 @@ val settingsDesktopNavMenuWidth = 340.dp
 val settingsDesktopContentWidth = 700.dp
 val settingsDesktopTopPadding = 50.dp
 
-class SettingsScreen : Screen {
+/** [initialSection]: fork: opened at that section (Accounts & libraries again after logging out). */
+class SettingsScreen(private val initialSection: SettingsSection? = null) : Screen {
     @Composable
     override fun Content() {
         val currentNavigator = LocalNavigator.currentOrThrow
@@ -58,9 +59,9 @@ class SettingsScreen : Screen {
         LaunchedEffect(Unit) { keyEvents.collect { if (it.key == Key.Escape) currentNavigator.pop() } }
 
         val layout = vm.layout.collectAsState().value
-        var section by rememberSaveable { mutableStateOf(SettingsSection.APPEARANCE) }
+        var section by rememberSaveable { mutableStateOf(initialSection ?: SettingsSection.APPEARANCE) }
         Navigator(
-            screen = AppSettingsScreen(),
+            screen = initialSection?.screen() ?: AppSettingsScreen(),
             onBackPressed = null
         ) { navigator ->
             val open: (SettingsSection) -> Unit = { section = it; navigator.openSection(it.screen()) }

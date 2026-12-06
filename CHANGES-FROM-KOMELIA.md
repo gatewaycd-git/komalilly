@@ -5,11 +5,16 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Signing in and out stays on Accounts & libraries, and is called Sign in / Sign out everywhere** (`LoginScreen`,
+  `SettingsNavigationViewModel`, `SettingsScreen`, strings; tested in `ScreensAfterSignInTest`). Signing out of the
+  server shown, with another still signed in, used to land on Home; Sign in on a signed-out card and Add another
+  Komga server (signed in, or Back) did too. All now come back to Accounts & libraries, with Settings under it. The
+  app said both "Log in / Log out" and "Sign in / Signed out"; it now says Sign in and Sign out throughout.
 - **A server logged out of stays listed, and can be removed** (`AccountsLibrariesScreen`, `RemoveServerDialog`,
   `AccountsLibrariesViewModel`, `ServerRemoval`, `LocalLibraries`, `LocalFolderAccess`; tested in `ServerRemovalTest`
   and `RemoveServerDialogTest`). Logging out of one of several servers used to take its card out of Accounts &
   libraries; it now stays, marked Signed out, with its name and colour, its downloads' libraries, a Sign in button
-  (the form with its address filled in) and, where Log out was, Remove. Remove asks what happens to the books
+  (the form with its address filled in) and, where Sign out was, Remove. Remove asks what happens to the books
   downloaded from it: kept as local libraries (chosen first) or deleted. Kept, the server's download folder is renamed
   "<name> (kept)", so signing in there again later downloads into a folder of its own and nothing is listed twice, and
   each of its libraries' folders becomes a local library with the library's name, read in place. Nothing changes when

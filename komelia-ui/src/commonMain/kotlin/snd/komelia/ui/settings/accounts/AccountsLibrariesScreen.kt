@@ -466,7 +466,7 @@ private class KomgaCardActions(
     val onTryAgain: () -> Unit = {},
     val onSignInAgain: () -> Unit = {},
     val onPlainHttpOff: (() -> Unit)? = null,
-    /** fork (6 Dec): a server logged out of can be removed; its Log out button becomes this. */
+    /** fork (6 Dec): a server logged out of can be removed; its Sign out button becomes this. */
     val onRemove: (() -> Unit)? = null,
 )
 

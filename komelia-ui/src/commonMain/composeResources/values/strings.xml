@@ -639,8 +639,8 @@
     <string name="settings_navigation_komf_providers">Providers</string>
     <string name="settings_navigation_komf_notifications">Notifications</string>
     <string name="settings_navigation_komf_jobs">Job history</string>
-    <string name="settings_navigation_log_out">Log out</string>
-    <string name="settings_navigation_log_out_confirm">Log out of this server? Your downloaded books stay on this device.</string>
+    <string name="settings_navigation_log_out">Sign out</string>
+    <string name="settings_navigation_log_out_confirm">Sign out of this server? Your downloaded books stay on this device.</string>
 
     <string name="settings_account_title">Account settings</string>
     <string name="settings_account_email">Email: %1$s</string>
@@ -1029,11 +1029,11 @@
     <string name="komga_error_code_1021">Destination file already exists</string>
     <string name="komga_error_code_1022">Newly imported book could not be scanned</string>
     <string name="komga_error_code_1023">Book already present in ReadingList</string>
-    <string name="komga_error_code_1024">OAuth2 login error: no email attribute</string>
-    <string name="komga_error_code_1025">OAuth2 login error: no local user exist with that email</string>
-    <string name="komga_error_code_1026">OpenID Connect login error: email not verified</string>
-    <string name="komga_error_code_1027">OpenID Connect login error: no email_verified attribute</string>
-    <string name="komga_error_code_1028">OpenID Connect login error: no email attribute</string>
+    <string name="komga_error_code_1024">OAuth2 sign-in error: no email attribute</string>
+    <string name="komga_error_code_1025">OAuth2 sign-in error: no local user exist with that email</string>
+    <string name="komga_error_code_1026">OpenID Connect sign-in error: email not verified</string>
+    <string name="komga_error_code_1027">OpenID Connect sign-in error: no email_verified attribute</string>
+    <string name="komga_error_code_1028">OpenID Connect sign-in error: no email attribute</string>
     <string name="komga_error_code_1029">ComicRack CBL does not contain any Book element</string>
     <string name="komga_error_code_1030">ComicRack CBL has no Name element</string>
     <string name="komga_error_code_1031">ComicRack CBL Book is missing series or number</string>
@@ -1332,8 +1332,8 @@
     <string name="user_edit_age_restriction_allow_only">Allow only under</string>
     <string name="user_edit_age_restriction_exclude">Exclude over</string>
 
-    <string name="login_title">Komga login</string>
-    <string name="login_with_another_account">Login with another account</string>
+    <string name="login_title">Sign in to Komga</string>
+    <string name="login_with_another_account">Sign in with another account</string>
     <string name="login_retry">Retry</string>
     <string name="login_go_offline">Go offline</string>
     <string name="login_url">Server URL</string>
@@ -1354,8 +1354,8 @@
     <string name="login_password_hide">Hide password</string>
     <string name="login_apikey">API key</string>
     <string name="login_offline_mode">Offline mode</string>
-    <string name="login_login">Log in</string>
-    <string name="login_cancel">Cancel login attempt</string>
+    <string name="login_login">Sign in</string>
+    <string name="login_cancel">Cancel signing in</string>
     <string name="startup_waiting">Waiting for the server</string>
     <string name="startup_hold_on">Hold on…</string>
     <string name="startup_taking_longer">Taking longer than usual…</string>
@@ -1370,8 +1370,8 @@
     <string name="login_android_lan_access_dialog">In order to connect to local addresses "nearby devices" permission is required.\nPlease allow this via the following dialog box or change it via system setting</string>
     <string name="login_unexpected_response">Unexpected response for url %1$s</string>
     <string name="login_invalid_credentials">Invalid credentials</string>
-    <string name="login_cancel_error">Cancelled login attempt</string>
-    <string name="login_error">Login error: %1$s</string>
+    <string name="login_cancel_error">Signing in was cancelled</string>
+    <string name="login_error">Couldn't sign in: %1$s</string>
 
     <string name="search_search_all">Search all...</string>
     <string name="search_search_input_placeholder">Search</string>
@@ -1451,7 +1451,7 @@
     <string name="reader_page_downloading">Downloading…</string>
     <string name="reader_page_error_title">This page didn't load</string>
     <string name="reader_page_error_not_found">Komga can't find this book's file. It may have moved; a library scan on Komga usually fixes that.</string>
-    <string name="reader_page_error_refused">Komga didn't accept the login for this page. Try signing in again.</string>
+    <string name="reader_page_error_refused">Komga didn't accept the sign-in for this page. Try signing in again.</string>
     <string name="reader_page_error_server">Komga had a problem sending this page.</string>
     <string name="reader_page_error_network">Couldn't reach the server. Check the connection, then try again.</string>
     <string name="reader_page_error_not_downloaded">The server can't be reached and this book isn't downloaded. Its pages load again once the server is back.</string>
@@ -1932,7 +1932,7 @@
     <string name="accounts_library_hidden">Hidden in this app</string>
     <string name="accounts_hidden_note">Switched off: hidden in this app only, and downloads from it stay. Nothing changes on the server.</string>
     <string name="accounts_account">Account</string>
-    <string name="accounts_log_out">Log out</string>
+    <string name="accounts_log_out">Sign out</string>
     <string name="accounts_admin">Admin</string>
     <string name="local_libraries_hidden_note">Switched off: hidden everywhere in this app. The folder, its files and your reading progress stay.</string>
     <string name="accounts_show_library">Show %1$s in the app</string>
@@ -1970,7 +1970,7 @@
     <string name="accounts_try_again">Try again</string>
     <string name="accounts_plain_http">Allow plain http for this server</string>
     <string name="accounts_plain_http_off_body">%1$s is only reached over plain http. Turning this off logs you out of it; your downloaded books stay.</string>
-    <string name="login_already_added">This is %1$s, which you're signed in to at %2$s. To use this address instead, log out of it there first.</string>
+    <string name="login_already_added">This is %1$s, which you're signed in to at %2$s. To use this address instead, sign out of it there first.</string>
     <string name="login_switch_account_title">Switch account?</string>
     <string name="login_switch_account_body">You're signed in to %1$s as %2$s. Switch to %3$s instead? Downloads and reading progress of the other account stay on this device.</string>
     <string name="login_switch_account_confirm">Switch account</string>
@@ -2053,9 +2053,9 @@
     <string name="looks_from_label">From:</string>
     <string name="accounts_add_server">Another Komga server</string>
     <string name="accounts_add_server_desc">Sign in to one more server. The ones you're signed in to stay, and all are shown together.</string>
-    <string name="accounts_log_out_shown_body">Log out of %1$s? Your downloaded books stay on this device, and other servers stay signed in.</string>
+    <string name="accounts_log_out_shown_body">Sign out of %1$s? Your downloaded books stay on this device, and other servers stay signed in.</string>
     <string name="accounts_switch_to">Continue with %1$s</string>
-    <string name="accounts_log_out_of_body">Logging out of %1$s forgets its sign-in and everything of it on this device except your downloads, which stay readable. Its name and colour stay too.</string>
+    <string name="accounts_log_out_of_body">Signing out of %1$s forgets its sign-in and everything of it on this device except your downloads, which stay readable. Its name and colour stay too.</string>
     <string name="appearance_details_layout">Series and book details</string>
     <string name="appearance_details_pills">Slim</string>
     <string name="appearance_details_rows">Swipe rows</string>

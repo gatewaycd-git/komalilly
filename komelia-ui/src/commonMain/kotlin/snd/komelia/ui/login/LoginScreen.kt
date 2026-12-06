@@ -49,11 +49,15 @@ import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.MainScreen
 import snd.komelia.ui.login.offline.OfflineLoginScreen
 import snd.komelia.ui.platform.PlatformTitleBar
+import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.hasLanPermission
+import snd.komelia.ui.settings.MobileSettingsScreen
+import snd.komelia.ui.settings.SettingsScreen
 import snd.komelia.ui.settings.SettingsScreenContainer
+import snd.komelia.ui.settings.hub.SettingsSection
 
 /**
  * [addingServer] (fork, several servers): "Add another Komga server" from Settings: the form starts empty, and Back
@@ -63,6 +67,8 @@ class LoginScreen(
     private val addingServer: Boolean = false,
     @Transient
     private val signInTo: OfflineMediaServer? = null,
+    /** fork: signed in, Accounts & libraries opens again (logged out there, or Sign in on a card there). */
+    private val reopenAccounts: Boolean = false,
 ) : Screen {
     // fork: each its own key. Voyager's default is the class name, so a sign-in page opened later took over the
     // saved state of an earlier one ("show the welcome page"): adding a server opened the welcome page instead of
@@ -243,7 +249,7 @@ class LoginScreen(
             is Success -> {
                 // fork: the bud while the app's pages are set up (a third of a second blank after naming a server)
                 StartupMark(contentDescription = stringResource(Res.string.startup_waiting))
-                rootNavigator.replaceAll(MainScreen())
+                rootNavigator.replaceAll(screensAfterSignIn(platform, reopenAccounts))
 
                 @OptIn(InternalVoyagerApi::class)
                 rootNavigator.dispose(this)
@@ -252,3 +258,17 @@ class LoginScreen(
 
     }
 }
+
+/**
+ * fork (the user, 6 Dec): where a sign-in lands. Home; or, when logging out of the server shown went on with another
+ * one, Accounts & libraries again, where it was logged out of (landing on Home was jarring), with Settings under it.
+ */
+internal fun screensAfterSignIn(platform: PlatformType, reopenAccounts: Boolean): List<Screen> =
+    if (!reopenAccounts) listOf(MainScreen())
+    else listOf(
+        MainScreen(),
+        when (platform) {
+            MOBILE -> MobileSettingsScreen(initialSection = SettingsSection.ACCOUNT)
+            DESKTOP, WEB_KOMF -> SettingsScreen(initialSection = SettingsSection.ACCOUNT)
+        },
+    )
