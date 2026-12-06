@@ -18,7 +18,9 @@ automated tests, they are named. These are the changes made leading up to versio
   on the top-level screens (Home, Browse, Settings) and just before the ⋮ menu on the pages under them (series, book,
   one-shot, collection, read list, a Settings page, at the end of Search's box); with nothing to say it isn't there
   and takes no room. On the desktop it is the top bar's, at its right end, in place of the "Reconnecting…" chip and
-  the red "Waiting for the server" button (`AppBar`), and the message rises at the bottom of the window.
+  the red "Waiting for the server" button (`AppBar`), and the message rises at the bottom of the window. Settings,
+  which on phones opens over the main screen, gets the same bud and message through the app's root
+  (`RootBudStatus`, `MainView`); a message already shown isn't shown again on the way in.
 - **A library on the device read back with one missing exclusion** (`ExposedOfflineLibraryRepository`; tested in
   `KomgaCopyCheckTest`): a library with no excluded folders came out of the database with a list holding one missing
   value instead of an empty list, which broke anything that writes the library out. It reads back with none now.

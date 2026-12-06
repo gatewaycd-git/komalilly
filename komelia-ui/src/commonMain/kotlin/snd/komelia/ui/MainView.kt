@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.navigationBarsPadding
+import snd.komelia.ui.common.components.LocalRootBudStatus
+import snd.komelia.ui.common.components.RootBudStatus
+import snd.komelia.ui.common.components.RootStatusMessage
 import snd.komelia.ui.error.LocalSignInAgain
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.settings.model.AlphabetStripStyle
@@ -333,8 +338,15 @@ private fun MainContent(
                 LoginScreen(addingServer = true, signInTo = server ?: knownServers.firstOrNull { it.url == shown })
             )
         }
+        // fork: the bud's state for the screens opened over the main screen (Settings on phones)
+        val rootBud = remember { RootBudStatus() }
         if (canProceed) {
-            CompositionLocalProvider(LocalSignInAgain provides signInAgain) { CurrentScreen() }
+            CompositionLocalProvider(LocalSignInAgain provides signInAgain, LocalRootBudStatus provides rootBud) {
+                Box(Modifier.fillMaxSize()) {
+                    CurrentScreen()
+                    RootStatusMessage(rootBud, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+                }
+            }
         } else {
             // fork: the start-up bud stays while the sign-in is looked at (it was blank for a moment)
             StartupMark(contentDescription = stringResource(Res.string.startup_waiting))

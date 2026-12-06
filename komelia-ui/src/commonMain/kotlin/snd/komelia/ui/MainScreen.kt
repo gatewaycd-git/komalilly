@@ -6,6 +6,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.common.components.BudStatus
 import snd.komelia.ui.common.components.LocalBudStatus
+import snd.komelia.ui.common.components.LocalRootBudStatus
 import snd.komelia.ui.common.components.StatusMessage
 import snd.komelia.ui.library.LocalSelectLibraries
 import snd.komelia.ui.library.libraryScreen
@@ -285,6 +286,9 @@ class MainScreen(
         // bottom they took a fifth of the height and left a strip one cover tall
         val railNavigation = LocalWindowHeight.current == COMPACT
         val budStatus = rememberBudStatus(vm)
+        // fork: left at the root for the screens opened over this one (Settings), which have their own bud
+        val rootBud = LocalRootBudStatus.current
+        LaunchedEffect(budStatus, rootBud) { rootBud?.status = budStatus }
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             bottomBar = {

@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -99,10 +100,31 @@ class BudStatus(
 
     /** The servers the message names (newly decided unreachable); none: no message. */
     var message by mutableStateOf<List<ServerMark>>(emptyList())
+
+    /** The marks the message last went by: kept here, so a screen with its own message doesn't name them again. */
+    internal var lastSeen: List<ServerMark> = emptyList()
 }
 
 /** The app's [BudStatus]; none (sign-in, previews): the bud only breathes for the screen's own work. */
 val LocalBudStatus = staticCompositionLocalOf<BudStatus?> { null }
+
+/**
+ * fork: the phone's [BudStatus] for the screens opened over the main screen (Settings): the main screen leaves it here,
+ * and the app's root shows the message while such a screen has a bud.
+ */
+@Stable
+class RootBudStatus {
+    var status by mutableStateOf<BudStatus?>(null)
+
+    /** Buds on screen that took [status] from here. */
+    internal var budsOnScreen by mutableIntStateOf(0)
+}
+
+val LocalRootBudStatus = staticCompositionLocalOf<RootBudStatus?> { null }
+
+/** The [BudStatus] for a bud here: the main screen's, else the one left at the root. */
+@Composable
+fun currentBudStatus(): BudStatus? = LocalBudStatus.current ?: LocalRootBudStatus.current?.status
 
 /**
  * The bud with its marks: beside the title on the top-level screens, just before the ⋮ menu on the pages under them
@@ -115,8 +137,17 @@ fun StatusBud(
     modifier: Modifier = Modifier,
     refreshing: Boolean = false,
     refreshingDescription: String? = null,
-    status: BudStatus? = LocalBudStatus.current,
+    status: BudStatus? = currentBudStatus(),
 ) {
+    val root = LocalRootBudStatus.current
+    // taken from the root: the root shows the message while it is on screen
+    val fromRoot = status != null && LocalBudStatus.current == null && status === root?.status
+    if (fromRoot) root?.let { counted ->
+        DisposableEffect(counted) {
+            counted.budsOnScreen += 1
+            onDispose { counted.budsOnScreen -= 1 }
+        }
+    }
     val marks = status?.marks?.collectAsState()?.value ?: emptyList()
     val shown = refreshing || marks.isNotEmpty()
     // a card left open on a screen that goes away doesn't open by itself on the next one
@@ -256,10 +287,9 @@ private fun rowText(mark: ServerMark, downloadsStandIn: Boolean): String = when 
 @Composable
 fun StatusMessage(status: BudStatus, modifier: Modifier = Modifier) {
     val marks = status.marks.collectAsState().value
-    var before by remember { mutableStateOf(emptyList<ServerMark>()) }
     LaunchedEffect(marks) {
-        val new = newlyUnreachable(before, marks)
-        before = marks
+        val new = newlyUnreachable(status.lastSeen, marks)
+        status.lastSeen = marks
         if (new.isNotEmpty()) status.message = new
         // one no longer unreachable isn't named any more
         status.message = status.message.filter { named -> marks.any { it.url == named.url && it.issue == named.issue } }
@@ -325,4 +355,11 @@ private fun messageText(named: List<ServerMark>, showingDownloads: Boolean): Str
     )
 
     else -> stringResource(Res.string.status_toast_several, named.size)
+}
+
+/** The message for the screens opened over the main screen, while one of them shows a bud (see [RootBudStatus]). */
+@Composable
+fun RootStatusMessage(root: RootBudStatus, modifier: Modifier = Modifier) {
+    val status = root.status ?: return
+    if (root.budsOnScreen > 0) StatusMessage(status, modifier)
 }
