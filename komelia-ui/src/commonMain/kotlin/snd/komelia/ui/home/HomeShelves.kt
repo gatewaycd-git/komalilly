@@ -12,6 +12,7 @@ import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_not_on_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_nothing_on_device
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_nothing_yet
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_shelf_not_loaded
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_shelf_not_refreshed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_shelf_try_again
@@ -96,6 +97,8 @@ fun HomeShelves(
     onBookReadClick: (KomeliaBook, Boolean) -> Unit,
     /** fork: Try again on a shelf that couldn't be loaded */
     onRetry: () -> Unit = {},
+    /** fork: done loading (and not refreshing), so empty shelves really are empty */
+    loaded: Boolean = false,
 ) {
     val margin = LocalPageLayout.current.margin
     val listState = rememberLazyListState()
@@ -142,10 +145,14 @@ fun HomeShelves(
             }
         }
         val nothingOnDevice = hero == null && unstartedLocal.isEmpty() && filters.all { it.isEmpty() }
-        if (localOnly && nothingOnDevice) {
+        // fork: and with nothing at all to show, a line saying so once Home has loaded (it was blank, 5 Dec)
+        // (a shelf that couldn't be loaded says so itself)
+        val nothingAtAll = loaded && nothingOnDevice && filters.none { it.failed }
+        val sayNothing = if (localOnly) nothingOnDevice else nothingAtAll
+        if (sayNothing) {
             item(key = "nothing-local") {
                 Text(
-                    stringResource(Res.string.home_nothing_on_device),
+                    stringResource(if (localOnly) Res.string.home_nothing_on_device else Res.string.home_nothing_yet),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = margin, vertical = 32.dp),

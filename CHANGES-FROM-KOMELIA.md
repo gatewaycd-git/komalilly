@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Home with nothing to show says so; edit dialogs' tabs fit a short screen** (`HomeShelves`, `TabDialog`). Signed in
+  only to servers with no books, Home showed its buttons and nothing else; once it has loaded it now says there's
+  nothing yet and that Customize picks the shelves (not while loading, so it never flashes up at start-up, and not
+  when a shelf couldn't load, which says so itself). The tabbed edit dialogs (book, series, library…) on a short,
+  wide screen such as a phone on its side drew their tabs over the title; the tabs now scroll instead.
 - **Signing in to or out of a server refreshes Home and Browse** (`DataSourceKey`, `SavedServers`, `HomeScreen`;
   tested in `DataSourceGenerationsTest`). With several servers, signing out of one left Home showing its books as
   streaming and Browse its series until the app restarted, and signing in again left Browse at 0 series. Pages now

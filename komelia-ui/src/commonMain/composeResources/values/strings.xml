@@ -43,6 +43,7 @@
     <string name="home_customize_reorder">Drag to reorder</string>
     <string name="home_not_on_device">Not on this device</string>
     <string name="home_downloaded_not_started">Downloaded, not started</string>
+    <string name="home_nothing_yet">Nothing to show yet. Books from your libraries appear here once there are some; Customize picks the shelves Home shows.</string>
     <string name="home_nothing_on_device">Nothing downloaded yet. Download books from Browse or a series page to read them here without the server.</string>
     <string name="home_book_number">Book %1$d of %2$s</string>
     <string name="home_page_of">Page %1$d of %2$d</string>

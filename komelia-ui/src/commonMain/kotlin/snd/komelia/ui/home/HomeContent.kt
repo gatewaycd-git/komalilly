@@ -147,6 +147,7 @@ fun HomeContent(
                 onBookClick = onBookClick,
                 onBookReadClick = onBookReadClick,
                 onRetry = onRetry,
+                loaded = !refreshing,
             )
             return@Column
         }

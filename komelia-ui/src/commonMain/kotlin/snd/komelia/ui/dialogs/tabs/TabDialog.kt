@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.tabs
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -236,8 +237,12 @@ fun ColumnNavigationItems(
     onTabChange: (DialogTab) -> Unit,
 ) {
     val currentIndex = tabs.indexOf(currentTab)
-    TabColumn(selectedTabIndex = currentIndex) {
-        TabNavigationItems(currentIndex, tabs, onTabChange)
+    // fork: on a short screen (a phone on its side) the tabs scroll; taller than the room left, they were centred
+    // on it and spilled up over the dialog's title (5 Dec)
+    Box(Modifier.verticalScroll(rememberScrollState())) {
+        TabColumn(selectedTabIndex = currentIndex) {
+            TabNavigationItems(currentIndex, tabs, onTabChange)
+        }
     }
 }
 
