@@ -12,7 +12,9 @@ automated tests, they are named. These are the changes made leading up to versio
   that server's colour, its icon saying what: asking again (sync), wants a sign-in (key), can't be reached (cloud with
   a slash; drawn from Material Symbols Rounded, filled, each on a thin dark edge of its own shape, `MarkIcons.kt`); up
   to three stacked, a fourth and more as "+N". Beside a title the marks follow the bud; beside the ⋮ menu they come
-  before it. The bud breathes while anything is under way and stands
+  before it. The bud opens out and folds away (widening and fading) rather than popping in, so whatever sits beside it
+  slides over; it folds away only after 1.5 s with nothing going on, so a server's state being worked out again for an
+  instant doesn't make it fold and open straight back up. The bud breathes while anything is under way and stands
   still once all that's left is decided. Tapping the bud opens a card naming each server with what can be done (Try
   now, Sign in, Try again, Go offline…); tapping it again closes it. When a server is decided unreachable a message
   rises above the navigation with its coloured mark and Details (opens the card), and goes by itself after five
