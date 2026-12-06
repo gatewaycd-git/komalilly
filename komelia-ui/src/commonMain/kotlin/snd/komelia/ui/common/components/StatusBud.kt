@@ -3,6 +3,9 @@ package snd.komelia.ui.common.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -72,6 +75,9 @@ import snd.komelia.ui.heartbeat.newlyUnreachable
 
 /** Most marks stacked beside the bud; past that the last place says "+N". */
 private const val MOST_MARKS = 3
+
+/** How long nothing must be going on before the bud folds away. */
+private const val FOLD_AWAY_AFTER_MS = 1500L
 
 /** A mark beside the bud, its edge included: the mockup's size (about 9 dp drawn), the user's design. */
 private val MARK_SIZE = 10.dp
@@ -148,17 +154,44 @@ fun StatusBud(
         }
     }
     val marks = status?.marks?.collectAsState()?.value ?: emptyList()
-    val shown = refreshing || marks.isNotEmpty()
+    val wanted = refreshing || marks.isNotEmpty()
+    // it folds away only once nothing has been going on for a moment: a server whose state is being worked out
+    // again for an instant (another one coming back) doesn't make it fold away and open straight back up
+    var shown by remember { mutableStateOf(wanted) }
+    LaunchedEffect(wanted) {
+        if (!wanted) delay(FOLD_AWAY_AFTER_MS)
+        shown = wanted
+    }
     // a card left open on a screen that goes away doesn't open by itself on the next one
     if (status != null) DisposableEffect(status) { onDispose { status.cardOpen = false } }
-    if (!shown) {
-        if (status != null) LaunchedEffect(status) { status.cardOpen = false }
-        return
+    if (!wanted && status != null) LaunchedEffect(status) { status.cardOpen = false }
+    // until then, and while it folds away, it keeps what it last said rather than going blank first
+    val lastMarks = remember { arrayOf(marks) }
+    if (marks.isNotEmpty()) lastMarks[0] = marks
+    val drawnMarks = if (wanted) marks else lastMarks[0]
+    // it opens out and folds away rather than popping in, so what sits beside it moves smoothly (the user, 6 Dec)
+    AnimatedVisibility(
+        visible = shown,
+        modifier = modifier,
+        enter = expandHorizontally(expandFrom = if (marksFirst) Alignment.End else Alignment.Start) + fadeIn(),
+        exit = shrinkHorizontally(shrinkTowards = if (marksFirst) Alignment.End else Alignment.Start) + fadeOut(),
+    ) {
+        BudContent(status, drawnMarks, refreshing, refreshingDescription, marksFirst)
     }
+}
+
+@Composable
+private fun BudContent(
+    status: BudStatus?,
+    marks: List<ServerMark>,
+    refreshing: Boolean,
+    refreshingDescription: String?,
+    marksFirst: Boolean,
+) {
     val underWay = refreshing || marks.any { !it.decided }
     val breath = rememberBreath(running = underWay)
     val description = if (marks.isEmpty()) refreshingDescription else stringResource(Res.string.status_bud)
-    Box(modifier) {
+    Box {
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
@@ -170,6 +203,7 @@ fun StatusBud(
                 .heightIn(min = 48.dp)
                 .widthIn(min = 48.dp)
                 .padding(horizontal = 8.dp)
+                .animateContentSize()
                 .semantics { description?.let { contentDescription = it } },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
