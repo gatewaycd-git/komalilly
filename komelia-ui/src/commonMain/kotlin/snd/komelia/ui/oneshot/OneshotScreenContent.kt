@@ -152,7 +152,7 @@ fun OneshotToolBar(
             // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
             modifier = Modifier.weight(1f).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
         )
-        // fork: the bud and its marks, just before the menu on the pages under the top level (the user, 6 Dec)
+        // fork: the bud and its marks, just before the menu on the pages under the top level (the user, 5 Dec)
         StatusBud(marksFirst = true)
         ToolbarOneshotActions(series, book, bookMenuActions)
     }

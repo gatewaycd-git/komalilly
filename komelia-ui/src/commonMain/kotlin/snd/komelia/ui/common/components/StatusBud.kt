@@ -144,7 +144,7 @@ fun currentBudStatus(): BudStatus? = LocalBudStatus.current ?: LocalRootBudStatu
 
 /**
  * The bud with its marks: beside the title on the top-level screens, just before the ⋮ menu on the pages under them
- * (the user, 6 Dec). Breathes while something is under way ([refreshing], or a server being asked again); stands
+ * (the user, 5 Dec). Breathes while something is under way ([refreshing], or a server being asked again); stands
  * still once all that is left is decided. Not there at all while there's nothing to say. Tapped, it opens the card;
  * tapped again, closes it.
  */
@@ -170,7 +170,7 @@ fun StatusBud(
     // it folds away only once nothing has been going on for a moment: a server whose state is being worked out
     // again for an instant (another one coming back) doesn't make it fold away and open straight back up
     // on a page just put up it starts folded and opens out once the page has settled, rather than being there
-    // already as the page fades in (the user, 6 Dec)
+    // already as the page fades in (the user, 5 Dec)
     var shown by remember { mutableStateOf(false) }
     val settled = remember { booleanArrayOf(false) }
     LaunchedEffect(wanted) {
@@ -186,7 +186,7 @@ fun StatusBud(
     val lastMarks = remember { arrayOf(marks) }
     if (marks.isNotEmpty()) lastMarks[0] = marks
     val drawnMarks = if (wanted) marks else lastMarks[0]
-    // it opens out and folds away rather than popping in, so what sits beside it moves smoothly (the user, 6 Dec)
+    // it opens out and folds away rather than popping in, so what sits beside it moves smoothly (the user, 5 Dec)
     AnimatedVisibility(
         visible = shown,
         modifier = modifier,
@@ -225,7 +225,7 @@ private fun BudContent(
             horizontalArrangement = Arrangement.Center,
         ) {
             // a soft pill in the first server's colour behind the bud and its marks, so they catch the eye without
-            // shouting (the user, 6 Dec); none for a refresh alone, which is no trouble
+            // shouting (the user, 5 Dec); none for a refresh alone, which is no trouble
             val pill = marks.firstOrNull()?.let { Color(it.colour).copy(alpha = PILL_ALPHA) } ?: Color.Transparent
             // the marks pulled in on the bud's stem side leave their room at the pill's end: taken off its padding
             val pulledIn = !marksFirst && marks.isNotEmpty()
@@ -239,7 +239,7 @@ private fun BudContent(
                 val stack: @Composable () -> Unit = {
                     if (marks.isNotEmpty()) MarkStack(marks, breath.takeIf { underWay })
                 }
-                // beside the title the marks follow the bud; beside the menu they come before it (the user, 6 Dec)
+                // beside the title the marks follow the bud; beside the menu they come before it (the user, 5 Dec)
                 // the bud's drawing leaves room either side of it already: the marks sit right against it
                 if (marksFirst) stack()
                 BreathingMark(breath = breath, size = 22.dp, contentDescription = null)
@@ -273,7 +273,7 @@ private fun MarkStack(marks: List<ServerMark>, breath: Breath?) {
 
 /**
  * The server's colour in the shape of its issue, on a thin dark edge (see [markVector]). With a [breath] it breathes
- * brighter than it rests, never dimmer (the user, 6 Dec): a lighter copy of its colour swells over it and fades back.
+ * brighter than it rests, never dimmer (the user, 5 Dec): a lighter copy of its colour swells over it and fades back.
  */
 @Composable
 fun MarkIcon(mark: ServerMark, size: Dp, breath: Breath? = null) {

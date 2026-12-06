@@ -51,7 +51,7 @@ fun ListScreenHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            // fork: the bud and its marks, just before the menu (the user, 6 Dec)
+            // fork: the bud and its marks, just before the menu (the user, 5 Dec)
             StatusBud(marksFirst = true)
             actions()
         }
