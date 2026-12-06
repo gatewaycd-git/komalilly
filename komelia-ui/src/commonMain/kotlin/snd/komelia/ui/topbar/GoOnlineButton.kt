@@ -3,8 +3,6 @@ package snd.komelia.ui.topbar
 
 import snd.komelia.ui.LocalTheme
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting_short
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting_with_downloads
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -119,7 +117,7 @@ fun StillUnreachableText(modifier: Modifier = Modifier) {
 }
 
 /**
- * Desktop top bar counterpart of [ServerDownBanner]: shown while online and the server is down. Clickable
+ * Desktop top bar: shown while online and the server is down. Clickable
  * ("Go offline") only when offline mode is available.
  */
 @Composable
@@ -159,85 +157,7 @@ fun ServerDownButton(
 private fun showingDownloadsText(severalServers: Boolean) =
     if (severalServers) Res.string.heartbeat_showing_downloads_several else Res.string.heartbeat_showing_downloads
 
-/**
- * Persistent bar above the mobile bottom navigation while online and the server is down, so dismissing the
- * "Can't reach the server" dialog doesn't leave the user without a way to go offline. Disappears as soon as
- * the server answers again.
- */
-@Composable
-fun ServerDownBanner(
-    canGoOffline: Boolean,
-    showingDownloads: Boolean,
-    severalServers: Boolean,
-    onGoOffline: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .heightIn(min = 48.dp)
-            .padding(start = 16.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            Icons.Default.SyncProblem,
-            null,
-            Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.onErrorContainer
-        )
-        Text(
-            text = stringResource(
-                if (showingDownloads) showingDownloadsText(severalServers)
-                else Res.string.heartbeat_waiting
-            ),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.weight(1f),
-        )
-        if (canGoOffline && !showingDownloads) {
-            TextButton(
-                onClick = onGoOffline,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
-            ) {
-                Text(stringResource(Res.string.heartbeat_go_offline_options))
-            }
-        }
-    }
-}
-
-/**
- * Mobile: quiet amber bar while a server check failed but the timeout hasn't passed, so slow or failing pages
- * don't look like a hang. Says what happens next; replaced by [ServerDownBanner] if the server stays down.
- */
-@Composable
-fun ReconnectingBanner(switchesToDownloads: Boolean) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(LocalTheme.current.colors.warning)
-            .heightIn(min = 40.dp)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        CircularProgressIndicator(
-            strokeWidth = 2.dp,
-            color = LocalTheme.current.colors.onWarning,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            stringResource(
-                if (switchesToDownloads) Res.string.heartbeat_reconnecting_with_downloads
-                else Res.string.heartbeat_reconnecting
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            color = LocalTheme.current.colors.onWarning,
-        )
-    }
-}
-
-/** Desktop top bar counterpart of [ReconnectingBanner]. */
+/** Desktop top bar: a server check failed and it is being asked again (before the timeout decides it). */
 @Composable
 fun ReconnectingChip(modifier: Modifier = Modifier) {
     Row(

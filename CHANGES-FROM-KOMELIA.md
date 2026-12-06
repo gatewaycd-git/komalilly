@@ -5,6 +5,16 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The bud says how the servers are doing, in place of the bars at the bottom** (`StatusBud`, `ServerMarks`,
+  `MainScreen`, `MainScreenViewModel`, `HomeContent`; tested in `ServerMarksTest`): on phones the amber "Server not
+  responding · retrying" bar, the red "Can't reach the server" bar and the amber bar naming servers that don't answer
+  are gone. Beside the lily bud on the top bar there is now a small mark for each server with something going on, in
+  that server's colour, its icon saying what: asking again (sync), wants a sign-in (key), can't be reached (cloud with
+  a slash); up to three stacked, a fourth and more as "+N". The bud breathes while anything is under way and stands
+  still once all that's left is decided. Tapping the bud opens a card naming each server with what can be done (Try
+  now, Sign in, Try again, Go offline…); tapping it again closes it. When a server is decided unreachable a message
+  rises above the navigation with its coloured mark and Details (opens the card), and goes by itself after five
+  seconds; several at once share one message. The "Offline · Go online" bar stays.
 - **A library on the device read back with one missing exclusion** (`ExposedOfflineLibraryRepository`; tested in
   `KomgaCopyCheckTest`): a library with no excluded folders came out of the database with a list holding one missing
   value instead of an empty list, which broke anything that writes the library out. It reads back with none now.
@@ -17,7 +27,7 @@ automated tests, they are named. These are the changes made leading up to versio
   server in the background: Home is brought up to date in place, with a small lily bud breathing beside its title
   meanwhile. A server that doesn't answer leaves Home as it is, no error page: the server check switches to the
   downloads as before, and the app goes back online by itself when the server answers, as the start-up switch did. A
-  refused sign-in gets the usual "Sign in again" bar. Signing out forgets that server's file entry. Not used offline.
+  refused sign-in gets the bud's key mark, with Sign in on its card. Signing out forgets that server's file entry. Not used offline.
 - **The start carries on the splash's bud instead of spinners** (`StartupWaitingContent`, `BreathingMark`,
   `SplashBud`, `SplashIconCapture`, `MainActivity`, `MainView`; tested in `StartupWaitStageTest`,
   `LoginViewModelTest`): as Android's splash closes (Android 12 and later) the app keeps the splash's own icon picture,

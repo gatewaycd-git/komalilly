@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.filterNotNull
 import snd.komelia.ui.heartbeat.GoOnline
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
+import snd.komelia.ui.heartbeat.ServerMark
+import snd.komelia.ui.heartbeat.serverMarks
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.tasks.OfflineTaskEmitter
@@ -51,7 +53,6 @@ import snd.komelia.ui.readlist.ReadListScreen
 import snd.komelia.ui.series.SeriesScreen
 import snd.komelia.ui.topbar.NotificationsState
 import snd.komelia.ui.topbar.SearchBarState
-import snd.komelia.ui.topbar.ServersInTrouble
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.sse.KomgaEvent
@@ -135,53 +136,20 @@ class MainScreenViewModel(
             }.toMap()
         }.stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
 
-    /** Servers to name in the amber bar: not answering (the one shown too, while the app goes on without it). */
-    private val shownDownButOthersAnswer = combine(
-        serverHeartbeat?.state?.map { it.serverDown } ?: flowOf(false),
-        serverConnections?.othersAnswer ?: flowOf(false),
-    ) { down, othersAnswer -> down && othersAnswer }
     /** The server shown refuses the sign-in: it has to be renewed. */
     val shownNeedsSignIn: StateFlow<Boolean> =
         (serverHeartbeat?.state?.map { it.signInNeeded } ?: flowOf(false))
             .stateIn(screenModelScope, SharingStarted.Eagerly, false)
 
-    /** The bar names the server shown among those in trouble, instead of the bars for a single server. */
-    val barNamesServers: StateFlow<Boolean> =
-        combine(shownDownButOthersAnswer, shownNeedsSignIn) { down, signIn -> down || signIn }
-            .stateIn(screenModelScope, SharingStarted.Eagerly, false)
-
     private val savedServerStates: StateFlow<List<OfflineMediaServer>> =
         savedServers?.all ?: MutableStateFlow(emptyList())
-    val serversInTrouble: StateFlow<ServersInTrouble> = combine(
-        serverConnections?.troubles ?: flowOf(emptyMap()),
-        savedServerStates,
-        combine(shownDownButOthersAnswer, shownNeedsSignIn) { down, signIn -> down to signIn },
-        this.serverUrl,
-    ) { troubles, saved, (shownDown, shownSignIn), shown ->
-        fun name(url: String) =
-            saved.firstOrNull { it.url == url }?.name ?: url.substringAfter("://").substringBefore("/")
-        ServersInTrouble(
-            notAnswering = listOfNotNull(shown.takeIf { shownDown }).plus(
-                troubles.filterValues { it == ServerConnection.Trouble.NOT_ANSWERING }.keys
-            ).map { name(it) }.sorted(),
-            signInAgain = listOfNotNull(shown.takeIf { shownSignIn }).plus(
-                troubles.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
-            ).map { name(it) }.sorted(),
-        )
-    }.stateIn(screenModelScope, SharingStarted.Eagerly, ServersInTrouble())
 
-    /** "Sign in" on the bar: the first server whose sign-in ran out. */
-    private fun serverToSignInTo(): OfflineMediaServer? {
-        val others = serverTroubles.value.filterValues { it == ServerConnection.Trouble.SIGN_IN_AGAIN }.keys
-        val urls = if (shownNeedsSignIn.value) others + serverUrl.value else others
-        return savedServerStates.value.filter { it.url in urls }.minByOrNull { it.name ?: it.url }
-    }
-
-    /** "Sign in" on the bar: the form with that server's address filled in. */
-    fun signInAgain() = signInAgain(serverToSignInTo())
-
-    /** "Sign in again" beside a server's name in the desktop sidebar. */
-    fun signInAgainTo(url: String) = signInAgain(savedServerStates.value.firstOrNull { it.url == url })
+    /**
+     * "Sign in again" beside a server's name in the desktop sidebar, and on the bud's card. A server not among the
+     * saved ones (none should be) still opens the form, with its address filled in.
+     */
+    fun signInAgainTo(url: String) =
+        signInAgain(savedServerStates.value.firstOrNull { it.url == url } ?: OfflineMediaServer(url = url))
 
     private fun signInAgain(server: OfflineMediaServer?) {
         if (server == null) return
@@ -217,6 +185,17 @@ class MainScreenViewModel(
             else -> others
         }
     }.stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** fork: the bud's marks, one per server with something going on (see [serverMarks]). */
+    val serverMarks: StateFlow<List<ServerMark>> = combine(
+        this.serverUrl,
+        serverHeartbeat?.state ?: flowOf(null),
+        serverTroubles,
+        savedServerStates,
+        offlineSettingsRepository?.getOfflineMode() ?: flowOf(false),
+    ) { shown, state, others, saved, offline -> serverMarks(shown, state, others, saved, offline) }
+        .distinctUntilChanged()
+        .stateIn(screenModelScope, SharingStarted.Eagerly, emptyList())
 
     /** The desktop sidebar: whether it is shown (in a wide window), and what is folded in it. */
     val sidebarOpen = settingsRepository.getSidebarOpen()

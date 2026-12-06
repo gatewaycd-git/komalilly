@@ -4,11 +4,13 @@ package snd.komelia.ui
 import snd.komelia.ui.login.FadeInFromBud
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import snd.komelia.ui.common.components.StartupMark
+import snd.komelia.ui.common.components.BudStatus
+import snd.komelia.ui.common.components.LocalBudStatus
+import snd.komelia.ui.common.components.StatusMessage
 import snd.komelia.ui.library.LocalSelectLibraries
 import snd.komelia.ui.library.libraryScreen
 import snd.komelia.ui.library.LibraryKinds
 import snd.komelia.ui.library.LocalLibraryKinds
-import snd.komelia.ui.topbar.ReconnectingBanner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import snd.komelia.ui.LocalWindowHeight
@@ -104,9 +106,6 @@ import snd.komelia.ui.topbar.AppBar
 import snd.komelia.ui.topbar.LibrariesNavBarContent
 import snd.komelia.ui.topbar.NavBarContent
 import snd.komelia.ui.topbar.OfflineBanner
-import snd.komelia.ui.topbar.ServerDownBanner
-import snd.komelia.ui.topbar.ServersInTrouble
-import snd.komelia.ui.topbar.ServersInTroubleBar
 import snd.komelia.ui.topbar.SidebarState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -289,33 +288,20 @@ class MainScreen(
         // fork: in a short window (a phone on its side) the buttons go down the left edge as a rail; along the
         // bottom they took a fifth of the height and left a strip one cover tall
         val railNavigation = LocalWindowHeight.current == COMPACT
+        val budStatus = rememberBudStatus(vm)
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             bottomBar = {
                 Column {
                     // the top bar isn't shown on mobile, so the manual "Go online" action lives here
-                    if (vm.isOffline.collectAsState().value) {
-                        if (vm.showGoOnline.collectAsState().value) OfflineBanner(
-                            isChecking = vm.isCheckingServer.collectAsState().value,
-                            serverReachable = vm.serverReachable.collectAsState().value,
-                            stillUnreachable = vm.stillUnreachable.collectAsState().value,
-                            onGoOnline = vm::goOnline,
-                        )
-                    } else if (vm.barNamesServers.collectAsState().value) {
-                        ServersInTroubleBanner(vm)
-                    } else if (vm.reconnecting.collectAsState().value) {
-                        ReconnectingBanner(
-                            switchesToDownloads = vm.canGoOffline.collectAsState().value &&
-                                    vm.autoOffline.collectAsState().value
-                        )
-                    } else if (vm.serverDown.collectAsState().value) {
-                        ServerDownBanner(
-                            canGoOffline = vm.canGoOffline.collectAsState().value,
-                            showingDownloads = vm.showingDownloads.collectAsState().value,
-                            severalServers = vm.signedInServers.collectAsState().value.size > 1,
-                            onGoOffline = vm::showOfflineOffer,
-                        )
-                    } else ServersInTroubleBanner(vm)
+                    // fork: the servers' state is the bud's (marks on every top bar, a message once decided); only
+                    // offline mode, the user's own choice, keeps its bar with Go online
+                    if (vm.isOffline.collectAsState().value && vm.showGoOnline.collectAsState().value) OfflineBanner(
+                        isChecking = vm.isCheckingServer.collectAsState().value,
+                        serverReachable = vm.serverReachable.collectAsState().value,
+                        stillUnreachable = vm.stillUnreachable.collectAsState().value,
+                        onGoOnline = vm::goOnline,
+                    )
                     if (railNavigation) {
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
                     } else {
@@ -358,27 +344,29 @@ class MainScreen(
                             )
                             .consumeWindowInsets(paddingValues)
                     ) {
-                        Row {
-                            if (railNavigation) SideNavigationRail(navigator, vm)
-                            Box(Modifier.weight(1f)) { CurrentScreen() }
+                        CompositionLocalProvider(LocalBudStatus provides budStatus) {
+                            Row {
+                                if (railNavigation) SideNavigationRail(navigator, vm)
+                                Box(Modifier.weight(1f)) { CurrentScreen() }
+                            }
                         }
+                        StatusMessage(budStatus, Modifier.align(Alignment.BottomCenter))
                     }
                 }
             )
         }
     }
 
-    /** Names the servers that don't answer while another does, so it's clear why their books are greyed out. */
+    /** fork: the servers' state for the bud on every top bar, and what its card can do about it. */
     @Composable
-    private fun ServersInTroubleBanner(vm: MainScreenViewModel) {
-        val servers = vm.serversInTrouble.collectAsState().value
-        var dismissed by remember { mutableStateOf<ServersInTrouble?>(null) }
-        if (servers.isEmpty || servers == dismissed) return
-        ServersInTroubleBar(
-            servers = servers,
-            onTryAgain = vm.askServersAgain,
-            onSignIn = vm::signInAgain,
-            onDismiss = { dismissed = servers },
+    private fun rememberBudStatus(vm: MainScreenViewModel) = remember(vm) {
+        BudStatus(
+            marks = vm.serverMarks,
+            showingDownloads = vm.showingDownloads,
+            canGoOffline = vm.canGoOffline,
+            tryNow = vm.askServersAgain,
+            signIn = vm::signInAgainTo,
+            goOffline = vm::showOfflineOffer,
         )
     }
 

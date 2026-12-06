@@ -191,7 +191,7 @@ fun BreathingMark(
  * Fades with the breath, never changing size (growing and shrinking was jarring). Read while drawing only: the mark
  * is drawn again each frame, nothing around it is laid out again.
  */
-private fun Modifier.breathing(breath: Breath): Modifier = graphicsLayer { alpha = 0.45f + 0.55f * breath.level }
+internal fun Modifier.breathing(breath: Breath): Modifier = graphicsLayer { alpha = 0.45f + 0.55f * breath.level }
 
 /**
  * fork: the splash's own icon as it closed, kept by the Android app: a mask (the bud opaque, the rest clear), and how

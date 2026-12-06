@@ -12,8 +12,7 @@ import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalDownloadedSeriesCounts
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_refreshing
-import snd.komelia.ui.common.components.BreathingMark
-import snd.komelia.ui.common.components.rememberBreath
+import snd.komelia.ui.common.components.StatusBud
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -409,15 +408,9 @@ private fun HomeTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            // fork: shown from what was kept the last time, asking the server for what's there now
-            if (refreshing) {
-                Spacer(Modifier.width(8.dp))
-                BreathingMark(
-                    breath = rememberBreath(),
-                    size = 22.dp,
-                    contentDescription = stringResource(Res.string.home_refreshing),
-                )
-            }
+            // fork: the bud beside the title: breathing while Home asks the server for what's there now (shown from
+            // what was kept the last time), with a mark for each server with something going on
+            StatusBud(refreshing = refreshing, refreshingDescription = stringResource(Res.string.home_refreshing))
         }
     }
     val chips: @Composable () -> Unit = {
