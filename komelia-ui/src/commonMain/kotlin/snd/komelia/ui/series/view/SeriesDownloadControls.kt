@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import snd.komelia.ui.common.components.RoundIconButton
+import snd.komelia.ui.common.components.LocalFilesInfoButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -133,6 +134,8 @@ fun SeriesDownloadControls(
             modifier = if (phone) Modifier.fillMaxWidth() else Modifier,
         ) {
             if (phone) Box(Modifier.weight(1f)) { leading() } else leading()
+            // fork (the user, 6 Dec): a local series has no Download menu; an (i) says why it can't be deleted here
+            if (isLocalLibrary(series.libraryId)) LocalFilesInfoButton()
             if (canDownload || canDelete) {
                 var menuOpen by remember { mutableStateOf(false) }
                 val allDownloaded = downloaded >= series.booksCount

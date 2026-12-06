@@ -63,6 +63,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Delete
 import snd.komelia.ui.common.components.RoundIconButton
+import snd.komelia.ui.common.components.LocalFilesInfoButton
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
@@ -389,7 +390,10 @@ internal fun BookMainInfo(
                     DownloadButton(book, onDownload)
                 }
             }
-            if (offlineAvailable && book.downloaded && !isLocalLibrary(book.libraryId)) {
+            if (isLocalLibrary(book.libraryId)) {
+                // fork (the user, 6 Dec): where Delete would be, why there is none
+                LocalFilesInfoButton()
+            } else if (offlineAvailable && book.downloaded) {
                 DeleteDownloadedButton(book, onDownloadDelete)
             }
             // Find details beside Download, in plain sight (also in the book menu)

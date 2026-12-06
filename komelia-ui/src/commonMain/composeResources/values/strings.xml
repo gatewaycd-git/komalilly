@@ -1994,6 +1994,9 @@
     <string name="accounts_removed">%1$s removed.</string>
     <string name="accounts_removed_kept">%1$s removed. Its downloads are local libraries now, in %2$s.</string>
     <string name="dialog_close">Close</string>
+    <string name="local_files_info_label">Why there’s no delete</string>
+    <string name="local_files_info_title">Your files stay yours</string>
+    <string name="local_files_info_body">This is a local library: Komalilly reads its books where they are and never deletes them, so there’s no delete button. To take a book or series out, delete or move it with your file manager; after the next rescan it shows as no longer there. To hide the whole library, switch it off in Accounts &amp; libraries; removing it there takes it out of Komalilly and leaves every file where it is.</string>
     <string name="accounts_sign_in_ran_out">Its sign-in has run out</string>
     <string name="accounts_try_again">Try again</string>
     <string name="accounts_plain_http">Allow plain http for this server</string>

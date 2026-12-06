@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A local library's books say why they can't be deleted** (`LocalFilesInfoButton`, `BookScreenContent`,
+  `SeriesDownloadControls`). Where a download's delete button is, a local library's book and series pages have an
+  (i): Komalilly never deletes your files, so to take a book or series out you delete or move it with a file manager
+  (the next rescan shows it as gone), and a whole library can be switched off or removed in Accounts & libraries with
+  its files left where they are.
 - **Folders say what they are, in their own .komalilly folder** (`FolderMarkers`, `LocalSidecars`,
   `DownloadSidecars`, `LocalLibraries`, `ServerRemoval`, `KeptLibraries`, `BookDeleteFilesAction`,
   `AddLocalLibraryFlow`, `AccountsLibrariesScreen`, `LocalLibraryGroupCards`; tested in `FolderMarkersTest`,
