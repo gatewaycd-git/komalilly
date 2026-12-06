@@ -5,6 +5,12 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Typing an address with http:// in one go keeps every character** (`TextFields`: both address fields).
+  The field took the typed scheme off its text at once, and its value came back from the screen a frame late, so
+  the text was rewritten under the keyboard and keys on their way were lost ("http://192..." gave "12...").
+  The field now keeps its own text: a scheme typed or pasted at the start stays in it (the scheme button hides
+  meanwhile) and moves into the button when the field is left; the scheme typed is the one used; only a scheme at
+  the start is taken off, not one later in the address.
 - **Colour correction stays above the navigation bar** (`ColorCorrectionScreen`). On Android 8 and 12, with the
   three-button bar, the bottom of the curve and its end point were under the buttons and could not be dragged.
 - **Accounts & libraries fits a phone on its side** (`SettingsScreenContainer`). The Add button and its note,

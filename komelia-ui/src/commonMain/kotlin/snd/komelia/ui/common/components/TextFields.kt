@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -63,7 +64,9 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -198,7 +201,98 @@ fun NoPaddingTextField(
     }
 }
 
-val httpRegex = "https?://".toRegex()
+/** fork (6 Dec): only a scheme at the start is taken off (as typed or pasted, any case, more than one too) */
+private val leadingScheme = "^\\s*(?:(https?)://)+".toRegex(RegexOption.IGNORE_CASE)
+
+/** [value] without the scheme at its start. */
+internal fun withoutScheme(value: String): String = value.replaceFirst(leadingScheme, "")
+
+/**
+ * fork (6 Dec): what an edit of an address field becomes: the scheme typed or pasted at its start, if any (true for
+ * https), and the edit without it, its cursor moved back by what was taken off.
+ */
+internal fun takeOffScheme(edit: TextFieldValue): Pair<Boolean?, TextFieldValue> {
+    val match = leadingScheme.find(edit.text) ?: return null to edit
+    val cut = match.range.last + 1
+    val https = match.groupValues[1].equals("https", ignoreCase = true)
+    fun moved(index: Int) = (index - cut).coerceAtLeast(0)
+    return https to TextFieldValue(
+        text = edit.text.substring(cut),
+        selection = TextRange(moved(edit.selection.start), moved(edit.selection.end)),
+    )
+}
+
+/**
+ * fork (6 Dec): the text of an address field, kept by the field itself. Upstream showed its value with the scheme
+ * taken off, rewriting the text as "http://" was typed. That value also goes up to the screen and comes back a frame
+ * later, so the field was handed its old text again. Each rewrite under the keyboard restarted it, and keys still on
+ * their way were lost: "http://192..." typed in one go gave "12...", "https://komga..." gave "kga...".
+ * Now the text is never rewritten while it is typed in: a scheme typed or pasted at the start stays in it (the scheme
+ * button hides meanwhile, see [hasOwnScheme]) and moves into the button when the field is left ([settle]). The value
+ * sent is always one scheme plus the rest. An address handed in is taken only when it is new: not one this field
+ * sent (those come back late, one by one or only the last); the cursor then goes to its end.
+ */
+internal class AddressEdit(initial: String) {
+    var field by mutableStateOf(TextFieldValue(withoutScheme(initial), TextRange(withoutScheme(initial).length)))
+        private set
+    private var seen = initial
+    private val sent = ArrayDeque<String>()
+
+    /** Whether the text starts with a scheme of its own (typed or pasted, not settled yet). */
+    val hasOwnScheme: Boolean get() = takeOffScheme(this.field).first != null
+
+    fun shownFor(value: String): TextFieldValue {
+        if (value != seen) {
+            seen = value
+            val echo = sent.indexOf(value)
+            if (echo >= 0) {
+                repeat(echo + 1) { sent.removeFirst() }
+            } else {
+                sent.clear()
+                val text = withoutScheme(value)
+                if (text != withoutScheme(field.text)) field = TextFieldValue(text, TextRange(text.length))
+            }
+        }
+        return field
+    }
+
+    /** The value for [edit]: the scheme typed at its start, else [scheme], and the rest. */
+    fun edited(edit: TextFieldValue, scheme: String): String {
+        field = edit
+        val (typedHttps, rest) = takeOffScheme(edit)
+        val newScheme = when (typedHttps) {
+            null -> scheme
+            true -> "https://"
+            false -> "http://"
+        }
+        return (newScheme + rest.text).also {
+            sent.addLast(it)
+            if (sent.size > MAX_UNANSWERED_EDITS) sent.removeFirst()
+        }
+    }
+
+    /** The field was left: a scheme of its own moves into the button (the value already has it). */
+    fun settle() {
+        val (typedHttps, rest) = takeOffScheme(field)
+        if (typedHttps != null) field = rest
+    }
+}
+
+private const val MAX_UNANSWERED_EDITS = 64
+
+/** An address field's [AddressEdit], with the text to show for [value] and what to do with an edit. */
+@Composable
+private fun rememberAddressEdit(
+    value: String,
+    scheme: String,
+    onValueChange: (String) -> Unit,
+): Triple<AddressEdit, TextFieldValue, (TextFieldValue) -> Unit> {
+    val edit = remember { AddressEdit(value) }
+    val currentScheme by rememberUpdatedState(scheme)
+    val onChange by rememberUpdatedState(onValueChange)
+    val onEdit: (TextFieldValue) -> Unit = remember(edit) { { onChange(edit.edited(it, currentScheme)) } }
+    return Triple(edit, edit.shownFor(value), onEdit)
+}
 
 @Composable
 fun HttpTextField(
@@ -212,18 +306,18 @@ fun HttpTextField(
     singleLine: Boolean = false,
     shape: Shape = OutlinedTextFieldDefaults.shape,
 ) {
-    val strippedValue by remember(value) { mutableStateOf(value.replace(httpRegex, "")) }
     var isHttps by remember(value) { mutableStateOf(value.startsWith("https://")) }
     val httpText = if (isHttps) "https://" else "http://"
     val interactionSource = remember { MutableInteractionSource() }
+    val (edit, shown, onEdit) = rememberAddressEdit(value, httpText, onValueChange)
+    val strippedValue = withoutScheme(shown.text)
     TextField(
-        value = strippedValue,
-        onValueChange = {
-            onValueChange(httpText + it.replace(httpRegex, ""))
-        },
-        modifier = modifier,
+        value = shown,
+        onValueChange = onEdit,
+        modifier = modifier.onFocusChanged { if (!it.isFocused) edit.settle() },
         prefix = {
-            HttpPrefixButton(
+            // fork: a scheme typed at the start shows in the text until the field is left
+            if (!edit.hasOwnScheme) HttpPrefixButton(
                 httpText = httpText,
                 https = isHttps,
                 onHttpsChange = {
@@ -257,21 +351,21 @@ fun OutlinedHttpTextField(
     /** fork: http:// shows in red with an open lock, as unencrypted (the sign-in form) */
     warnInsecure: Boolean = false,
 ) {
-    val strippedValue by remember(value) { mutableStateOf(value.replace(httpRegex, "")) }
     var isHttps by remember(value, defaultHttps) {
         mutableStateOf(value.startsWith("https://") || (!value.startsWith("http://") && defaultHttps))
     }
     val httpText = if (isHttps) "https://" else "http://"
     val interactionSource = remember { MutableInteractionSource() }
+    val (edit, shown, onEdit) = rememberAddressEdit(value, httpText, onValueChange)
+    val strippedValue = withoutScheme(shown.text)
 
     OutlinedTextField(
-        value = strippedValue,
-        onValueChange = {
-            onValueChange(httpText + it.replace(httpRegex, ""))
-        },
-        modifier = modifier,
+        value = shown,
+        onValueChange = onEdit,
+        modifier = modifier.onFocusChanged { if (!it.isFocused) edit.settle() },
         prefix = {
-            HttpPrefixButton(
+            // fork: a scheme typed at the start shows in the text until the field is left
+            if (!edit.hasOwnScheme) HttpPrefixButton(
                 httpText = httpText,
                 https = isHttps,
                 warnInsecure = warnInsecure,
