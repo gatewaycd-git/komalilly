@@ -393,6 +393,10 @@
     <string name="book_delete_confirm_title">Delete downloaded book</string>
     <string name="book_delete_confirm_body">Book %1$s will be removed from this device</string>
     <string name="book_bulk_delete_confirm_title">Delete downloaded books</string>
+    <plurals name="bulk_delete_local_left_out">
+        <item quantity="one">%1$d selected from a local library stays: Komalilly never deletes your files.</item>
+        <item quantity="other">%1$d selected from local libraries stay: Komalilly never deletes your files.</item>
+    </plurals>
     <plurals name="book_bulk_delete_confirm_body">
         <item quantity="one">Book %1$s will be removed from this device</item>
         <item quantity="other">%1$s books and their files will be removed from this device</item>

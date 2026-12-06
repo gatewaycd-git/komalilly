@@ -194,7 +194,8 @@ fun OneshotActionsMenu(
             if (deleteIsHovered.value) Modifier.background(MaterialTheme.colorScheme.errorContainer)
             else Modifier
 
-        if (isOffline) {
+        // fork: a local library's one-shot is its own file: nothing downloaded to delete
+        if (isOffline && !isLocalLibrary(book.libraryId)) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.book_delete_downloaded)) },
                 onClick = { showDeleteDownloadedDialog = true },

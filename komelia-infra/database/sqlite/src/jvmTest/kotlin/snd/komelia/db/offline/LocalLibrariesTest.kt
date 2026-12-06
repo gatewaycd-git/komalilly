@@ -15,6 +15,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -126,6 +127,31 @@ class LocalLibrariesTest {
         assertNull(runBlocking { repos.localLibraryRepository.find(id) })
         assertNull(runBlocking { repos.libraryRepository.find(id) })
         assertEquals(before, comics.walkTopDown().map { it.relativeTo(comics).path }.toSet())
+    }
+
+    @Test
+    fun askingToDeleteALocalLibrarysBooksAsDownloadsChangesNothing() {
+        cbz(comics.resolve("Bone/Bone 01.cbz"))
+        cbz(comics.resolve("Bone/Bone 02.cbz"))
+        val id = assertIs<AddResult.Added>(add(comics)).libraryId
+        scannedSeries(id)
+        val files = comics.walkTopDown().filter { it.isFile }.map { it.relativeTo(comics).path }.toSet()
+        val series = runBlocking { repos.seriesRepository.findAllByLibraryId(id) }.single()
+        val books = runBlocking { repos.bookRepository.findAll(series.id) }
+
+        runBlocking {
+            // what "Delete downloaded" asks for, from a book, a series and a library
+            books.forEach { env.offline.taskEmitter.deleteBook(it.id) }
+            env.offline.taskEmitter.deleteSeries(series.id)
+            env.offline.taskEmitter.deleteLibrary(id)
+            delay(1_000) // the tasks would have run by now
+        }
+
+        assertEquals(files, comics.walkTopDown().filter { it.isFile }.map { it.relativeTo(comics).path }.toSet())
+        val left = runBlocking { repos.bookRepository.findAll(series.id) }
+        assertEquals(books.map { it.id }.toSet(), left.map { it.id }.toSet())
+        assertEquals(setOf("Bone"), scannedSeries(id))
+        assertNotNull(runBlocking { repos.libraryRepository.find(id) })
     }
 
     // folders of libraries

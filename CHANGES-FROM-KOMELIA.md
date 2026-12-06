@@ -5,6 +5,13 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Selecting books never offers to delete a local library's** (`BookBulkActions`, `SeriesBulkActions`,
+  `OneshotActionsMenu`, `TaskHandler`; tested in `LocalLibrariesTest`). Selecting a local library's books or series
+  (a long press) offered Delete downloaded, and offline so did a local one-shot's menu: the files were safe (deleting
+  files already refused anything in a local library), but the books, their reading progress in the app and their
+  series left Komalilly until the next scan. Now only real downloads are offered and deleted; a selection mixing both
+  deletes the downloads and its confirmation says how many local ones stay. Deleting a book, series or library as a
+  download is also refused by the task itself when it is in a local library.
 - **A local library's books say why they can't be deleted** (`LocalFilesInfoButton`, `BookScreenContent`,
   `SeriesDownloadControls`). Where a download's delete button is, a local library's book and series pages have an
   (i): Komalilly never deletes your files, so to take a book or series out you delete or move it with a file manager

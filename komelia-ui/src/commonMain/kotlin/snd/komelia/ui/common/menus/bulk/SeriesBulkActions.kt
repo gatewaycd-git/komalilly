@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus.bulk
 
+import snd.komelia.ui.library.LocalLibraryKinds
+import snd.komga.client.library.KomgaLibraryId
 import snd.komelia.ui.common.isAdminOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -87,11 +89,11 @@ fun SeriesBulkActionDialogs(
             title = stringResource(Res.string.series_delete_confirm_title),
             body = pluralStringResource(
                 Res.plurals.series_bulk_delete_confirm_body,
-                state.series.size,
-                state.series.size
-            ),
+                state.notLocal.size,
+                state.notLocal.size
+            ) + leftOutNote(state.series.size - state.notLocal.size),
             onDialogConfirm = {
-                coroutineScope.launch { state.actions.deleteDownloaded(state.series) }
+                coroutineScope.launch { state.actions.deleteDownloaded(state.notLocal) }
                 state.showDeleteDownloadedDialog = false
             },
             onDialogDismiss = { state.showDeleteDownloadedDialog = false },
@@ -126,14 +128,14 @@ fun SeriesBulkActionDialogs(
     if (state.showDownloadDialog) {
         val bodyText = pluralStringResource(
             Res.plurals.series_bulk_download,
-            state.series.size,
-            if (state.series.size == 1) state.series.first().metadata.title
-            else state.series.size
+            state.notLocal.size,
+            if (state.notLocal.size == 1) state.notLocal.first().metadata.title
+            else state.notLocal.size
         )
         DownloadConfirmationDialog(
             body = bodyText,
             onConfirm = {
-                coroutineScope.launch { state.actions.download(state.series) }
+                coroutineScope.launch { state.actions.download(state.notLocal) }
             },
             onDismiss = { state.showDownloadDialog = false }
         )
@@ -152,9 +154,11 @@ fun rememberSeriesBulkActionsState(
     val isKomfEnabled = LocalKomfIntegration.current.collectAsState(false).value
     val offlineAvailable = LocalOfflineAvailable.current
     val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current
+    val localIds = LocalLibraryKinds.current.localIds
 
-    return remember(series, coroutineScope, isOffline, isAdmin, isKomfEnabled, findDetails) {
+    return remember(series, coroutineScope, isOffline, isAdmin, isKomfEnabled, findDetails, localIds) {
         SeriesBulkActionsState(
+            localIds = localIds,
             series = series,
             actions = factory.getSeriesBulkActions(),
             coroutineScope = coroutineScope,
@@ -177,7 +181,12 @@ data class SeriesBulkActionsState(
     private val offlineAvailable: Boolean,
     /** fork: Find details is part of this app (not the web app). */
     private val findDetails: Boolean = false,
+    /** fork: local libraries' series are their own files: never downloaded or deleted from here */
+    private val localIds: Set<KomgaLibraryId> = emptySet(),
 ) {
+    /** fork: the selected series that are a server's (downloadable, their downloads deletable) */
+    val notLocal = series.filter { it.libraryId !in localIds }
+
     var showAddToCollectionDialog by mutableStateOf(false)
     var showEditDialog by mutableStateOf(false)
 
@@ -219,7 +228,7 @@ data class SeriesBulkActionsState(
             )
         }
 
-        if (!isOffline && offlineAvailable) {
+        if (!isOffline && offlineAvailable && notLocal.isNotEmpty()) {
             add(
                 BulkActionButtonData(
                     description = Res.string.series_download,
@@ -229,7 +238,7 @@ data class SeriesBulkActionsState(
             )
         }
 
-        if (isOffline) {
+        if (isOffline && notLocal.isNotEmpty()) {
             add(
                 BulkActionButtonData(
                     description = Res.string.series_delete_downloaded,

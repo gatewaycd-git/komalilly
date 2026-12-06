@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus.bulk
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bulk_delete_local_left_out
+import snd.komelia.ui.library.LocalLibraryKinds
+import snd.komga.client.library.KomgaLibraryId
 import snd.komelia.ui.common.isAdminOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -72,12 +75,13 @@ fun BookBulkActionDialogs(state: BookBulkActionsState) {
     }
 
     if (state.showDeleteDownloadedDialog) {
-        val booksToDelete = remember(state.books) { state.books.filter { it.downloaded } }
+        val booksToDelete = state.deletable
+        // fork: a selection mixing downloads with local books says the local ones are left alone
         val textBody = pluralStringResource(
             Res.plurals.book_bulk_delete_confirm_body, booksToDelete.size,
             if (booksToDelete.size == 1) booksToDelete.first().metadata.title
             else booksToDelete.size
-        )
+        ) + leftOutNote(state.localCount)
 
         ConfirmationDialog(
             title = stringResource(Res.string.book_bulk_delete_confirm_title),
@@ -96,9 +100,9 @@ fun BookBulkActionDialogs(state: BookBulkActionsState) {
     if (state.showDownloadDialog) {
         val bodyText = pluralStringResource(
             Res.plurals.book_bulk_download_confirm,
-            state.books.size,
-            if (state.books.size == 1) state.books.first().metadata.title
-            else state.books.size
+            state.downloadable.size,
+            if (state.downloadable.size == 1) state.downloadable.first().metadata.title
+            else state.downloadable.size
 
         )
 
@@ -106,7 +110,7 @@ fun BookBulkActionDialogs(state: BookBulkActionsState) {
             body = bodyText,
             onConfirm = {
                 coroutineScope.launch {
-                    state.actions.download(state.books)
+                    state.actions.download(state.downloadable)
                 }
             },
             onDismiss = { state.showDownloadDialog = false }
@@ -124,8 +128,10 @@ fun rememberBookBulkActionsState(
     val isOffline = LocalOfflineMode.current.collectAsState().value
     val isAdmin = isAdminOf(books.map { it.libraryId })
     val offlineAvailable = LocalOfflineAvailable.current
-    return remember(books, actions, isOffline) {
+    val localIds = LocalLibraryKinds.current.localIds
+    return remember(books, actions, isOffline, localIds) {
         BookBulkActionsState(
+            localIds = localIds,
             books = books,
             actions = actions ?: factory.getBookBulkActions(),
             isOffline = isOffline,
@@ -143,7 +149,13 @@ data class BookBulkActionsState(
     private val isAdmin: Boolean,
     private val offlineAvailable: Boolean,
     private val coroutineScope: CoroutineScope,
+    /** fork: local libraries' books are their own files: never downloaded or deleted from here */
+    private val localIds: Set<KomgaLibraryId> = emptySet(),
 ) {
+    /** fork: the selected books whose downloads can be deleted (a local library's book has no download) */
+    val deletable = books.filter { it.downloaded && it.libraryId !in localIds }
+    val localCount = books.count { it.libraryId in localIds }
+    val downloadable = books.filter { !it.downloaded && it.libraryId !in localIds }
 
     var showAddToReadListDialog by mutableStateOf(false)
     var showEditDialog by mutableStateOf(false)
@@ -177,7 +189,7 @@ data class BookBulkActionsState(
                     icon = Icons.AutoMirrored.Default.PlaylistAdd,
                     onClick = { showAddToReadListDialog = true }
                 ))
-        if (books.any { it.downloaded })
+        if (deletable.isNotEmpty())
             add(
                 BulkActionButtonData(
                     description = Res.string.book_delete_downloaded,
@@ -185,7 +197,7 @@ data class BookBulkActionsState(
                     onClick = { showDeleteDownloadedDialog = true }
                 ))
 
-        if (offlineAvailable && !isOffline && books.any { !it.downloaded })
+        if (offlineAvailable && !isOffline && downloadable.isNotEmpty())
             add(
                 BulkActionButtonData(
                     description = Res.string.book_download,
@@ -238,3 +250,9 @@ data class BookBulkActions(
         }
     )
 }
+
+/** fork: for a delete confirmation, how many selected items of local libraries stay (empty when none). */
+@Composable
+internal fun leftOutNote(localCount: Int): String =
+    if (localCount == 0) ""
+    else "\n\n" + pluralStringResource(Res.plurals.bulk_delete_local_left_out, localCount, localCount)

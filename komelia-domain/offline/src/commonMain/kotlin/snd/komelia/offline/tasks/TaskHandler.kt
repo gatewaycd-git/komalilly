@@ -12,6 +12,7 @@ import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.library.actions.LibraryDeleteAction
 import snd.komelia.offline.local.LocalFolderGuard
 import snd.komelia.offline.local.repository.LocalLibraryRepository
+import snd.komga.client.library.KomgaLibraryId
 import snd.komelia.offline.sync.locationKey
 import snd.komelia.offline.library.actions.LibraryEmptyTrashAction
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
@@ -45,9 +46,21 @@ class TaskHandler(
     private val bookClientOf: suspend (KomgaSeriesId) -> KomgaBookClient,
     private val localLibraryRepository: LocalLibraryRepository,
 ) {
+    /**
+     * fork (6 Dec): deleting downloads never touches a local library: its books are your files and its entries come
+     * from scanning them. The buttons leave local books out; this catches any that would still ask (the file delete
+     * refuses them too, but the book, its progress and its series would leave the app until the next scan).
+     */
+    private suspend fun refusesLocal(libraryId: KomgaLibraryId, what: String): Boolean {
+        if (localLibraryRepository.find(libraryId) == null) return false
+        logger.warn { "Not deleting $what: it is in a local library" }
+        return true
+    }
+
     // fork: with the Komga copy kept, deleted downloads stay listed and only their files go
     private suspend fun deleteBook(task: DeleteBook) {
         val book = bookRepository.find(task.bookId) ?: return
+        if (refusesLocal(book.libraryId, "book ${book.id}")) return
         val removal = actions.get<DownloadRemoveAction>()
         when {
             removal.keepsListing(book.libraryId) -> removal.removeBook(book.id)
@@ -57,12 +70,16 @@ class TaskHandler(
     }
 
     private suspend fun deleteSeries(task: DeleteSeries) {
+        // a series' library, by its books (a series without any has nothing to delete)
+        val libraryId = bookRepository.findAll(task.seriesId).firstOrNull()?.libraryId
+        if (libraryId != null && refusesLocal(libraryId, "series ${task.seriesId}")) return
         val removal = actions.get<DownloadRemoveAction>()
         if (removal.keepsListingSeries(task.seriesId)) removal.removeSeries(task.seriesId)
         else actions.get<SeriesDeleteAction>().execute(task.seriesId)
     }
 
     private suspend fun deleteLibrary(task: DeleteLibrary) {
+        if (refusesLocal(task.libraryId, "library ${task.libraryId}")) return
         val removal = actions.get<DownloadRemoveAction>()
         if (removal.keepsListing(task.libraryId)) removal.removeLibrary(task.libraryId)
         else actions.get<LibraryDeleteAction>().execute(task.libraryId)
