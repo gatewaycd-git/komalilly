@@ -52,6 +52,10 @@ subprojects {
         libraryLint.configure { dependsOn(tasks.named("lint")) }
     }
     tasks.withType<Test>().configureEach {
+        // fork: test classes run side by side in several JVMs (each test makes its own folders and fake servers);
+        // -Pkomalilly.testForks=N sets how many, 1 runs them one after another as before
+        maxParallelForks = providers.gradleProperty("komalilly.testForks").orNull?.toIntOrNull()
+            ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
         val testTemp = layout.buildDirectory.dir("test-temp").get().asFile
         systemProperty("java.io.tmpdir", testTemp.absolutePath)
         doFirst {

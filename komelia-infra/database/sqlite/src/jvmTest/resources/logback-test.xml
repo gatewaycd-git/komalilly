@@ -1,0 +1,13 @@
+<!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
+<!-- Tests only: without this, logback prints everything at DEBUG (every SQL statement), which slows the tests down.
+     Information, warnings and errors still show. -->
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} -- %msg%n</pattern>
+        </encoder>
+    </appender>
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>
