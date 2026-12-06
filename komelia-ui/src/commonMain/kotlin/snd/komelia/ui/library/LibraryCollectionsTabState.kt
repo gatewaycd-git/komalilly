@@ -3,6 +3,7 @@ package snd.komelia.ui.library
 
 import snd.komga.client.library.KomgaLibraryId
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
@@ -41,13 +42,13 @@ class LibraryCollectionsTabState(
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
     var collections: List<KomgaCollection> by mutableStateOf(emptyList())
         private set
-    var totalPages by mutableStateOf(1)
+    var totalPages by mutableIntStateOf(1)
         private set
-    var totalCollections by mutableStateOf(0)
+    var totalCollections by mutableIntStateOf(0)
         private set
-    var currentPage by mutableStateOf(1)
+    var currentPage by mutableIntStateOf(1)
         private set
-    var pageSize by mutableStateOf(50)
+    var pageSize by mutableIntStateOf(50)
         private set
 
     private val reloadEventsEnabled = MutableStateFlow(true)

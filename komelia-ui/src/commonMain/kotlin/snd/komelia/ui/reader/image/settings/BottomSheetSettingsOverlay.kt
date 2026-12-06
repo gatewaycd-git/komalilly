@@ -47,6 +47,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -210,7 +211,7 @@ fun BottomSheetSettingsOverlay(
                 scrimColor = Color.Transparent,
                 containerColor = MaterialTheme.colorScheme.surface,
             ) {
-                var selectedTab by remember { mutableStateOf(0) }
+                var selectedTab by remember { mutableIntStateOf(0) }
                 SecondaryTabRow(
                     selectedTabIndex = selectedTab,
                 ) {

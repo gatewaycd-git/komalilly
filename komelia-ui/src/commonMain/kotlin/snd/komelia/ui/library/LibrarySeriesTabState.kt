@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
@@ -60,11 +61,11 @@ class LibrarySeriesTabState(
     val pageLoadSize = MutableStateFlow(50)
     var series by mutableStateOf<List<KomeliaSeries>>(emptyList())
         private set
-    var totalSeriesPages by mutableStateOf(1)
+    var totalSeriesPages by mutableIntStateOf(1)
         private set
-    var totalSeriesCount by mutableStateOf(0)
+    var totalSeriesCount by mutableIntStateOf(0)
         private set
-    var currentSeriesPage by mutableStateOf(1)
+    var currentSeriesPage by mutableIntStateOf(1)
         private set
 
     val isInEditMode = MutableStateFlow(false)

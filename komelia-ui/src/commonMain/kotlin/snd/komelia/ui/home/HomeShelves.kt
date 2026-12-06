@@ -105,6 +105,8 @@ fun HomeShelves(
     val firstKey = firstItemKey(hero, unstartedLocal, filters, localOnly)
     val shownFirstKey = remember { ShownKey(firstKey) }
     if (firstKey != shownFirstKey.value) {
+        // read without observing (lint can't see that through withoutReadObservation)
+        @Suppress("FrequentlyChangingValue")
         val atTop = Snapshot.withoutReadObservation {
             listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
         }

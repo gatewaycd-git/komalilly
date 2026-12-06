@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import androidx.compose.ui.unit.dp
 import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -48,16 +49,16 @@ class SearchViewModel(
 
     var seriesResults by mutableStateOf<List<KomeliaSeries>>(emptyList())
         private set
-    var seriesCurrentPage by mutableStateOf(1)
+    var seriesCurrentPage by mutableIntStateOf(1)
         private set
-    var seriesTotalPages by mutableStateOf(1)
+    var seriesTotalPages by mutableIntStateOf(1)
         private set
 
     var bookResults by mutableStateOf<List<KomeliaBook>>(emptyList())
         private set
-    var bookCurrentPage by mutableStateOf(1)
+    var bookCurrentPage by mutableIntStateOf(1)
         private set
-    var bookTotalPages by mutableStateOf(1)
+    var bookTotalPages by mutableIntStateOf(1)
         private set
 
     var query by mutableStateOf("")

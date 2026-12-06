@@ -7,6 +7,7 @@ import snd.komelia.ui.library.LibraryTab.BOOKS
 import snd.komelia.ui.series.SeriesBooksState
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
@@ -91,9 +92,9 @@ class LibraryViewModel(
     fun setSplitBooks(split: Boolean) = screenModelScope.launch { settingsRepository.putSplitBooksByLetter(split) }
 
     var currentTab by mutableStateOf(SERIES)
-    var collectionsCount by mutableStateOf(0)
+    var collectionsCount by mutableIntStateOf(0)
         private set
-    var readListsCount by mutableStateOf(0)
+    var readListsCount by mutableIntStateOf(0)
         private set
 
     private val reloadEventsEnabled = MutableStateFlow(true)

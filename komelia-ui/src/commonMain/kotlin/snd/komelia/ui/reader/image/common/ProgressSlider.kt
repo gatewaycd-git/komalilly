@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -131,7 +132,7 @@ private fun Slider(
     onPageNumberChange: (Int) -> Unit,
     layoutDirection: LayoutDirection,
 ) {
-    var currentPos by remember(currentSpreadIndex) { mutableStateOf(currentSpreadIndex) }
+    var currentPos by remember(currentSpreadIndex) { mutableIntStateOf(currentSpreadIndex) }
     val currentSpread = remember(pageSpreads, currentPos) { pageSpreads.getOrElse(currentPos) { pageSpreads.last() } }
     val label = remember(currentSpread, pageSpreads, currentPos) {
         val spread = when (layoutDirection) {

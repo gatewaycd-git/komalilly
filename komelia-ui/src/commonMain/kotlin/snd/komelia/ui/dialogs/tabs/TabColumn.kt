@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.debugInspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import snd.komelia.ui.dialogs.tabs.TabRowDefaults.Indicator
@@ -95,7 +96,7 @@ object TabRowDefaults {
         )
         fillMaxHeight()
             .wrapContentSize(Alignment.TopStart)
-            .offset(y = indicatorOffset)
+            .offset { IntOffset(x = 0, y = indicatorOffset.roundToPx()) }
             .height(currentTabHeight)
     }
 

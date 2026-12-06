@@ -2,6 +2,7 @@
 package snd.komelia.ui.settings.authactivity
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.core.model.StateScreenModel
@@ -21,11 +22,11 @@ class AuthenticationActivityViewModel(
 ) : StateScreenModel<LoadState<Unit>>(LoadState.Uninitialized) {
     var activity by mutableStateOf<List<KomgaAuthenticationActivity>>(emptyList())
         private set
-    var currentPage by mutableStateOf(1)
+    var currentPage by mutableIntStateOf(1)
         private set
-    var totalPages by mutableStateOf(1)
+    var totalPages by mutableIntStateOf(1)
         private set
-    var pageSize by mutableStateOf(20)
+    var pageSize by mutableIntStateOf(20)
         private set
 
     fun initialize() {

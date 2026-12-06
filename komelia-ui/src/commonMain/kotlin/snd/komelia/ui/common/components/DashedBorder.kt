@@ -78,7 +78,7 @@ fun Modifier.dashedBorder(width: Dp, color: Color, shape: Shape = RectangleShape
  */
 // fork: a copy of Compose's own border drawing (androidx.compose.foundation.border) with dashes added; kept line
 // for line like the original so the two can be compared, rather than split up
-@Suppress("LongMethod", "CyclomaticComplexMethod")
+@Suppress("LongMethod", "CyclomaticComplexMethod", "UnnecessaryComposedModifier")
 fun Modifier.dashedBorder(width: Dp, brush: Brush, shape: Shape, on: Dp, off: Dp): Modifier =
     composed(
         factory = {

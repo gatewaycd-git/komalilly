@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.ImageView
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.createBitmap
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 private val logger = KotlinLogging.logger { }
@@ -104,7 +105,7 @@ private fun capture(icon: View, window: View): SplashIcon? {
     val height = icon.height
     val sized = width > 0 && height > 0
     if (!sized || window.width <= 0 || window.height <= 0) return null
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(width, height)
     icon.draw(Canvas(bitmap))
     val at = IntArray(2)
     icon.getLocationInWindow(at)

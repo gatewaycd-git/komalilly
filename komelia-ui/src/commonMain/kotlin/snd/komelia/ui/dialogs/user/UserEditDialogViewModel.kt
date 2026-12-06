@@ -2,6 +2,7 @@
 package snd.komelia.ui.dialogs.user
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.core.model.ScreenModel
@@ -47,7 +48,7 @@ class UserEditDialogViewModel(
         private set
 
     var ageRestriction by mutableStateOf(AgeRestriction.from(user.ageRestriction))
-    var ageRating by mutableStateOf(user.ageRestriction?.age ?: 0)
+    var ageRating by mutableIntStateOf(user.ageRestriction?.age ?: 0)
     var labelsAllow by mutableStateOf(user.labelsAllow)
     var labelsExclude by mutableStateOf(user.labelsExclude)
 

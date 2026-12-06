@@ -4,6 +4,7 @@ package snd.komelia.ui.common.looks
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,7 +25,7 @@ class NameColourState(
         private set
     var ownName by mutableStateOf(ownName)
     var useOwnName by mutableStateOf(startOnOwnName)
-    var colour by mutableStateOf(initialColour ?: initialFlower.colour)
+    var colour by mutableLongStateOf(initialColour ?: initialFlower.colour)
         private set
 
     /** Another flower, with its colour. */

@@ -40,12 +40,16 @@ detekt {
 // fork: tests write their temporary folders inside the module's own build folder, emptied at the start of each
 // run, not the system temp folder. Test databases stay open until the test JVM exits, so on Windows the tests can't
 // delete their folders; in the system temp folder (on C:) about 10,000 of them piled up, 20 GB.
+// fork: Android lint for every library module that has it (com.android.lint; the app module's own lint runs with
+// its build). An error stops the task; rules switched off, and why, are in the module's lint.xml. CI runs this.
+val libraryLint = tasks.register("libraryLint") {
+    group = "verification"
+    description = "Runs Android lint on the library modules"
+}
+
 subprojects {
-    // fork: Android lint on the library modules reports and doesn't stop the build (being counted, 5 Dec)
     plugins.withId("com.android.lint") {
-        extensions.configure<com.android.build.api.dsl.Lint>("lint") {
-            abortOnError = false
-        }
+        libraryLint.configure { dependsOn(tasks.named("lint")) }
     }
     tasks.withType<Test>().configureEach {
         val testTemp = layout.buildDirectory.dir("test-temp").get().asFile

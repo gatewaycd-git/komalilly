@@ -2,6 +2,7 @@
 package snd.komelia.ui.platform
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.serialization.json.Json
 import snd.komelia.settings.model.ThemeSettings
 
@@ -22,7 +23,7 @@ class StartupThemeCache(context: Context) {
 
     fun write(settings: ThemeSettings) {
         val encoded = json.encodeToString(settings)
-        if (preferences.getString(KEY, null) != encoded) preferences.edit().putString(KEY, encoded).apply()
+        if (preferences.getString(KEY, null) != encoded) preferences.edit { putString(KEY, encoded) }
     }
 
     private companion object {

@@ -1,6 +1,7 @@
 package snd.komelia.ui.settings.komf.providers
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import snd.komf.api.KomfAuthorRole
@@ -38,7 +39,7 @@ sealed class ProviderConfigState(
     config: ProviderConf?,
     val provider: KomfProviders,
 ) {
-    var priority by mutableStateOf(config?.priority ?: 1)
+    var priority by mutableIntStateOf(config?.priority ?: 1)
         private set
     var enabled by mutableStateOf(config?.enabled ?: false)
         private set
@@ -326,9 +327,9 @@ class AniListConfigState(
     private val onMetadataUpdate: (AniListConfigUpdateRequest) -> Unit,
 ) : ProviderConfigState(config, provider) {
 
-    var tagScoreThreshold by mutableStateOf(config?.tagsScoreThreshold ?: 60)
+    var tagScoreThreshold by mutableIntStateOf(config?.tagsScoreThreshold ?: 60)
         private set
-    var tagSizeLimit by mutableStateOf(config?.tagsSizeLimit ?: 15)
+    var tagSizeLimit by mutableIntStateOf(config?.tagsSizeLimit ?: 15)
         private set
 
     fun onTagScoreThresholdChange(tagThreshold: Int) {

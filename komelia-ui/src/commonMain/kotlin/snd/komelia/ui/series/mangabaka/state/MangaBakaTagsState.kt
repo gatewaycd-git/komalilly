@@ -3,6 +3,7 @@ package snd.komelia.ui.series.mangabaka.state
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
@@ -68,8 +69,8 @@ class MangaBakaTagsState(
         seriesTags + missingTags
     }.flowOn(Dispatchers.Default).stateIn(coroutineScope, SharingStarted.Eagerly, emptyList())
 
-    var impliedCount by mutableStateOf(0)
-    var spoilerCount by mutableStateOf(0)
+    var impliedCount by mutableIntStateOf(0)
+    var spoilerCount by mutableIntStateOf(0)
 
     init {
         var hasCore = false

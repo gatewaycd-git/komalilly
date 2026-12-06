@@ -1,6 +1,7 @@
 package snd.komelia.ui.settings.komf.notifications
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import snd.komf.api.notifications.KomfAlternativeTitleContext
@@ -131,7 +132,7 @@ class NotificationContextState {
     class BookContextState {
         var id by mutableStateOf("3")
         var name by mutableStateOf("TestBook")
-        var number by mutableStateOf(1)
+        var number by mutableIntStateOf(1)
         var title by mutableStateOf("Book Metadata Title")
         var summary by mutableStateOf("Book summary")
         var metadataNumber by mutableStateOf("1")

@@ -2,6 +2,7 @@
 package snd.komelia.ui.collection
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
@@ -59,13 +60,13 @@ class CollectionViewModel(
     val cardWidth = cardWidthFlow.stateIn(screenModelScope, SharingStarted.Eagerly, DEFAULT_CARD_WIDTH.dp)
     var series by mutableStateOf<List<KomeliaSeries>>(emptyList())
         private set
-    var totalSeriesPages by mutableStateOf(1)
+    var totalSeriesPages by mutableIntStateOf(1)
         private set
-    var totalSeriesCount by mutableStateOf(0)
+    var totalSeriesCount by mutableIntStateOf(0)
         private set
-    var currentSeriesPage by mutableStateOf(1)
+    var currentSeriesPage by mutableIntStateOf(1)
         private set
-    var pageLoadSize by mutableStateOf(100)
+    var pageLoadSize by mutableIntStateOf(100)
         private set
     var isInEditMode by mutableStateOf(false)
         private set

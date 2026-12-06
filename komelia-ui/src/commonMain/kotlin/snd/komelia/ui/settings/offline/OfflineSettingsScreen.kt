@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -52,7 +52,7 @@ class OfflineSettingsScreen : Screen {
         }
 
         SettingsScreenContainer(stringResource(Res.string.settings_offline_mode_title)) {
-            var selectedTab by rememberSaveable { mutableStateOf(0) }
+            var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
             SecondaryTabRow(selectedTabIndex = selectedTab) {
                 Tab(

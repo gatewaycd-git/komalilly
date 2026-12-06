@@ -51,6 +51,8 @@ kotlin {
 
             implementation(libs.slf4j.api)
             implementation(libs.directories)
+            // named from the machine building it, which a version catalog entry can't do
+            @Suppress("UseTomlInstead")
             compileOnly("org.jetbrains.skiko:skiko-awt-runtime-$hostOs-$hostArch:$version")
         }
     }

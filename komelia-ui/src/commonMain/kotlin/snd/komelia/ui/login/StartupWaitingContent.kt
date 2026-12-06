@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -90,7 +91,7 @@ fun StartupWaitingContent(
     val stage = WaitStage.after(breath.breaths)
 
     // where this screen starts in the window: the bud is centred on the window, as the splash's was
-    var topInWindow by remember { mutableStateOf(0f) }
+    var topInWindow by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxSize().onPlaced { topInWindow = it.positionInWindow().y }) {
         // the splash's bud, its size and place, in any orientation; only a screen too low for it and the words gets
         // a small one

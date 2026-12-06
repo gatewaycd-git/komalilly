@@ -2,6 +2,7 @@
 package snd.komelia.ui.readlist
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
@@ -57,13 +58,13 @@ class ReadListViewModel(
     var readList by mutableStateOf<KomgaReadList?>(null)
     var books by mutableStateOf<List<KomeliaBook>>(emptyList())
 
-    var totalBookPages by mutableStateOf(1)
+    var totalBookPages by mutableIntStateOf(1)
         private set
-    var totalBookCount by mutableStateOf(0)
+    var totalBookCount by mutableIntStateOf(0)
         private set
-    var currentBookPage by mutableStateOf(1)
+    var currentBookPage by mutableIntStateOf(1)
         private set
-    var pageLoadSize by mutableStateOf(100)
+    var pageLoadSize by mutableIntStateOf(100)
         private set
 
     var isInEditMode by mutableStateOf(false)

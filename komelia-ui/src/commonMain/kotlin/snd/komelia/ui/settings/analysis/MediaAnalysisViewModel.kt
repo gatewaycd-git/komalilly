@@ -2,6 +2,7 @@
 package snd.komelia.ui.settings.analysis
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.core.model.StateScreenModel
@@ -21,11 +22,11 @@ class MediaAnalysisViewModel(
 ) : StateScreenModel<LoadState<Unit>>(LoadState.Uninitialized) {
 
     var books by mutableStateOf<List<KomeliaBook>>(emptyList())
-    var currentPage by mutableStateOf(1)
+    var currentPage by mutableIntStateOf(1)
         private set
-    var totalPages by mutableStateOf(1)
+    var totalPages by mutableIntStateOf(1)
         private set
-    private val pageLoadSize by mutableStateOf(20)
+    private val pageLoadSize by mutableIntStateOf(20)
 
     fun initialize() {
         if (state.value !is LoadState.Uninitialized) return

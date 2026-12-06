@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -121,7 +122,7 @@ private class StartChoice {
     var series by mutableStateOf<List<KomeliaSeries>>(emptyList())
     /** Counting the library's series failed (server unreachable, ...); shown with a way to try again. */
     var countFailed by mutableStateOf(false)
-    var countTry by mutableStateOf(0)
+    var countTry by mutableIntStateOf(0)
 }
 
 private val startChoices = mutableMapOf<String, StartChoice>()

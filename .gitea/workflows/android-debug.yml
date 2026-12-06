@@ -81,6 +81,19 @@ jobs:
           path: build/reports/detekt
           retention-days: 14
 
+      # Android lint on the library modules (./gradlew libraryLint; rules switched off are in komelia-ui/lint.xml).
+      # Clean on 5 December; an error stops the job.
+      - name: Android lint
+        run: ./gradlew --no-configuration-cache libraryLint
+
+      - name: Keep the Android lint reports when lint fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-reports
+          path: "**/build/reports/lint-results*.html"
+          retention-days: 14
+
       # The UI tests draw with Skia, whose native library needs libGL and fontconfig even off screen; the CI image
       # gets them on its next rebuild (.gitea/ci/Dockerfile), until then they're installed here (quick if present).
       - name: Graphics libraries for the UI tests

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
+<!-- Android lint rules switched off for this module, each with why. -->
+<lint>
+    <!-- Compose conventions for published libraries: where `modifier` sits among a function's parameters, and
+         Modifier helpers written as extensions. Following them here would reorder parameters and their callers all
+         over without making anything easier to read (readable over clever); a second modifier such as
+         inputFieldModifier is named for what it styles on purpose. -->
+    <issue id="ModifierParameter" severity="ignore" />
+    <issue id="ModifierFactoryExtensionFunction" severity="ignore" />
+    <!-- The desktop title bar's node: only the layout inspector would show anything different. -->
+    <issue id="ModifierNodeInspectableProperties" severity="ignore" />
+    <!-- The module's desktop half runs lint without the Compose rules, so it doesn't know the names above. -->
+    <issue id="UnknownIssueId">
+        <ignore path="lint.xml" />
+    </issue>
+</lint>

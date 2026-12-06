@@ -12,7 +12,11 @@ automated tests, they are named. These are the changes made leading up to versio
   mode and the server address instead of reading them once, so their view model is always made again when either
   changes; the library-group chip on Collections and Read lists goes as soon as it is cleared. The app declares
   ACCESS_NETWORK_STATE itself (Wi-Fi only asks whether the network is metered; it came only from WorkManager), and
-  that check logs and carries on if the permission is ever missing.
+  that check logs and carries on if the permission is ever missing. The warnings and hints too: 50 number states are
+  `mutableIntStateOf` and kin (no boxing), the tab indicator moves in the drawing phase, two Android KTX helpers;
+  four false positives are marked with why. Compose's conventions for published libraries (where `modifier` sits,
+  Modifier helpers as extensions) are switched off in `komelia-ui/lint.xml`, with why. `./gradlew libraryLint` runs
+  it on all 15 modules and stops on an error; CI runs it after detekt.
 - **The bud says how the servers are doing, in place of the bars at the bottom** (`StatusBud`, `ServerMarks`,
   `MainScreen`, `MainScreenViewModel`, `HomeContent`; tested in `ServerMarksTest`): on phones the amber "Server not
   responding · retrying" bar, the red "Can't reach the server" bar and the amber bar naming servers that don't answer
