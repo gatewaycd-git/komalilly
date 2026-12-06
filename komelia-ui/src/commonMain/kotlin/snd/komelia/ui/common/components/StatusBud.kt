@@ -76,6 +76,9 @@ import snd.komelia.ui.heartbeat.newlyUnreachable
 /** Most marks stacked beside the bud; past that the last place says "+N". */
 private const val MOST_MARKS = 3
 
+/** How long a newly put-up page settles before its bud opens out. */
+private const val OPEN_ON_NEW_PAGE_AFTER_MS = 350L
+
 /** How long nothing must be going on before the bud folds away. */
 private const val FOLD_AWAY_AFTER_MS = 1500L
 
@@ -157,9 +160,14 @@ fun StatusBud(
     val wanted = refreshing || marks.isNotEmpty()
     // it folds away only once nothing has been going on for a moment: a server whose state is being worked out
     // again for an instant (another one coming back) doesn't make it fold away and open straight back up
-    var shown by remember { mutableStateOf(wanted) }
+    // on a page just put up it starts folded and opens out once the page has settled, rather than being there
+    // already as the page fades in (the user, 6 Dec)
+    var shown by remember { mutableStateOf(false) }
+    val settled = remember { booleanArrayOf(false) }
     LaunchedEffect(wanted) {
+        if (wanted && !settled[0]) delay(OPEN_ON_NEW_PAGE_AFTER_MS)
         if (!wanted) delay(FOLD_AWAY_AFTER_MS)
+        settled[0] = true
         shown = wanted
     }
     // a card left open on a screen that goes away doesn't open by itself on the next one
