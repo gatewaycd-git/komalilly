@@ -21,7 +21,7 @@ automated tests, they are named. These are the changes made leading up to versio
   download removes these files too, and only these: a folder holding anything else stays. Signing out of the last
   server no longer loops back to the first screen: its card offers Remove, with no stand-in card left after.
 - **The tests run in about half the time** (`build.gradle.kts`, `logback-test.xml` in the database tests). Each
-  module's test classes run side by side in up to four JVMs (`-Pkomalilly.testForks=N` to change it; 1 runs them one
+  module's test classes run side by side in up to eight JVMs (half the processors) (`-Pkomalilly.testForks=N` to change it; 1 runs them one
   after another as before); every test already makes its own folders and fake servers. The database tests no longer
   print every SQL statement (information, warnings and errors still show). Locally 210 s became 86 s.
 - **Deleting a download never takes your own files or folders with it** (`BookDeleteFilesAction` (Android),
