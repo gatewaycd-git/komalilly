@@ -35,7 +35,7 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The tests run in about half the time** (`build.gradle.kts`, `logback-test.xml` in the database tests). Each
   module's test classes run side by side in up to eight JVMs (half the processors) (`-Pkomalilly.testForks=N` to change it; 1 runs them one
   after another as before); every test already makes its own folders and fake servers. The database tests no longer
-  print every SQL statement (information, warnings and errors still show). Locally 210 s became 86 s.
+  print every SQL statement (information, warnings and errors still show). Locally 210 s became 86 s. The longest test class (`SeveralServersTest`, 42 s) is split into four that share `SeveralServersFixture`, and the fake Komga ends a live-event stream of a server it switched off (one that opened just then waited for good, and the test of a flaky network now and then counted two listeners).
 - **Deleting a download never takes your own files or folders with it** (`BookDeleteFilesAction` (Android),
   `KeptLibraries`; tested in `KeptLibrariesTest`). With a download folder picked on Android, deleting a book then
   walked the whole download folder and treated every entry as a folder: a file "lists" as empty, so any loose file of

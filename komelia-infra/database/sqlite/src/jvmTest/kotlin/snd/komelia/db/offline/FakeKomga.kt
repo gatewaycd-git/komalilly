@@ -389,7 +389,9 @@ class FakeKomga(
             // something at once, so the client's session opens
             responseBody.write(":connected\n\n".encodeToByteArray())
             responseBody.flush()
-            while (!closed) {
+            // a stream of a server instance switched off ends too: one that opened just as it was switched off
+            // never got the hang-up, and its client is gone, so it would wait (and count as listening) for good
+            while (!closed && httpContext.server === server) {
                 val event = queue.poll(100, TimeUnit.MILLISECONDS) ?: continue
                 if (event == HANG_UP) break
                 responseBody.write(event.encodeToByteArray())
