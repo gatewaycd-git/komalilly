@@ -15,6 +15,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalKomgaState
+import snd.komelia.ui.LocalDataSourceKey
 import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.LocalReloadEvents
 import snd.komelia.ui.LocalViewModelFactory
@@ -42,11 +43,14 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
         // fork: Home's own libraries, picked from the pill in its header
         val libraryIds = libraryId?.let { listOf(it) } ?: LocalHomeLibraries.current
         val selectLibrary = LocalSelectHomeLibraries.current
-        val vmKey = remember(libraryIds, isOffline, serverUrl) {
+        // and when a server is signed in to or out of (see LocalDataSourceKey)
+        val dataSource = LocalDataSourceKey.current
+        val vmKey = remember(libraryIds, isOffline, serverUrl, dataSource) {
             buildString {
                 append(LibraryChoice.stored(libraryIds))
                 append(serverUrl)
                 append(isOffline.toString())
+                append(dataSource)
             }
         }
         val vm = rememberScreenModel(vmKey) { viewModelFactory.getHomeViewModel(libraryIds) }

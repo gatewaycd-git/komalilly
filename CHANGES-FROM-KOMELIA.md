@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Signing in to or out of a server refreshes Home and Browse** (`DataSourceKey`, `SavedServers`, `HomeScreen`;
+  tested in `DataSourceGenerationsTest`). With several servers, signing out of one left Home showing its books as
+  streaming and Browse its series until the app restarted, and signing in again left Browse at 0 series. Pages now
+  load again when the set of servers signed in to changes, as they already did when the data source switched; Home
+  is keyed on that too. Counting starts once the saved servers have been read, so start-up loads each page once.
 - **Android lint on the library modules, its errors fixed** (`com.android.lint` on the 15 multiplatform library
   modules, where most of the code is; the app module had it already): 136 findings, 38 of them errors, all fixed.
   Thirty `derivedStateOf` made fresh on every redraw are plain values now (cards, menus, dialogs, text fields; most

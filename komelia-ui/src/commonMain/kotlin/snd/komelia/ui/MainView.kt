@@ -27,7 +27,8 @@ import snd.komelia.ui.settings.offline.downloads.WifiOnlyDownloadNotice
 import snd.komelia.ui.theme.textScale
 import snd.komelia.ui.theme.scaledTypography
 import snd.komelia.settings.model.TextSize
-import kotlinx.coroutines.flow.withIndex
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
@@ -217,7 +218,12 @@ fun MainView(
             }
 
             val dataSourceGeneration = remember(dependencies) {
-                dependencies.komgaApi.withIndex().map { it.index }
+                val saved = dependencies.offlineDependencies?.savedServers
+                val signedIn = if (saved == null) flowOf(emptySet())
+                else combine(saved.all, saved.loaded) { all, loaded ->
+                    if (loaded) all.filter { it.signedIn }.map { it.url }.toSet() else null
+                }
+                dataSourceGenerations(dependencies.komgaApi, signedIn)
             }.collectAsState(0).value
             // Back with nothing else to do (Home) keeps the app open. fork: composed BEFORE the screens: the handler
             // added last takes Back, and after the device turns everything is added again in composition order;

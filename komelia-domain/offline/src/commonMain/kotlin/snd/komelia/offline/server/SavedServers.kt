@@ -29,6 +29,11 @@ class SavedServers(
     /** Every Komga server known here (signed in, named, or with downloads), the one used last first. */
     val all: StateFlow<List<OfflineMediaServer>> = mutableAll.asStateFlow()
 
+    private val mutableLoaded = MutableStateFlow(false)
+
+    /** [all] has been read from the database at least once (before that it is empty whatever is saved). */
+    val loaded: StateFlow<Boolean> = mutableLoaded.asStateFlow()
+
     init {
         scope.launch { refresh() }
     }
@@ -37,6 +42,7 @@ class SavedServers(
         mutableAll.value = servers.findAll()
             .filterNot { LocalDevice.isLocal(it.id) }
             .sortedByDescending { it.lastUsedDate }
+        mutableLoaded.value = true
     }
 
     suspend fun findByUrl(url: String): OfflineMediaServer? = servers.findByUrl(url)
