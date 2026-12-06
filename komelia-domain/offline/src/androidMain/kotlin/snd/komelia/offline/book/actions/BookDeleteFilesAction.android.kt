@@ -2,75 +2,88 @@
 package snd.komelia.offline.book.actions
 
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import io.github.vinceglb.filekit.AndroidFile
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.context
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import snd.komelia.offline.action.OfflineAction
+import snd.komelia.offline.local.KeptFolders
 import java.io.File
 
-actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<PlatformFile>) : OfflineAction {
+actual class BookDeleteFilesAction actual constructor(
+    @Suppress("UNUSED_PARAMETER") downloadsDirectory: Flow<PlatformFile>,
+) : OfflineAction {
     private val mutex = Mutex()
-    private val downloadRoot = downloadsDirectory
 
     actual suspend fun execute(file: PlatformFile) {
         mutex.withLock {
             when (val androidFile = file.androidFile) {
                 is AndroidFile.FileWrapper -> deleteFile(androidFile.file)
-                is AndroidFile.UriWrapper -> deleteSafFile(androidFile.uri)
-            }
-
-            val downloadRoot = downloadRoot.first().androidFile
-            if (downloadRoot is AndroidFile.UriWrapper) {
-                doSafDirectoriesCleanup(downloadRoot.uri)
+                is AndroidFile.UriWrapper -> {
+                    deleteSafFile(androidFile.uri)
+                    pruneSafFolders(androidFile.uri)
+                }
             }
         }
     }
 
-    // can't reliably get parent from book file uri
-    // instead do lookup for empty series directories starting from root directory
-    // server -> library -> series -> book
-    private fun doSafDirectoriesCleanup(rootUri: Uri) {
-        val root = DocumentFile.fromTreeUri(FileKit.context, rootUri)
-            ?: error("Can't get directory $rootUri")
-
-        for (serverDir in root.listFiles()) {
-            for (libraryDir in serverDir.listFiles()) {
-                for (seriesDir in libraryDir.listFiles()) {
-                    pruneSafSidecars(seriesDir)
-                    if (seriesDir.listFiles().isEmpty()) {
-                        seriesDir.delete()
-                    }
-                }
-
-                if (libraryDir.listFiles().isEmpty()) {
-                    libraryDir.delete()
-                }
-            }
-
-            if (serverDir.listFiles().isEmpty()) {
-                serverDir.delete()
-            }
+    /**
+     * fork (6 Dec): after a book is deleted through the picked folder, its own series, library and server folders go
+     * when nothing is left in them, as with plain files ([deleteFile]). Upstream walked the whole download folder
+     * instead, and every entry in it as if it were a folder: "listing" a file gives nothing, so any loose file of the
+     * user's there (or in a server's or library's folder) was deleted as "empty", and so was any empty folder of
+     * theirs.
+     * Files and folders are the user's; only the app's metadata files (.komalilly) are its own.
+     *
+     * The folders above the book are read from its document id ("primary:Comics/Server/Library/Series/Book.cbz"),
+     * never above the picked folder. Where the storage's ids aren't paths, nothing is pruned: empty folders stay.
+     * A folder goes only when proven empty ([childNames]): DocumentFile.listFiles() answers "nothing" when listing
+     * fails, and a delete through the picked folder takes a folder with everything in it.
+     */
+    private fun pruneSafFolders(bookUri: Uri) {
+        val ids = runCatching {
+            DocumentsContract.getTreeDocumentId(bookUri) to DocumentsContract.getDocumentId(bookUri)
+        }.getOrNull() ?: return
+        val (treeId, bookId) = ids
+        val tree = DocumentsContract.buildTreeDocumentUri(bookUri.authority, treeId)
+        var id = bookId
+        // series, library, server
+        repeat(3) { level ->
+            id = id.substringBeforeLast('/', "")
+            if (!isStrictlyInside(id, treeId)) return
+            val name = id.substringAfterLast('/').substringAfterLast(':')
+            // a removed server's kept downloads ("<name> (kept)") are a local library: never touched from here
+            if (KeptFolders.isKept(name)) return
+            val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
+            val folder = DocumentFile.fromTreeUri(FileKit.context, uri) ?: return
+            if (level == 0) pruneSafSidecars(folder)
+            if (!folder.deleteIfProvenEmpty()) return
         }
     }
 
-    /** As [pruneDownloadSidecars], through the picked folder. */
+    /** Whether document id [id] is below the picked folder's [treeId] (storage ids are "volume:path/inside"). */
+    private fun isStrictlyInside(id: String, treeId: String): Boolean =
+        id.isNotEmpty() && id != treeId && id.startsWith(if (treeId.endsWith(":")) treeId else "$treeId/")
+
+    /** Deletes this folder when it is proven to have nothing in it; whether it did. */
+    private fun DocumentFile.deleteIfProvenEmpty(): Boolean =
+        isDirectory && childNames(this)?.isEmpty() == true && delete()
+
+    /** As [pruneDownloadSidecars], through the picked folder; only the app's own .json files are removed. */
     private fun pruneSafSidecars(seriesDir: DocumentFile) {
-        val children = seriesDir.listFiles()
-        val meta = children.firstOrNull { it.isDirectory && it.name == ".komalilly" } ?: return
-        val names = children.filter { it != meta }.mapNotNull { it.name }.toSet()
-        if (names.isEmpty()) {
-            meta.delete()
-            return
-        }
+        val names = childNames(seriesDir) ?: return
+        if (".komalilly" !in names) return
+        val meta = seriesDir.findFile(".komalilly")?.takeIf { it.isDirectory } ?: return
+        val books = names - ".komalilly"
         meta.listFiles()
-            .filter { it.isFile && isOrphanSidecar(it.name, names) }
+            .filter { it.isFile && isOwnSidecar(it.name) && (books.isEmpty() || isOrphanSidecar(it.name, books)) }
             .forEach { it.delete() }
+        if (books.isEmpty()) meta.deleteIfProvenEmpty()
     }
 
     private fun deleteFile(file: File) {
@@ -120,3 +133,20 @@ internal fun pruneDownloadSidecars(seriesDir: File) {
 /** A book's metadata file whose book (named [name] without ".json") is no longer among [names]. */
 private fun isOrphanSidecar(name: String?, names: Set<String>): Boolean =
     name != null && name.endsWith(".json") && name != "series.json" && name.removeSuffix(".json") !in names
+
+/** The app's own metadata file name: a book's "<file>.json" or "series.json". */
+private fun isOwnSidecar(name: String?): Boolean = name != null && name.endsWith(".json")
+
+/**
+ * fork (6 Dec): the names in a picked-folder [dir], or null when they can't be read. Unlike DocumentFile.listFiles(),
+ * a failed listing is never mistaken for an empty folder.
+ */
+private fun childNames(dir: DocumentFile): Set<String>? = runCatching {
+    val uri = dir.uri
+    val children = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getDocumentId(uri))
+    FileKit.context.contentResolver.query(
+        children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null,
+    )?.use { cursor ->
+        buildSet { while (cursor.moveToNext()) add(cursor.getString(0) ?: "") }
+    }
+}.getOrNull()

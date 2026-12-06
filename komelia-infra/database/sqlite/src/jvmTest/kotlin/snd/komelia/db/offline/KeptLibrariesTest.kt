@@ -73,6 +73,21 @@ class KeptLibrariesTest : TwoServersTest() {
     }
 
     @Test
+    fun yourOwnFilesInAKeptFolderMoveToo() = runBlocking<Unit> {
+        keptLibrary()
+        val old = env.downloads.resolve("$host (kept)")
+        old.resolve("notes.txt").writeText("mine")
+        old.resolve(".hidden").writeText("mine too")
+        old.walkTopDown().first { it.isDirectory && it != old }.resolve("cover.jpg").writeBytes(ByteArray(7))
+        val filesBefore = filesUnder(old)
+
+        kept.moveAll(PlatformFile(env.downloads), PlatformFile(elsewhere))
+
+        assertEquals(filesBefore, filesUnder(elsewhere.resolve("$host (kept)")), "every file, the user's too")
+        assertEquals("mine", elsewhere.resolve("$host (kept)/notes.txt").readText())
+    }
+
+    @Test
     fun aKeptFolderAlreadyThereGetsANumber() = runBlocking<Unit> {
         keptLibrary()
         elsewhere.resolve("$host (kept)").mkdirs()

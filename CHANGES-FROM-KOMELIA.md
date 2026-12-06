@@ -5,6 +5,16 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Deleting a download never takes your own files or folders with it** (`BookDeleteFilesAction` (Android),
+  `KeptLibraries`; tested in `KeptLibrariesTest`). With a download folder picked on Android, deleting a book then
+  walked the whole download folder and treated every entry as a folder: a file "lists" as empty, so any loose file of
+  yours in the download folder, or in a server's or library's folder in it, was deleted, and so was any empty folder
+  of yours there (an upstream bug). Now only the deleted book's own series, library and server folders are looked at,
+  never above the picked folder and never a "(kept)" folder, and a folder goes only when it is proven empty (a listing
+  that fails no longer counts as empty, since a delete there takes a folder with everything in it). The app's own
+  metadata files (`.komalilly`) are the only files it removes by itself. Moving a kept folder with the download
+  location fills only a folder it has just made, and deletes the old one only after checking again that everything in
+  it, your own files included, has a copy of the same size; otherwise both stay.
 - **A local library added on a fresh install opens it, not a waiting screen** (`LoginScreen`). "Add a local
   library" on the first screen turns offline mode on, which makes the sign-in screen's view model again; only the
   first one was ever started, so the new one stayed on "Waiting for the server" for good ("No answer from  after

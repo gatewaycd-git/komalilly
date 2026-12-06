@@ -138,6 +138,9 @@ class KeptLibraries(
                 val taken = access.list(toKey).map { it.name }.toSet()
                 val name = KeptFolders.freeName(KeptFolders.baseName(kept.folder.name), taken)
                 val target = checkNotNull(access.childFolder(toKey, name, create = true)) { "Can't make $name" }
+                // only a folder made just now is ever filled (and removed again when copying fails): one with
+                // anything in it already isn't ours, and is left alone
+                check(access.list(target).isEmpty()) { "$name is already there with files in it" }
                 copied[access.comparablePath(kept.folder.key)] = LocalEntry(target, name, true, 0, 0)
                 copyTree(kept.folder.key, target, copied)
                 target
@@ -167,10 +170,31 @@ class KeptLibraries(
                 logger.warn(e) { "Couldn't rescan ${library.libraryId} after moving it" }
             }
         }
-        // the books are read from the copy now: the old folder only takes space
+        // the books are read from the copy now: the old folder only takes space. It goes only when, looked at again
+        // now, everything in it has a copy of the same size (a file can't be listed, or came in meanwhile: both stay)
         withContext(localIoDispatcher) {
+            val whole = runCatching { allCopied(kept.folder.key, copied) }.getOrElse { e ->
+                if (e is CancellationException) throw e
+                logger.warn(e) { "Couldn't check the copy of ${kept.folder.name}" }
+                false
+            }
+            if (!whole) {
+                logger.warn { "Moved ${kept.folder.name}, but not everything in the old folder has a copy: it stays" }
+                return@withContext
+            }
             runCatching { access.deleteFolder(kept.folder.key) }
                 .onFailure { logger.warn(it) { "Moved ${kept.folder.name}, but the old folder couldn't be deleted" } }
+        }
+        return true
+    }
+
+    /** fork (6 Dec): whether every file and folder now in [fromKey] has a copy in [copied], files of the same size. */
+    private suspend fun allCopied(fromKey: String, copied: Map<String, LocalEntry>): Boolean {
+        for (child in access.list(fromKey)) {
+            val copy = copied[access.comparablePath(child.key)] ?: return false
+            val same = if (child.isDirectory) copy.isDirectory && allCopied(child.key, copied)
+            else !copy.isDirectory && copy.size == child.size
+            if (!same) return false
         }
         return true
     }
