@@ -67,6 +67,15 @@ actual class LocalFolderAccess actual constructor() {
 
     actual fun fileOf(key: String): PlatformFile = PlatformFile(File(key))
 
+    actual fun renameFolder(key: String, name: String): String {
+        val folder = File(key).absoluteFile.normalize()
+        val target = File(folder.parentFile, name)
+        check(folder.isDirectory) { "Not a folder: $folder" }
+        check(!target.exists()) { "Already there: $target" }
+        check(folder.renameTo(target)) { "Can't rename $folder to $name" }
+        return target.path
+    }
+
     actual fun readBytes(key: String): ByteArray = File(key).readBytes()
 
     actual fun deleteFile(folderKey: String, name: String) {

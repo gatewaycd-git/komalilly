@@ -766,6 +766,7 @@ class ViewModelFactory(
         connections = dependencies.offlineDependencies?.serverConnections,
         heartbeat = dependencies.serverHeartbeat,
         bookApiOf = { url -> apiOf(url).bookApi },
+        removal = dependencies.offlineDependencies?.serverRemoval,
     )
 
     fun getLocalLibrariesViewModel(): LocalLibrariesViewModel {

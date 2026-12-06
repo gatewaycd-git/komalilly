@@ -64,6 +64,9 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_account
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_signed_out_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_remove
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_signed_out
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_komga
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_add_komga_desc
@@ -186,6 +189,9 @@ private fun AccountsLibrariesContent(
     // fork (several servers, step 6): every server signed in to, by name
     val current = servers.firstOrNull { it.url == serverUrl }
     val signedIn = servers.filter { it.signedIn }.sortedBy { (it.name ?: hostOf(it.url)).lowercase() }
+    // fork: logged out of, they stay with their name, colour and downloads (the user, 5 Dec), below the others
+    val signedOut = servers.filter { !it.signedIn && it.url != serverUrl }
+        .sortedBy { (it.name ?: hostOf(it.url)).lowercase() }
     var plainHttpOff by remember { mutableStateOf<OfflineMediaServer?>(null) }
     var naming by remember { mutableStateOf<OfflineMediaServer?>(null) }
     var confirmLogOutOf by remember { mutableStateOf<OfflineMediaServer?>(null) }
@@ -298,6 +304,28 @@ private fun AccountsLibrariesContent(
                         )
                     }
                 }
+                if (hasKomga) signedOut.forEach { server ->
+                    KomgaCard(
+                        vm = vm,
+                        state = KomgaCardState(
+                            url = server.url,
+                            server = server,
+                            account = server.username,
+                            isAdmin = false,
+                            offline = offline,
+                            downloadsOnly = true,
+                            signedOut = true,
+                        ),
+                        wide = wide,
+                        actions = KomgaCardActions(
+                            onAccount = null,
+                            onLogout = {},
+                            onNameAndColour = if (canNameServers) ({ naming = server }) else null,
+                            onSignInAgain = { onSignInAgain(server) },
+                            onRemove = if (vm.canRemove) ({ vm.askRemove(server) }) else null,
+                        ),
+                    )
+                }
                 if (localVm != null) LocalLibraryCards(
                     localVm,
                     columns = if (wide) 2 else 1,
@@ -385,6 +413,9 @@ private fun AccountsLibrariesContent(
             onDismiss = { naming = null },
         )
     }
+    vm.removing.collectAsState().value?.let { removing ->
+        RemoveServerDialog(removing, onRemove = vm::remove, onDismiss = vm::dismissRemove)
+    }
     confirmLogOutOf?.let { server ->
         ConfirmationDialog(
             title = stringResource(Res.string.settings_navigation_log_out),
@@ -420,6 +451,8 @@ private class KomgaCardState(
     val trouble: Trouble? = null,
     /** Its books are read from the downloads; another server's that doesn't answer, from all the device knows. */
     val downloadsOnly: Boolean = offline,
+    /** fork: logged out of; kept with its name, colour and downloads */
+    val signedOut: Boolean = false,
 ) {
     val host = hostOf(url)
     val name = server?.name ?: host
@@ -433,6 +466,8 @@ private class KomgaCardActions(
     val onTryAgain: () -> Unit = {},
     val onSignInAgain: () -> Unit = {},
     val onPlainHttpOff: (() -> Unit)? = null,
+    /** fork (6 Dec): a server logged out of can be removed; its Log out button becomes this. */
+    val onRemove: (() -> Unit)? = null,
 )
 
 @Composable
@@ -480,8 +515,15 @@ private fun KomgaCardHeader(state: KomgaCardState, colour: Color, actions: Komga
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             KomgaCardTrouble(state, actions)
+            if (state.signedOut) Text(
+                stringResource(Res.string.accounts_signed_out_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        if (state.trouble == null && !state.offline) {
+        if (state.signedOut) {
+            StatusTag(stringResource(Res.string.accounts_signed_out), strong = false)
+        } else if (state.trouble == null && !state.offline) {
             StatusTag(stringResource(Res.string.accounts_connected), strong = true)
         } else if (state.offline) {
             TypeTag(Icons.Default.Dns, stringResource(Res.string.accounts_tag_komga), komga = true)
@@ -577,6 +619,18 @@ private fun KomgaCardButtons(state: KomgaCardState, actions: KomgaCardActions, o
     ) {
         actions.onNameAndColour?.let {
             OutlinedButton(onClick = it) { Text(stringResource(Res.string.looks_name_and_colour)) }
+        }
+        // a server logged out of offers signing in again and removing it, and nothing that needs a sign-in
+        if (state.signedOut) {
+            if (!state.offline) OutlinedButton(onClick = actions.onSignInAgain) {
+                Text(stringResource(Res.string.servers_bar_sign_in))
+            }
+            actions.onRemove?.let {
+                OutlinedButton(onClick = it) {
+                    Text(stringResource(Res.string.accounts_remove), color = MaterialTheme.colorScheme.error)
+                }
+            }
+            return@FlowRow
         }
         if (state.isAdmin && !state.offline && !LocalHideLibraryTools.current) {
             OutlinedButton(onClick = onScan) { Text(stringResource(Res.string.library_scan_files)) }

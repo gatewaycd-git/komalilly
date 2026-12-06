@@ -70,6 +70,13 @@ expect class LocalFolderAccess() {
      */
     fun writeFile(folderKey: String, name: String, bytes: ByteArray)
 
+    /**
+     * fork (6 Dec): renames the folder [key] to [name] in the same place; returns its new key. Only used on a removed
+     * server's download folder, whose downloads are kept as local libraries. Fails (throws) when the name is taken or
+     * the storage refuses. Blocking: call it off the main thread.
+     */
+    fun renameFolder(key: String, name: String): String
+
     /** Blocking: call it off the main thread. Page reads use it from the readers' IO threads. */
     fun readBytes(key: String): ByteArray
 

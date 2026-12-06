@@ -132,6 +132,7 @@ import snd.komelia.offline.local.LocalSidecarWriter
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.komgacopy.DownloadRemoveAction
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
+import snd.komelia.offline.server.ServerRemoval
 import snd.komelia.offline.komgacopy.KomgaCopyStateRepository
 import snd.komelia.offline.komgacopy.KomgaCopyRemoval
 import snd.komelia.offline.user.model.OfflineUser
@@ -487,6 +488,16 @@ abstract class OfflineModule(
             scope = moduleScope,
         )
         val startupScan = localLibraries.rescanAll()
+        // fork (6 Dec): a server logged out of can be removed, its downloads deleted or kept as local libraries
+        val serverRemoval = ServerRemoval(
+            servers = repositories.mediaServerRepository,
+            libraries = repositories.libraryRepository,
+            books = repositories.bookRepository,
+            deleteServer = actions.get(),
+            localLibraries = localLibraries,
+            access = localAccess,
+            savedServers = savedServers,
+        )
 
         return OfflineDependencies(
             actions = actions,
@@ -513,6 +524,7 @@ abstract class OfflineModule(
             downloadsApiOf = { deviceApiOf(it, downloadedOnly = true) },
             offlineTogether = offlineTogether,
             togetherKomgaApi = togetherKomgaApi,
+            serverRemoval = serverRemoval,
             offlineLibraries = {
                 val others = offlineTogether.others()
                     .flatMap { deviceApiOf(it.url, downloadedOnly = true)?.libraryApi?.getLibraries().orEmpty() }

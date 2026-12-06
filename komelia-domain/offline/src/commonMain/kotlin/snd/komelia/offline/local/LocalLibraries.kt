@@ -264,6 +264,13 @@ class LocalLibraries(
     }
 
     /**
+     * fork (6 Dec): a removed server's downloads kept as a local library: [key] is the library's folder, inside the
+     * download folder (as a download folder no longer, so it isn't refused for that; nothing lists its books twice).
+     */
+    suspend fun addKept(key: String, name: String): AddResult =
+        overlapping(access.comparablePath(key))?.let { AddResult.Overlaps(it) } ?: addFolder(key, name)
+
+    /**
      * What a picked folder holds, both ways it could be added. It looks like a folder of libraries when most of the
      * folders inside it hold folders with books (series) rather than book files; a few are sampled.
      */
@@ -549,9 +556,17 @@ class LocalLibraries(
         libraryDelete.execute(libraryId)
         localLibraries.delete(libraryId)
         refreshIds()
-        // a library of a folder of libraries reads through the group's access, which stays
-        if (local.groupId == null) withContext(localIoDispatcher) { access.release(local.folder) }
+        // a library of a folder of libraries reads through the group's access, which stays; so does one kept from a
+        // removed server (fork, 6 Dec), which reads through the download folder's
+        if (local.groupId == null && !isInDownloads(local.folder)) {
+            withContext(localIoDispatcher) { access.release(local.folder) }
+        }
     }
+
+    private suspend fun isInDownloads(key: String): Boolean = LocalFolderGuard.isInside(
+        access.comparablePath(key),
+        access.comparablePath(access.locationKey(downloadsDirectory.first())),
+    )
 
     /** Scans one library in the background; a second request waits for the first. */
     fun rescan(libraryId: KomgaLibraryId): Job = scope.launch {

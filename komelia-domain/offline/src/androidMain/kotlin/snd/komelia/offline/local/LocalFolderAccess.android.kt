@@ -183,6 +183,23 @@ actual class LocalFolderAccess actual constructor() {
         else DocumentsContract.buildDocumentUriUsingTree(treeOf(uri), id.substringBeforeLast('/')).toString()
     }
 
+    actual fun renameFolder(key: String, name: String): String {
+        if (!isContent(key)) {
+            val folder = File(key).absoluteFile.normalize()
+            val target = File(folder.parentFile, name)
+            check(folder.isDirectory) { "Not a folder: $folder" }
+            check(!target.exists()) { "Already there: $target" }
+            check(folder.renameTo(target)) { "Can't rename $folder to $name" }
+            return target.path
+        }
+        val parent = checkNotNull(parentOf(key)) { "Can't tell where $key is" }
+        check(listNow(parent).none { it.name == name }) { "Already there: $name" }
+        // the provider may give the folder a new id (storage ids are paths): the key it answers with is the one to keep
+        val renamed = DocumentsContract.renameDocument(resolver, documentUri(Uri.parse(key)), name)
+            ?: error("Can't rename $key to $name")
+        return DocumentsContract.buildDocumentUriUsingTree(treeOf(Uri.parse(key)), documentIdOf(renamed)).toString()
+    }
+
     actual fun fileOf(key: String): PlatformFile =
         if (isContent(key)) PlatformFile(Uri.parse(key)) else PlatformFile(File(key))
 

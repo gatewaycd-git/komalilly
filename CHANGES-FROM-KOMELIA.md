@@ -5,6 +5,17 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A server logged out of stays listed, and can be removed** (`AccountsLibrariesScreen`, `RemoveServerDialog`,
+  `AccountsLibrariesViewModel`, `ServerRemoval`, `LocalLibraries`, `LocalFolderAccess`; tested in `ServerRemovalTest`
+  and `RemoveServerDialogTest`). Logging out of one of several servers used to take its card out of Accounts &
+  libraries; it now stays, marked Signed out, with its name and colour, its downloads' libraries, a Sign in button
+  (the form with its address filled in) and, where Log out was, Remove. Remove asks what happens to the books
+  downloaded from it: kept as local libraries (chosen first) or deleted. Kept, the server's download folder is renamed
+  "<name> (kept)", so signing in there again later downloads into a folder of its own and nothing is listed twice, and
+  each of its libraries' folders becomes a local library with the library's name, read in place. Nothing changes when
+  its downloads aren't in one folder or the folder can't be renamed; if a library can't be added after that, the
+  dialog says where the books are. What goes wrong is said in the dialog, which stays. Removing a local library made
+  this way never gives up the app's access to the download folder it lies in.
 - **Logging out of a server forgets all of it but its downloads, which stay readable** (`KomgaCopyDropAction`,
   `SavedServers`, `ServerConnections`, `OtherServerApis`, `OfflineOtherServers`, `OfflineTogether`, `ServerAccounts`,
   `ServerLibraries`; tested in `SignedOutServerTest` and `KomgaCopyTest`). With several servers, logging out of one
