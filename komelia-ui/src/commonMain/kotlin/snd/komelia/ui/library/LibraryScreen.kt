@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.common.cards.screenCardWidth
 import snd.komelia.ui.LocalAlphabetStrip
@@ -625,8 +626,11 @@ fun LibraryToolBar(
                 stringResource(Res.string.browse_title),
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 4.dp),
             )
+            // fork: the bud and its marks beside the title, as on Home (the user, 6 Dec)
+            StatusBud()
+            Spacer(Modifier.width(12.dp))
         }
     }
     val chips: @Composable (Modifier) -> Unit = { modifier ->

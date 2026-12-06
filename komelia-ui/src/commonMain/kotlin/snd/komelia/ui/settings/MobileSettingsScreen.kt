@@ -44,6 +44,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_mobile_title
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.SettingsLayout
+import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
@@ -88,6 +89,8 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
                     Text(stringResource(Res.string.settings_mobile_title), style = MaterialTheme.typography.titleLarge)
+                    // fork: the bud and its marks beside the title, as on Home (the user, 6 Dec)
+                    StatusBud()
                 }
                 HorizontalDivider()
 

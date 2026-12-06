@@ -1,24 +1,18 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
-import snd.komelia.ui.LocalTheme
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_reconnecting_short
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudQueue
-import androidx.compose.material.icons.filled.SyncProblem
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import snd.komelia.ui.common.components.ElevatedButton
 import androidx.compose.material3.Icon
@@ -30,13 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_showing_downloads
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_showing_downloads_several
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_waiting
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_waiting_go_offline
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_go_offline_options
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_unreachable_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_still_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_server_reachable
@@ -114,70 +101,6 @@ fun StillUnreachableText(modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.error,
         modifier = modifier,
     )
-}
-
-/**
- * Desktop top bar: shown while online and the server is down. Clickable
- * ("Go offline") only when offline mode is available.
- */
-@Composable
-fun ServerDownButton(
-    canGoOffline: Boolean,
-    showingDownloads: Boolean,
-    severalServers: Boolean,
-    onGoOffline: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ElevatedButton(
-        onClick = onGoOffline,
-        // already showing the downloads by itself: nothing to offer
-        enabled = canGoOffline && !showingDownloads,
-        modifier = modifier,
-        colors = ButtonDefaults.elevatedButtonColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            disabledContainerColor = MaterialTheme.colorScheme.errorContainer,
-            disabledContentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
-    ) {
-        Icon(Icons.Default.SyncProblem, null, Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            stringResource(
-                when {
-                    showingDownloads -> showingDownloadsText(severalServers)
-                    canGoOffline -> Res.string.heartbeat_waiting_go_offline
-                    else -> Res.string.heartbeat_waiting
-                }
-            )
-        )
-    }
-}
-
-private fun showingDownloadsText(severalServers: Boolean) =
-    if (severalServers) Res.string.heartbeat_showing_downloads_several else Res.string.heartbeat_showing_downloads
-
-/** Desktop top bar: a server check failed and it is being asked again (before the timeout decides it). */
-@Composable
-fun ReconnectingChip(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .background(LocalTheme.current.colors.warning, RoundedCornerShape(50))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        CircularProgressIndicator(
-            strokeWidth = 2.dp,
-            color = LocalTheme.current.colors.onWarning,
-            modifier = Modifier.size(14.dp),
-        )
-        Text(
-            stringResource(Res.string.heartbeat_reconnecting_short),
-            style = MaterialTheme.typography.labelLarge,
-            color = LocalTheme.current.colors.onWarning,
-        )
-    }
 }
 
 @Composable

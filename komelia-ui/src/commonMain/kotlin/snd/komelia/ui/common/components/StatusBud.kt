@@ -202,7 +202,7 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = { status.cardOpen = false },
-        modifier = Modifier.widthIn(max = 360.dp),
+        modifier = Modifier.widthIn(max = 320.dp),
     ) {
         marks.forEach { mark ->
             val downloadsStandIn = mark.shown && showingDownloads

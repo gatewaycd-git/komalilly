@@ -16,16 +16,14 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -35,12 +33,12 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
+import snd.komelia.ui.common.components.BudStatus
+import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.LocalKeyEvents
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.LocalWindowWidth
@@ -76,12 +74,8 @@ fun AppBar(
     /** fork: the latest Go online found the server still not answering */
     stillUnreachable: Boolean = false,
     onGoOnline: () -> Unit,
-    serverDown: Boolean,
-    reconnecting: Boolean,
-    canGoOffline: Boolean,
-    showingDownloads: Boolean,
-    severalServers: Boolean,
-    onGoOffline: () -> Unit,
+    /** fork: the servers' state for the bud and its marks (the retrying and server-down chips before) */
+    budStatus: BudStatus?,
 ) {
     PlatformTitleBar {
         val coroutineScope = rememberCoroutineScope()
@@ -138,18 +132,8 @@ fun AppBar(
             }
         }
 
-        if (!isOffline && reconnecting) {
-            ReconnectingChip(modifier = Modifier.align(Alignment.End).padding(end = 10.dp))
-        }
-        if (!isOffline && serverDown) {
-            ServerDownButton(
-                canGoOffline = canGoOffline,
-                showingDownloads = showingDownloads,
-                severalServers = severalServers,
-                onGoOffline = onGoOffline,
-                modifier = Modifier.align(Alignment.End).padding(end = 10.dp),
-            )
-        }
+        // fork: the bud and its marks, at the bar's right end as on the pages under the top level (the user, 6 Dec)
+        StatusBud(status = budStatus, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
         if (showGoOnline) {
             GoOnlineButton(
                 isChecking = isCheckingServer,

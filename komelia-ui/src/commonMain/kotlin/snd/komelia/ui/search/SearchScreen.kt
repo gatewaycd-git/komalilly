@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
+import snd.komelia.ui.common.components.StatusBud
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_bar_try_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.search_from_copy
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
@@ -104,15 +105,22 @@ class SearchScreen(
         val focusRequester = remember { FocusRequester() }
         val focusManager = LocalFocusManager.current
 
-        SearchTextField(
-            query = vm.query,
-            onQueryChange = vm::query::set,
-            onDone = { focusManager.clearFocus() },
-            onDismiss = { vm.query = "" },
+        val margin = LocalPageLayout.current.margin
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             // fork: inside the page margin (16 / 24 / 32dp), lined up with the chips and results
-            modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin, vertical = 8.dp)
-                .focusRequester(focusRequester)
-        )
+            modifier = Modifier.padding(start = margin, end = margin, top = 8.dp, bottom = 8.dp),
+        ) {
+            SearchTextField(
+                query = vm.query,
+                onQueryChange = vm::query::set,
+                onDone = { focusManager.clearFocus() },
+                onDismiss = { vm.query = "" },
+                modifier = Modifier.weight(1f).focusRequester(focusRequester)
+            )
+            // fork: the bud and its marks at the right end, as on the other pages under the top level (the user, 6 Dec)
+            StatusBud()
+        }
         LaunchedEffect(Unit) {
             // only on a fresh search; coming back to existing results shouldn't pop up the keyboard
             if (vm.query.isEmpty()) focusRequester.requestFocus()

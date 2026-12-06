@@ -14,7 +14,11 @@ automated tests, they are named. These are the changes made leading up to versio
   still once all that's left is decided. Tapping the bud opens a card naming each server with what can be done (Try
   now, Sign in, Try again, Go offline…); tapping it again closes it. When a server is decided unreachable a message
   rises above the navigation with its coloured mark and Details (opens the card), and goes by itself after five
-  seconds; several at once share one message. The "Offline · Go online" bar stays.
+  seconds; several at once share one message. The "Offline · Go online" bar stays. The bud sits beside the title
+  on the top-level screens (Home, Browse, Settings) and just before the ⋮ menu on the pages under them (series, book,
+  one-shot, collection, read list, a Settings page, at the end of Search's box); with nothing to say it isn't there
+  and takes no room. On the desktop it is the top bar's, at its right end, in place of the "Reconnecting…" chip and
+  the red "Waiting for the server" button (`AppBar`), and the message rises at the bottom of the window.
 - **A library on the device read back with one missing exclusion** (`ExposedOfflineLibraryRepository`; tested in
   `KomgaCopyCheckTest`): a library with no excluded folders came out of the database with a list holding one missing
   value instead of an empty list, which broke anything that writes the library out. It reads back with none now.

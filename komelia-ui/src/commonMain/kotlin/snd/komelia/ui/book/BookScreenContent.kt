@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
+import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.common.isAdminOf
 import androidx.compose.ui.layout.ContentScale
 import snd.komelia.ui.common.isLocalLibrary
@@ -297,6 +298,8 @@ fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions, titleState:
             // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
             modifier = Modifier.weight(1f).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
         )
+        // fork: the bud and its marks, just before the menu on the pages under the top level (the user, 6 Dec)
+        StatusBud()
         ToolbarBookActions(book, bookMenuActions)
     }
 }

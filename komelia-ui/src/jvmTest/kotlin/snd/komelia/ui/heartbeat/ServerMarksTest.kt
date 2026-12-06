@@ -55,7 +55,8 @@ class ServerMarksTest {
             mapOf(mint.url to Trouble.NOT_ANSWERING, iris.url to Trouble.SIGN_IN_AGAIN),
         )
         assertEquals(listOf("Heather", "Iris", "Mint"), marks.map { it.name })
-        assertEquals(listOf(ServerIssue.RETRYING, ServerIssue.SIGN_IN, ServerIssue.UNREACHABLE), marks.map { it.issue })
+        val issues = listOf(ServerIssue.RETRYING, ServerIssue.SIGN_IN, ServerIssue.UNREACHABLE)
+        assertEquals(issues, marks.map { it.issue })
     }
 
     @Test
@@ -65,15 +66,17 @@ class ServerMarksTest {
 
     @Test
     fun offlineModeHasNoMarks() {
-        assertEquals(emptyList(), marks(HeartbeatState(serverDown = true), mapOf(mint.url to Trouble.NOT_ANSWERING), true))
+        val troubled = mapOf(mint.url to Trouble.NOT_ANSWERING)
+        assertEquals(emptyList(), marks(HeartbeatState(serverDown = true), troubled, offline = true))
     }
 
     @Test
     fun aServerWithNoColourOrNameStillGetsBoth() {
-        val mark = serverMarks("http://stranger:8080/komga", HeartbeatState(reconnecting = true), emptyMap(), saved, false)
-            .single()
+        fun stranger() =
+            serverMarks("http://stranger:8080/komga", HeartbeatState(reconnecting = true), emptyMap(), saved, false)
+        val mark = stranger().single()
         assertEquals("stranger:8080", mark.name)
-        assertEquals(mark.colour, serverMarks("http://stranger:8080/komga", HeartbeatState(reconnecting = true), emptyMap(), saved, false).single().colour)
+        assertEquals(mark.colour, stranger().single().colour, "always the same colour for the same server")
     }
 
     @Test
@@ -87,6 +90,7 @@ class ServerMarksTest {
         val now = marks(HeartbeatState(serverDown = true), mapOf(mint.url to Trouble.NOT_ANSWERING))
         assertEquals(listOf("Mint"), newlyUnreachable(before, now).map { it.name })
         assertEquals(emptyList(), newlyUnreachable(now, now))
-        assertEquals(listOf("Heather"), newlyUnreachable(marks(HeartbeatState(reconnecting = true)), before).map { it.name })
+        val retrying = marks(HeartbeatState(reconnecting = true))
+        assertEquals(listOf("Heather"), newlyUnreachable(retrying, before).map { it.name }, "retrying, then decided")
     }
 }

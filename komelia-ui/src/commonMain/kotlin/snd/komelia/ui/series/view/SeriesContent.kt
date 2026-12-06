@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.common.cards.screenCardWidth
@@ -394,7 +395,9 @@ fun SeriesToolBar(
             }
         }
 
-        // fork: the menu and edit in the page's upper right corner (the title before them takes the room)
+        // fork: the menu and edit in the page's upper right corner (the title before them takes the room), the bud and
+        // its marks just before them (the user, 6 Dec)
+        StatusBud()
         SeriesActionMenuButton(series, seriesMenuActions)
         SeriesEditDialogButton(series)
         KomfSeriesActionsButton(series)

@@ -4,6 +4,7 @@ package snd.komelia.ui.settings
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.ScrollState
+import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.settings.hub.LocalSettingsInPane
 import androidx.compose.foundation.background
@@ -125,13 +126,16 @@ private fun MobileContainer(
         PlatformTitleBar()
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
         ) {
             IconButton(onClick = { navigator.pop() }) {
                 Icon(Icons.AutoMirrored.Default.ArrowBack, null)
             }
 
-            Text(title, style = MaterialTheme.typography.titleLarge)
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            // fork: a page under Settings: the bud at the right end, where the other pages have their menu
+            StatusBud()
         }
 
         HorizontalDivider()

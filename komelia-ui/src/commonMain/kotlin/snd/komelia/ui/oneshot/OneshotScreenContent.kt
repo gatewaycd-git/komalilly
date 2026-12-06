@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
+import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.canEdit
 import snd.komelia.ui.common.components.ScreenBackButton
@@ -151,6 +152,8 @@ fun OneshotToolBar(
             // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
             modifier = Modifier.weight(1f).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
         )
+        // fork: the bud and its marks, just before the menu on the pages under the top level (the user, 6 Dec)
+        StatusBud()
         ToolbarOneshotActions(series, book, bookMenuActions)
     }
 }

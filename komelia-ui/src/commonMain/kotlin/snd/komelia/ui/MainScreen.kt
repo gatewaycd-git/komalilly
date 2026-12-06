@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocalLibrary
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DrawerValue.Closed
@@ -75,7 +74,6 @@ import cafe.adriel.voyager.navigator.Navigator
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_browse
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_home
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_search
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_settings
 import kotlinx.coroutines.flow.SharedFlow
@@ -89,9 +87,6 @@ import snd.komelia.ui.library.LocalHomeLibraries
 import snd.komelia.ui.library.LocalSelectHomeLibraries
 import snd.komelia.ui.library.LocalLibraryMenuActions
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
@@ -221,62 +216,63 @@ class MainScreen(
                 vm.navBarState.snapTo(if (open) Open else Closed)
             } else vm.toggleNavBar()
         }
+        // fork: on the desktop the bud is the top bar's alone (the pages' headers don't get it: one bud, one card)
+        val budStatus = rememberBudStatus(vm)
         val keyEvents = LocalKeyEvents.current
         LaunchedEffect(width) {
             keyEvents.collect { event ->
                 if (event.type == KeyUp && event.key == Key.B && event.isCtrlPressed) toggleSidebar()
             }
         }
-        Column {
-            AppBar(
-                onMenuButtonPress = toggleSidebar,
-                sidebarHidden = vm.navBarState.targetValue != Open,
-                serverTroubles = vm.sidebarTroubles.collectAsState().value,
-                query = vm.searchBarState.currentQuery(),
-                onQueryChange = vm.searchBarState::onQueryChange,
-                isLoading = vm.searchBarState.isLoading,
-                onSearchAllClick = {
-                    if (navigator.lastItem is SearchScreen) navigator.replace(SearchScreen(it))
-                    else navigator.push(SearchScreen(it))
-                },
-                searchResults = vm.searchBarState.searchResults(),
-                libraryById = vm.searchBarState::getLibraryById,
-                onBookClick = { navigator.replaceAll(bookScreen(it)) },
-                onSeriesClick = {
-                    navigator.replaceAll(seriesScreen(it))
-                },
-                onRefreshClick = vm::onScreenReload,
-                notificationsState = vm.notificationsState,
-                isOffline = vm.isOffline.collectAsState().value,
-                showGoOnline = vm.showGoOnline.collectAsState().value,
-                isCheckingServer = vm.isCheckingServer.collectAsState().value,
-                serverReachable = vm.serverReachable.collectAsState().value,
-                stillUnreachable = vm.stillUnreachable.collectAsState().value,
-                onGoOnline = vm::goOnline,
-                serverDown = vm.serverDown.collectAsState().value,
-                reconnecting = vm.reconnecting.collectAsState().value,
-                canGoOffline = vm.canGoOffline.collectAsState().value,
-                showingDownloads = vm.showingDownloads.collectAsState().value,
-                severalServers = vm.signedInServers.collectAsState().value.size > 1,
-                onGoOffline = vm::showOfflineOffer,
-            )
-
-            when (width) {
-                FULL -> Row {
-                    AnimatedVisibility(
-                        visible = vm.navBarState.targetValue == Open,
-                        enter = expandHorizontally(expandFrom = Alignment.End),
-                        exit = shrinkHorizontally(shrinkTowards = Alignment.End),
-                    ) { NavBar(vm, navigator, width) }
-                    CurrentScreen()
-                }
-
-                else -> ModalNavigationDrawer(
-                    drawerState = vm.navBarState,
-                    drawerContent = { NavBar(vm, navigator, width) },
-                    content = { CurrentScreen() }
+        Box(Modifier.fillMaxSize()) {
+            Column {
+                AppBar(
+                    onMenuButtonPress = toggleSidebar,
+                    sidebarHidden = vm.navBarState.targetValue != Open,
+                    serverTroubles = vm.sidebarTroubles.collectAsState().value,
+                    query = vm.searchBarState.currentQuery(),
+                    onQueryChange = vm.searchBarState::onQueryChange,
+                    isLoading = vm.searchBarState.isLoading,
+                    onSearchAllClick = {
+                        if (navigator.lastItem is SearchScreen) navigator.replace(SearchScreen(it))
+                        else navigator.push(SearchScreen(it))
+                    },
+                    searchResults = vm.searchBarState.searchResults(),
+                    libraryById = vm.searchBarState::getLibraryById,
+                    onBookClick = { navigator.replaceAll(bookScreen(it)) },
+                    onSeriesClick = {
+                        navigator.replaceAll(seriesScreen(it))
+                    },
+                    onRefreshClick = vm::onScreenReload,
+                    notificationsState = vm.notificationsState,
+                    isOffline = vm.isOffline.collectAsState().value,
+                    showGoOnline = vm.showGoOnline.collectAsState().value,
+                    isCheckingServer = vm.isCheckingServer.collectAsState().value,
+                    serverReachable = vm.serverReachable.collectAsState().value,
+                    stillUnreachable = vm.stillUnreachable.collectAsState().value,
+                    onGoOnline = vm::goOnline,
+                    budStatus = budStatus,
                 )
+
+                when (width) {
+                    FULL -> Row {
+                        AnimatedVisibility(
+                            visible = vm.navBarState.targetValue == Open,
+                            enter = expandHorizontally(expandFrom = Alignment.End),
+                            exit = shrinkHorizontally(shrinkTowards = Alignment.End),
+                        ) { NavBar(vm, navigator, width) }
+                        CurrentScreen()
+                    }
+
+                    else -> ModalNavigationDrawer(
+                        drawerState = vm.navBarState,
+                        drawerContent = { NavBar(vm, navigator, width) },
+                        content = { CurrentScreen() }
+                    )
+                }
             }
+            // fork: the message for a server decided unreachable, at the bottom of the window
+            StatusMessage(budStatus, Modifier.align(Alignment.BottomCenter))
         }
     }
 
