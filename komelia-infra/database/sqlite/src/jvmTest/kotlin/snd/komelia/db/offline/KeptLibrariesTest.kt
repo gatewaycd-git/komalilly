@@ -49,7 +49,8 @@ class KeptLibrariesTest : TwoServersTest() {
     }
 
     private fun filesUnder(folder: java.io.File) =
-        folder.walkTopDown().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath }.toList()
+        folder.walkTopDown().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath }.sorted()
+            .toList() // sorted: Linux lists a folder in no fixed order, unlike Windows
 
     @Test
     fun aKeptLibraryMovesWithTheDownloadsAndKeepsItsBooks() = runBlocking<Unit> {
