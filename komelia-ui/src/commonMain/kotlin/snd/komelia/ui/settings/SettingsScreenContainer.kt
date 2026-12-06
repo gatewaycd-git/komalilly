@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import snd.komelia.ui.LocalPlatform
+import snd.komelia.ui.LocalWindowHeight
+import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.PlatformType.DESKTOP
@@ -53,7 +55,7 @@ val LocalSettingsScroll = compositionLocalOf<ScrollState?> { null }
 
 /**
  * fork: [bottomBar] stays at the bottom of the page while [content] scrolls above it (Accounts & libraries keeps
- * its Add button and note there).
+ * its Add button and note there); on a short window it comes after [content] instead.
  */
 @Composable
 fun SettingsScreenContainer(
@@ -62,11 +64,17 @@ fun SettingsScreenContainer(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val platform = LocalPlatform.current
+    // fork (6 Dec): on a short window (a phone on its side) a pinned bottom took most of the height the content had;
+    // there it goes at the end of the content instead, scrolling with it
+    val short = LocalWindowHeight.current == WindowSizeClass.COMPACT && bottomBar != null
+    val pinned = if (short) null else bottomBar
+    val body: @Composable ColumnScope.() -> Unit =
+        if (short && bottomBar != null) ({ content(); bottomBar() }) else content
     when {
         // fork: a section shown in the right-hand pane of the tablet Settings
-        platform == MOBILE && LocalSettingsInPane.current -> PaneContainer(title, bottomBar, content)
-        platform == MOBILE -> MobileContainer(title, bottomBar, content)
-        else -> DesktopContainer(title, bottomBar, content)
+        platform == MOBILE && LocalSettingsInPane.current -> PaneContainer(title, pinned, body)
+        platform == MOBILE -> MobileContainer(title, pinned, body)
+        else -> DesktopContainer(title, pinned, body)
     }
 }
 

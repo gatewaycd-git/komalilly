@@ -5,6 +5,9 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Accounts & libraries fits a phone on its side** (`SettingsScreenContainer`). The Add button and its note,
+  pinned under the page, took most of the height left by the header, so on a phone in landscape almost none of the
+  servers and libraries showed. On a short window they now come at the end of the page and scroll with it.
 - **Selecting books never offers to delete a local library's** (`BookBulkActions`, `SeriesBulkActions`,
   `OneshotActionsMenu`, `TaskHandler`; tested in `LocalLibrariesTest`). Selecting a local library's books or series
   (a long press) offered Delete downloaded, and offline so did a local one-shot's menu: the files were safe (deleting
