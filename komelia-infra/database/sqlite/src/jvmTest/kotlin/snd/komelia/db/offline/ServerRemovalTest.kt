@@ -31,7 +31,9 @@ class ServerRemovalTest : TwoServersTest() {
 
     private suspend fun friendsId() = assertNotNull(repos.mediaServerRepository.findByUrl(friend.url)).id
 
-    private fun friendsFiles() = env.downloadedFiles().filter { "Friend Comics" in it }
+    /** The friend's book files (not the app's own .komalilly files, which Keep may add to). */
+    private fun friendsFiles() =
+        env.downloadedFiles().filter { "Friend Comics" in it && ".komalilly" !in it.split('/') }
 
     @Test
     fun removingWithItsDownloadsDeletesThem() = runBlocking<Unit> {
@@ -61,7 +63,12 @@ class ServerRemovalTest : TwoServersTest() {
         val after = friendsFiles()
         assertEquals(before.size, after.size, "every file stays: $before -> $after")
         assertTrue(after.all { it.startsWith("$host (kept)/") }, "in the renamed folder: $after")
-        val local = env.offline.localLibraries!!.overview().single()
+        val libraries = env.offline.localLibraries!!
+        // one folder of libraries with the server's name, as when the server's folder is picked in Add
+        env.eventually("its library is found") { libraries.overview().isNotEmpty() }
+        val group = libraries.groupOverview().single()
+        assertTrue(group.place.endsWith("$host (kept)"), "the kept folder itself: ${group.place}")
+        val local = group.libraries.single()
         assertEquals("Friend Comics", local.name, "named after its Komga library")
         env.eventually("its book is found by the scan") {
             repos.bookRepository.findAllIdsByLibraryId(local.libraryId).isNotEmpty()

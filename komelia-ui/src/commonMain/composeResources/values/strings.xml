@@ -1545,7 +1545,7 @@
     <string name="local_libraries_found">%1$d series found.</string>
     <string name="local_libraries_found_desc">Each folder directly inside %1$s becomes a series, and books lying in it directly make one more, named after the library.</string>
     <string name="local_libraries_none_found">No books found. Books go in folders inside the library folder (one folder per series) or directly in it.</string>
-    <string name="local_libraries_never_changed">Your books stay where they are and are never changed. Edits and reading progress are saved in a series.json and a hidden .komalilly folder inside each series folder.</string>
+    <string name="local_libraries_never_changed">Komalilly reads your books where they are and never changes, moves or deletes your books or folders. It keeps a hidden .komalilly folder here and in each series folder, with the name and colour you give this folder, your edits and your reading progress, so they come back if you add the folder again. For a series you edit, it also writes a series.json beside the books, which other comic apps can read.</string>
     <string name="local_libraries_add_and_scan">Add and scan</string>
     <string name="local_libraries_overlaps">This folder is already part of the library %1$s.</string>
     <string name="local_libraries_is_downloads">This is where downloads are kept, so its books would be listed twice. Pick another folder.</string>
@@ -1975,6 +1975,16 @@
     <string name="accounts_remove_body_downloads">Its card goes from this list. What should happen to the books you downloaded from it?</string>
     <string name="accounts_remove_body_none">Its card goes from this list. Nothing of it is downloaded on this device.</string>
     <string name="accounts_remove_in_app_storage">Its downloads are in this app's own storage, which is deleted with the app. Kept, they stay with your downloads: choosing a download folder of your own in Settings › Downloads &amp; offline moves them there too.</string>
+    <plurals name="local_libraries_marked_downloads">
+        <item quantity="one">This is Komalilly’s download folder, with %1$d server’s downloads: %2$s. It’s added as its own folder of libraries, with its name and colour.</item>
+        <item quantity="other">This is Komalilly’s download folder, with %1$d servers’ downloads: %2$s. Each is added as its own folder of libraries, with its name and colour.</item>
+    </plurals>
+    <string name="local_libraries_marked_server">These are %1$s’s downloads: its name and colour are filled in.</string>
+    <string name="local_libraries_marked_kept">These are %1$s’s kept downloads: its name and colour are filled in.</string>
+    <string name="local_libraries_marked_library">A library downloaded from %1$s: its name is filled in.</string>
+    <string name="local_libraries_marked_library_unknown">A downloaded library: its name is filled in.</string>
+    <string name="local_libraries_marked_added_before">Added in Komalilly before: its name and colour are filled in.</string>
+    <string name="local_library_came_from">Downloaded from %1$s</string>
     <string name="local_library_in_app_storage">In this app's own storage: uninstalling the app deletes these books. Choosing a download folder of your own in Settings › Downloads &amp; offline moves them there.</string>
     <string name="accounts_remove_keep">Keep them as local libraries</string>
     <string name="accounts_remove_keep_desc">Each of its libraries stays, with the same name, read from this device. Its download folder is renamed “%1$s (kept)”.</string>

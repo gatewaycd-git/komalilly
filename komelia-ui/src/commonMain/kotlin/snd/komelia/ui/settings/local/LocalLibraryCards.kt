@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_library_came_from
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_local_button
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_confirm
@@ -211,6 +212,14 @@ private fun LibraryCard(
                 LookBadge(colour, LibrarySource.Kind.LOCAL_LIBRARY.icon)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(library.name, style = MaterialTheme.typography.titleMedium)
+                    // fork (6 Dec): a downloaded library added on its own says which server it came from
+                    library.cameFrom?.let { server ->
+                        Text(
+                            stringResource(Res.string.local_library_came_from, server),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Text(
                         library.place,
                         style = MaterialTheme.typography.bodySmall,

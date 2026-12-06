@@ -65,7 +65,12 @@ class LocalLibraries(
 
         /** The folder is the download folder, inside it or holding it: its books would be listed twice. */
         data object Downloads : AddResult
+
+        /** fork (6 Dec): a download folder added: a folder of libraries per server in it. */
+        data class DownloadsAdded(val groupIds: List<String>) : AddResult
     }
+
+    private val markers = FolderMarkers(access)
 
     private val mutableIds = MutableStateFlow<Set<KomgaLibraryId>>(emptySet())
 
@@ -120,12 +125,51 @@ class LocalLibraries(
         if (name.isNotBlank() && name.trim() != library.name) rename(libraryId, name)
         localLibraries.setColour(libraryId, colour)
         refreshIds()
+        describeLibrary(libraryId)
     }
 
     /** Names a folder of libraries (null or blank: its folder's own name) and sets its colour. */
     suspend fun setGroupLook(groupId: String, name: String?, colour: Long?) {
         localLibraries.setGroupLook(groupId, name?.trim()?.ifBlank { null }, colour)
         refreshIds()
+        describeGroup(groupId)
+    }
+
+    /**
+     * fork (the user, 6 Dec): a library's name and colour, in its folder's .komalilly folder, so adding the folder
+     * again (after a reinstall, on another device) brings them back. What a downloaded library's file says about its
+     * server stays. Only the app's own file is written; a failure leaves the library as it is.
+     */
+    private suspend fun describeLibrary(libraryId: KomgaLibraryId) {
+        val local = localLibraries.find(libraryId) ?: return
+        // the loose books of a folder of libraries are its own folder: that one is described by the group's file
+        if (local.rootFilesOnly) return
+        val library = libraries.find(libraryId) ?: return
+        runCatching {
+            val existing = markers.library(local.folder)
+            val marker = existing?.copy(name = library.name, colour = local.colour)
+                ?: LibrarySidecar(name = library.name, colour = local.colour)
+            markers.writeLibrary(local.folder, marker)
+        }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Couldn't write the folder file of ${library.name}" }
+        }
+    }
+
+    /**
+     * fork (the user, 6 Dec): a folder of libraries' name and colour, in its .komalilly folder; a server's download
+     * folder keeps saying it is that server's, with the new name and colour.
+     */
+    private suspend fun describeGroup(groupId: String) {
+        val group = localLibraries.findGroup(groupId) ?: return
+        runCatching {
+            val server = markers.server(group.folder)
+            if (server != null) markers.writeServer(group.folder, server.copy(name = group.name, colour = group.colour))
+            else markers.writeFolder(group.folder, FolderSidecar(name = group.name, colour = group.colour))
+        }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Couldn't write the folder file of ${group.folder}" }
+        }
     }
 
     private val mutableScans = MutableStateFlow<Map<KomgaLibraryId, ScanProgress>>(emptyMap())
@@ -149,6 +193,8 @@ class LocalLibraries(
         val colour: Long? = null,
         /** fork (6 Dec): in the app's own storage (a removed server's kept downloads): deleted with the app. */
         val goesWithTheApp: Boolean = false,
+        /** fork (6 Dec): the server a library added on its own was downloaded from (its folder's file says). */
+        val cameFrom: String? = null,
     )
 
     /** A folder of libraries as Settings lists it, with its libraries. */
@@ -163,6 +209,8 @@ class LocalLibraries(
         val colour: Long? = null,
         /** Whether [name] is one you gave it (not the folder's own). */
         val named: Boolean = false,
+        /** fork (6 Dec): in the app's own storage (a removed server's kept downloads): deleted with the app. */
+        val goesWithTheApp: Boolean = false,
     )
 
     /**
@@ -197,6 +245,7 @@ class LocalLibraries(
             groupId = local.groupId,
             colour = local.colour,
             goesWithTheApp = access.goesWithTheApp(local.folder),
+            cameFrom = if (local.groupId != null) null else markers.library(local.folder)?.komga?.serverName,
         )
     }.sortedBy { it.name.lowercase() }
 
@@ -213,6 +262,7 @@ class LocalLibraries(
                 libraries = all.filter { it.groupId == group.id },
                 colour = group.colour,
                 named = group.name != null,
+                goesWithTheApp = access.goesWithTheApp(group.folder),
             )
         }.sortedBy { it.name.lowercase() }
     }
@@ -272,6 +322,22 @@ class LocalLibraries(
      */
     suspend fun addKept(key: String, name: String): AddResult =
         overlapping(access.comparablePath(key))?.let { AddResult.Overlaps(it) } ?: addFolder(key, name)
+
+    /**
+     * fork (the user, 6 Dec): a removed server's kept download folder ("<name> (kept)", [key]) as one folder of
+     * libraries with the server's [name] and [colour], as when that server's folder is picked in Add: each library's
+     * folder in it is a library (named from its folder file). Inside the download folder, so not refused for that.
+     */
+    suspend fun addKeptGroup(key: String, name: String, colour: Long?): AddResult {
+        overlapping(access.comparablePath(key))?.let { return AddResult.Overlaps(it) }
+        val group = LocalLibraryGroup(id = Uuid.random().toHexDashString(), folder = key, addedDate = clock.now())
+        localLibraries.saveGroup(group)
+        // the name and colour are kept apart from the rest (saveGroup leaves them as they are)
+        localLibraries.setGroupLook(group.id, name, colour)
+        refreshIds()
+        rescanGroup(group.id)
+        return AddResult.GroupAdded(group.id)
+    }
 
     /**
      * What a picked folder holds, both ways it could be added. It looks like a folder of libraries when most of the
@@ -352,6 +418,34 @@ class LocalLibraries(
         return AddResult.GroupAdded(group.id)
     }
 
+    /** fork (6 Dec): what a picked folder's own file says it is (see [FolderMarkers]); null for an ordinary one. */
+    suspend fun marked(folder: PlatformFile): FolderMarkers.Marked? =
+        access.keyOf(folder)?.let { markers.whatIs(it) }
+
+    /**
+     * fork (the user, 6 Dec): Komalilly's download folder (from a reinstall, or another device) added: each server's
+     * folder in it becomes a folder of libraries, with the server's name and colour, so its libraries are libraries
+     * (added as one folder of libraries, they'd be series). Other folders in it are left out.
+     */
+    suspend fun addDownloads(folder: PlatformFile, servers: List<FolderMarkers.ServerFolder>): AddResult {
+        val key = access.keyOf(folder) ?: return AddResult.NotAFolder
+        refusal(key)?.let { return it }
+        val ids = servers.map { server ->
+            val group = LocalLibraryGroup(
+                id = Uuid.random().toHexDashString(),
+                folder = server.key,
+                addedDate = clock.now(),
+            )
+            localLibraries.saveGroup(group)
+            // the name and colour are kept apart from the rest (saveGroup leaves them as they are)
+            localLibraries.setGroupLook(group.id, server.name, server.colour)
+            group.id
+        }
+        refreshIds()
+        ids.forEach { rescanGroup(it) }
+        return AddResult.DownloadsAdded(ids)
+    }
+
     /**
      * Brings a folder of libraries in step with its folders, then scans its libraries: a new folder gets a library,
      * a library whose folder is gone is removed (its metadata files stay with the folder, so a renamed folder comes
@@ -420,7 +514,7 @@ class LocalLibraries(
                 localLibraries.save(member.copy(folder = folder.key, status = LocalLibraryStatus.READY))
                 libraries.find(member.libraryId)?.let { libraries.save(it.copy(root = folder.key)) }
                 kept += member.libraryId
-            } else kept += addMember(group, folder.key, LocalNames.seriesName(folder.name), rootOnly = false)
+            } else kept += addMember(group, folder.key, memberName(folder), rootOnly = false)
         }
         // only a library whose own folder really can't be read is removed: a listing that missed a folder
         // (a slow storage provider) must not take a library with it
@@ -429,6 +523,10 @@ class LocalLibraries(
         }
         return kept
     }
+
+    /** A new library's name: its folder's file's (a downloaded library), else its folder's without a download id. */
+    private suspend fun memberName(folder: LocalEntry): String =
+        markers.library(folder.key)?.name ?: LocalNames.seriesName(folder.name)
 
     /** The library of the group's loose book files: kept, added or removed; returns it when there is one. */
     private suspend fun syncLooseBooks(
@@ -488,7 +586,8 @@ class LocalLibraries(
             localLibraries.findAll().filter { it.groupId == groupId }.forEach { removeMember(it) }
             localLibraries.deleteGroup(groupId)
         }
-        withContext(localIoDispatcher) { access.release(group.folder) }
+        // one kept from a removed server reads through the download folder's access, which stays
+        if (!isInDownloads(group.folder)) withContext(localIoDispatcher) { access.release(group.folder) }
     }
 
     /** Points an unreachable folder of libraries at a folder picked again; its libraries are matched by name. */
@@ -524,6 +623,7 @@ class LocalLibraries(
         localLibraries.save(LocalLibrary(library.id, key, clock.now()))
         refreshIds()
         events.emit(KomgaEvent.LibraryAdded(library.id))
+        describeLibrary(library.id)
         rescan(library.id)
         return AddResult.Added(library.id)
     }
@@ -547,6 +647,7 @@ class LocalLibraries(
         libraries.save(library.copy(name = name.trim()))
         refreshIds()
         events.emit(KomgaEvent.LibraryChanged(libraryId))
+        describeLibrary(libraryId)
         rescan(libraryId) // books lying in the library folder make a series named after the library
     }
 

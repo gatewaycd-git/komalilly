@@ -23,8 +23,12 @@ actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<P
             }
             seriesDir?.let { pruneDownloadSidecars(it) }
             seriesDir?.deleteDirectoryIfEmpty()
+            libraryDir?.let { pruneFolderMarker(it) }
             libraryDir?.deleteDirectoryIfEmpty()
+            serverDir?.let { pruneFolderMarker(it) }
             serverDir?.deleteDirectoryIfEmpty()
+            // the download folder itself stays; only its file goes once no server's folder is left in it
+            serverDir?.parentFile?.let { pruneFolderMarker(it) }
         }
     }
 
@@ -52,3 +56,20 @@ internal fun pruneDownloadSidecars(seriesDir: File) {
 /** A book's metadata file whose book (named [name] without ".json") is no longer among [names]. */
 private fun isOrphanSidecar(name: String?, names: Set<String>): Boolean =
     name != null && name.endsWith(".json") && name != "series.json" && name.removeSuffix(".json") !in names
+
+/**
+ * fork (6 Dec): a library's or server's download folder holding nothing but its own folder file (see FolderMarkers),
+ * or the download folder holding only its own, loses that file, so the folder counts as empty and goes like before.
+ */
+internal fun pruneFolderMarker(dir: File) {
+    val meta = File(dir, ".komalilly")
+    if (!meta.isDirectory) return
+    if (dir.listFiles()?.any { it.name != meta.name } != false) return
+    val files = meta.listFiles() ?: return
+    if (files.all { it.isFile && it.name in FOLDER_MARKER_FILES }) {
+        files.forEach { it.delete() }
+        meta.delete()
+    }
+}
+
+internal val FOLDER_MARKER_FILES = setOf("library.json", "server.json", "downloads.json")

@@ -31,11 +31,24 @@ import kotlin.time.Instant
  * - `Series/series.json`: Mylar's series format, which Komga also reads. Used when there's no Komalilly series file.
  *
  * Only fields the user edited ("locked", as in Komga) are taken from a file; the rest keep following the books.
+ *
+ * fork (the user, 6 Dec): downloads also say what each folder above a series is, so any piece of them (the whole
+ * download folder, one server's folder, one library's folder) added as a local library comes back right:
+ * - `<download folder>/.komalilly/downloads.json`: this is Komalilly's download folder ([DownloadsSidecar]).
+ * - `<server folder>/.komalilly/server.json`: which server, its name and colour, and whether it was kept
+ *   ([ServerSidecar]).
+ * - `<library folder>/.komalilly/library.json`: the library's name and the server it came from ([LibrarySidecar]).
  */
 object LocalSidecars {
     const val FOLDER = ".komalilly"
     const val SERIES_FILE = "series.json"
     const val MYLAR_FILE = "series.json"
+
+    const val DOWNLOADS_FILE = "downloads.json"
+    const val SERVER_FILE = "server.json"
+    const val LIBRARY_FILE = "library.json"
+    /** fork (6 Dec): a folder of libraries you added: its name and colour ([FolderSidecar]). */
+    const val GROUP_FILE = "folder.json"
 
     fun bookFileName(bookEntryName: String) = "$bookEntryName.json"
 
@@ -53,6 +66,17 @@ object LocalSidecars {
     fun parseSeries(text: String): SeriesSidecar? =
         if (!hasFormat(text, SeriesSidecar.FORMAT)) null
         else runCatching { json.decodeFromString<SeriesSidecar>(text) }.getOrNull()
+
+    fun parseDownloads(text: String): DownloadsSidecar? = parse(text, DownloadsSidecar.FORMAT)
+
+    fun parseServer(text: String): ServerSidecar? = parse(text, ServerSidecar.FORMAT)
+
+    fun parseLibrary(text: String): LibrarySidecar? = parse(text, LibrarySidecar.FORMAT)
+
+    fun parseFolder(text: String): FolderSidecar? = parse(text, FolderSidecar.FORMAT)
+
+    private inline fun <reified T> parse(text: String, format: String): T? =
+        if (!hasFormat(text, format)) null else runCatching { json.decodeFromString<T>(text) }.getOrNull()
 
     /** Our files say what they are; anything without that "format" (a Mylar series.json, say) isn't ours. */
     private fun hasFormat(text: String, format: String): Boolean = runCatching {
@@ -103,6 +127,10 @@ object LocalSidecars {
 
     fun toJson(sidecar: BookSidecar): String = json.encodeToString(BookSidecar.serializer(), sidecar)
     fun toJson(sidecar: SeriesSidecar): String = json.encodeToString(SeriesSidecar.serializer(), sidecar)
+    fun toJson(sidecar: DownloadsSidecar): String = json.encodeToString(DownloadsSidecar.serializer(), sidecar)
+    fun toJson(sidecar: ServerSidecar): String = json.encodeToString(ServerSidecar.serializer(), sidecar)
+    fun toJson(sidecar: LibrarySidecar): String = json.encodeToString(LibrarySidecar.serializer(), sidecar)
+    fun toJson(sidecar: FolderSidecar): String = json.encodeToString(FolderSidecar.serializer(), sidecar)
 }
 
 @Serializable
@@ -358,4 +386,71 @@ fun OfflineReadProgress.toSidecar() = SidecarProgress(
     readDate = readDate.toString(),
     modified = lastModifiedDate.toString(),
     locator = locator?.let { LocalSidecars.json.encodeToJsonElement(R2Locator.serializer(), it) as? JsonObject },
+)
+
+/** fork (6 Dec): marks Komalilly's download folder (its servers' folders are directly inside it). */
+@Serializable
+data class DownloadsSidecar(
+    val format: String = FORMAT,
+    val version: Int = 1,
+) {
+    companion object {
+        const val FORMAT = "komalilly-downloads"
+    }
+}
+
+/** fork (6 Dec): a server's download folder: which server, how it looked, and whether it was kept after removal. */
+@Serializable
+data class ServerSidecar(
+    val format: String = FORMAT,
+    val version: Int = 1,
+    val url: String,
+    val name: String? = null,
+    /** ARGB; absent when none was chosen. */
+    val colour: Long? = null,
+    /** Removed from the app with its downloads kept as local libraries (the folder is renamed "<name> (kept)"). */
+    val kept: Boolean = false,
+) {
+    companion object {
+        const val FORMAT = "komalilly-server"
+    }
+}
+
+/**
+ * fork (6 Dec): a library's folder: its name, the server it was downloaded from (if it was), and the colour you gave
+ * it in the app (ARGB; absent when none was chosen).
+ */
+@Serializable
+data class LibrarySidecar(
+    val format: String = FORMAT,
+    val version: Int = 1,
+    val name: String,
+    val komga: SidecarLibrarySource? = null,
+    val colour: Long? = null,
+) {
+    companion object {
+        const val FORMAT = "komalilly-library"
+    }
+}
+
+/** fork (6 Dec): a folder of libraries you added: the name and colour you gave it (absent: none given). */
+@Serializable
+data class FolderSidecar(
+    val format: String = FORMAT,
+    val version: Int = 1,
+    val name: String? = null,
+    val colour: Long? = null,
+) {
+    companion object {
+        const val FORMAT = "komalilly-folder"
+    }
+}
+
+/** Where a downloaded library came from: the server (with its name and colour then) and the library's id there. */
+@Serializable
+data class SidecarLibrarySource(
+    val server: String,
+    val libraryId: String,
+    val serverName: String? = null,
+    val serverColour: Long? = null,
 )

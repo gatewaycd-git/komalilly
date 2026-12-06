@@ -190,7 +190,10 @@ private fun AccountsLibrariesContent(
     val current = servers.firstOrNull { it.url == serverUrl }
     val signedIn = servers.filter { it.signedIn }.sortedBy { (it.name ?: hostOf(it.url)).lowercase() }
     // fork: logged out of, they stay with their name, colour and downloads (the user, 5 Dec), below the others
-    val signedOut = servers.filter { !it.signedIn && it.url != serverUrl }
+    // fork (6 Dec): signed out of the last server, "Use offline" still opens on it: it gets the signed-out card too
+    // (Sign in, Remove), not the signed-in one, whose Sign out only led back to the welcome screen, round and round
+    val currentSignedOut = offline && current != null && !current.signedIn
+    val signedOut = servers.filter { !it.signedIn && (it.url != serverUrl || currentSignedOut) }
         .sortedBy { (it.name ?: hostOf(it.url)).lowercase() }
     var plainHttpOff by remember { mutableStateOf<OfflineMediaServer?>(null) }
     var naming by remember { mutableStateOf<OfflineMediaServer?>(null) }
@@ -256,8 +259,10 @@ private fun AccountsLibrariesContent(
                     val needsSignIn = vm.shownNeedsSignIn.collectAsState().value
                     val unreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
                     // without the offline data (the web app) only the server shown is known
-                    val cards = signedIn.ifEmpty { listOfNotNull(current) }
-                    if (cards.isEmpty()) KomgaCard(
+                    val cards = signedIn.ifEmpty { listOfNotNull(current?.takeIf { !currentSignedOut }) }
+                    // offline, the device knows its servers: none here means the last one was removed,
+                    // and no card stands in for it
+                    if (cards.isEmpty() && !offline) KomgaCard(
                         vm = vm,
                         state = KomgaCardState(serverUrl, null, user.email, user.roleAdmin(), offline),
                         wide = wide,

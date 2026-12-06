@@ -111,9 +111,12 @@ class LocalLibrariesTest {
         cbz(comics.resolve("Bone/Bone 02.cbz"))
         comics.resolve("Bone/.komalilly").mkdirs()
         comics.resolve("Bone/.komalilly/Bone 01.cbz.json").writeText("""{"format":"komalilly-book"}""")
-        val before = comics.walkTopDown().map { it.relativeTo(comics).path }.toSet()
+        val users = comics.walkTopDown().map { it.relativeTo(comics).path }.toSet()
         val id = assertIs<AddResult.Added>(add(comics)).libraryId
         scannedSeries(id)
+        // adding wrote the library's own .komalilly file (its name and colour); removing must leave everything
+        val before = comics.walkTopDown().map { it.relativeTo(comics).path }.toSet()
+        assertTrue(before.containsAll(users), "adding changed nothing of the user's")
 
         runBlocking {
             local.remove(id)

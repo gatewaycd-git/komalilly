@@ -43,7 +43,8 @@ class DownloadQueueTest {
     }
 
     /** Finished book files: not ".part" files in progress, nor the metadata files written beside them. */
-    private fun finishedFiles() = env.downloadedFiles().filterNot { it.endsWith(".part") || "/.komalilly/" in it }
+    private fun finishedFiles() =
+        env.downloadedFiles().filterNot { it.endsWith(".part") || ".komalilly" in it.split('/') }
 
     private suspend fun errorsLogged() =
         env.repositories.logJournalRepository.findAllByType(OfflineLogEntry.Type.ERROR, 50, 0).content

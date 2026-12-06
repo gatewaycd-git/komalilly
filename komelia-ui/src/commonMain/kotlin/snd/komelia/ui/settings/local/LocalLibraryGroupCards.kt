@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_library_in_app_storage
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_show_library
@@ -183,6 +184,12 @@ private fun GroupCard(
                             group.libraries.size,
                             group.libraries.size,
                         ) + " · " + group.place,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    // fork (the user, 6 Dec): a removed server's kept downloads, still in the app's own storage
+                    if (group.goesWithTheApp) Text(
+                        stringResource(Res.string.local_library_in_app_storage),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

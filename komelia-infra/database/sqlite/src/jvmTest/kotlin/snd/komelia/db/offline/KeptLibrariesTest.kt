@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.local.LocalLibraries
+import snd.komelia.offline.local.LocalSidecars
 import snd.komelia.offline.sync.model.DownloadEvent
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
@@ -41,6 +42,8 @@ class KeptLibrariesTest : TwoServersTest() {
         env.eventually("its connection ended") { friend.url !in connections.all.value }
         val id = assertNotNull(repos.mediaServerRepository.findByUrl(friend.url)).id
         checkNotNull(env.offline.serverRemoval).removeKeepingDownloads(id)
+        // a folder of libraries: its library is found by its first scan
+        env.eventually("its library is found") { env.offline.localLibraries!!.overview().isNotEmpty() }
         val local = env.offline.localLibraries!!.overview().single()
         env.eventually("its book is found by the scan") {
             repos.bookRepository.findAllIdsByLibraryId(local.libraryId).isNotEmpty()
@@ -86,6 +89,25 @@ class KeptLibrariesTest : TwoServersTest() {
 
         assertEquals(filesBefore, filesUnder(elsewhere.resolve("$host (kept)")), "every file, the user's too")
         assertEquals("mine", elsewhere.resolve("$host (kept)/notes.txt").readText())
+    }
+
+    @Test
+    fun aKeptFolderSaysSoInItsOwnFileAndIsKnownByItAfterARename() = runBlocking<Unit> {
+        keptLibrary()
+        val keptFolder = env.downloads.resolve("$host (kept)")
+        val marker = keptFolder.resolve(LocalSidecars.FOLDER).resolve(LocalSidecars.SERVER_FILE)
+        assertTrue(assertNotNull(LocalSidecars.parseServer(marker.readText())).kept)
+        // renamed in a file manager, then chosen again for its libraries
+        val renamed = env.downloads.resolve("Friend's comics")
+        assertTrue(keptFolder.renameTo(renamed))
+        val group = env.offline.localLibraries!!.groupOverview().single()
+        assertIs<LocalLibraries.AddResult.GroupAdded>(
+            env.offline.localLibraries!!.relocateGroup(group.id, PlatformFile(renamed))
+        )
+
+        val result = kept.moveAll(PlatformFile(env.downloads), PlatformFile(elsewhere))
+
+        assertEquals(KeptLibraries.Result(moved = 1, failed = 0), result)
     }
 
     @Test
@@ -153,7 +175,7 @@ class KeptLibrariesTest : TwoServersTest() {
 
         assertNull(kept.downloadLocationClash(around, current, keptMove = true), "they move along")
         assertEquals(
-            KeptLibraries.Clash("Friend Comics", holdsIt = true),
+            KeptLibraries.Clash(host, holdsIt = true),
             kept.downloadLocationClash(around, current, keptMove = false),
             "with Move downloads off they'd stay, inside the new location",
         )

@@ -22,6 +22,7 @@ import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.series.repository.OfflineSeriesMetadataRepository
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
+import snd.komelia.offline.sync.serverDirectoryName
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesId
@@ -37,6 +38,9 @@ private val logger = KotlinLogging.logger { }
  * folder added as a local library (after a reinstall, say) gets Komga's titles, summaries, authors and the reading
  * progress back instead of names made from file names. Every field is written and marked as set, so the files win
  * over the file names; the Komga ids are noted too. Files are only rewritten when their content changes.
+ *
+ * fork (6 Dec): above the series, the library's, the server's and the download folder's own files too
+ * ([FolderMarkers]), so any piece of the download folder added as a local library comes back right.
  */
 class DownloadSidecarWriter(
     private val access: LocalFolderAccess,
@@ -52,10 +56,19 @@ class DownloadSidecarWriter(
     private val io: CoroutineDispatcher = localIoDispatcher,
 ) {
     private val mutex = Mutex()
+    private val markers = FolderMarkers(access)
 
-    /** A downloaded book's file, and its series' file. Nothing for local library books or books not downloaded. */
-    suspend fun writeBook(bookId: KomgaBookId) = mutex.withLock {
+    // the folder files written since start-up, by folder and file: a pass over every book writes each once
+    private val markersWritten = mutableMapOf<String, String>()
+
+    /**
+     * A downloaded book's file, and its series' file. Nothing for local library books or books not downloaded.
+     * [justDownloaded]: the folder files above it are checked again too (deleting the last download in a folder
+     * removes them along with the folder, so "written since start-up" doesn't mean they are still there).
+     */
+    suspend fun writeBook(bookId: KomgaBookId, justDownloaded: Boolean = false) = mutex.withLock {
         val book = books.find(bookId) ?: return@withLock
+        if (justDownloaded) markersWritten.clear()
         writeBookUnlocked(book)
     }
 
@@ -92,7 +105,51 @@ class DownloadSidecarWriter(
         )
         write(folder, LocalSidecars.bookFileName(Path(book.url).name), LocalSidecars.toJson(sidecar))
         writeSeriesUnlocked(book.seriesId, folder)
+        // the folder files are a help when the folder is added back: a failure leaves the book's own file written
+        runCatching { writeFolderMarkers(book.libraryId, folder) }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Can't write the folder files above $folder" }
+        }
     }
+
+    /**
+     * The library's, the server's and the download folder's files, above [seriesFolder]. The server's and the
+     * download folder's only when the folder two levels up is named after the book's server, as downloads are: a
+     * download made in another layout gets no file in a folder that isn't what it would say.
+     */
+    private suspend fun writeFolderMarkers(libraryId: KomgaLibraryId, seriesFolder: String) {
+        val library = libraries.find(libraryId) ?: return
+        val server = servers.find(library.mediaServerId) ?: return
+        val libraryFolder = access.parentOf(seriesFolder) ?: return
+        once(libraryFolder, LocalSidecars.LIBRARY_FILE, "${library.name}|${server.name}|${server.colour}") {
+            markers.writeLibrary(
+                libraryFolder,
+                LibrarySidecar(
+                    name = library.name,
+                    komga = SidecarLibrarySource(server.url, library.id.value, server.name, server.colour),
+                ),
+            )
+        }
+        val serverFolder = access.parentOf(libraryFolder) ?: return
+        if (folderName(serverFolder) != serverDirectoryName(server.url)) return
+        once(serverFolder, LocalSidecars.SERVER_FILE, "${server.url}|${server.name}|${server.colour}") {
+            val marker = ServerSidecar(url = server.url, name = server.name, colour = server.colour)
+            markers.writeServer(serverFolder, marker)
+        }
+        val root = access.parentOf(serverFolder) ?: return
+        once(root, LocalSidecars.DOWNLOADS_FILE, "") { markers.writeDownloads(root) }
+    }
+
+    /** Writes a folder file unless the same [content] was written there since start-up. */
+    private suspend fun once(folder: String, file: String, content: String, write: suspend () -> Unit) {
+        val key = "$folder/$file"
+        if (markersWritten[key] == content) return
+        write()
+        markersWritten[key] = content
+    }
+
+    private fun folderName(key: String) =
+        access.comparablePath(key).trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
 
     private suspend fun accountOf(library: KomgaLibraryId): KomgaUserId? =
         libraries.find(library)?.mediaServerId?.let { userOf(it) }
@@ -160,7 +217,7 @@ class DownloadSidecarSync(
                 }
             }
         }
-        scope.launch { downloaded.collect { bookId -> safely { writer.writeBook(bookId) } } }
+        scope.launch { downloaded.collect { bookId -> safely { writer.writeBook(bookId, justDownloaded = true) } } }
         scope.launch {
             delay(startupDelay)
             safely { writer.writeAll() }

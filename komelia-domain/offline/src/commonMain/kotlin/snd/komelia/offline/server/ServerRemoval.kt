@@ -8,11 +8,16 @@ import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.model.OfflineLibrary
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
+import snd.komelia.offline.local.FolderMarkers
 import snd.komelia.offline.local.KeptFolders
+import snd.komelia.offline.local.LibrarySidecar
 import snd.komelia.offline.local.LocalFolderAccess
 import snd.komelia.offline.local.LocalLibraries
+import snd.komelia.offline.local.ServerSidecar
+import snd.komelia.offline.local.SidecarLibrarySource
 import snd.komelia.offline.local.localIoDispatcher
 import snd.komelia.offline.server.actions.MediaServerDeleteAction
+import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 
@@ -32,6 +37,8 @@ class ServerRemoval(
     private val access: LocalFolderAccess,
     private val savedServers: SavedServers,
 ) {
+    private val markers = FolderMarkers(access)
+
     /** What keeping the downloads came to: the local libraries made, and where the books are. */
     data class Kept(val libraries: Int, val folder: String?)
 
@@ -59,9 +66,9 @@ class ServerRemoval(
 
     /**
      * Removes the server; its download folder is renamed "<its name> (kept)", so a later sign-in there downloads into
-     * a folder of its own, and each library's folder in it becomes a local library. Nothing changes when the folder
-     * can't be found or renamed ([KeepingDownloadsException]). Once renamed, the server goes even if a library can't be
-     * added; the books then stay in that folder, which the exception names.
+     * a folder of its own, and becomes a folder of libraries: each library's folder in it is a local library. Nothing
+     * changes when the folder can't be found or renamed ([KeepingDownloadsException]). Once renamed, the server goes
+     * even if the folder can't be added; the books then stay in that folder, which the exception names.
      */
     suspend fun removeKeepingDownloads(serverId: OfflineMediaServerId): Kept {
         val server = refuseSignedIn(serverId) ?: return Kept(0, null)
@@ -79,28 +86,69 @@ class ServerRemoval(
         }
         val folderNames = libraryFolders.mapValues { (_, folders) -> access.displayName(folders.single()!!) }
         val renamed = rename(serverFolder, keptName(serverFolder, server.name ?: hostOf(server.url)))
+        markKept(renamed, server)
+        nameLibraries(renamed, folderNames, server)
 
         // the rows point at the old place now: they go without their files, which stay where they are
         downloads.values.flatten().forEach { books.save(it.toMetadataOnly()) }
         deleteServer.execute(serverId)
         savedServers.refresh()
 
-        val children = withContext(localIoDispatcher) { access.list(renamed) }.filter { it.isDirectory }
-        var added = 0
-        val failed = mutableListOf<String>()
+        // the kept folder is a folder of libraries, with the server's name and colour (the user, 6 Dec): as when the
+        // server's folder is picked in Add, each library's folder in it is a library
+        val name = server.name ?: hostOf(server.url)
+        val result = runCatching { localLibraries.addKeptGroup(renamed, name, server.colour) }
+        result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+        val where = access.displayPath(renamed)
+        if (result.getOrNull() !is LocalLibraries.AddResult.GroupAdded) {
+            logger.warn(result.exceptionOrNull()) { "Couldn't keep $renamed as a folder of libraries: $result" }
+            throw KeepingDownloadsException(notAdded(downloads.keys.map { it.name }, where))
+        }
+        return Kept(downloads.size, where)
+    }
+    /**
+     * fork (6 Dec): the folder's own file says it was kept, so it is known as kept by that, not only by its name (it
+     * still is if renamed), and comes back with the server's name and colour when it is added again.
+     */
+    private suspend fun markKept(folder: String, server: OfflineMediaServer) {
+        runCatching {
+            val marker = markers.server(folder)
+                ?: ServerSidecar(url = server.url, name = server.name, colour = server.colour)
+            markers.writeServer(folder, marker.copy(kept = true))
+        }.onFailure { e ->
+            if (e is CancellationException) throw e
+            // its "(kept)" name still says it
+            logger.warn(e) { "Couldn't mark $folder as kept" }
+        }
+    }
+
+    /**
+     * fork (6 Dec): each library's folder in the kept folder says its library's name, so the folder of libraries
+     * names its libraries as Komga did. Downloads made before folders had files have none; one there stays as it is.
+     */
+    private suspend fun nameLibraries(
+        kept: String,
+        folderNames: Map<OfflineLibrary, String?>,
+        server: OfflineMediaServer,
+    ) {
+        val children = runCatching { withContext(localIoDispatcher) { access.list(kept) } }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Couldn't list $kept to name its libraries" }
+            return
+        }
         for ((library, folderName) in folderNames) {
-            val folder = children.firstOrNull { it.name == folderName }
-            val result = folder?.let { runCatching { localLibraries.addKept(it.key, library.name) } }
-            if (result?.getOrNull() is LocalLibraries.AddResult.Added) added++
-            else {
-                result?.exceptionOrNull()?.let { if (it is CancellationException) throw it }
-                logger.warn(result?.exceptionOrNull()) { "Couldn't keep ${library.name} as a local library: $result" }
-                failed += library.name
+            val folder = children.firstOrNull { it.isDirectory && it.name == folderName } ?: continue
+            runCatching {
+                if (markers.library(folder.key) == null) {
+                    val source = SidecarLibrarySource(server.url, library.id.value, server.name, server.colour)
+                    markers.writeLibrary(folder.key, LibrarySidecar(name = library.name, komga = source))
+                }
+            }.onFailure { e ->
+                if (e is CancellationException) throw e
+                // the library is then named after its folder
+                logger.warn(e) { "Couldn't write ${library.name}'s folder file" }
             }
         }
-        val where = access.displayPath(renamed)
-        if (failed.isNotEmpty()) throw KeepingDownloadsException(notAdded(failed, where))
-        return Kept(added, where)
     }
 
     private suspend fun refuseSignedIn(serverId: OfflineMediaServerId) =

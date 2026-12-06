@@ -9,6 +9,7 @@ import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.local.model.LocalLibrary
+import snd.komelia.offline.local.model.LocalLibraryGroup
 import snd.komelia.offline.local.model.LocalLibraryStatus
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.series.model.OfflineSeries
@@ -57,18 +58,32 @@ class KeptLibraries(
     data class Result(val moved: Int, val failed: Int)
 
     /** A kept folder and the local libraries in it. */
-    class Kept(val folder: LocalEntry, val libraries: List<LocalLibrary>)
+    class Kept(
+        val folder: LocalEntry,
+        val libraries: List<LocalLibrary>,
+        /** fork (6 Dec): the folder of libraries it is (since Keep makes one), or any in it. */
+        val groups: List<LocalLibraryGroup> = emptyList(),
+    )
 
-    /** The kept folders directly in [rootKey] that hold local libraries. */
+    private val markers = FolderMarkers(access)
+
+    /**
+     * The kept folders directly in [rootKey] that hold local libraries. A folder is kept when its own file says so
+     * (also after being renamed); one without a file (made before there were any) by its "(kept)" name.
+     */
     suspend fun keptIn(rootKey: String): List<Kept> {
         val folders = withContext(localIoDispatcher) { access.list(rootKey) }
-            .filter { it.isDirectory && KeptFolders.isKept(it.name) }
+            .filter { it.isDirectory && !LocalNames.isHidden(it.name) }
+            .filter { folder -> markers.server(folder.key)?.kept ?: KeptFolders.isKept(folder.name) }
         if (folders.isEmpty()) return emptyList()
         val all = localLibraries.findAll()
+        val allGroups = localLibraries.findAllGroups()
         return folders.mapNotNull { folder ->
             val path = access.comparablePath(folder.key)
             val inside = all.filter { LocalFolderGuard.isInside(access.comparablePath(it.folder), path) }
-            inside.takeIf { it.isNotEmpty() }?.let { Kept(folder, it) }
+            val groups = allGroups.filter { LocalFolderGuard.isInside(access.comparablePath(it.folder), path) }
+            // a folder of libraries counts before its first scan has found its libraries
+            if (inside.isEmpty() && groups.isEmpty()) null else Kept(folder, inside, groups)
         }
     }
 
@@ -95,7 +110,8 @@ class KeptLibraries(
         }
         // never into a kept folder that is about to move (it would be moved into itself)
         movingKept.firstOrNull { LocalFolderGuard.isInside(path, access.comparablePath(it.folder.key)) }?.let { into ->
-            val name = libraries.find(into.libraries.first().libraryId)?.name ?: into.folder.name
+            val name = into.libraries.firstOrNull()?.let { libraries.find(it.libraryId)?.name }
+                ?: into.groups.firstNotNullOfOrNull { it.name } ?: into.folder.name
             return Clash(name, holdsIt = true)
         }
         val moving = movingKept.map { access.comparablePath(it.folder.key) }
@@ -156,11 +172,18 @@ class KeptLibraries(
         val before = kept.libraries.map { snapshot(it) }
         try {
             before.forEach { point(it, copied) }
+            for (group in kept.groups) {
+                val copy = checkNotNull(copied[access.comparablePath(group.folder)]) { "${group.folder} wasn't copied" }
+                localLibraries.saveGroup(group.copy(folder = copy.key, status = LocalLibraryStatus.READY))
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             logger.warn(e) { "Couldn't point ${kept.folder.name}'s libraries at the copy: they stay where they were" }
-            runCatching { before.forEach { restore(it) } }.onFailure { logger.warn(it) { "Couldn't restore them" } }
+            runCatching {
+                before.forEach { restore(it) }
+                kept.groups.forEach { localLibraries.saveGroup(it) }
+            }.onFailure { logger.warn(it) { "Couldn't restore them" } }
             removeQuietly(target)
             return false
         }

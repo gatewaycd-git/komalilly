@@ -40,7 +40,7 @@ class DownloadFolderNameTest {
         val folder = "$server/Comics_ English [lib1]/What_ A Story [ser1]"
         assertEquals(
             listOf("$folder/Volume 01.cbz", "$folder/Volume 02.cbz"),
-            env.downloadedFiles().filterNot { "/.komalilly/" in it },
+            env.downloadedFiles().filterNot { ".komalilly" in it.split('/') },
         )
     }
 }

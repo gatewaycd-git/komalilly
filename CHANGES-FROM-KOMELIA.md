@@ -5,6 +5,21 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Folders say what they are, in their own .komalilly folder** (`FolderMarkers`, `LocalSidecars`,
+  `DownloadSidecars`, `LocalLibraries`, `ServerRemoval`, `KeptLibraries`, `BookDeleteFilesAction`,
+  `AddLocalLibraryFlow`, `AccountsLibrariesScreen`, `LocalLibraryGroupCards`; tested in `FolderMarkersTest`,
+  `ServerRemovalTest`, `KeptLibrariesTest`, `LocalLibrariesTest`). The download folder gets `downloads.json`, each
+  server's folder `server.json` (its address, name, colour, and whether it was kept after removal) and each library's
+  folder `library.json` (its name and the server it came from); they are written again when a folder is downloaded
+  into after being emptied. A local library you add gets `library.json` with the name and colour you give it, a
+  folder of libraries `folder.json`. Picking one of these folders to add fills in its name and colour: a server's
+  folder becomes a folder of libraries, a library's or a series' folder a single library, and the download folder
+  offers its servers. Remove > Keep now makes the kept folder a folder of libraries in the server's name and colour,
+  as picking it would. The add sheet tells you, for a folder new to the app only, that Komalilly never changes,
+  moves or deletes your books or folders, and what it keeps in the hidden .komalilly folders (and the Mylar
+  `series.json` it writes beside the books of a series you edit, which Komga and Mylar read). Deleting the last
+  download removes these files too, and only these: a folder holding anything else stays. Signing out of the last
+  server no longer loops back to the first screen: its card offers Remove, with no stand-in card left after.
 - **The tests run in about half the time** (`build.gradle.kts`, `logback-test.xml` in the database tests). Each
   module's test classes run side by side in up to four JVMs (`-Pkomalilly.testForks=N` to change it; 1 runs them one
   after another as before); every test already makes its own folders and fake servers. The database tests no longer

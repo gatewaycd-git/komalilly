@@ -61,9 +61,28 @@ actual class BookDeleteFilesAction actual constructor(
             if (KeptFolders.isKept(name)) return
             val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
             val folder = DocumentFile.fromTreeUri(FileKit.context, uri) ?: return
-            if (level == 0) pruneSafSidecars(folder)
+            if (level == 0) pruneSafSidecars(folder) else pruneSafFolderMarker(folder)
             if (!folder.deleteIfProvenEmpty()) return
         }
+        // the download folder itself stays; only its folder file goes once no server's folder is left in it
+        val parent = id.substringBeforeLast('/', "")
+        if (parent == treeId || isStrictlyInside(parent, treeId)) {
+            DocumentFile.fromTreeUri(FileKit.context, DocumentsContract.buildDocumentUriUsingTree(tree, parent))
+                ?.let { pruneSafFolderMarker(it) }
+        }
+    }
+
+    /**
+     * As [pruneFolderMarker], through the picked folder: only the app's own folder files go, one by one, and their
+     * .komalilly folder only once proven empty; nothing happens unless that folder is all [dir] holds.
+     */
+    private fun pruneSafFolderMarker(dir: DocumentFile) {
+        if (childNames(dir) != setOf(".komalilly")) return
+        val meta = dir.findFile(".komalilly")?.takeIf { it.isDirectory } ?: return
+        val names = childNames(meta) ?: return
+        if (!FOLDER_MARKER_FILES.containsAll(names)) return
+        meta.listFiles().filter { it.isFile && it.name in FOLDER_MARKER_FILES }.forEach { it.delete() }
+        meta.deleteIfProvenEmpty()
     }
 
     /** Whether document id [id] is below the picked folder's [treeId] (storage ids are "volume:path/inside"). */
@@ -96,8 +115,12 @@ actual class BookDeleteFilesAction actual constructor(
         }
         seriesDir?.let { pruneDownloadSidecars(it) }
         seriesDir?.deleteDirectoryIfEmpty()
+        libraryDir?.let { pruneFolderMarker(it) }
         libraryDir?.deleteDirectoryIfEmpty()
+        serverDir?.let { pruneFolderMarker(it) }
         serverDir?.deleteDirectoryIfEmpty()
+        // the download folder itself stays; only its file goes once no server's folder is left in it
+        serverDir?.parentFile?.let { pruneFolderMarker(it) }
     }
 
     private fun File.deleteDirectoryIfEmpty() {
@@ -150,3 +173,20 @@ private fun childNames(dir: DocumentFile): Set<String>? = runCatching {
         buildSet { while (cursor.moveToNext()) add(cursor.getString(0) ?: "") }
     }
 }.getOrNull()
+
+/**
+ * fork (6 Dec): a library's or server's download folder holding nothing but its own folder file (see FolderMarkers),
+ * or the download folder holding only its own, loses that file, so the folder counts as empty and goes like before.
+ */
+internal fun pruneFolderMarker(dir: File) {
+    val meta = File(dir, ".komalilly")
+    if (!meta.isDirectory) return
+    if (dir.listFiles()?.any { it.name != meta.name } != false) return
+    val files = meta.listFiles() ?: return
+    if (files.all { it.isFile && it.name in FOLDER_MARKER_FILES }) {
+        files.forEach { it.delete() }
+        meta.delete()
+    }
+}
+
+internal val FOLDER_MARKER_FILES = setOf("library.json", "server.json", "downloads.json")
