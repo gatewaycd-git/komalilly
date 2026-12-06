@@ -396,7 +396,7 @@ fun SeriesToolBar(
         }
 
         // fork: the menu and edit in the page's upper right corner (the title before them takes the room), the bud and
-        // its marks just before them (the user, 6 Dec)
+        // its marks just before them (the user, 5 Dec)
         StatusBud(marksFirst = true)
         SeriesActionMenuButton(series, seriesMenuActions)
         SeriesEditDialogButton(series)

@@ -89,7 +89,7 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
                     Text(stringResource(Res.string.settings_mobile_title), style = MaterialTheme.typography.titleLarge)
-                    // fork: the bud and its marks beside the title, as on Home (the user, 6 Dec)
+                    // fork: the bud and its marks beside the title, as on Home (the user, 5 Dec)
                     StatusBud()
                 }
                 HorizontalDivider()

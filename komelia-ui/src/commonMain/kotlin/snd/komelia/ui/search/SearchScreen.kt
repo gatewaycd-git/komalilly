@@ -118,7 +118,7 @@ class SearchScreen(
                 onDismiss = { vm.query = "" },
                 modifier = Modifier.weight(1f).focusRequester(focusRequester)
             )
-            // fork: the bud and its marks at the right end, as on the other pages under the top level (the user, 6 Dec)
+            // fork: the bud and its marks at the right end, as on the other pages under the top level (the user, 5 Dec)
             StatusBud(marksFirst = true)
         }
         LaunchedEffect(Unit) {
