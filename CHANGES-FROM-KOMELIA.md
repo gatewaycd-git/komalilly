@@ -27,7 +27,8 @@ automated tests, they are named. These are the changes made leading up to versio
   before it. The bud opens out and folds away (widening and fading) rather than popping in, so whatever sits beside it
   slides over; it folds away only after 1.5 s with nothing going on, so a server's state being worked out again for an
   instant doesn't make it fold and open straight back up. On a page just put up it starts folded and opens out once
-  the page has settled (0.35 s), rather than already being there as the page fades in. While it has marks, the bud and its marks
+  the page has settled (0.35 s), rather than already being there as the page fades in (these timings are held by
+  `StatusBudTimingTest`). While it has marks, the bud and its marks
   sit on a soft pill tinted with the first server's colour, so they catch the eye without shouting (none for a refresh
   alone). A mark still being worked out breathes brighter than it rests (a lighter copy of its colour swells over it),
   never dimmer; decided marks stay still. The bud breathes while anything is under way and stands
