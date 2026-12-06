@@ -85,7 +85,9 @@ class LoginScreen(
         val vm = rememberScreenModel(isOffline.toString()) { viewModelFactory.getLoginViewModel() }
         val hasLanPermission = hasLanPermission()
 
-        LaunchedEffect(Unit) { vm.initialize(hasLanPermission, addingServer, signInTo) }
+        // fork: each view model is started, also the one made when offline mode changes: "Add a local library" on a
+        // fresh install turned it on and was left on the waiting screen for good, its new view model never started
+        LaunchedEffect(vm) { vm.initialize(hasLanPermission, addingServer, signInTo) }
         Column {
             PlatformTitleBar { }
             when (platform) {

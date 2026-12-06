@@ -5,6 +5,12 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A local library added on a fresh install opens it, not a waiting screen** (`LoginScreen`). "Add a local
+  library" on the first screen turns offline mode on, which makes the sign-in screen's view model again; only the
+  first one was ever started, so the new one stayed on "Waiting for the server" for good ("No answer from  after
+  50 seconds", no address). Each view model is started now, and the app opens on the libraries added. Found
+  re-adding a moved download folder after reinstalling (it comes back with its server's name, its books and their
+  reading progress).
 - **Kept downloads move with the download location, which can't be in or around a local library**
   (`KeptLibraries`, `DownloadsMover`, `LocalFolderAccess.copyFile`/`deleteFolder`, `OfflineDownloadsState`,
   `OfflineDownloadsContent`; tested in `KeptLibrariesTest`). A removed server's downloads kept as local libraries
