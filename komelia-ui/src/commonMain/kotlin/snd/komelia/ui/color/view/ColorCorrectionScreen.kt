@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -68,7 +69,8 @@ class ColorCorrectionScreen(
         }
         // fork: Back did nothing here
         BackPressHandler(leave)
-        Column(Modifier.backKey(leave)) {
+        // fork (6 Dec): clear of the navigation bar: on Android 8 and 12 the curve's bottom point was under it
+        Column(Modifier.backKey(leave).navigationBarsPadding()) {
             PlatformTitleBar {
                 IconButton(
                     onClick = leave,

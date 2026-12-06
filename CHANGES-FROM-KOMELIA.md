@@ -5,6 +5,8 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Colour correction stays above the navigation bar** (`ColorCorrectionScreen`). On Android 8 and 12, with the
+  three-button bar, the bottom of the curve and its end point were under the buttons and could not be dragged.
 - **Accounts & libraries fits a phone on its side** (`SettingsScreenContainer`). The Add button and its note,
   pinned under the page, took most of the height left by the header, so on a phone in landscape almost none of the
   servers and libraries showed. On a short window they now come at the end of the page and scroll with it.
