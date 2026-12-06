@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image.processing
 
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -7,7 +8,7 @@ import snd.komelia.image.KomeliaImage
 import snd.komelia.image.ReaderImage
 import kotlin.time.measureTimedValue
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.image.processing.CropBordersStep")
 
 class CropBordersStep(
     private val enabled: StateFlow<Boolean>

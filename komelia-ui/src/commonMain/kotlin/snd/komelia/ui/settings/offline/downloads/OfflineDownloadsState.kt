@@ -27,7 +27,7 @@ import snd.komelia.offline.sync.model.DownloadEvent.BookDownloadProgress
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komga.client.book.KomgaBookId
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.offline.downloads.OfflineDownloadsState")
 
 class OfflineDownloadsState(
     downloadEvents: SharedFlow<DownloadEvent>,

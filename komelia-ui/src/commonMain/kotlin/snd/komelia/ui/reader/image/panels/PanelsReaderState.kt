@@ -54,7 +54,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.measureTimedValue
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.panels.PanelsReaderState")
 
 class PanelsReaderState(
     private val cleanupScope: CoroutineScope,

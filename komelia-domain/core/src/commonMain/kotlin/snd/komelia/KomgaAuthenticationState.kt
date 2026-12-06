@@ -16,7 +16,7 @@ import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.user.KomgaUser
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.KomgaAuthenticationState")
 
 /** How long restoring the sign-in after Android killed the app may take. */
 private val RELOAD_WITHIN = 8.seconds

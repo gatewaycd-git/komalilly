@@ -56,7 +56,7 @@ import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.server.ServerConnection")
 
 /** How often a server in the background is asked, and how long it gets to answer. */
 data class ConnectionTimings(

@@ -22,7 +22,7 @@ import kotlin.io.path.notExists
 
 
 object OnnxRuntimeSharedLibraries {
-    private val logger = KotlinLogging.logger { }
+    private val logger = KotlinLogging.logger("snd.komelia.onnxruntime.OnnxRuntimeSharedLibraries")
 
     private val dataDir = DesktopFolders.data.resolve("onnxruntime").createDirectories()
     private val ortSearchPath = System.getProperty("ort.search.path") ?: dataDir.toString()

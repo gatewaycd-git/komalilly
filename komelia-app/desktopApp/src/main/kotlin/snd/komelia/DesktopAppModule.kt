@@ -106,7 +106,7 @@ import kotlin.concurrent.thread
 import kotlin.io.path.createDirectories
 import kotlin.time.measureTime
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.DesktopAppModule")
 
 class DesktopAppModule(
     private val windowState: AwtWindowState

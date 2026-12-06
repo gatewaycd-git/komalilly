@@ -24,7 +24,7 @@ import snd.komga.client.search.allOfBooks
 import snd.komga.client.search.allOfSeries
 import snd.komga.client.series.KomgaSeriesId
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.finddetails.FindDetailsRunViewModel")
 
 /**
  * The library run's screens (step 8): starting it for a library, and the review list with one Save and one Undo for

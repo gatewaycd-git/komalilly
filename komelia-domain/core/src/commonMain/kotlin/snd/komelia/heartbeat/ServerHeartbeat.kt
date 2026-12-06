@@ -30,7 +30,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.heartbeat.ServerHeartbeat")
 private val DEFAULT_INTERVAL = 10.seconds
 private val MIN_INTERVAL = 3.seconds
 

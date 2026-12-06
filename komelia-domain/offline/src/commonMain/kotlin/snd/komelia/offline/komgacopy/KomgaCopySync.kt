@@ -54,7 +54,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.komgacopy.KomgaCopySync")
 
 /** Up to this many changed series are announced one by one; more, one per library. */
 private const val ANNOUNCE_EACH_UP_TO = 50

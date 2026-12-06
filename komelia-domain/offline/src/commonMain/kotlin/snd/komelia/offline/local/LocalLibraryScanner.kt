@@ -37,7 +37,7 @@ import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.local.LocalLibraryScanner")
 
 /**
  * Reads a local library folder into the offline database. The layout is fixed: each folder directly inside the

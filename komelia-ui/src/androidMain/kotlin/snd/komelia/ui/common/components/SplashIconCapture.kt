@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import io.github.oshai.kotlinlogging.KotlinLogging
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.common.components.SplashIconCapture")
 
 /** Lighter than this share of the way from the darkest to the lightest: not part of the bud. */
 private const val LIGHT_CUT = 0.1f

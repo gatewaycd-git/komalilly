@@ -9,7 +9,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.system.exitProcess
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.GlobalExceptionHandler")
 
 class GlobalExceptionHandler private constructor(
     private val applicationContext: Context,

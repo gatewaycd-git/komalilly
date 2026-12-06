@@ -28,7 +28,7 @@ import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.user.KomgaUser
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.remembered.RememberedStart")
 
 /** How many Homes (one per choice of libraries) are kept for each server; the ones opened last stay. */
 private const val HOMES_KEPT = 4

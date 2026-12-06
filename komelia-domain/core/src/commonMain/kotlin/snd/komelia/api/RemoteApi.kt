@@ -58,7 +58,7 @@ data class RemoteApi(
         private val serverUrl: String,
     ) : KomgaSSESession {
         override val incoming: MutableSharedFlow<KomgaEvent> = MutableSharedFlow()
-        private val logger = KotlinLogging.logger { }
+        private val logger = KotlinLogging.logger("snd.komelia.api.RemoteApi")
         private val coroutineScope = CoroutineScope(
             Dispatchers.Default + SupervisorJob() +
                     CoroutineExceptionHandler { _, exception -> logger.catching(exception) })

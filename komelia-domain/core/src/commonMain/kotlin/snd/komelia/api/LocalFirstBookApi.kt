@@ -24,7 +24,7 @@ import snd.komga.client.common.Page
 import snd.komga.client.readlist.KomgaReadList
 import kotlin.coroutines.cancellation.CancellationException
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.api.LocalFirstBookApi")
 
 /**
  * Serves book content (pages, epub resources) from locally downloaded files when available,

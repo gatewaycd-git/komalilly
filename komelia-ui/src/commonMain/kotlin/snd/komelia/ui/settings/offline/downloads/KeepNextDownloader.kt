@@ -33,7 +33,7 @@ import snd.komga.client.search.allOfBooks
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.offline.downloads.KeepNextDownloader")
 const val DEFAULT_KEEP_NEXT = 2
 
 /**

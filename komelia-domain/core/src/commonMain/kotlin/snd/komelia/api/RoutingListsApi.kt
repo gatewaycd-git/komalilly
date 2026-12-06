@@ -35,7 +35,7 @@ import snd.komga.client.readlist.KomgaReadListUpdateRequest
 import snd.komga.client.series.KomgaSeriesId
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.api.RoutingListsApi")
 
 /** A server that takes longer is left out of a list of every server's, rather than making the others wait. */
 private val EACH_SERVER_ANSWERS_WITHIN = 8.seconds

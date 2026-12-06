@@ -70,4 +70,4 @@ internal inline fun <T> orNull(block: () -> T): T? = try {
     null
 }
 
-private val previewLogger = KotlinLogging.logger { }
+private val previewLogger = KotlinLogging.logger("snd.komelia.ui.settings.appearance.PreviewBook")

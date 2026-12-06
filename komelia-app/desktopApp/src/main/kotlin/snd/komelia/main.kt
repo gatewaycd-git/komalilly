@@ -81,7 +81,7 @@ import java.awt.event.WindowEvent
 import kotlin.system.exitProcess
 
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.main")
 private var shouldRestart = true
 
 /** Chosen when the old data can't be copied; from then on there is new data, and nothing is copied over it. */

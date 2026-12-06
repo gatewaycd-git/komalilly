@@ -18,7 +18,7 @@ import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.sse.KomgaEvent.BookChanged
 import snd.komga.client.sse.KomgaEvent.BookDeleted
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.book.actions.BookDeleteAction")
 
 class BookDeleteAction(
     private val bookRepository: OfflineBookRepository,

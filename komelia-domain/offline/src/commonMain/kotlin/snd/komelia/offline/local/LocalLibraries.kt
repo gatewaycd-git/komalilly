@@ -29,7 +29,7 @@ import snd.komga.client.sse.KomgaEvent
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.local.LocalLibraries")
 
 /**
  * Adding, renaming, removing and scanning local libraries. Removing one only removes it from the app: its files

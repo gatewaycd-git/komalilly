@@ -18,7 +18,7 @@ import snd.komelia.ui.dialogs.PosterEditState.KomgaThumbnail.SeriesThumbnail
 import snd.komelia.ui.dialogs.PosterTab
 import snd.komelia.ui.dialogs.tabs.DialogTab
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.dialogs.series.edit.SeriesEditDialogViewModel")
 
 class SeriesEditDialogViewModel(
     val series: KomeliaSeries,

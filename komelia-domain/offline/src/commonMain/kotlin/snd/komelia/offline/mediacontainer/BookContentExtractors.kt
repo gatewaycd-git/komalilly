@@ -9,7 +9,7 @@ import snd.komga.client.book.MediaProfile
 import snd.komelia.offline.sync.RarNotReadableException
 import snd.komelia.offline.sync.isRarBook
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.mediacontainer.BookContentExtractors")
 
 /**
  * fork: the device data was asked for a page of a book whose file isn't downloaded (typically: the server went down

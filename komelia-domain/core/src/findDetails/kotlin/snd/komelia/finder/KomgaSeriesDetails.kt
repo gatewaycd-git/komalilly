@@ -31,7 +31,7 @@ import snd.komga.client.series.KomgaSeriesMetadata
 import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 import kotlin.time.Clock
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.finder.KomgaSeriesDetails")
 
 /**
  * Saves found details on a Komga series (admins only), with undo and restore. Komga has no folder next to the books

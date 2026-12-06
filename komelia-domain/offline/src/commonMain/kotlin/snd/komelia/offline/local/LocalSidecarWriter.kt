@@ -26,7 +26,7 @@ import snd.komga.client.sse.KomgaEvent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.local.LocalSidecarWriter")
 
 /**
  * Writes a local library's metadata files (see [LocalSidecars]) when its books and series change. Only ever writes

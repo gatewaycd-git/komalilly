@@ -35,7 +35,7 @@ import snd.komga.client.sse.KomgaEvent.ThumbnailSeriesDeleted
 import snd.komga.client.sse.KomgaSSESession
 import kotlin.concurrent.Volatile
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.ManagedKomgaEvents")
 
 class ManagedKomgaEvents(
     komgaApi: Flow<KomgaApi>,

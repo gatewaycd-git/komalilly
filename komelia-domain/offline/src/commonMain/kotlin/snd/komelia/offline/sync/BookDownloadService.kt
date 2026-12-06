@@ -40,7 +40,7 @@ import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.series.KomgaSeries
 
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.sync.BookDownloadService")
 private const val DEFAULT_BUFFER_SIZE: Int = 64 * 1024
 
 class BookDownloadService(

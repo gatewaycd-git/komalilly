@@ -5,7 +5,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.local.FolderMarkers")
 
 /**
  * fork (the user, 6 Dec): reads and writes the files that say what a download folder, a server's folder and a

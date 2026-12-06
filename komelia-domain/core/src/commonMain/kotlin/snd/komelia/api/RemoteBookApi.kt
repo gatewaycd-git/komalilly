@@ -27,7 +27,7 @@ import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.search.BookConditionBuilder
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.api.RemoteBookApi")
 private const val MAX_CONCURRENT_PAGE_REQUESTS = 2
 private const val PAGE_RETRY_DELAY_MS = 750L
 

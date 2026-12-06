@@ -31,7 +31,7 @@ import kotlin.concurrent.Volatile
 import kotlin.math.max
 import kotlin.math.min
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.ScreenScaleState")
 
 class ScreenScaleState {
     val zoom = MutableStateFlow(1f)

@@ -36,7 +36,7 @@ import snd.komga.client.sse.KomgaEvent
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.local.LocalSeriesDetails")
 
 /**
  * Why Find details couldn't save (or put back) details on a series. Nothing was changed, except for

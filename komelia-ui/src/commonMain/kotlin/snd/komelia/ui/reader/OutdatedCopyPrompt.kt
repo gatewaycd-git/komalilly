@@ -26,7 +26,7 @@ import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komga.client.book.KomgaBookId
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.reader.OutdatedCopyPrompt")
 
 enum class OutdatedCopyChoice { OPEN_DOWNLOADED, DOWNLOAD_UPDATE }
 

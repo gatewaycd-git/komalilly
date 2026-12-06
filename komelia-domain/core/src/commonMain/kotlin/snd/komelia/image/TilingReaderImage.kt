@@ -48,7 +48,7 @@ private const val TILE_THRESHOLD_3 = 6144 * 6144
 
 expect class RenderImage
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.image.TilingReaderImage")
 
 abstract class TilingReaderImage(
     private val imageSource: ImageSource,

@@ -31,7 +31,7 @@ import snd.komga.client.user.KomgaUserId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.local.DownloadSidecars")
 
 /**
  * Writes the same metadata files local libraries use ([LocalSidecars]) next to downloaded Komga books, so a download

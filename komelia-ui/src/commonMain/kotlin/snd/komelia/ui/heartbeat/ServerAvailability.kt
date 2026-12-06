@@ -46,7 +46,7 @@ import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.series.KomgaSeriesId
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.heartbeat.ServerAvailability")
 
 enum class UnavailableItem { BOOK, SERIES }
 

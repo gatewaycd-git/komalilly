@@ -18,7 +18,7 @@ import snd.komelia.offline.sync.safeFileName
 import snd.komga.client.library.KomgaLibraryId
 import kotlin.time.Instant
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.local.KeptLibraries")
 
 /** fork (6 Dec): the folders a removed server's downloads are kept in: "<name> (kept)", then "(kept 2)" and on. */
 object KeptFolders {

@@ -53,7 +53,8 @@ import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-private val logger = io.github.oshai.kotlinlogging.KotlinLogging.logger { }
+private val logger =
+    io.github.oshai.kotlinlogging.KotlinLogging.logger("snd.komelia.ui.reader.image.paged.PagedReaderState")
 
 class PagedReaderState(
     private val cleanupScope: CoroutineScope,

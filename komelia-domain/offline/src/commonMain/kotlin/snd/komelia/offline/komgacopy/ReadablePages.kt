@@ -6,7 +6,7 @@ import snd.komelia.offline.isUnreadableAnswer
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.Page
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.komgacopy.ReadablePages")
 
 /**
  * Pages of Komga's lists with what can't be read left out. One item this app doesn't understand (a newer Komga's, say)

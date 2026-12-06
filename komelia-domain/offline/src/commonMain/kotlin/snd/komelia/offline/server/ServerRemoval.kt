@@ -21,7 +21,7 @@ import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.server.ServerRemoval")
 
 /**
  * Removing a server logged out of (the user, 6 Dec): its card goes from Accounts & libraries, and its downloads are

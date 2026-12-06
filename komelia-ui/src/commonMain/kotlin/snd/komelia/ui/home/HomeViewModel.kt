@@ -60,7 +60,7 @@ import snd.komga.client.sse.KomgaEvent.ReadProgressEvent
 import snd.komga.client.sse.KomgaEvent.ReadProgressSeriesEvent
 import snd.komga.client.sse.KomgaEvent.SeriesEvent
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.home.HomeViewModel")
 
 class HomeViewModel(
     /** fork: Home shows these libraries only (empty = all libraries) */

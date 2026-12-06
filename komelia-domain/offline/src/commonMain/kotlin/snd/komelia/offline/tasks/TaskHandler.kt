@@ -35,7 +35,7 @@ import snd.komga.client.book.KomgaBookClient
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.search.allOfBooks
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.tasks.TaskHandler")
 
 class TaskHandler(
     private val actions: OfflineActions,

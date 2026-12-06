@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.panels
 
 import androidx.compose.ui.geometry.Rect
@@ -13,7 +14,7 @@ import kotlin.math.min
 
 private const val IMAGE_WIDTH = 1000.0f
 private const val IMAGE_HEIGHT = 1000.0f
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.panels.PanelsSort")
 fun sortPanels(
     panels: List<ImageRect>,
     imageSize: IntSize,

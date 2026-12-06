@@ -69,7 +69,7 @@ import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.user.KomgaUserId
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.login.LoginViewModel")
 
 class LoginViewModel(
     private val settingsRepository: CommonSettingsRepository,

@@ -21,7 +21,7 @@ import kotlin.io.path.fileSize
 import kotlin.io.path.isDirectory
 import kotlin.io.path.walk
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.db.KomeliaDataCopy")
 
 /** Why the old data couldn't be copied; [cause] has the technical words. */
 class DataCopyException(val reason: Reason, cause: Throwable) : Exception(cause.message, cause) {

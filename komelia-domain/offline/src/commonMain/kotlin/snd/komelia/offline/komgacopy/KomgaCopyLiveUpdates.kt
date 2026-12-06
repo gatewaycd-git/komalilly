@@ -33,7 +33,7 @@ import snd.komga.client.user.KomgaUser
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.komgacopy.KomgaCopyLiveUpdates")
 
 /**
  * Keeps the Komga copy current while the app is open and online, from Komga's own live events (the server's, not

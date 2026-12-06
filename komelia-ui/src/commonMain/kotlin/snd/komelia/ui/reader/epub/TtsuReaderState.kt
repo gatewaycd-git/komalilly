@@ -64,7 +64,7 @@ import kotlin.math.roundToLong
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.ui.reader.epub.TtsuReaderState")
 private val resourceBaseUriRegex = "^http(s)?://.*/resource/".toRegex()
 
 class TtsuReaderState(

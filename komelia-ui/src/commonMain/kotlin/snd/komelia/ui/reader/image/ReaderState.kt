@@ -52,7 +52,7 @@ import snd.komga.client.common.KomgaReadingDirection
 typealias SpreadIndex = Int
 
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.ReaderState")
 
 private const val NEXT_LOOKUP_FAILED =
     "The server can't be reached, so the book after this one can't be found yet. This book reads on as normal."

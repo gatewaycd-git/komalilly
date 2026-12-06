@@ -9,7 +9,7 @@ import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komga.client.series.KomgaSeriesId
 import kotlin.coroutines.cancellation.CancellationException
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.api.LocalFirstSeriesApi")
 
 /**
  * A series Komga no longer has (its trash emptied) but whose downloaded books are still on this device: its details

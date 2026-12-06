@@ -15,7 +15,7 @@ import snd.komga.client.common.patch
 import snd.komga.client.common.patchLists
 import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.dialogs.series.editbulk.SeriesBulkEditDialogViewModel")
 
 class SeriesBulkEditDialogViewModel(
     val series: List<KomeliaSeries>,

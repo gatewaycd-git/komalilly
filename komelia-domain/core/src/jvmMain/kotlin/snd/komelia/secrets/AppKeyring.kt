@@ -11,7 +11,7 @@ import snd.komelia.DesktopPlatform.Linux
 import snd.komelia.DesktopPlatform.Windows
 import java.util.concurrent.ConcurrentHashMap
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.secrets.AppKeyring")
 
 /**
  * The system's password store. fork: without one (Linux without GNOME Keyring or KWallet), or when it refuses, what

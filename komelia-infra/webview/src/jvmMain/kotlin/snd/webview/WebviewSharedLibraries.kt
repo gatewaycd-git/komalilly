@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.io.path.createDirectories
 
 object WebviewSharedLibraries {
-    val logger = KotlinLogging.logger {}
+    val logger = KotlinLogging.logger("snd.webview.WebviewSharedLibraries")
     private val loaded = AtomicBoolean(false)
 
     @Volatile

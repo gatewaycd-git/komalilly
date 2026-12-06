@@ -10,7 +10,7 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.SeekableByteChannel
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.mediacontainer.SafSeekableReadByteChannel")
 
 class SafSeekableReadByteChannel(
     treeUri: Uri,

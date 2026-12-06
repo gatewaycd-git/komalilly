@@ -26,7 +26,7 @@ import kotlin.io.encoding.Base64
 import kotlin.reflect.KClass
 import kotlin.reflect.typeOf
 
-val logger = KotlinLogging.logger {}
+val logger = KotlinLogging.logger("snd.webview.Webview")
 
 actual class KomeliaWebview private constructor(
     ptr: NativePointer,

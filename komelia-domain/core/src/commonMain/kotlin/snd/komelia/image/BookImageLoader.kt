@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image
 
 import coil3.disk.DiskCache
@@ -10,7 +11,7 @@ import okio.Path.Companion.toPath
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komga.client.book.KomgaBookId
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.image.BookImageLoader")
 
 class BookImageLoader(
     private val bookClient: StateFlow<KomgaBookApi>,

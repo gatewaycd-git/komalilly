@@ -43,7 +43,7 @@ import kotlin.reflect.KClass
 import kotlin.reflect.typeOf
 
 
-val logger = KotlinLogging.logger {}
+val logger = KotlinLogging.logger("snd.webview.Webview")
 
 @SuppressLint("SetJavaScriptEnabled")
 actual class KomeliaWebview(private val webview: WebView) : WebViewClient(), AutoCloseable {

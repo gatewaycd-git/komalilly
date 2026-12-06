@@ -25,7 +25,7 @@ import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.sync.DownloadsMover")
 
 /**
  * Moves downloaded books to a new storage location, into the same server / library / series folders a download

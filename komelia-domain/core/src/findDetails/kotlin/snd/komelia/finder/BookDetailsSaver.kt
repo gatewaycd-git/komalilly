@@ -30,7 +30,7 @@ import snd.komga.client.common.PatchValue
 import snd.komga.client.series.KomgaSeriesId
 import kotlin.time.Clock
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.finder.BookDetailsSaver")
 
 /** A Komga series' book undo copy, kept on this device per server (Komga has no folder next to its books for it). */
 class KomgaBookCopyStore(

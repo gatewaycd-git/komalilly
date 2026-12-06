@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader.onnxruntime
 
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -20,7 +21,7 @@ import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.OnnxRuntimeInstaller
 import snd.komelia.updates.UpdateProgress
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.imagereader.onnxruntime.SettingsState")
 
 class OnnxRuntimeSettingsState(
     private val onnxRuntimeInstaller: OnnxRuntimeInstaller?,

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.book.editbulk
 
 import androidx.compose.runtime.getValue
@@ -14,7 +15,7 @@ import snd.komga.client.common.KomgaAuthor
 import snd.komga.client.common.patch
 import snd.komga.client.common.patchLists
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.dialogs.book.editbulk.BookBulkEditDialogViewModel")
 
 class BookBulkEditDialogViewModel(
     val books: List<KomeliaBook>,

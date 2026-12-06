@@ -112,7 +112,7 @@ import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.user.KomgaUser
 import kotlin.time.measureTimedValue
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.AppModule")
 
 abstract class AppModule {
     protected val initScope = CoroutineScope(Dispatchers.Default + SupervisorJob())

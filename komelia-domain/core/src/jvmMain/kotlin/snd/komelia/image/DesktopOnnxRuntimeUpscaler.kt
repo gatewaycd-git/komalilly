@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image
 
 import coil3.disk.DiskCache
@@ -34,7 +35,7 @@ import kotlin.io.path.name
 import kotlin.math.ceil
 import kotlin.time.TimeSource
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.image.DesktopOnnxRuntimeUpscaler")
 
 class DesktopOnnxRuntimeUpscaler(
     private val settingsRepository: ImageReaderSettingsRepository,

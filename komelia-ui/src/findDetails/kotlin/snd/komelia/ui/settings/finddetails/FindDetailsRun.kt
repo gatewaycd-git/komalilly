@@ -24,7 +24,7 @@ import snd.komga.client.series.KomgaSeriesId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.finddetails.FindDetailsRun")
 
 /**
  * Find details for many series at once (step 8): each series in turn is searched as the sheet would, and its best

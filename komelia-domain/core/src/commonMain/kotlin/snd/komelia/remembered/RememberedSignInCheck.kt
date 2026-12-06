@@ -13,7 +13,7 @@ import snd.komelia.heartbeat.isSignInRefused
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.remembered.RememberedSignInCheck")
 
 /** After a failed ask, the server is asked again no sooner than this, and only once it answers the server check. */
 private val ASK_AGAIN_AFTER = 10.seconds

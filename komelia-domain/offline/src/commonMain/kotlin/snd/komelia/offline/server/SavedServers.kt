@@ -15,7 +15,7 @@ import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import kotlin.time.Clock
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.server.SavedServers")
 
 /**
  * The Komga servers this device knows (several servers, step 1): their names and colours, and which ones a sign-in

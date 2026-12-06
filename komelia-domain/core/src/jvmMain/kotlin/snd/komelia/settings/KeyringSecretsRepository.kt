@@ -82,7 +82,7 @@ fun copyKomeliaSignIns(
     }
 }
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.settings.KeyringSecretsRepository")
 
 /** FindDetails.COMICVINE_KEY, which not every build has. */
 private const val COMICVINE_KEY = "find-details.comicvine-key"

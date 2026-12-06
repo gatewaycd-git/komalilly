@@ -48,7 +48,7 @@ import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.search.allOfSeries
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.accounts.AccountsLibrariesViewModel")
 
 /**
  * Settings › Accounts & libraries, the Komga card: the server's libraries with their counts and a switch each

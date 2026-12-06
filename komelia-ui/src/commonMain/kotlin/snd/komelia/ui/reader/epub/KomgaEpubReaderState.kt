@@ -38,7 +38,7 @@ import snd.komga.client.series.KomgaSeriesId
 import snd.webview.KomeliaWebview
 import snd.webview.ResourceLoadResult
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.ui.reader.epub.KomgaEpubReaderState")
 private val resourceBaseUriRegex = "^http(s)?://.*/resource/".toRegex()
 
 class KomgaEpubReaderState(

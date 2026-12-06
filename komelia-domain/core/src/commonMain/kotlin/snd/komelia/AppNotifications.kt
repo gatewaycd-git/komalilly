@@ -69,7 +69,7 @@ class AppNotifications {
         return try {
             Result.success(block())
         } catch (e: CancellationException) {
-            KotlinLogging.logger {}.warn(e) {}
+            KotlinLogging.logger("snd.komelia.AppNotifications").warn(e) {}
             throw e
         } catch (exception: Throwable) {
             addErrorNotification(exception)
@@ -78,7 +78,7 @@ class AppNotifications {
     }
 
     suspend fun addErrorNotification(exception: Throwable) {
-        KotlinLogging.logger {}.catching(exception)
+        KotlinLogging.logger("snd.komelia.AppNotifications").catching(exception)
         // fork: a refused sign-in too: the server check says so in the bar, with Sign in
         // fork: out of memory is worth saying: it answers, and there is something to do about it
         if (errorKind(exception) == ErrorKind.SERVER_OUT_OF_MEMORY) {

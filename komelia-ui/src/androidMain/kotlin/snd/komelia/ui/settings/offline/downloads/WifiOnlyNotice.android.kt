@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import io.github.oshai.kotlinlogging.KotlinLogging
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.offline.downloads.WifiOnlyNotice")
 
 /**
  * ACCESS_NETWORK_STATE is declared in the app's manifest (this library module has none of its own, so lint can't

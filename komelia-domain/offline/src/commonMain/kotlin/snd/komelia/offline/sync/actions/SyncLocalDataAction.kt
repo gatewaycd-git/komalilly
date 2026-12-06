@@ -1,6 +1,7 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync.actions
 
-//private val logger = KotlinLogging.logger { }
+//private val logger = KotlinLogging.logger("snd.komelia.offline.sync.actions.SyncLocalDataAction")
 //
 //class SyncLocalDataAction(
 //    private val bookClient: KomgaBookClient,

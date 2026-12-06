@@ -32,7 +32,7 @@ import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesMetadataUpdateRequest
 import snd.komga.client.series.KomgaSeriesSearch
 
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.api.RemoteSeriesApi")
 
 class RemoteSeriesApi(
     private val seriesClient: KomgaSeriesClient,

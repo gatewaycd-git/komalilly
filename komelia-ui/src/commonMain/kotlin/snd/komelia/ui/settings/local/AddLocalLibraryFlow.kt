@@ -97,7 +97,7 @@ import snd.komga.client.library.KomgaLibraryId
  * fork: a folder can also be added as a folder of libraries (one per folder inside); the sheet offers both and
  * picks the one the folder's layout suggests. [onAdded] gets the new library, or null for a folder of libraries.
  */
-private val logger = KotlinLogging.logger {}
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.local.AddLocalLibraryFlow")
 
 @Composable
 fun AddLocalLibraryFlow(

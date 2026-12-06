@@ -45,7 +45,7 @@ const val DOWNLOAD_CHANNEL_ID = "downloads_channel"
 private val jobLimit = Semaphore(4)
 private const val MAX_DOWNLOAD_ATTEMPTS = 3
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.sync.DownloadWorker")
 
 class DownloadWorker(
     context: Context,

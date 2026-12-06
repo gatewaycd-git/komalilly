@@ -45,7 +45,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.offline.sync.SyncManager")
 
 /** A sync that keeps failing (a book the server refuses, say) is left until the next sign-in. */
 private const val TRIES = 8

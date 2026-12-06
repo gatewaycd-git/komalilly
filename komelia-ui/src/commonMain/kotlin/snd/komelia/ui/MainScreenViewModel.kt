@@ -80,7 +80,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import snd.komelia.ui.library.librariesWithNothingHere
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.MainScreenViewModel")
 
 class MainScreenViewModel(
     private val libraryApi: KomgaLibraryApi,

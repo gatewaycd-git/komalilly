@@ -24,7 +24,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.finder.SourceHttp")
 
 /** An answer that came back from the source itself (not a login page), already read as JSON. */
 class SourceAnswer(val status: Int, val json: JsonElement)

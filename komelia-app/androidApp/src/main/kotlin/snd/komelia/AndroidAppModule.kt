@@ -98,7 +98,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.io.path.createDirectories
 import kotlin.time.measureTime
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.AndroidAppModule")
 
 class AndroidAppModule(
     private val context: Context,

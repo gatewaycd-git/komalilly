@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image
 
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -16,7 +17,7 @@ class AndroidPanelDetector(
     updateFlow: Flow<PanelModelDownloaded>,
     private val dataDir: Path,
 ) : KomeliaPanelDetector(rfDetr, executionProvider, deviceId, updateFlow) {
-    private val logger = KotlinLogging.logger { }
+    private val logger = KotlinLogging.logger("snd.komelia.image.AndroidPanelDetector")
 
     override fun getModelPath(): String? {
         val path = dataDir.resolve("rf-detr-nano.onnx")

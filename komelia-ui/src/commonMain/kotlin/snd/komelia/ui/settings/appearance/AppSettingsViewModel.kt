@@ -38,7 +38,7 @@ data class ThemePreviewContent(
     val current: KomeliaBook?,
 )
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.appearance.AppSettingsViewModel")
 
 class AppSettingsViewModel(
     private val settingsRepository: CommonSettingsRepository,

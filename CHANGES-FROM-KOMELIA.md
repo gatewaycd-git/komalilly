@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The release build's log names the right part of the app** (85 loggers in 84 files). Each logger took its name
+  from the class of an empty lambda (`KotlinLogging.logger {}`); the shrunk build merges those lambdas, so many
+  log lines named one wrong file. Each logger now has its name written out, the same one the debug build showed
+  (package and file).
 - **Typing an address with http:// in one go keeps every character** (`TextFields`: both address fields).
   The field took the typed scheme off its text at once, and its value came back from the screen a frame late, so
   the text was rewritten under the keyboard and keys on their way were lost ("http://192..." gave "12...").
