@@ -12,11 +12,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -73,6 +72,9 @@ import snd.komelia.ui.heartbeat.newlyUnreachable
 
 /** Most marks stacked beside the bud; past that the last place says "+N". */
 private const val MOST_MARKS = 3
+
+/** A mark beside the bud, its edge included: the mockup's size (about 9 dp drawn), the user's design. */
+private val MARK_SIZE = 10.dp
 
 /** How long the message for a newly decided server stays (the user: it goes by itself, like any toast). */
 private const val MESSAGE_MILLIS = 5_000L
@@ -176,15 +178,11 @@ fun StatusBud(
                 if (marks.isNotEmpty()) MarkStack(marks, if (underWay) Modifier.breathing(breath) else Modifier)
             }
             // beside the title the marks follow the bud; beside the menu they come before it (the user, 6 Dec)
-            if (marksFirst) {
-                stack()
-                if (marks.isNotEmpty()) Spacer(Modifier.width(3.dp))
-            }
+            // the bud's drawing leaves room either side of it already: the marks sit right against it, as in the mockup
+            if (marksFirst) stack()
             BreathingMark(breath = breath, size = 22.dp, contentDescription = null)
-            if (!marksFirst) {
-                if (marks.isNotEmpty()) Spacer(Modifier.width(3.dp))
-                stack()
-            }
+            // the bud's drawing has more room on its stem's side: pulled in to sit as close as on the leaf's side
+            if (!marksFirst) Box(Modifier.offset(x = (-5).dp)) { stack() }
         }
         if (status != null) StatusCard(status, marks, expanded = status.cardOpen && marks.isNotEmpty())
     }
@@ -195,8 +193,8 @@ fun StatusBud(
 private fun MarkStack(marks: List<ServerMark>, modifier: Modifier) {
     val drawn = if (marks.size > MOST_MARKS) marks.take(MOST_MARKS - 1) else marks
     Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        drawn.forEach { MarkIcon(it, 14.dp) }
-        if (marks.size > MOST_MARKS) Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
+        drawn.forEach { MarkIcon(it, MARK_SIZE) }
+        if (marks.size > MOST_MARKS) Box(Modifier.size(MARK_SIZE), contentAlignment = Alignment.Center) {
             Text(
                 stringResource(Res.string.status_more, marks.size - drawn.size),
                 fontSize = 8.sp,
@@ -214,7 +212,7 @@ private fun MarkStack(marks: List<ServerMark>, modifier: Modifier) {
 fun MarkIcon(mark: ServerMark, size: Dp) {
     val edge = OnLookColour.copy(alpha = 0.8f)
     val vector = remember(mark.issue, mark.colour, size) {
-        markVector(mark.issue, Color(mark.colour), edge, size, edgeWidth = 0.6.dp)
+        markVector(mark.issue, Color(mark.colour), edge, size, edgeWidth = 0.5.dp)
     }
     Image(rememberVectorPainter(vector), contentDescription = null, modifier = Modifier.size(size))
 }
