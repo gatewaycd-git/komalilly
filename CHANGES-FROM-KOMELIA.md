@@ -17,7 +17,8 @@ automated tests, they are named. These are the changes made leading up to versio
   instant doesn't make it fold and open straight back up. On a page just put up it starts folded and opens out once
   the page has settled (0.35 s), rather than already being there as the page fades in. While it has marks, the bud and its marks
   sit on a soft pill tinted with the first server's colour, so they catch the eye without shouting (none for a refresh
-  alone). The bud breathes while anything is under way and stands
+  alone). A mark still being worked out breathes brighter than it rests (a lighter copy of its colour swells over it),
+  never dimmer; decided marks stay still. The bud breathes while anything is under way and stands
   still once all that's left is decided. Tapping the bud opens a card naming each server with what can be done (Try
   now, Sign in, Try again, Go offline…); tapping it again closes it. When a server is decided unreachable a message
   rises above the navigation with its coloured mark and Details (opens the card), and goes by itself after five

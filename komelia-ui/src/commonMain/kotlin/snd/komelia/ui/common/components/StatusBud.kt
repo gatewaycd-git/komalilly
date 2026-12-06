@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -76,6 +78,9 @@ import snd.komelia.ui.heartbeat.newlyUnreachable
 
 /** Most marks stacked beside the bud; past that the last place says "+N". */
 private const val MOST_MARKS = 3
+
+/** How much lighter a mark is at the top of its breath. */
+private const val BREATH_LIGHTER = 0.4f
 
 /** How strongly the pill behind the bud takes its server's colour. */
 private const val PILL_ALPHA = 0.18f
@@ -232,7 +237,7 @@ private fun BudContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val stack: @Composable () -> Unit = {
-                    if (marks.isNotEmpty()) MarkStack(marks, if (underWay) Modifier.breathing(breath) else Modifier)
+                    if (marks.isNotEmpty()) MarkStack(marks, breath.takeIf { underWay })
                 }
                 // beside the title the marks follow the bud; beside the menu they come before it (the user, 6 Dec)
                 // the bud's drawing leaves room either side of it already: the marks sit right against it
@@ -248,10 +253,11 @@ private fun BudContent(
 
 /** Up to three marks one above the other; a fourth and more: the third place says "+N". */
 @Composable
-private fun MarkStack(marks: List<ServerMark>, modifier: Modifier) {
+private fun MarkStack(marks: List<ServerMark>, breath: Breath?) {
     val drawn = if (marks.size > MOST_MARKS) marks.take(MOST_MARKS - 1) else marks
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        drawn.forEach { MarkIcon(it, MARK_SIZE) }
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        // only a mark still being worked out breathes; a decided one stays as it is
+        drawn.forEach { mark -> MarkIcon(mark, MARK_SIZE, breath.takeIf { !mark.decided }) }
         if (marks.size > MOST_MARKS) Box(Modifier.size(MARK_SIZE), contentAlignment = Alignment.Center) {
             Text(
                 stringResource(Res.string.status_more, marks.size - drawn.size),
@@ -265,14 +271,31 @@ private fun MarkStack(marks: List<ServerMark>, modifier: Modifier) {
     }
 }
 
-/** The server's colour in the shape of its issue, on a thin dark edge (see [markVector]). */
+/**
+ * The server's colour in the shape of its issue, on a thin dark edge (see [markVector]). With a [breath] it breathes
+ * brighter than it rests, never dimmer (the user, 6 Dec): a lighter copy of its colour swells over it and fades back.
+ */
 @Composable
-fun MarkIcon(mark: ServerMark, size: Dp) {
+fun MarkIcon(mark: ServerMark, size: Dp, breath: Breath? = null) {
     val edge = OnLookColour.copy(alpha = 0.8f)
     val vector = remember(mark.issue, mark.colour, size) {
         markVector(mark.issue, Color(mark.colour), edge, size, edgeWidth = 0.5.dp)
     }
-    Image(rememberVectorPainter(vector), contentDescription = null, modifier = Modifier.size(size))
+    Box(Modifier.size(size)) {
+        Image(rememberVectorPainter(vector), contentDescription = null, modifier = Modifier.size(size))
+        if (breath != null) {
+            val bright = remember(mark.issue, mark.colour, size) {
+                val lighter = lerp(Color(mark.colour), Color.White, BREATH_LIGHTER)
+                markVector(mark.issue, lighter, Color.Transparent, size, edgeWidth = 0.dp)
+            }
+            Image(
+                rememberVectorPainter(bright),
+                contentDescription = null,
+                // read while drawing only, as the bud's own breath
+                modifier = Modifier.size(size).graphicsLayer { alpha = breath.level },
+            )
+        }
+    }
 }
 
 /** What the marks mean, a row each, with what can be done about it. */
