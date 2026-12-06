@@ -60,9 +60,9 @@ fun CollectionActionsMenu(
         })
     }
 
-    val showDropdown = derivedStateOf { expanded && !showDeleteDialog && !showEditDialog }
+    val showDropdown = expanded && !showDeleteDialog && !showEditDialog
     DropdownMenu(
-        expanded = showDropdown.value,
+        expanded = showDropdown,
         onDismissRequest = onDismissRequest
     ) {
         val deleteInteractionSource = remember { MutableInteractionSource() }

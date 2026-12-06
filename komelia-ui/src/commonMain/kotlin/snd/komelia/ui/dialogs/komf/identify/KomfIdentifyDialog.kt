@@ -81,7 +81,7 @@ fun KomfIdentifyDialog(
     val viewModelFactory = LocalViewModelFactory.current
     val vm = remember { viewModelFactory.getKomfIdentifyDialogViewModel(series, onDismissRequest) }
     val state = vm.state.collectAsState().value
-    val isLoading = derivedStateOf { state == LoadState.Loading }
+    val isLoading = state == LoadState.Loading
     DisposableEffect(Unit) { onDispose { vm.onDispose() } }
 
     AppDialog(
@@ -103,10 +103,10 @@ fun KomfIdentifyDialog(
             when (vm.currentTab) {
                 IDENTIFY_SETTINGS -> IdentifyConfigButtons(vm.configState)
                 SEARCH_RESULTS -> IdentifySearchResultsButtons(vm.searchResultsState)
-                IDENTIFICATION_PROGRESS -> IdentificationProgressButtons(vm.identificationState, isLoading.value)
+                IDENTIFICATION_PROGRESS -> IdentificationProgressButtons(vm.identificationState, isLoading)
             }
         },
-        onDismissRequest = { if (!isLoading.value) onDismissRequest() },
+        onDismissRequest = { if (!isLoading) onDismissRequest() },
         contentPadding = PaddingValues(20.dp)
     )
 }

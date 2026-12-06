@@ -118,12 +118,11 @@ fun BookActionsMenu(
     }
 
     // fork: the menu hides while any of its dialogs is open (it stayed open behind most of them)
-    val showDropdown = derivedStateOf {
+    val showDropdown =
         expanded && !showEditDialog && !showAddToReadListDialog && !showDeleteDownloadedDialog &&
             !showDownloadDialog && !showFindDetails
-    }
     DropdownMenu(
-        expanded = showDropdown.value,
+        expanded = showDropdown,
         onDismissRequest = onDismissRequest
     ) {
         // fork: Komga's own tools (analyze, refresh, read lists) aren't for local books

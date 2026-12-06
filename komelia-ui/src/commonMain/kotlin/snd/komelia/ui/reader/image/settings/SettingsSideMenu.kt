@@ -187,9 +187,7 @@ fun SettingsSideMenuOverlay(
                         readerType,
                         stringResource(AppStrings.forReaderType(readerType))
                     ),
-                    options = derivedStateOf {
-                        if (panelsReaderState == null) readerTypes.filter { it.value != PANELS } else readerTypes
-                    }.value,
+                    options = if (panelsReaderState == null) readerTypes.filter { it.value != PANELS } else readerTypes,
                     onOptionChange = { onReaderTypeChange(it.value) },
                     inputFieldModifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(Res.string.reader_type)) },

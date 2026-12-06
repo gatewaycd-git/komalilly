@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.parcelize)
+    alias(libs.plugins.androidLint)
 }
 
 group = "io.github.snd-r.komelia.domain.core"

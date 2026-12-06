@@ -312,10 +312,10 @@ private fun BookHoverOverlay(
     var isReadButtonExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered = interactionSource.collectIsHoveredAsState()
-    val showOverlay = derivedStateOf { isHovered.value || isActionsMenuExpanded || isReadButtonExpanded || isSelected }
+    val showOverlay = isHovered.value || isActionsMenuExpanded || isReadButtonExpanded || isSelected
 
     val border =
-        if (showOverlay.value) overlayBorderModifier() else Modifier
+        if (showOverlay) overlayBorderModifier() else Modifier
 
     Box(
         modifier = Modifier
@@ -325,7 +325,7 @@ private fun BookHoverOverlay(
         contentAlignment = Alignment.Center
     ) {
         content()
-        if (showOverlay.value) {
+        if (showOverlay) {
             val backgroundColor =
                 if (isSelected)
                     Modifier.background(MaterialTheme.colorScheme.secondary.copy(alpha = .5f))

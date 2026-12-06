@@ -201,9 +201,9 @@ private fun AddDiscordWebhookDialog(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
 
-    val isValidUrl = derivedStateOf { parseUrl(newWebhook) != null }
-    val isDiscordUrl = derivedStateOf { newWebhook.startsWith("https://discord.com/api/webhooks/") }
-    val isError = derivedStateOf { newWebhook.isNotBlank() && (!isValidUrl.value || !isDiscordUrl.value) }
+    val isValidUrl = parseUrl(newWebhook) != null
+    val isDiscordUrl = newWebhook.startsWith("https://discord.com/api/webhooks/")
+    val isError = newWebhook.isNotBlank() && (!isValidUrl || !isDiscordUrl)
 
     AppDialog(
         modifier = Modifier.widthIn(max = 600.dp),
@@ -231,10 +231,10 @@ private fun AddDiscordWebhookDialog(
                     label = { Text(stringResource(Res.string.komf_notification_discord_webhook_url)) },
                     placeholder = { Text("https://discord.com/api/webhooks/...") },
                     modifier = Modifier.fillMaxWidth(),
-                    isError = isError.value,
+                    isError = isError,
                     interactionSource = interactionSource,
                     supportingText = {
-                        if (isError.value) Text(stringResource(Res.string.komf_notification_discord_webhook_invalid))
+                        if (isError) Text(stringResource(Res.string.komf_notification_discord_webhook_invalid))
                     },
                     visualTransformation = if (isFocused) VisualTransformation.None else PasswordVisualTransformation(),
                 )
@@ -258,7 +258,7 @@ private fun AddDiscordWebhookDialog(
                         onDismissRequest()
                     },
                     modifier = Modifier.cursorForHand(),
-                    enabled = isValidUrl.value
+                    enabled = isValidUrl
                 ) {
                     Text(stringResource(Res.string.komf_notification_discord_add_webhook_confirm))
                 }

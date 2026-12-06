@@ -80,7 +80,7 @@ fun <T : Preset> PresetsContent(
 
     }
     var newPresetName by remember { mutableStateOf("") }
-    val isValidName by derivedStateOf { availablePresets.none { it.name == newPresetName } }
+    val isValidName = availablePresets.none { it.name == newPresetName }
     var confirmOverride by remember { mutableStateOf(false) }
     if (showNameDialog) {
         AppDialog(

@@ -133,8 +133,8 @@ private fun SeriesCardHoverOverlay(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered = interactionSource.collectIsHoveredAsState()
     var isActionsMenuExpanded by remember { mutableStateOf(false) }
-    val showOverlay = derivedStateOf { isHovered.value || isActionsMenuExpanded || isSelected }
-    val border = if (showOverlay.value) overlayBorderModifier() else Modifier
+    val showOverlay = isHovered.value || isActionsMenuExpanded || isSelected
+    val border = if (showOverlay) overlayBorderModifier() else Modifier
 
     Box(
         modifier = Modifier
@@ -145,7 +145,7 @@ private fun SeriesCardHoverOverlay(
     ) {
         content()
 
-        if (showOverlay.value) {
+        if (showOverlay) {
             val backgroundModifier =
                 if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondary.copy(alpha = .5f))
                 else Modifier

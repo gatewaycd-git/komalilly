@@ -51,11 +51,10 @@ fun ChipFieldWithSuggestions(
     }
 
     var textValue by remember { mutableStateOf(TextFieldValue()) }
-    val suggestedOptions = derivedStateOf {
+    val suggestedOptions =
         suggestions.filter { (value, label) ->
             !values.contains(value) && label.lowercase().contains(textValue.text.lowercase())
         }.take(50)
-    }
     var isExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(textValue) {
         snapshotFlow { chipState.isTextFieldFocused }
@@ -89,7 +88,7 @@ fun ChipFieldWithSuggestions(
             }
         }
         val scrollState = rememberScrollState()
-        if (suggestedOptions.value.isNotEmpty()) {
+        if (suggestedOptions.isNotEmpty()) {
             DropdownMenu(
                 expanded = isExpanded,
                 onDismissRequest = {},
@@ -100,7 +99,7 @@ fun ChipFieldWithSuggestions(
                     .heightIn(max = dropdownHeight)
                     .width(maxWidth),
             ) {
-                suggestedOptions.value.forEach { (key, label) ->
+                suggestedOptions.forEach { (key, label) ->
                     DropdownMenuItem(
                         text = { Text(label) },
                         onClick = {

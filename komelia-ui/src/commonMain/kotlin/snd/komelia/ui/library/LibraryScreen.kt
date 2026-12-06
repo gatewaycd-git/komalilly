@@ -451,7 +451,8 @@ class LibraryScreen(
      */
     @Composable
     private fun groupChip(vm: LibraryViewModel): AppliedFilter? =
-        if (vm.libraryGroup.value.isEmpty()) null else AppliedFilter(vm.libraryGroupName, vm::clearLibraryGroup)
+        if (vm.libraryGroup.collectAsState().value.isEmpty()) null
+        else AppliedFilter(vm.libraryGroupName, vm::clearLibraryGroup)
 
     @Composable
     private fun CollectionsTab(collectionsTabState: LibraryCollectionsTabState, groupChip: AppliedFilter?) {

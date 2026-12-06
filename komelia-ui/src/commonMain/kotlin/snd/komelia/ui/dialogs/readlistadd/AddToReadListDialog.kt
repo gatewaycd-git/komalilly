@@ -98,7 +98,7 @@ private fun DialogContent(
     val coroutineScope = rememberCoroutineScope()
     Column(Modifier.padding(20.dp)) {
         var query by remember { mutableStateOf("") }
-        val readListExistsForQuery = derivedStateOf { readLists.any { it.name == query } }
+        val readListExistsForQuery = readLists.any { it.name == query }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -109,7 +109,7 @@ private fun DialogContent(
                 onValueChange = { query = it },
                 label = { Text(stringResource(Res.string.readlist_search_or_create)) },
                 supportingText = {
-                    if (readListExistsForQuery.value)
+                    if (readListExistsForQuery)
                         Text(
                             stringResource(Res.string.readlist_exists),
                             color = MaterialTheme.colorScheme.error
@@ -119,7 +119,7 @@ private fun DialogContent(
             )
             FilledTonalButton(
                 onClick = { coroutineScope.launch { onCreateNewReadList(query) } },
-                enabled = query.isNotBlank() && !readListExistsForQuery.value,
+                enabled = query.isNotBlank() && !readListExistsForQuery,
                 content = { Text(stringResource(Res.string.readlist_create)) },
             )
         }
@@ -127,8 +127,8 @@ private fun DialogContent(
 
         Surface(tonalElevation = 1.dp) {
             Column {
-                val filteredReadLists = derivedStateOf { readLists.filter { it.name.contains(query) } }
-                filteredReadLists.value.forEach { readList ->
+                val filteredReadLists = readLists.filter { it.name.contains(query) }
+                filteredReadLists.forEach { readList ->
                     ReadListEntry(
                         readList = readList,
                         alreadyContainsSeries = books.size == 1 && readList.bookIds.any { it == books.first().id },

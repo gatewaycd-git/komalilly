@@ -264,8 +264,10 @@ fun MainView(
                 MainContent(platformType, dependencies.komgaSharedState)
 
                 // errors in notices are said in plain words, as on the pages
-                remember(dependencies) { dependencies.appNotifications.plainText = { plainErrorText(it) } }
-                AppNotifications(dependencies.appNotifications, theme)
+                val notifications = remember(dependencies) {
+                    dependencies.appNotifications.also { it.plainText = { error -> plainErrorText(error) } }
+                }
+                AppNotifications(notifications, theme)
                 // fork: back in front (woken up, unlocked, switched back to): check the server right away
                 val windowFocused = LocalWindowInfo.current.isWindowFocused
                 LaunchedEffect(windowFocused) {
@@ -367,9 +369,11 @@ private fun MainContent(
                 },
             )
         }
-        // start recording downloads for the Downloads screen right away
-        remember { viewModelFactory.getDownloadsTracker() }
-        remember { viewModelFactory.getKeepNextDownloader() }
+        // start recording downloads for the Downloads screen right away (each is made on first use)
+        LaunchedEffect(Unit) {
+            viewModelFactory.getDownloadsTracker()
+            viewModelFactory.getKeepNextDownloader()
+        }
     }
 
 }

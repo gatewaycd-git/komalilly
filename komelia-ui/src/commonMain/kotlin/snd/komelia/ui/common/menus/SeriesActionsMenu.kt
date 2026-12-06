@@ -124,7 +124,7 @@ fun SeriesActionsMenu(
         )
     }
 
-    val showDropdown = derivedStateOf {
+    val showDropdown =
         // fork: also the download dialogs (the menu stayed open behind them)
         expanded &&
                 !showEditDialog &&
@@ -132,9 +132,8 @@ fun SeriesActionsMenu(
                 !showDeleteDownloadedDialog &&
                 !showDownloadDialog &&
                 !showFindDetails
-    }
     DropdownMenu(
-        expanded = showDropdown.value,
+        expanded = showDropdown,
         onDismissRequest = onDismissRequest
     ) {
         // fork: Komga's own tools (analyze, refresh, collections) aren't for local series

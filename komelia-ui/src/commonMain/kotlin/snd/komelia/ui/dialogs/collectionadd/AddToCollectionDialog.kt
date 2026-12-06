@@ -95,7 +95,7 @@ private fun DialogContent(
     val coroutineScope = rememberCoroutineScope()
     Column(Modifier.padding(20.dp)) {
         var query by remember { mutableStateOf("") }
-        val collectionExistsForQuery = derivedStateOf { collections.any { it.name == query } }
+        val collectionExistsForQuery = collections.any { it.name == query }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -106,7 +106,7 @@ private fun DialogContent(
                 onValueChange = { query = it },
                 label = { Text(stringResource(Res.string.collection_search_or_create)) },
                 supportingText = {
-                    if (collectionExistsForQuery.value)
+                    if (collectionExistsForQuery)
                         Text(
                             stringResource(Res.string.collection_exists),
                             color = MaterialTheme.colorScheme.error
@@ -116,7 +116,7 @@ private fun DialogContent(
             )
             FilledTonalButton(
                 onClick = { coroutineScope.launch { onCreateNewCollection(query) } },
-                enabled = query.isNotBlank() && !collectionExistsForQuery.value,
+                enabled = query.isNotBlank() && !collectionExistsForQuery,
                 content = { Text(stringResource(Res.string.collection_create)) },
             )
         }
@@ -124,8 +124,8 @@ private fun DialogContent(
 
         Surface(tonalElevation = 1.dp) {
             Column {
-                val filteredCollections = derivedStateOf { collections.filter { it.name.contains(query) } }
-                filteredCollections.value.forEach { collection ->
+                val filteredCollections = collections.filter { it.name.contains(query) }
+                filteredCollections.forEach { collection ->
                     CollectionEntry(
                         collection = collection,
                         alreadyContainsSeries = series.size == 1

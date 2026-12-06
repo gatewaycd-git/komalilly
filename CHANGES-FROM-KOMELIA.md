@@ -5,6 +5,14 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Android lint on the library modules, its errors fixed** (`com.android.lint` on the 15 multiplatform library
+  modules, where most of the code is; the app module had it already): 136 findings, 38 of them errors, all fixed.
+  Thirty `derivedStateOf` made fresh on every redraw are plain values now (cards, menus, dialogs, text fields; most
+  read plain parameters, so a remembered one would have kept stale values). Home and the sign-in page follow offline
+  mode and the server address instead of reading them once, so their view model is always made again when either
+  changes; the library-group chip on Collections and Read lists goes as soon as it is cleared. The app declares
+  ACCESS_NETWORK_STATE itself (Wi-Fi only asks whether the network is metered; it came only from WorkManager), and
+  that check logs and carries on if the permission is ever missing.
 - **The bud says how the servers are doing, in place of the bars at the bottom** (`StatusBud`, `ServerMarks`,
   `MainScreen`, `MainScreenViewModel`, `HomeContent`; tested in `ServerMarksTest`): on phones the amber "Server not
   responding · retrying" bar, the red "Can't reach the server" bar and the amber bar naming servers that don't answer

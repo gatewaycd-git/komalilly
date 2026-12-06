@@ -61,9 +61,9 @@ fun ReadListActionsMenu(
     }
 
     // fork: the menu hides while any of its dialogs is open (it stayed open behind most of them)
-    val showDropdown = derivedStateOf { expanded && !showDeleteDialog && !showEditDialog }
+    val showDropdown = expanded && !showDeleteDialog && !showEditDialog
     DropdownMenu(
-        expanded = showDropdown.value,
+        expanded = showDropdown,
         onDismissRequest = onDismissRequest
     ) {
         val deleteInteractionSource = remember { MutableInteractionSource() }

@@ -10,6 +10,7 @@ plugins {
     // in each subproject's classloader
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.androidMultiplatformLibrary) apply false
+    alias(libs.plugins.androidLint) apply false
     alias(libs.plugins.kotlinJvm) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.kotlinSerialization) apply false
@@ -40,6 +41,12 @@ detekt {
 // run, not the system temp folder. Test databases stay open until the test JVM exits, so on Windows the tests can't
 // delete their folders; in the system temp folder (on C:) about 10,000 of them piled up, 20 GB.
 subprojects {
+    // fork: Android lint on the library modules reports and doesn't stop the build (being counted, 5 Dec)
+    plugins.withId("com.android.lint") {
+        extensions.configure<com.android.build.api.dsl.Lint>("lint") {
+            abortOnError = false
+        }
+    }
     tasks.withType<Test>().configureEach {
         val testTemp = layout.buildDirectory.dir("test-temp").get().asFile
         systemProperty("java.io.tmpdir", testTemp.absolutePath)

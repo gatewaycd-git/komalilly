@@ -311,11 +311,10 @@ fun StringSelectionField(
     options: List<String>,
     onValueChange: (String) -> Unit,
 ) {
-    val suggestedOptions = derivedStateOf {
+    val suggestedOptions =
         options
             .filter { it.lowercase().contains(value.lowercase()) }
             .take(50)
-    }
 
     val focusManager = LocalFocusManager.current
     val interactionSource = remember { MutableInteractionSource() }
@@ -343,7 +342,7 @@ fun StringSelectionField(
                 expanded = isExpanded || focused,
                 onDismissRequest = { isExpanded = false }
             ) {
-                suggestedOptions.value.forEach {
+                suggestedOptions.forEach {
                     DropdownMenuItem(
                         text = { Text(it) },
                         onClick = {

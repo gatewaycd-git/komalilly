@@ -145,7 +145,7 @@ private fun Slider(
     }
 
     var showPreview by remember { mutableStateOf(false) }
-    val sliderValue by derivedStateOf { currentPos.toFloat() }
+    val sliderValue = currentPos.toFloat()
 
     val sliderState = rememberSliderState(
         value = sliderValue,

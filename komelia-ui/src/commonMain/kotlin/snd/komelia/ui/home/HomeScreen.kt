@@ -35,8 +35,9 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val isOffline = LocalOfflineMode.current.value
-        val serverUrl = LocalKomgaState.current.serverUrl.value
+        // followed, not read once: the view model below is made again when either changes
+        val isOffline = LocalOfflineMode.current.collectAsState().value
+        val serverUrl = LocalKomgaState.current.serverUrl.collectAsState().value
 
         // fork: Home's own libraries, picked from the pill in its header
         val libraryIds = libraryId?.let { listOf(it) } ?: LocalHomeLibraries.current

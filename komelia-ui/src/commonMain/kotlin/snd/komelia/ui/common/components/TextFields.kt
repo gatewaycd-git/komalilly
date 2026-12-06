@@ -214,21 +214,21 @@ fun HttpTextField(
 ) {
     val strippedValue by remember(value) { mutableStateOf(value.replace(httpRegex, "")) }
     var isHttps by remember(value) { mutableStateOf(value.startsWith("https://")) }
-    val httpText = derivedStateOf { if (isHttps) "https://" else "http://" }
+    val httpText = if (isHttps) "https://" else "http://"
     val interactionSource = remember { MutableInteractionSource() }
     TextField(
         value = strippedValue,
         onValueChange = {
-            onValueChange(httpText.value + it.replace(httpRegex, ""))
+            onValueChange(httpText + it.replace(httpRegex, ""))
         },
         modifier = modifier,
         prefix = {
             HttpPrefixButton(
-                httpText = httpText.value,
+                httpText = httpText,
                 https = isHttps,
                 onHttpsChange = {
                     isHttps = it
-                    onValueChange(httpText.value + strippedValue)
+                    onValueChange(httpText + strippedValue)
                 },
                 interactionSource = interactionSource
             )
@@ -261,23 +261,23 @@ fun OutlinedHttpTextField(
     var isHttps by remember(value, defaultHttps) {
         mutableStateOf(value.startsWith("https://") || (!value.startsWith("http://") && defaultHttps))
     }
-    val httpText = derivedStateOf { if (isHttps) "https://" else "http://" }
+    val httpText = if (isHttps) "https://" else "http://"
     val interactionSource = remember { MutableInteractionSource() }
 
     OutlinedTextField(
         value = strippedValue,
         onValueChange = {
-            onValueChange(httpText.value + it.replace(httpRegex, ""))
+            onValueChange(httpText + it.replace(httpRegex, ""))
         },
         modifier = modifier,
         prefix = {
             HttpPrefixButton(
-                httpText = httpText.value,
+                httpText = httpText,
                 https = isHttps,
                 warnInsecure = warnInsecure,
                 onHttpsChange = {
                     isHttps = it
-                    onValueChange(httpText.value + strippedValue)
+                    onValueChange(httpText + strippedValue)
                 },
                 interactionSource = interactionSource
             )

@@ -69,9 +69,9 @@ private fun ReadListCardHoverOverlay(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered = interactionSource.collectIsHoveredAsState()
     var isActionsMenuExpanded by remember { mutableStateOf(false) }
-    val showOverlay = derivedStateOf { isHovered.value || isActionsMenuExpanded }
+    val showOverlay = isHovered.value || isActionsMenuExpanded
 
-    val border = if (showOverlay.value) overlayBorderModifier() else Modifier
+    val border = if (showOverlay) overlayBorderModifier() else Modifier
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -81,7 +81,7 @@ private fun ReadListCardHoverOverlay(
     ) {
         content()
 
-        if (showOverlay.value && isAdmin) {
+        if (showOverlay && isAdmin) {
             Row(
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.Bottom,

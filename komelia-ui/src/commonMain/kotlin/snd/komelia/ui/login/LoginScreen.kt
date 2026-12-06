@@ -74,8 +74,9 @@ class LoginScreen(
         val rootNavigator = LocalNavigator.currentOrThrow.parent ?: LocalNavigator.currentOrThrow
         val platform = LocalPlatform.current
         val viewModelFactory = LocalViewModelFactory.current
-        val isOffline = LocalOfflineMode.current
-        val vm = rememberScreenModel(isOffline.value.toString()) { viewModelFactory.getLoginViewModel() }
+        // followed, not read once: the view model is made again when offline mode changes
+        val isOffline = LocalOfflineMode.current.collectAsState().value
+        val vm = rememberScreenModel(isOffline.toString()) { viewModelFactory.getLoginViewModel() }
         val hasLanPermission = hasLanPermission()
 
         LaunchedEffect(Unit) { vm.initialize(hasLanPermission, addingServer, signInTo) }

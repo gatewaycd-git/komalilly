@@ -200,9 +200,8 @@ fun LanguageSelectionField(
     onLanguageValueSave: () -> Unit,
 ) {
     var isChanged by remember { mutableStateOf(false) }
-    val suggestedOptions = derivedStateOf {
+    val suggestedOptions =
         komfLanguageTagsSuggestions.filter { (_, label) -> label.lowercase().contains(languageValue.lowercase()) }
-    }
     val focusManager = LocalFocusManager.current
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         var isExpanded by remember { mutableStateOf(false) }
@@ -227,7 +226,7 @@ fun LanguageSelectionField(
                 expanded = isExpanded,
                 onDismissRequest = { isExpanded = false }
             ) {
-                suggestedOptions.value.forEach {
+                suggestedOptions.forEach {
                     DropdownMenuItem(
                         text = { Text(it.label) },
                         onClick = {

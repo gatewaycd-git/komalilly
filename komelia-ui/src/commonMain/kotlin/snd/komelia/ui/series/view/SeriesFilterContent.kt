@@ -302,14 +302,12 @@ fun SeriesFilterContent(
                         .clip(cornerShape(5.dp)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val checkboxState by derivedStateOf {
+                    val checkboxState =
                         when (currentFilter.complete) {
                             ANY -> ToggleableState.Off
                             COMPLETE -> ToggleableState.On
                             INCOMPLETE -> ToggleableState.Indeterminate
                         }
-
-                    }
                     TriStateCheckbox(
                         state = checkboxState,
                         onClick = filterState::onCompletionToggle,
@@ -331,14 +329,12 @@ fun SeriesFilterContent(
                         .clip(cornerShape(5.dp)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val checkboxState by derivedStateOf {
+                    val checkboxState =
                         when (currentFilter.oneshot) {
                             Format.ANY -> ToggleableState.Off
                             Format.ONESHOT -> ToggleableState.On
                             Format.NOT_ONESHOT -> ToggleableState.Indeterminate
                         }
-
-                    }
                     TriStateCheckbox(
                         state = checkboxState,
                         onClick = filterState::onFormatToggle,

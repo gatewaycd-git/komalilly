@@ -91,13 +91,13 @@ fun SearchBar(
     }
 
     val focusManager = LocalFocusManager.current
-    val isExpanded = derivedStateOf { isFocused && query.isNotBlank() }
+    val isExpanded = isFocused && query.isNotBlank()
     BoxWithConstraints(modifier) {
         val maxHeight = maxHeight
         val maxWidth = maxWidth
         ExposedDropdownMenuBox(
             modifier = Modifier.fillMaxWidth(),
-            expanded = isExpanded.value,
+            expanded = isExpanded,
             onExpandedChange = {}
         ) {
 
@@ -110,7 +110,7 @@ fun SearchBar(
                 modifier = Modifier.menuAnchor(PrimaryEditable)
             )
             DropdownMenu(
-                expanded = isExpanded.value,
+                expanded = isExpanded,
                 onDismissRequest = {},
                 properties = PopupProperties(focusable = false),
                 modifier = Modifier

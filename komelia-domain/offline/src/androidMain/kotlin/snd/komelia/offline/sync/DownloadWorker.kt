@@ -2,6 +2,7 @@
 package snd.komelia.offline.sync
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Context
 import android.content.pm.ServiceInfo
@@ -177,6 +178,8 @@ class DownloadWorker(
         applicationContext.notify(notificationId, notification.build())
     }
 
+    // the permission is checked just below, in a form lint doesn't recognise
+    @SuppressLint("MissingPermission")
     fun Context.notify(id: Int, notification: Notification) {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

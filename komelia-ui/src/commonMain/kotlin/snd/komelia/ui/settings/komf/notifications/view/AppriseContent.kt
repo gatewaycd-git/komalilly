@@ -147,8 +147,8 @@ fun AddUrlDialog(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
 
-    val isValidUrl = derivedStateOf { parseUrl(newWebhook) != null }
-    val isError by derivedStateOf { newWebhook.isNotBlank() && (!isValidUrl.value) }
+    val isValidUrl = parseUrl(newWebhook) != null
+    val isError = newWebhook.isNotBlank() && (!isValidUrl)
     var confirmInvalidUrl by remember(isError) { mutableStateOf(false) }
 
     AppDialog(

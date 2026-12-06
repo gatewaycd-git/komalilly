@@ -109,7 +109,7 @@ fun OneshotActionsMenu(
         )
     }
 
-    val showDropdown = derivedStateOf {
+    val showDropdown =
         expanded &&
                 !showKomfDialog &&
                 !showKomfResetDialog &&
@@ -117,10 +117,9 @@ fun OneshotActionsMenu(
                 !showAddToReadListDialog &&
                 // fork: also delete downloaded (the menu stayed open behind it)
                 !showDeleteDownloadedDialog
-    }
 
     DropdownMenu(
-        expanded = showDropdown.value,
+        expanded = showDropdown,
         onDismissRequest = onDismissRequest
     ) {
         if (isAdmin && !isOffline && !isLocalLibrary(book.libraryId)) {
