@@ -65,6 +65,10 @@ class ServerConnections(
     /** Whether there is a server signed in to besides the one shown (else nothing needs looking up). */
     val hasOthers: Boolean get() = savedServers.value.any { it.signedIn && it.url != shownUrl.value }
 
+    /** fork (6 Dec): the servers logged out of besides the one shown; their downloads are still read from here. */
+    val signedOutOthers: List<OfflineMediaServer>
+        get() = savedServers.value.filter { !it.signedIn && it.url != shownUrl.value }
+
     /** Live events of the servers that aren't shown. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val backgroundEvents: Flow<KomgaEvent> =
@@ -96,7 +100,9 @@ class ServerConnections(
      * the one shown (or nothing is known about the book).
      */
     suspend fun isOtherServerDown(id: KomgaBookId): Boolean? {
-        val connection = ofBook(id).takeUnless { it.isShown } ?: return null
+        // logged out of: it can't be had from there (only its downloads are left, which are read from the device)
+        val connection = ofOrNull(owners.ofBook(id)) ?: return true
+        if (connection.isShown) return null
         return connection.user.value == null
     }
 
@@ -111,14 +117,32 @@ class ServerConnections(
 
     /** The connection that takes care of a book: its server's, when signed in there; otherwise the one shown. */
     /** See [ServerConnection.answersNow]; null when the book is on the server shown, which the app watches itself. */
-    suspend fun otherAnswersNow(id: KomgaBookId): Boolean? = ofBook(id).takeUnless { it.isShown }?.answersNow()
+    suspend fun otherAnswersNow(id: KomgaBookId): Boolean? {
+        val connection = ofOrNull(owners.ofBook(id)) ?: return false
+        return connection.takeUnless { it.isShown }?.answersNow()
+    }
 
+    /** Throw [SignedOutServerException] for an item of a server logged out of (see [ofSeriesOrNull]). */
     suspend fun ofBook(id: KomgaBookId): ServerConnection = of(owners.ofBook(id))
     suspend fun ofSeries(id: KomgaSeriesId): ServerConnection = of(owners.ofSeries(id))
     suspend fun ofLibrary(id: KomgaLibraryId): ServerConnection = of(owners.ofLibrary(id))
 
+    /** Null for a series of a server logged out of. */
+    suspend fun ofSeriesOrNull(id: KomgaSeriesId): ServerConnection? = ofOrNull(owners.ofSeries(id))
+
     private fun of(owner: OfflineMediaServer?): ServerConnection =
-        if (owner == null || !owner.signedIn) shown() else connection(owner.url)
+        ofOrNull(owner) ?: throw SignedOutServerException(owner?.name ?: owner?.url.orEmpty())
+
+    /**
+     * The connection of the item's server; the one shown for an item whose server isn't known. fork (6 Dec): null for
+     * a server logged out of, which used to get the one shown: its items were then asked of the wrong server.
+     */
+    private fun ofOrNull(owner: OfflineMediaServer?): ServerConnection? = when {
+        owner == null -> shown()
+        owner.signedIn -> connection(owner.url)
+        owner.url == shownUrl.value -> shown()
+        else -> null
+    }
 
     /** The app is back in front: every server is asked now. */
     fun wake() = connections.value.values.forEach { it.wake() }
@@ -136,3 +160,6 @@ class ServerConnections(
         return connections.value.getValue(url).also { it.start() }
     }
 }
+
+/** fork: something needs the server of an item that was logged out of; its words are shown as they are. */
+class SignedOutServerException(server: String) : Exception("Sign in to $server again to do this.")

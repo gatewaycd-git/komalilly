@@ -19,4 +19,7 @@ interface KomgaCopyStateRepository {
     suspend fun find(serverId: OfflineMediaServerId): KomgaCopyState?
     suspend fun save(state: KomgaCopyState)
     suspend fun deleteAll()
+
+    /** fork: one server's copy is gone (logged out of): the next sign-in makes it afresh. */
+    suspend fun delete(serverId: OfflineMediaServerId)
 }

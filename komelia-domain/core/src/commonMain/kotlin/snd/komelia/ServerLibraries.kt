@@ -30,10 +30,17 @@ class ServerLibraries(
     val shown: Flow<List<KomgaLibrary>> = if (savedServers == null) follow(allLibraries, shownUrl)
     else combine(allLibraries, shownUrl, savedServers) { _, url, _ -> of(url) }
 
-    /** The libraries of every server signed in to and of the one shown, by address, following every change. */
+    /**
+     * The libraries of every server signed in to and of the one shown, by address, following every change; fork
+     * (6 Dec): and of a server logged out of that still has downloads.
+     */
     val byServer: Flow<Map<String, List<KomgaLibrary>>> =
         combine(allLibraries, shownUrl, savedServers ?: flowOf(emptyList())) { _, shown, saved ->
-            (saved.filter { it.signedIn }.map { it.url } + shown).distinct().associateWith { of(it) }
+            val signedIn = (saved.filter { it.signedIn }.map { it.url } + shown).distinct().associateWith { of(it) }
+            val signedOut = saved.filterNot { it.signedIn || it.url in signedIn }
+                .associate { it.url to of(it.url) }
+                .filterValues { it.isNotEmpty() }
+            signedIn + signedOut
         }
 
     private fun follow(libraries: StateFlow<List<KomgaLibrary>>, url: StateFlow<String>) =
@@ -42,7 +49,8 @@ class ServerLibraries(
     private suspend fun belongs(library: KomgaLibrary, url: String): Boolean {
         if (library.id in localIds?.value.orEmpty()) return false
         val owner = owners?.ofLibrary(library.id)
-        // unknown here, or kept under an address no longer signed in to: the server shown lists it
-        return if (owner == null || !owner.signedIn) url == shownUrl.value else owner.url == url
+        // unknown here: the server shown lists it. fork (6 Dec): one logged out of keeps its own (it used to count as
+        // the shown one's, so "every library" there reached another server's library ids)
+        return if (owner == null) url == shownUrl.value else owner.url == url
     }
 }

@@ -83,6 +83,7 @@ abstract class TwoServersTest {
         online = { remote(it.clients) },
         fromDevice = env.offline.deviceApiOf,
         copiesKept = { repos.offlineSettingsRepository.getKomgaCopyEnabled().first() },
+        downloadsOf = env.offline.downloadsApiOf,
     )
 
     /** The app's API with home shown, as AppModule builds it. */

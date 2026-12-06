@@ -14,8 +14,8 @@ import snd.komga.client.series.KomgaSeriesId
 
 /**
  * [OtherServers] while everything is read from the downloads (offline mode, or no server answers): the other servers
- * signed in to are read from the device too, each as the account there ([fromDevice]), so what is read of their books
- * is kept for that account and sent to that server later. Nothing is ever asked over the network.
+ * (signed in to or not) are read from the device too, each as the account there ([fromDevice]), so what is read of
+ * their books is kept for that account and sent to that server later. Nothing is ever asked over the network.
  */
 class OfflineOtherServers(
     private val savedServers: StateFlow<List<OfflineMediaServer>>,
@@ -23,9 +23,10 @@ class OfflineOtherServers(
     private val together: OfflineTogether,
     private val fromDevice: suspend (serverUrl: String) -> KomgaApi?,
 ) : OtherServers {
-    // not read yet, right after the app started: there may be others
+    // not read yet, right after the app started: there may be others. fork (6 Dec): logged out of or not, every
+    // server's downloads are read
     override val active: Boolean
-        get() = savedServers.value.let { known -> known.isEmpty() || known.count { it.signedIn } > 1 }
+        get() = savedServers.value.let { known -> known.isEmpty() || known.size > 1 }
 
     override suspend fun ofLibrary(id: KomgaLibraryId) = of(owners.ofLibrary(id))
     override suspend fun ofSeries(id: KomgaSeriesId) = of(owners.ofSeries(id))
@@ -43,7 +44,7 @@ class OfflineOtherServers(
     private suspend fun of(owner: OfflineMediaServer?): KomgaApi? = otherUrl(owner)?.let { fromDevice(it) }
 
     private suspend fun otherUrl(owner: OfflineMediaServer?): String? {
-        if (owner == null || !owner.signedIn) return null
+        if (owner == null) return null
         return together.others().firstOrNull { it.id == owner.id }?.url
     }
 
@@ -57,7 +58,7 @@ class OfflineOtherServers(
     }
 }
 
-/** [lookup] for offline: lists across libraries are always read from the device, every signed-in server's together. */
+/** [lookup] for offline: lists across libraries are always read from the device, every server's together. */
 class OfflineTogetherLookup(
     private val lookup: LocalLibraryLookup,
     private val together: OfflineTogether,

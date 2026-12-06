@@ -17,7 +17,8 @@ import snd.komga.client.series.KomgaSeriesId
 /**
  * [OtherServers] over the app's connections: a server that answers is asked itself ([online]); while one doesn't, its
  * items are read from the device as the account there ([fromDevice]), so a downloaded book still opens and what is read
- * is kept for it.
+ * is kept for it. fork (6 Dec): a server logged out of has no connection; its downloads are read from the device
+ * ([downloadsOf]), and nothing of it is asked of any server.
  */
 class OtherServerApis(
     private val connections: ServerConnections,
@@ -28,21 +29,27 @@ class OtherServerApis(
     /** Whether the Komga libraries are copied to this device; without that, only the server shown can be listed. */
     private val copiesKept: suspend () -> Boolean = { true },
     private val listOwners: ListOwners = ListOwners(),
+    private val downloadsOf: suspend (serverUrl: String) -> KomgaApi? = { null },
 ) : OtherServers {
     private val apis = MutableStateFlow<Map<ServerConnection, KomgaApi>>(emptyMap())
 
     // offline mode reads everything from the downloads already
-    override val active: Boolean get() = !isOffline.value && connections.hasOthers
+    override val active: Boolean
+        get() = !isOffline.value && (connections.hasOthers || connections.signedOutOthers.isNotEmpty())
 
     override suspend fun ofLibrary(id: KomgaLibraryId) = of(owners.ofLibrary(id))
     override suspend fun ofSeries(id: KomgaSeriesId) = of(owners.ofSeries(id))
     override suspend fun ofBook(id: KomgaBookId) = of(owners.ofBook(id))
 
     override suspend fun libraries(): List<KomgaLibrary> {
-        if (!active || !copiesKept()) return emptyList()
-        return connections.all.value.values
+        if (!active) return emptyList()
+        val signedIn = if (!copiesKept()) emptyList() else connections.all.value.values
             .filterNot { it.isShown }
             .flatMap { fromDevice(it.url)?.libraryApi?.getLibraries().orEmpty() }
+        // logged out of: the libraries its downloads are in, whether the copies are kept or not
+        val signedOut = connections.signedOutOthers
+            .flatMap { downloadsOf(it.url)?.libraryApi?.getLibraries().orEmpty() }
+        return signedIn + signedOut
     }
 
     override val lists: ListOwners? get() = listOwners
@@ -51,8 +58,11 @@ class OtherServerApis(
     override suspend fun urlOfSeries(id: KomgaSeriesId) = otherUrl(owners.ofSeries(id))
     override suspend fun urlOfBook(id: KomgaBookId) = otherUrl(owners.ofBook(id))
 
-    private fun otherUrl(owner: OfflineMediaServer?): String? =
-        owner?.takeIf { it.signedIn && connections.all.value[it.url]?.isShown == false }?.url
+    private fun otherUrl(owner: OfflineMediaServer?): String? = when {
+        owner == null || owner.url == connections.shown().url -> null
+        owner.signedIn -> owner.url.takeIf { connections.all.value[it]?.isShown == false }
+        else -> owner.url
+    }
 
     override suspend fun answering(): Map<String, KomgaApi> = connections.all.value.values
         .filter { !it.isShown && it.user.value != null }
@@ -63,13 +73,15 @@ class OtherServerApis(
         connections.all.value[url]?.takeIf { shownToo || !it.isShown }?.let { onlineApi(it) }
 
     override suspend fun byUrl(url: String): KomgaApi? {
+        if (connections.signedOutOthers.any { it.url == url }) return downloadsOf(url)
         val connection = connections.all.value[url]?.takeUnless { it.isShown } ?: return null
         if (connection.user.value == null) fromDevice(url)?.let { return it }
         return onlineApi(connection)
     }
 
     private suspend fun of(owner: OfflineMediaServer?): KomgaApi? {
-        val connection = owner?.takeIf { it.signedIn }?.let { connections.all.value[it.url] }
+        if (owner != null && !owner.signedIn) return otherUrl(owner)?.let { downloadsOf(it) }
+        val connection = owner?.let { connections.all.value[it.url] }
         if (connection == null || connection.isShown) return null
         if (connection.user.value == null) fromDevice(connection.url)?.let { return it }
         return onlineApi(connection)

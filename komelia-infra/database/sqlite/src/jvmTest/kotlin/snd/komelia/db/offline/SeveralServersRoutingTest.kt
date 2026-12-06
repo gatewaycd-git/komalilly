@@ -415,22 +415,25 @@ class SeveralServersRoutingTest : TwoServersTest() {
     }
 
     @Test
-    fun offlineAServerLoggedOutOfIsNotListed() = runBlocking<Unit> {
+    // the user, 5 Dec: a server logged out of keeps its downloads readable (they used to leave the lists)
+    fun offlineAServerLoggedOutOfKeepsItsDownloadsListed() = runBlocking<Unit> {
         bothDownloadedThenOffline()
         env.offline.savedServers!!.signedOut(friend.url)
         val offline = offlineMode()
 
-        assertEquals(listOf("home-b1"), offline.bookApi.getBookList(allOfBooks { }).content.map { it.id.value })
-        assertEquals(listOf("home-lib"), offline.libraryApi.getLibraries().map { it.id.value })
+        val books = offline.bookApi.getBookList(allOfBooks { }).content.map { it.id.value }
+        assertEquals(setOf("home-b1", "friend-b1"), books.toSet())
+        assertEquals(setOf("home-lib", "friend-lib"), offline.libraryApi.getLibraries().map { it.id.value }.toSet())
     }
 
     @Test
-    fun offlineAsAnAccountLoggedOutOfOnlyItsOwnDownloadsAreListed() = runBlocking<Unit> {
+    fun offlineAsAnAccountLoggedOutOfEveryServersDownloadsAreListed() = runBlocking<Unit> {
         bothDownloadedThenOffline()
         env.offline.savedServers!!.signedOut(friend.url)
         repos.offlineSettingsRepository.putUserId(KomgaUserId("friend-user"))
-        env.eventually("read as the friend's account") {
-            offlineMode().bookApi.getBookList(allOfBooks { }).content.map { it.id.value } == listOf("friend-b1")
+        env.eventually("read as the friend's account, with home's downloads beside") {
+            offlineMode().bookApi.getBookList(allOfBooks { }).content.map { it.id.value }.toSet() ==
+                setOf("home-b1", "friend-b1")
         }
     }
 

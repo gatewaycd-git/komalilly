@@ -3,6 +3,7 @@ package snd.komelia.offline.server
 
 import kotlinx.coroutines.flow.first
 import snd.komelia.offline.OfflineRepositories
+import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.user.model.AccountsTogether
 import snd.komelia.offline.user.model.accountOf
@@ -22,7 +23,10 @@ class ServerAccounts(
         return accounts.accountOf(server, online ?: offline, row.username)?.id
     }
 
-    /** The account signed in on the server shown and the one on every other server signed in to, read as one. */
+    /**
+     * The account signed in on the server shown and the one on every other server, read as one. fork (6 Dec): servers
+     * logged out of too: all the device keeps of them is their downloads, which stay readable.
+     */
     suspend fun together(
         signIn: ServerSignIn?,
         shownUrl: String,
@@ -31,7 +35,7 @@ class ServerAccounts(
         val shown = signIn?.user?.id ?: repositories.mediaServerRepository.findByUrl(shownUrl)
             ?.takeIf { it.signedIn }?.let { on(it.id) }
         val others = repositories.mediaServerRepository.findAll()
-            .filter { it.signedIn && it.url != (signIn?.url ?: shownUrl) }
+            .filter { !LocalDevice.isLocal(it.id) && it.url != (signIn?.url ?: shownUrl) }
             .mapNotNull { server ->
                 val answering = connections.all.value[server.url]?.user?.value?.id
                 answering ?: on(server.id)

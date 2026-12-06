@@ -131,7 +131,8 @@ class MainScreenViewModel(
         combine(libraries, savedServers?.all ?: flowOf(emptyList()), this.serverUrl) { all, _, shown ->
             all.mapNotNull { library ->
                 itemOwners?.ofLibrary(library.id)
-                    ?.takeIf { it.signedIn && it.url != shown }
+                    // logged out of too: its downloads are listed with its name and colour
+                    ?.takeIf { it.url != shown }
                     ?.let { library.id to it }
             }.toMap()
         }.stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())

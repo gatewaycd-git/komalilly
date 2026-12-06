@@ -512,7 +512,8 @@ class SeveralServersTest {
         val asked = friend.requests.size
         delay(600)
         assertEquals(asked, friend.requests.size, "nothing asked any more")
-        assertNotNull(stored(friendBook), "what's on the device stays")
+        // the user, 6 Dec: logging out forgets all of it but its downloads (this book wasn't downloaded)
+        assertNull(stored(friendBook), "its list is forgotten")
         assertNotNull(stored(homeBook))
         homeStillWorks()
     }

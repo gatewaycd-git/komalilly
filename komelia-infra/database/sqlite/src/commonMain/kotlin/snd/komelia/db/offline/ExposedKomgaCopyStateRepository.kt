@@ -4,6 +4,7 @@ package snd.komelia.db.offline
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.deleteAll
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.upsert
@@ -34,6 +35,10 @@ class ExposedKomgaCopyStateRepository(database: Database) : ExposedRepository(da
 
     override suspend fun deleteAll() {
         transaction { table.deleteAll() }
+    }
+
+    override suspend fun delete(serverId: OfflineMediaServerId) {
+        transaction { table.deleteWhere { table.serverId.eq(serverId.value) } }
     }
 
     private fun ResultRow.toModel() = KomgaCopyState(

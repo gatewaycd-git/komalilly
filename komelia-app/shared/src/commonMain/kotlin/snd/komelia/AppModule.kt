@@ -332,6 +332,7 @@ abstract class AppModule {
                 fromDevice = module.deviceApiOf,
                 copiesKept = { offlineRepositories.offlineSettingsRepository.getKomgaCopyEnabled().first() },
                 listOwners = listOwners,
+                downloadsOf = module.downloadsApiOf,
             )
         }
 

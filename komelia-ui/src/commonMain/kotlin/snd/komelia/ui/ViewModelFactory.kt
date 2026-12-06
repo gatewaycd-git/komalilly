@@ -332,8 +332,8 @@ class ViewModelFactory(
         defaultTab = defaultTab ?: SeriesTab.BOOKS,
         refreshOfflineSiblings = dependencies.offlineDependencies?.let { offline ->
             suspend {
-                // only against the series' real server: not in offline mode or while it doesn't answer
-                val connection = offline.serverConnections?.ofSeries(seriesId)
+                // only against the series' own server: not offline, while it doesn't answer or once logged out of
+                val connection = offline.serverConnections?.ofSeriesOrNull(seriesId)
                 val user = connection?.user?.value
                 if (user != null) connection.sync.bookImport.importSeriesSiblings(seriesId, user.id)
             }

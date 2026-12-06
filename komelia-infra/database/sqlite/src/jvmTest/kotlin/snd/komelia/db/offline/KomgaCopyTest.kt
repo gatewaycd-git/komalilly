@@ -112,4 +112,40 @@ class KomgaCopyTest {
         assertNull(repos.komgaCopyStateRepository.find(server))
         assertEquals(listOf("Volume 01.cbz"), env.downloadedFiles().map { it.substringAfterLast('/') })
     }
+
+    @Test
+    fun loggingOutForgetsAllButTheDownloads() = runBlocking {
+        val manga = komga.library("lib2", "Manga")
+        val berserk = komga.series("ser3", manga, "Berserk")
+        val berserk1 = komga.book("b4", berserk, 1)
+        val other = komga.series("ser2", comics, "Bone")
+        val bone = komga.book("b3", other, 1)
+        download(volume1) // Saga: partly downloaded (volume 2 listed without a file)
+        komgaCopyOf(berserk1, bone) // a library and a series with nothing downloaded
+        val serverId = assertNotNull(repos.libraryRepository.find(KomgaLibraryId(comics.id))).mediaServerId
+        val server = assertNotNull(repos.mediaServerRepository.find(serverId))
+        repos.komgaCopyStateRepository.save(KomgaCopyState(serverId))
+        val saved = assertNotNull(env.offline.savedServers)
+        saved.signedIn(server.url, "reader@example.org")
+
+        saved.signedOut(server.url)
+
+        assertTrue(assertNotNull(stored(volume1)).fileDownloaded, "the download stays")
+        assertNull(stored(volume2), "only the downloaded books of a partly downloaded series stay")
+        assertNull(repos.seriesRepository.find(KomgaSeriesId(other.id)), "a series with nothing downloaded goes")
+        assertNull(repos.libraryRepository.find(KomgaLibraryId(manga.id)), "so does a library with nothing downloaded")
+        assertNotNull(repos.libraryRepository.find(KomgaLibraryId(comics.id)))
+        assertNull(repos.komgaCopyStateRepository.find(serverId), "the next sign-in makes the copy afresh")
+        assertEquals(listOf("Volume 01.cbz"), env.downloadedFiles().map { it.substringAfterLast('/') })
+        val kept = assertNotNull(repos.mediaServerRepository.find(serverId), "the server itself is still known")
+        assertFalse(kept.signedIn)
+    }
+
+    /** Puts [books] (and their series and libraries) in the Komga copy, as listed but not downloaded. */
+    private suspend fun komgaCopyOf(vararg books: FakeKomga.Book) {
+        books.forEach { book ->
+            download(book)
+            env.offline.komgaApi.bookApi.deleteBook(KomgaBookId(book.id))
+        }
+    }
 }

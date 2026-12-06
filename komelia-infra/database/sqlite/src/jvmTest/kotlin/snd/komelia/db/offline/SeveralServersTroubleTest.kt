@@ -196,7 +196,9 @@ class SeveralServersTroubleTest : TwoServersTest() {
             delay(700)
             friend.requests.size == before
         }
-        assertNotNull(repos.bookRepository.find(friendBookId), "what's on the device stays")
+        // the user, 6 Dec: logging out forgets all of it but its downloads; whatever finished downloading stays
+        val left = (1..4).mapNotNull { repos.bookRepository.find(KomgaBookId("friend-b$it")) }
+        assertTrue(left.all { it.fileDownloaded }, "only downloads are left: ${left.map { it.id.value }}")
     }
 
     @Test

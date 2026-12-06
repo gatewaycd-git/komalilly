@@ -5,6 +5,16 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Logging out of a server forgets all of it but its downloads, which stay readable** (`KomgaCopyDropAction`,
+  `SavedServers`, `ServerConnections`, `OtherServerApis`, `OfflineOtherServers`, `OfflineTogether`, `ServerAccounts`,
+  `ServerLibraries`; tested in `SignedOutServerTest` and `KomgaCopyTest`). With several servers, logging out of one
+  left the device's copy of its whole list behind, hid its downloads until signing in again (the log-out message
+  promises they stay), and counted its books and libraries as the shown server's: a series of it could be asked of the
+  wrong server, and "every library" of the shown one reached its library ids. Now logging out forgets everything of
+  that server except what was downloaded (a partly downloaded series keeps only its downloaded books), and the next
+  sign-in copies its list afresh; if that is cut short, it is finished at the next start. Its downloads stay in Home
+  and Browse, online and offline, with its name and colour, read from the device; nothing of it is asked of any server,
+  and what needs it (downloading more of it) says to sign in to it again.
 - **Home with nothing to show says so; edit dialogs' tabs fit a short screen** (`HomeShelves`, `TabDialog`). Signed in
   only to servers with no books, Home showed its buttons and nothing else; once it has loaded it now says there's
   nothing yet and that Customize picks the shelves (not while loading, so it never flashes up at start-up, and not

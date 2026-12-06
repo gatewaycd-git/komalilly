@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.server
 
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +15,8 @@ import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
 import kotlin.time.Clock
 
+private val logger = KotlinLogging.logger { }
+
 /**
  * The Komga servers this device knows (several servers, step 1): their names and colours, and which ones a sign-in
  * is kept for, so switching to one needs no password. The sign-in itself (cookie or API key) is in the
@@ -23,6 +27,8 @@ class SavedServers(
     private val saveServer: MediaServerSaveAction,
     scope: CoroutineScope,
     private val clock: Clock = Clock.System,
+    /** fork: what logging out of a server forgets of it (everything but its downloads, see KomgaCopyDropAction). */
+    private val forget: suspend (OfflineMediaServerId) -> Unit = {},
 ) {
     private val mutableAll = MutableStateFlow<List<OfflineMediaServer>>(emptyList())
 
@@ -35,7 +41,23 @@ class SavedServers(
     val loaded: StateFlow<Boolean> = mutableLoaded.asStateFlow()
 
     init {
-        scope.launch { refresh() }
+        scope.launch {
+            refresh()
+            finishForgetting()
+        }
+    }
+
+    /**
+     * fork: a log-out whose forgetting didn't finish (the app was closed meanwhile, or it failed) finishes now; for a
+     * server already forgotten this only finds nothing left to forget.
+     */
+    private suspend fun finishForgetting() {
+        all.value.filterNot { it.signedIn }.forEach { server ->
+            runCatching { forget(server.id) }.onFailure { e ->
+                if (e is CancellationException) throw e
+                logger.warn(e) { "Forgetting a logged-out server's list failed; tried again at the next start" }
+            }
+        }
     }
 
     suspend fun refresh() {
@@ -64,11 +86,19 @@ class SavedServers(
         refresh()
     }
 
-    /** Logged out of [url]: its sign-in is no longer kept (its name, colour and downloads stay). */
+    /**
+     * Logged out of [url]: its sign-in is no longer kept, and the device forgets everything of it but its downloads
+     * (its name, colour and downloads stay). Marked signed out first, which ends its connection and Komga copy sync.
+     */
     suspend fun signedOut(url: String) {
         val server = servers.findByUrl(url) ?: return
         servers.setSignIn(server.id, server.username, signedIn = false, lastUsedDate = server.lastUsedDate)
         refresh()
+        // a failure leaves the rest for the next start (finishForgetting); the log-out itself stands
+        runCatching { forget(server.id) }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logger.warn(e) { "Forgetting a logged-out server's list failed; tried again at the next start" }
+        }
     }
 
     /** Names a server and sets its colour (a blank name: its address is shown; null colour: none chosen). */

@@ -233,6 +233,7 @@ abstract class OfflineModule(
             servers = repositories.mediaServerRepository,
             saveServer = actions.get(),
             scope = moduleScope,
+            forget = { actions.get<KomgaCopyDropAction>().forgetAllButDownloads(it) },
         )
         val itemOwners = ItemOwners(
             repository = repositories.itemOwnerRepository,
@@ -609,6 +610,18 @@ abstract class OfflineModule(
             transactionTemplate = repositories.transactionTemplate,
             komgaEvents = komgaEvents,
         )
+        val bookDeleteAction = BookDeleteAction(
+            bookRepository = repositories.bookRepository,
+            bookMetadataRepository = repositories.bookMetadataRepository,
+            thumbnailBookRepository = repositories.thumbnailBookRepository,
+            readProgressRepository = repositories.readProgressRepository,
+            transactionTemplate = repositories.transactionTemplate,
+            mediaRepository = repositories.mediaRepository,
+            komgaEvents = komgaEvents,
+            taskEmitter = taskEmitter,
+            isOffline = isOffline,
+            seriesDeleteAction = seriesDeleteAction,
+        )
         val mediaServerDeleteAction = MediaServerDeleteAction(
             mediaServerRepository = repositories.mediaServerRepository,
             libraryRepository = repositories.libraryRepository,
@@ -641,21 +654,11 @@ abstract class OfflineModule(
                     seriesDeleteAction = seriesDeleteAction,
                     libraryDeleteAction = libraryDeleteAction,
                     copyStateRepository = repositories.komgaCopyStateRepository,
+                    bookDeleteAction = bookDeleteAction,
                 ),
 
                 BookAnalyzeAction(),
-                BookDeleteAction(
-                    bookRepository = repositories.bookRepository,
-                    bookMetadataRepository = repositories.bookMetadataRepository,
-                    thumbnailBookRepository = repositories.thumbnailBookRepository,
-                    readProgressRepository = repositories.readProgressRepository,
-                    transactionTemplate = repositories.transactionTemplate,
-                    mediaRepository = repositories.mediaRepository,
-                    komgaEvents = komgaEvents,
-                    taskEmitter = taskEmitter,
-                    isOffline = isOffline,
-                    seriesDeleteAction = seriesDeleteAction,
-                ),
+                bookDeleteAction,
                 BookDeleteFilesAction(downloadsDirectory),
                 BookMarkRemoteDeletedAction(
                     bookRepository = repositories.bookRepository,
