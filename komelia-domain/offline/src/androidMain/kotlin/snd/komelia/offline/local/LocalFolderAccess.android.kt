@@ -226,6 +226,35 @@ actual class LocalFolderAccess actual constructor() {
 
     private fun canonical(file: File): String? = runCatching { file.canonicalPath }.getOrNull()
 
+    actual fun copyFile(sourceKey: String, folderKey: String, name: String): String {
+        val input = if (isContent(sourceKey)) resolver.openInputStream(Uri.parse(sourceKey))
+        else File(sourceKey).inputStream()
+        checkNotNull(input) { "Can't open $sourceKey" }.use { source ->
+            if (!isContent(folderKey)) {
+                val target = File(folderKey, name)
+                target.outputStream().use { source.copyTo(it) }
+                return target.absoluteFile.normalize().path
+            }
+            val parent = documentUri(Uri.parse(folderKey))
+            // a neutral type, so the provider doesn't add an extension to the name
+            val target = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
+                ?: error("Can't create $name in $folderKey")
+            checkNotNull(resolver.openOutputStream(target, "wt")) { "Can't write $name" }.use { source.copyTo(it) }
+            return DocumentsContract.buildDocumentUriUsingTree(treeOf(Uri.parse(folderKey)), documentIdOf(target))
+                .toString()
+        }
+    }
+
+    actual fun deleteFolder(key: String) {
+        if (!isContent(key)) {
+            val folder = File(key)
+            check(!folder.exists() || folder.deleteRecursively()) { "Can't delete $folder" }
+            return
+        }
+        // the storage provider deletes a folder with everything in it
+        check(DocumentsContract.deleteDocument(resolver, documentUri(Uri.parse(key)))) { "Can't delete $key" }
+    }
+
     actual fun fileOf(key: String): PlatformFile =
         if (isContent(key)) PlatformFile(Uri.parse(key)) else PlatformFile(File(key))
 

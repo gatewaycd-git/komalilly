@@ -54,7 +54,7 @@ class RemoveServerDialogTest {
     fun `downloads in the app's own storage are said to go with the app`() = runComposeUiTest {
         setContent { Dialog(Removing(heather, hasDownloads = true, goesWithTheApp = true)) }
 
-        onNodeWithText("they'd go if the app is uninstalled", substring = true).assertExists()
+        onNodeWithText("which is deleted with the app", substring = true).assertExists()
         onNodeWithText("Remove").assertIsEnabled()
     }
 
@@ -62,7 +62,7 @@ class RemoveServerDialogTest {
     fun `downloads in a folder of your own need no word about it`() = runComposeUiTest {
         setContent { Dialog(Removing(heather, hasDownloads = true, goesWithTheApp = false)) }
 
-        onNodeWithText("uninstalled", substring = true).assertDoesNotExist()
+        onNodeWithText("deleted with the app", substring = true).assertDoesNotExist()
     }
 
     @Test

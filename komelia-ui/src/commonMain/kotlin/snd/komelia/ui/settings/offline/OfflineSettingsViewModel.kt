@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline
 
+import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.sync.DownloadsMover
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.offline.komgacopy.KomgaCopyDropAction
@@ -49,6 +50,8 @@ class OfflineSettingsViewModel(
     /** fork: Go online asks the server first */
     private val serverHeartbeat: ServerHeartbeat?,
     private val settingsRepository: CommonSettingsRepository,
+    /** fork (6 Dec): a new download location is checked against the local libraries */
+    private val keptLibraries: KeptLibraries? = null,
 ) : ScreenModel {
     /** How far a copy being made is (null when none is). */
     val komgaCopyProgress = komgaCopySync?.progress
@@ -99,6 +102,7 @@ class OfflineSettingsViewModel(
         platformContext = platformContext,
         coroutineScope = screenModelScope,
         downloadsMover = downloadsMover,
+        keptLibraries = keptLibraries,
     )
 
     suspend fun initialize(navigator: Navigator) {

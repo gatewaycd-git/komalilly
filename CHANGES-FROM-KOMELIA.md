@@ -5,15 +5,23 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Kept downloads move with the download location, which can't be in or around a local library**
+  (`KeptLibraries`, `DownloadsMover`, `LocalFolderAccess.copyFile`/`deleteFolder`, `OfflineDownloadsState`,
+  `OfflineDownloadsContent`; tested in `KeptLibrariesTest`). A removed server's downloads kept as local libraries
+  ("<name> (kept)" folders) are still part of the downloads: changing the download location (with Move downloads on)
+  moves them too, file by file and checked, under a free "(kept)" name, with the same books (reading progress and
+  covers stay); only then is the old folder deleted, and when anything fails the copy goes and the library stays
+  readable where it was. Folders you add are never moved. The download location can't be a local library, inside
+  one, or hold one (downloads would be listed twice, or mix with it): picking such a folder changes nothing and says
+  why under the buttons; if the libraries can't be read to check, it says that and changes nothing.
 - **Books in the app's own storage are said to go with the app** (`LocalFolderAccess.goesWithTheApp`,
   `ServerRemoval`, `RemoveServerDialog`, `LocalLibraryCards`, `OfflineDownloadsContent.android`; tested in
   `RemoveServerDialogTest` and `LocalFolderAccessTest`). On Android the default download folder is the app's private
   storage, which uninstalling (or clearing its storage) deletes. Removing a signed-out server whose downloads are
-  there, keeping them, now says so and points to choosing a folder of your own first (that moves them; local
-  libraries are never moved); a kept library still there says it on its card. Paths there read "App storage › …",
-  the download location reads "This app's own storage: deleted with the app" or "Internal storage › Documents › …"
-  (was "Internal" or "primary:Documents/…"), and "Reset to internal" is "Use app storage". Nothing is moved or
-  pressed on anyone: it is said where it matters.
+  there, keeping them, says so, and that choosing a download folder of your own moves them there; a kept library
+  still there says it on its card. Paths there read "App storage › …", the download location reads "This app's own
+  storage: deleted with the app" or "Internal storage › Documents › …" (was "Internal" or "primary:Documents/…"),
+  and "Reset to internal" is "Use app storage". Nothing is pressed on anyone: it is said where it matters.
 - **Signing in and out stays on Accounts & libraries, and is called Sign in / Sign out everywhere** (`LoginScreen`,
   `SettingsNavigationViewModel`, `SettingsScreen`, strings; tested in `ScreensAfterSignInTest`). Signing out of the
   server shown, with another still signed in, used to land on Home; Sign in on a signed-out card and Add another

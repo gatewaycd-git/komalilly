@@ -937,6 +937,21 @@
     <string name="settings_offline_mode_downloads_tab">Downloads</string>
     <string name="settings_offline_mode_logs_tab">Logs</string>
     <string name="settings_offline_mode_storage_location">Storage locations</string>
+    <string name="settings_offline_location_in_library">That folder is part of your local library %1$s, so downloads there would be listed twice. Nothing was changed: pick or create another folder, for example Documents/Komalilly.</string>
+    <string name="settings_offline_location_holds_library">That folder holds your local library %1$s, so your downloads and that library would mix. Nothing was changed: pick or create another folder, for example Documents/Komalilly.</string>
+    <string name="settings_offline_location_not_checked">Your local libraries couldn't be read to check that folder, so nothing was changed. Try again.</string>
+    <plurals name="settings_offline_moved_kept">
+        <item quantity="one">Moved %1$d kept library too</item>
+        <item quantity="other">Moved %1$d kept libraries too</item>
+    </plurals>
+    <plurals name="settings_offline_moved_kept_only">
+        <item quantity="one">Moved %1$d kept library to the new location</item>
+        <item quantity="other">Moved %1$d kept libraries to the new location</item>
+    </plurals>
+    <plurals name="settings_offline_moved_kept_failed">
+        <item quantity="one">%1$d kept library couldn't be moved: it stays in the old location and can still be read there</item>
+        <item quantity="other">%1$d kept libraries couldn't be moved: they stay in the old location and can still be read there</item>
+    </plurals>
     <string name="settings_offline_storage_app_own">This app's own storage: deleted with the app</string>
     <string name="settings_offline_mode_storage_location_change">Change location</string>
     <string name="settings_offline_mode_storage_location_reset">Use app storage</string>
@@ -1959,8 +1974,8 @@
     <string name="accounts_remove_title">Remove %1$s?</string>
     <string name="accounts_remove_body_downloads">Its card goes from this list. What should happen to the books you downloaded from it?</string>
     <string name="accounts_remove_body_none">Its card goes from this list. Nothing of it is downloaded on this device.</string>
-    <string name="accounts_remove_in_app_storage">Its downloads are in this app's own storage, which is deleted with the app: kept here, they'd go if the app is uninstalled. To keep them beyond that, first choose a download folder of your own in Settings › Downloads &amp; offline, with Move downloads on, then remove it.</string>
-    <string name="local_library_in_app_storage">In this app's own storage: uninstalling the app deletes these books.</string>
+    <string name="accounts_remove_in_app_storage">Its downloads are in this app's own storage, which is deleted with the app. Kept, they stay with your downloads: choosing a download folder of your own in Settings › Downloads &amp; offline moves them there too.</string>
+    <string name="local_library_in_app_storage">In this app's own storage: uninstalling the app deletes these books. Choosing a download folder of your own in Settings › Downloads &amp; offline moves them there.</string>
     <string name="accounts_remove_keep">Keep them as local libraries</string>
     <string name="accounts_remove_keep_desc">Each of its libraries stays, with the same name, read from this device. Its download folder is renamed “%1$s (kept)”.</string>
     <string name="accounts_remove_delete">Delete them</string>
@@ -1980,7 +1995,7 @@
     <string name="accounts_sum_local_one">1 local library</string>
     <string name="accounts_sum_local">%1$d local libraries</string>
     <string name="accounts_libraries_intro_short">Komga and folders on this device</string>
-    <string name="accounts_footer">Files in local libraries are read where they are: never copied, moved or deleted.</string>
+    <string name="accounts_footer">Folders you add are read where they are: never copied, moved or deleted. Downloads you kept move with your downloads.</string>
     <string name="appearance_series_count_total">Count shows total books</string>
     <string name="appearance_series_count_total_desc">The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).</string>
     <string name="settings_alphabet_strip">A–Z strip in Browse</string>

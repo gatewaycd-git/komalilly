@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.offline.server.OfflineTogether
 import snd.komelia.offline.server.ServerRemoval
@@ -74,6 +75,8 @@ data class OfflineDependencies(
     val offlineTogether: OfflineTogether? = null,
     /** fork (6 Dec): removing a server logged out of, its downloads deleted or kept as local libraries. */
     val serverRemoval: ServerRemoval? = null,
+    /** fork (6 Dec): kept libraries move with the download location, which can't be in or around a local library */
+    val keptLibraries: KeptLibraries? = null,
     val togetherKomgaApi: OfflineKomgaApi? = null,
     /** fork: the libraries offline mode has, whichever account is read offline, every signed-in server's */
     val offlineLibraries: suspend () -> List<KomgaLibrary> = { komgaApi.libraryApi.getLibraries() },

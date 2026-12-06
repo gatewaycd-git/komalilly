@@ -5,6 +5,7 @@ import snd.komga.client.book.KomgaBookId
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
+import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.local.LocalFolderGuard
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,9 @@ private val logger = KotlinLogging.logger { }
  * Moves downloaded books to a new storage location, into the same server / library / series folders a download
  * would use there. Each book is copied, committed, saved with its new path, and only then removed from the old
  * place, so a failure leaves that book readable where it was.
+ *
+ * fork (6 Dec): then the removed servers' downloads kept as local libraries ([KeptLibraries]) move too: they are
+ * still part of the downloads, and in the app's own storage would go with the app.
  */
 class DownloadsMover(
     private val libraryRepository: OfflineLibraryRepository,
@@ -40,11 +44,21 @@ class DownloadsMover(
     private val scope: CoroutineScope,
     /** fork: after each book is moved (writes its metadata files in the new place) */
     private val onMoved: suspend (KomgaBookId) -> Unit = {},
+    /** fork (6 Dec): the kept libraries in the old location, moved after the books */
+    private val keptLibraries: KeptLibraries? = null,
 ) {
-    data class Result(val moved: Int, val failed: Int)
+    /** [keptMoved]/[keptFailed]: kept libraries' folders moved, or left in the old location. */
+    data class Result(val moved: Int, val failed: Int, val keptMoved: Int = 0, val keptFailed: Int = 0)
 
     /** How far a move has got: [done] of [total]; [failed] books stayed in the old location. Null before any move. */
-    data class Progress(val done: Int, val total: Int, val finished: Boolean, val failed: Int = 0)
+    data class Progress(
+        val done: Int,
+        val total: Int,
+        val finished: Boolean,
+        val failed: Int = 0,
+        val keptMoved: Int = 0,
+        val keptFailed: Int = 0,
+    )
 
     private val mutableProgress = MutableStateFlow<Progress?>(null)
     val progress: StateFlow<Progress?> = mutableProgress
@@ -62,7 +76,9 @@ class DownloadsMover(
                 logger.warn(it) { "Moving downloads failed" }
                 Result(0, mutableProgress.value?.total ?: 0)
             }
-            mutableProgress.value = Progress(result.moved, result.moved + result.failed, true, result.failed)
+            mutableProgress.value = Progress(
+                result.moved, result.moved + result.failed, true, result.failed, result.keptMoved, result.keptFailed,
+            )
         }
     }
 
@@ -82,7 +98,14 @@ class DownloadsMover(
             if (moveOne(item, to, oldFiles)) moved++ else failed++
             onProgress(moved + failed, work.size)
         }
-        return Result(moved, failed)
+        val kept = keptLibraries?.let { kept ->
+            runCatching { kept.moveAll(from, to) }.getOrElse { e ->
+                currentCoroutineContext().ensureActive()
+                logger.warn(e) { "Moving the kept libraries failed: they stay where they are" }
+                KeptLibraries.Result(0, 1)
+            }
+        }
+        return Result(moved, failed, kept?.moved ?: 0, kept?.failed ?: 0)
     }
 
     /** A downloaded book to move, and the folders it goes into in the new place. */

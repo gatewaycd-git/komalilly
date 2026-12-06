@@ -120,7 +120,8 @@ class OfflineSettingsScreen : Screen {
                         onStorageLocationReset = downloadsState::onStorageLocationReset,
                 moveDownloads = downloadsState.moveDownloadsOnLocationChange.collectAsState().value,
                 onMoveDownloadsChange = downloadsState::onMoveDownloadsOnLocationChange,
-                moveProgress = downloadsState.moveProgress.collectAsState().value
+                moveProgress = downloadsState.moveProgress.collectAsState().value,
+                locationRefused = downloadsState.locationRefused.collectAsState().value,
                     )
                 }
 

@@ -8,6 +8,12 @@ import androidx.compose.animation.core.Animatable
 import snd.komelia.offline.sync.DownloadsMover
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_downloads_failed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_downloads
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_location_holds_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_location_in_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_location_not_checked
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_kept
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_kept_failed
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_kept_only
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moving_downloads
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_move_downloads_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_move_downloads
@@ -58,6 +64,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offlin
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_storage_location_change
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_storage_location_reset
 import io.github.vinceglb.filekit.PlatformFile
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.formatDecimal
 import snd.komelia.offline.sync.model.DownloadEvent
@@ -89,6 +96,8 @@ fun OfflineDownloadsContent(
     moveDownloads: Boolean,
     onMoveDownloadsChange: (Boolean) -> Unit,
     moveProgress: DownloadsMover.Progress?,
+    /** fork: why the folder last picked wasn't taken (said under the buttons) */
+    locationRefused: OfflineDownloadsState.LocationRefusal? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SwitchWithLabel(
@@ -220,6 +229,23 @@ fun OfflineDownloadsContent(
                 Text(stringResource(Res.string.settings_offline_mode_storage_location_reset))
             }
         }
+        // fork (6 Dec): a folder in or around a local library isn't taken: said right under the buttons
+        if (locationRefused != null) Text(
+            when (locationRefused) {
+                is OfflineDownloadsState.LocationRefusal.Overlaps ->
+                    if (locationRefused.clash.holdsIt) stringResource(
+                        Res.string.settings_offline_location_holds_library, locationRefused.clash.libraryName,
+                    )
+                    else stringResource(
+                        Res.string.settings_offline_location_in_library, locationRefused.clash.libraryName,
+                    )
+
+                OfflineDownloadsState.LocationRefusal.CouldNotCheck ->
+                    stringResource(Res.string.settings_offline_location_not_checked)
+            },
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         // fork: how the move is going, right under the buttons that started it
         if (moveProgress != null) {
             if (!moveProgress.finished) {
@@ -246,6 +272,23 @@ fun OfflineDownloadsContent(
                         else MaterialTheme.colorScheme.error,
                 )
             }
+            // fork (6 Dec): the removed servers' downloads kept as local libraries moved along
+            if (moveProgress.finished && moveProgress.keptMoved > 0) Text(
+                pluralStringResource(
+                    // "too" only after the downloads' own line
+                    if (moveProgress.total > 0) Res.plurals.settings_offline_moved_kept
+                    else Res.plurals.settings_offline_moved_kept_only,
+                    moveProgress.keptMoved,
+                    moveProgress.keptMoved,
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (moveProgress.finished && moveProgress.keptFailed > 0) Text(
+                pluralStringResource(
+                    Res.plurals.settings_offline_moved_kept_failed, moveProgress.keptFailed, moveProgress.keptFailed,
+                ),
+                color = MaterialTheme.colorScheme.error,
+            )
         }
         // fork: move what's downloaded along with the location (on by default)
         SwitchWithLabel(

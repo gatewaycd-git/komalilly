@@ -492,6 +492,7 @@ class ViewModelFactory(
                 mediaServerRepository = offline.repositories.mediaServerRepository,
                 scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
                 onMoved = { bookId -> offline.downloadSidecars?.writeBook(bookId) },
+                keptLibraries = offline.keptLibraries,
             )
         }
     }
@@ -1067,6 +1068,7 @@ class ViewModelFactory(
             taskEmitter = offlineDependencies.taskEmitter,
             downloadEvents = offlineDependencies.bookDownloadEvents,
             downloadsMover = checkNotNull(sharedDownloadsMover),
+            keptLibraries = offlineDependencies.keptLibraries,
             komgaCopyDropAction = offlineDependencies.actions.get(),
             komgaCopySync = offlineDependencies.komgaCopySync,
             makeKomgaCopies = { offlineDependencies.serverConnections?.makeCopies() },

@@ -267,7 +267,8 @@ class DownloadsOfflineSettingsScreen : Screen {
                         onStorageLocationReset = state::onStorageLocationReset,
                         moveDownloads = state.moveDownloadsOnLocationChange.collectAsState().value,
                         onMoveDownloadsChange = state::onMoveDownloadsOnLocationChange,
-                        moveProgress = state.moveProgress.collectAsState().value
+                        moveProgress = state.moveProgress.collectAsState().value,
+                        locationRefused = state.locationRefused.collectAsState().value,
                     )
                     KomgaCopySwitch(
                         enabled = vm.komgaCopyEnabled.collectAsState().value,

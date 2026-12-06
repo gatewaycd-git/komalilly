@@ -84,6 +84,19 @@ expect class LocalFolderAccess() {
      */
     fun goesWithTheApp(key: String): Boolean
 
+    /**
+     * fork (6 Dec): copies the file [sourceKey] into the folder [folderKey] as [name], streamed (a comic can be
+     * hundreds of MB); returns the copy's key. Fails (throws) when it can't be read or written; a partly written copy
+     * may be left, for the caller to remove with its folder. Blocking: call it off the main thread.
+     */
+    fun copyFile(sourceKey: String, folderKey: String, name: String): String
+
+    /**
+     * fork (6 Dec): deletes the folder [key] and everything in it. Only used on a kept library's folder after it was
+     * moved (the old copy), or on a copy that failed half way. Blocking: call it off the main thread.
+     */
+    fun deleteFolder(key: String)
+
     /** Blocking: call it off the main thread. Page reads use it from the readers' IO threads. */
     fun readBytes(key: String): ByteArray
 

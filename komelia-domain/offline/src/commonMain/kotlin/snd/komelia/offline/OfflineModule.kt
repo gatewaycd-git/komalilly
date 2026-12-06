@@ -121,6 +121,7 @@ import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.offline.local.LocalCoverMaker
 import snd.komelia.offline.local.LocalFolderAccess
+import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.local.LocalLibraryScanner
 import snd.komelia.offline.local.LocalFolderPages
@@ -488,6 +489,7 @@ abstract class OfflineModule(
             scope = moduleScope,
         )
         val startupScan = localLibraries.rescanAll()
+        val keptLibraries = keptLibrariesOf(localAccess, repositories, localLibraries)
         // fork (6 Dec): a server logged out of can be removed, its downloads deleted or kept as local libraries
         val serverRemoval = ServerRemoval(
             servers = repositories.mediaServerRepository,
@@ -525,6 +527,7 @@ abstract class OfflineModule(
             offlineTogether = offlineTogether,
             togetherKomgaApi = togetherKomgaApi,
             serverRemoval = serverRemoval,
+            keptLibraries = keptLibraries,
             offlineLibraries = {
                 val others = offlineTogether.others()
                     .flatMap { deviceApiOf(it.url, downloadedOnly = true)?.libraryApi?.getLibraries().orEmpty() }
@@ -820,3 +823,14 @@ abstract class OfflineModule(
         events: MutableSharedFlow<DownloadEvent>,
     ): PlatformDownloadManager
 }
+
+/** fork (6 Dec): kept libraries move with the download location (outside [OfflineModule], which is big enough). */
+private fun keptLibrariesOf(access: LocalFolderAccess, repositories: OfflineRepositories, local: LocalLibraries) =
+    KeptLibraries(
+        access = access,
+        localLibraries = repositories.localLibraryRepository,
+        libraries = repositories.libraryRepository,
+        series = repositories.seriesRepository,
+        books = repositories.bookRepository,
+        rescan = { local.rescan(it).join() },
+    )

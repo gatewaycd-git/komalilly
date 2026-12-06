@@ -8,13 +8,13 @@ import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.model.OfflineLibrary
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
+import snd.komelia.offline.local.KeptFolders
 import snd.komelia.offline.local.LocalFolderAccess
 import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.local.localIoDispatcher
 import snd.komelia.offline.server.actions.MediaServerDeleteAction
 import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
-import snd.komelia.offline.sync.safeFileName
 
 private val logger = KotlinLogging.logger { }
 
@@ -121,12 +121,9 @@ class ServerRemoval(
 
     /** "<name> (kept)", or "(kept 2)" and on when that is taken. */
     private suspend fun keptName(serverFolder: String, name: String): String {
-        val parent = access.parentOf(serverFolder) ?: return "${safeFileName(name)} (kept)"
+        val parent = access.parentOf(serverFolder) ?: return KeptFolders.freeName(name, emptySet())
         val taken = withContext(localIoDispatcher) { access.list(parent) }.map { it.name }.toSet()
-        val first = "${safeFileName(name)} (kept)"
-        return generateSequence(1) { it + 1 }
-            .map { if (it == 1) first else "${safeFileName(name)} (kept $it)" }
-            .first { it !in taken }
+        return KeptFolders.freeName(name, taken)
     }
 
     private suspend fun rename(folder: String, name: String): String = try {

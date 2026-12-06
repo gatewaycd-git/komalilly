@@ -70,6 +70,17 @@ actual class LocalFolderAccess actual constructor() {
     /** A desktop app's folders stay when it's uninstalled. */
     actual fun goesWithTheApp(key: String): Boolean = false
 
+    actual fun copyFile(sourceKey: String, folderKey: String, name: String): String {
+        val target = File(folderKey, name)
+        File(sourceKey).inputStream().use { source -> target.outputStream().use { source.copyTo(it) } }
+        return target.absoluteFile.normalize().path
+    }
+
+    actual fun deleteFolder(key: String) {
+        val folder = File(key)
+        check(!folder.exists() || folder.deleteRecursively()) { "Can't delete $folder" }
+    }
+
     actual fun renameFolder(key: String, name: String): String {
         val folder = File(key).absoluteFile.normalize()
         val target = File(folder.parentFile, name)

@@ -3,9 +3,12 @@ package snd.komelia.ui.settings.offline.downloads
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.sync.DownloadsMover
 import coil3.PlatformContext
 import io.github.vinceglb.filekit.PlatformFile
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -24,6 +27,8 @@ import snd.komelia.offline.sync.model.DownloadEvent.BookDownloadProgress
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komga.client.book.KomgaBookId
 
+private val logger = KotlinLogging.logger { }
+
 class OfflineDownloadsState(
     downloadEvents: SharedFlow<DownloadEvent>,
     platformContext: PlatformContext,
@@ -31,7 +36,22 @@ class OfflineDownloadsState(
     private val settingsRepository: OfflineSettingsRepository,
     private val coroutineScope: CoroutineScope,
     private val downloadsMover: DownloadsMover,
+    /** fork (6 Dec): refuses a location in or holding a local library; null: nothing is checked (no local ones) */
+    private val keptLibraries: KeptLibraries? = null,
 ) {
+    /** fork: why a picked folder wasn't taken as the download location. */
+    sealed interface LocationRefusal {
+        data class Overlaps(val clash: KeptLibraries.Clash) : LocationRefusal
+
+        /** The local libraries couldn't be read to check it: nothing was changed, it can be tried again. */
+        data object CouldNotCheck : LocationRefusal
+    }
+
+    private val mutableLocationRefused = MutableStateFlow<LocationRefusal?>(null)
+
+    /** Why the folder last picked wasn't taken; null: it was (or none was picked). */
+    val locationRefused: StateFlow<LocationRefusal?> = mutableLocationRefused
+
     /** fork: progress of moving downloads to a new location (kept by the app-wide mover): null before any move */
     val moveProgress: StateFlow<DownloadsMover.Progress?> = downloadsMover.progress
 
@@ -44,8 +64,20 @@ class OfflineDownloadsState(
 
     private suspend fun changeLocation(directory: PlatformFile) {
         val old = settingsRepository.getDownloadDirectory().first()
+        val move = settingsRepository.getMoveDownloadsOnLocationChange().first()
+        // fork (the user, 6 Dec): never in or around a local library: nothing changes, and the page says why
+        val refusal = try {
+            keptLibraries?.downloadLocationClash(directory, old, keptMove = move)?.let { LocationRefusal.Overlaps(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Couldn't check $directory against the local libraries" }
+            LocationRefusal.CouldNotCheck
+        }
+        mutableLocationRefused.value = refusal
+        if (refusal != null) return
         settingsRepository.putDownloadDirectory(directory)
-        if (!settingsRepository.getMoveDownloadsOnLocationChange().first()) return
+        if (!move) return
         downloadsMover.start(from = old, to = directory)
     }
 
