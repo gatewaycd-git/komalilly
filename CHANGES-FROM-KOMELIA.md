@@ -10,7 +10,9 @@ automated tests, they are named. These are the changes made leading up to versio
   responding · retrying" bar, the red "Can't reach the server" bar and the amber bar naming servers that don't answer
   are gone. Beside the lily bud on the top bar there is now a small mark for each server with something going on, in
   that server's colour, its icon saying what: asking again (sync), wants a sign-in (key), can't be reached (cloud with
-  a slash); up to three stacked, a fourth and more as "+N". The bud breathes while anything is under way and stands
+  a slash; drawn from Material Symbols Rounded, filled, each on a thin dark edge of its own shape, `MarkIcons.kt`); up
+  to three stacked, a fourth and more as "+N". Beside a title the marks follow the bud; beside the ⋮ menu they come
+  before it. The bud breathes while anything is under way and stands
   still once all that's left is decided. Tapping the bud opens a card naming each server with what can be done (Try
   now, Sign in, Try again, Go offline…); tapping it again closes it. When a server is decided unreachable a message
   rises above the navigation with its coloured mark and Details (opens the card), and goes by itself after five

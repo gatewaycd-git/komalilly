@@ -133,7 +133,7 @@ fun AppBar(
         }
 
         // fork: the bud and its marks, at the bar's right end as on the pages under the top level (the user, 6 Dec)
-        StatusBud(status = budStatus, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
+        StatusBud(status = budStatus, marksFirst = true, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
         if (showGoOnline) {
             GoOnlineButton(
                 isChecking = isCheckingServer,

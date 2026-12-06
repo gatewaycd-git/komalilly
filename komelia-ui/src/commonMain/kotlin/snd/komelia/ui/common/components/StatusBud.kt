@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,16 +14,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -44,7 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -137,6 +133,7 @@ fun StatusBud(
     modifier: Modifier = Modifier,
     refreshing: Boolean = false,
     refreshingDescription: String? = null,
+    marksFirst: Boolean = false,
     status: BudStatus? = currentBudStatus(),
 ) {
     val root = LocalRootBudStatus.current
@@ -175,10 +172,18 @@ fun StatusBud(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
+            val stack: @Composable () -> Unit = {
+                if (marks.isNotEmpty()) MarkStack(marks, if (underWay) Modifier.breathing(breath) else Modifier)
+            }
+            // beside the title the marks follow the bud; beside the menu they come before it (the user, 6 Dec)
+            if (marksFirst) {
+                stack()
+                if (marks.isNotEmpty()) Spacer(Modifier.width(3.dp))
+            }
             BreathingMark(breath = breath, size = 22.dp, contentDescription = null)
-            if (marks.isNotEmpty()) {
-                Spacer(Modifier.width(3.dp))
-                MarkStack(marks, if (underWay) Modifier.breathing(breath) else Modifier)
+            if (!marksFirst) {
+                if (marks.isNotEmpty()) Spacer(Modifier.width(3.dp))
+                stack()
             }
         }
         if (status != null) StatusCard(status, marks, expanded = status.cardOpen && marks.isNotEmpty())
@@ -190,7 +195,7 @@ fun StatusBud(
 private fun MarkStack(marks: List<ServerMark>, modifier: Modifier) {
     val drawn = if (marks.size > MOST_MARKS) marks.take(MOST_MARKS - 1) else marks
     Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        drawn.forEach { MarkIcon(it, 12.dp) }
+        drawn.forEach { MarkIcon(it, 14.dp) }
         if (marks.size > MOST_MARKS) Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
             Text(
                 stringResource(Res.string.status_more, marks.size - drawn.size),
@@ -204,25 +209,14 @@ private fun MarkStack(marks: List<ServerMark>, modifier: Modifier) {
     }
 }
 
-private fun ServerIssue.icon(): ImageVector = when (this) {
-    ServerIssue.RETRYING -> Icons.Rounded.Sync
-    ServerIssue.SIGN_IN -> Icons.Rounded.Key
-    ServerIssue.UNREACHABLE -> Icons.Rounded.CloudOff
-}
-
-/** Offsets of the dark edge drawn round a mark, so the pale colours (Primrose) stand out on a pale background. */
-private val edge = listOf(-0.7f to 0f, 0.7f to 0f, 0f to -0.7f, 0f to 0.7f)
-
-/** The server's colour in the shape of its issue, with a thin dark edge. */
+/** The server's colour in the shape of its issue, on a thin dark edge (see [markVector]). */
 @Composable
 fun MarkIcon(mark: ServerMark, size: Dp) {
-    val icon = mark.issue.icon()
-    Box(Modifier.size(size + 2.dp), contentAlignment = Alignment.Center) {
-        edge.forEach { (x, y) ->
-            Icon(icon, null, Modifier.size(size).offset(x.dp, y.dp), tint = OnLookColour.copy(alpha = 0.75f))
-        }
-        Icon(icon, null, Modifier.size(size), tint = Color(mark.colour))
+    val edge = OnLookColour.copy(alpha = 0.8f)
+    val vector = remember(mark.issue, mark.colour, size) {
+        markVector(mark.issue, Color(mark.colour), edge, size, edgeWidth = 0.6.dp)
     }
+    Image(rememberVectorPainter(vector), contentDescription = null, modifier = Modifier.size(size))
 }
 
 /** What the marks mean, a row each, with what can be done about it. */

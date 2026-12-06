@@ -52,7 +52,7 @@ fun ListScreenHeader(
                 )
             }
             // fork: the bud and its marks, just before the menu (the user, 6 Dec)
-            StatusBud()
+            StatusBud(marksFirst = true)
             actions()
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp)) {

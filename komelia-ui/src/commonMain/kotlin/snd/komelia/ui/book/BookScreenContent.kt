@@ -299,7 +299,7 @@ fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions, titleState:
             modifier = Modifier.weight(1f).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
         )
         // fork: the bud and its marks, just before the menu on the pages under the top level (the user, 6 Dec)
-        StatusBud()
+        StatusBud(marksFirst = true)
         ToolbarBookActions(book, bookMenuActions)
     }
 }
