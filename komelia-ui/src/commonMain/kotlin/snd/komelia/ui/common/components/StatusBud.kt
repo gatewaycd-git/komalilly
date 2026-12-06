@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +76,9 @@ import snd.komelia.ui.heartbeat.newlyUnreachable
 
 /** Most marks stacked beside the bud; past that the last place says "+N". */
 private const val MOST_MARKS = 3
+
+/** How strongly the pill behind the bud takes its server's colour. */
+private const val PILL_ALPHA = 0.18f
 
 /** How long a newly put-up page settles before its bud opens out. */
 private const val OPEN_ON_NEW_PAGE_AFTER_MS = 350L
@@ -210,21 +214,33 @@ private fun BudContent(
                 )
                 .heightIn(min = 48.dp)
                 .widthIn(min = 48.dp)
-                .padding(horizontal = 8.dp)
-                .animateContentSize()
+                .padding(horizontal = 2.dp)
                 .semantics { description?.let { contentDescription = it } },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            val stack: @Composable () -> Unit = {
-                if (marks.isNotEmpty()) MarkStack(marks, if (underWay) Modifier.breathing(breath) else Modifier)
+            // a soft pill in the first server's colour behind the bud and its marks, so they catch the eye without
+            // shouting (the user, 6 Dec); none for a refresh alone, which is no trouble
+            val pill = marks.firstOrNull()?.let { Color(it.colour).copy(alpha = PILL_ALPHA) } ?: Color.Transparent
+            // the marks pulled in on the bud's stem side leave their room at the pill's end: taken off its padding
+            val pulledIn = !marksFirst && marks.isNotEmpty()
+            Row(
+                modifier = Modifier
+                    .background(pill, RoundedCornerShape(50))
+                    .padding(start = 6.dp, end = if (pulledIn) 1.dp else 6.dp, top = 4.dp, bottom = 4.dp)
+                    .animateContentSize(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val stack: @Composable () -> Unit = {
+                    if (marks.isNotEmpty()) MarkStack(marks, if (underWay) Modifier.breathing(breath) else Modifier)
+                }
+                // beside the title the marks follow the bud; beside the menu they come before it (the user, 6 Dec)
+                // the bud's drawing leaves room either side of it already: the marks sit right against it
+                if (marksFirst) stack()
+                BreathingMark(breath = breath, size = 22.dp, contentDescription = null)
+                // the bud's drawing has more room on its stem's side: pulled in to sit as close as on the leaf's side
+                if (pulledIn) Box(Modifier.offset(x = (-5).dp)) { stack() }
             }
-            // beside the title the marks follow the bud; beside the menu they come before it (the user, 6 Dec)
-            // the bud's drawing leaves room either side of it already: the marks sit right against it, as in the mockup
-            if (marksFirst) stack()
-            BreathingMark(breath = breath, size = 22.dp, contentDescription = null)
-            // the bud's drawing has more room on its stem's side: pulled in to sit as close as on the leaf's side
-            if (!marksFirst) Box(Modifier.offset(x = (-5).dp)) { stack() }
         }
         if (status != null) StatusCard(status, marks, expanded = status.cardOpen && marks.isNotEmpty())
     }
