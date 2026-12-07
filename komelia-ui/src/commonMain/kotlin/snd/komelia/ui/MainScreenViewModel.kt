@@ -38,6 +38,8 @@ import snd.komelia.ui.heartbeat.GoOnline
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
 import snd.komelia.ui.heartbeat.ServerMark
+import snd.komelia.ui.heartbeat.ServerIssue
+import snd.komelia.ui.heartbeat.serverMark
 import snd.komelia.ui.heartbeat.serverMarks
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
@@ -264,6 +266,24 @@ class MainScreenViewModel(
     val isOffline = offlineSettingsRepository?.getOfflineMode()
         ?.stateIn(screenModelScope, SharingStarted.Eagerly, false)
         ?: MutableStateFlow(false)
+
+    /**
+     * fork: the app went offline by itself as it started: the shown server's mark, for the bud's message to say so
+     * once ("Can't reach Heather · showing your downloads"); null otherwise.
+     */
+    val startupOfflineMark: StateFlow<ServerMark?> = combine(
+        serverHeartbeat?.announcesStartupOffline ?: flowOf(false),
+        isOffline,
+        this.serverUrl,
+        savedServerStates,
+    ) { announce, offline, url, saved ->
+        if (announce && offline && url.isNotBlank()) serverMark(url, ServerIssue.UNREACHABLE, saved, shown = true)
+        else null
+    }.stateIn(screenModelScope, SharingStarted.Eagerly, null)
+
+    fun startupOfflineAnnounced() {
+        serverHeartbeat?.startupOfflineAnnounced()
+    }
 
     /**
      * fork: offline with a Komga server to go back to: the "Offline · Go online" bar. Started with only local

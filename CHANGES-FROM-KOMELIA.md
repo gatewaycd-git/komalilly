@@ -5,6 +5,13 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Going offline by itself as it starts is said in the bud's words** (`LoginViewModel`, `ServerHeartbeat`,
+  `StatusMessage`). The old notice ("Server unreachable, working offline", with an ✕) is now the bud's message: the
+  server's coloured mark and "Can't reach Heather · showing your downloads", gone by itself after a few seconds;
+  no Details, as the Offline bar below has Go online.
+- **A slow server is waited for in combined collections and read lists** (`RoutingListsApi`). Each server had 8 s;
+  at a 1.5 s round trip a big library's answer took longer and the server was left out without a word. Servers
+  that are down are left out before asking, so now one that answers gets as long as a connection waits (30 s).
 - **Signing out of a server while one of its books downloads leaves only its downloads** (`BookDownloadService`,
   `SavedServers.forgetIfSignedOutSince`; test `aDownloadFinishingAfterTheLogOutLeavesOnlyItsOwnBook`). A download
   that finished after the sign-out wrote its series' other books back as "not downloaded", after the sign-out had

@@ -74,6 +74,7 @@ class ServerHeartbeat(
     private val tracker = HeartbeatTracker()
     private val autoOffline = MutableStateFlow(false)
     private val returnOnline = MutableStateFlow(false)
+    private val startupNotice = MutableStateFlow(false)
     private val wakeups =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private var fastUntilMs = 0L
@@ -89,6 +90,9 @@ class ServerHeartbeat(
      * stays until they go back online.
      */
     val returnsOnlineByItself: StateFlow<Boolean> = returnOnline.asStateFlow()
+
+    /** fork: the app went offline by itself as it started; the main screen hasn't said so yet (the bud's words). */
+    val announcesStartupOffline: StateFlow<Boolean> = startupNotice.asStateFlow()
 
     fun start() {
         scope.launch {
@@ -118,6 +122,17 @@ class ServerHeartbeat(
     fun markStartupOffline() {
         autoOffline.value = true
         returnOnline.value = true
+    }
+
+    /** fork: [markStartupOffline], and the main screen says so once ([announcesStartupOffline]). */
+    fun announceStartupOffline() {
+        markStartupOffline()
+        startupNotice.value = true
+    }
+
+    /** fork: the main screen has said the app went offline at start-up. */
+    fun startupOfflineAnnounced() {
+        startupNotice.value = false
     }
 
     /**

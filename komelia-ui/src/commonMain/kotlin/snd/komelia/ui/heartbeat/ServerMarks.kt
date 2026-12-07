@@ -45,17 +45,7 @@ fun serverMarks(
     offline: Boolean,
 ): List<ServerMark> {
     if (offline) return emptyList()
-    fun mark(url: String, issue: ServerIssue, shown: Boolean = false): ServerMark {
-        val server = saved.firstOrNull { it.url == url }
-        val host = url.substringAfter("://").substringBefore("/")
-        return ServerMark(
-            url = url,
-            name = server?.name ?: host,
-            colour = server?.colour ?: Flowers.fallbackColour(server?.id?.value ?: host),
-            issue = issue,
-            shown = shown,
-        )
-    }
+    fun mark(url: String, issue: ServerIssue, shown: Boolean = false) = serverMark(url, issue, saved, shown)
 
     val shownIssue = shownState?.let {
         when {
@@ -75,6 +65,19 @@ fun serverMarks(
         }
     }
     return (listOfNotNull(shownMark) + otherMarks).sortedWith(compareBy({ it.name.lowercase() }, { it.url }))
+}
+
+/** The mark for the server at [url], named and coloured as saved in [saved]. */
+fun serverMark(url: String, issue: ServerIssue, saved: List<OfflineMediaServer>, shown: Boolean = false): ServerMark {
+    val server = saved.firstOrNull { it.url == url }
+    val host = url.substringAfter("://").substringBefore("/")
+    return ServerMark(
+        url = url,
+        name = server?.name ?: host,
+        colour = server?.colour ?: Flowers.fallbackColour(server?.id?.value ?: host),
+        issue = issue,
+        shown = shown,
+    )
 }
 
 /** The servers newly decided unreachable since [before]: the ones the message names. */

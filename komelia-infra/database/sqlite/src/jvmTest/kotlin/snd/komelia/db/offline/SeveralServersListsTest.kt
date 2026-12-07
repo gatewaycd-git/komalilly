@@ -190,6 +190,18 @@ class SeveralServersListsTest : TwoServersTest() {
         assertEquals(listOf("Mine", "Theirs"), lists.map { it.name })
     }
 
+    // 6 Dec: at a 1.5 s round trip a big library's collections took over 8 s and were left out without a word
+    @Test
+    fun aSlowServerIsWaitedForNotLeftOutOfTheList() = runBlocking<Unit> {
+        home.collection("home-col", "Zinnias", homeSeries)
+        friend.collection("friend-col", "Asters", friendSeries)
+        bothReady()
+        friend.answersAfterMillis = 9_000
+
+        assertEquals(listOf("Zinnias", "Asters"), collectionNames())
+        friend.answersAfterMillis = 0
+    }
+
     @Test
     fun collectionsArePagedAcrossServers() = runBlocking<Unit> {
         (1..3).forEach { home.collection("home-col$it", "Home $it", homeSeries) }

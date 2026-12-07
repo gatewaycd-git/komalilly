@@ -37,8 +37,12 @@ import kotlin.time.Duration.Companion.seconds
 
 private val logger = KotlinLogging.logger("snd.komelia.api.RoutingListsApi")
 
-/** A server that takes longer is left out of a list of every server's, rather than making the others wait. */
-private val EACH_SERVER_ANSWERS_WITHIN = 8.seconds
+/**
+ * A server that takes longer is left out of a list of every server's, rather than making the others wait. Only servers
+ * that answer are asked (the ones down are left out before), so this only waits for a slow one: 8 s left a big library
+ * out at a 1.5 s round trip (6 Dec), so as long as a connection waits for an answer (a stalled one still ends).
+ */
+private val EACH_SERVER_ANSWERS_WITHIN = 30.seconds
 private const val DEFAULT_PAGE = 20
 
 /** One server in a list of every server's. */

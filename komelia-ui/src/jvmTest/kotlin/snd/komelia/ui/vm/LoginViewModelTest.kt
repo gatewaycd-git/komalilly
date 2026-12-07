@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -25,6 +26,7 @@ import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.db.TransactionTemplate
+import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.http.ServerSessions
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -147,7 +149,7 @@ class LoginViewModelTest {
         }
     }
 
-    private fun TestScope.login(): LoginViewModel {
+    private fun TestScope.login(heartbeat: ServerHeartbeat? = null): LoginViewModel {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val serverUrl = MutableStateFlow(url)
         return fresh {
@@ -166,7 +168,7 @@ class LoginViewModelTest {
                 offlineServerRepository = servers,
                 offlineSettingsRepository = offlineSettings.repo,
                 offlineLibraries = { emptyList() },
-                serverHeartbeat = null,
+                serverHeartbeat = heartbeat,
                 savedServers = SavedServers(
                     servers, MediaServerSaveAction(servers, TransactionTemplate.NONE), this@login.backgroundScope
                 ),
@@ -255,6 +257,29 @@ class LoginViewModelTest {
             listOf(getString(Res.string.heartbeat_startup_offline)),
             notices.map { (it as AppNotification.Normal).message },
         )
+    }
+
+    // fork: with the app's heartbeat, the main screen says it in the bud's words; no plain notice with an X
+    @Test
+    fun `no server answering, with downloads here, leaves the saying to the main screen`() = runTest {
+        val home = usedLast("https://komga.home", "ann@example.org")
+        offlineUsers = listOf(offlineUser("ann", home.id))
+        val heartbeat = ServerHeartbeat(
+            ping = {},
+            isLoggedIn = flowOf(false),
+            isOffline = flowOf(true),
+            unreachableTimeoutSeconds = flowOf(15),
+            scope = backgroundScope,
+        )
+        val login = login(heartbeat)
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Success<Unit>>(login.settled())
+        assertTrue(wentOffline)
+        assertTrue(heartbeat.announcesStartupOffline.value)
+        assertTrue(heartbeat.returnsOnlineByItself.value)
+        assertEquals(emptyList(), notifications.getNotifications().first())
     }
 
     @Test

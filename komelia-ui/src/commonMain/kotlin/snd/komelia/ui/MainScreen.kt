@@ -367,6 +367,8 @@ class MainScreen(
             tryNow = vm.askServersAgain,
             signIn = vm::signInAgainTo,
             goOffline = vm::showOfflineOffer,
+            startupOffline = vm.startupOfflineMark,
+            startupOfflineSaid = vm::startupOfflineAnnounced,
         )
     }
 

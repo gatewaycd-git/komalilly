@@ -595,9 +595,14 @@ class LoginViewModel(
         return try {
             settings.goOfflineForNow()
             settings.putUserId(user.id)
-            serverHeartbeat?.markStartupOffline()
+            // fork: the main screen says it in the bud's words (the server's mark, "showing your downloads");
+            // without a heartbeat there is no main screen to say it, so the plain notice
+            val heartbeat = serverHeartbeat
+            heartbeat?.announceStartupOffline()
             komgaAuthState.setStateValues(user.toKomgaUser(), offlineLibraries())
-            notifications.add(AppNotification.Normal(getString(Res.string.heartbeat_startup_offline)))
+            if (heartbeat == null) {
+                notifications.add(AppNotification.Normal(getString(Res.string.heartbeat_startup_offline)))
+            }
             mutableState.value = LoadState.Success(Unit)
             true
         } catch (e: Throwable) {

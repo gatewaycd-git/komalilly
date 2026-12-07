@@ -16,10 +16,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -69,6 +71,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_try_now
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_unreachable_downloads
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.looks.OnLookColour
@@ -110,6 +113,9 @@ class BudStatus(
     val tryNow: () -> Unit,
     val signIn: (url: String) -> Unit,
     val goOffline: () -> Unit,
+    /** fork: the server the app went offline from by itself as it started, until the message has said so. */
+    val startupOffline: StateFlow<ServerMark?> = MutableStateFlow(null),
+    val startupOfflineSaid: () -> Unit = {},
 ) {
     /** The card under the bud is open. */
     var cardOpen by mutableStateOf(false)
@@ -119,6 +125,9 @@ class BudStatus(
 
     /** The marks the message last went by: kept here, so a screen with its own message doesn't name them again. */
     internal var lastSeen: List<ServerMark> = emptyList()
+
+    /** The message names the server the app went offline from at start-up ("showing your downloads"). */
+    internal var startupMessage by mutableStateOf(false)
 }
 
 /** The app's [BudStatus]; none (sign-in, previews): the bud only breathes for the screen's own work. */
@@ -364,14 +373,27 @@ fun StatusMessage(status: BudStatus, modifier: Modifier = Modifier) {
         val new = newlyUnreachable(status.lastSeen, marks)
         status.lastSeen = marks
         if (new.isNotEmpty()) status.message = new
-        // one no longer unreachable isn't named any more
-        status.message = status.message.filter { named -> marks.any { it.url == named.url && it.issue == named.issue } }
+        // one no longer unreachable isn't named any more (offline at start-up has no marks: its message stays)
+        if (!status.startupMessage) {
+            status.message = status.message.filter { named ->
+                marks.any { it.url == named.url && it.issue == named.issue }
+            }
+        }
+    }
+    // fork: offline by itself at start-up: said once, in the same words, instead of the old notice with an X
+    val startup = status.startupOffline.collectAsState().value
+    LaunchedEffect(startup) {
+        if (startup == null) return@LaunchedEffect
+        status.startupOfflineSaid()
+        status.startupMessage = true
+        status.message = listOf(startup)
     }
     val message = status.message
     LaunchedEffect(message) {
         if (message.isEmpty()) return@LaunchedEffect
         delay(MESSAGE_MILLIS)
         status.message = emptyList()
+        status.startupMessage = false
     }
     // the last one named, kept while it fades out
     var last by remember { mutableStateOf(message) }
@@ -399,17 +421,19 @@ fun StatusMessage(status: BudStatus, modifier: Modifier = Modifier) {
                     last.take(MOST_MARKS).forEach { MarkIcon(it, 18.dp) }
                 }
                 Text(
-                    messageText(last, showingDownloads),
+                    messageText(last, showingDownloads || status.startupMessage),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                TextButton(
+                // offline at start-up: the bud's card has nothing to show (the Offline bar has Go online)
+                if (!status.startupMessage) TextButton(
                     onClick = {
                         status.message = emptyList()
                         status.cardOpen = true
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.inversePrimary),
                 ) { Text(stringResource(Res.string.status_details)) }
+                else Spacer(Modifier.width(12.dp))
             }
         }
     }
