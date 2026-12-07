@@ -190,7 +190,8 @@ class LocalSidecarWriterTest {
                 events.emit(KomgaEvent.ReadProgressChanged(install.theBook().id, LocalDevice.USER_ID))
             }
             install.env.eventually("the last page is in the file") {
-                file.exists() && "\"page\": 5" in file.readText()
+                // Windows: a read that meets the file being replaced fails (not found / in use): not yet, then
+                "\"page\": 5" in (runCatching { file.readText() }.getOrNull() ?: "")
             }
         }
     }

@@ -101,6 +101,19 @@ class SavedServers(
         }
     }
 
+    /** Whether a sign-in is kept for the server at [url]. */
+    suspend fun isSignedIn(url: String): Boolean = servers.findByUrl(url)?.signedIn == true
+
+    /**
+     * fork: for work that writes a server's list while it runs (a download): [wasSignedIn] when it began, and now
+     * signed out, so the log-out's forgetting may have run before its writes: it runs again.
+     */
+    suspend fun forgetIfSignedOutSince(url: String, wasSignedIn: Boolean) {
+        if (!wasSignedIn) return
+        val server = servers.findByUrl(url) ?: return
+        if (!server.signedIn) forget(server.id)
+    }
+
     /** Names a server and sets its colour (a blank name: its address is shown; null colour: none chosen). */
     suspend fun setLook(id: OfflineMediaServerId, name: String?, colour: Long?) {
         servers.setLook(id, name?.trim()?.ifBlank { null }, colour)

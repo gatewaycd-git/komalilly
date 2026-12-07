@@ -1,7 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import snd.komelia.offline.server.ServerConnection.Status
@@ -199,6 +201,24 @@ class SeveralServersTroubleTest : TwoServersTest() {
         // the user, 6 Dec: logging out forgets all of it but its downloads; whatever finished downloading stays
         val left = (1..4).mapNotNull { repos.bookRepository.find(KomgaBookId("friend-b$it")) }
         assertTrue(left.all { it.fileDownloaded }, "only downloads are left: ${left.map { it.id.value }}")
+    }
+
+    // CI run 227: the sign-out's forgetting ran while a book was still downloading; the download then wrote its
+    // series' other books back, listed as not downloaded for a server signed out of
+    @Test
+    fun aDownloadFinishingAfterTheLogOutLeavesOnlyItsOwnBook() = runBlocking<Unit> {
+        (2..4).forEach { friend.book("friend-b$it", friendSeries, it) }
+        bothReady()
+        friend.answersAfterMillis = 300
+        val download = async { env.offline.downloadService.downloadBook(KomgaBookId("friend-b1")).toList() }
+        env.eventually("the file is being fetched") { "GET /api/v1/books/friend-b1/file" in friend.requests }
+
+        env.offline.savedServers!!.signedOut(friend.url)
+        download.await()
+
+        val left = (1..4).mapNotNull { repos.bookRepository.find(KomgaBookId("friend-b$it")) }
+        assertEquals(listOf("friend-b1"), left.map { it.id.value }, "the finished download stays, and only it")
+        assertTrue(left.single().fileDownloaded)
     }
 
     @Test

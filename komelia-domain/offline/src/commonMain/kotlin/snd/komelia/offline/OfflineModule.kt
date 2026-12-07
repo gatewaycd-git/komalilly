@@ -171,6 +171,8 @@ data class OfflineRepositories(
     val itemOwnerRepository: ItemOwnerRepository,
 )
 
+// fork: only wires the offline parts together, one after another; its length is its list of parts
+@Suppress("LargeClass")
 abstract class OfflineModule(
     val repositories: OfflineRepositories,
     /** fork (several servers): the sign-in on the server shown, null while reading the device's data */
@@ -260,6 +262,8 @@ abstract class OfflineModule(
             saveServerAction = actions.get(),
             libraryImportAction = actions.get(),
             offlineBookRepository = repositories.bookRepository,
+            isSignedIn = savedServers::isSignedIn,
+            signedOutMeanwhile = savedServers::forgetIfSignedOutSince,
         )
 
         val bookDownloadEvents: MutableSharedFlow<DownloadEvent> = MutableSharedFlow(

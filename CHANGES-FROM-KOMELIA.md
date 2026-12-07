@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Signing out of a server while one of its books downloads leaves only its downloads** (`BookDownloadService`,
+  `SavedServers.forgetIfSignedOutSince`; test `aDownloadFinishingAfterTheLogOutLeavesOnlyItsOwnBook`). A download
+  that finished after the sign-out wrote its series' other books back as "not downloaded", after the sign-out had
+  forgotten them; a download that began signed in and ends signed out now has the forgetting run again. Found by CI
+  (run 227). A Windows-only test race (reading a progress file while it is being replaced) is fixed too.
 - **The release build's log names the right part of the app** (85 loggers in 84 files). Each logger took its name
   from the class of an empty lambda (`KotlinLogging.logger {}`); the shrunk build merges those lambdas, so many
   log lines named one wrong file. Each logger now has its name written out, the same one the debug build showed

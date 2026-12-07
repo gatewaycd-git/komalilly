@@ -52,6 +52,14 @@ class BookDownloadService(
     private val saveServerAction: MediaServerSaveAction,
     private val libraryImportAction: LibraryKomgaImportAction,
     private val offlineBookRepository: OfflineBookRepository,
+    /** fork: whether a sign-in is kept for the server at this address (see [signedOutMeanwhile]). */
+    private val isSignedIn: suspend (serverUrl: String) -> Boolean = { false },
+    /**
+     * fork: once a download has written its book and the series' other books: if the server, signed in when the
+     * download began, was signed out meanwhile, everything of it but its downloads is forgotten again (the sign-out's
+     * own forgetting may have run before these writes). See SavedServers.forgetIfSignedOutSince.
+     */
+    private val signedOutMeanwhile: suspend (serverUrl: String, wasSignedIn: Boolean) -> Unit = { _, _ -> },
 ) {
 
     fun downloadBook(bookId: KomgaBookId): Flow<DownloadEvent> {
@@ -62,6 +70,8 @@ class BookDownloadService(
             val clients = connection.clients
             val seriesImportAction = connection.sync.seriesImport
             val bookImportAction = connection.sync.bookImport
+            // fork: before anything is asked of the server, so a sign-out during the download is seen at its end
+            val signedInAtStart = isSignedIn(connection.url)
             val book = clients.bookClient().getOne(bookId)
             // fork: every download comes through here, so a CBR is refused once, before anything is fetched
             if (refusedAsRar(book)) return@flow
@@ -102,6 +112,7 @@ class BookDownloadService(
                     currentCoroutineContext().ensureActive()
                     logger.warn(e) { "Failed to import other books of series ${book.seriesId}" }
                 }
+                forgetIfSignedOutMeanwhile(serverUrl, signedInAtStart)
                 // only report completion once the book is usable offline
                 emit(DownloadEvent.BookDownloadCompleted(book))
             } catch (e: Exception) {
@@ -117,6 +128,16 @@ class BookDownloadService(
                     )
                 )
             }
+        }
+    }
+
+    /** fork: signed out while this was downloading: the finished book stays, the series' other books go. */
+    private suspend fun forgetIfSignedOutMeanwhile(serverUrl: String, wasSignedIn: Boolean) {
+        try {
+            signedOutMeanwhile(serverUrl, wasSignedIn)
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            logger.warn(e) { "Failed to forget a signed-out server's books; tried again at the next start" }
         }
     }
 
