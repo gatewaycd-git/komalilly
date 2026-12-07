@@ -173,7 +173,7 @@ import snd.komelia.ui.common.cards.CoverBadges
 import snd.komelia.ui.common.cards.DownloadedBadge
 import snd.komelia.ui.common.cards.DownloadedCountBadge
 import snd.komelia.ui.common.cards.DownloadingBadge
-import snd.komelia.ui.common.cards.QuickReadButton
+import snd.komelia.ui.common.cards.QuickReadBadgeSample
 import snd.komelia.ui.common.cards.UnreadCountBadge
 import snd.komelia.settings.model.BadgeLook
 import snd.komelia.settings.model.BadgePosition
@@ -869,7 +869,7 @@ private fun BadgeExamples(preview: ThemePreviewContent) {
             Res.string.appearance_badge_example_downloaded,
             mapOf(
                 BadgeKind.DOWNLOADED to { DownloadedBadge(outdated = false) },
-                BadgeKind.READ to { QuickReadButton({}) },
+                BadgeKind.READ to { QuickReadBadgeSample() },
             ),
         ),
         Example(
@@ -899,7 +899,12 @@ private fun BadgeExamples(preview: ThemePreviewContent) {
     ) {
         examples.forEachIndexed { i, example ->
             Column(Modifier.width(96.dp)) {
-                Box(Modifier.fillMaxWidth().aspectRatio(0.703f).clip(coverShape(8.dp))) {
+                // fork: a card of its own under the cover, so a book without one doesn't leave the badges floating
+                Box(
+                    Modifier.fillMaxWidth().aspectRatio(0.703f).clip(coverShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, coverShape(8.dp))
+                ) {
                     BookThumbnail(
                         covers[i % covers.size].id,
                         contentScale = ContentScale.Crop,
@@ -1530,7 +1535,7 @@ private fun BadgeRow(
 /** The badge itself, as it looks on a cover. */
 @Composable
 private fun BadgeSample(kind: BadgeKind) = when (kind) {
-    BadgeKind.READ -> QuickReadButton({})
+    BadgeKind.READ -> QuickReadBadgeSample()
     BadgeKind.COUNT -> UnreadCountBadge(3)
     // fork: the numbered one series show: with the plain book one only, it was taken for a second Count badge
     BadgeKind.DOWNLOADED -> DownloadedCountBadge(2)

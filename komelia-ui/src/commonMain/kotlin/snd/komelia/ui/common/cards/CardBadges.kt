@@ -245,16 +245,20 @@ fun UnreadCountBadge(count: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Small open-book button in a card's top-right corner: opens the reader directly. */
+/** fork: the read badge drawn only (Appearance's samples): nothing to tap, no ripple, even when shown as Off. */
 @Composable
-fun QuickReadButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuickReadBadgeSample(modifier: Modifier = Modifier) = QuickReadButton(null, modifier)
+
+/** Small open-book button in a card's top-right corner: opens the reader directly ([onClick] null: not a button). */
+@Composable
+fun QuickReadButton(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .padding(6.dp)
             .size(CardBadgeSize)
             .background(cardAccent(), CircleShape)
             .border(1.dp, Color.Black.copy(alpha = 0.4f), CircleShape)
-            .clickable(onClick = onClick),
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

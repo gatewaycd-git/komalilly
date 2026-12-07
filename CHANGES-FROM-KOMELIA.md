@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Appearance's sample badges are pictures, not buttons** (`QuickReadBadgeSample`): the sample read badge, in the
+  badge list (also when set to Off) and on the preview covers, could be tapped and rippled. On real covers a badge set
+  to Off isn't drawn at all, so it can't be tapped. The preview's sample covers have a card of their own, so a book
+  without a cover no longer leaves the badges floating above their labels.
 - **A field you change in an edit dialog is locked** (`LockableFields`, `LockableDateField`, links, alternative
   titles), as on Komga's web page, so the next Refresh metadata keeps your edit; it was locked only by its icon.
 - **Pulling down in Browse rescans the local libraries shown** (all of them on All libraries; `LibraryViewModel`,
