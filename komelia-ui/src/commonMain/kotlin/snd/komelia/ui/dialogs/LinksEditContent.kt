@@ -52,7 +52,10 @@ fun LinksEditContent(
                 ) {
                     TextField(
                         value = link.label,
-                        onValueChange = { onLinkChange(index, link.copy(label = it)) },
+                        onValueChange = {
+                            onLinkChange(index, link.copy(label = it))
+                            if (!linksLock) onLinksLockChange(true)
+                        },
                         label = { Text(stringResource(Res.string.links_edit_label)) },
                         // fork: an empty label or an address that isn't a web address is shown, not sent
                         isError = MetadataChecks.needed(link.label) != null,
@@ -63,7 +66,10 @@ fun LinksEditContent(
 
                     TextField(
                         value = link.url,
-                        onValueChange = { onLinkChange(index, link.copy(url = it)) },
+                        onValueChange = {
+                            onLinkChange(index, link.copy(url = it))
+                            if (!linksLock) onLinksLockChange(true)
+                        },
                         label = { Text(stringResource(Res.string.links_edit_url)) },
                         isError = MetadataChecks.linkUrl(link.url) != null,
                         supportingText = problemText(MetadataChecks.linkUrl(link.url))?.let { { Text(it) } },

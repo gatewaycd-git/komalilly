@@ -1014,7 +1014,7 @@
     <string name="settings_offline_mode_users_delete_user_data_confirm">Yes, delete the account and its read progress</string>
     <string name="settings_offline_mode_users_delete_server_label">Delete this server's data</string>
     <string name="settings_offline_mode_users_delete_user_label">Delete this account</string>
-    <string name="settings_offline_mode_users_signed_in">Signed in now</string>
+    <string name="settings_offline_mode_users_signed_in">Shown now</string>
     <string name="settings_offline_mode_users_root">Everything on this device</string>
     <string name="settings_offline_mode_users_root_desc">All downloaded books and local libraries, whoever downloaded them. Reading progress here isn't sent to any server.</string>
     <string name="settings_users_title">Users</string>

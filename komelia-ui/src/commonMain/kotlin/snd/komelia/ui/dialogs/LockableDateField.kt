@@ -65,7 +65,7 @@ fun LockableDateField(
             placeholder = { Text(stringResource(Res.string.edit_date_pick)) },
             trailingIcon = {
                 if (date != null) {
-                    IconButton(onClick = { onDateChange(null) }) {
+                    IconButton(onClick = { onDateChange(null).also { if (!lock.value) lock.setValue(true) } }) {
                         Icon(Icons.Default.Clear, stringResource(Res.string.edit_date_clear))
                     }
                 } else {
@@ -94,6 +94,7 @@ fun LockableDateField(
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { millis ->
                         onDateChange(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
+                        if (!lock.value) lock.setValue(true) // fork: a changed field is locked
                     }
                     picking = false
                 }) { Text(stringResource(Res.string.edit_date_ok)) }

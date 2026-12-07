@@ -2,6 +2,7 @@
 package snd.komelia.ui
 
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.joinAll
 import snd.komelia.ServerLibraries
 import snd.komelia.api.RemoteUserApi
 import snd.komelia.komga.api.KomgaUserApi
@@ -205,8 +206,16 @@ class ViewModelFactory(
             settingsRepository = appRepositories.settingsRepository,
             taskEmitter = dependencies.offlineDependencies?.taskEmitter,
             refreshKomgaCopy = ::refreshKomgaCopy,
+            rescanLocal = { rescanLocal(libraryIds) },
             listScope = listScope,
         )
+    }
+
+    /** fork: Browse's pull scans this page's local libraries (all of them on All libraries); others return at once. */
+    private suspend fun rescanLocal(libraryIds: List<KomgaLibraryId>) {
+        val local = dependencies.offlineDependencies?.localLibraries ?: return
+        if (libraryIds.isEmpty()) local.rescanAll().join()
+        else libraryIds.map { local.rescan(it) }.joinAll()
     }
 
     fun getHomeViewModel(libraryIds: List<KomgaLibraryId> = emptyList()): HomeViewModel {

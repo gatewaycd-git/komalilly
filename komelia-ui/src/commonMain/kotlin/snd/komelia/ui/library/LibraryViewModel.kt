@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import kotlinx.coroutines.CancellationException
 import snd.komga.client.library.KomgaLibraryId
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.ui.library.LibraryTab.BOOKS
@@ -74,6 +75,8 @@ class LibraryViewModel(
     private val settingsRepository: CommonSettingsRepository,
     /** fork: pull-to-refresh also brings the device's copy of the Komga library up to date */
     private val refreshKomgaCopy: () -> Unit = {},
+    /** fork: scans the page's local libraries, so new folders show after a pull */
+    private val rescanLocal: suspend () -> Unit = {},
     /**
      * fork: which libraries and books lists leave out (libraries switched off, unavailable books); a change made in
      * Settings reloads this screen even when it wasn't on screen to hear the reload then
@@ -208,7 +211,12 @@ class LibraryViewModel(
     /** fork: pull-to-refresh: reload, and catch the device's copy of the Komga library up in the background */
     fun pullToRefresh() {
         refreshKomgaCopy()
-        reload()
+        mutableState.value = Loading
+        screenModelScope.launch {
+            // a folder that can't be read is marked by the scan itself; the list is reloaded all the same
+            runCatching { rescanLocal() }.onFailure { if (it is CancellationException) throw it }
+            reload()
+        }
     }
 
     fun reload() {

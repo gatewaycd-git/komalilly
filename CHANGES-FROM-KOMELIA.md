@@ -5,6 +5,12 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A field you change in an edit dialog is locked** (`LockableFields`, `LockableDateField`, links, alternative
+  titles), as on Komga's web page, so the next Refresh metadata keeps your edit; it was locked only by its icon.
+- **Pulling down in Browse rescans the local libraries shown** (all of them on All libraries; `LibraryViewModel`,
+  `ViewModelFactory.rescanLocal`), so folders added on the device appear without going to Accounts & libraries.
+- **Accounts on this device marks the account of the server on screen "Shown now"**; "Signed in now" read as if
+  the other servers' accounts weren't signed in.
 - **Pictures in an EPUB open unblurred in the ッツ reader** (`TtsuReaderSettings.hideSpoilerImage`, now off). ttu,
   made for Japanese readers, blurred every picture after the contents under the Japanese word for "spoiler" until
   tapped: a picture book or a fixed-layout EPUB was all blur (seen on the TCL). The blur is still in the reader's

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
 import androidx.compose.foundation.layout.Row
@@ -76,7 +77,11 @@ fun LockableTextField(
 
         TextField(
             value = text,
-            onValueChange = onTextChange,
+            // fork: a field you change is locked, as on Komga's web page, so Refresh metadata keeps your edit
+            onValueChange = { text ->
+                onTextChange(text)
+                if (!lock.value) lock.setValue(true)
+            },
             label = label?.let { { Text(label) } },
             isError = errorMessage != null,
             minLines = minLines,
@@ -105,7 +110,10 @@ fun <T> LockableDropDown(
         DropdownChoiceMenu(
             selectedOption = selectedOption,
             options = options,
-            onOptionChange = onOptionChange,
+            onOptionChange = { option ->
+                onOptionChange(option)
+                if (option != selectedOption && !lock.value) lock.setValue(true)
+            },
             label = label,
             inputFieldColor = inputFieldColor,
             inputFieldModifier = Modifier.fillMaxWidth(),
@@ -143,7 +151,10 @@ fun LockableChipTextFieldWithSuggestions(
         ChipFieldWithSuggestions(
             label = { Text(label) },
             values = values,
-            onValuesChange = onValuesChange,
+            onValuesChange = { changed ->
+                onValuesChange(changed)
+                if (changed != values && !locked) onLockChange(true)
+            },
             suggestions = suggestions,
         )
     }
@@ -158,7 +169,11 @@ fun LockableChipTextField(
     onLockChange: (Boolean) -> Unit
 ) {
 
-    val state = rememberStringChipTextFieldState(values, onValuesChange)
+    // the chip state reports its list once as it opens: only a real change locks the field
+    val state = rememberStringChipTextFieldState(values) { changed ->
+        onValuesChange(changed)
+        if (changed != values && !locked) onLockChange(true)
+    }
     var textFieldValue by remember { mutableStateOf("") }
 
     Row {
