@@ -324,8 +324,12 @@ private fun BooksToolBar(
                     onClick = {},
                     label = {
                         Text(
-                            text = pluralStringResource(Res.plurals.series_books_count, if (offlineData) totalBooks
-                                else series.booksCount, label),
+                            // fork: "1 / 3 books": with a total shown the word goes by the total
+                            text = pluralStringResource(
+                                Res.plurals.series_books_count,
+                                if (offlineData) totalBooks else series.metadata.totalBookCount ?: series.booksCount,
+                                label,
+                            ),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },

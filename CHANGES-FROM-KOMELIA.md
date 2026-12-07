@@ -5,6 +5,14 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Pictures in an EPUB open unblurred in the ッツ reader** (`TtsuReaderSettings.hideSpoilerImage`, now off). ttu,
+  made for Japanese readers, blurred every picture after the contents under the Japanese word for "spoiler" until
+  tapped: a picture book or a fixed-layout EPUB was all blur (seen on the TCL). The blur is still in the reader's
+  settings (Blur image), and its label is now "Spoiler".
+- **The Komga EPUB reader no longer shows "Page of" in a fixed-layout book** (`EpubReader.vue`): such a book has no
+  pages inside a chapter, so only the chapter is named there now.
+- **"1 / 3 books"** on a series' Books tab (`BooksContent`): with a total shown, from Komga or a Mylar series.json,
+  the word goes by the total; it said "1 / 3 book".
 - **Going offline by itself as it starts is said in the bud's words** (`LoginViewModel`, `ServerHeartbeat`,
   `StatusMessage`). The old notice ("Server unreachable, working offline", with an ✕) is now the bud's message: the
   server's coloured mark and "Can't reach Heather · showing your downloads", gone by itself after a few seconds;

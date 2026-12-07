@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the spoiler label is in English.
 /**
  * @license BSD-3-Clause
  * Copyright (c) 2024, ッツ Reader Authors
@@ -77,7 +78,7 @@ function spoilerImageListener(document: Document) {
       spoilerLabelEl.title = 'Show Image';
       spoilerLabelEl.classList.add('spoiler-label');
       spoilerLabelEl.setAttribute('aria-hidden', 'true');
-      spoilerLabelEl.innerText = 'ネタバレ';
+      spoilerLabelEl.innerText = 'Spoiler';
       el.appendChild(spoilerLabelEl);
 
       const imageElement = el.querySelector('img,image');

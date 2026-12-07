@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <template>
   <div id="root" :key="bookId">
     <v-slide-y-transition>
@@ -163,8 +164,12 @@
     >
       <v-row>
         <v-col cols="10" class="text-truncate">
-          {{ t('epubreader.page_of', {page: progressionPage, count: progressionPageCount}) }}
-          ({{ progressionTitle || t('epubreader.current_chapter') }})
+          <!-- fork: a fixed-layout book has no pages inside a chapter: no "Page of" without its numbers -->
+          <template v-if="progressionPage != null && progressionPageCount != null">
+            {{ t('epubreader.page_of', {page: progressionPage, count: progressionPageCount}) }}
+            ({{ progressionTitle || t('epubreader.current_chapter') }})
+          </template>
+          <template v-else>{{ progressionTitle || t('epubreader.current_chapter') }}</template>
         </v-col>
         <v-spacer/>
         <v-col cols="auto">{{ progressionTotalPercentage }}</v-col>

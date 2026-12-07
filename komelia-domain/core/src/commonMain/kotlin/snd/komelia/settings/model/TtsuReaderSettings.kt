@@ -32,7 +32,9 @@ data class TtsuReaderSettings(
     ),
     val fontSize: Int = 20,
     val lineHeight: Float = 1.65f,
-    val hideSpoilerImage: Boolean = true,
+    // fork: off. On, every picture after the contents opened blurred under a Japanese label (ttu is made for
+    // Japanese readers' spoiler habits); a picture book or a fixed-layout EPUB was all blur. Still in ttu's settings.
+    val hideSpoilerImage: Boolean = false,
     val hideSpoilerImageMode: TtsuBlurMode = AFTER_TOC,
     val hideFurigana: Boolean = false,
     val furiganaStyle: TtsuFuriganaStyle = Partial,
