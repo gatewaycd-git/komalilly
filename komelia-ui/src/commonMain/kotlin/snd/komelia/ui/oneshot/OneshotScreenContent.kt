@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.oneshot
 
-import snd.komelia.ui.common.components.BudCentredRow
+import snd.komelia.ui.common.components.TITLE_ROW_PADDING
+import snd.komelia.ui.common.components.BudTitleRow
 import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.canEdit
 import snd.komelia.ui.common.components.ScreenBackButton
@@ -140,9 +141,9 @@ fun OneshotToolBar(
     bookMenuActions: BookMenuActions,
     titleState: TopBarTitleState? = null,
 ) {
-    // fork: the bud in the middle of the top row (the user, 10 Dec); the menu in the page's upper right corner
-    BudCentredRow(
-        modifier = Modifier.fillMaxWidth().topBar(titleState),
+    // fork: the bud at the right end of the top row (the user, 10 Dec); the menu in the page's upper right corner
+    BudTitleRow(
+        modifier = Modifier.fillMaxWidth().topBar(titleState).padding(top = TITLE_ROW_PADDING),
         startInset = 10.dp,
         end = { ToolbarOneshotActions(series, book, bookMenuActions) },
     ) {

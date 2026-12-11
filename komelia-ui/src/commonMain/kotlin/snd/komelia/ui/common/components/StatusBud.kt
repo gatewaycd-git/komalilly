@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark_bold
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_and
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_1
@@ -127,9 +128,15 @@ private val BUTTON_SIZE = 40.dp
 /** The same gap between a screen's title and the bud on every screen. */
 private val TITLE_GAP = 12.dp
 
+/** The bud in its button: a little bigger than the 22 dp it was, as heavy as the row's other icons. */
+private val BUD_SIZE = 24.dp
+
 /** The bud's drawing moved to look centred in its circle (measured on screen: its leaf weighs it left and low). */
 private val BUD_NUDGE_X = 2.5.dp
 private val BUD_NUDGE_Y = (-1.5).dp
+
+/** The button's outline with nothing wrong: as heavy as the library pill's. */
+private val OUTLINE_WIDTH = 1.5.dp
 
 /** The ring in the servers' colours while something is wrong, and the gap between its parts. */
 private val RING_WIDTH = 2.5.dp
@@ -204,12 +211,12 @@ val LocalRootBudStatus = staticCompositionLocalOf<RootBudStatus?> { null }
 fun currentBudStatus(): BudStatus? = LocalBudStatus.current ?: LocalRootBudStatus.current?.status
 
 /**
- * The bud in a round button, always there with the app's status (the user, 10 Dec): in the middle of a screen's title
- * row ([centred], see [BudCentredRow]), or at the right end of a row whose middle is taken ([besideMenu]: search, the
- * desktop top bar). Breathes while something is under way ([refreshing], or a server being asked again); stands still
- * otherwise. Something wrong: its ring says so (see [drawBudRing]). Tapped, it opens the card (nothing wrong: it says
- * so); tapped again, closes it. Without a [status] (sign-in, previews) it is only there while the screen's own work is
- * under way.
+ * The bud in a round button, always there with the app's status (the user, 10 Dec): at the right end of a screen's
+ * title row, in the same place on every screen ([atEnd], see [BudTitleRow]); the desktop top bar has it at its own
+ * right end ([besideMenu]). Breathes while something is under way ([refreshing], or a server being asked again); stands
+ * still otherwise. Something wrong: its ring says so (see [drawBudRing]). Tapped, it opens the card (nothing wrong: it
+ * says so); tapped again, closes it. Without a [status] (sign-in, previews) it is only there while the screen's own
+ * work is under way.
  */
 @Composable
 fun StatusBud(
@@ -217,7 +224,7 @@ fun StatusBud(
     refreshing: Boolean = false,
     refreshingDescription: String? = null,
     besideMenu: Boolean = false,
-    centred: Boolean = false,
+    atEnd: Boolean = false,
     status: BudStatus? = currentBudStatus(),
 ) {
     val root = LocalRootBudStatus.current
@@ -237,7 +244,7 @@ fun StatusBud(
     val lastMarks = remember { arrayOf(marks) }
     if (marks.isNotEmpty()) lastMarks[0] = marks
     if (status != null) {
-        val padding = budPadding(besideMenu, centred)
+        val padding = budPadding(besideMenu, atEnd)
         BudButton(status, lastMarks[0], marksShown, refreshing, refreshingDescription, padding, modifier)
         return
     }
@@ -245,26 +252,25 @@ fun StatusBud(
     AnimatedVisibility(
         visible = rememberSettled(refreshing),
         modifier = modifier,
-        enter = expandHorizontally(expandFrom = growFrom(besideMenu, centred)) + fadeIn(),
-        exit = shrinkHorizontally(shrinkTowards = growFrom(besideMenu, centred)) + fadeOut(),
+        enter = expandHorizontally(expandFrom = growFrom(besideMenu, atEnd)) + fadeIn(),
+        exit = shrinkHorizontally(shrinkTowards = growFrom(besideMenu, atEnd)) + fadeOut(),
     ) {
-        BudButton(null, emptyList(), false, refreshing, refreshingDescription, budPadding(besideMenu, centred))
+        BudButton(null, emptyList(), false, refreshing, refreshingDescription, budPadding(besideMenu, atEnd))
     }
 }
 
-/** Where the bud opens out from: the title's side, the menu's side, or its own middle. */
-private fun growFrom(besideMenu: Boolean, centred: Boolean) = when {
-    centred -> Alignment.CenterHorizontally
-    besideMenu -> Alignment.End
+/** Where the bud opens out from: the title's side, or the row's end. */
+private fun growFrom(besideMenu: Boolean, atEnd: Boolean) = when {
+    besideMenu || atEnd -> Alignment.End
     else -> Alignment.Start
 }
 
 /**
- * Room around the button: in the middle of a row none (the row keeps its gaps); beside the menu a little either side;
+ * Room around the button: at a title row's end none (the row keeps its gaps); beside the menu a little either side;
  * beside a title the same gap from the title on every screen.
  */
-private fun budPadding(besideMenu: Boolean, centred: Boolean) = when {
-    centred -> PaddingValues(0.dp)
+private fun budPadding(besideMenu: Boolean, atEnd: Boolean) = when {
+    atEnd -> PaddingValues(0.dp)
     besideMenu -> PaddingValues(horizontal = 4.dp)
     else -> PaddingValues(start = TITLE_GAP, end = 4.dp)
 }
@@ -309,7 +315,8 @@ private fun BudButton(
     val ring = lastTrouble[0].take(MOST_MARKS)
     val ping = rememberPing(trouble)
     val base = MaterialTheme.colorScheme.surfaceContainerLow
-    val outline = MaterialTheme.colorScheme.outline
+    // the outline as heavy as the row's other buttons' (the library pill), so it reads as one to press (the user)
+    val outline = MaterialTheme.colorScheme.secondary
     Box(modifier.padding(padding)) {
         Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
             Box(
@@ -328,12 +335,14 @@ private fun BudButton(
                     .semantics { description?.let { contentDescription = it } },
                 contentAlignment = Alignment.Center,
             ) {
-                // the bud's drawing has its leaf to one side and its weight low: nudged to look centred in the circle
+                // the bud's drawing has its leaf to one side and its weight low: nudged to look centred in the circle;
+                // drawn heavier than elsewhere, so its breathing is plain to see (the user, 10 Dec)
                 BreathingMark(
                     breath = breath,
-                    size = 22.dp,
+                    size = BUD_SIZE,
                     contentDescription = null,
                     modifier = Modifier.offset(x = BUD_NUDGE_X, y = BUD_NUDGE_Y),
+                    drawing = Res.drawable.komalilly_mark_bold,
                 )
             }
         }
@@ -369,9 +378,10 @@ private fun rememberPing(trouble: List<ServerMark>): Animatable<Float, Animation
 }
 
 /**
- * The button's face and ring. Nothing wrong: the usual round button (a thin outline). Something wrong: a thicker ring
- * in the server's colour, one part for each server (up to three), and a faint wash of the first one's colour inside;
- * a part for a server still being asked breathes brighter. [shown] fades between the two; [ping] draws the ping.
+ * The button's face and ring. Nothing wrong: a round button outlined like the library pill. Something wrong: a thicker
+ * ring in the server's colour, one part for each server (up to three), and a faint wash of the first one's colour
+ * inside; a part for a server still being asked breathes brighter. [shown] fades between the two; [ping] draws the
+ * ping.
  */
 private fun DrawScope.drawBudRing(
     base: Color,
@@ -385,7 +395,7 @@ private fun DrawScope.drawBudRing(
     val first = ring.firstOrNull()?.let { Color(it.colour) }
     drawCircle(if (first != null) lerp(base, first, WASH * shown) else base)
     if (shown < 1f) {
-        val line = 1.dp.toPx()
+        val line = OUTLINE_WIDTH.toPx()
         drawCircle(outline.copy(alpha = outline.alpha * (1f - shown)), radius - line / 2, style = Stroke(line))
     }
     if (shown > 0f && ring.isNotEmpty()) {

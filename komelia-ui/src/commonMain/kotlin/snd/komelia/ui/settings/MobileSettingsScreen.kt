@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings
 
-import snd.komelia.ui.common.components.BudCentredRow
+import snd.komelia.ui.common.components.TITLE_ROW_PADDING
+import snd.komelia.ui.common.components.BudTitleRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
@@ -82,12 +83,10 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize()) {
                 PlatformTitleBar()
-                // fork: the bud in the middle of the title row, as on Home (the user, 10 Dec)
-                BudCentredRow(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                // fork: the bud at the right end of the title row, as on Home (the user, 10 Dec)
+                BudTitleRow(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = TITLE_ROW_PADDING),
                     startInset = 5.dp,
-                    endInset = 5.dp,
-                    titleMayPushBud = true,
                 ) {
                     IconButton(onClick = { currentNavigator.pop() }) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)

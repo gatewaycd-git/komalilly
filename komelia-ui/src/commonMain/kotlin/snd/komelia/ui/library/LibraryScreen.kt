@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
-import snd.komelia.ui.common.components.BudCentredRow
+import snd.komelia.ui.common.components.BudTitleRow
 import androidx.compose.foundation.layout.RowScope
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.common.cards.screenCardWidth
@@ -654,8 +654,8 @@ fun LibraryToolBar(
         var searchOpen by rememberSaveable { mutableStateOf(false) }
         val showSearch = search != null && (searchOpen || search.term.isNotEmpty())
         Column(padding) {
-            // fork: the bud in the middle of the title row, as on Home (the user, 10 Dec)
-            BudCentredRow(Modifier.fillMaxWidth(), end = { pill() }) { title() }
+            // fork: the bud at the right end of the title row, as on Home (the user, 10 Dec)
+            BudTitleRow(Modifier.fillMaxWidth(), endInset = 0.dp, end = { pill() }) { title() }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 chips(Modifier.weight(1f))
                 if (search != null) {
@@ -710,10 +710,11 @@ fun LibraryToolBar(
             pill()
         }
         Column {
-            // fork: the bud in the middle of the row, as on Home (the user, 10 Dec): the title and chips on its left,
-            // search, filters and the library pill on its right
-            BudCentredRow(
+            // fork: the bud at the right end of the row, as on Home (the user, 10 Dec): the title and chips on its
+            // left, search, filters and the library pill on its right
+            BudTitleRow(
                 Modifier.fillMaxWidth(),
+                endInset = 0.dp,
                 end = { searchAndPill() },
             ) {
                 title()

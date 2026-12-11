@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
-import snd.komelia.ui.common.components.BudCentredRow
+import snd.komelia.ui.common.components.BudTitleRow
 import androidx.compose.material3.FilledTonalIconButton
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
@@ -407,7 +407,7 @@ private fun HomeTopBar(
             modifier = Modifier.weight(1f, fill = fill),
         )
     }
-    // fork: the bud in the title row (the user, 10 Dec; in its middle or, as a trial, at its end): breathing while
+    // fork: the bud at the right end of the title row, as on every screen (the user, 10 Dec): breathing while
     // Home asks the server for what's there now (shown from what was kept the last time), its ring saying when a
     // server has something going on
     val refreshingDescription = stringResource(Res.string.home_refreshing)
@@ -437,60 +437,60 @@ private fun HomeTopBar(
     val pill: @Composable () -> Unit = {
         if (onLibrarySelect != null) LibraryPill(chosen = libraryIds, onSelect = onLibrarySelect)
     }
-    val customize: @Composable () -> Unit = {
-        SortFilterButton(changed = false, onClick = onEditStart, label = stringResource(Res.string.home_customize))
+    val customize: @Composable (Modifier) -> Unit = { modifier ->
+        SortFilterButton(
+            changed = false,
+            onClick = onEditStart,
+            label = stringResource(Res.string.home_customize),
+            modifier = modifier,
+        )
     }
-    // the margins are the title row's own (see BudCentredRow), so the bud is in the middle of the screen
+    // the margins are the title row's own (see BudTitleRow), so the bud is as far from the edge as on every screen
     val startInset = page.margin - 12.dp
     val padding = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp)
     // fork: what decides is the header's own width: on a 7" tablet (600 dp) or a desktop window with the sidebar
     // open, one row squeezed the title to ".."; under 840 dp the two-row layout is used
     BoxWithConstraints(Modifier.fillMaxWidth()) {
     if (compact || maxWidth < TWO_ROW_HEADER_BELOW) {
-        Column(padding) {
-            BudCentredRow(
-                modifier = Modifier.fillMaxWidth(),
-                startInset = startInset,
-                endInset = page.margin,
-                refreshing = refreshing,
-                refreshingDescription = refreshingDescription,
-                // a shelf opened with See all has a long name: it may move the bud rather than lose its end
-                titleMayPushBud = true,
-                budAtEnd = HOME_BUD_AT_END,
-                end = {
-                    pill()
-                    // fork: without the chips (offline, server down) Customize is an icon here; on a row of its own
-                    // it stood alone under the pill
-                    if (localOnly == null) {
-                        Spacer(Modifier.width(8.dp))
-                        FilledTonalIconButton(onClick = onEditStart) {
-                            Icon(Icons.Default.Tune, stringResource(Res.string.home_customize))
-                        }
-                    }
-                },
-            ) { heading(false) }
-            if (localOnly != null) Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = startInset + 12.dp, end = page.margin),
-            ) {
-                chips()
-                Spacer(Modifier.weight(1f))
-                customize()
-            }
-        }
-    } else {
-        BudCentredRow(
+        BudTitleRow(
             modifier = padding,
             startInset = startInset,
             endInset = page.margin,
             refreshing = refreshing,
             refreshingDescription = refreshingDescription,
-            titleMayPushBud = true,
-            budAtEnd = HOME_BUD_AT_END,
+            end = {
+                pill()
+                // fork: without the chips (offline, server down) Customize is an icon here; on a row of its own
+                // it stood alone under the pill
+                if (localOnly == null) {
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalIconButton(onClick = onEditStart) {
+                        Icon(Icons.Default.Tune, stringResource(Res.string.home_customize))
+                    }
+                }
+            },
+            // the chips, and Customize as wide as the pill and the bud above it, so the right edges line up
+            secondStart = if (localOnly == null) null else {
+                {
+                    Spacer(Modifier.width(12.dp))
+                    chips()
+                }
+            },
+            secondEnd = if (localOnly == null) null else {
+                { customize(Modifier.weight(1f)) }
+            },
+        ) { heading(false) }
+    } else {
+        BudTitleRow(
+            modifier = padding,
+            startInset = startInset,
+            endInset = page.margin,
+            refreshing = refreshing,
+            refreshingDescription = refreshingDescription,
             end = {
                 pill()
                 Spacer(Modifier.width(8.dp))
-                customize()
+                customize(Modifier)
             },
         ) {
             heading(false)
@@ -500,9 +500,6 @@ private fun HomeTopBar(
     }
     }
 }
-
-/** fork: Home's bud at the right end of its title row, after the library pill (the user, 10 Dec: a trial). */
-private const val HOME_BUD_AT_END = true
 
 /** fork: narrower than this, Home's and Browse's headers put their chips on a second row. */
 internal val TWO_ROW_HEADER_BELOW = 840.dp

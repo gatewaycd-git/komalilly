@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings
 
-import snd.komelia.ui.common.components.BudCentredRow
+import snd.komelia.ui.common.components.TITLE_ROW_PADDING
+import snd.komelia.ui.common.components.BudTitleRow
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.compositionLocalOf
@@ -134,8 +135,8 @@ private fun MobileContainer(
     val mobileScroll = rememberScrollState()
     Column(Modifier.padding()) {
         PlatformTitleBar()
-        // fork: the bud in the middle of the title row, as on every screen (the user, 10 Dec)
-        BudCentredRow(modifier = Modifier.fillMaxWidth(), titleMayPushBud = true) {
+        // fork: the bud at the right end of the title row, as on every screen (the user, 10 Dec)
+        BudTitleRow(modifier = Modifier.fillMaxWidth().padding(vertical = TITLE_ROW_PADDING)) {
             IconButton(onClick = { navigator.pop() }) {
                 Icon(Icons.AutoMirrored.Default.ArrowBack, null)
             }

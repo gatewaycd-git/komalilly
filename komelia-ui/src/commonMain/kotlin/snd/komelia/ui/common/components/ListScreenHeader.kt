@@ -36,9 +36,9 @@ fun ListScreenHeader(
     // the back arrow lines up with the page margin (16 / 24 / 32dp)
     val startInset = (margin - 12.dp).coerceAtLeast(0.dp)
     Column {
-        // fork: the bud in the middle of the title row (the user, 10 Dec); the margins are the row's own, so it is in
-        // the middle of the screen
-        BudCentredRow(
+        // fork: the bud at the right end of the title row (the user, 10 Dec); the margins are the row's own, so it is
+        // as far from the edge as on every screen
+        BudTitleRow(
             modifier = Modifier.fillMaxWidth(),
             startInset = startInset,
             endInset = margin,

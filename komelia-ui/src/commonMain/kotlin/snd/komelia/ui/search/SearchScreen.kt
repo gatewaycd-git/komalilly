@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.search
 
-import snd.komelia.ui.common.components.StatusBud
+import snd.komelia.ui.common.components.TITLE_ROW_PADDING
+import snd.komelia.ui.common.components.BudTitleRow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_bar_try_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.search_from_copy
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
@@ -14,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Row
 import snd.komelia.ui.common.cards.screenCardWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.layout.Column
@@ -106,10 +108,12 @@ class SearchScreen(
         val focusManager = LocalFocusManager.current
 
         val margin = LocalPageLayout.current.margin
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            // fork: inside the page margin (16 / 24 / 32dp), lined up with the chips and results
-            modifier = Modifier.padding(start = margin, end = margin, top = 8.dp, bottom = 8.dp),
+        // fork: inside the page margin (16 / 24 / 32dp), lined up with the chips and results; the bud at the right end,
+        // in the same place as on every screen (the user, 10 Dec)
+        BudTitleRow(
+            modifier = Modifier.fillMaxWidth().padding(vertical = TITLE_ROW_PADDING),
+            startInset = margin,
+            endInset = margin,
         ) {
             SearchTextField(
                 query = vm.query,
@@ -118,8 +122,6 @@ class SearchScreen(
                 onDismiss = { vm.query = "" },
                 modifier = Modifier.weight(1f).focusRequester(focusRequester)
             )
-            // fork: the bud and its marks at the right end, as on the other pages under the top level (the user, 5 Dec)
-            StatusBud(besideMenu = true)
         }
         LaunchedEffect(Unit) {
             // only on a fresh search; coming back to existing results shouldn't pop up the keyboard

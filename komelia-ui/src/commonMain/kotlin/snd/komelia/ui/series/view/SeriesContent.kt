@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
-import snd.komelia.ui.common.components.BudCentredRow
+import snd.komelia.ui.common.components.TITLE_ROW_PADDING
+import snd.komelia.ui.common.components.BudTitleRow
 import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.common.cards.screenCardWidth
@@ -342,9 +343,10 @@ fun SeriesToolBar(
     seriesMenuActions: SeriesMenuActions,
 ) {
     if (series == null || library == null) return
-    // fork: the bud in the middle of the top row (the user, 10 Dec); the menu and edit in the page's upper right corner
-    BudCentredRow(
-        modifier = Modifier.fillMaxWidth().topBar(LocalTopBarTitle.current),
+    // fork: the bud at the right end of the top row (the user, 10 Dec); the menu and edit in the page's upper right
+    // corner
+    BudTitleRow(
+        modifier = Modifier.fillMaxWidth().topBar(LocalTopBarTitle.current).padding(top = TITLE_ROW_PADDING),
         startInset = 10.dp,
         end = {
             SeriesActionMenuButton(series, seriesMenuActions)
