@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -23,7 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -48,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,12 +62,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_and
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_fine
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_bud
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_details
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_greyed_out
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_local_only
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_more
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_offline_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_retrying
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_sign_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_sign_in_action
@@ -78,15 +88,13 @@ import snd.komelia.ui.common.looks.OnLookColour
 import snd.komelia.ui.heartbeat.ServerIssue
 import snd.komelia.ui.heartbeat.ServerMark
 import snd.komelia.ui.heartbeat.newlyUnreachable
+import snd.komelia.ui.platform.cursorForHand
 
 /** Most marks stacked beside the bud; past that the last place says "+N". */
 private const val MOST_MARKS = 3
 
 /** How much lighter a mark is at the top of its breath. */
 private const val BREATH_LIGHTER = 0.4f
-
-/** How strongly the pill behind the bud takes its server's colour. */
-private const val PILL_ALPHA = 0.18f
 
 /** How long a newly put-up page settles before its bud opens out. */
 private const val OPEN_ON_NEW_PAGE_AFTER_MS = 350L
@@ -116,6 +124,11 @@ class BudStatus(
     /** fork: the server the app went offline from by itself as it started, until the message has said so. */
     val startupOffline: StateFlow<ServerMark?> = MutableStateFlow(null),
     val startupOfflineSaid: () -> Unit = {},
+    /** Offline mode (no marks then): the card says so instead of "fine". */
+    val offline: StateFlow<Boolean> = MutableStateFlow(false),
+    /** Offline with a Komga server to go back to; false: local libraries only, nothing to reach. */
+    val canGoOnline: StateFlow<Boolean> = MutableStateFlow(false),
+    val goOnline: () -> Unit = {},
 ) {
     /** The card under the bud is open. */
     var cardOpen by mutableStateOf(false)
@@ -152,10 +165,11 @@ val LocalRootBudStatus = staticCompositionLocalOf<RootBudStatus?> { null }
 fun currentBudStatus(): BudStatus? = LocalBudStatus.current ?: LocalRootBudStatus.current?.status
 
 /**
- * The bud with its marks: beside the title on the top-level screens, just before the ⋮ menu on the pages under them
- * (the user, 5 Dec). Breathes while something is under way ([refreshing], or a server being asked again); stands
- * still once all that is left is decided. Not there at all while there's nothing to say. Tapped, it opens the card;
- * tapped again, closes it.
+ * The bud in a round button, always there with the app's server status (the user, 10 Dec): beside the title on the
+ * top-level screens, just before the ⋮ menu on the pages under them (the user, 5 Dec). Breathes while something is
+ * under way ([refreshing], or a server being asked again); stands still otherwise. With marks the button widens into
+ * a pill that holds them. Tapped, it opens the card (all fine: it says so); tapped again, closes it. Without a
+ * [status] (sign-in, previews) it is only there while the screen's own work is under way.
  */
 @Composable
 fun StatusBud(
@@ -175,11 +189,35 @@ fun StatusBud(
         }
     }
     val marks = status?.marks?.collectAsState()?.value ?: emptyList()
-    val wanted = refreshing || marks.isNotEmpty()
-    // it folds away only once nothing has been going on for a moment: a server whose state is being worked out
-    // again for an instant (another one coming back) doesn't make it fold away and open straight back up
-    // on a page just put up it starts folded and opens out once the page has settled, rather than being there
-    // already as the page fades in (the user, 5 Dec)
+    // a card left open on a screen that goes away doesn't open by itself on the next one
+    if (status != null) DisposableEffect(status) { onDispose { status.cardOpen = false } }
+    val marksShown = rememberSettled(marks.isNotEmpty())
+    // until then, and while they fold away, the marks keep what they last said rather than going blank first
+    val lastMarks = remember { arrayOf(marks) }
+    if (marks.isNotEmpty()) lastMarks[0] = marks
+    if (status != null) {
+        BudButton(status, lastMarks[0], marksShown, refreshing, refreshingDescription, marksFirst, modifier)
+        return
+    }
+    // no app status: the bud only says the screen's own work is under way, opening out and folding away
+    AnimatedVisibility(
+        visible = rememberSettled(refreshing),
+        modifier = modifier,
+        enter = expandHorizontally(expandFrom = if (marksFirst) Alignment.End else Alignment.Start) + fadeIn(),
+        exit = shrinkHorizontally(shrinkTowards = if (marksFirst) Alignment.End else Alignment.Start) + fadeOut(),
+    ) {
+        BudButton(null, emptyList(), false, refreshing, refreshingDescription, marksFirst)
+    }
+}
+
+/**
+ * [wanted], settled: it goes false only once nothing has been going on for a moment, so a server whose state is being
+ * worked out again for an instant (another one coming back) doesn't make the marks fold away and open straight back
+ * up; on a page just put up it turns true once the page has settled, rather than already as the page fades in (the
+ * user, 5 Dec).
+ */
+@Composable
+private fun rememberSettled(wanted: Boolean): Boolean {
     var shown by remember { mutableStateOf(false) }
     val settled = remember { booleanArrayOf(false) }
     LaunchedEffect(wanted) {
@@ -188,83 +226,77 @@ fun StatusBud(
         settled[0] = true
         shown = wanted
     }
-    // a card left open on a screen that goes away doesn't open by itself on the next one
-    if (status != null) DisposableEffect(status) { onDispose { status.cardOpen = false } }
-    if (!wanted && status != null) LaunchedEffect(status) { status.cardOpen = false }
-    // until then, and while it folds away, it keeps what it last said rather than going blank first
-    val lastMarks = remember { arrayOf(marks) }
-    if (marks.isNotEmpty()) lastMarks[0] = marks
-    val drawnMarks = if (wanted) marks else lastMarks[0]
-    // it opens out and folds away rather than popping in, so what sits beside it moves smoothly (the user, 5 Dec)
-    AnimatedVisibility(
-        visible = shown,
-        modifier = modifier,
-        enter = expandHorizontally(expandFrom = if (marksFirst) Alignment.End else Alignment.Start) + fadeIn(),
-        exit = shrinkHorizontally(shrinkTowards = if (marksFirst) Alignment.End else Alignment.Start) + fadeOut(),
-    ) {
-        BudContent(status, drawnMarks, refreshing, refreshingDescription, marksFirst)
-    }
+    return shown
 }
 
 @Composable
-private fun BudContent(
+private fun BudButton(
     status: BudStatus?,
     marks: List<ServerMark>,
+    marksShown: Boolean,
     refreshing: Boolean,
     refreshingDescription: String?,
     marksFirst: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    val underWay = refreshing || marks.any { !it.decided }
+    val underWay = refreshing || (marksShown && marks.any { !it.decided })
     val breath = rememberBreath(running = underWay)
-    val description = if (marks.isEmpty()) refreshingDescription else stringResource(Res.string.status_bud)
-    Box {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .then(
-                    if (status != null && marks.isNotEmpty()) Modifier.clickable(role = Role.Button) {
-                        status.cardOpen = !status.cardOpen
-                    } else Modifier
-                )
-                .heightIn(min = 48.dp)
-                .widthIn(min = 48.dp)
-                .padding(horizontal = 2.dp)
-                .semantics { description?.let { contentDescription = it } },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+    val description = if (status == null) refreshingDescription else stringResource(Res.string.status_bud)
+    Box(modifier) {
+        // the touch area is the usual 48 dp; the button drawn in it is the app's usual round one (RoundIconButton):
+        // widened into a pill while it holds marks (the user, 10 Dec)
+        // a little room either side, so it doesn't touch the title or the menu even when widened into a pill
+        Box(
+            Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            // a soft pill in the first server's colour behind the bud and its marks, so they catch the eye without
-            // shouting (the user, 5 Dec); none for a refresh alone, which is no trouble
-            val pill = marks.firstOrNull()?.let { Color(it.colour).copy(alpha = PILL_ALPHA) } ?: Color.Transparent
-            // the marks pulled in on the bud's stem side leave their room at the pill's end: taken off its padding
-            val pulledIn = !marksFirst && marks.isNotEmpty()
             Row(
                 modifier = Modifier
-                    .background(pill, RoundedCornerShape(50))
-                    .padding(start = 6.dp, end = if (pulledIn) 1.dp else 6.dp, top = 4.dp, bottom = 4.dp)
-                    .animateContentSize(),
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .then(
+                        if (status != null) Modifier.cursorForHand().clickable(role = Role.Button) {
+                            status.cardOpen = !status.cardOpen
+                        } else Modifier
+                    )
+                    .heightIn(min = 40.dp)
+                    .widthIn(min = 40.dp)
+                    .padding(horizontal = 9.dp)
+                    .semantics { description?.let { contentDescription = it } },
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
             ) {
+                // the marks pulled in on the bud's stem side: the bud's drawing has more room on that side
                 val stack: @Composable () -> Unit = {
-                    if (marks.isNotEmpty()) MarkStack(marks, breath.takeIf { underWay })
+                    AnimatedVisibility(
+                        visible = marksShown && marks.isNotEmpty(),
+                        enter = expandHorizontally(expandFrom = Alignment.CenterHorizontally) + fadeIn(),
+                        exit = shrinkHorizontally(shrinkTowards = Alignment.CenterHorizontally) + fadeOut(),
+                    ) {
+                        Box(if (marksFirst) Modifier else Modifier.offset(x = (-5).dp)) {
+                            MarkStack(marks, breath.takeIf { underWay })
+                        }
+                    }
                 }
                 // beside the title the marks follow the bud; beside the menu they come before it (the user, 5 Dec)
-                // the bud's drawing leaves room either side of it already: the marks sit right against it
                 if (marksFirst) stack()
                 BreathingMark(breath = breath, size = 22.dp, contentDescription = null)
-                // the bud's drawing has more room on its stem's side: pulled in to sit as close as on the leaf's side
-                if (pulledIn) Box(Modifier.offset(x = (-5).dp)) { stack() }
+                if (!marksFirst) stack()
             }
         }
-        if (status != null) StatusCard(status, marks, expanded = status.cardOpen && marks.isNotEmpty())
+        if (status != null) StatusCard(status, if (marksShown) marks else emptyList(), expanded = status.cardOpen)
     }
 }
+
+/** The test tag on the marks beside the bud while they are shown. */
+internal const val BUD_MARKS_TAG = "bud-marks"
 
 /** Up to three marks one above the other; a fourth and more: the third place says "+N". */
 @Composable
 private fun MarkStack(marks: List<ServerMark>, breath: Breath?) {
     val drawn = if (marks.size > MOST_MARKS) marks.take(MOST_MARKS - 1) else marks
-    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.testTag(BUD_MARKS_TAG)) {
         // only a mark still being worked out breathes; a decided one stays as it is
         drawn.forEach { mark -> MarkIcon(mark, MARK_SIZE, breath.takeIf { !mark.decided }) }
         if (marks.size > MOST_MARKS) Box(Modifier.size(MARK_SIZE), contentAlignment = Alignment.Center) {
@@ -317,6 +349,7 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
         onDismissRequest = { status.cardOpen = false },
         modifier = Modifier.widthIn(max = 320.dp),
     ) {
+        if (marks.isEmpty()) NothingWrongRow(status)
         marks.forEach { mark ->
             val downloadsStandIn = mark.shown && showingDownloads
             Row(
@@ -349,6 +382,48 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
                 }) { Text(action.first) }
             }
         }
+    }
+}
+
+/**
+ * The card with no marks (the user, 10 Dec): networking is fine; or offline mode, with Go online when there's a
+ * server to go back to; or only local libraries, which need no network.
+ */
+@Composable
+private fun NothingWrongRow(status: BudStatus) {
+    val offline = status.offline.collectAsState().value
+    val canGoOnline = status.canGoOnline.collectAsState().value
+    Row(
+        Modifier.padding(start = 16.dp, end = if (offline && canGoOnline) 8.dp else 16.dp, top = 6.dp, bottom = 6.dp)
+            .heightIn(min = 40.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            when {
+                !offline -> Icons.Rounded.CheckCircle
+                canGoOnline -> Icons.Rounded.CloudOff
+                else -> Icons.Rounded.PhoneAndroid
+            },
+            contentDescription = null,
+            tint = if (offline) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            stringResource(
+                when {
+                    !offline -> Res.string.status_all_fine
+                    canGoOnline -> Res.string.status_offline_mode
+                    else -> Res.string.status_local_only
+                }
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (offline && canGoOnline) TextButton(onClick = {
+            status.cardOpen = false
+            status.goOnline()
+        }) { Text(stringResource(Res.string.offline_go_online)) }
     }
 }
 

@@ -369,6 +369,9 @@ class MainScreen(
             goOffline = vm::showOfflineOffer,
             startupOffline = vm.startupOfflineMark,
             startupOfflineSaid = vm::startupOfflineAnnounced,
+            offline = vm.isOffline,
+            canGoOnline = vm.showGoOnline,
+            goOnline = { vm.goOnline() },
         )
     }
 

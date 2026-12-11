@@ -4,6 +4,10 @@ package snd.komelia.ui.common.components
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.ui.heartbeat.ServerIssue
@@ -12,8 +16,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * When the bud opens out and folds away (the user's design, 5 Dec): a moment after a new page is put up, and only
- * once nothing has been going on for a while, keeping what it said while it folds.
+ * When the bud's marks open out and fold away (the user's design, 5 Dec): a moment after a new page is put up, and
+ * only once nothing has been going on for a while, keeping what they said while they fold. The bud's button itself is
+ * always there, and with nothing wrong its card says so (the user, 10 Dec).
  */
 @OptIn(ExperimentalTestApi::class)
 class StatusBudTimingTest {
@@ -31,6 +36,10 @@ class StatusBudTimingTest {
 
     /** How many buds with marks are on screen (none, or one opening, there or folding). */
     private fun ComposeUiTest.budsWithMarks() =
+        onAllNodesWithTag(BUD_MARKS_TAG, useUnmergedTree = true).fetchSemanticsNodes().size
+
+    /** How many bud buttons are on screen: always one, marks or not (the user, 10 Dec). */
+    private fun ComposeUiTest.buds() =
         onAllNodesWithContentDescription("What's happening with the servers", useUnmergedTree = true)
             .fetchSemanticsNodes().size
 
@@ -64,6 +73,7 @@ class StatusBudTimingTest {
         assertEquals(1, budsWithMarks(), "held, with its marks, not a bare bud")
         after(1500)
         assertEquals(0, budsWithMarks(), "folded away")
+        assertEquals(1, buds(), "the button stays")
     }
 
     @Test
@@ -87,9 +97,43 @@ class StatusBudTimingTest {
         showBud()
         // a page with nothing to say has settled once the fold-away wait has passed
         after(2000)
-        assertEquals(0, budsWithMarks(), "nothing to say: no bud")
+        assertEquals(0, budsWithMarks(), "nothing to say: no marks")
+        assertEquals(1, buds(), "but the button is there")
         marks.value = listOf(down)
         after(100)
         assertEquals(1, budsWithMarks(), "the page has settled: it opens straight away")
+    }
+
+    @Test
+    fun `with nothing wrong the bud's card says networking is fine`() = runComposeUiTest {
+        showBud()
+        after(2000)
+        onNodeWithContentDescription("What's happening with the servers").performClick()
+        after(500)
+        onNodeWithText("Networking is fine").assertExists()
+    }
+
+    @Test
+    fun `offline with a server to go back to, the card offers Go online`() = runComposeUiTest {
+        var wentOnline = false
+        val offlineStatus = BudStatus(
+            marks = marks,
+            showingDownloads = MutableStateFlow(false),
+            canGoOffline = MutableStateFlow(false),
+            tryNow = {},
+            signIn = {},
+            goOffline = {},
+            offline = MutableStateFlow(true),
+            canGoOnline = MutableStateFlow(true),
+            goOnline = { wentOnline = true },
+        )
+        mainClock.autoAdvance = false
+        setContent { StatusBud(status = offlineStatus) }
+        after(2000)
+        onNodeWithContentDescription("What's happening with the servers").performClick()
+        after(500)
+        onNodeWithText("Offline · showing your downloads").assertExists()
+        onNodeWithText("Go online").performClick()
+        assertEquals(true, wentOnline)
     }
 }

@@ -133,6 +133,9 @@
     <string name="status_details">Details</string>
     <string name="status_toast_several">Can't reach %1$d servers</string>
     <string name="status_more">+%1$d</string>
+    <string name="status_all_fine">Networking is fine</string>
+    <string name="status_offline_mode">Offline · showing your downloads</string>
+    <string name="status_local_only">Local libraries only · no network needed</string>
     <string name="server_not_answering">Not answering</string>
     <string name="server_sign_in_again">Sign in again</string>
     <string name="server_getting_list">Getting its list</string>
