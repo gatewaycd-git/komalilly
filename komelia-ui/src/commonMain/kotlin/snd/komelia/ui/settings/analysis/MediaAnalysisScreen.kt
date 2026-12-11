@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
+import snd.komelia.ui.settings.topmost
 import snd.komelia.ui.common.components.ErrorContent
 import cafe.adriel.voyager.core.screen.ScreenKey
 import snd.komelia.ui.settings.server.ServerAdminPage
@@ -32,7 +33,7 @@ class MediaAnalysisScreen(private val serverUrl: String? = null) : Screen {
     @Composable
     @OptIn(InternalVoyagerApi::class)
     override fun Content() {
-        val rootNavigator = LocalNavigator.currentOrThrow.parent ?: LocalNavigator.currentOrThrow
+        val rootNavigator = LocalNavigator.currentOrThrow.topmost
         val viewModelFactory = LocalViewModelFactory.current
 
         SettingsScreenContainer(stringResource(Res.string.settings_media_analysis_title)) {

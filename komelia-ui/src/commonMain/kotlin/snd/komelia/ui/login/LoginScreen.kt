@@ -264,13 +264,11 @@ class LoginScreen(
 /**
  * fork (the user, 6 Dec): where a sign-in lands. Home; or, when logging out of the server shown went on with another
  * one, Accounts & libraries again, where it was logged out of (landing on Home was jarring), with Settings under it.
+ * Phones and tablets: in the Settings tab (10 Dec), as if opened from the bottom bar; desktop: over the app.
  */
 internal fun screensAfterSignIn(platform: PlatformType, reopenAccounts: Boolean): List<Screen> =
     if (!reopenAccounts) listOf(MainScreen())
-    else listOf(
-        MainScreen(),
-        when (platform) {
-            MOBILE -> MobileSettingsScreen(initialSection = SettingsSection.ACCOUNT)
-            DESKTOP, WEB_KOMF -> SettingsScreen(initialSection = SettingsSection.ACCOUNT)
-        },
-    )
+    else when (platform) {
+        MOBILE -> listOf(MainScreen(MobileSettingsScreen(initialSection = SettingsSection.ACCOUNT)))
+        DESKTOP, WEB_KOMF -> listOf(MainScreen(), SettingsScreen(initialSection = SettingsSection.ACCOUNT))
+    }
