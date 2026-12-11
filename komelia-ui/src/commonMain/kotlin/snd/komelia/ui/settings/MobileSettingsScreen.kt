@@ -3,6 +3,11 @@ package snd.komelia.ui.settings
 
 import snd.komelia.ui.common.components.TITLE_ROW_PADDING
 import snd.komelia.ui.common.components.BudTitleRow
+import snd.komelia.ui.LocalWindowWidth
+import snd.komelia.ui.platform.WindowSizeClass
+import snd.komelia.ui.home.TWO_ROW_HEADER_BELOW
+import snd.komelia.ui.theme.LocalPageLayout
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
@@ -67,7 +72,7 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
     override fun Content() {
         val currentNavigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel { viewModelFactory.getSettingsNavigationViewModel(currentNavigator) }
+        val vm = rememberScreenModel { viewModelFactory.getSettingsNavigationViewModel(currentNavigator.topmost) }
         LaunchedEffect(Unit) { vm.initialize() }
         val layout = vm.layout.collectAsState().value
         val wide = windowWidthOfThisScreen() >= 720.dp
@@ -83,23 +88,36 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize()) {
                 PlatformTitleBar()
-                // fork: the bud at the right end of the title row, as on Home (the user, 10 Dec)
-                BudTitleRow(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = TITLE_ROW_PADDING),
-                    startInset = 5.dp,
-                ) {
-                    IconButton(onClick = { currentNavigator.pop() }) {
-                        Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                // fork: the bud at the right end of the title row, as on Home (the user, 10 Dec). Opened from the
+                // bottom bar, Settings is a top-level screen like Home and Browse: their title, at their margin, no
+                // back arrow and no line under it; opened from somewhere to go back to, the arrow and line stay
+                val topLevel = !currentNavigator.canPop
+                val page = LocalPageLayout.current
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val oneRow = LocalWindowWidth.current != WindowSizeClass.COMPACT && maxWidth >= TWO_ROW_HEADER_BELOW
+                    BudTitleRow(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = TITLE_ROW_PADDING),
+                        startInset = if (topLevel) page.margin else 5.dp,
+                    ) {
+                        if (!topLevel) {
+                            IconButton(onClick = { currentNavigator.pop() }) {
+                                Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                            }
+                            Spacer(Modifier.width(10.dp))
+                        }
+                        Text(
+                            stringResource(Res.string.settings_mobile_title),
+                            style = when {
+                                !topLevel -> MaterialTheme.typography.titleLarge
+                                oneRow -> MaterialTheme.typography.headlineMedium
+                                else -> MaterialTheme.typography.headlineSmall
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        stringResource(Res.string.settings_mobile_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
-                HorizontalDivider()
+                if (!topLevel) HorizontalDivider()
 
                 if (!wide) {
                     SettingsHubForLayout(

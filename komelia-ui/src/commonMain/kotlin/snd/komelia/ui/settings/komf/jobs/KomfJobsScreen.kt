@@ -1,5 +1,6 @@
 package snd.komelia.ui.settings.komf.jobs
 
+import snd.komelia.ui.settings.topmost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +25,7 @@ class KomfJobsScreen(private val enableSeriesResolution: Boolean = true) : Scree
     @OptIn(InternalVoyagerApi::class)
     @Composable
     override fun Content() {
-        val rootNavigator = LocalNavigator.currentOrThrow.parent ?: LocalNavigator.currentOrThrow
+        val rootNavigator = LocalNavigator.currentOrThrow.topmost
         val viewModelFactory = LocalViewModelFactory.current
         val vm = rememberScreenModel { viewModelFactory.getKomfJobsViewModel() }
         LaunchedEffect(Unit) { vm.initialize() }

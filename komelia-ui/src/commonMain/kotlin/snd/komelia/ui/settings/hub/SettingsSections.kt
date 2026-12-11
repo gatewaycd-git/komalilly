@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import snd.komelia.ui.settings.topmost
 import androidx.compose.runtime.saveable.rememberSaveable
 import cafe.adriel.voyager.core.annotation.InternalVoyagerApi
 import snd.komelia.ui.settings.offline.downloads.KeepNextDownloader
@@ -81,7 +82,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun Screen.rememberSettingsVm(): SettingsNavigationViewModel {
     val navigator = LocalNavigator.currentOrThrow
-    val root = remember(navigator) { generateSequence(navigator) { it.parent }.last() }
+    val root = remember(navigator) { navigator.topmost }
     val factory = LocalViewModelFactory.current
     return rememberScreenModel { factory.getSettingsNavigationViewModel(root) }
 }

@@ -109,7 +109,7 @@ import androidx.compose.animation.shrinkHorizontally
 import kotlinx.coroutines.flow.first
 
 class MainScreen(
-    private val defaultScreen: Screen = HomeScreen()
+    internal val defaultScreen: Screen = HomeScreen()
 ) : Screen {
 
     @Composable
@@ -446,8 +446,13 @@ class MainScreen(
             NavItem(
                 text = stringResource(Res.string.navbar_settings),
                 icon = Icons.Default.Settings,
-                onClick = { navigator.parent?.push(MobileSettingsScreen()) },
-                isSelected = navigator.lastItem is SettingsScreen,
+                // fork (10 Dec): a tab like Home and Browse, opened inside the app with the bottom bar still there
+                // (it used to cover the whole app, with only a back arrow out); its pages open on top as Home's do
+                onClick = {
+                    val rootSettings = navigator.lastItem is MobileSettingsScreen && !navigator.canPop
+                    if (!rootSettings) navigator.replaceAll(MobileSettingsScreen())
+                },
+                isSelected = navigator.lastItem is SettingsScreen || navigator.lastItem is MobileSettingsScreen,
             )
         )
     }

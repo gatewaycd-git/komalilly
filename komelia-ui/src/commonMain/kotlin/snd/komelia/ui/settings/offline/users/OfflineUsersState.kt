@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.users
 
+import snd.komelia.ui.settings.topmost
 import cafe.adriel.voyager.navigator.Navigator
 import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.CoroutineScope
@@ -82,8 +83,7 @@ class OfflineUsersState(
         openLogin = {
             authState.reset()
             navigator.value?.let { navigator ->
-                val rootNavigator = navigator.parent ?: navigator
-                rootNavigator.replaceAll(LoginScreen())
+                navigator.topmost.replaceAll(LoginScreen())
             }
         },
     )
@@ -112,8 +112,7 @@ class OfflineUsersState(
 
             authState.reset()
             navigator.value?.let { navigator ->
-                val rootNavigator = navigator.parent ?: navigator
-                rootNavigator.replaceAll(LoginScreen())
+                navigator.topmost.replaceAll(LoginScreen())
             }
         }
     }

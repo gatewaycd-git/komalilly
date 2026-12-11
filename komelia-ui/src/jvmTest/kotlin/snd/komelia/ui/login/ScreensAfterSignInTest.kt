@@ -19,12 +19,12 @@ class ScreensAfterSignInTest {
     }
 
     @Test
-    fun `after logging out on a phone Settings is open again, under Home`() {
+    fun `after logging out on a phone the Settings tab is open again`() {
         val screens = screensAfterSignIn(PlatformType.MOBILE, reopenAccounts = true)
 
-        assertEquals(2, screens.size)
-        assertIs<MainScreen>(screens[0])
-        assertIs<MobileSettingsScreen>(screens[1])
+        // Settings is a tab inside the app (10 Dec): it opens there, with the bottom bar, not over it
+        val main = assertIs<MainScreen>(screens.single())
+        assertIs<MobileSettingsScreen>(main.defaultScreen)
     }
 
     @Test

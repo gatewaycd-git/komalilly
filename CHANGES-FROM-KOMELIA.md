@@ -12,6 +12,15 @@ automated tests, they are named. These are the changes made leading up to versio
   sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
   mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
   network needed". The bud is drawn optically centred in its circle.
+- **Settings is a tab like Home and Browse on phones and tablets** (`MainScreen`, `MobileSettingsScreen`,
+  `screensAfterSignIn`, `Navigator.topmost`; test `ScreensAfterSignInTest`). The bottom bar's Settings used to open over
+  the whole app, with a back arrow as the only way out, a smaller title and a line under it. It now opens inside the
+  app with the bottom bar still there, Home's title and margin, no arrow and no line; its pages open on top with their
+  own back arrow, as a series does over Home. Opened from elsewhere (a notice that opens one section), it is still a
+  page over the app with its arrow. A sign-in that goes back to Accounts & libraries lands in the tab. The pages that
+  open the sign-in screen or a book from Settings now find the app's outer screen however deep they are (one step up
+  was no longer it in a tablet's two panes, which would have nested the app inside itself). Appearance and the other
+  pages are unchanged.
 - **Home's and Browse's titles are a size up on wide screens** (`HomeContent`, `LibraryScreen`): where the header
   is one row (840 dp and wider: a tablet on its side, a desktop window), the title is 28 sp instead of 24, so it holds
   its own across the width. The row keeps its height, so the bud stays in its place; phones are unchanged.
