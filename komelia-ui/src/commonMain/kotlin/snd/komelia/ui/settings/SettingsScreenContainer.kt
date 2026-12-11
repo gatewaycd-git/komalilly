@@ -143,7 +143,7 @@ private fun MobileContainer(
 
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             // fork: a page under Settings: the bud at the right end, where the other pages have their menu
-            StatusBud(marksFirst = true)
+            StatusBud(besideMenu = true)
         }
 
         HorizontalDivider()

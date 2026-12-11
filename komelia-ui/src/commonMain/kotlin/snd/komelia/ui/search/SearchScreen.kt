@@ -119,7 +119,7 @@ class SearchScreen(
                 modifier = Modifier.weight(1f).focusRequester(focusRequester)
             )
             // fork: the bud and its marks at the right end, as on the other pages under the top level (the user, 5 Dec)
-            StatusBud(marksFirst = true)
+            StatusBud(besideMenu = true)
         }
         LaunchedEffect(Unit) {
             // only on a fresh search; coming back to existing results shouldn't pop up the keyboard

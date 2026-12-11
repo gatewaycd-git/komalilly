@@ -2,6 +2,18 @@
 package snd.komelia.ui.common.components
 
 import androidx.compose.animation.AnimatedVisibility
+import snd.komelia.ui.platform.reducedMotion
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.expandHorizontally
@@ -102,8 +114,28 @@ private const val OPEN_ON_NEW_PAGE_AFTER_MS = 350L
 /** How long nothing must be going on before the bud folds away. */
 private const val FOLD_AWAY_AFTER_MS = 1500L
 
-/** A mark beside the bud, its edge included: the mockup's size (about 9 dp drawn), the user's design. */
-private val MARK_SIZE = 10.dp
+/** The bud's button: as big as the app's other round buttons (RoundIconButton). */
+private val BUTTON_SIZE = 40.dp
+
+/** The same gap between a screen's title and the bud on every screen. */
+private val TITLE_GAP = 12.dp
+
+/** The bud's drawing moved to look centred in its circle (measured on screen: its leaf weighs it left and low). */
+private val BUD_NUDGE_X = 2.5.dp
+private val BUD_NUDGE_Y = (-1.5).dp
+
+/** The ring in the servers' colours while something is wrong, and the gap between its parts. */
+private val RING_WIDTH = 2.5.dp
+private const val RING_GAP_DEGREES = 16f
+private const val RING_FADE_MILLIS = 400
+
+/** How strongly the button's face takes the first server's colour while something is wrong. */
+private const val WASH = 0.14f
+
+/** The ping going out from the button when a server gets a new issue: how long, how far, how strong. */
+private const val PING_MILLIS = 900
+private val PING_REACH = 6.dp
+private const val PING_ALPHA = 0.7f
 
 /** How long the message for a newly decided server stays (the user: it goes by itself, like any toast). */
 private const val MESSAGE_MILLIS = 5_000L
@@ -176,7 +208,7 @@ fun StatusBud(
     modifier: Modifier = Modifier,
     refreshing: Boolean = false,
     refreshingDescription: String? = null,
-    marksFirst: Boolean = false,
+    besideMenu: Boolean = false,
     status: BudStatus? = currentBudStatus(),
 ) {
     val root = LocalRootBudStatus.current
@@ -196,17 +228,17 @@ fun StatusBud(
     val lastMarks = remember { arrayOf(marks) }
     if (marks.isNotEmpty()) lastMarks[0] = marks
     if (status != null) {
-        BudButton(status, lastMarks[0], marksShown, refreshing, refreshingDescription, marksFirst, modifier)
+        BudButton(status, lastMarks[0], marksShown, refreshing, refreshingDescription, besideMenu, modifier)
         return
     }
     // no app status: the bud only says the screen's own work is under way, opening out and folding away
     AnimatedVisibility(
         visible = rememberSettled(refreshing),
         modifier = modifier,
-        enter = expandHorizontally(expandFrom = if (marksFirst) Alignment.End else Alignment.Start) + fadeIn(),
-        exit = shrinkHorizontally(shrinkTowards = if (marksFirst) Alignment.End else Alignment.Start) + fadeOut(),
+        enter = expandHorizontally(expandFrom = if (besideMenu) Alignment.End else Alignment.Start) + fadeIn(),
+        exit = shrinkHorizontally(shrinkTowards = if (besideMenu) Alignment.End else Alignment.Start) + fadeOut(),
     ) {
-        BudButton(null, emptyList(), false, refreshing, refreshingDescription, marksFirst)
+        BudButton(null, emptyList(), false, refreshing, refreshingDescription, besideMenu)
     }
 }
 
@@ -236,79 +268,123 @@ private fun BudButton(
     marksShown: Boolean,
     refreshing: Boolean,
     refreshingDescription: String?,
-    marksFirst: Boolean,
+    besideMenu: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val underWay = refreshing || (marksShown && marks.any { !it.decided })
+    val trouble = if (marksShown) marks else emptyList()
+    val underWay = refreshing || trouble.any { !it.decided }
     val breath = rememberBreath(running = underWay)
     val description = if (status == null) refreshingDescription else stringResource(Res.string.status_bud)
-    Box(modifier) {
-        // the touch area is the usual 48 dp; the button drawn in it is the app's usual round one (RoundIconButton):
-        // widened into a pill while it holds marks (the user, 10 Dec)
-        // a little room either side, so it doesn't touch the title or the menu even when widened into a pill
-        Box(
-            Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Row(
+    // the ring takes the servers' colours and gives them back slowly, rather than switching at once
+    val troubleShown by animateFloatAsState(if (trouble.isNotEmpty()) 1f else 0f, tween(RING_FADE_MILLIS))
+    val lastTrouble = remember { arrayOf(trouble) }
+    if (trouble.isNotEmpty()) lastTrouble[0] = trouble
+    val ring = lastTrouble[0].take(MOST_MARKS)
+    val ping = rememberPing(trouble)
+    val base = MaterialTheme.colorScheme.surfaceContainerLow
+    val outline = MaterialTheme.colorScheme.outline
+    // beside a title it keeps the same gap from the title on every screen; beside the menu it sits in the row of icons
+    Box(modifier.padding(start = if (besideMenu) 4.dp else TITLE_GAP, end = 4.dp)) {
+        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+            Box(
                 modifier = Modifier
+                    .size(BUTTON_SIZE)
+                    .drawBehind {
+                        drawBudRing(base, outline, ring, troubleShown, breath.level, ping.value)
+                    }
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow, CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                     .then(
                         if (status != null) Modifier.cursorForHand().clickable(role = Role.Button) {
                             status.cardOpen = !status.cardOpen
                         } else Modifier
                     )
-                    .heightIn(min = 40.dp)
-                    .widthIn(min = 40.dp)
-                    .padding(horizontal = 9.dp)
+                    .then(if (trouble.isNotEmpty()) Modifier.testTag(BUD_TROUBLE_TAG) else Modifier)
                     .semantics { description?.let { contentDescription = it } },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+                contentAlignment = Alignment.Center,
             ) {
-                // the marks pulled in on the bud's stem side: the bud's drawing has more room on that side
-                val stack: @Composable () -> Unit = {
-                    AnimatedVisibility(
-                        visible = marksShown && marks.isNotEmpty(),
-                        enter = expandHorizontally(expandFrom = Alignment.CenterHorizontally) + fadeIn(),
-                        exit = shrinkHorizontally(shrinkTowards = Alignment.CenterHorizontally) + fadeOut(),
-                    ) {
-                        Box(if (marksFirst) Modifier else Modifier.offset(x = (-5).dp)) {
-                            MarkStack(marks, breath.takeIf { underWay })
-                        }
-                    }
-                }
-                // beside the title the marks follow the bud; beside the menu they come before it (the user, 5 Dec)
-                if (marksFirst) stack()
-                BreathingMark(breath = breath, size = 22.dp, contentDescription = null)
-                if (!marksFirst) stack()
+                // the bud's drawing has its leaf to one side and its weight low: nudged to look centred in the circle
+                BreathingMark(
+                    breath = breath,
+                    size = 22.dp,
+                    contentDescription = null,
+                    modifier = Modifier.offset(x = BUD_NUDGE_X, y = BUD_NUDGE_Y),
+                )
             }
         }
-        if (status != null) StatusCard(status, if (marksShown) marks else emptyList(), expanded = status.cardOpen)
+        if (status != null) StatusCard(status, trouble, expanded = status.cardOpen)
     }
 }
 
-/** The test tag on the marks beside the bud while they are shown. */
-internal const val BUD_MARKS_TAG = "bud-marks"
+/** The test tag on the bud's button while its ring says something is wrong. */
+internal const val BUD_TROUBLE_TAG = "bud-trouble"
 
-/** Up to three marks one above the other; a fourth and more: the third place says "+N". */
+/**
+ * A ping, 0 to 1, run once each time a server gets a new issue: a soft ring going out from the button and fading, so
+ * the change catches the eye (the user, 10 Dec: subtle yet obvious). Not with the device asking for no animations.
+ */
 @Composable
-private fun MarkStack(marks: List<ServerMark>, breath: Breath?) {
-    val drawn = if (marks.size > MOST_MARKS) marks.take(MOST_MARKS - 1) else marks
-    Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.testTag(BUD_MARKS_TAG)) {
-        // only a mark still being worked out breathes; a decided one stays as it is
-        drawn.forEach { mark -> MarkIcon(mark, MARK_SIZE, breath.takeIf { !mark.decided }) }
-        if (marks.size > MOST_MARKS) Box(Modifier.size(MARK_SIZE), contentAlignment = Alignment.Center) {
-            Text(
-                stringResource(Res.string.status_more, marks.size - drawn.size),
-                fontSize = 8.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                softWrap = false,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun rememberPing(trouble: List<ServerMark>): Animatable<Float, AnimationVector1D> {
+    val ping = remember { Animatable(0f) }
+    val still = reducedMotion()
+    val issues = trouble.map { it.url to it.issue }.toSet()
+    val seen = remember { arrayOf(emptySet<Pair<String, ServerIssue>>()) }
+    LaunchedEffect(issues) {
+        val added = issues - seen[0]
+        seen[0] = issues
+        if (added.isEmpty() || still) return@LaunchedEffect
+        try {
+            ping.snapTo(0f)
+            ping.animateTo(1f, tween(PING_MILLIS, easing = LinearOutSlowInEasing))
+        } finally {
+            ping.snapTo(0f)
         }
+    }
+    return ping
+}
+
+/**
+ * The button's face and ring. Nothing wrong: the usual round button (a thin outline). Something wrong: a thicker ring
+ * in the server's colour, one part for each server (up to three), and a faint wash of the first one's colour inside;
+ * a part for a server still being asked breathes brighter. [shown] fades between the two; [ping] draws the ping.
+ */
+private fun DrawScope.drawBudRing(
+    base: Color,
+    outline: Color,
+    ring: List<ServerMark>,
+    shown: Float,
+    breath: Float,
+    ping: Float,
+) {
+    val radius = size.minDimension / 2
+    val first = ring.firstOrNull()?.let { Color(it.colour) }
+    drawCircle(if (first != null) lerp(base, first, WASH * shown) else base)
+    if (shown < 1f) {
+        val line = 1.dp.toPx()
+        drawCircle(outline.copy(alpha = outline.alpha * (1f - shown)), radius - line / 2, style = Stroke(line))
+    }
+    if (shown > 0f && ring.isNotEmpty()) {
+        val width = RING_WIDTH.toPx()
+        val inset = Offset(width / 2, width / 2)
+        val arcSize = Size(size.width - width, size.height - width)
+        val part = 360f / ring.size
+        val gap = if (ring.size > 1) RING_GAP_DEGREES else 0f
+        ring.forEachIndexed { i, mark ->
+            val colour = Color(mark.colour)
+            val start = -90f + i * part + gap / 2
+            val stroke = Stroke(width, cap = if (gap > 0f) StrokeCap.Round else StrokeCap.Butt)
+            drawArc(colour.copy(alpha = shown), start, part - gap, false, inset, arcSize, style = stroke)
+            if (!mark.decided) {
+                val lighter = lerp(colour, Color.White, BREATH_LIGHTER)
+                drawArc(lighter.copy(alpha = shown * breath), start, part - gap, false, inset, arcSize, style = stroke)
+            }
+        }
+    }
+    if (first != null && ping > 0f && ping < 1f) {
+        drawCircle(
+            first.copy(alpha = (1f - ping) * PING_ALPHA),
+            radius = radius + PING_REACH.toPx() * ping,
+            style = Stroke(RING_WIDTH.toPx() * (1f - ping) + 0.5.dp.toPx()),
+        )
     }
 }
 

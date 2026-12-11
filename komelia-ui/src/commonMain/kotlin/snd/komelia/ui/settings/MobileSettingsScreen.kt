@@ -88,9 +88,15 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
                     IconButton(onClick = { currentNavigator.pop() }) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
-                    Text(stringResource(Res.string.settings_mobile_title), style = MaterialTheme.typography.titleLarge)
-                    // fork: the bud and its marks beside the title, as on Home (the user, 5 Dec)
-                    StatusBud()
+                    // fork: the bud beside the title, as on Home (the user, 5 Dec); in a row of its own, so the gap
+                    // from the title is the bud's own, the same on every screen
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(Res.string.settings_mobile_title),
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        StatusBud()
+                    }
                 }
                 HorizontalDivider()
 

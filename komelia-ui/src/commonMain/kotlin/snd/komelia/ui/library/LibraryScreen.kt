@@ -627,9 +627,8 @@ fun LibraryToolBar(
                 stringResource(Res.string.browse_title),
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
-                modifier = Modifier.padding(end = 4.dp),
             )
-            // fork: the bud and its marks beside the title, as on Home (the user, 5 Dec)
+            // fork: the bud beside the title, as on Home (the user, 5 Dec); it keeps its own gap from the title
             StatusBud()
             Spacer(Modifier.width(12.dp))
         }

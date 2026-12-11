@@ -6,10 +6,13 @@ automated tests, they are named. These are the changes made leading up to versio
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
 - **The bud is always on the top bar, in a round button** (`StatusBud`, test `StatusBudTimingTest`). It looks like
-  the app's other round buttons (Download, Find details) and widens into a pill while it holds server marks; the marks
-  still open out and fold away as before. Tapped with nothing wrong, its card says "Networking is fine"; in offline
-  mode it says "Offline · showing your downloads" with Go online, and with only local libraries "Local libraries
-  only · no network needed". The soft server-coloured pill behind the marks is gone: the button is the usual one.
+  the app's other round buttons (Download, Find details). The server marks moved into its card; the button itself says
+  something is wrong with its ring: thicker and in the server's colour (one part per server, up to three), with a faint
+  wash of that colour inside. A part for a server still being asked breathes; a decided one holds still; a new issue
+  sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
+  mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
+  network needed". It keeps the same gap from the title on every screen, and the bud is drawn optically centred in
+  its circle.
 - **Appearance's sample badges are pictures, not buttons** (`QuickReadBadgeSample`): the sample read badge, in the
   badge list (also when set to Off) and on the preview covers, could be tapped and rippled. On real covers a badge set
   to Off isn't drawn at all, so it can't be tapped. The preview's sample covers have a card of their own, so a book

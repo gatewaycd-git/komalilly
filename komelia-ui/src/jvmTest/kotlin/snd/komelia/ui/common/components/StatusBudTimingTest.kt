@@ -36,7 +36,7 @@ class StatusBudTimingTest {
 
     /** How many buds with marks are on screen (none, or one opening, there or folding). */
     private fun ComposeUiTest.budsWithMarks() =
-        onAllNodesWithTag(BUD_MARKS_TAG, useUnmergedTree = true).fetchSemanticsNodes().size
+        onAllNodesWithTag(BUD_TROUBLE_TAG, useUnmergedTree = true).fetchSemanticsNodes().size
 
     /** How many bud buttons are on screen: always one, marks or not (the user, 10 Dec). */
     private fun ComposeUiTest.buds() =
