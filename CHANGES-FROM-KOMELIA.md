@@ -45,6 +45,12 @@ automated tests, they are named. These are the changes made leading up to versio
 - **A slow server is waited for in combined collections and read lists** (`RoutingListsApi`). Each server had 8 s;
   at a 1.5 s round trip a big library's answer took longer and the server was left out without a word. Servers
   that are down are left out before asking, so now one that answers gets as long as a connection waits (30 s).
+- **A server signed out of is never connected to again by work already under way** (`ServerConnections`; test
+  `aServerReadAsSignedInJustBeforeTheSignOutIsNotConnectedToAgain`). A download or list that had looked up its
+  book's server just before the sign-out still read it as signed in, and quietly opened a new connection to it,
+  which nothing closed: the signed-out server went on being asked, and its library copied, until the app was closed.
+  Whether a server is signed in is now checked at the moment a connection is made, and again once it is added.
+  Found by CI (run 232).
 - **Signing out of a server while one of its books downloads leaves only its downloads** (`BookDownloadService`,
   `SavedServers.forgetIfSignedOutSince`; test `aDownloadFinishingAfterTheLogOutLeavesOnlyItsOwnBook`). A download
   that finished after the sign-out wrote its series' other books back as "not downloaded", after the sign-out had

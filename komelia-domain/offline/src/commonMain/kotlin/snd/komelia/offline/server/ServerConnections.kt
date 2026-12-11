@@ -139,9 +139,29 @@ class ServerConnections(
      */
     private fun ofOrNull(owner: OfflineMediaServer?): ServerConnection? = when {
         owner == null -> shown()
-        owner.signedIn -> connection(owner.url)
         owner.url == shownUrl.value -> shown()
+        // fork (10 Dec): [owner] may have been read just before a sign-out; whether it is signed in NOW decides
+        owner.signedIn -> wantedConnection(owner.url)
         else -> null
+    }
+
+    /** Whether the server at [url] is to be connected to now: the one shown, or one signed in to. */
+    private fun isWanted(url: String): Boolean =
+        url == shownUrl.value || savedServers.value.any { it.url == url && it.signedIn }
+
+    /**
+     * fork (10 Dec, CI run 232): the connection of a server signed in to, or null when it no longer is. A download
+     * that had read its server as signed in just before the sign-out used to start a new connection here, which
+     * nothing closed (that is only done when the server list changes): the signed-out server was then asked, and its
+     * library copied, until the app was closed. Checked again once added, for a sign-out at that very moment.
+     */
+    private fun wantedConnection(url: String): ServerConnection? {
+        if (!isWanted(url)) return null
+        val kept = connection(url)
+        if (isWanted(url)) return kept
+        connections.update { if (it[url] === kept) it - url else it }
+        kept.close()
+        return null
     }
 
     /** The app is back in front: every server is asked now. */

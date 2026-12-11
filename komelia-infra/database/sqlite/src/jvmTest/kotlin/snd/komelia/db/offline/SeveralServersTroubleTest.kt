@@ -6,6 +6,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import snd.komelia.offline.server.ItemOwnerRepository
+import snd.komelia.offline.server.ItemOwners
+import snd.komelia.offline.server.ServerConnections
+import snd.komelia.offline.server.SignedOutServerException
+import snd.komelia.offline.server.model.OfflineMediaServerId
 import snd.komelia.offline.server.ServerConnection.Status
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
@@ -201,6 +213,49 @@ class SeveralServersTroubleTest : TwoServersTest() {
         // the user, 6 Dec: logging out forgets all of it but its downloads; whatever finished downloading stays
         val left = (1..4).mapNotNull { repos.bookRepository.find(KomgaBookId("friend-b$it")) }
         assertTrue(left.all { it.fileDownloaded }, "only downloads are left: ${left.map { it.id.value }}")
+    }
+
+    // CI run 232: a book's server read as signed in just before the sign-out started a new connection to it, which
+    // nothing closed: the signed-out server went on being asked, and its library copied, until the app was closed
+    @Test
+    fun aServerReadAsSignedInJustBeforeTheSignOutIsNotConnectedToAgain() = runBlocking<Unit> {
+        bothReady()
+        val asked = CompletableDeferred<Unit>()
+        val answer = CompletableDeferred<Unit>()
+        // the owner is looked up before the sign-out and answered after it
+        val slow = object : ItemOwnerRepository by repos.itemOwnerRepository {
+            override suspend fun serverOfBook(id: KomgaBookId): OfflineMediaServerId? {
+                val found = repos.itemOwnerRepository.serverOfBook(id)
+                asked.complete(Unit)
+                answer.await()
+                return found
+            }
+        }
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        try {
+            val saved = env.offline.savedServers!!.all
+            val made = ServerConnections(
+                savedServers = saved,
+                owners = ItemOwners(slow, saved) { null },
+                shownUrl = env.serverUrl,
+                // the app's own connections (starting one again does nothing)
+                create = { url -> connections.all.value[url] ?: connections.shown() },
+                scope = scope,
+            )
+            env.eventually("both connected") { friend.url in made.all.value }
+            val lookup = async { runCatching { made.ofBook(KomgaBookId("friend-b1")) } }
+            asked.await()
+
+            env.offline.savedServers!!.signedOut(friend.url)
+            env.eventually("its connection ended") { friend.url !in made.all.value }
+            answer.complete(Unit)
+
+            assertIs<SignedOutServerException>(lookup.await().exceptionOrNull())
+            delay(300)
+            assertFalse(friend.url in made.all.value, "connected to again")
+        } finally {
+            scope.cancel()
+        }
     }
 
     // CI run 227: the sign-out's forgetting ran while a book was still downloading; the download then wrote its
