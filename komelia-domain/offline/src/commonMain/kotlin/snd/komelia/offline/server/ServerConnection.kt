@@ -155,6 +155,13 @@ class ServerConnection(
     val user: StateFlow<KomgaUser?> = mutableUser.asStateFlow()
     val status: StateFlow<Status> = mutableStatus.asStateFlow()
 
+    /** fork (10 Dec): it answers its checks, but slowly ([SlowAnswers]); said only while it isn't shown. */
+    private val slowAnswers = SlowAnswers()
+    private val mutableSlow = MutableStateFlow(false)
+    val slow: Flow<Boolean> = combine(shownUrl, mutableSlow, status) { shown, slow, status ->
+        shown != url && slow && status == Status.ONLINE
+    }.distinctUntilChanged()
+
     val trouble: Flow<Trouble?> = flow {
         emitAll(
             combine(shownUrl, status, copySync.progress) { shown, status, copying ->
@@ -295,6 +302,10 @@ class ServerConnection(
     private suspend fun ask(): Answer {
         val started = TimeSource.Monotonic.markNow()
         val firstAnswer = withTimeoutOrNull(timings.answerWithin) { askOnce() }
+        val firstTook = started.elapsedNow().inWholeMilliseconds
+        if (firstAnswer !is Answer.SignedIn) slowAnswers.noAnswer()
+        else if (slowAnswers.answered(firstTook)) logger.info { "$url answers slowly ($firstTook ms)" }
+        mutableSlow.value = slowAnswers.slow
         val answer = firstAnswer ?: run {
             logger.info { "$url gave no answer within ${timings.answerWithin}; asking once more on a new connection" }
             dropIdleConnections()

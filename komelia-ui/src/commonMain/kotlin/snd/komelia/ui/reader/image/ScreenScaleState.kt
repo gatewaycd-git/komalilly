@@ -83,7 +83,7 @@ class ScreenScaleState {
             width = targetSize.width,
             height = targetSize.height
         )
-        zoomLimits.value = (scaleForFullVisibility() / scaleFor100PercentZoom())..zoomLimits.value.endInclusive
+        updateLowestZoom()
         if (zoom != null) this.zoom.value = zoom
 
         applyLimits()
@@ -101,7 +101,22 @@ class ScreenScaleState {
         limitTargetInsideArea(areaSize.value, targetSize, zoom)
     }
 
+    /**
+     * fork (10 Dec): the lowest zoom, the one that shows the whole page. With no size yet (a page loaded before the
+     * screen is measured, or an empty page) the sum is 0 / 0, and the limits it gave made the zoom fail with an error
+     * that ends the app: the old limits are kept then.
+     */
+    private fun updateLowestZoom() {
+        val fullyVisible = scaleForFullVisibility() / scaleFor100PercentZoom()
+        val most = zoomLimits.value.endInclusive
+        if (fullyVisible.isFinite() && fullyVisible <= most) zoomLimits.value = fullyVisible..most
+    }
+
     private fun applyLimits() {
+        // fork (10 Dec): nothing to fit yet (no screen size, or a page of no size): see [updateLowestZoom]
+        val noArea = areaSize.value.width <= 0 || areaSize.value.height <= 0
+        val noPage = targetSize.value.width <= 0f || targetSize.value.height <= 0f
+        if (noArea || noPage) return
         zoom.value = zoom.value.coerceIn(zoomLimits.value)
         val scale = zoomToScale(zoom.value)
         offsetXLimits.update { offsetLimits(targetSize.value.width * scale, areaSize.value.width.toFloat()) }
@@ -279,7 +294,7 @@ class ScreenScaleState {
                 width = other.targetSize.value.width,
                 height = other.targetSize.value.height
             )
-            zoomLimits.value = (scaleForFullVisibility() / scaleFor100PercentZoom())..zoomLimits.value.endInclusive
+            updateLowestZoom()
             this.zoom.value = other.zoom.value
         }
         applyLimits()

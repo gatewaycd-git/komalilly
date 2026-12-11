@@ -12,6 +12,21 @@ automated tests, they are named. These are the changes made leading up to versio
   sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
   mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
   network needed". The bud is drawn optically centred in its circle.
+- **A slow server shows on the bud** (`SlowAnswers`, `ServerHeartbeat`, `ServerConnection`, `ServerMarks`). A server
+  whose checks take 3 s or more twice in a row counts as slow until one comes back within 1.5 s; one that doesn't
+  answer is down, not slow. On the button that's only its colour on the ring, breathing (no icon and no ping, the
+  user's rule: the button shows colour and breathing; icons are for the card). Tapped, the card has its hourglass mark
+  and "Poppy is answering slowly · Pages and covers may take longer to come", with Check again. Every signed-in server
+  is measured: the one shown by its heartbeat, the others by their once-a-minute checks.
+- **Streamed books load 2 pages ahead** (`ReaderState.preloadAhead`), not 1, so a quick second tap finds its page
+  there; downloaded books still load 4. The setting's description says so.
+- **Find details: a library run can save covers too** (`FindDetailsRunViewModel`, `FindDetailsRun`). "Their covers
+  too" when starting a run (off by default); Undo puts the old covers back, as for one series. A cover the site can't
+  give is left out and said after the save; the rest of that series is still saved. A run kept from before has none.
+- **The reader's zoom can't fail before the screen has a size** (`ScreenScaleState`). A page that finished loading
+  before the screen was measured, or a page of no size, made the zoom sums 0 / 0, and the error they caused would have
+  ended the app; the limits now wait for a real size. Found by the page-turn test, which runs the reader without a
+  screen.
 - **Turning a page no longer starts the downloads over** (`PagedReaderState`, `PanelsReaderState`). Reading a book
   streamed from a server, every page turn stopped every page still downloading, the page turned to among them, which
   then started again from nothing: each tap made while a page was loading reset the wait, so a couple of quick taps on

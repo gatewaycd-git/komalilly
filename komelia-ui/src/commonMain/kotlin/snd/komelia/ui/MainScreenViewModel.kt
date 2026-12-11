@@ -193,10 +193,10 @@ class MainScreenViewModel(
     val serverMarks: StateFlow<List<ServerMark>> = combine(
         this.serverUrl,
         serverHeartbeat?.state ?: flowOf(null),
-        serverTroubles,
+        combine(serverTroubles, serverConnections?.slowServers ?: flowOf(emptySet())) { t, s -> t to s },
         savedServerStates,
         offlineSettingsRepository?.getOfflineMode() ?: flowOf(false),
-    ) { shown, state, others, saved, offline -> serverMarks(shown, state, others, saved, offline) }
+    ) { shown, state, (others, slow), saved, offline -> serverMarks(shown, state, others, saved, offline, slow) }
         .distinctUntilChanged()
         .stateIn(screenModelScope, SharingStarted.Eagerly, emptyList())
 

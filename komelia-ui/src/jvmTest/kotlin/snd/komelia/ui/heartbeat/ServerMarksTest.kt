@@ -44,6 +44,30 @@ class ServerMarksTest {
     }
 
     @Test
+    fun aSlowServerBreathesAndIsNotAnUnreachableOne() {
+        val mark = marks(HeartbeatState(serverReachable = true, slow = true)).single()
+        assertEquals(ServerIssue.SLOW, mark.issue)
+        assertTrue(mark.breathes, "its colour breathes on the ring")
+        assertEquals(emptyList(), newlyUnreachable(emptyList(), listOf(mark)), "no message rises for it")
+    }
+
+    @Test
+    fun anotherServerAnsweringSlowlyBreathesUnlessItHasWorseTrouble() {
+        val marks = serverMarks(
+            heather.url, HeartbeatState(), mapOf(iris.url to Trouble.NOT_ANSWERING), saved, false,
+            slowOthers = setOf(mint.url, iris.url),
+        )
+        val expected = listOf("Iris" to ServerIssue.UNREACHABLE, "Mint" to ServerIssue.SLOW)
+        assertEquals(expected, marks.map { it.name to it.issue })
+        assertTrue(marks.last().breathes)
+    }
+
+    @Test
+    fun retryingWinsOverSlow() {
+        assertEquals(ServerIssue.RETRYING, marks(HeartbeatState(reconnecting = true, slow = true)).single().issue)
+    }
+
+    @Test
     fun aSignInTurnedDownWinsOverDown() {
         assertEquals(ServerIssue.SIGN_IN, marks(HeartbeatState(signInNeeded = true, serverDown = true)).single().issue)
     }

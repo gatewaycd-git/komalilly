@@ -38,11 +38,15 @@ class ServerHeartbeatTest {
     /** fork: only the next ping hangs (a kept-alive connection the network dropped); the one after it answers. */
     private var hangOnce = false
     private var idleConnectionDrops = 0
+
+    /** fork: how long the fake server takes to answer, in seconds. */
+    private var answerSeconds = 0
     private var pings = 0
 
     private fun TestScope.heartbeat() = ServerHeartbeat(
         ping = {
             pings++
+            if (answerSeconds > 0) kotlinx.coroutines.delay(answerSeconds.seconds)
             if (hang) awaitCancellation()
             if (hangOnce) {
                 hangOnce = false
@@ -74,6 +78,36 @@ class ServerHeartbeatTest {
     fun answeringServerIsReportedReachable() = runTest {
         val heartbeat = started()
         assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value)
+    }
+
+    @Test
+    fun aServerThatAnswersSlowlyTwiceInARowIsSlowUntilItAnswersQuickly() = runTest {
+        answerSeconds = 4
+        val heartbeat = started()
+        wait(4)
+        assertFalse(heartbeat.state.value.slow, "one slow answer can be a hiccup")
+        wait(14) // the next check 10 s later, 4 s to answer
+        assertTrue(heartbeat.state.value.slow)
+        assertEquals(true, heartbeat.state.value.serverReachable)
+        answerSeconds = 2 // between quick and slow: stays as it was
+        wait(12)
+        assertTrue(heartbeat.state.value.slow)
+        answerSeconds = 0
+        wait(10)
+        assertFalse(heartbeat.state.value.slow)
+    }
+
+    @Test
+    fun aServerThatStopsAnsweringIsNoLongerSlowButRetrying() = runTest {
+        answerSeconds = 4
+        val heartbeat = started()
+        wait(18)
+        assertTrue(heartbeat.state.value.slow)
+        pingFailure = java.io.IOException("gone")
+        answerSeconds = 0
+        wait(10)
+        assertFalse(heartbeat.state.value.slow)
+        assertTrue(heartbeat.state.value.reconnecting)
     }
 
     @Test

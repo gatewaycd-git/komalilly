@@ -22,6 +22,11 @@ data class HeartbeatState(
     val serverReachable: Boolean? = null,
     /** Online, and the server answers but refuses the sign-in: it ran out, or the password was changed. */
     val signInNeeded: Boolean = false,
+    /**
+     * fork (10 Dec): online, and the server answers, but slowly (see `SlowAnswers`). Pages and covers will take
+     * longer; nothing is wrong enough to do anything.
+     */
+    val slow: Boolean = false,
 )
 
 /**

@@ -158,9 +158,11 @@ class ServerHeartbeat(
     /** Pings the server once, right now, and updates [HeartbeatState.serverReachable]. */
     suspend fun checkNow(): Boolean {
         val reachable = probe()
+        val offline = isOffline.first()
         _state.value = _state.value.copy(
             serverReachable = reachable,
-            signInNeeded = signInRefused && !isOffline.first(),
+            signInNeeded = signInRefused && !offline,
+            slow = slow && reachable && !offline,
         )
         return reachable
     }
@@ -188,7 +190,7 @@ class ServerHeartbeat(
                 nowMs = nowMs(),
                 isOffline = offline,
                 timeoutMs = timeout.inWholeMilliseconds,
-            ).copy(signInNeeded = signInRefused && !offline)
+            ).copy(signInNeeded = signInRefused && !offline, slow = slow && reachable && !offline)
             val interval = when {
                 nowMs() < fastUntilMs -> FAST_INTERVAL
                 offline -> OFFLINE_INTERVAL
@@ -215,6 +217,10 @@ class ServerHeartbeat(
     /** fork: why the latest ping failed, for the log. */
     private var lastFailure: String? = null
 
+    /** fork: the server's answers are slow ([HeartbeatState.slow]). */
+    private val slowAnswers = snd.komelia.offline.server.SlowAnswers()
+    private val slow get() = slowAnswers.slow
+
     /**
      * fork: a ping that gets no answer in time is asked once more at once, with a shorter limit. A kept-alive
      * connection that the network dropped without a word (a router, Wi-Fi, the emulator's network) looks fine and the
@@ -225,7 +231,11 @@ class ServerHeartbeat(
         signInRefused = false
         lastFailure = null
         val started = TimeSource.Monotonic.markNow()
+        val startedMs = nowMs()
         val firstAnswer = withTimeoutOrNull(PING_TIMEOUT) { pingOnce() }
+        val tookMs = nowMs() - startedMs
+        if (firstAnswer != true) slowAnswers.noAnswer()
+        else if (slowAnswers.answered(tookMs)) logger.info { "The server answers slowly ($tookMs ms)" }
         val reachable = firstAnswer ?: run {
             logger.info { "Server check got no answer within $PING_TIMEOUT; asking once more on a new connection" }
             dropIdleConnections()

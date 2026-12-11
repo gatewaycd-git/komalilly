@@ -115,6 +115,15 @@ class ServerConnections(
         }
     }.distinctUntilChanged()
 
+    /** fork (10 Dec): the servers that aren't shown and answer slowly, by address (see [ServerConnection.slow]). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val slowServers: Flow<Set<String>> = connections.flatMapLatest { all ->
+        if (all.isEmpty()) flowOf(emptySet())
+        else combine(all.values.map { connection -> connection.slow.map { connection.url to it } }) { pairs ->
+            pairs.filter { it.second }.map { it.first }.toSet()
+        }
+    }.distinctUntilChanged()
+
     /** The connection that takes care of a book: its server's, when signed in there; otherwise the one shown. */
     /** See [ServerConnection.answersNow]; null when the book is on the server shown, which the app watches itself. */
     suspend fun otherAnswersNow(id: KomgaBookId): Boolean? {

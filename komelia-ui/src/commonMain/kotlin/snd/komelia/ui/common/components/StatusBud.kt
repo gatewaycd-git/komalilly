@@ -96,7 +96,10 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_retrying
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_sign_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_sign_in_action
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_toast_several
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_check_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_try_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_slow
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_slow_note
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_try_now
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_unreachable_downloads
@@ -305,7 +308,7 @@ private fun BudButton(
     modifier: Modifier = Modifier,
 ) {
     val trouble = if (marksShown) marks else emptyList()
-    val underWay = refreshing || trouble.any { !it.decided }
+    val underWay = refreshing || trouble.any { it.breathes }
     val breath = rememberBreath(running = underWay)
     val description = if (status == null) refreshingDescription else stringResource(Res.string.status_bud)
     // the ring takes the servers' colours and gives them back slowly, rather than switching at once
@@ -361,7 +364,8 @@ internal const val BUD_TROUBLE_TAG = "bud-trouble"
 private fun rememberPing(trouble: List<ServerMark>): Animatable<Float, AnimationVector1D> {
     val ping = remember { Animatable(0f) }
     val still = reducedMotion()
-    val issues = trouble.map { it.url to it.issue }.toSet()
+    // a slow server gets no ping: only its colour and breathing (the user, 10 Dec)
+    val issues = trouble.filter { it.issue != ServerIssue.SLOW }.map { it.url to it.issue }.toSet()
     val seen = remember { arrayOf(emptySet<Pair<String, ServerIssue>>()) }
     LaunchedEffect(issues) {
         val added = issues - seen[0]
@@ -409,7 +413,7 @@ private fun DrawScope.drawBudRing(
             val start = -90f + i * part + gap / 2
             val stroke = Stroke(width, cap = if (gap > 0f) StrokeCap.Round else StrokeCap.Butt)
             drawArc(colour.copy(alpha = shown), start, part - gap, false, inset, arcSize, style = stroke)
-            if (!mark.decided) {
+            if (mark.breathes) {
                 val lighter = lerp(colour, Color.White, BREATH_LIGHTER)
                 drawArc(lighter.copy(alpha = shown * breath), start, part - gap, false, inset, arcSize, style = stroke)
             }
@@ -472,6 +476,11 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
                 MarkIcon(mark, 20.dp)
                 Column(Modifier.weight(1f)) {
                     Text(rowText(mark, downloadsStandIn), style = MaterialTheme.typography.bodyMedium)
+                    if (mark.issue == ServerIssue.SLOW) Text(
+                        stringResource(Res.string.status_slow_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     if (mark.issue == ServerIssue.UNREACHABLE && !downloadsStandIn) Text(
                         stringResource(Res.string.status_greyed_out),
                         style = MaterialTheme.typography.bodySmall,
@@ -483,6 +492,7 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
                         stringResource(Res.string.status_sign_in_action) to { status.signIn(mark.url) }
 
                     mark.issue == ServerIssue.RETRYING -> stringResource(Res.string.status_try_now) to status.tryNow
+                    mark.issue == ServerIssue.SLOW -> stringResource(Res.string.status_check_again) to status.tryNow
                     mark.shown && canGoOffline && !showingDownloads ->
                         stringResource(Res.string.status_go_offline) to status.goOffline
 
@@ -561,6 +571,7 @@ private val ALL_WELL = listOf(
 private fun rowText(mark: ServerMark, downloadsStandIn: Boolean): String = when (mark.issue) {
     ServerIssue.RETRYING -> stringResource(Res.string.status_retrying, mark.name)
     ServerIssue.SIGN_IN -> stringResource(Res.string.status_sign_in, mark.name)
+    ServerIssue.SLOW -> stringResource(Res.string.status_slow, mark.name)
     ServerIssue.UNREACHABLE ->
         if (downloadsStandIn) stringResource(Res.string.status_unreachable_downloads, mark.name)
         else stringResource(Res.string.status_unreachable, mark.name)

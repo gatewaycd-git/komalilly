@@ -86,6 +86,8 @@ class FindDetailsRun(
         val label: String,
         val withBooks: Boolean,
         val items: List<Item>,
+        /** fork (10 Dec): the series' covers saved too (asked when starting; a run kept from before has none). */
+        val withCovers: Boolean = false,
         val paused: Boolean = false,
         /** The series the last Save wrote, for one Undo of them all. */
         val saved: List<String> = emptyList(),
@@ -118,11 +120,17 @@ class FindDetailsRun(
     }
 
     /** Starts a run over [series] (id and title each), replacing any earlier one. */
-    fun start(label: String, series: List<Pair<KomgaSeriesId, String>>, withBooks: Boolean) {
+    fun start(
+        label: String,
+        series: List<Pair<KomgaSeriesId, String>>,
+        withBooks: Boolean,
+        withCovers: Boolean = false,
+    ) {
         worker?.cancel()
         mutableState.value = State(
             label = label,
             withBooks = withBooks,
+            withCovers = withCovers,
             items = series.map { (id, title) -> Item(id.value, title) },
         )
         scope.launch { keep() }

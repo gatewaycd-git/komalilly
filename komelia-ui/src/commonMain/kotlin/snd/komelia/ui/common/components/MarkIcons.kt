@@ -49,6 +49,11 @@ private const val CLOUD_OFF =
     "14.2 90.57-14.2 119.83 0 205 82.35t91.39 201.61q70.7 14.22 115.92 68.83 45.21 54.61 45.21 126.43 0 4" +
     "2.39-17.54 79.85-17.54 37.46-44.11 60.89Z"
 
+/** hourglass: answers slowly. */
+private const val HOURGLASS =
+    "M160-80v-80h80v-120q0-61 28.5-114.5T348-480q-51-32-79.5-85.5T240-680v-120h-80v-80h640v80h-80v120q0 61-28.5 " +
+    "114.5T612-480q51 32 79.5 85.5T720-280v120h80v80H160Z"
+
 /** Room round the shape for its edge, in the icons' units (24 dp = 960). */
 private const val PAD = 60f
 private const val GLYPH = 960f
@@ -57,6 +62,7 @@ private fun ServerIssue.pathData(): String = when (this) {
     ServerIssue.RETRYING -> SYNC
     ServerIssue.SIGN_IN -> KEY
     ServerIssue.UNREACHABLE -> CLOUD_OFF
+    ServerIssue.SLOW -> HOURGLASS
 }
 
 /**

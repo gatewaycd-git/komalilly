@@ -123,13 +123,14 @@ class PageTurnLoadTest {
         )
         reader.pageSpreads.value = pages.map { listOf(it) }
         reader.onPageChange(1)
-        repeat(200) { if (asked[3] == null) delay(5) }
+        repeat(200) { if (asked[4] == null) delay(5) }
 
         reader.onPageChange(6)
         repeat(200) { if (asked[8] == null) delay(5) }
         delay(100)
 
-        assertEquals(setOf(1, 2, 3), stopped.toSet(), "the pages around page 2 go on after the jump to page 7")
+        // around page 2: one behind and two ahead (streaming); none of them is wanted around page 7
+        assertEquals(setOf(1, 2, 3, 4), stopped.toSet(), "the pages around page 2 stop after the jump to page 7")
     }
 
     private companion object {

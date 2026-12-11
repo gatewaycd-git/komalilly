@@ -128,6 +128,9 @@
     <string name="status_greyed_out">Its books that aren't on this device are greyed out.</string>
     <string name="status_try_now">Try now</string>
     <string name="status_try_again">Try again</string>
+    <string name="status_slow">%1$s is answering slowly</string>
+    <string name="status_slow_note">Pages and covers may take longer to come.</string>
+    <string name="status_check_again">Check again</string>
     <string name="status_sign_in_action">Sign in</string>
     <string name="status_go_offline">Go offline…</string>
     <string name="status_details">Details</string>
@@ -1441,7 +1444,7 @@
         <item quantity="other">Delete the %1$d downloaded books you've already read (%2$s)? They stay on the server.</item>
     </plurals>
     <string name="settings_image_preload_downloaded">Preload more pages for downloaded books</string>
-    <string name="settings_image_preload_downloaded_description">Downloaded books load 4 pages ahead for instant page turns. Streamed books keep loading 1 ahead to go easy on the server.</string>
+    <string name="settings_image_preload_downloaded_description">Downloaded books load 4 pages ahead for instant page turns. Streamed books load 2 ahead to go easy on the server.</string>
     <string name="book_large_file_hint">This book is large (%1$s), so streaming it can be slow and heavy on the server. Download it first for smoother reading.</string>
     <plurals name="series_keep_next">
         <item quantity="one">Keep next book downloaded</item>
@@ -1841,6 +1844,11 @@
     <string name="find_details_run_all">All series in the library (%1$d)</string>
     <string name="find_details_run_all_chosen">All the chosen series (%1$d)</string>
     <string name="find_details_run_books">Their books too (ComicVine only)</string>
+    <string name="find_details_run_covers">Their covers too</string>
+    <plurals name="find_details_run_covers_missed">
+        <item quantity="one">%1$d cover couldn’t be fetched; that series kept its cover.</item>
+        <item quantity="other">%1$d covers couldn’t be fetched; those series kept their covers.</item>
+    </plurals>
     <string name="find_details_run_estimate">About %1$d ComicVine lookups. ComicVine allows %2$d an hour, so this takes about %3$s; the run waits when the hour’s lookups are used up.</string>
     <string name="find_details_run_keeps_going">It keeps going while you use the app, and picks up where it left off after a restart.</string>
     <string name="find_details_run_start">Start</string>

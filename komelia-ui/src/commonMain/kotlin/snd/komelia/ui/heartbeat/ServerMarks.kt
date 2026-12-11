@@ -19,6 +19,9 @@ enum class ServerIssue {
 
     /** Decided: it hasn't answered for a while. */
     UNREACHABLE,
+
+    /** fork (10 Dec): it answers, but slowly (the hourglass): pages and covers take longer. */
+    SLOW,
 }
 
 /** One server's mark beside the bud. [shown]: the server the app is showing (its downloads can stand in for it). */
@@ -30,6 +33,12 @@ data class ServerMark(
     val shown: Boolean = false,
 ) {
     val decided: Boolean get() = issue != ServerIssue.RETRYING
+
+    /**
+     * Its part of the bud's ring breathes: still being asked, or slow (the user, 10 Dec: on the button a slow server
+     * is just its colour and some breathing, no icon and no ping).
+     */
+    val breathes: Boolean get() = issue == ServerIssue.RETRYING || issue == ServerIssue.SLOW
 }
 
 /**
@@ -43,6 +52,8 @@ fun serverMarks(
     others: Map<String, ServerConnection.Trouble>,
     saved: List<OfflineMediaServer>,
     offline: Boolean,
+    /** fork (10 Dec): the other servers that answer slowly (see `ServerConnections.slowServers`). */
+    slowOthers: Set<String> = emptySet(),
 ): List<ServerMark> {
     if (offline) return emptyList()
     fun mark(url: String, issue: ServerIssue, shown: Boolean = false) = serverMark(url, issue, saved, shown)
@@ -52,6 +63,7 @@ fun serverMarks(
             it.signInNeeded -> ServerIssue.SIGN_IN
             it.serverDown -> ServerIssue.UNREACHABLE
             it.reconnecting -> ServerIssue.RETRYING
+            it.slow -> ServerIssue.SLOW
             else -> null
         }
     }
@@ -64,7 +76,10 @@ fun serverMarks(
             ServerConnection.Trouble.GETTING_ITS_LIST -> null
         }
     }
-    return (listOfNotNull(shownMark) + otherMarks).sortedWith(compareBy({ it.name.lowercase() }, { it.url }))
+    val troubled = otherMarks.map { it.url }.toSet() + shownUrl
+    val slowMarks = (slowOthers - troubled).map { mark(it, ServerIssue.SLOW) }
+    val all = listOfNotNull(shownMark) + otherMarks + slowMarks
+    return all.sortedWith(compareBy({ it.name.lowercase() }, { it.url }))
 }
 
 /** The mark for the server at [url], named and coloured as saved in [saved]. */

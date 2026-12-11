@@ -13,6 +13,7 @@ import snd.komelia.finder.BookDetailsSaver
 import snd.komelia.finder.Confidence
 import snd.komelia.finder.FindDetails
 import snd.komelia.finder.GateUsage
+import snd.komelia.finder.SourceProblem
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaSeries
@@ -54,7 +55,14 @@ class FindDetailsRunViewModel(
          * [saved] series written; [skipped] couldn't be (each keeps what it had). [keptInApp]: some were Komga's,
          * whose undo is kept in the app (lost on an uninstall).
          */
-        data class Saved(val saved: Int, val books: Int, val skipped: Int, val keptInApp: Boolean = false) : Saving
+        data class Saved(
+            val saved: Int,
+            val books: Int,
+            val skipped: Int,
+            val keptInApp: Boolean = false,
+            /** Covers asked for that the source couldn't give (the rest of the series was still saved). */
+            val coversMissed: Int = 0,
+        ) : Saving
         data class Undone(val count: Int, val skipped: Int) : Saving
     }
 
@@ -73,9 +81,15 @@ class FindDetailsRunViewModel(
         runCatching { seriesApi.getOneSeries(KomgaSeriesId(seriesId)) }.getOrNull()
 
     /** Starts the run over [series] ([onlyEmpty]: those with no summary yet). */
-    fun start(series: List<KomeliaSeries>, label: String, onlyEmpty: Boolean, withBooks: Boolean) {
+    fun start(
+        series: List<KomeliaSeries>,
+        label: String,
+        onlyEmpty: Boolean,
+        withBooks: Boolean,
+        withCovers: Boolean = false,
+    ) {
         val chosen = series.filter { !onlyEmpty || it.metadata.summary.isBlank() }
-        run.start(label, chosen.map { it.id to it.metadata.title }, withBooks)
+        run.start(label, chosen.map { it.id to it.metadata.title }, withBooks, withCovers)
         mutableSaving.value = Saving.Idle
     }
 
@@ -87,8 +101,9 @@ class FindDetailsRunViewModel(
     ).content.sortedBy { it.metadata.titleSort.lowercase() }
 
     /**
-     * Saves every ticked series' details (the fields it has empty, as the sheet ticks them; no covers) and, when the
-     * run asked for books, its books that match well. A series that can't be saved is skipped and keeps what it had.
+     * Saves every ticked series' details (the fields it has empty, as the sheet ticks them; the cover found when the
+     * run asked for covers) and, when the run asked for books, its books that match well. A series that can't be saved
+     * is skipped and keeps what it had.
      */
     fun save() {
         val s = state.value ?: return
@@ -98,11 +113,14 @@ class FindDetailsRunViewModel(
             var books = 0
             var skipped = 0
             var keptInApp = false
+            var coversMissed = 0
             val saved = mutableListOf<String>()
             ticked.forEachIndexed { i, item ->
                 mutableSaving.value = Saving.Working(i, ticked.size)
                 try {
-                    books += saveOne(item, s.withBooks)
+                    val one = saveOne(item, s.withBooks, s.withCovers)
+                    books += one.books
+                    if (one.coverMissed) coversMissed++
                     saved += item.seriesId
                     if (saverFor(KomgaSeriesId(item.seriesId)) !is snd.komelia.offline.local.LocalSeriesDetails) {
                         keptInApp = true
@@ -115,12 +133,14 @@ class FindDetailsRunViewModel(
                 }
             }
             run.saved(saved)
-            mutableSaving.value = Saving.Saved(saved.size, books, skipped, keptInApp)
+            mutableSaving.value = Saving.Saved(saved.size, books, skipped, keptInApp, coversMissed)
         }
     }
 
-    /** Saves one series (and its good books); returns how many books were saved. */
-    private suspend fun saveOne(item: FindDetailsRun.Item, withBooks: Boolean): Int {
+    private data class SavedOne(val books: Int, val coverMissed: Boolean)
+
+    /** Saves one series (its cover too when asked, and its good books); says how many books were saved. */
+    private suspend fun saveOne(item: FindDetailsRun.Item, withBooks: Boolean, withCover: Boolean): SavedOne {
         val id = KomgaSeriesId(item.seriesId)
         val saver = saverFor(id) ?: throw DetailsSaveProblem.NotAllowed()
         val match = checkNotNull(item.match).toSourceSeries()
@@ -130,18 +150,31 @@ class FindDetailsRunViewModel(
         val ticked = FieldChoice.compare(series, details, collected)
             .filter { it.ticked && !it.locked && !it.same && it.field != FieldChoice.Field.COVER }
             .map { it.field }.toSet()
-        if (ticked.isNotEmpty()) {
+        // fork (10 Dec): the cover found, when the run asked for covers; one the source can't give is left out and
+        // counted (said after the save), the rest of the series is still saved
+        val wantsCover = withCover && details.coverUrl != null
+        val cover = if (wantsCover) {
+            try {
+                findDetails.cover(details)
+            } catch (e: SourceProblem) {
+                val kind = e::class.simpleName
+                logger.warn { "Find details run: the cover of ${item.title} couldn't be fetched ($kind)" }
+                null
+            }
+        } else null
+        if (ticked.isNotEmpty() || cover != null) {
             saver.save(
                 seriesId = id,
                 request = FieldChoice.request(series, details, ticked),
-                cover = null,
+                cover = cover,
                 source = match.source.displayName,
                 sourceUrl = match.url,
                 seen = series.metadata,
             )
         }
-        if (!withBooks || !findDetails.finder.knowsBooks(match.source)) return 0
-        return saveBooks(id, match)
+        val coverMissed = wantsCover && cover == null
+        if (!withBooks || !findDetails.finder.knowsBooks(match.source)) return SavedOne(0, coverMissed)
+        return SavedOne(saveBooks(id, match), coverMissed)
     }
 
     private suspend fun saveBooks(seriesId: KomgaSeriesId, match: snd.komelia.finder.SourceSeries): Int {

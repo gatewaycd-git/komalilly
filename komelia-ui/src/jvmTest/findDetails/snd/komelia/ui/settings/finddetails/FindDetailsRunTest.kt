@@ -137,7 +137,7 @@ class FindDetailsRunTest {
         answers["b"] = mutableListOf(outcome(comicVineFull = true), outcome(match("2", Confidence.MAYBE)))
         val closedApp = kotlinx.coroutines.Job()
         val first = run(scope = this + closedApp)
-        first.start("Comics", series, withBooks = true)
+        first.start("Comics", series, withBooks = true, withCovers = true)
         runCurrent() // Alpha done, waiting on ComicVine for Beta: the app is closed now
         closedApp.cancel()
         val before = searches
@@ -147,6 +147,7 @@ class FindDetailsRunTest {
         advanceUntilIdle()
         val items = second.state.value!!.items
         assertTrue(second.state.value!!.withBooks)
+        assertTrue(second.state.value!!.withCovers, "the covers choice is kept too")
         assertEquals(FindDetailsRun.Outcome.GOOD, items[0].outcome)
         assertTrue(items.drop(1).all { it.outcome != FindDetailsRun.Outcome.WAITING })
         assertEquals(before + 2, searches, "Alpha isn't searched again")

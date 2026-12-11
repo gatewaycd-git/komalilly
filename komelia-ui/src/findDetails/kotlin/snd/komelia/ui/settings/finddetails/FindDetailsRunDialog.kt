@@ -117,6 +117,7 @@ private fun FindDetailsRunDialog(target: RunTarget, onDismiss: () -> Unit) {
 private class StartChoice {
     var onlyEmpty by mutableStateOf(true)
     var withBooks by mutableStateOf(false)
+    var withCovers by mutableStateOf(false)
     var counts by mutableStateOf<Pair<Int, Int>?>(null)
     /** The series counted, started over by Start. */
     var series by mutableStateOf<List<KomeliaSeries>>(emptyList())
@@ -181,6 +182,13 @@ private fun StartContent(vm: FindDetailsRunViewModel, library: RunTarget) {
             Checkbox(checked = choice.withBooks, onCheckedChange = null)
             Text(stringResource(Res.string.find_details_run_books), Modifier.padding(start = 8.dp))
         }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.toggleable(choice.withCovers, role = Role.Checkbox) { choice.withCovers = it },
+        ) {
+            Checkbox(checked = choice.withCovers, onCheckedChange = null)
+            Text(stringResource(Res.string.find_details_run_covers), Modifier.padding(start = 8.dp))
+        }
         val lookups = if (choice.onlyEmpty) counts.second else counts.first
         usage?.let { u ->
             val hours = lookups / u.limit.coerceAtLeast(1)
@@ -218,7 +226,7 @@ private fun StartButtons(vm: FindDetailsRunViewModel, library: RunTarget, onDism
         Button(
             onClick = {
                 tabPicked = false
-                vm.start(choice.series, library.name, choice.onlyEmpty, choice.withBooks)
+                vm.start(choice.series, library.name, choice.onlyEmpty, choice.withBooks, choice.withCovers)
             },
             enabled = choice.counts != null,
         ) { Text(stringResource(Res.string.find_details_run_start)) }
@@ -382,6 +390,15 @@ private fun SavingNote(saving: FindDetailsRunViewModel.Saving) {
                     )
                 },
             )
+            if (saving.coversMissed > 0) {
+                Text(
+                    pluralStringResource(
+                        Res.plurals.find_details_run_covers_missed, saving.coversMissed, saving.coversMissed,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             if (saving.keptInApp) {
                 Text(
                     stringResource(Res.string.find_details_undo_komga_note),

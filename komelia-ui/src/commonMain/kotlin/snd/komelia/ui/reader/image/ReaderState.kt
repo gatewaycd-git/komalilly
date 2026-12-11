@@ -123,9 +123,10 @@ class ReaderState(
 
     /**
      * How many pages (or spreads) ahead to preload: more for a book read from the device, where it costs no
-     * server requests; the minimal 1 when streaming, to keep the load on the server low.
+     * server requests; 2 when streaming (fork, 10 Dec: was 1, which left a quick second tap waiting for a whole page),
+     * still easy on the server and at most a page more downloaded than read when you stop.
      */
-    fun preloadAhead(): Int = if (preloadDownloaded.value && isLocalCopy.value) 4 else 1
+    fun preloadAhead(): Int = if (preloadDownloaded.value && isLocalCopy.value) 4 else 2
     val pixelDensity = MutableStateFlow<Density?>(null)
 
     suspend fun initialize(bookId: KomgaBookId) {
