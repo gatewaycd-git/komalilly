@@ -12,6 +12,14 @@ automated tests, they are named. These are the changes made leading up to versio
   sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
   mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
   network needed". The bud is drawn optically centred in its circle.
+- **Turning a page no longer starts the downloads over** (`PagedReaderState`, `PanelsReaderState`). Reading a book
+  streamed from a server, every page turn stopped every page still downloading, the page turned to among them, which
+  then started again from nothing: each tap made while a page was loading reset the wait, so a couple of quick taps on
+  a slow server meant waiting for whole pages again and again. A turn now ends only the work of showing the old page;
+  downloads still wanted carry on, and only those of pages outside the new range (a jump with the slider) are
+  stopped. The pages ahead are also asked for before the one behind, since only two are asked of a server at a time.
+  Measured on the phone emulator: before, pages 7 to 9 were asked for two or three times each during five quick
+  turns and none arrived; after, each page is asked for once. Test: `PageTurnLoadTest`.
 - **Settings is a tab like Home and Browse on phones and tablets** (`MainScreen`, `MobileSettingsScreen`,
   `screensAfterSignIn`, `Navigator.topmost`; test `ScreensAfterSignInTest`). The bottom bar's Settings used to open over
   the whole app, with a back arrow as the only way out, a smaller title and a line under it. It now opens inside the

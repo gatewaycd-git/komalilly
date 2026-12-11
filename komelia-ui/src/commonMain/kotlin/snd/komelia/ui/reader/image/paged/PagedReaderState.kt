@@ -67,6 +67,9 @@ class PagedReaderState(
 ) {
     private val stateScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val pageLoadScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // fork (10 Dec): the pages' downloads, apart from the work of showing a spread ([pageLoadScope]): a page turn ends
+    // that work but not a download still wanted (see [loadPage])
+    private val pageFetchScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     // room for 1 spread behind and up to 4 ahead with double pages (see ReaderState.preloadAhead)
     private val imageCache = Cache.Builder<PageId, Deferred<Page>>()
@@ -139,6 +142,7 @@ class PagedReaderState(
         stateScope.coroutineContext.cancelChildren()
         // fork: the pages still being loaded too
         pageLoadScope.coroutineContext.cancelChildren()
+        pageFetchScope.coroutineContext.cancelChildren()
         imageCache.invalidateAll()
     }
 
@@ -315,8 +319,25 @@ class PagedReaderState(
             currentSpreadIndex.value = spreadIndex
         }
 
+        // fork (10 Dec): only the showing of the spread turned from ends here. Every download used to be cancelled
+        // too, the page turned to among them, which then started again from nothing: on a slow server each turn made
+        // before a page had fully arrived meant waiting for all of it again. Downloads still wanted go on; those of
+        // pages outside the new range (a jump with the slider) are stopped
         pageLoadScope.coroutineContext.cancelChildren()
+        stopFetchesOutside(getSpreadLoadRange(spreadIndex))
         pageLoadScope.launch { loadSpread(spreadIndex) }
+    }
+
+    private fun stopFetchesOutside(range: IntRange) {
+        val spreads = pageSpreads.value
+        val wanted = range.flatMap { spreads.getOrNull(it).orEmpty() }.map { it.toPageId() }.toSet()
+        imageCache.asMap().forEach { (key, fetch) ->
+            val pageId = key as? PageId ?: return@forEach
+            if (fetch.isActive && pageId !in wanted) {
+                fetch.cancel()
+                imageCache.invalidate(pageId)
+            }
+        }
     }
 
     private suspend fun loadSpread(loadSpreadIndex: Int) {
@@ -325,9 +346,11 @@ class PagedReaderState(
         val currentSpreadMetadata = pageSpreads.value[loadSpreadIndex]
         val currentSpreadJob = launchSpreadLoadJob(currentSpreadMetadata)
 
-        loadRange.filter { it != loadSpreadIndex }.forEach { spreadIndex ->
-            enqueueSpreadLoadJob(pageSpreads.value[spreadIndex])
-        }
+        // fork (10 Dec): the spreads ahead first, then the one behind: only two pages are asked of a server at a time
+        // (RemoteBookApi), and the page just left was asked before the next one
+        val ahead = loadRange.filter { it > loadSpreadIndex }
+        val behind = loadRange.filter { it < loadSpreadIndex }
+        (ahead + behind).forEach { spreadIndex -> enqueueSpreadLoadJob(pageSpreads.value[spreadIndex]) }
 
         if (currentSpreadJob.isActive) {
             delay(10)
@@ -358,7 +381,7 @@ class PagedReaderState(
             val cached = imageCache.get(pageId)
 
             if (cached != null && !cached.isCancelled) cached
-            else pageLoadScope.async {
+            else pageFetchScope.async {
                 val imageResult = imageLoader.loadReaderImage(meta.bookId, meta.pageNumber)
                 Page(meta, imageResult)
             }.also { imageCache.put(pageId, it) }

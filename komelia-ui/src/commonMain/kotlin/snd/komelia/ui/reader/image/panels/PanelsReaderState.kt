@@ -68,6 +68,9 @@ class PanelsReaderState(
 ) {
     private val stateScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val pageLoadScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // fork (10 Dec): the pages' downloads, apart from the work of showing a page ([pageLoadScope]): a page turn ends
+    // that work but not a download still wanted (see [loadPage])
+    private val pageFetchScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val imageCache = Cache.Builder<PageId, Deferred<PanelsPage>>()
         .maximumCacheSize(14)
         .eventListener {
@@ -150,6 +153,7 @@ class PanelsReaderState(
         stateScope.coroutineContext.cancelChildren()
         // fork: the pages still being loaded too
         pageLoadScope.coroutineContext.cancelChildren()
+        pageFetchScope.coroutineContext.cancelChildren()
         screenScaleState.enableOverscrollArea(false)
         imageCache.invalidateAll()
     }
@@ -361,7 +365,9 @@ class PanelsReaderState(
             stateScope.launch { readerState.onProgressChange(pageNumber) }
         }
 
+        // fork (10 Dec): as in the paged reader: a turn no longer starts the page turned to again from nothing
         pageLoadScope.coroutineContext.cancelChildren()
+        stopFetchesOutside(pageIndex)
         pageLoadScope.launch { doPageLoad(pageIndex) }
     }
 
@@ -403,10 +409,28 @@ class PanelsReaderState(
         screenScaleState.apply(scale)
     }
 
-    private fun preloadImagesBetween(pageIndex: Int) {
+    private fun loadRange(pageIndex: Int): IntRange {
         val previousPage = (pageIndex - 1).coerceAtLeast(0)
         val nextPage = (pageIndex + readerState.preloadAhead()).coerceAtMost(pageMetadata.value.size - 1)
-        val loadRange = (previousPage..nextPage).filter { it != pageIndex }
+        return previousPage..nextPage
+    }
+
+    private fun stopFetchesOutside(pageIndex: Int) {
+        val pages = pageMetadata.value
+        val wanted = loadRange(pageIndex).mapNotNull { pages.getOrNull(it)?.toPageId() }.toSet()
+        imageCache.asMap().forEach { (key, fetch) ->
+            val pageId = key as? PageId ?: return@forEach
+            if (fetch.isActive && pageId !in wanted) {
+                fetch.cancel()
+                imageCache.invalidate(pageId)
+            }
+        }
+    }
+
+    private fun preloadImagesBetween(pageIndex: Int) {
+        // fork (10 Dec): the pages ahead first, then the one behind (two pages are asked of a server at a time)
+        val range = loadRange(pageIndex)
+        val loadRange = range.filter { it > pageIndex } + range.filter { it < pageIndex }
 
         for (index in loadRange) {
             val imageJob = launchDownload(pageMetadata.value[index])
@@ -423,7 +447,7 @@ class PanelsReaderState(
         val cached = imageCache.get(pageId)
         if (cached != null && !cached.isCancelled) return cached
 
-        val loadJob: Deferred<PanelsPage> = pageLoadScope.async {
+        val loadJob: Deferred<PanelsPage> = pageFetchScope.async {
             val imageResult = imageLoader.loadReaderImage(meta.bookId, meta.pageNumber)
             val image = imageResult.image ?: return@async PanelsPage(
                 metadata = meta,
