@@ -106,6 +106,32 @@ class StatusBudTimingTest {
     }
 
     @Test
+    fun `a server asked again only breathes until the wait has lasted`() = runComposeUiTest {
+        val retrying = down.copy(issue = ServerIssue.RETRYING)
+        showBud()
+        after(2000)
+        marks.value = listOf(retrying)
+        after(RETRY_GRACE_MILLIS - 1000)
+        assertEquals(0, budsWithMarks(), "a phone just unlocked: no colour yet, only breathing")
+        after(1500)
+        assertEquals(1, budsWithMarks(), "it lasted: the ring takes the server's colour")
+    }
+
+    @Test
+    fun `a short miss never colours the ring`() = runComposeUiTest {
+        val retrying = down.copy(issue = ServerIssue.RETRYING)
+        showBud()
+        after(2000)
+        marks.value = listOf(retrying)
+        after(5000)
+        marks.value = emptyList()
+        repeat(15) {
+            after(1000)
+            assertEquals(0, budsWithMarks())
+        }
+    }
+
+    @Test
     fun `with nothing wrong the bud's card says all is well`() = runComposeUiTest {
         showBud()
         after(2000)

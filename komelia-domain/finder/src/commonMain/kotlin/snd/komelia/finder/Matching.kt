@@ -61,6 +61,7 @@ data class Match(
  */
 object MatchScorer {
     private const val GOOD_MARGIN = 12
+    private const val EXACT_COUNT_POINTS = 4
 
     fun rank(clues: SeriesClues, found: List<SourceSeries>): List<Match> {
         val names = clues.names.flatMap { listOfNotNull(SeriesNames.clean(it).text, SeriesNames.mainTitle(it)) }
@@ -159,7 +160,10 @@ object MatchScorer {
         }
         reasons += MatchReason.Count(have, total)
         // among editions with the same name, the fuller run is usually the original
-        return 5 + minOf(total, 100) / 25.0
+        val fuller = 5 + minOf(total, 100) / 25.0
+        // fork (10 Dec): unless one has exactly as many issues as the books you have: that's most likely it (a
+        // one-issue entry was the user's book while a five-issue one of the year before ranked first)
+        return if (have == total) fuller + EXACT_COUNT_POINTS else fuller
     }
 
     private fun publisherPoints(

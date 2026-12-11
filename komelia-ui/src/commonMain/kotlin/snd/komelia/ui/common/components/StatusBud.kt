@@ -54,6 +54,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -307,8 +309,10 @@ private fun BudButton(
     padding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val trouble = if (marksShown) marks else emptyList()
-    val underWay = refreshing || trouble.any { it.breathes }
+    val marked = if (marksShown) marks else emptyList()
+    // the bud breathes for anything going on; the ring and its ping wait out a short miss (see [lastedTrouble])
+    val underWay = refreshing || marked.any { it.breathes }
+    val trouble = lastedTrouble(marked)
     val breath = rememberBreath(running = underWay)
     val description = if (status == null) refreshingDescription else stringResource(Res.string.status_bud)
     // the ring takes the servers' colours and gives them back slowly, rather than switching at once
@@ -352,6 +356,31 @@ private fun BudButton(
         if (status != null) StatusCard(status, trouble, expanded = status.cardOpen)
     }
 }
+
+/**
+ * fork (10 Dec): [marks] without the servers being asked again for less than [RETRY_GRACE_MILLIS]: a phone just
+ * unlocked often takes a few seconds to get its network back, and that shouldn't look like something is really wrong
+ * (the user). Until then only the bud breathes; the ring takes the server's colour once the wait has lasted. Anything
+ * decided (down, sign in) or slow shows at once: those have waited already.
+ */
+@Composable
+private fun lastedTrouble(marks: List<ServerMark>): List<ServerMark> {
+    val retrying = marks.filter { it.issue == ServerIssue.RETRYING }.map { it.url }
+    val lasted = remember { mutableStateListOf<String>() }
+    LaunchedEffect(retrying) { lasted.retainAll(retrying.toSet()) }
+    retrying.forEach { url ->
+        key(url) {
+            LaunchedEffect(url) {
+                delay(RETRY_GRACE_MILLIS)
+                if (url !in lasted) lasted += url
+            }
+        }
+    }
+    return marks.filter { it.issue != ServerIssue.RETRYING || it.url in lasted }
+}
+
+/** How long a server is asked again before the bud's ring takes its colour ([lastedTrouble]). */
+internal const val RETRY_GRACE_MILLIS = 15_000L
 
 /** The test tag on the bud's button while its ring says something is wrong. */
 internal const val BUD_TROUBLE_TAG = "bud-trouble"

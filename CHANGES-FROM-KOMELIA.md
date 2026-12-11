@@ -18,6 +18,13 @@ automated tests, they are named. These are the changes made leading up to versio
   user's rule: the button shows colour and breathing; icons are for the card). Tapped, the card has its hourglass mark
   and "Poppy is answering slowly · Pages and covers may take longer to come", with Check again. Every signed-in server
   is measured: the one shown by its heartbeat, the others by their once-a-minute checks.
+- **A short miss only makes the bud breathe** (`StatusBud.lastedTrouble`). A server being asked again colours the ring
+  only after 15 s; until then just the bud breathes, so a phone just unlocked, whose network takes a few seconds to
+  come back, doesn't look like something is really wrong (the user). Down, sign in and slow show at once: they have
+  waited already. Tests: `StatusBudTimingTest`.
+- **Find details: an entry with exactly as many issues as your books ranks higher** (`MatchScorer`). Among entries of
+  the same name, the fuller run still wins otherwise. Test: `CountRankingTest` (made-up names); the recorded real
+  searches rank as before.
 - **Streamed books load 2 pages ahead** (`ReaderState.preloadAhead`), not 1, so a quick second tap finds its page
   there; downloaded books still load 4. The setting's description says so.
 - **Find details: a library run can save covers too** (`FindDetailsRunViewModel`, `FindDetailsRun`). "Their covers
