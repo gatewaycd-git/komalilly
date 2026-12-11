@@ -39,7 +39,7 @@ fun ListScreenHeader(
         // fork: the bud at the right end of the title row (the user, 10 Dec); the margins are the row's own, so it is
         // as far from the edge as on every screen
         BudTitleRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = TITLE_ROW_PADDING),
             startInset = startInset,
             endInset = margin,
             end = actions,
