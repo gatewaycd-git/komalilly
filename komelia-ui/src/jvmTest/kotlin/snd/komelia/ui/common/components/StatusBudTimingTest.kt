@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -105,12 +106,12 @@ class StatusBudTimingTest {
     }
 
     @Test
-    fun `with nothing wrong the bud's card says networking is fine`() = runComposeUiTest {
+    fun `with nothing wrong the bud's card says all is well`() = runComposeUiTest {
         showBud()
         after(2000)
         onNodeWithContentDescription("What's happening with the servers").performClick()
         after(500)
-        onNodeWithText("Networking is fine").assertExists()
+        onNodeWithTag(BUD_ALL_WELL_TAG).assertExists()
     }
 
     @Test

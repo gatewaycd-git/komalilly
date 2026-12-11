@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings
 
+import snd.komelia.ui.common.components.BudCentredRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +47,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_mobile_title
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.SettingsLayout
-import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
@@ -80,23 +82,23 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize()) {
                 PlatformTitleBar()
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(5.dp),
+                // fork: the bud in the middle of the title row, as on Home (the user, 10 Dec)
+                BudCentredRow(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                    startInset = 5.dp,
+                    endInset = 5.dp,
+                    titleMayPushBud = true,
                 ) {
                     IconButton(onClick = { currentNavigator.pop() }) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
-                    // fork: the bud beside the title, as on Home (the user, 5 Dec); in a row of its own, so the gap
-                    // from the title is the bud's own, the same on every screen
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(Res.string.settings_mobile_title),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        StatusBud()
-                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        stringResource(Res.string.settings_mobile_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 HorizontalDivider()
 

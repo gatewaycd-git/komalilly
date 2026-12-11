@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -32,13 +33,19 @@ fun ListScreenHeader(
     actions: @Composable RowScope.() -> Unit,
 ) {
     val margin = LocalPageLayout.current.margin
-    Column(
-        // the back arrow lines up with the page margin (16 / 24 / 32dp)
-        modifier = Modifier.padding(start = (margin - 12.dp).coerceAtLeast(0.dp), end = margin),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    // the back arrow lines up with the page margin (16 / 24 / 32dp)
+    val startInset = (margin - 12.dp).coerceAtLeast(0.dp)
+    Column {
+        // fork: the bud in the middle of the title row (the user, 10 Dec); the margins are the row's own, so it is in
+        // the middle of the screen
+        BudCentredRow(
+            modifier = Modifier.fillMaxWidth(),
+            startInset = startInset,
+            endInset = margin,
+            end = actions,
+        ) {
             ScreenBackButton()
-            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+            Column(Modifier.weight(1f, fill = false).padding(start = 4.dp)) {
                 Text(
                     kind,
                     style = MaterialTheme.typography.labelMedium,
@@ -51,11 +58,11 @@ fun ListScreenHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            // fork: the bud and its marks, just before the menu (the user, 5 Dec)
-            StatusBud(besideMenu = true)
-            actions()
         }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = startInset + 12.dp, end = margin),
+        ) {
             SuggestionChip(
                 onClick = {},
                 label = { Text(count, style = MaterialTheme.typography.bodyMedium) },

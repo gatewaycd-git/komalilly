@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
-import snd.komelia.ui.common.components.StatusBud
+import snd.komelia.ui.common.components.BudCentredRow
 import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.common.cards.screenCardWidth
@@ -342,9 +342,15 @@ fun SeriesToolBar(
     seriesMenuActions: SeriesMenuActions,
 ) {
     if (series == null || library == null) return
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().topBar(LocalTopBarTitle.current).padding(start = 10.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    // fork: the bud in the middle of the top row (the user, 10 Dec); the menu and edit in the page's upper right corner
+    BudCentredRow(
+        modifier = Modifier.fillMaxWidth().topBar(LocalTopBarTitle.current),
+        startInset = 10.dp,
+        end = {
+            SeriesActionMenuButton(series, seriesMenuActions)
+            SeriesEditDialogButton(series)
+            KomfSeriesActionsButton(series)
+        },
     ) {
         ScreenBackButton()
         val mangaBaka = mangaBaka?.titleState
@@ -376,7 +382,7 @@ fun SeriesToolBar(
             }
             Spacer(Modifier.widthIn(5.dp))
 
-            SelectionContainer(Modifier.weight(1f)) {
+            SelectionContainer(Modifier.weight(1f, fill = false)) {
                 Text(
                     mangaBaka.mainTitle.title,
                     maxLines = 2,
@@ -385,7 +391,7 @@ fun SeriesToolBar(
                 )
             }
         } else {
-            SelectionContainer(Modifier.weight(1f).topBarTitle()) {
+            SelectionContainer(Modifier.weight(1f, fill = false).topBarTitle()) {
                 Text(
                     series.metadata.title,
                     maxLines = 2,
@@ -394,13 +400,6 @@ fun SeriesToolBar(
                 )
             }
         }
-
-        // fork: the menu and edit in the page's upper right corner (the title before them takes the room), the bud and
-        // its marks just before them (the user, 5 Dec)
-        StatusBud(besideMenu = true)
-        SeriesActionMenuButton(series, seriesMenuActions)
-        SeriesEditDialogButton(series)
-        KomfSeriesActionsButton(series)
     }
 }
 

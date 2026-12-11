@@ -133,7 +133,13 @@
     <string name="status_details">Details</string>
     <string name="status_toast_several">Can't reach %1$d servers</string>
     <string name="status_more">+%1$d</string>
-    <string name="status_all_fine">Networking is fine</string>
+    <string name="status_all_well_1">All's well</string>
+    <string name="status_all_well_2">Everything's running smoothly</string>
+    <string name="status_all_well_3">Nothing needs you right now</string>
+    <string name="status_all_well_4">All quiet here</string>
+    <string name="status_all_well_5">Everything's in order</string>
+    <string name="status_all_well_6">No news is good news</string>
+    <string name="status_all_well_7">All good · happy reading</string>
     <string name="status_offline_mode">Offline · showing your downloads</string>
     <string name="status_local_only">Local libraries only · no network needed</string>
     <string name="server_not_answering">Not answering</string>

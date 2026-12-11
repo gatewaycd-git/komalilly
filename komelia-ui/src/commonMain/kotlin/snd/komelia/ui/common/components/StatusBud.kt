@@ -25,6 +25,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -76,7 +77,13 @@ import androidx.compose.ui.unit.sp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_and
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_fine
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_1
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_2
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_3
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_4
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_5
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_6
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_7
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_bud
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_details
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_go_offline
@@ -197,11 +204,12 @@ val LocalRootBudStatus = staticCompositionLocalOf<RootBudStatus?> { null }
 fun currentBudStatus(): BudStatus? = LocalBudStatus.current ?: LocalRootBudStatus.current?.status
 
 /**
- * The bud in a round button, always there with the app's server status (the user, 10 Dec): beside the title on the
- * top-level screens, just before the ⋮ menu on the pages under them (the user, 5 Dec). Breathes while something is
- * under way ([refreshing], or a server being asked again); stands still otherwise. With marks the button widens into
- * a pill that holds them. Tapped, it opens the card (all fine: it says so); tapped again, closes it. Without a
- * [status] (sign-in, previews) it is only there while the screen's own work is under way.
+ * The bud in a round button, always there with the app's status (the user, 10 Dec): in the middle of a screen's title
+ * row ([centred], see [BudCentredRow]), or at the right end of a row whose middle is taken ([besideMenu]: search, the
+ * desktop top bar). Breathes while something is under way ([refreshing], or a server being asked again); stands still
+ * otherwise. Something wrong: its ring says so (see [drawBudRing]). Tapped, it opens the card (nothing wrong: it says
+ * so); tapped again, closes it. Without a [status] (sign-in, previews) it is only there while the screen's own work is
+ * under way.
  */
 @Composable
 fun StatusBud(
@@ -209,6 +217,7 @@ fun StatusBud(
     refreshing: Boolean = false,
     refreshingDescription: String? = null,
     besideMenu: Boolean = false,
+    centred: Boolean = false,
     status: BudStatus? = currentBudStatus(),
 ) {
     val root = LocalRootBudStatus.current
@@ -228,18 +237,36 @@ fun StatusBud(
     val lastMarks = remember { arrayOf(marks) }
     if (marks.isNotEmpty()) lastMarks[0] = marks
     if (status != null) {
-        BudButton(status, lastMarks[0], marksShown, refreshing, refreshingDescription, besideMenu, modifier)
+        val padding = budPadding(besideMenu, centred)
+        BudButton(status, lastMarks[0], marksShown, refreshing, refreshingDescription, padding, modifier)
         return
     }
     // no app status: the bud only says the screen's own work is under way, opening out and folding away
     AnimatedVisibility(
         visible = rememberSettled(refreshing),
         modifier = modifier,
-        enter = expandHorizontally(expandFrom = if (besideMenu) Alignment.End else Alignment.Start) + fadeIn(),
-        exit = shrinkHorizontally(shrinkTowards = if (besideMenu) Alignment.End else Alignment.Start) + fadeOut(),
+        enter = expandHorizontally(expandFrom = growFrom(besideMenu, centred)) + fadeIn(),
+        exit = shrinkHorizontally(shrinkTowards = growFrom(besideMenu, centred)) + fadeOut(),
     ) {
-        BudButton(null, emptyList(), false, refreshing, refreshingDescription, besideMenu)
+        BudButton(null, emptyList(), false, refreshing, refreshingDescription, budPadding(besideMenu, centred))
     }
+}
+
+/** Where the bud opens out from: the title's side, the menu's side, or its own middle. */
+private fun growFrom(besideMenu: Boolean, centred: Boolean) = when {
+    centred -> Alignment.CenterHorizontally
+    besideMenu -> Alignment.End
+    else -> Alignment.Start
+}
+
+/**
+ * Room around the button: in the middle of a row none (the row keeps its gaps); beside the menu a little either side;
+ * beside a title the same gap from the title on every screen.
+ */
+private fun budPadding(besideMenu: Boolean, centred: Boolean) = when {
+    centred -> PaddingValues(0.dp)
+    besideMenu -> PaddingValues(horizontal = 4.dp)
+    else -> PaddingValues(start = TITLE_GAP, end = 4.dp)
 }
 
 /**
@@ -268,7 +295,7 @@ private fun BudButton(
     marksShown: Boolean,
     refreshing: Boolean,
     refreshingDescription: String?,
-    besideMenu: Boolean,
+    padding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     val trouble = if (marksShown) marks else emptyList()
@@ -283,8 +310,7 @@ private fun BudButton(
     val ping = rememberPing(trouble)
     val base = MaterialTheme.colorScheme.surfaceContainerLow
     val outline = MaterialTheme.colorScheme.outline
-    // beside a title it keeps the same gap from the title on every screen; beside the menu it sits in the row of icons
-    Box(modifier.padding(start = if (besideMenu) 4.dp else TITLE_GAP, end = 4.dp)) {
+    Box(modifier.padding(padding)) {
         Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
             Box(
                 modifier = Modifier
@@ -462,16 +488,20 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
 }
 
 /**
- * The card with no marks (the user, 10 Dec): networking is fine; or offline mode, with Go online when there's a
- * server to go back to; or only local libraries, which need no network.
+ * The card with no marks (the user, 10 Dec): all is well, said a different way each time it opens, and not only
+ * about the network, so the card can later say more than the servers' state; or offline mode, with Go online when
+ * there's a server to go back to; or only local libraries, which need no network.
  */
 @Composable
 private fun NothingWrongRow(status: BudStatus) {
     val offline = status.offline.collectAsState().value
     val canGoOnline = status.canGoOnline.collectAsState().value
+    // picked as the card opens (the row is only there while it is open), so it stays put while it is read
+    val allWell = remember { ALL_WELL.random() }
     Row(
         Modifier.padding(start = 16.dp, end = if (offline && canGoOnline) 8.dp else 16.dp, top = 6.dp, bottom = 6.dp)
-            .heightIn(min = 40.dp),
+            .heightIn(min = 40.dp)
+            .then(if (offline) Modifier else Modifier.testTag(BUD_ALL_WELL_TAG)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -488,7 +518,7 @@ private fun NothingWrongRow(status: BudStatus) {
         Text(
             stringResource(
                 when {
-                    !offline -> Res.string.status_all_fine
+                    !offline -> allWell
                     canGoOnline -> Res.string.status_offline_mode
                     else -> Res.string.status_local_only
                 }
@@ -502,6 +532,20 @@ private fun NothingWrongRow(status: BudStatus) {
         }) { Text(stringResource(Res.string.offline_go_online)) }
     }
 }
+
+/** The card's row when all is well, while it is open. */
+internal const val BUD_ALL_WELL_TAG = "bud-all-well"
+
+/** The ways the card says all is well, one picked each time it opens. */
+private val ALL_WELL = listOf(
+    Res.string.status_all_well_1,
+    Res.string.status_all_well_2,
+    Res.string.status_all_well_3,
+    Res.string.status_all_well_4,
+    Res.string.status_all_well_5,
+    Res.string.status_all_well_6,
+    Res.string.status_all_well_7,
+)
 
 @Composable
 private fun rowText(mark: ServerMark, downloadsStandIn: Boolean): String = when (mark.issue) {

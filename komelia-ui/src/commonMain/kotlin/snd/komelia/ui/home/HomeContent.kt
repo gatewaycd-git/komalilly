@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.common.components.BudCentredRow
 import androidx.compose.material3.FilledTonalIconButton
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
@@ -12,7 +13,6 @@ import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalDownloadedSeriesCounts
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_refreshing
-import snd.komelia.ui.common.components.StatusBud
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -399,19 +399,17 @@ private fun HomeTopBar(
         } else {
             Spacer(Modifier.width(12.dp))
         }
-        Row(Modifier.weight(1f, fill = fill), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                title ?: stringResource(Res.string.home_title),
-                style = MaterialTheme.typography.headlineSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            // fork: the bud beside the title: breathing while Home asks the server for what's there now (shown from
-            // what was kept the last time), with a mark for each server with something going on
-            StatusBud(refreshing = refreshing, refreshingDescription = stringResource(Res.string.home_refreshing))
-        }
+        Text(
+            title ?: stringResource(Res.string.home_title),
+            style = MaterialTheme.typography.headlineSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = fill),
+        )
     }
+    // fork: the bud in the middle of the title row (the user, 10 Dec): breathing while Home asks the server for what's
+    // there now (shown from what was kept the last time), its ring saying when a server has something going on
+    val refreshingDescription = stringResource(Res.string.home_refreshing)
     val chips: @Composable () -> Unit = {
         if (localOnly != null) {
             // Everything | On this device, styled like Browse's Series | Books
@@ -441,32 +439,37 @@ private fun HomeTopBar(
     val customize: @Composable () -> Unit = {
         SortFilterButton(changed = false, onClick = onEditStart, label = stringResource(Res.string.home_customize))
     }
-    val padding = Modifier.fillMaxWidth().padding(
-        start = page.margin - 12.dp,
-        end = page.margin,
-        top = 6.dp,
-        bottom = 6.dp
-    )
+    // the margins are the title row's own (see BudCentredRow), so the bud is in the middle of the screen
+    val startInset = page.margin - 12.dp
+    val padding = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp)
     // fork: what decides is the header's own width: on a 7" tablet (600 dp) or a desktop window with the sidebar
     // open, one row squeezed the title to ".."; under 840 dp the two-row layout is used
     BoxWithConstraints(Modifier.fillMaxWidth()) {
     if (compact || maxWidth < TWO_ROW_HEADER_BELOW) {
         Column(padding) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                heading(true)
-                pill()
-                // fork: without the chips (offline, server down) Customize is an icon here; on a row of its own it
-                // stood alone under the pill
-                if (localOnly == null) {
-                    Spacer(Modifier.width(8.dp))
-                    FilledTonalIconButton(onClick = onEditStart) {
-                        Icon(Icons.Default.Tune, stringResource(Res.string.home_customize))
+            BudCentredRow(
+                modifier = Modifier.fillMaxWidth(),
+                startInset = startInset,
+                endInset = page.margin,
+                refreshing = refreshing,
+                refreshingDescription = refreshingDescription,
+                // a shelf opened with See all has a long name: it may move the bud rather than lose its end
+                titleMayPushBud = true,
+                end = {
+                    pill()
+                    // fork: without the chips (offline, server down) Customize is an icon here; on a row of its own
+                    // it stood alone under the pill
+                    if (localOnly == null) {
+                        Spacer(Modifier.width(8.dp))
+                        FilledTonalIconButton(onClick = onEditStart) {
+                            Icon(Icons.Default.Tune, stringResource(Res.string.home_customize))
+                        }
                     }
-                }
-            }
+                },
+            ) { heading(false) }
             if (localOnly != null) Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 12.dp),
+                modifier = Modifier.padding(start = startInset + 12.dp, end = page.margin),
             ) {
                 chips()
                 Spacer(Modifier.weight(1f))
@@ -474,16 +477,22 @@ private fun HomeTopBar(
             }
         }
     } else {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = padding) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                heading(false)
-                Spacer(Modifier.width(16.dp))
-                chips()
-            }
-            Spacer(Modifier.width(8.dp))
-            pill()
-            Spacer(Modifier.width(8.dp))
-            customize()
+        BudCentredRow(
+            modifier = padding,
+            startInset = startInset,
+            endInset = page.margin,
+            refreshing = refreshing,
+            refreshingDescription = refreshingDescription,
+            titleMayPushBud = true,
+            end = {
+                pill()
+                Spacer(Modifier.width(8.dp))
+                customize()
+            },
+        ) {
+            heading(false)
+            Spacer(Modifier.width(16.dp))
+            chips()
         }
     }
     }

@@ -1,7 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.book
 
-import snd.komelia.ui.common.components.StatusBud
+import snd.komelia.ui.common.components.BudCentredRow
 import snd.komelia.ui.common.isAdminOf
 import androidx.compose.ui.layout.ContentScale
 import snd.komelia.ui.common.isLocalLibrary
@@ -287,9 +287,11 @@ internal fun BookPageTop(
 
 @Composable
 fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions, titleState: TopBarTitleState? = null) {
-    Row(
-        modifier = Modifier.fillMaxWidth().topBar(titleState).padding(start = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    // fork: the bud in the middle of the top row (the user, 10 Dec); the menu in the page's upper right corner
+    BudCentredRow(
+        modifier = Modifier.fillMaxWidth().topBar(titleState),
+        startInset = 10.dp,
+        end = { ToolbarBookActions(book, bookMenuActions) },
     ) {
         ScreenBackButton()
         Text(
@@ -297,11 +299,8 @@ fun BookToolBar(book: KomeliaBook, bookMenuActions: BookMenuActions, titleState:
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             // fork: the title takes the room, so the menu and edit sit in the page's upper right corner
-            modifier = Modifier.weight(1f).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
+            modifier = Modifier.weight(1f, fill = false).then(titleState?.let { Modifier.topBarTitle(it) } ?: Modifier)
         )
-        // fork: the bud and its marks, just before the menu on the pages under the top level (the user, 5 Dec)
-        StatusBud(besideMenu = true)
-        ToolbarBookActions(book, bookMenuActions)
     }
 }
 

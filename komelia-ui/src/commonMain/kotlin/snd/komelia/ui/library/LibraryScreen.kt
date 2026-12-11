@@ -1,7 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
-import snd.komelia.ui.common.components.StatusBud
+import snd.komelia.ui.common.components.BudCentredRow
+import androidx.compose.foundation.layout.RowScope
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.common.cards.screenCardWidth
 import snd.komelia.ui.LocalAlphabetStrip
@@ -627,10 +628,8 @@ fun LibraryToolBar(
                 stringResource(Res.string.browse_title),
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            // fork: the bud beside the title, as on Home (the user, 5 Dec); it keeps its own gap from the title
-            StatusBud()
-            Spacer(Modifier.width(12.dp))
         }
     }
     val chips: @Composable (Modifier) -> Unit = { modifier ->
@@ -655,11 +654,8 @@ fun LibraryToolBar(
         var searchOpen by rememberSaveable { mutableStateOf(false) }
         val showSearch = search != null && (searchOpen || search.term.isNotEmpty())
         Column(padding) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                title()
-                Spacer(Modifier.weight(1f))
-                pill()
-            }
+            // fork: the bud in the middle of the title row, as on Home (the user, 10 Dec)
+            BudCentredRow(Modifier.fillMaxWidth(), end = { pill() }) { title() }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 chips(Modifier.weight(1f))
                 if (search != null) {
@@ -691,33 +687,38 @@ fun LibraryToolBar(
         val iconSearch = !wideRow && (collectionsCount > 0 || readListsCount > 0)
         var searchOpen by rememberSaveable { mutableStateOf(false) }
         val showSearch = search != null && iconSearch && (searchOpen || search.term.isNotEmpty())
+        val searchAndPill: @Composable RowScope.() -> Unit = {
+            if (search != null && iconSearch) {
+                BrowseSearchIconButton(active = showSearch) {
+                    if (showSearch) {
+                        searchOpen = false
+                        search.onTermChange("")
+                    } else searchOpen = true
+                }
+                FiltersButton(search.filterCount, search.onFiltersClick, iconOnly = true)
+            } else if (search != null) {
+                BrowseSearchField(
+                    term = search.term,
+                    onTermChange = search.onTermChange,
+                    placeholder = search.placeholder,
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
+                )
+                Spacer(Modifier.width(10.dp))
+                FiltersButton(search.filterCount, search.onFiltersClick)
+            }
+            Spacer(Modifier.width(10.dp))
+            pill()
+        }
         Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            // fork: the bud in the middle of the row, as on Home (the user, 10 Dec): the title and chips on its left,
+            // search, filters and the library pill on its right
+            BudCentredRow(
+                Modifier.fillMaxWidth(),
+                end = { searchAndPill() },
             ) {
                 title()
-                chips(Modifier.weight(1f))
-                if (search != null && iconSearch) {
-                    BrowseSearchIconButton(active = showSearch) {
-                        if (showSearch) {
-                            searchOpen = false
-                            search.onTermChange("")
-                        } else searchOpen = true
-                    }
-                    FiltersButton(search.filterCount, search.onFiltersClick, iconOnly = true)
-                } else if (search != null) {
-                    BrowseSearchField(
-                        term = search.term,
-                        onTermChange = search.onTermChange,
-                        placeholder = search.placeholder,
-                        modifier =
-                            if (wideRow) Modifier.width(320.dp)
-                            else Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
-                    )
-                    FiltersButton(search.filterCount, search.onFiltersClick)
-                }
-                pill()
+                Spacer(Modifier.width(10.dp))
+                chips(Modifier.weight(1f, fill = false))
             }
             if (showSearch) {
                 BrowseSearchField(

@@ -11,8 +11,13 @@ automated tests, they are named. These are the changes made leading up to versio
   wash of that colour inside. A part for a server still being asked breathes; a decided one holds still; a new issue
   sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
   mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
-  network needed". It keeps the same gap from the title on every screen, and the bud is drawn optically centred in
-  its circle.
+  network needed". The bud is drawn optically centred in its circle.
+- **The bud sits in the middle of every title row** (`BudCentredRow`, tests `BudCentredRowTest`): Home, Browse,
+  Settings and its pages, series, book, one-shot, collection and read list pages; the search page and the desktop
+  top bar keep it at the right end, as their middle is the search field. A title too long for its half stops with
+  "…" or wraps; on Settings pages and a Home shelf opened with See all, whose title is all there is, it moves the bud
+  right just as far as it needs instead. With nothing wrong, the card says all is well in one of a few ways, picked
+  each time it opens, and not only about the network, so it can later say more than the servers' state.
 - **Appearance's sample badges are pictures, not buttons** (`QuickReadBadgeSample`): the sample read badge, in the
   badge list (also when set to Off) and on the preview covers, could be tapped and rippled. On real covers a badge set
   to Off isn't drawn at all, so it can't be tapped. The preview's sample covers have a card of their own, so a book
