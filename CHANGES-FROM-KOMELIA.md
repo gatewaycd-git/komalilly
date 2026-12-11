@@ -12,6 +12,9 @@ automated tests, they are named. These are the changes made leading up to versio
   sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
   mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
   network needed". The bud is drawn optically centred in its circle.
+- **Home's and Browse's titles are a size up on wide screens** (`HomeContent`, `LibraryScreen`): where the header
+  is one row (840 dp and wider: a tablet on its side, a desktop window), the title is 28 sp instead of 24, so it holds
+  its own across the width. The row keeps its height, so the bud stays in its place; phones are unchanged.
 - **The bud is at the right end of every title row, in the same place on every screen** (`BudTitleRow`, tests
   `BudTitleRowTest`): Home, Browse, search, Settings and its pages, series, book, one-shot, collection and read list
   pages, after the library pill or the ⋮ menu, the page's margin from the edge and at the same height (every title

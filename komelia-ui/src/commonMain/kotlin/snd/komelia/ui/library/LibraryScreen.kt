@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import snd.komelia.ui.theme.LocalPageLayout
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_title
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
@@ -619,14 +620,15 @@ fun LibraryToolBar(
     val pill: @Composable () -> Unit = {
         if (select != null) LibraryPill(chosen = libraryIds, onSelect = select, actions = libraryActions)
     }
-    val title: @Composable () -> Unit = {
+    // fork (10 Dec): a size up (28 sp) on a wide screen's one-row header, as on Home
+    val title: @Composable (TextStyle) -> Unit = { style ->
         // fork: opened from a series or book (its library pill, or a tap on a genre, tag or person), a back arrow
         // returns there; Browse opened from the bottom bar has nowhere to go back to and shows none
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.offset(x = (-12).dp)) { ScreenBackButton() }
             Text(
                 stringResource(Res.string.browse_title),
-                style = MaterialTheme.typography.headlineSmall,
+                style = style,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -655,7 +657,9 @@ fun LibraryToolBar(
         val showSearch = search != null && (searchOpen || search.term.isNotEmpty())
         Column(padding) {
             // fork: the bud at the right end of the title row, as on Home (the user, 10 Dec)
-            BudTitleRow(Modifier.fillMaxWidth(), endInset = 0.dp, end = { pill() }) { title() }
+            BudTitleRow(Modifier.fillMaxWidth(), endInset = 0.dp, end = { pill() }) {
+                title(MaterialTheme.typography.headlineSmall)
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 chips(Modifier.weight(1f))
                 if (search != null) {
@@ -717,7 +721,7 @@ fun LibraryToolBar(
                 endInset = 0.dp,
                 end = { searchAndPill() },
             ) {
-                title()
+                title(MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.width(10.dp))
                 chips(Modifier.weight(1f, fill = false))
             }

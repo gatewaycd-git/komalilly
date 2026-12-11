@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.unit.Dp
@@ -391,7 +392,9 @@ private fun HomeTopBar(
     val compact = windowWidth == WindowSizeClass.COMPACT || (title != null && windowWidth == WindowSizeClass.MEDIUM)
     // the title gives way (ellipsis) so the chips, pill and Customize keep their size; a long filter name
     // ("Recently read books") used to squeeze Customize into a column one letter wide
-    val heading: @Composable RowScope.(fill: Boolean) -> Unit = { fill ->
+    // fork (10 Dec): on a wide screen's one-row header the title is a size up (28 sp), so it holds its own across
+    // the width; the row keeps its height, so the bud stays where it is on every screen
+    val heading: @Composable RowScope.(style: TextStyle) -> Unit = { style ->
         if (title != null) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.home_title))
@@ -401,10 +404,10 @@ private fun HomeTopBar(
         }
         Text(
             title ?: stringResource(Res.string.home_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = style,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = fill),
+            modifier = Modifier.weight(1f, fill = false),
         )
     }
     // fork: the bud at the right end of the title row, as on every screen (the user, 10 Dec): breathing while
@@ -479,7 +482,7 @@ private fun HomeTopBar(
             secondEnd = if (localOnly == null) null else {
                 { customize(Modifier.weight(1f)) }
             },
-        ) { heading(false) }
+        ) { heading(MaterialTheme.typography.headlineSmall) }
     } else {
         BudTitleRow(
             modifier = padding,
@@ -493,7 +496,7 @@ private fun HomeTopBar(
                 customize(Modifier)
             },
         ) {
-            heading(false)
+            heading(MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.width(16.dp))
             chips()
         }
