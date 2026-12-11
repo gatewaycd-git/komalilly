@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_badge_reorder
 import snd.komelia.ui.common.cards.coverCounts
 import snd.komelia.ui.common.cards.coverWidth
@@ -656,6 +659,11 @@ private val LocalReaderStripHeight = staticCompositionLocalOf<MutableIntState?> 
 /** fork: where the settings scroll under a preview too tall for 65% of the screen, it is drawn this share of it. */
 private const val PINNED_SHARE_WHEN_SHRUNK = 0.5f
 
+/** fork: the pinned preview's shadow, and the room its band (see [PinnedPreview]) leaves above and below it. */
+private val PINNED_LIFT = 12.dp
+private val BAND_ABOVE = 24.dp
+private val BAND_BELOW = 10.dp
+
 /** fork: drawn smaller than this, its text is too small to read; it then scrolls away instead of pinning. */
 private const val PINNED_SCALE_MIN = 0.6f
 private val PAGE_RETRY_FIRST = 5.seconds
@@ -688,7 +696,13 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
             scroll != null && fits && scroll.value > gap
         }
     }
-    val lift by animateDpAsState(if (pinned && floats) 12.dp else 0.dp)
+    val lift by animateDpAsState(if (pinned && floats) PINNED_LIFT else 0.dp)
+    // fork (10 Dec): where it floats, a band of the page's colour across the whole width behind it, so the settings
+    // passing under it disappear under one edge instead of showing cut-off pieces on both sides of it
+    var leftInRoot by remember { mutableIntStateOf(0) }
+    val windowWidth = LocalWindowInfo.current.containerSize.width
+    val band = MaterialTheme.colorScheme.surface
+    val bandEdge = MaterialTheme.colorScheme.outlineVariant
     val scale by animateFloatAsState(if (pinned) pinnedScale else 1f)
     // the most the preview may take: just under the pinning limit, so the reader strip gives up height to fit, but
     // never below the preview with the strip at its smallest; no cap while the page's height isn't known yet, or in
@@ -705,9 +719,21 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
             .onGloballyPositioned {
                 gap = (it.positionInRoot().y - pin.anchorY).roundToInt()
                 height = it.size.height
+                leftInRoot = it.positionInRoot().x.roundToInt()
             }
             .zIndex(1f)
             .offset { IntOffset(0, if (pinned) scroll!!.value - gap else 0) }
+            .drawBehind {
+                val shown = (lift / PINNED_LIFT).coerceIn(0f, 1f)
+                if (shown > 0f) {
+                    val above = BAND_ABOVE.toPx()
+                    val bottom = size.height * scale + BAND_BELOW.toPx()
+                    val left = -leftInRoot.toFloat()
+                    val wide = windowWidth.toFloat()
+                    drawRect(band.copy(alpha = shown), Offset(left, -above), Size(wide, bottom + above))
+                    drawRect(bandEdge.copy(alpha = shown), Offset(left, bottom), Size(wide, 1.dp.toPx()))
+                }
+            }
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -1156,9 +1182,10 @@ private fun StylePick(title: String?, options: @Composable () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlowRowCompat(content: @Composable () -> Unit) {
+    // fork (10 Dec): no extra room between wrapped rows: each chip already has 8 dp of touch room above and below,
+    // and the 6 dp on top of that left a gap twice the chips' own spacing ("System" and "Extra round" stood apart)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) { content() }
 }
 
@@ -1406,7 +1433,7 @@ private fun BadgeSettings(
         stringResource(if (split) Res.string.appearance_badge_hint_split else Res.string.appearance_badge_hint_side),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 4.dp),
+        modifier = Modifier.padding(horizontal = 14.dp).padding(top = 8.dp, bottom = 4.dp),
     )
     // a short list with its own fixed height inside the page, so the reorder library's lazy list can report each
     // move while the finger is still down: every move is saved at once, so "where it lands" and the preview follow
@@ -1422,7 +1449,9 @@ private fun BadgeSettings(
     LazyColumn(
         state = listState,
         userScrollEnabled = false,
-        modifier = Modifier.fillMaxWidth().height(BADGE_ROW_HEIGHT * order.size).padding(horizontal = 8.dp),
+        // fork (10 Dec): the page's 14 dp edges (8 dp put the buttons past the edge every other control ends on);
+        // the handle has 4 dp of padding of its own, so its icon starts on the line too
+        modifier = Modifier.fillMaxWidth().height(BADGE_ROW_HEIGHT * order.size).padding(start = 10.dp, end = 14.dp),
     ) {
         itemsIndexed(order, key = { _, kind -> kind }) { index, kind ->
             ReorderableItem(reorderState, key = kind) { isDragging ->
@@ -1499,7 +1528,9 @@ private fun BadgeRow(
         )
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.width(44.dp).alpha(
+            // fork (10 Dec): 36 dp (the badges are about 28): with the page's edges, 44 wrapped "Right, 2nd from the
+            // top" onto three lines on a phone
+            modifier = Modifier.width(36.dp).alpha(
                 when (look) {
                     BadgeLook.SOLID -> 1f
                     BadgeLook.SEE_THROUGH -> 0.7f

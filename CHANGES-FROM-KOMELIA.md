@@ -12,6 +12,14 @@ automated tests, they are named. These are the changes made leading up to versio
   sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
   mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
   network needed". The bud is drawn optically centred in its circle.
+- **Appearance: the pinned preview sits on a band, and the rows line up** (`AppearanceSettingsContent`). On a phone
+  the preview, pinned and drawn smaller, floated in the middle of the page with the settings passing under it cut off
+  on both sides ("Reader", "Text siz…"); it now sits on a band of the page's colour across the whole width, with a
+  line under it, so the settings slide under one edge. The badge list used 8 dp edges where every other row uses
+  14 dp, so its Solid / See-through / Off buttons stuck out past the edge the other controls end on, and its hint was
+  indented 16 dp; both are on the 14 dp line now, with the badge's slot narrower (36 dp) so "Right, 2nd from the top"
+  stays on one line. Wrapped chip rows ("System" under the typefaces, "Extra round" under the corners) lost the extra
+  6 dp between rows that made them look like separate settings.
 - **Home's and Browse's titles are a size up on wide screens** (`HomeContent`, `LibraryScreen`): where the header
   is one row (840 dp and wider: a tablet on its side, a desktop window), the title is 28 sp instead of 24, so it holds
   its own across the width. The row keeps its height, so the bud stays in its place; phones are unchanged.
