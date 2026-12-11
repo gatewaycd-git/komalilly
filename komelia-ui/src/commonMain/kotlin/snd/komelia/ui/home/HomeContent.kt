@@ -407,8 +407,9 @@ private fun HomeTopBar(
             modifier = Modifier.weight(1f, fill = fill),
         )
     }
-    // fork: the bud in the middle of the title row (the user, 10 Dec): breathing while Home asks the server for what's
-    // there now (shown from what was kept the last time), its ring saying when a server has something going on
+    // fork: the bud in the title row (the user, 10 Dec; in its middle or, as a trial, at its end): breathing while
+    // Home asks the server for what's there now (shown from what was kept the last time), its ring saying when a
+    // server has something going on
     val refreshingDescription = stringResource(Res.string.home_refreshing)
     val chips: @Composable () -> Unit = {
         if (localOnly != null) {
@@ -455,6 +456,7 @@ private fun HomeTopBar(
                 refreshingDescription = refreshingDescription,
                 // a shelf opened with See all has a long name: it may move the bud rather than lose its end
                 titleMayPushBud = true,
+                budAtEnd = HOME_BUD_AT_END,
                 end = {
                     pill()
                     // fork: without the chips (offline, server down) Customize is an icon here; on a row of its own
@@ -484,6 +486,7 @@ private fun HomeTopBar(
             refreshing = refreshing,
             refreshingDescription = refreshingDescription,
             titleMayPushBud = true,
+            budAtEnd = HOME_BUD_AT_END,
             end = {
                 pill()
                 Spacer(Modifier.width(8.dp))
@@ -497,6 +500,9 @@ private fun HomeTopBar(
     }
     }
 }
+
+/** fork: Home's bud at the right end of its title row, after the library pill (the user, 10 Dec: a trial). */
+private const val HOME_BUD_AT_END = true
 
 /** fork: narrower than this, Home's and Browse's headers put their chips on a second row. */
 internal val TWO_ROW_HEADER_BELOW = 840.dp
