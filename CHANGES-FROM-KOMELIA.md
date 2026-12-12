@@ -39,6 +39,13 @@ automated tests, they are named. These are the changes made leading up to versio
     (`timeToRead`; test `TimeToReadTest`). Each is also written to the log.
   - Signing in to an address where there is no Komga says so; it spoke of an unexpected response.
 - **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
+- **A screen driver for testing on devices** (`Tools/screen-driver`, new). Short YAML files say what to do and what
+  to check; a Python program does it over `adb` on any number of devices or emulators at once and writes all results
+  in one form. It finds things by their words, not by position, so one test runs on phones and tablets.
+  `watch-out.py` shows a run live, all on one screen with keys like `top`. What doesn't pass goes on a to-do list that
+  the tool ticks off itself, also in a run that is going on: a fix is told to it, and the devices do the test again. It
+  knows how long each step mostly takes, looks into one that is late, and starts worn-out emulators again. It knows no app:
+  what is about Komalilly is in `projects/komalilly`, and other apps can have a project of their own.
 - **The bud's ring ripples once a problem is confirmed** (`StatusBud`, `MissedAnswers`, `ServerConnection`,
   `ServerConnections.unsureServers`, `ServerMarks`; tests `StatusBudTimingTest`, `ServerMarksTest`,
   `MissedAnswersTest`). The rule: a problem noticed makes the bud breathe; one confirmed also gives the outline the

@@ -1,0 +1,10 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Files that change or go away while they are read, in every way of reading
+options: {autopilot: true}
+tests:
+  - replaced-file
+  - missing-file
+  - replaced-file: {sideways: true}
+  - missing-file: {sideways: true}
+  - replaced-file: {values: {READING_MODE: Continuous}}
+  - missing-file: {values: {READING_MODE: Continuous}}

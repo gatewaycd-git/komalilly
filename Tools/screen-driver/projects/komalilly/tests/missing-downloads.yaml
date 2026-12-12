@@ -1,0 +1,71 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Downloaded books deleted with another app
+values:
+  # a folder other apps can reach: the app's own storage is closed to them
+  folder: KomalillyChanged/Kept
+  files: find "/sdcard/${folder}" -name "${KOMGA_SERIES}*.cb?" 2>/dev/null
+steps:
+  - run: parts/signed-in.yaml
+  - shell: mkdir -p "/sdcard/${folder}"
+  - downloads folder: ${folder}
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+  - remove downloads    # what an earlier run left: all three are downloaded now
+  - go:
+    until: Downloaded
+    when:
+      - see: Confirm
+        do:
+          - tap: Confirm
+          # on a slow device the page says so late: asked again, the second download would put deleted files back
+          - wait for: Downloaded
+            within: 120
+            optional: true
+      - see: Download series
+        do: [tap: Download series]
+      - see: Download
+        do: [tap: Download]
+      - see: ${KOMGA_SERIES}
+        do: [wait: 2]
+  - output: ${files} | wc -l
+    expected: 3
+    within: 60
+    check: its three books are on the device
+  - home
+  - leave app
+  - shell: ${files} | sort | head -2 | while read f; do rm "$f"; done
+  - wait: 60
+  - start app
+  - wait for: ~2 downloaded books can't be found
+    within: 110
+    check: says that two books are missing
+  - open bud
+  - picture: missing-downloads
+  - tap: Show
+    then: Take off the list
+  - count: /^${KOMGA_SERIES} \d+$/
+    expected: 2
+    check: the list has both
+  - picture: missing-downloads-list
+  - tap: /^${KOMGA_SERIES} \d+$/
+    number: 2
+  - tap: Download again
+  - output: ${files} | wc -l
+    expected: 2
+    within: 60
+    check: the chosen one is downloaded again
+  - bud says: ~1 downloaded book can't
+    within: 60
+    check: one is left
+  - open bud
+  - tap: Show
+    then: Take off the list
+  - tap: Take off the list
+  - bud does not say: ~can't be found
+    within: 60
+    check: off the list, nothing is missing
+  - output: ${files} | wc -l
+    expected: 2
+    check: no other file was touched
+afterwards:
+  - downloads folder: app storage

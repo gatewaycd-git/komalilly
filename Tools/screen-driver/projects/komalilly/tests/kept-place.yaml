@@ -1,0 +1,23 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A book opens where it was left, however often
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Beta
+  - read: Beta 02
+  - reading mode: ${READING_MODE:-Paged}
+  - turn to page: 4
+  - page:
+    save as: place
+  - leave reader
+  - repeat: 3
+    do:
+      - read again
+      - page is: ${place}
+        check: opens where it was left
+      - leave reader
+  - end app
+  - start app
+  - open series: Beta
+  - read: Beta 02
+  - page is: ${place}
+    check: also after the app was ended

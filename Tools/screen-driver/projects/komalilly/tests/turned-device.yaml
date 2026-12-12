@@ -1,0 +1,20 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Turning the device keeps the place in the book
+steps:
+  - run: parts/changed-files-library.yaml
+  - turn device: upright
+  - open series: Beta
+  - read: Beta 02
+  - reading mode: ${READING_MODE:-Paged}
+  - turn to page: 4
+  - page:
+    save as: place
+  - repeat: 3
+    do:
+      - turn device: sideways
+      - turn device: upright
+      - page is: ${place}
+        check: turned there and back, it is on the same page
+  - leave reader
+afterwards:
+  - turn device: by itself

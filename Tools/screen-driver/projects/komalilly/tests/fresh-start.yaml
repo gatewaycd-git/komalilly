@@ -1,0 +1,9 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: From a fresh start to signed in
+steps:
+  - fresh start
+  - wait for: Welcome to Komalilly
+    within: 45
+  - run: parts/signed-in.yaml
+  - see: [Home, Browse, Settings]
+    check: signs in and opens Home

@@ -1,0 +1,530 @@
+# Screen driver
+
+Uses an app on an Android device the way a person would, and checks what it does. It reads what is on the
+screen, finds buttons and fields by their words, and makes sure each step worked before taking the next. It isn't tied
+to a screen size, an orientation or an Android version: the same steps run on a phone, a tablet, Android 8 and
+Android 16.
+
+**It only needs `adb`.** Any phone or tablet with USB or wireless debugging turned on will do. Emulators are one way
+to get devices you don't own, not a requirement.
+
+The driver itself knows no app. What is about one is in a **project folder**: which app it is, what its screens look
+like, its tests. Komalilly's is [`projects/komalilly`](projects/komalilly/README.md); [make your own](#your-own-project)
+for another app, here or in that app's repository.
+
+> Tests do what they say: clear an app's data, change and delete files. Use a test copy of the app, and a device or an
+> account where nothing can be lost.
+
+**In a hurry, or a model?** `python run.py --brief` is all you need to start: the round of work and the rules on one page
+([`BRIEF.md`](BRIEF.md)), then the tests, steps and devices there are.
+
+## What you need
+
+- Python 3.9 or newer, with the packages in `requirements.txt`.
+- `adb`, from Google's [platform tools](https://developer.android.com/tools/releases/platform-tools). It is looked for
+  in `ADB`, then on the `PATH`, then in `ANDROID_HOME` and `ANDROID_SDK_ROOT`.
+- The app, installed on the device (`adb install <apk>`).
+- What the project asks for; see its README.
+
+## A real device
+
+1. In Settings > About, tap the build number seven times to show Developer options.
+2. There, turn on **USB debugging** and plug the device in, or use **Wireless debugging** and
+   `adb pair <address>:<port>`, then `adb connect <address>:<port>`.
+3. Accept the question on the device. `adb devices` lists it as `device`.
+
+Leave the screen unlocked while a test runs: it uses the real screen.
+
+## Emulators (optional)
+
+With [Android Studio](https://developer.android.com/studio), use its Device Manager. Without it, get the
+[command line tools](https://developer.android.com/studio#command-line-tools-only), put `cmdline-tools/latest/bin`,
+`platform-tools` and `emulator` on the `PATH`, and then:
+
+```sh
+sdkmanager "platform-tools" "emulator"
+sdkmanager "system-images;android-36;google_apis;x86_64"
+sdkmanager "system-images;android-31;google_apis;x86_64"
+sdkmanager "system-images;android-26;default;x86_64"
+
+avdmanager create avd -n phone    -d pixel_7      -k "system-images;android-36;google_apis;x86_64"
+avdmanager create avd -n tablet   -d pixel_tablet -k "system-images;android-36;google_apis;x86_64"
+avdmanager create avd -n android12 -d pixel_2     -k "system-images;android-31;google_apis;x86_64"
+avdmanager create avd -n android8 -d pixel_2      -k "system-images;android-26;default;x86_64"
+
+emulator -avd phone -port 5554 &
+emulator -avd tablet -port 5556 &
+emulator -avd android12 -port 5558 &
+emulator -avd android8 -port 5560 &
+```
+
+- On a Mac with Apple silicon, use `arm64-v8a` in place of `x86_64`.
+- The emulator needs the processor's virtualization: `emulator -accel-check` says whether it can use it.
+- The app has to be built for the emulator's processor (`x86_64` on most PCs).
+- `adb devices` calls them `emulator-5554` and so on. Each takes about 2 GB of memory; run as many as fit.
+
+These four are a small phone, a tall phone and a tablet, on the oldest Android the app supports, one in between and a
+recent one.
+
+## Running it
+
+```sh
+pip install -r requirements.txt
+python run.py                               # says which tests and lists there are
+python run.py replaced-file                 # one test, on the only device connected
+python run.py replaced-file moved-files     # several
+python run.py reading -d phone tablet       # a list of tests, on two devices
+python run.py all -d all --autopilot        # every test on every device, with nobody there
+python run.py missing-file -s READING_MODE=Continuous    # with a value of your own
+```
+
+Tests and lists are found by their name in the project's `tests` and `lists`, or given as files. What a project needs to
+know, such as a test server and its account, it takes from the environment or from `--set`. Nothing of it is stored in
+the repository or printed.
+
+| Option | What it does |
+| --- | --- |
+| `-p FOLDER` | the project, when there are several: a name in `projects`, or any folder with a `project.yaml`. Also `SCREEN_DRIVER_PROJECT`. Started inside such a folder, it is that one |
+| `-s NAME=value` | values for the tests (`--set`), over those they have |
+| `-d all`, `-d phone tablet` | which devices: all, or by name or serial |
+| `--fast` | stop on all devices at the first check that doesn't pass |
+| `-v` | print every check as it comes; without it only the to-do list and the result (all of it is in `out` either way) |
+| `--again` | only what didn't pass the last time, on the devices where it didn't. A run that was cut off goes on where it was |
+| `--autopilot` | for when nobody is there: frozen real devices are restarted too (below) |
+| `--fixed [TEST ...]` | tells a run that is going on that these tests, or all that failed, have a fix (below) |
+| `--add TEST ...` | gives a run that is going on more tests or lists. They come after the tests a device still has; free devices start at once. `-d` gives them to some devices only |
+| `--next` | with `--add`: they come before the tests a device still has, right after the one it is in. One that is waiting already moves to the front |
+| `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
+| `--why [TEST ...]` | all about what didn't pass, now or after the run |
+| `--install` | puts the newest version of the app on each device first, with the command in `SCREEN_DRIVER_INSTALL` |
+| `--recheck [TIMES]` | what passes after a fix has to pass once more at the end, or so many times, 6 at most. For the whole run, or with `--fixed`. `--install` with `--fixed` always does this, once at least, and also for what had passed with the app before |
+| `--recheck-failed` | after a fix with `--install`, only what had failed is checked again, not all that had passed. Sooner done, but the run then doesn't say whether the new app broke something else. For the whole run, or with `--fixed` |
+| `--build` | builds the app before that, with the command in `SCREEN_DRIVER_BUILD`. `--fixed TEST --build` does it all after a fix; when the build fails, its errors are printed and the run is told nothing. It runs with a low priority; a build tool that works in a process of its own has to be told too (Gradle: `--priority=low`) |
+| `--no-restart` | never restart a device, not even an emulator |
+| `--check` | only check the test files; no device is needed |
+| `--from 7`, `--from failed` | start at that step, with the screen as it is now; or each device where it stopped |
+| `--stay` | don't restart the app for each test (below) |
+| `--sideways` | with the devices turned on their side; they are turned back after |
+| `--app ID` | another app ID than the project's |
+| `--look` | print what is on the screen now, as a test can name it; for writing tests |
+| `--new FOLDER` | make a new project to start from |
+| `--out FOLDER` | where results, logs and pictures go, instead of the folder `out` here |
+
+Names for devices are set once: `SCREEN_DRIVER_DEVICES="emulator-5554=phone emulator-5556=tablet"`. `-d all` is then
+those on the list that are connected.
+
+All devices start together, each in a process of its own. A test that doesn't pass holds nothing up: the device goes on
+with its next one, and the others don't notice. Only tests marked `one device at a time`, which change the server, wait
+for each other, and only `--fast` stops everybody.
+What doesn't pass is printed at once, with its picture, so it can be looked into while the rest goes on.
+
+**A fix while the run goes on.** Correct the test or the app and say so from another window:
+
+```
+python run.py --fixed replaced-file              # the test was corrected
+python run.py --fixed replaced-file --install    # the app was: each device gets the new version first
+```
+
+Each device finishes the test it is in, goes back to that one if it had failed there, and then goes on where it was. What
+passes now is ticked off on the to-do list. Nothing is done again that nobody said has a fix, with one exception: with `--install` the app is another one, so what
+had passed before is checked once more at the end (`↻ recheck` in the viewer); with `--recheck-failed` only what had failed. A run only counts as passed when
+everything passed with the app that is on the devices now. `--install` needs the
+command that installs the app on one device, for instance `SCREEN_DRIVER_INSTALL="adb -s {serial} install -r app.apk"`.
+When the run is over, `--again` does the same.
+
+**Worn-out devices.** After some hours an emulator's own services can take its whole processor: everything takes ten times
+as long, and what should pass fails. Before each test the driver closes the app and looks whether the emulator is at rest; if
+not, it is started again first. When four looks at the screen in a row take over 4 s each, the test goes no further: that says
+nothing of the app, so the device is started again and does the test once more. `--no-restart` turns both off; a real device
+isn't restarted for this.
+
+**Late steps.** The driver remembers how long each step mostly takes. One that takes over twice that, and 10 s more, is looked
+into while it is going on (after 30 s where it isn't known yet, and every 30 s from then): when the app has crashed or is gone
+the test ends there, and doesn't wait for what can't come; when a look at the screen takes over 2 s, or the step goes far
+beyond its usual time, the device is started again and does the test once more, and what comes of that counts. Each such look
+is in the device's log, as `late: 41 s, mostly 12 s; looked into`.
+
+A test that failed on two devices and has no fix yet goes to the end on the others: what may well pass comes first.
+It is still done there, as it says whether only some devices have the fault.
+
+**Being called only when needed.** `python run.py --wait` sleeps until there is something to do, for a person or a
+program that sees to the fixes. Each failure is told once, however many devices have it, and again only if it comes
+back after a fix. It ends with 1 when something needs a fix, and with 0 when the run is over and passed. What it tells
+is all in one place, the same as `--why`:
+
+```text
+[ ] android8, moto: a page that isn't loaded yet says why (missing-file 9) → correct the app or the test
+  FAIL on android8, moto: missing: ["~couldn't be read"]; there: []
+  passed on: phone; not there yet: tablet
+  app: 1.0.0 2026-12-12 09:56:59; test: .../tests/missing-file.yaml
+  what was done: ...          the last eight steps
+  on the screen: ...          its words
+  the app's log: ...          its last warnings, errors and notices
+  picture: out/android8/missing-file-09-FAIL-a-page-that-isn-t-loaded-yet-says-why.png
+```
+
+So one round of work is: `--wait`, correct it, `--fixed`, and `--wait` again.
+
+**Working on a test** goes quickest with `--fast`: a wrong step ends the run everywhere within seconds. Change the test,
+then `--again`, or `--from failed` to go on from that screen.
+
+**`--stay`** (or `SCREEN_DRIVER_STAY=1`) leaves the app running between tests. The driver looks where it is (an open
+book, a folder picker, a dialog, a book's page, outside the app, ...), writes that in its log, and finds its way to the
+start from there. Without it the app is ended and opened again before each test.
+
+## Lists of tests
+
+A list is a YAML file in the project's `lists`, run by its name. It can hold tests, other lists, and the same test
+several times in different variations:
+
+```yaml
+name: Reading, in every way
+devices: [phone, tablet]          # when -d doesn't say otherwise
+options: {autopilot: true}        # as on the command line: autopilot, fast, stay, sideways, restart, app
+values: {BOOK: Alpha 01}          # for all its tests
+tests:
+  - replaced-file
+  - missing-file: {values: {READING_MODE: Continuous}}
+  - missing-file: {sideways: true}
+  - server                        # another list
+```
+
+`python run.py reading` runs that, `python run.py reading -d moto -s BOOK="Beta 02"` the same on another device with
+another book, and `python run.py reading --again` only what didn't pass. In the results a variation has its values
+in its name: `missing-file (Continuous)`.
+
+A value is taken from the nearest place that has it: the variation in the list, then `--set`, then the test's own
+`values`, then the environment.
+
+## Watching a run
+
+```sh
+python watch-out.py
+```
+
+in a window of its own shows the run as it goes, for people. Start it before, during or after a run; it goes on with
+the next one. It reads the folder `out` beside it, wherever it is started from, and needs no packages.
+
+It works like `top` and its relatives: one screen with everything, and every key does something at once.
+
+```text
+╭─ screen driver · run of 10:33 ───────────────────────────────────── running · 3 min 46 s ─╮
+│ tests 1/3 done on 2 devices · now moved-files, missing-folder                              │
+│ [||||||||||||||||||||||||||                      47%]  ✓ 34 passed  ✗ 0 failed  ? 0 stuck  │
+╰────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ devices ──────────────────────────────────────────────────────────────────────────── ← → ─╮
+│ DEVICE      TESTS  PROGRESS            ✓  ✗  ?  TIME  TEST            NOW                  │
+│ all                                   34  0  0                                             │
+│ phone       1/3    [||||||||      48%] 5  0  0     4  moved-files     open series: Gamma   │
+│ android8    2/3    [||||||||||||||81%] 9  0  0    12  missing-folder  wait for: ~Can't fi… │
+╰────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ ¹tests ─────────────────────────────────────╮╭─ ³check ──────────────────────────── PASS ─╮
+│ TEST            PHONE      ANDROID8          ││ ✓ the moved book kept its reading place    │
+│ missing-file    ✓ passed   ✓ passed          ││ moved-files step 12 · phone, Android 16    │
+│ moved-files     … running  ✓ passed          ││ o picture: moved-files-12-the-moved-...png │
+╰──────────────────────────────────────────────╯╰────────────────────────────────────────────╯
+╭─ ²checks ─────────────────────────── newest ─╮╭─ ⁴log · phone ───────────────────── [ ] ───╮
+│ TIME      DEVICE     CHECK                   ││ 10:36:35 1. add local library: ...         │
+╰──────────────────────────────────────────────╯╰────────────────────────────────────────────╯
+╭─ ⁵to do ───────────────────────────────────────────────────────────────────────── 1/2 done ─╮
+│ [✗] android8: the moved book kept its reading place (moved-files 12) → correct the app or t… │
+│ [✓] phone: could get on with the test (moved-files 3) → start the test server                │
+╰────────────────────────────────────────────────────────────────────────────────────────────╯
+1-5 Boxes  ←→ Device  ↑↓ Check  Tab Next box  G Newest  f Not passed  o Picture  p Hold  ? Help  q Quit
+```
+
+The bar at the top shows how much of all tests passed (green), failed (red) and is stuck (orange); whatever there is of one
+gets a bar at least. A device's bar is red while something that failed is open on it, orange while only stuck tests are, and green again once
+they passed after a fix. `✗` and `?` count what is still open, `✓` every check that passed.
+
+| Key | |
+| --- | --- |
+| `1` to `5` | show or hide a box: tests, checks, the chosen check, the log, the to-do list |
+| `←` `→` or `h` `l` | one device, or all of them |
+| `↑` `↓` or `k` `j`, `PgUp` `PgDn` | choose a check: the box beside it says why, and has its picture |
+| `Tab` | the arrows go through the tests, all of them, also where the box is too small; again: through the to-do list, with why and the picture in the box of the chosen check; again: back to the checks |
+| `g`, `G` | the first check; the newest, which is followed from then on |
+| `f` | only what didn't pass |
+| `[` `]` | the log, up and down |
+| `o` | open the chosen check's picture |
+| `p` | hold the screen still; the run goes on |
+| `?`, `q` | help; quit, the run goes on |
+
+The viewer only reads, so it can be closed and started again at any time and shows the whole run again. When the run
+has ended before its time, it says so.
+
+`--plain` writes a line for each check instead, and `--plain --once` stops when the run is done.
+
+## Writing a test
+
+Every test file is checked before any device is touched, and nothing runs while there is a mistake in one: a step or
+an option that doesn't exist, one that is missing or there twice, a `${NAME}` without a value, a wrong pattern, number or
+colour, a file that isn't there. The same goes for `project.yaml` and lists. `python run.py all --check` does only that.
+
+A test is a YAML file in the project's `tests`: a name, and steps that are done in order.
+
+```yaml
+name: A book's file is replaced while it is read
+values:
+  book: Alpha 01
+steps:
+  - run: parts/changed-files-library.yaml      # the steps of another file first
+  - open series: Alpha
+  - read: ${book}
+  - turn to page: 5
+  - push: comics/new/Alpha 01.cbz
+    to: ${library}/Alpha/${book}.cbz
+  - notice: ~was replaced
+    within: 90
+    check: says that the file was replaced
+  - page is: 3 / 3
+    check: goes on with the new file, on its last page
+afterwards:
+  - leave reader
+```
+
+- **A step** is one line: what to do, and with what. Anything more about it goes under it, in line with the first word.
+  A step that needs nothing is a word by itself (`- home`), with a colon when something goes under it (`- page:`).
+- **Naming something on the screen:** its whole label (`Add`), `~` and a part of it (`~was replaced`), or a pattern
+  between slashes (`/^Alpha \d+$/`).
+- **Values:** `${name}` is filled in from `values`, from what an earlier step kept, then from the environment.
+  `${name:-something}` has something to use when there is none.
+- **Quotes** are needed around anything with `[ ] { } # : ` in it, as always in YAML: `"/^(Got it|OK)$/"`.
+- **`afterwards`** is done at the end even when the test failed: for putting things back.
+- **Don't count on a clean start.** The app remembers the last run: a book opens where it was left, so `turn to page`
+  rather than `turn pages`.
+- **Check for what is there,** not for what isn't, where you can: "page 3 of 3 is shown" says more than "no error".
+- **Wait for something,** not for a number of seconds: a pass is then as quick as the app is.
+- **`one device at a time: true`** at the top is for a test that changes the server.
+
+Three things can go under any step:
+
+| | |
+| --- | --- |
+| `check` | what is being checked, in words: the name of this check in the results |
+| `save as` | keeps what the step found, for `${name}` further on |
+| `optional: true` | a check that may fail |
+
+Steps for any app; those marked ✓ are checks. A project adds its own.
+
+| Step | With it | What it does |
+| --- | --- | --- |
+| `start point` | | where every test begins: the app opened anew, or with `--stay` found back to |
+| `start app`, `leave app`, `end app` | | opens it; goes to the device's home screen; ends it, with all it had in memory |
+| `home` | | the app's first page, from wherever it is, as `project.yaml` describes it |
+| `fresh start` | | clears the app's data and opens it |
+| `tap: label` | `then: label`, `number: 2`, `within: 10` | taps it; `then` is what has to come; `number` which one, -1 the last |
+| `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords |
+| `back` | | the back button |
+| `wait for: label` ✓ | `within: 15` | waits until it is there |
+| `wait until gone: label` ✓ | `within: 30` | waits until it isn't |
+| `see: [labels]` ✓, `do not see: [labels]` ✓ | | all there (scrolling to look); none there |
+| `count: label` ✓ | `expected: 2` | how many there are |
+| `picture: name` | | keeps a picture of the screen |
+| `turn device: sideways` | | or `upright`, or `by itself` |
+| `go:` | `until: label`, `when: [{see:, do: []}]` | does the steps of whichever screen is shown, until it is there |
+| `push: file` | `to: path` | copies a file or folder from here to the device |
+| `shell: command` | | runs it on the device |
+| `mostly: "#aa1e1e"` ✓ | `within: 15` | at least a third of the screen has that colour: which page is shown, where there are no words |
+| `output: command` ✓ | `expected:`, `within: 0` | what a command on the device prints |
+| `pick folder: Folder/Inner` | | in Android's folder picker, from wherever it opened |
+| `notice: label` ✓, `no notice: label` ✓ | `within: 15` | a short message at the bottom of the screen, since the last `notice` step |
+| `reach: 127.0.0.1:8080` | | makes this computer's address reachable from the device, under the same address |
+| `web: address` | `method:`, `user:`, `password:`, `send:`, `pick: content.0.id` | asks a server, from this computer |
+| `repeat: 4` | `do: []` | the same steps again |
+| `run: file` | | the steps of another test file |
+| `wait: seconds` | | only when there is nothing to wait for |
+
+`notice` finds the message in the app's log when `project.yaml` says how, so none is missed between two looks, and then
+on the screen.
+
+## Your own project
+
+```sh
+python run.py --new ../my-app/ui-tests      # or projects/my-app here
+python run.py -p ../my-app/ui-tests --look  # what is on the screen, to fill it in from
+python run.py -p ../my-app/ui-tests first
+```
+
+Only the app's ID has to be in `project.yaml`. Each of the rest takes work out of the tests:
+
+```yaml
+name: Notes
+app: ${APP_ID:-com.example.notes}
+
+settings:                          # what it needs from the environment, said when it is missing
+  NOTES_PASSWORD: the test account's password
+
+home: [My notes, New note]         # labels that are only all there on the first page: now every test finds home
+
+screens:                           # screens the back button doesn't get away from, or where a fresh install begins
+  - name: the welcome page
+    see: Get started               # a label, or a list that all has to be there; or "field:" for a text field
+    start: true
+  - name: a tip
+    see: "/^(Got it|OK)$/"
+    anywhere: true                 # can come up over any screen
+    do: [tap: "/^(Got it|OK)$/"]
+
+steps:                             # your own steps, made of others
+  log in:                          # - log in: anna
+    with: {password: }             #   password: ...        empty: it has to be given; otherwise what it is when not
+    do:
+      - fill: Name
+        value: ${value}            # what is after the colon
+      - fill: Password
+        value: ${password}
+        secret: true
+      - tap: Log in
+        then: My notes
+
+notices:                           # when the app logs its short messages: where, with the message in brackets
+  tags: [NotesMessages]
+  pattern: "Shown: (.*)"
+
+advice:                            # for the to-do list: what to do about trouble, by what it says
+  HTTP Error 401: correct NOTES_PASSWORD
+```
+
+Where that isn't enough, put an **`app.py`** beside it. It is Python, with the whole driver at hand:
+
+```python
+from driver import app
+from driver.steps import step, rx
+
+class App(app.App):                # only for screens that words can't describe
+    def own_screens(self):
+        return [*super().own_screens(), ('a full screen photo', lambda s: s.pkg == self.pkg and not s.labels(), self.back)]
+
+@step('sort by')                   # - sort by: Title
+def sort_by(d, what):
+    d.tap('^Sort$', expect=rx(what))
+    d.tap(rx(what))
+    return bool(d.until(rx(f'Sorted by {what}'), 5, '')), 'it is not sorted'    # (ok, why not): a check
+```
+
+`d` has `tap`, `fill`, `until`, `reveal`, `go`, `back`, `look`, `sh` (a command on the device) and more; see
+`driver/droid.py`.
+
+## Results
+
+A run prints little: the to-do list, and one last line. Everything else is in the folder `out`.
+
+```text
+[✗] android8: a page that isn't loaded yet says why (missing-file 9) → correct the app or the test
+[✓] moto: could get on with the test (changed-while-away 2) → start the test server
+DONE FAILED checks=43 failed=1 stuck=0 results=out/results.json
+```
+
+The list is kept by the tool itself (`out/todo.json`). What doesn't pass goes on it, with the devices and what to do in
+a few words; it is ticked off once the check passes on all of those devices, in this run or a later one. What was ticked
+off leaves the list with the next run. What the driver can advise is in `driver/remedies.py`, one line each, and in the
+project's `advice`.
+
+`[✗]` (red) failed, `[ ]` in orange is stuck, `[✓]` (green) passed. With a recheck there is a box for each time a check
+has to pass: `[✓][ ]` passed and will be checked again, `[✓][✓]` passed again too. The box that is next in line is blue in
+the viewer, with its text.
+
+`DONE` always has this form. The command ends with 0 for `PASSED`, 1 for `FAILED`, 2 for `STUCK`.
+
+With `-v` each check is printed the moment it is made. When it didn't pass, why follows:
+
+```text
+10:25:12 PASS [android12, Android 12] replaced-file step 8: says that the file was replaced
+10:26:17 FAIL [android8, Android 8.0.0] missing-file step 9: a page that isn't loaded yet says why
+    why: missing: ["~couldn't be read"]; there: []
+    picture: out/android8/missing-file-09-FAIL-a-page-that-isn-t-loaded-yet-says-why.png
+```
+
+There are three results:
+
+| | |
+| --- | --- |
+| `PASS` | seen on the device. That something is *not* there only passes on a screen of the app with words on it. |
+| `FAIL` | the app did wrong. It is looked at again before it's said. |
+| `STUCK` | the test could not get on: a screen it doesn't know, a command that failed, no server. It says nothing about the app; the test, the driver or the device needs a look. Also when the device was so slow that a notice could come and go unseen. If the app crashed, it's a `FAIL`. |
+
+In the folder `out`:
+
+- **`points.jsonl`**: the checks as they come, one JSON object per line. Its first line has `"event": "started"` with
+  the devices and tests, its last `"event": "done"` with the result; `begins` and `ends` are a test on a device. `watch-out.py` reads this. A check:
+  ```json
+  {"at": "10:25:12", "device": "android12", "serial": "emulator-5558", "android": "12", "screen": "1080 x 1920", "app": "1.0.0 2026-12-12 09:56:59", "test": "replaced-file", "step": 8, "check": "says that the file was replaced", "result": "PASS", "why": "", "picture": "out/android12/replaced-file-08-says-that-the-file-was-replaced.png"}
+  ```
+- **`PICTURE.png.txt`** beside the picture of a check that didn't pass: the steps, the screen's words and the app's log
+  of that moment. Values named like a password are left out.
+- **`history.jsonl`**: what came of each check in all runs, with the app and the state of the test it was made with.
+  `--why` and `--wait` make a first guess at the cause from it: the app, the test or the tool changed since it last passed,
+  only this device, comes and goes, or never passed yet. It only says where to look first. A step that took three times
+  as long as it mostly does, and 20 seconds more at least, is told as `slow on …`; no test fails by it.
+- **`todo.json`**: the to-do list, with why and the last picture of each.
+- **`results.json`**: the whole run at its end:
+  ```json
+  {
+    "result": "FAILED", "checks": 43, "failed": 1, "stuck": 0, "to_do": [ ... ],
+    "devices": [
+      {
+        "device": "android12", "serial": "emulator-5558", "android": "12", "screen": "1080 x 1920", "app": "1.0.0 ...",
+        "finished": true, "why": "",
+        "tests": [
+          {
+            "test": "A book's file is replaced while it is read", "name": "replaced-file", "file": ".../replaced-file.yaml", "values": {}, "sideways": false,
+            "passed": true, "stopped": false, "step": 12, "seconds": 122, "kept": {},
+            "checks": [ { "step": 8, "check": "says that the file was replaced", "result": "PASS", "why": "", "picture": "..." } ]
+          }
+        ]
+      }
+    ]
+  }
+  ```
+  `finished` is false when a device didn't get to the end, and `why` says what went wrong; `stopped` is a test that
+  was cut off by `--fast`; `step` is where `--from failed` goes on; `kept` is what `save as` kept.
+- **A folder for each device** with the pictures and `log.txt`, every step with its time.
+
+## When something hangs or ends
+
+The tool looks after its devices before and during a run (`driver/health.py`):
+
+| What is wrong | What it does |
+| --- | --- |
+| a device doesn't answer | connects it again; an emulator that still doesn't answer is ended and started with the same command |
+| an emulator is so slow that a look at the screen takes over four seconds | starts it again; this happens to emulators that run for many hours |
+| either of these during a test | the same, and then the test once more: what came of it says nothing about the app |
+| a device's process gives no sign for four minutes, or ends by itself | starts it again, with the test it was in and those after it. The second time the device is given up, and the others go on |
+
+What is on an emulator stays. A real device is only connected again, unless the run has `--autopilot`: then it is
+restarted as well, if it is on a cable (over Wi-Fi it would not come back). One with a PIN needs somebody to type it
+after that; it is given up, and the others go on.
+
+**`--autopilot`** is for a run nobody watches: it restarts real devices too and never waits for anybody.
+
+- **A run that is cut off** (its window closed, the computer restarted) stops its devices, which first do what their test
+  has under `afterwards` if they still can. `python run.py --again` goes on from there, on the same devices.
+- **A step that never ends** is stopped after five minutes (or twice what it says with `within`): the test counts as
+  stuck, and the device goes on with the next one.
+- **What must never happen on a device** is set once, with names of tests and steps:
+  `SCREEN_DRIVER_NEVER="tablet=fresh-start,fresh start; phone=server-test"`. No command or list gets past it.
+- **A device left on its side** by such a run is turned back by the next one.
+
+## How it is put together
+
+| | |
+| --- | --- |
+| `run.py` | reads the tests, runs the devices side by side, writes the results. Everything is read at the start: changing a test during a run changes the next run |
+| `watch-out.py` | shows a run to people, from what `run.py` writes |
+| `driver/droid.py` | the device. `Screen` is what is shown now, read with `uiautomator2`, which puts a small helper on the device (in `/data/local/tmp`) and answers in a fraction of a second; without it the device's own `uiautomator` is used, several times slower. `Dev` finds something by its words, scrolls it into view, keeps clear of the keyboard, acts, and checks. `go` recognises which screen is shown, does that screen's step, and repeats until the goal is there |
+| `driver/app.py` | an app as `project.yaml` describes it |
+| `driver/steps.py` | the steps |
+| `driver/project.py`, `lists.py`, `valid.py` | read the project, the lists and the tests, and find what is wrong with them |
+| `driver/health.py`, `remedies.py`, `cases.py` | look after the devices; keep the to-do list; tell all about what didn't pass |
+| `projects/` | one folder for each app |
+
+When the driver meets a screen it doesn't know, or a step changes nothing three times, it stops with a picture. It
+doesn't tap on and hope. Recognise screens by words or kinds of elements, never by position.
+
+## Limits
+
+- A test names things by the words on the screen, so the app has to be in the language the test was written in, and
+  the device in English.
+- Android only.
+- Something shown for less than about a second can be missed; `notice` has the app's log for that.

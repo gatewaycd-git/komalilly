@@ -1,0 +1,7 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Signed in to the test server
+steps:
+  - start point
+  - sign in: ${KOMGA_HOST:-127.0.0.1:25600}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}

@@ -1,0 +1,20 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A library's folder goes away, and comes back
+steps:
+  - run: parts/changed-files-library.yaml
+  - downloads folder: app storage    # a test that was cut off can have left them in the folder just emptied
+  - home
+  - shell: mv "${library}" "${folder}/Away"
+  # several things wrong at the same moment are one message; the bud's card then names each
+  - wait for: /Can't find the folder of|\d+ things need a look|Can't find \d+ folders/
+    within: 110
+    check: says that the folder is missing
+  - picture: missing-folder
+  - bud says: ~Can't find the folder of
+    check: the bud's card says it too
+  - shell: mv "${folder}/Away" "${library}"
+  - bud does not say: /Can't find|looking again/
+    within: 60
+    check: put back, nothing is missing
+afterwards:
+  - shell: test -d "${folder}/Away" && mv "${folder}/Away" "${library}"; true

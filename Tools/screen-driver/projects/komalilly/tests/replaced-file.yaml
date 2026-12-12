@@ -1,0 +1,23 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A book's file is replaced while it is read
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Alpha
+  - read: Alpha 01
+  - reading mode: ${READING_MODE:-Paged}
+  - turn to page: 5
+  - page is: / 8    # in Continuous mode it can be the page beside the 5th
+  - mostly: "#145a3c"
+    check: the old file is being read
+  - push: comics/new/Alpha 01.cbz
+    to: ${library}/Alpha/Alpha 01.cbz
+  - notice: ~was replaced
+    within: 90
+    check: says that the file was replaced
+  - page is: 3 / 3
+    check: goes on with the new file, on its last page
+  - mostly: "#aa1e1e"
+    check: and shows the new file's page
+  - leave reader
+  - see: ~Page 3 of 3
+    check: the book's page counts the new file's pages

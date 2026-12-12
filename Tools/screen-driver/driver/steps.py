@@ -1,0 +1,243 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""The steps any app's test can use, and what turns a test file's lines into them.
+
+A step is a function of the device and the step's value, named with @step. It may return (ok, why not) to be a check,
+or anything else to be kept with "save as".
+"""
+import base64
+import io
+import json
+import re
+import time
+import urllib.request
+
+from PIL import Image
+
+from .droid import PICKERS, TOO_SLOW, Stuck
+
+STEPS = {}
+
+
+def step(name):
+    def add(f):
+        STEPS[name] = f
+        return f
+    return add
+
+
+def rx(text):
+    """How a test names something on screen: its whole label; ~text for a part of it; /text/ for a pattern."""
+    text = str(text)
+    if len(text) > 2 and text.startswith('/') and text.endswith('/'): return text[1:-1]
+    if text.startswith('~'): return re.escape(text[1:])
+    return '^' + re.escape(text) + '$'
+
+
+def several(x): return x if isinstance(x, list) else [x]
+
+
+# --- on screen
+
+
+@step('start app')
+def start_app(d, _): d.start()
+
+
+@step('start point')
+def start_point(d, _):
+    """Where every test begins. The app is ended and opened again, so nothing is left of the last test; with --stay it
+    goes on as it is: the driver looks where it is and finds the way from there."""
+    if d.stay:
+        if d.look().pkg not in (d.pkg, *PICKERS): d.start()
+        print(f'    starting from: {d.where()}')
+        d.to_start()
+    else:
+        d.meant_to_run = False
+        d.sh(f'am force-stop {d.pkg}')
+        d.start()
+
+
+@step('end app')
+def end_app(d, _):
+    """Ends it, so that nothing it had in memory is left. "start app" opens it again."""
+    d.meant_to_run = False
+    d.sh(f'am force-stop {d.pkg}')
+
+
+@step('leave app')
+def leave_app(d, _):
+    """To the device's own home screen, as when changing to another app."""
+    d.meant_to_run = False    # Android may end it meanwhile
+    d.sh('input keyevent 3')
+    time.sleep(2)
+
+
+@step('tap')
+def tap(d, text, then=None, number=1, within=10):
+    """then: what has to come of it. number: which one, when there are several (-1: the last)."""
+    d.tap(rx(text), i=number - 1 if number > 0 else number, expect=rx(then) if then else None, secs=within)
+
+
+@step('fill')
+def fill(d, field, value, secret=False): d.fill(rx(field), str(value), secret)
+
+
+@step('back')
+def back(d, _): d.back()
+
+
+
+
+def becomes(d, test, within):
+    """Looks until test(screen) says (True, ...). What is wrong is only believed when a later look says the same.
+
+    Passing needs no second look, as long as test only says True to something it has seen."""
+    end = time.time() + within
+    confirmed, slowest = False, 0
+    while True:
+        began = time.time()
+        screen = d.look()
+        slowest = max(slowest, time.time() - began)
+        ok, why = test(screen)
+        if ok: return True, ''
+        if time.time() > end:
+            if confirmed and slowest > TOO_SLOW:
+                raise Stuck(f'the device was too slow to tell: one look at the screen took {slowest:.0f} s; {why}')
+            if confirmed: return False, why
+            confirmed = True
+        d.pause(.5)
+
+
+def words_of(d, s):
+    """The words on screen, to say that something is not among them: an empty screen, or another app's, proves nothing."""
+    if s.pkg != d.pkg: raise Stuck(f'the app is not in front, {s.pkg} is')
+    if not s.labels(): raise Stuck('there are no words on this screen: check for something that is there instead')
+    return s.labels()
+
+
+@step('wait for')
+def wait_for(d, text, within=15):
+    return becomes(d, lambda s: (s.find(rx(text)), f'not in {within} s; there: {s.labels()}'), within)
+
+
+@step('wait until gone')
+def wait_until_gone(d, text, within=30):
+    return becomes(d, lambda s: (words_of(d, s) and not s.find(rx(text)), f'still there after {within} s'), within)
+
+
+@step('see')
+def see(d, texts, within=10):
+    """All of it is there, scrolled to if it has to be."""
+    def all_there(s):
+        missing = [t for t in several(texts) if not s.find(rx(t)) and not d.reveal(rx(t))[1]]
+        return not missing, f'missing: {missing}; there: {d.look().labels() if missing else ""}'
+    return becomes(d, all_there, within)
+
+
+@step('do not see')
+def do_not_see(d, texts):
+    def none_there(s):
+        there = [t for t in several(texts) if words_of(d, s) and s.find(rx(t))]
+        return not there, f'there: {there}'
+    return becomes(d, none_there, 2)
+
+
+@step('count')
+def count(d, text, expected, within=10):
+    def right(s):
+        n = sum(bool(re.search(rx(text), x)) for x in words_of(d, s))
+        return n == expected, f'there are {n}; there: {s.labels()}'
+    return becomes(d, right, within)
+
+
+@step('mostly')
+def mostly(d, colour, within=15):
+    """The screen is at least a third this colour ("#aa1e1e"): which page is shown, where there are no words to read."""
+    wanted = tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    end = time.time() + within
+    while True:
+        small = Image.open(io.BytesIO(d.picture())).convert('RGB').resize((60, 60))
+        near = sum(all(abs(a - b) <= 24 for a, b in zip(p, wanted)) for p in small.getdata()) / 3600
+        if near >= 1 / 3: return True, ''
+        if time.time() > end: return False, f'only {near:.0%} of the screen is'
+        d.pause(1)
+
+
+@step('picture')
+def picture(d, name): d.shot(name)
+
+
+@step('turn device')
+def turn_device(d, way):
+    """upright, sideways, or back to how the device itself decides."""
+    if way == 'by itself': d.sh('settings put system accelerometer_rotation 1')
+    else:
+        now = d.look()
+        d.sh('settings put system accelerometer_rotation 0')
+        if now.wide != (way == 'sideways'):
+            d.sh(f'settings put system user_rotation {(now.turned + 1) % 2}')
+        time.sleep(2)
+
+
+@step('go')
+def go(d, _, until, when):
+    """Finds the way to a screen: until it is there, does the steps of whichever known screen is shown."""
+    ways = [(str(w['see']), rx(d.test.value(w['see'])), lambda w=w: d.test.run(w['do'])) for w in when]
+    d.go(rx(until), d.anywhere + ways)
+
+
+# --- files and commands on the device
+
+
+@step('push')
+def push(d, file, to):
+    said = d.adb('push', d.test.file(file), to, timeout=600)
+    if 'error' in said: d.stop(f'{file} was not copied: {said.strip()}')
+
+
+@step('shell')
+def shell(d, command):
+    """Runs it on the device; a command that fails stops the test, as what comes after it would prove nothing."""
+    done = d.sh(f'({command}) 2>&1; echo "=$?"').strip()
+    said, _, code = done.rpartition('=')
+    if code != '0': d.stop(f'the command failed ({code}): {said.strip()[:200]}')
+    return said.strip()
+
+
+@step('output')
+def output(d, command, expected, within=0):
+    """What a command on the device prints."""
+    end = time.time() + within
+    while True:
+        said = d.sh(command).strip()
+        if said == str(expected) or time.time() > end: return said == str(expected), f'it printed {said!r}'
+        time.sleep(2)
+
+
+# --- other
+
+
+@step('wait')
+def wait(d, seconds): d.pause(float(seconds))
+
+
+@step('repeat')
+def repeat(d, times, do):
+    for _ in range(times): d.test.run(do)
+
+
+@step('run')
+def run(d, file): d.test.include(file)
+
+
+@step('web')
+def web(d, url, method='GET', user=None, password=None, send=None, pick=None):
+    """Asks a server something, from this computer. pick: the part of its answer to keep, "content.0.id"."""
+    r = urllib.request.Request(url, method=method, data=None if send is None else json.dumps(send).encode())
+    r.add_header('Content-Type', 'application/json')
+    if user: r.add_header('Authorization', 'Basic ' + base64.b64encode(f'{user}:{password}'.encode()).decode())
+    with urllib.request.urlopen(r, timeout=30) as answer: body = answer.read()
+    found = json.loads(body) if body else None
+    for part in pick.split('.') if pick else []: found = found[int(part) if part.isdigit() else part]
+    return found
+

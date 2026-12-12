@@ -1,0 +1,13 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The test comics as a local library, as they were made
+values:
+  folder: /sdcard/KomalillyChanged
+  library: ${folder}/Changed Files
+steps:
+  # before the app starts, and with a new date: nothing it kept of an earlier run counts
+  - shell: rm -rf ${folder}; mkdir -p ${folder}/outside
+  - push: comics/Changed Files
+    to: ${folder}/
+  - shell: find "${library}" -name "*.cbz" -exec touch {} +
+  - run: signed-in.yaml
+  - add local library: KomalillyChanged/Changed Files

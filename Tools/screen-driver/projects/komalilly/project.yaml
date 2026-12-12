@@ -1,0 +1,38 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Komalilly for the screen driver. What can't be said here is in app.py. The words are the app's own, in English.
+name: Komalilly
+app: ${APP_ID:-app.komalilly.meadow}
+
+settings:
+  KOMGA_USER: an administrator's account on the test server
+  KOMGA_PASSWORD: its password
+  KOMGA_LIBRARY: a library on the test server
+  KOMGA_SERIES: a series in it with exactly three books
+  KOMGA_OTHER_SERIES: another series in it
+
+home: [Home, Browse, Settings]
+
+screens:
+  - name: a tip
+    see: /^(Got it|GOT IT)$/
+    anywhere: true
+    do: [tap: "/^(Got it|GOT IT)$/"]
+  - name: the welcome page
+    see: Connect to a server
+    start: true
+  - name: the sign-in form
+    field: Password
+    start: true
+  - name: a book's page
+    see: [Home, Browse, Settings, "/^(Start|Continue|Read|Read again|Start reading|Read #.*)$/"]
+  - name: one of the main pages
+    see: [Home, Browse, Settings]
+
+notices:
+  tags: [snd.komelia.AppNotifications, s.k.AppNotifications]
+  pattern: "Notice: (.*)"
+
+advice:
+  HTTP Error 40[13]: correct KOMGA_USER and KOMGA_PASSWORD
+  HTTP Error 404: correct KOMGA_LIBRARY and KOMGA_SERIES
+  there is no file comics: run make_comics.py

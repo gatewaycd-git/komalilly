@@ -1,0 +1,124 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""Whether a device still answers, and what can be done when it doesn't. An emulator is started again, as it was started
+before. A real device is only connected again, or restarted too with --autopilot."""
+import json
+import os
+import re
+import shlex
+import signal
+import subprocess
+import time
+
+from .droid import ADB, Stuck
+
+
+def ask(serial, *command, secs=10):
+    """What adb answers; None when it doesn't in time."""
+    try: return subprocess.run([ADB, '-s', serial, *command], capture_output=True, text=True, timeout=secs, encoding='utf8', errors='replace').stdout
+    except subprocess.TimeoutExpired: return None
+
+
+def answers(serial):
+    """It answers, and not only adb for it: one that is frozen is still listed as connected."""
+    return any('ok' in (ask(serial, 'shell', 'echo ok') or '') for _ in range(2))
+
+
+def ready(serial, alive, may_restart=True, autopilot=False):
+    """Sees to it that the device answers, or raises Stuck. alive: called meanwhile, this can take minutes."""
+    alive()
+    if answers(serial): return
+    print('    the device does not answer; it is connected again')
+    alive()
+    ask(serial, 'reconnect')
+    if wait_for(serial, alive, 20): return
+    if not serial.startswith('emulator-'):
+        if autopilot and may_restart: restart_real(serial, alive)
+        else: raise Stuck('the device does not answer: unlock it and check its cable or its Wi-Fi')
+        return
+    if not may_restart: raise Stuck('the emulator does not answer and may not be restarted')
+    restart(serial, alive)
+
+
+def restart_real(serial, alive):
+    """Restarts a phone or tablet, when it can come back by itself."""
+    if ':' in serial or '_tcp' in serial: raise Stuck('the device does not answer over Wi-Fi, which is off after a restart: connect it again')
+    print(f'    {serial} is restarted')
+    ask(serial, 'reboot', secs=30)
+    time.sleep(10)    # it answers until it goes
+    if not wait_for(serial, alive, 300): raise Stuck('the device does not answer, also after a restart: look at it')
+    for _ in range(30):    # with a PIN nothing on it can be used until somebody types it
+        if (ask(serial, 'shell', 'getprop sys.user.0.ce_available') or '').strip() != 'false': time.sleep(15); alive(); return
+        alive(); time.sleep(1)
+    raise Stuck('the device does not answer to more than its PIN after the restart: unlock it')
+
+
+def restart(serial, alive):
+    """Ends an emulator and starts it with the same command. What is on it stays."""
+    print(f'    {serial} is started again')
+    mine = processes(serial)
+    if not mine: raise Stuck('the emulator does not answer, and the command it was started with was not found: start it again')
+    command = next((c for _, c in mine if 'qemu' not in os.path.basename(c[0])), mine[0][1])
+    for pid, _ in mine: end(pid)
+    for _ in range(20):    # its disk is in use until it is gone
+        if not processes(serial): break
+        alive(); time.sleep(1)
+    time.sleep(3)
+    if not any('snapshot' in part for part in command): command = [*command, '-no-snapshot-load']    # that would bring the trouble back
+    own = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS} if os.name == 'nt' else {'start_new_session': True}
+    subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **own)
+    if not wait_for(serial, alive, 300): raise Stuck('the emulator was started again but does not come up: look at its window')
+    time.sleep(15)    # the rest of its start, which would slow the test down
+    alive()
+
+
+def wait_for(serial, alive, secs):
+    end_at = time.time() + secs
+    while time.time() < end_at:
+        alive()
+        if (ask(serial, 'shell', 'getprop sys.boot_completed') or '').strip() == '1': return True
+        time.sleep(2)
+    return False
+
+
+def processes(serial):
+    """The programs of this emulator: [(process id, its command in parts)]."""
+    port = serial.rpartition('-')[2]
+    if os.name == 'nt':
+        find = "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(emulator|qemu)' } | Select-Object ProcessId,CommandLine | ConvertTo-Json"
+        said = subprocess.run(['powershell', '-NoProfile', '-Command', find], capture_output=True, text=True, timeout=60).stdout
+        found = json.loads(said) if said.strip() else []
+        found = [(p['ProcessId'], p['CommandLine'] or '') for p in (found if isinstance(found, list) else [found])]
+        split = lambda c: [a or b for a, b in re.findall(r'"([^"]*)"|(\S+)', c)]
+    else:
+        said = subprocess.run(['ps', '-eo', 'pid=,args='], capture_output=True, text=True, timeout=60).stdout
+        found = [line.strip().split(' ', 1) for line in said.splitlines() if re.search(r'/(emulator|qemu-system)', line)]
+        split = shlex.split
+    all_of_them = [(int(pid), split(command)) for pid, command in found]
+    mine = [(pid, c) for pid, c in all_of_them if c and '-port' in c and c[c.index('-port') + 1:][:1] == [port]]
+    # started without -port, only the first one is known for sure
+    starters = {tuple(c[1:]) for _, c in all_of_them}
+    return mine or (all_of_them if port == '5554' and len(starters) == 1 else [])
+
+
+def end(pid):
+    try:
+        if os.name == 'nt': subprocess.run(['taskkill', '/F', '/PID', str(pid)], capture_output=True, timeout=30)
+        else: os.kill(pid, signal.SIGKILL)
+    except (OSError, subprocess.TimeoutExpired): pass    # it went by itself
+
+
+def connected():
+    """The devices adb has, after one more try for those it lost."""
+    for last in (False, True):
+        try:
+            said = subprocess.run([ADB, 'devices'], capture_output=True, text=True, timeout=20).stdout
+            if last or not re.search(r'\t(offline|unauthorized)$', said, re.M): break
+            subprocess.run([ADB, 'reconnect', 'offline'], capture_output=True, timeout=20)
+            time.sleep(5)
+        except subprocess.TimeoutExpired:    # adb itself hangs: it starts anew with the next command
+            if last: raise SystemExit('adb does not answer; "adb kill-server" may help')
+            for how in ('kill-server', 'start-server'):
+                try: subprocess.run([ADB, how], capture_output=True, timeout=20)
+                except subprocess.TimeoutExpired: pass
+            said = ''
+    return re.findall(r'^(\S+)\tdevice$', said, re.M)

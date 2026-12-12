@@ -1,0 +1,33 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A book's file goes away while it is read, and comes back
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Beta
+  - read: Beta 01
+  - reading mode: ${READING_MODE:-Paged}
+  - turn to page: 2
+  - page:
+    save as: at
+  - leave reader
+  # turning back to it showed later pages, which the app keeps: with a new date of the file those don't count
+  - end app
+  - shell: touch "${library}/Beta/Beta 01.cbz"
+  - start app
+  - open series: Beta
+  - read: Beta 01
+  - page is: ${at}
+    check: opens where it was left
+  - shell: mv "${library}/Beta/Beta 01.cbz" ${folder}/outside/
+  - notice: ~file is gone
+    within: 90
+    check: says that the file is gone
+  - turn to page: 14
+  - wait for: ~couldn't be read from the book's file
+    check: a page that wasn't loaded yet says why, in plain words
+  - no notice: ~file is gone
+    check: that the file is gone is said once, not at every page
+  - shell: mv "${folder}/outside/Beta 01.cbz" "${library}/Beta/"
+  - mostly: "#1e3c82"
+    within: 100
+    check: with the file back, the page loads by itself
+  - leave reader

@@ -1,0 +1,25 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: An EPUB's file is replaced while it is read
+steps:
+  - run: parts/changed-files-library.yaml
+  - push: comics/epub/Gate
+    to: ${library}/
+  - end app
+  - start app    # it looks for new books as it starts
+  - open series: Gate
+  - read: Gate 01
+  - wait for: ~The first version
+    within: 30
+    check: the old file is being read
+  - push: comics/new/Gate 01.epub
+    to: ${library}/Gate/Gate 01.epub
+  - notice: ~was replaced
+    within: 90
+    check: says that the file was replaced
+  - see: ~The first version
+    check: what is being read stays on the screen
+  - leave reader
+  - read again
+  - wait for: ~The second version
+    within: 30
+    check: opened again it shows the new file

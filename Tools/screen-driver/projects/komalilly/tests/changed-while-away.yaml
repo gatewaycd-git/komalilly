@@ -1,0 +1,35 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A title changed on the server while the app is in the background
+one device at a time: true
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - run: parts/signed-in.yaml
+  - web: ${server}/series/list?size=1
+    method: POST
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {fullTextSearch: "${KOMGA_OTHER_SERIES}"}
+    pick: content.0.id
+    save as: series
+  - open library: ${KOMGA_LIBRARY}
+  - browse
+  - see: ${KOMGA_OTHER_SERIES}
+  - leave app
+  - wait: 20
+  - web: ${server}/series/${series}/metadata
+    method: PATCH
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {title: "${KOMGA_OTHER_SERIES} Away"}
+  - wait: 20
+  - start app
+  - wait for: ${KOMGA_OTHER_SERIES} Away
+    within: 45
+    check: the new title is shown
+afterwards:
+  - web: ${server}/series/${series}/metadata
+    method: PATCH
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {title: "${KOMGA_OTHER_SERIES}"}

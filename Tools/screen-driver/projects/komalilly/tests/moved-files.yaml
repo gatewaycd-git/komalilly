@@ -1,0 +1,28 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Books moved, renamed and deleted while the app is in the background
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Beta
+  - read: Beta 02
+  - reading mode: Paged    # the test before may have left another one
+  - turn to page: 4
+  - page:
+    save as: place
+  - leave reader
+  - leave app
+  - shell: >-
+      mkdir -p "${library}/Gamma";
+      mv "${library}/Beta/Beta 02.cbz" "${library}/Gamma/Gamma 01.cbz";
+      mv "${library}/Alpha/Alpha 02.cbz" "${library}/Alpha/Alpha Two.cbz";
+      rm "${library}/Alpha/Alpha 03.cbz"
+  - start app
+  - open series: Gamma
+  - read: Gamma 01
+  - page is: ${place}
+    check: the moved book kept its reading place
+  - leave reader
+  - open series: Alpha
+  - see: ~Alpha Two
+    check: the renamed book has its new name
+  - do not see: ~Alpha 02
+    check: and isn't listed twice

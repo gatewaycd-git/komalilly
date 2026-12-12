@@ -1,0 +1,9 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The page a book was left on, in every way of reading
+options: {autopilot: true}
+tests:
+  - kept-place
+  - kept-place: {sideways: true}
+  - kept-place: {values: {READING_MODE: Continuous}}
+  - turned-device
+  - turned-device: {values: {READING_MODE: Continuous}}
