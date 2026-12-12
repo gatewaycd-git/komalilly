@@ -260,6 +260,7 @@ abstract class OfflineModule(
                 serverConnection(url, actions, komgaCopyRemoval, taskEmitter, komgaEvents, komgaServerEvents)
             },
             scope = moduleScope,
+            workEnded = { url -> savedServers.forgetIfSignedOutSince(url, wasSignedIn = true) },
         )
         val serverAccounts = ServerAccounts(repositories, serverConnections)
         val downloadService = BookDownloadService(

@@ -13,6 +13,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import snd.komelia.offline.sync.BookDownloadService
 import snd.komelia.offline.server.ItemOwnerRepository
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.offline.server.ServerConnections
@@ -211,8 +212,35 @@ class SeveralServersTroubleTest : TwoServersTest() {
             friend.requests.size == before
         }
         // the user, 6 Dec: logging out forgets all of it but its downloads; whatever finished downloading stays
+        // (a download that was just finishing tidies up after itself, a moment later)
+        env.eventually("only downloads are left") {
+            (1..4).mapNotNull { repos.bookRepository.find(KomgaBookId("friend-b$it")) }.all { it.fileDownloaded }
+        }
+    }
+
+    // CI run 242: signed out right after the download got its server's connection, the sign-in was looked up too
+    // late: the download took the server for one never signed in to, and left the series' other books for good
+    @Test
+    fun signingOutJustAsADownloadBeginsLeavesOnlyItsOwnBook() = runBlocking<Unit> {
+        (2..4).forEach { friend.book("friend-b$it", friendSeries, it) }
+        bothReady()
+        val savedServers = env.offline.savedServers!!
+        val actions = env.offline.actions
+        val downloads = BookDownloadService(
+            libraryDownloadPath = repos.offlineSettingsRepository.getDownloadDirectory(),
+            connectionOf = { id -> connections.ofBook(id).also { savedServers.signedOut(friend.url) } },
+            saveUserAction = actions.get(),
+            saveServerAction = actions.get(),
+            libraryImportAction = actions.get(),
+            offlineBookRepository = repos.bookRepository,
+            isSignedIn = savedServers::isSignedIn,
+            signedOutMeanwhile = savedServers::forgetIfSignedOutSince,
+        )
+
+        downloads.downloadBook(KomgaBookId("friend-b1")).toList()
+
         val left = (1..4).mapNotNull { repos.bookRepository.find(KomgaBookId("friend-b$it")) }
-        assertTrue(left.all { it.fileDownloaded }, "only downloads are left: ${left.map { it.id.value }}")
+        assertEquals(listOf("friend-b1"), left.map { it.id.value }, "the finished download stays, and only it")
     }
 
     // CI run 232: a book's server read as signed in just before the sign-out started a new connection to it, which

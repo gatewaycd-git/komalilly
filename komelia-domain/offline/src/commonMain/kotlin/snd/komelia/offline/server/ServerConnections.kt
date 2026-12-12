@@ -1,7 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.server
 
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesId
@@ -24,22 +27,29 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import snd.komelia.offline.server.model.OfflineMediaServer
 
+private val logger = KotlinLogging.logger("snd.komelia.offline.server.ServerConnections")
+
 /** A [ServerConnection] for every server signed in to, and for the one shown (signed in or not). */
 class ServerConnections(
     private val savedServers: StateFlow<List<OfflineMediaServer>>,
     private val owners: ItemOwners,
     private val shownUrl: StateFlow<String>,
     private val create: (url: String) -> ServerConnection,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
+    /**
+     * fork: the server at this address was signed out of and its work has ended. What that work was still writing when
+     * the sign-out forgot the server's list is forgotten here. See SavedServers.forgetIfSignedOutSince.
+     */
+    private val workEnded: suspend (url: String) -> Unit = {},
 ) {
     private val connections = MutableStateFlow<Map<String, ServerConnection>>(emptyMap())
 
     /** By server address. */
     val all: StateFlow<Map<String, ServerConnection>> = connections.asStateFlow()
 
-    private val following: Job = follow(scope)
+    private val following: Job = follow()
 
-    private fun follow(scope: CoroutineScope): Job =
+    private fun follow(): Job =
         scope.launch {
             combine(savedServers, shownUrl) { saved, shown ->
                 saved.filter { it.signedIn }.map { it.url }.toSet() + shown
@@ -49,9 +59,22 @@ class ServerConnections(
                     wanted.forEach { connection(it) }
                     val ended = connections.value.filterKeys { it !in wanted }
                     connections.update { it - ended.keys }
-                    ended.values.forEach { it.close() }
+                    ended.values.forEach { end(it) }
                 }
         }
+
+    private fun end(connection: ServerConnection) {
+        connection.close()
+        scope.launch {
+            connection.awaitEnd()
+            try {
+                workEnded(connection.url)
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                logger.warn(e) { "Failed to forget a signed-out server's list; tried again at the next start" }
+            }
+        }
+    }
 
     /** Ends every connection (the app, or a test, is over). */
     fun close() {
@@ -178,7 +201,7 @@ class ServerConnections(
         val kept = connection(url)
         if (isWanted(url)) return kept
         connections.update { if (it[url] === kept) it - url else it }
-        kept.close()
+        end(kept)
         return null
     }
 

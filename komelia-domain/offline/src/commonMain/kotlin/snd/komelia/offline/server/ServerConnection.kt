@@ -232,6 +232,11 @@ class ServerConnection(
         mutableUser.value = null
     }
 
+    /** fork: after [close], waits until nothing of this server is being written on the device any more. */
+    suspend fun awaitEnd() {
+        scope.coroutineContext[Job]?.join()
+    }
+
     private fun setUser(user: KomgaUser?, status: Status) {
         mutableStatus.value = status
         mutableUser.value = user

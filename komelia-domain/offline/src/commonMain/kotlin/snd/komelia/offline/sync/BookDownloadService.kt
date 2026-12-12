@@ -70,8 +70,10 @@ class BookDownloadService(
             val clients = connection.clients
             val seriesImportAction = connection.sync.seriesImport
             val bookImportAction = connection.sync.bookImport
-            // fork: before anything is asked of the server, so a sign-out during the download is seen at its end
-            val signedInAtStart = isSignedIn(connection.url)
+            // fork: before anything is asked of the server, so a sign-out during the download is seen at its end. Only
+            // a server signed in to has a connection while it isn't shown: when it's signed out by now, that happened
+            // a moment ago (CI run 242: asking only whether it IS signed in left the series' other books for good)
+            val signedInAtStart = !connection.isShown || isSignedIn(connection.url)
             val book = clients.bookClient().getOne(bookId)
             // fork: every download comes through here, so a CBR is refused once, before anything is fetched
             if (refusedAsRar(book)) return@flow
@@ -120,6 +122,8 @@ class BookDownloadService(
                 downloaded?.let { if (!it.replacedExisting) deleteFile(it.file) }
                 currentCoroutineContext().ensureActive()
                 logger.catching(e)
+                // it may have written the series, or some of its books, before it failed
+                forgetIfSignedOutMeanwhile(connection.url, signedInAtStart)
                 emit(
                     DownloadEvent.BookDownloadError(
                         bookId = bookId,

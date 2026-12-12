@@ -184,6 +184,12 @@ automated tests, they are named. These are the changes made leading up to versio
   which nothing closed: the signed-out server went on being asked, and its library copied, until the app was closed.
   Whether a server is signed in is now checked at the moment a connection is made, and again once it is added.
   Found by CI (run 232).
+- **Signing out at the very moment a download begins, or while the server's list is being copied, leaves nothing behind**
+  (`BookDownloadService`, `ServerConnections`, `ServerConnection`; test `signingOutJustAsADownloadBeginsLeavesOnlyItsOwnBook`).
+  The download looked up the sign-in a moment after it got its server's connection; signed out in between, it took the
+  server for one never signed in to, and the series' other books stayed listed until the next start. A download that
+  fails halfway now tidies up as well, and a connection that is ended has the forgetting run once more when its last
+  write is through. Found by CI run 242; signing out at 120 different moments brought it about once, at 200 no more.
 - **Signing out of a server while one of its books downloads leaves only its downloads** (`BookDownloadService`,
   `SavedServers.forgetIfSignedOutSince`; test `aDownloadFinishingAfterTheLogOutLeavesOnlyItsOwnBook`). A download
   that finished after the sign-out wrote its series' other books back as "not downloaded", after the sign-out had
