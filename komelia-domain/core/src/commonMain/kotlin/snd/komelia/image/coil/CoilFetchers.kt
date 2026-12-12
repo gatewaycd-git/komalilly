@@ -29,13 +29,11 @@ abstract class CoilFetcher(
     // decode right away to avoid copying bytearray into okio buffer
     override suspend fun fetch(): FetchResult? {
         val bytes = fetchBytes() ?: return null
-        decoder.decodeBytes(bytes, options).use { image ->
-            return ImageFetchResult(
-                image = image.toCoilImage(),
-                isSampled = !options.size.isOriginal,
-                dataSource = DataSource.NETWORK
-            )
-        }
+        return ImageFetchResult(
+            image = decoder.decodeCover(bytes, options),
+            isSampled = !options.size.isOriginal,
+            dataSource = DataSource.NETWORK
+        )
     }
 }
 

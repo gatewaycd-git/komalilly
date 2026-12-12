@@ -5,6 +5,14 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Covers load much faster, and opening Browse no longer freezes** (`CoverDecoding`, `CoilAwareDecoder`, test
+  `CoverDecodingTest`). Every cover on the screen used to be decoded at once by vips, which kept all of the app's
+  background threads busy; the screen waits for those same threads to load its texts and icons, so opening Browse often
+  froze for most of a second. Covers now take turns, at most half the cores and never more than four at once. On
+  Android they're decoded by Android's own decoder (`ImageDecoder`, on Android 8 `BitmapFactory`), about ten times as
+  fast for a cover as vips; a picture it can't read is still decoded by vips. A cover of another shape than its card is cut evenly on both sides instead of
+  where vips found the most detail. On the TCL tablet, a screen of 25 covers is there 0.8 s after the tap instead of
+  1.9 s.
 - **Home's Customize keeps its width under a short library name** (`BudTitleRow`, `SortFilterButton`, test
   `BudTitleRowTest`). It took the exact width of the library button and the bud above it, so with a short name
   ("Iris") the word broke in two ("Customi / ze") and the button grew to two lines. It's now never narrower than its

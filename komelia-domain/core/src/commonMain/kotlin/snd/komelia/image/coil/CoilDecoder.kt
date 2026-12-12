@@ -14,6 +14,8 @@ import coil3.size.isOriginal
 import coil3.size.pxOrElse
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okio.Path
 import okio.use
 import snd.komelia.image.KomeliaImage
@@ -59,7 +61,22 @@ class CoilDecoder(
     }
 }
 
-class CoilAwareDecoder(private val imageDecoder: KomeliaImageDecoder) {
+class CoilAwareDecoder(
+    private val imageDecoder: KomeliaImageDecoder,
+    coversAtOnce: Int = coversAtOnce(processorCount()),
+) {
+    private val coverTurns = Semaphore(coversAtOnce)
+
+    /** fork: a cover from its [bytes], ready to show; only a few at once (see [coversAtOnce]). */
+    suspend fun decodeCover(bytes: ByteArray, options: Options): Image = coverTurns.withPermit {
+        decodeByPlatform(bytes, options) ?: decodeBytes(bytes, options).use { it.toCoilImage() }
+    }
+
+    private suspend fun decodeByPlatform(bytes: ByteArray, options: Options): Image? {
+        if (options.size.isOriginal) return null
+        val size = calculateDstSize(options)
+        return decodeCoverByPlatform(bytes, size.width, size.height, crop = options.scale == Scale.FILL)
+    }
 
     suspend fun decodeFromFile(path: Path, options: Options): KomeliaImage {
         if (options.size.isOriginal) {
