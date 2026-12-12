@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Home's Customize keeps its width under a short library name** (`BudTitleRow`, `SortFilterButton`, test
+  `BudTitleRowTest`). It took the exact width of the library button and the bud above it, so with a short name
+  ("Iris") the word broke in two ("Customi / ze") and the button grew to two lines. It's now never narrower than its
+  text, and these buttons' text always stays on one line.
 - **The bud is always on the top bar, in a round button** (`StatusBud`, test `StatusBudTimingTest`). It looks like
   the app's other round buttons (Download, Find details). The server marks moved into its card; the button itself says
   something is wrong with its ring: thicker and in the server's colour (one part per server, up to three), with a faint

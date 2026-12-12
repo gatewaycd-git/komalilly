@@ -103,4 +103,24 @@ class BudTitleRowTest {
         assertEquals(bounds("end").left.value, second.left.value, 0.5f)
         assertEquals(bud().right.value, second.right.value, 0.5f)
     }
+
+    @Test
+    fun `under a short library name the second row's end is still as wide as its text`() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalBudStatus provides status) {
+                BudTitleRow(
+                    Modifier.width(400.dp),
+                    endInset = 16.dp,
+                    end = { Text("Iris", Modifier.width(30.dp).testTag("end")) },
+                    secondStart = { Text("chips", Modifier.width(100.dp).testTag("chips")) },
+                    secondEnd = { SortFilterButton(false, {}, Modifier.weight(1f).testTag("second"), "Customize") },
+                ) { SortFilterButton(false, {}, Modifier.testTag("free"), "Customize") }
+            }
+        }
+        val free = bounds("free")
+        val second = bounds("second")
+        assertEquals((free.right - free.left).value, (second.right - second.left).value, 0.5f, "its own width")
+        assertEquals((free.bottom - free.top).value, (second.bottom - second.top).value, 0.5f, "on one line")
+        assertEquals(bud().right.value, second.right.value, 0.5f, "right edges line up")
+    }
 }

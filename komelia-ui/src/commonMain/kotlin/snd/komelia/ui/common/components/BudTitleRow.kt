@@ -28,8 +28,8 @@ private val START_GAP = 12.dp
  *
  * [secondStart] and [secondEnd] make a second row under it (Home on a phone: the chips, and Customize): [secondEnd]
  * ends right under the bud, so the right edges line up, and is as wide as [end] and the bud together when
- * [secondStart] still has its full width beside that (give what is in it a weight to fill it); otherwise it keeps
- * its own width.
+ * [secondStart] still has its full width beside that (give what is in it a weight to fill it). It is never narrower
+ * than what is in it: a library with a short name made Customize too narrow for its word.
  */
 @Composable
 fun BudTitleRow(
@@ -76,12 +76,13 @@ fun BudTitleRow(
         val endX = budX - (if (endPlaced.width > 0) gap + endPlaced.width else 0)
         val startPlaced = side(startPart.first(), endX - START_GAP.roundToPx() - startGap)
         val firstHeight = maxOf(bud.height, endPlaced.height, startPlaced.height)
-        // the second row: its end under the first row's end and the bud, as wide as both if its start still fits
+        // the second row: its end under the first row's end and the bud, as wide as both if its start still fits, but
+        // always wide enough for what is in it
         val span = width - endGap - endX
         val secondStartWidth = secondStartPart.first().maxIntrinsicWidth(constraints.maxHeight)
         val besideStart = width - startGap - endGap - START_GAP.roundToPx() - secondStartWidth
         val ownWidth = secondEndPart.first().maxIntrinsicWidth(constraints.maxHeight)
-        val secondEndWidth = (if (besideStart >= span) span else maxOf(besideStart, ownWidth))
+        val secondEndWidth = maxOf(ownWidth, minOf(span, besideStart))
             .coerceAtMost(width - startGap - endGap).coerceAtLeast(0)
         val secondEndPlaced = if (secondEnd == null) null else secondEndPart.first().measure(
             Constraints(minWidth = secondEndWidth, maxWidth = secondEndWidth, maxHeight = constraints.maxHeight),

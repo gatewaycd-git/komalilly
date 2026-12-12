@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sort_and_filter
@@ -29,7 +30,8 @@ fun SortFilterButton(changed: Boolean, onClick: () -> Unit, modifier: Modifier =
     FilledTonalButton(onClick = onClick, modifier = modifier) {
         Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label ?: stringResource(Res.string.sort_and_filter))
+        // on one line: a button too narrow for its text must not break a word in two
+        Text(label ?: stringResource(Res.string.sort_and_filter), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (changed) {
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(8.dp).background(cardAccent(), CircleShape))
