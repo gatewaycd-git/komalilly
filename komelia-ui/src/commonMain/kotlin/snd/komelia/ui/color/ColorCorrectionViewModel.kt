@@ -50,6 +50,7 @@ class ColorCorrectionViewModel(
     private val appNotifications: AppNotifications,
     private val bookId: KomgaBookId,
     private val pageNumber: Int,
+    private val fileVersion: String = "",
 ) : StateScreenModel<LoadState<Unit>>(LoadState.Uninitialized) {
     private val originalImage = MutableStateFlow<KomeliaImage?>(null)
     private val histogram = MutableStateFlow(Histogram(ByteArray(0)))
@@ -168,7 +169,7 @@ class ColorCorrectionViewModel(
         if (state.value is LoadState.Loading || state.value is LoadState.Success) return
         appNotifications.runCatchingToNotifications {
             mutableState.value = LoadState.Loading
-            when (val result = imageLoader.loadImage(bookId, pageNumber)) {
+            when (val result = imageLoader.loadImage(bookId, pageNumber, fileVersion)) {
                 is ImageResult.Error -> {
                     mutableState.value = LoadState.Error(result.throwable)
                     return

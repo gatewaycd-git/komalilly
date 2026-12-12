@@ -91,6 +91,11 @@ Komalilly's own APKs are signed with the certificate whose SHA-256 fingerprint i
 (`apksigner verify --print-certs <apk>` shows it). F-Droid and Google Play sign with keys of their own.
 
 
+### Testing on devices
+
+[`Tools/screen-driver`](Tools/screen-driver/README.md) uses the app on real Android devices or emulators and checks what
+it does. It needs only `adb` and Python; tests are short YAML files, and its README says how to write and run them.
+
 ### Komf web UI (Wasm)
 run `./gradlew :komfWebUI` output will be in `./build/komf-webui`
 

@@ -15,6 +15,8 @@ import snd.komelia.offline.mediacontainer.PdfBoxExtractor
 import snd.komelia.offline.series.actions.SeriesAggregateBookMetadataAction
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
+import snd.komelia.offline.readprogress.OfflineReadProgress
+import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.book.MediaProfile
 import java.io.File
@@ -42,8 +44,16 @@ class LocalLibraryScannerTest {
     private val access = LocalFolderAccess()
     private var coversMade = 0
 
+    /** Folders storage can't list, or lists as empty, as a card being pulled out does. */
+    private var cantList: (String) -> Boolean = { false }
+    private var listsEmpty: (String) -> Boolean = { false }
+
     private val scanner = LocalLibraryScanner(
         access = access,
+        listFolder = { key ->
+            if (cantList(key)) error("Can't read folder $key")
+            if (listsEmpty(key)) emptyList() else access.list(key)
+        },
         archives = LocalArchiveReader(),
         pdf = PdfBoxExtractor(),
         covers = LocalCoverMaker { page ->
@@ -325,6 +335,155 @@ class LocalLibraryScannerTest {
         assertEquals(1, back.booksUpdated)
         assertFalse(runBlocking { repos.bookRepository.get(bookId) }.deleted)
         assertTrue(file.exists(), "the scanner never touches the files")
+    }
+
+    private fun readTo(bookId: KomgaBookId, page: Int) = runBlocking {
+        repos.readProgressRepository.save(
+            OfflineReadProgress(bookId = bookId, userId = LocalDevice.USER_ID, page = page, completed = false)
+        )
+    }
+
+    private fun pageOf(bookId: KomgaBookId) =
+        runBlocking { repos.readProgressRepository.find(bookId, LocalDevice.USER_ID) }?.page
+
+    @Test
+    fun aRenamedBookIsStillTheSameBook() {
+        val file = root.resolve("Bone/Bone 1.cbz")
+        cbz(file, listOf("1.png", "2.png"))
+        cbz(root.resolve("Bone/Bone 2.cbz"), listOf("1.png", "2.png", "3.png"))
+        addLibrary()
+        scan()
+        val before = books("Bone").first()
+        readTo(before.id, 2)
+
+        assertTrue(file.renameTo(root.resolve("Bone/Bone 001.cbz")))
+        val result = scan()
+        assertEquals(0, result.booksMissing + result.booksAdded)
+        val after = books("Bone")
+        assertEquals(2, after.size, "no leftover of the old name")
+        val renamed = after.single { it.id == before.id }
+        assertEquals("Bone 001", renamed.name)
+        assertFalse(renamed.deleted)
+        assertEquals(2, pageOf(before.id))
+        assertEquals("Bone 001", runBlocking { repos.bookMetadataRepository.get(before.id) }.title)
+    }
+
+    @Test
+    fun aBookMovedToAnotherSeriesIsStillTheSameBook() {
+        val file = root.resolve("Unsorted/Saga 1.cbz")
+        cbz(file, listOf("1.png", "2.png"))
+        cbz(root.resolve("Unsorted/Other.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        val before = books("Unsorted").single { it.name == "Saga 1" }
+        readTo(before.id, 2)
+
+        root.resolve("Saga").mkdirs()
+        assertTrue(file.renameTo(root.resolve("Saga/Saga 1.cbz")))
+        val result = scan()
+        assertEquals(0, result.booksMissing + result.booksAdded)
+        assertEquals(listOf(before.id), books("Saga").map { it.id })
+        assertEquals(listOf("Other"), books("Unsorted").map { it.name })
+        assertEquals(2, pageOf(before.id))
+    }
+
+    @Test
+    fun aRenamedSeriesFolderIsStillTheSameSeries() {
+        cbz(root.resolve("Bone/Bone 1.cbz"), listOf("1.png", "2.png"))
+        cbz(root.resolve("Bone/Bone 2.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        val series = seriesNamed("Bone")
+        val before = books("Bone").map { it.id }
+        readTo(before[0], 2)
+        runBlocking {
+            val metadata = repos.seriesMetadataRepository.find(series.id)!!
+            repos.seriesMetadataRepository.save(metadata.copy(publisher = "Cartoon Books", publisherLock = true))
+        }
+
+        assertTrue(root.resolve("Bone").renameTo(root.resolve("Bone (1991)")))
+        val result = scan()
+        assertEquals(0, result.booksMissing + result.booksAdded)
+        val all = runBlocking { repos.seriesRepository.findAllByLibraryId(library.libraryId) }
+        assertEquals(listOf(series.id), all.map { it.id }, "no leftover of the old name")
+        assertEquals(root.resolve("Bone (1991)").path, all.single().url)
+        assertFalse(all.single().deleted)
+        val after = runBlocking { repos.bookRepository.findAll(series.id) }.sortedBy { it.number }
+        assertEquals(before, after.map { it.id })
+        assertEquals(2, pageOf(before[0]))
+        val metadata = runBlocking { repos.seriesMetadataRepository.find(series.id)!! }
+        assertEquals("Cartoon Books", metadata.publisher)
+        assertEquals(all.single().name, metadata.title)
+    }
+
+    @Test
+    fun aCopyOfABookIsABookOfItsOwn() {
+        val file = root.resolve("Bone/Bone 1.cbz")
+        cbz(file, listOf("1.png"))
+        addLibrary()
+        scan()
+        val first = books("Bone").single().id
+
+        val copy = file.copyTo(root.resolve("Bone/Bone 1 copy.cbz"))
+        copy.setLastModified(file.lastModified())
+        assertEquals(1, scan().booksAdded)
+        assertEquals(2, books("Bone").map { it.id }.toSet().size)
+        assertTrue(first in books("Bone").map { it.id })
+    }
+
+    @Test
+    fun aScanThatFindsNothingNewChangesNothing() {
+        cbz(root.resolve("Bone/Bone 1.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        val series = seriesNamed("Bone")
+        Thread.sleep(1100) // the database keeps times to the second
+        val result = scan()
+        assertEquals(series.lastModified, seriesNamed("Bone").lastModified)
+        assertTrue(result.changedSeries.isEmpty(), "nothing to tell the screens")
+    }
+
+    @Test
+    fun aBookStillBeingCopiedIsReadAgain() {
+        val file = root.resolve("Bone/Bone 1.cbz")
+        cbz(file, listOf("1.png"))
+        val whole = file.readBytes()
+        // some programs make the file its full size first, then fill it: same size and, to the second, same time
+        file.writeBytes(ByteArray(whole.size))
+        val time = file.lastModified()
+        addLibrary()
+        assertEquals(1, scan().booksFailed)
+
+        file.writeBytes(whole)
+        file.setLastModified(time)
+        assertEquals(1, scan().booksUpdated)
+        val book = books("Bone").single()
+        assertEquals(KomgaMediaStatus.READY, runBlocking { repos.mediaRepository.get(book.id) }.status)
+    }
+
+    @Test
+    fun oneUnreadableFolderLeavesTheRestToTheScan() {
+        cbz(root.resolve("Bone/Bone 1.cbz"), listOf("1.png"))
+        cbz(root.resolve("Saga/Saga 1.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        cbz(root.resolve("Saga/Saga 2.cbz"), listOf("1.png"))
+        cantList = { it.endsWith("Bone") }
+        val result = scan()
+        assertEquals(1, result.booksAdded)
+        assertEquals(0, result.booksMissing)
+        assertFalse(books("Bone").single().deleted, "not known to be gone")
+    }
+
+    @Test
+    fun anEmptyAnswerFromStorageTakesNothingAway() {
+        cbz(root.resolve("Bone/Bone 1.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        // a card being pulled can answer with an empty folder instead of an error
+        listsEmpty = { it.endsWith("Comics") }
+        assertEquals(0, scan().booksMissing)
+        assertFalse(books("Bone").single().deleted)
     }
 
     private fun imageFolder(folder: File, pages: List<String>) {

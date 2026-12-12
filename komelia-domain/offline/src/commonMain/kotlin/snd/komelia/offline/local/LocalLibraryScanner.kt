@@ -15,7 +15,6 @@ import snd.komelia.offline.media.model.OfflineBookPage
 import snd.komelia.offline.media.model.OfflineMedia
 import snd.komelia.offline.media.repository.OfflineMediaRepository
 import snd.komelia.offline.mediacontainer.PdfExtractor
-import snd.komelia.offline.readprogress.OfflineReadProgress
 import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.series.model.OfflineBookMetadataAggregation
 import snd.komelia.offline.series.model.OfflineSeries
@@ -27,15 +26,13 @@ import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.book.MediaProfile
 import snd.komga.client.common.KomgaAuthor
-import snd.komelia.offline.series.model.OfflineThumbnailSeries
 import snd.komelia.offline.series.repository.OfflineThumbnailSeriesRepository
 import snd.komga.client.common.KomgaThumbnailId
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesStatus
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 private val logger = KotlinLogging.logger("snd.komelia.offline.local.LocalLibraryScanner")
 
@@ -47,8 +44,9 @@ private val logger = KotlinLogging.logger("snd.komelia.offline.local.LocalLibrar
  *
  * Rescans are incremental: a book whose file has the same size and last-modified time is left alone, a changed file
  * is read again (keeping fields the user edited), a file that is gone marks its book deleted ("unavailable"), and a
- * file that comes back is restored. Series and books are matched by their location key, so ids never change.
- * Nothing on disk is ever written by the scanner.
+ * file that comes back is restored. Series and books are matched by their location key; a renamed or moved one is
+ * recognised (see [MovedBooks]) and keeps its id, reading place and edits. Nothing on disk is ever written by the
+ * scanner, and a scan that finds nothing new writes nothing to the database either.
  */
 class LocalLibraryScanner(
     private val access: LocalFolderAccess,
@@ -63,7 +61,7 @@ class LocalLibraryScanner(
     private val mediaRepository: OfflineMediaRepository,
     private val thumbnailRepository: OfflineThumbnailBookRepository,
     /** Reading progress restored from metadata files is saved for [LocalDevice.USER_ID]. */
-    private val readProgressRepository: OfflineReadProgressRepository,
+    readProgressRepository: OfflineReadProgressRepository,
     /** Recomputes a series' authors, tags and summary from its books (the offline task does this for downloads). */
     private val aggregateSeries: suspend (KomgaSeriesId) -> Unit,
     private val clock: Clock = Clock.System,
@@ -74,8 +72,22 @@ class LocalLibraryScanner(
      */
     private val transactionTemplate: TransactionTemplate = TransactionTemplate.NONE,
     /** Where a cover saved by Find details (`.komalilly/cover.*`) is taken back in after a reinstall. */
-    private val seriesThumbnails: OfflineThumbnailSeriesRepository? = null,
+    seriesThumbnails: OfflineThumbnailSeriesRepository? = null,
+    /** Lists a folder; a test can make storage fail here. */
+    private val listFolder: suspend (String) -> List<LocalEntry> = { access.list(it) },
 ) {
+    private val savedDetails = LocalSidecarReader(
+        access = access,
+        bookRepository = bookRepository,
+        bookMetadataRepository = bookMetadataRepository,
+        thumbnailRepository = thumbnailRepository,
+        seriesMetadataRepository = seriesMetadataRepository,
+        seriesThumbnails = seriesThumbnails,
+        readProgressRepository = readProgressRepository,
+        clock = clock,
+        listFolder = listFolder,
+    )
+
     data class Result(
         val series: Int = 0,
         val booksAdded: Int = 0,
@@ -83,44 +95,145 @@ class LocalLibraryScanner(
         val booksUnchanged: Int = 0,
         val booksMissing: Int = 0,
         val booksFailed: Int = 0,
+        /** Series the screens should load again: new, gone, or with anything in them different. */
+        val changedSeries: Set<KomgaSeriesId> = emptySet(),
+        /** Books known before whose file is another one now, has another name or place, or is gone or back. */
+        val changedBooks: Set<KomgaBookId> = emptySet(),
     )
 
     /**
      * [libraryName] names the series of book files lying in the library folder itself (the folder's own name when
-     * not given). [onProgress] gets (series done, series total) as the scan goes.
+     * not given). [onProgress] gets (series done, series total) as the scan goes. [readFailedAgain]: books that
+     * couldn't be read are tried again though their file looks the same (the user asked for the scan).
      */
     suspend fun scan(
         library: LocalLibrary,
         libraryName: String? = null,
-        onProgress: suspend (Int, Int) -> Unit = { _, _ -> },
+        readFailedAgain: Boolean = false,
+        onProgress: suspend (done: Int, total: Int, found: Result) -> Unit = { _, _, _ -> },
     ): Result {
         val now = clock.now()
-        val existingSeries = seriesRepository.findAllByLibraryId(library.libraryId).associateBy { it.url }
-        val children = access.list(library.folder).filterNot { LocalNames.isHidden(it.name) }
+        val knownSeries = seriesRepository.findAllByLibraryId(library.libraryId)
+        val children = listFolder(library.folder).filterNot { LocalNames.isHidden(it.name) }
         // fork: the loose-books library of a folder of libraries: its folders are libraries of their own
         val seriesFolders = if (library.rootFilesOnly) emptyList()
         else children.filter { it.isDirectory }.sortedWith(compareBy(NaturalOrder) { it.name })
         val rootSeries = rootSeriesEntry(library, libraryName, children)
-        val all = listOfNotNull(rootSeries) + seriesFolders
+        val total = seriesFolders.size + if (rootSeries == null) 0 else 1
+        onProgress(0, total, Result())
 
-        var result = Result(series = all.size)
-        val seen = mutableSetOf<String>()
-        onProgress(0, all.size)
-        all.forEachIndexed { index, folder ->
-            seen += folder.key
-            val isRoot = folder === rootSeries
-            result = result + scanSeries(library, folder, existingSeries[folder.key], now, isRoot)
-            onProgress(index + 1, all.size)
+        val listed = listOfNotNull(rootSeries?.let { listSeries(it, isRoot = true) }) +
+            seriesFolders.map { listSeries(it, isRoot = false) }
+        val gone = goneSeries(library, knownSeries, listed)
+        // a card pulled out while it was being listed looks like one with fewer files on it
+        check(access.isReachable(library.folder)) { "The folder went away during the scan: ${library.folder}" }
+        val plan = planMoves(knownSeries, listed, gone)
+
+        var result = Result(series = total)
+        listed.forEachIndexed { index, folder ->
+            if (folder.files != null) result = result + scanSeries(library, folder, plan, now, readFailedAgain)
+            onProgress(index + 1, total, result)
         }
         // series folders that are gone: their books become unavailable, nothing is deleted
-        for (gone in existingSeries.values.filter { it.url !in seen && !it.deleted }) {
-            val books = bookRepository.findAll(gone.id).filterNot { it.deleted }
+        for (series in gone.filter { it.id !in plan.renamedSeries.values && !it.deleted }) {
+            val books = plan.staying(series.id).filterNot { it.deleted }
             books.forEach { bookRepository.save(it.copy(deleted = true, lastModified = now)) }
-            seriesRepository.save(gone.copy(deleted = true, lastModified = now))
-            result = result.copy(booksMissing = result.booksMissing + books.size)
+            seriesRepository.save(series.copy(deleted = true, lastModified = now))
+            result = result + Result(
+                booksMissing = books.size,
+                changedSeries = setOf(series.id),
+                changedBooks = books.map { it.id }.toSet(),
+            )
         }
         return result
     }
+
+    /** A series' folder and what is in it; [files] is null when it couldn't be listed (then nothing is known). */
+    private class ListedSeries(
+        val folder: LocalEntry,
+        val isRoot: Boolean,
+        val children: List<LocalEntry>,
+        val files: List<Candidate>?,
+    )
+
+    private suspend fun listSeries(folder: LocalEntry, isRoot: Boolean): ListedSeries = try {
+        val children = listFolder(folder.key)
+        val books = children.filterNot { LocalNames.isHidden(it.name) || (isRoot && it.isDirectory) }
+        ListedSeries(folder, isRoot, children, bookCandidates(books))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // one folder that can't be read doesn't keep the others from being scanned; it stays as it was
+        logger.warn(e) { "Can't list ${folder.name}" }
+        ListedSeries(folder, isRoot, emptyList(), files = null)
+    }
+
+    /** Known series whose folder is gone: not listed, and not there either (a listing can miss one, or come empty). */
+    private suspend fun goneSeries(
+        library: LocalLibrary,
+        known: List<OfflineSeries>,
+        listed: List<ListedSeries>,
+    ): List<OfflineSeries> {
+        val there = listed.map { it.folder.key }.toSet()
+        return known.filter { it.url !in there }
+            // the series of the library folder's own books: gone when there are none, though the folder is there
+            .filter { it.url == library.folder || !access.isReachable(it.url) }
+    }
+
+    /** What the library knows, matched with what was found before anything is written. */
+    private class Plan(
+        private val knownSeries: Map<String, OfflineSeries>,
+        private val booksBySeries: Map<KomgaSeriesId, List<OfflineBook>>,
+        /** Renamed or moved files: their key now, and the book they are. */
+        private val moved: Map<String, OfflineBook>,
+        /** Renamed series folders: their key now, and the series they are. */
+        val renamedSeries: Map<String, KomgaSeriesId>,
+    ) {
+        private val movedIds = moved.values.map { it.id }.toSet()
+
+        fun series(folder: String): OfflineSeries? =
+            renamedSeries[folder]?.let { id -> knownSeries.values.first { it.id == id } } ?: knownSeries[folder]
+
+        /** A series' books that didn't move anywhere. */
+        fun staying(id: KomgaSeriesId): List<OfflineBook> = booksBySeries[id].orEmpty().filter { it.id !in movedIds }
+
+        fun movedTo(file: String): OfflineBook? = moved[file]
+    }
+
+    private suspend fun planMoves(
+        known: List<OfflineSeries>,
+        listed: List<ListedSeries>,
+        gone: List<OfflineSeries>,
+    ): Plan {
+        val books = known.associate { it.id to bookRepository.findAll(it.id) }
+        val byFolder = known.associateBy { it.url }
+        val goneIds = gone.map { it.id }.toSet()
+        val readIds = listed.filter { it.files != null }.mapNotNull { byFolder[it.folder.key]?.id }.toSet()
+        val files = listed.flatMap { it.files.orEmpty() }.map { it.entry }
+        val present = files.map { it.key }.toSet()
+        val knownKeys = books.values.flatten().map { it.url }.toSet()
+
+        // only of folders that were read or are gone: of one that couldn't be listed nothing is known
+        val missing = books.filterKeys { it in goneIds || it in readIds }.values.flatten().filter { it.url !in present }
+        val found = files.filter { it.key !in knownKeys }
+            .map { FoundFile(it.key, it.name, it.size, Instant.fromEpochMilliseconds(it.lastModified).epochSeconds) }
+        val moved = MovedBooks.match(missing, found) { nameIn(it.url) }
+        val newFolders = listed.filter { it.files != null && !it.isRoot && it.folder.key !in byFolder }
+            .associate { series -> series.folder.key to series.files.orEmpty().map { it.entry.key } }
+        val rootSeries = listed.firstOrNull { it.isRoot }?.folder?.key
+        val renamed = MovedBooks.renamedSeries(
+            newFolders,
+            moved,
+            gone.filter { it.url != rootSeries }.map { it.id }.toSet(),
+        )
+        if (moved.isNotEmpty())
+            logger.info { "Recognised ${moved.size} renamed or moved books, ${renamed.size} series" }
+        return Plan(byFolder, books, moved, renamed)
+    }
+
+    /** The last part of a location key: the file's own name. */
+    private fun nameIn(key: String): String =
+        access.comparablePath(key).trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
 
     /** The library folder as a series when book files lie in it directly; its name is the library's. */
     private suspend fun rootSeriesEntry(
@@ -133,184 +246,76 @@ class LocalLibraryScanner(
         return name?.let { LocalEntry(library.folder, it, isDirectory = true, size = 0, lastModified = 0) }
     }
 
-    /** [isRoot]: the library folder itself, whose folders are series of their own rather than image books. */
+    /** One series' folder; the library folder itself (its own book files) is a series too. */
     private suspend fun scanSeries(
         library: LocalLibrary,
-        folder: LocalEntry,
-        existing: OfflineSeries?,
+        listed: ListedSeries,
+        plan: Plan,
         now: Instant,
-        isRoot: Boolean = false,
+        readFailedAgain: Boolean,
     ): Result {
-        val children = access.list(folder.key)
-        val files = bookCandidates(children.filterNot { LocalNames.isHidden(it.name) || (isRoot && it.isDirectory) })
-
+        val folder = listed.folder
+        val files = listed.files.orEmpty()
+        val existing = plan.series(folder.key)
         val seriesId = existing?.id ?: KomgaSeriesId(newId())
-        val series = OfflineSeries(
+        val fresh = OfflineSeries(
             id = seriesId,
             libraryId = library.libraryId,
-            name = if (isRoot) folder.name else LocalNames.seriesName(folder.name),
+            name = if (listed.isRoot) folder.name else LocalNames.seriesName(folder.name),
             url = folder.key,
             oneshot = false,
             bookCount = files.size,
             deleted = false,
             created = existing?.created ?: now,
             lastModified = now,
-            fileLastModified = folder.lastModified.toInstantOr(now),
+            fileLastModified = folder.lastModified.toInstantOr(existing?.fileLastModified ?: now),
         )
-        transactionTemplate.execute {
-            seriesRepository.save(series)
-            val metadata = seriesMetadataRepository.find(seriesId)
-            if (metadata == null) {
-                seriesMetadataRepository.save(newSeriesMetadata(seriesId, series.name))
-                aggregationRepository.save(OfflineBookMetadataAggregation(seriesId = seriesId))
-            } else if (isRoot && !metadata.titleLock && metadata.title != series.name) {
-                // the library was renamed
-                seriesMetadataRepository.save(metadata.copy(title = series.name, titleSort = series.name))
-            }
-        }
+        var seriesChanged = saveSeries(fresh, existing, listed.isRoot)
 
-        val existingBooks = bookRepository.findAll(seriesId).associateBy { it.url }
+        val existingBooks = plan.staying(seriesId).associateBy { it.url } +
+            files.mapNotNull { file -> plan.movedTo(file.entry.key)?.let { file.entry.key to it } }
         var result = Result()
         files.forEachIndexed { index, file ->
-            result = result + scanBook(library, series, file, index + 1, existingBooks[file.entry.key], now)
+            val before = existingBooks[file.entry.key]
+            result = result + scanBook(library, fresh, file, index + 1, before, now, readFailedAgain)
         }
         val keys = files.map { it.entry.key }.toSet()
-        for (gone in existingBooks.values.filter { it.url !in keys && !it.deleted }) {
+        for (gone in existingBooks.filterKeys { it !in keys }.values.filter { !it.deleted }) {
             bookRepository.save(gone.copy(deleted = true, lastModified = now))
-            result = result.copy(booksMissing = result.booksMissing + 1)
+            result = result + Result(booksMissing = 1, changedBooks = setOf(gone.id))
         }
-        applySidecars(seriesId, existing, existingBooks, children, files)
-        if (result.booksAdded + result.booksUpdated + result.booksMissing > 0) aggregateSeries(seriesId)
-        return result
+        val bookFiles = files.map { it.entry }
+        if (savedDetails.apply(seriesId, existing, existingBooks, listed.children, bookFiles)) seriesChanged = true
+        val booksChanged = result.booksAdded + result.booksUpdated + result.booksMissing + result.booksFailed > 0
+        if (booksChanged) aggregateSeries(seriesId)
+        return if (seriesChanged || booksChanged) result.copy(changedSeries = result.changedSeries + seriesId)
+        else result
     }
 
-    /**
-     * Applies the series' metadata files (see [LocalSidecars]) when they're new to this scan or changed since the
-     * last one: edited fields and reading progress come back after a reinstall or from another program.
-     */
-    private suspend fun applySidecars(
-        seriesId: KomgaSeriesId,
-        existingSeries: OfflineSeries?,
-        booksBefore: Map<String, OfflineBook>,
-        children: List<LocalEntry>,
-        candidates: List<Candidate>,
-    ) {
-        val sidecarFolder = children.firstOrNull { it.isDirectory && it.name == LocalSidecars.FOLDER }
-        val sidecars = sidecarFolder?.let { access.list(it.key) }.orEmpty().associateBy { it.name }
-        applySeriesSidecar(seriesId, existingSeries, children, sidecars)
-        sidecars.values.firstOrNull { !it.isDirectory && LocalCoverFile.isCover(it.name) }
-            ?.let { restoreCover(seriesId, it) }
-        if (sidecars.isEmpty()) return
+    /** Saves the series when anything about it is different; whether it was. */
+    private suspend fun saveSeries(series: OfflineSeries, existing: OfflineSeries?, isRoot: Boolean): Boolean {
+        val metadata = seriesMetadataRepository.find(series.id)
+        val titled = when {
+            metadata == null -> newSeriesMetadata(series.id, series.name)
+            metadata.titleLock || metadata.title == series.name -> metadata
+            // the library, or the folder, was renamed
+            isRoot || (existing != null && existing.name != series.name && metadata.title == existing.name) ->
+                metadata.copy(title = series.name, titleSort = series.name)
 
-        val booksNow = bookRepository.findAll(seriesId).associateBy { it.url }
-        candidates
-            .mapNotNull { c -> sidecars[LocalSidecars.bookFileName(c.entry.name)]?.let { c.entry.key to it } }
-            .forEach { (key, file) -> booksNow[key]?.let { applyBookSidecar(it, booksBefore[key], file) } }
-        for (c in candidates) {
-            val cover = LocalCoverFile.allForBook(c.entry.name).firstNotNullOfOrNull { sidecars[it] } ?: continue
-            booksNow[c.entry.key]?.let { restoreBookCover(it, cover) }
+            else -> metadata
         }
-    }
-
-    /** A book cover saved next to the book (Find details) that the app doesn't have (a reinstall) is shown again. */
-    private suspend fun restoreBookCover(book: OfflineBook, file: LocalEntry) {
-        val uploaded =
-            thumbnailRepository.findAllByBookIdAndType(book.id, listOf(OfflineThumbnailBook.Type.USER_UPLOADED))
-        if (uploaded.isNotEmpty()) return
-        val bytes = runCatching { access.readBytes(file.key) }
-            .onFailure { logger.warn(it) { "Can't read ${file.name}" } }
-            .getOrNull() ?: return
-        val thumbnail = OfflineThumbnailBook(
-            id = KomgaThumbnailId(newId()),
-            bookId = book.id,
-            type = OfflineThumbnailBook.Type.USER_UPLOADED,
-            selected = true,
-            mediaType = "image/" + LocalSeriesDetails.imageExtension(bytes).replace("jpg", "jpeg"),
-            fileSize = bytes.size.toLong(),
-            width = 0,
-            height = 0,
-            url = null,
-            thumbnail = bytes,
-        )
-        thumbnailRepository.save(thumbnail)
-        thumbnailRepository.markSelected(thumbnail)
-    }
-
-    private suspend fun applySeriesSidecar(
-        seriesId: KomgaSeriesId,
-        existingSeries: OfflineSeries?,
-        children: List<LocalEntry>,
-        sidecars: Map<String, LocalEntry>,
-    ) {
-        val ours = sidecars[LocalSidecars.SERIES_FILE]
-            ?.let { file -> readText(file)?.let { LocalSidecars.parseSeries(it)?.metadata }?.let { file to it } }
-        val found = ours ?: children.firstOrNull { !it.isDirectory && it.name == LocalSidecars.MYLAR_FILE }
-            ?.let { file -> readText(file)?.let { LocalSidecars.parseMylar(it) }?.let { file to it } }
-        if (found == null || !isNewer(found.first, existingSeries?.lastModified)) return
-        seriesMetadataRepository.find(seriesId)?.let { seriesMetadataRepository.save(it.withSidecar(found.second)) }
-    }
-
-    /** A saved cover the app doesn't have (a reinstall, or another device's save) becomes the series' cover. */
-    private suspend fun restoreCover(seriesId: KomgaSeriesId, file: LocalEntry) {
-        val repository = seriesThumbnails ?: return
-        val uploaded = repository.findAllBySeriesIdAndType(seriesId, OfflineThumbnailSeries.Type.USER_UPLOADED)
-        if (uploaded.isNotEmpty()) return
-        val bytes = runCatching { access.readBytes(file.key) }
-            .onFailure { logger.warn(it) { "Can't read ${file.name}" } }
-            .getOrNull() ?: return
-        val thumbnail = OfflineThumbnailSeries(
-            id = KomgaThumbnailId(newId()),
-            seriesId = seriesId,
-            type = OfflineThumbnailSeries.Type.USER_UPLOADED,
-            selected = true,
-            mediaType = "image/" + LocalSeriesDetails.imageExtension(bytes).replace("jpg", "jpeg"),
-            fileSize = bytes.size.toLong(),
-            width = 0,
-            height = 0,
-            url = null,
-            thumbnail = bytes,
-        )
-        repository.save(thumbnail)
-        repository.markSelected(thumbnail)
-    }
-
-    /** Applied when the book was (re)read in this scan or its file changed since the last scan. */
-    private suspend fun applyBookSidecar(book: OfflineBook, before: OfflineBook?, file: LocalEntry) {
-        val rescanned = before == null || book.lastModified != before.lastModified
-        val sidecar = if (rescanned || isNewer(file, before?.lastModified)) {
-            readText(file)?.let { LocalSidecars.parseBook(it) }
-        } else null
-        sidecar?.metadata?.let { edits ->
-            bookMetadataRepository.find(book.id)?.let { bookMetadataRepository.save(it.withSidecar(edits)) }
+        // the database keeps times to the second
+        val same = existing != null && titled == metadata &&
+            existing.fileLastModified.epochSeconds == series.fileLastModified.epochSeconds &&
+            existing == series.copy(lastModified = existing.lastModified, fileLastModified = existing.fileLastModified)
+        if (same) return false
+        transactionTemplate.execute {
+            seriesRepository.save(series)
+            if (titled != metadata) seriesMetadataRepository.save(titled)
+            if (metadata == null) aggregationRepository.save(OfflineBookMetadataAggregation(seriesId = series.id))
         }
-        val fileTime = file.lastModified.toInstantOr(clock.now())
-        sidecar?.progress?.let { restoreProgress(book, it.toReadProgress(book.id, fileTime)) }
-        sidecar?.file?.let { restoreFingerprint(book, it) }
+        return true
     }
-
-    /** A fingerprint saved for this very file (same size and date, to the second) needn't be worked out again. */
-    private suspend fun restoreFingerprint(book: OfflineBook, saved: SidecarFile) {
-        if (book.fileHash.isNotBlank() || saved.size != book.sizeBytes) return
-        val savedTime = runCatching { Instant.parse(saved.modified) }.getOrNull() ?: return
-        if (savedTime.epochSeconds != book.localFileLastModified.epochSeconds) return
-        bookRepository.save(book.copy(fileHash = saved.sha256))
-    }
-
-    /** The newer of the file's progress and the database's wins. */
-    private suspend fun restoreProgress(book: OfflineBook, restored: OfflineReadProgress) {
-        val current = readProgressRepository.find(book.id, LocalDevice.USER_ID)
-        if (current == null || current.lastModifiedDate < restored.lastModifiedDate) {
-            readProgressRepository.save(restored)
-        }
-    }
-
-    private fun isNewer(file: LocalEntry, than: Instant?): Boolean =
-        than == null || file.lastModified > than.toEpochMilliseconds()
-
-    private fun readText(file: LocalEntry): String? =
-        runCatching { access.readBytes(file.key).decodeToString() }
-            .onFailure { logger.warn(it) { "Can't read ${file.name}" } }
-            .getOrNull()
 
     /** A book found in a series folder: a book file, or a folder with images directly in it. */
     private class Candidate(val entry: LocalEntry, val kind: LocalBookKind, val images: List<LocalEntry> = emptyList())
@@ -319,7 +324,7 @@ class LocalLibraryScanner(
         val files = children.filter { !it.isDirectory }
             .mapNotNull { entry -> LocalNames.bookKind(entry.name)?.let { Candidate(entry, it) } }
         val folders = children.filter { it.isDirectory }.mapNotNull { dir ->
-            val images = access.list(dir.key)
+            val images = listFolder(dir.key)
                 .filter { !it.isDirectory && !LocalNames.isHidden(it.name) }
                 .filter { LocalNames.imageMediaType(it.name) != null }
                 .sortedWith(compareBy(NaturalOrder) { it.name })
@@ -341,15 +346,17 @@ class LocalLibraryScanner(
         number: Int,
         existing: OfflineBook?,
         now: Instant,
+        readFailedAgain: Boolean,
     ): Result {
         val file = candidate.entry
         val modified = file.lastModified.toInstantOr(now)
         // the database keeps file times to the second
-        val unchanged = existing != null && !existing.deleted && existing.sizeBytes == file.size &&
-            existing.localFileLastModified.epochSeconds == modified.epochSeconds
-        if (unchanged) {
-            if (existing.number != number) bookRepository.save(existing.copy(number = number))
-            return Result(booksUnchanged = 1)
+        val unchanged = existing != null && !existing.deleted && existing.url == file.key &&
+            existing.sizeBytes == file.size && existing.localFileLastModified.epochSeconds == modified.epochSeconds
+        if (unchanged && !couldBeReadNow(existing, modified, now, readFailedAgain)) {
+            if (existing.number == number) return Result(booksUnchanged = 1)
+            bookRepository.save(existing.copy(number = number))
+            return Result(booksUnchanged = 1, changedSeries = setOf(series.id))
         }
 
         val bookId = existing?.id ?: KomgaBookId(newId())
@@ -389,6 +396,18 @@ class LocalLibraryScanner(
             analysis.cover?.let { saveCover(bookId, it) }
         }
         return resultOf(analysis.media, isNew = existing == null)
+            // a new book is told of with its series
+            .copy(changedBooks = setOfNotNull(existing?.id))
+    }
+
+    /**
+     * A book that couldn't be read, whose file looks the same, may be readable now: some programs make a copy its
+     * full size first and fill it after. Tried again while the file is [STILL_ARRIVING] new, or when asked to.
+     */
+    private suspend fun couldBeReadNow(book: OfflineBook, modified: Instant, now: Instant, asked: Boolean): Boolean {
+        val mayBeArriving = (now - modified).absoluteValue < STILL_ARRIVING
+        if (!asked && !mayBeArriving) return false
+        return mediaRepository.find(book.id)?.status != KomgaMediaStatus.READY
     }
 
     private fun resultOf(media: OfflineMedia, isNew: Boolean): Result = when {
@@ -636,13 +655,9 @@ class LocalLibraryScanner(
         booksUnchanged = booksUnchanged + o.booksUnchanged,
         booksMissing = booksMissing + o.booksMissing,
         booksFailed = booksFailed + o.booksFailed,
+        changedSeries = changedSeries + o.changedSeries,
+        changedBooks = changedBooks + o.changedBooks,
     )
-
-    private fun Long.toInstantOr(fallback: Instant): Instant =
-        if (this > 0) Instant.fromEpochMilliseconds(this) else fallback
-
-    @OptIn(ExperimentalUuidApi::class)
-    private fun newId(): String = Uuid.random().toHexDashString()
 
     private fun humanSize(bytes: Long): String {
         val units = listOf("B", "KiB", "MiB", "GiB", "TiB")
@@ -654,5 +669,10 @@ class LocalLibraryScanner(
         }
         val rounded = kotlin.math.round(value * 10) / 10
         return if (unit == 0) "$bytes B" else "$rounded ${units[unit]}"
+    }
+
+    private companion object {
+        /** How long after a file's date it may still be on its way (see [couldBeReadNow]). */
+        val STILL_ARRIVING = 10.minutes
     }
 }

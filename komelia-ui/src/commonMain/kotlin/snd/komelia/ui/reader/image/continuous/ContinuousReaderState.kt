@@ -1,10 +1,14 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.continuous
 
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
@@ -82,6 +86,34 @@ class ContinuousReaderState(
 
     val lazyListState = LazyListState(0, 0)
 
+    /**
+     * fork (12 Dec): a book's file was replaced and the reader hasn't moved since. Its new pages take their size one
+     * by one, so others come and go on screen: that isn't reading, and no page is saved for it.
+     */
+    private var isFileNew = false
+
+    /** Where on its page the reader is, kept as the pages take another size with the window. */
+    private val placeOnPage = PlaceOnPage(lazyListState)
+
+    /** What comes and goes on screen now isn't scrolled to by the reader. */
+    val isSettling get() = isFileNew || placeOnPage.isHeld
+
+    /** To be told of each layout of the list, before anything is made of the pages it shows. */
+    fun onLayout(layout: LazyListLayoutInfo) = placeOnPage.onLayout(layout)
+
+    private fun onReaderMoves() {
+        isFileNew = false
+        placeOnPage.release()
+    }
+
+    /** Scrolls the list, for [screenScaleState]; from then on it is the reader who moves. */
+    private val scrollable = object : ScrollableState by lazyListState {
+        override suspend fun scroll(scrollPriority: MutatePriority, block: suspend ScrollScope.() -> Unit) {
+            onReaderMoves()
+            lazyListState.scroll(scrollPriority, block)
+        }
+    }
+
     val readingDirection = MutableStateFlow(TOP_TO_BOTTOM)
     val sidePaddingFraction = MutableStateFlow(.3f)
     val sidePaddingPx = MutableStateFlow(0)
@@ -155,7 +187,7 @@ class ContinuousReaderState(
         sidePaddingFraction.value = settingsRepository.getContinuousReaderPadding().first()
         pageSpacing.value = settingsRepository.getContinuousReaderPageSpacing().first().coerceAtMost(99999)
 
-        screenScaleState.setScrollState(lazyListState)
+        screenScaleState.setScrollState(scrollable)
         when (readingDirection.value) {
             TOP_TO_BOTTOM -> screenScaleState.setScrollOrientation(Orientation.Vertical, false)
             LEFT_TO_RIGHT -> screenScaleState.setScrollOrientation(Orientation.Horizontal, false)
@@ -171,6 +203,7 @@ class ContinuousReaderState(
 
         when {
             currentIntervals.isEmpty() -> showFirstBooks(newState)
+            currentBook?.id == newState.currentBook.id -> onBookFileChanged(newState, currentIntervals)
             movedToPreviousBook -> onMovedToPreviousBook(newState, currentIntervals)
             else -> onMovedToNextBook(newState, currentIntervals)
         }
@@ -193,6 +226,37 @@ class ContinuousReaderState(
             val readProgress = currentBookPageIndex.first()
             lazyListState.scrollToItem(bookStartIndex + readProgress + 2)
         }
+    }
+
+    /**
+     * fork (12 Dec): still the same book: the file of one of the books changed (see OpenBookWatch), so its pages are
+     * put in the place of the old ones. The page read stays on screen; in a shorter book, its last one.
+     */
+    private suspend fun onBookFileChanged(newState: BookState, currentIntervals: List<BookPagesInterval>) {
+        val pages = buildMap {
+            put(newState.currentBook.id, newState.currentBook to newState.currentBookPages)
+            newState.previousBook?.let { put(it.id, it to newState.previousBookPages) }
+            newState.nextBook?.let { put(it.id, it to newState.nextBookPages) }
+        }
+        val readNow = currentIntervalIndex.value
+        val updated = currentIntervals.mapIndexed { index, interval ->
+            val (book, newPages) = pages[interval.book.id] ?: return@mapIndexed interval
+            val sameFile = interval.pages.firstOrNull()?.fileVersion == newPages.firstOrNull()?.fileVersion
+            when {
+                sameFile -> interval
+                // no more than can be put before the page on screen without losing its place (see below)
+                index < readNow -> BookPagesInterval(book, newPages.takeLast(100))
+                else -> BookPagesInterval(book, newPages)
+            }
+        }
+        if (updated != currentIntervals) {
+            placeOnPage.release()
+            isFileNew = true
+        }
+        pageIntervals.value = updated
+        if (updated[readNow] == currentIntervals[readNow]) return
+        val before = updated.take(readNow).sumOf { it.pages.size + 1 }
+        lazyListState.requestScrollToItem(before + readerState.readProgressPage.value)
     }
 
     /** Scrolled back into the previous book: its own previous book is put in front, if not there yet. */
@@ -253,6 +317,7 @@ class ContinuousReaderState(
         imageLoadScope.coroutineContext.cancelChildren()
         pageIntervals.value = emptyList()
         currentIntervalIndex.value = 0
+        placeOnPage.release()
 
         imagesInUse.values.forEach { it.close() }
         imagesInUse.clear()
@@ -310,6 +375,7 @@ class ContinuousReaderState(
     }
 
     suspend fun scrollToBookPage(pageNumber: Int) {
+        onReaderMoves()
         val currentIntervalIndex = currentIntervalIndex.value
         val currentInterval = pageIntervals.value[currentIntervalIndex]
 
@@ -352,6 +418,7 @@ class ContinuousReaderState(
     }
 
     private suspend fun animateScrollBy(amount: Float) {
+        onReaderMoves()
         when {
             amount > 0 && lazyListState.canScrollForward -> {
                 lazyListState.animateScrollBy(amount, spring(stiffness = Spring.StiffnessLow))
@@ -440,8 +507,9 @@ class ContinuousReaderState(
         val cached = imageCache.get(pageId)
 
         val job = if (cached != null && !cached.isCancelled) cached
-        else imageLoadScope.async { imageLoader.loadReaderImage(requestPage.bookId, requestPage.pageNumber) }
-            .also { imageCache.put(pageId, it) }
+        else imageLoadScope.async {
+            imageLoader.loadReaderImage(requestPage.bookId, requestPage.pageNumber, requestPage.fileVersion)
+        }.also { imageCache.put(pageId, it) }
 
 
         return job
@@ -550,7 +618,7 @@ class ContinuousReaderState(
     }
 
     suspend fun waitForImage(page: PageMetadata): ReaderImage? {
-        val cached = imageCache.get(PageId(page.bookId.value, page.pageNumber))
+        val cached = imageCache.get(page.toPageId())
         return if (cached != null) {
             when (val result = cached.await()) {
                 is ReaderImageResult.Success -> result.image
@@ -605,7 +673,7 @@ class ContinuousReaderState(
     /** The page's real size, when its image is already loaded. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun loadedImageSize(page: PageMetadata): IntSize? {
-        val cached = imageCache.get(PageId(page.bookId.value, page.pageNumber)) ?: return null
+        val cached = imageCache.get(page.toPageId()) ?: return null
         if (!cached.isCompleted) return null
         return cached.getCompleted().image?.originalSize?.value
     }

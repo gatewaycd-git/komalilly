@@ -3,6 +3,8 @@ package snd.komelia.ui.reader
 
 import snd.komelia.ui.settings.offline.downloads.rememberMeteredNetworkCheck
 import snd.komelia.ui.reader.image.common.LocalReaderIsLocalCopy
+import snd.komelia.ui.reader.image.common.LocalReaderIsLocalLibrary
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import androidx.compose.runtime.DisposableEffect
@@ -55,6 +57,7 @@ import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.reader.image.ReaderViewModel
+import snd.komelia.ui.reader.image.fileVersion
 import snd.komelia.ui.reader.image.common.ReaderContent
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.MediaProfile.DIVINA
@@ -169,6 +172,10 @@ class ImageReaderScreen(
         val vmState = vm.readerState.state.collectAsState(Dispatchers.Main.immediate)
         val currentBook = vm.readerState.booksState.collectAsState().value?.currentBook
 
+        val isLocalLibrary = produceState(false, currentBook?.libraryId) {
+            value = currentBook?.let { viewModelFactory.isLocalLibrary(it.libraryId) } ?: false
+        }.value
+
         // loading or failed: the reader itself, which handles Back, isn't there yet
         if (vmState.value !is Success) BackPressHandler { exitToBook(navigator, currentBook) }
 
@@ -199,7 +206,8 @@ class ImageReaderScreen(
                     )
                 is Success -> CompositionLocalProvider(
                     LocalReaderIsLocalCopy provides vm.readerState.isLocalCopy.collectAsState().value
-                        .takeIf { vm.readerState.isLocalCopyKnown.collectAsState().value }
+                        .takeIf { vm.readerState.isLocalCopyKnown.collectAsState().value },
+                    LocalReaderIsLocalLibrary provides isLocalLibrary,
                 ) { ReaderScreenContent(vm) }
             }
         }
@@ -241,7 +249,8 @@ class ImageReaderScreen(
             onColorCorrectionClick = {
                 vm.readerState.booksState.value?.currentBook?.let { book ->
                     val page = vm.readerState.readProgressPage.value
-                    navigator push ColorCorrectionScreen(book.id, page)
+                    val version = book.fileVersion(vm.readerState.isLocalCopy.value)
+                    navigator push ColorCorrectionScreen(book.id, page, version)
                 }
             },
             onExit = { onExit(navigator, vm.readerState.booksState.value?.currentBook) }

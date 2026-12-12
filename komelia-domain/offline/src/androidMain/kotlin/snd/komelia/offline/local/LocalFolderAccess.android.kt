@@ -53,6 +53,15 @@ actual class LocalFolderAccess actual constructor() {
         }.getOrDefault(false)
     }
 
+    actual suspend fun isFile(key: String): Boolean = withContext(Dispatchers.IO) {
+        if (!isContent(key)) File(key).isFile
+        else runCatching {
+            resolver.query(documentUri(Uri.parse(key)), MIME, null, null, null)?.use { c ->
+                c.moveToFirst() && c.getString(0) != Document.MIME_TYPE_DIR
+            } == true
+        }.getOrDefault(false)
+    }
+
     actual suspend fun list(folderKey: String): List<LocalEntry> = withContext(Dispatchers.IO) { listNow(folderKey) }
 
     actual fun childFolder(parentKey: String, name: String, create: Boolean): String? {

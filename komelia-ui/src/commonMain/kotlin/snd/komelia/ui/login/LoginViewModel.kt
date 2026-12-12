@@ -18,6 +18,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpecte
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.HttpStatusCode.Companion.NotFound
 import io.ktor.http.HttpStatusCode.Companion.Unauthorized
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.currentCoroutineContext
@@ -639,9 +640,11 @@ class LoginViewModel(
                     getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
-                is ClientRequestException -> {
-                    if (e.response.status == Unauthorized) getString(Res.string.login_invalid_credentials)
-                    else plainErrorText(e)
+                is ClientRequestException -> when (e.response.status) {
+                    Unauthorized -> getString(Res.string.login_invalid_credentials)
+                    // fork (12 Dec): something answers there, but not a Komga: the address is wrong
+                    NotFound -> getString(Res.string.login_unexpected_response, url.value)
+                    else -> plainErrorText(e)
                 }
 
                 else -> when {

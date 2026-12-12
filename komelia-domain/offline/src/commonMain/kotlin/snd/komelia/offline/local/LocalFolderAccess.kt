@@ -30,6 +30,9 @@ expect class LocalFolderAccess() {
     /** Whether the folder is there and the app may still read it (drive plugged in, access not removed). */
     suspend fun isReachable(folderKey: String): Boolean
 
+    /** fork (12 Dec): whether the file [key] is there and the app may still read it. */
+    suspend fun isFile(key: String): Boolean
+
     /** The folder's direct children, files and folders, unsorted. */
     suspend fun list(folderKey: String): List<LocalEntry>
 

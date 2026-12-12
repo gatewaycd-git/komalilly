@@ -63,10 +63,12 @@ interface ReaderImage : AutoCloseable {
 
     data class PageId(
         val bookId: String,
-        val pageNumber: Int
+        val pageNumber: Int,
+        /** fork: which version of the book's file the page is of, so a replaced file's pages aren't the old ones */
+        val fileVersion: String = "",
     ) {
         override fun toString(): String {
-            return "${bookId}_$pageNumber"
+            return if (fileVersion.isEmpty()) "${bookId}_$pageNumber" else "${bookId}_${fileVersion}_$pageNumber"
         }
     }
 }

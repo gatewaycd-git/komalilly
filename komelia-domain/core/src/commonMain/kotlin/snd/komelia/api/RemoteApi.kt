@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.api
 
+import kotlin.concurrent.Volatile
+import kotlin.time.TimeMark
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.distinctUntilChanged
 import snd.komelia.offline.server.ServerEvent
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -46,9 +52,11 @@ data class RemoteApi(
     private val serverEvents: MutableSharedFlow<ServerEvent>? = null,
     /** fork (several servers): the server the client talks to now, whose events these are */
     private val serverUrl: () -> String = { "" },
+    /** fork: the app is on screen; back from the background, changes missed there are looked for */
+    private val isVisible: Flow<Boolean> = flowOf(true),
 ) : KomgaApi {
     override suspend fun createSSESession(): KomgaSSESession {
-        return CombinedSSESession(komgaClientFactory, offlineEvents, serverEvents, serverUrl())
+        return CombinedSSESession(komgaClientFactory, offlineEvents, serverEvents, serverUrl(), isVisible)
     }
 
     private class CombinedSSESession(
@@ -56,6 +64,7 @@ data class RemoteApi(
         offlineEvents: SharedFlow<KomgaEvent>,
         private val serverEvents: MutableSharedFlow<ServerEvent>?,
         private val serverUrl: String,
+        isVisible: Flow<Boolean>,
     ) : KomgaSSESession {
         override val incoming: MutableSharedFlow<KomgaEvent> = MutableSharedFlow()
         private val logger = KotlinLogging.logger("snd.komelia.api.RemoteApi")
@@ -64,7 +73,24 @@ data class RemoteApi(
                     CoroutineExceptionHandler { _, exception -> logger.catching(exception) })
 
 
+        // fork (12 Dec): see MissedChanges
+        private val missedChanges = MissedChanges(komgaClientFactory)
+
+        /** When the stream last said anything; null until it has been open once. */
+        @Volatile
+        private var lastHeard: TimeMark? = null
+        private var lastLook: TimeMark = TimeSource.Monotonic.markNow()
+
         init {
+            coroutineScope.launch {
+                try {
+                    missedChanges.remember()
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    logger.info { "Couldn't note the newest changes: ${e::class.simpleName}: ${e.message}" }
+                }
+            }
+            coroutineScope.launch { lookWhenBack(isVisible) }
             // it might take a long time for the sse connection to be established
             // and for the server to respond with at least single event so that ktor could transform response body to
             // sse session
@@ -100,13 +126,48 @@ data class RemoteApi(
         @OptIn(FlowPreview::class)
         private suspend fun listen() {
             val session = komgaClientFactory.sseSession()
+            val silentFor = lastHeard?.elapsedNow()
+            lastHeard = TimeSource.Monotonic.markNow()
+            // the stream can end every minute and open again in seconds: not a look each time
+            if (silentFor != null && (silentFor >= LONG_SILENCE || lastLook.elapsedNow() >= LOOK_ANYWAY_AFTER))
+                coroutineScope.launch { lookForMissed() }
             try {
                 session.incoming.timeout(EVENTS_SILENT_LIMIT).collect {
-                    serverEvents?.emit(ServerEvent(serverUrl, it))
-                    incoming.emit(it)
+                    lastHeard = TimeSource.Monotonic.markNow()
+                    tell(it)
                 }
             } finally {
                 session.cancel()
+            }
+        }
+
+        private suspend fun tell(event: KomgaEvent) {
+            serverEvents?.emit(ServerEvent(serverUrl, event))
+            incoming.emit(event)
+        }
+
+        /** In the background Android holds the app still, and its stream with it: looks at once on coming back. */
+        private suspend fun lookWhenBack(isVisible: Flow<Boolean>) {
+            var leftAt: TimeMark? = null
+            isVisible.distinctUntilChanged().collect { visible ->
+                if (!visible) leftAt = TimeSource.Monotonic.markNow()
+                else if (leftAt?.let { it.elapsedNow() >= SHORT_ABSENCE } == true) lookForMissed()
+            }
+        }
+
+        private suspend fun lookForMissed() {
+            lastLook = TimeSource.Monotonic.markNow()
+            repeat(LOOK_TRIES) {
+                try {
+                    val missed = missedChanges.look()
+                    if (missed.isNotEmpty()) logger.info { "${missed.size} changes were missed" }
+                    missed.forEach { tell(it) }
+                    return
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    logger.info { "Couldn't look for missed changes: ${e::class.simpleName}: ${e.message}" }
+                    delay(EVENTS_RETRY)
+                }
             }
         }
 
@@ -125,3 +186,13 @@ internal val EVENTS_SILENT_LIMIT = 60.seconds
 
 /** fork: the wait before live events that ended are opened again. */
 private val EVENTS_RETRY = 10.seconds
+
+/** fork: live events silent for longer than this: changes are looked for once they're heard again. */
+private val LONG_SILENCE = 30.seconds
+
+/** fork: after a shorter silence only if the last look was this long ago. */
+private val LOOK_ANYWAY_AFTER = 5.minutes
+
+/** fork: away from the screen for less than this (another app for a moment): nothing is looked for. */
+private val SHORT_ABSENCE = 15.seconds
+private const val LOOK_TRIES = 3

@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.offline.library.actions.LibraryDeleteAction
 import snd.komelia.offline.library.repository.OfflineLibraryRepository
 import snd.komelia.offline.local.model.LocalLibrary
@@ -43,6 +44,7 @@ class LocalLibraries(
     private val localLibraries: LocalLibraryRepository,
     private val libraries: OfflineLibraryRepository,
     private val series: OfflineSeriesRepository,
+    private val books: OfflineBookRepository,
     private val scanner: LocalLibraryScanner,
     private val libraryDelete: LibraryDeleteAction,
     private val downloadsDirectory: Flow<PlatformFile>,
@@ -452,20 +454,23 @@ class LocalLibraries(
      * back with its edits and progress). After "choose folder again" the libraries are matched by folder name, so
      * they keep their names and switches.
      */
-    fun rescanGroup(groupId: String): Job = scope.launch {
-        mutableGroupScans.update { it + groupId }
+    fun rescanGroup(groupId: String): Job = scope.launch { rescanGroupNow(groupId, ScanKind.ASKED) }
+
+    private suspend fun rescanGroupNow(groupId: String, kind: ScanKind) {
+        if (kind != ScanKind.QUIET) mutableGroupScans.update { it + groupId }
         try {
             val members = groupLock.withLock {
                 // a folder that can't be listed right now changes nothing: its libraries stay and scan as usual
                 // (each one shows as unreachable if its own folder can't be read)
-                runCatching { syncGroup(groupId) }.getOrElse { e ->
+                runCatching { syncGroup(groupId, kind) }.getOrElse { e ->
                     if (e is CancellationException) throw e
                     logger.warn(e) { "Couldn't list the folder of libraries $groupId" }
                     localLibraries.findAll().filter { it.groupId == groupId }.map { it.libraryId }
                 }
             }
-            members.forEach { rescan(it).join() }
-            localLibraries.findGroup(groupId)?.let { localLibraries.saveGroup(it.copy(lastScanDate = clock.now())) }
+            members.forEach { scanLocked(it, kind) }
+            if (kind != ScanKind.QUIET) localLibraries.findGroup(groupId)
+                ?.let { localLibraries.saveGroup(it.copy(lastScanDate = clock.now())) }
         } finally {
             mutableGroupScans.update { it - groupId }
         }
@@ -478,50 +483,72 @@ class LocalLibraries(
     val groupScans: StateFlow<Set<String>> = mutableGroupScans.asStateFlow()
 
     /** Adds and removes the group's libraries to match its folders; returns the libraries to scan. */
-    private suspend fun syncGroup(groupId: String): List<KomgaLibraryId> {
+    private suspend fun syncGroup(groupId: String, kind: ScanKind): List<KomgaLibraryId> {
         val group = localLibraries.findGroup(groupId) ?: return emptyList()
         val members = localLibraries.findAll().filter { it.groupId == groupId }
-        if (!access.isReachable(group.folder)) {
-            localLibraries.saveGroup(group.copy(status = LocalLibraryStatus.UNREACHABLE))
-            return members.map { it.libraryId } // each is marked unreachable by its own scan
-        }
-        localLibraries.saveGroup(group.copy(status = LocalLibraryStatus.READY))
+        // each is marked unreachable by its own scan
+        if (!noteReachable(group)) return members.map { it.libraryId }
         val children = access.list(group.folder).filterNot { LocalNames.isHidden(it.name) }
         // nothing at all where there were libraries: more likely a storage hiccup than an emptied folder, so
         // nothing is removed (each library shows as unreachable if its folder really is gone)
         if (children.isEmpty() && members.isNotEmpty()) return members.map { it.libraryId }
-        val folders = children.filter { it.isDirectory }
         val looseBooks = children.any { !it.isDirectory && LocalNames.bookKind(it.name) != null }
 
-        val unmatched = members.filterNot { it.rootFilesOnly }.toMutableList()
-        val kept = listOfNotNull(syncLooseBooks(group, members.firstOrNull { it.rootFilesOnly }, looseBooks))
-            .toMutableList()
+        val byKey = members.filterNot { it.rootFilesOnly }.associateBy { it.folder }
+        val (known, newFolders) = children.filter { it.isDirectory }.partition { it.key in byKey }
+        val unmatched = (byKey.values - known.map { byKey.getValue(it.key) }.toSet()).toMutableList()
+        val kept = listOfNotNull(syncLooseBooks(group, members.firstOrNull { it.rootFilesOnly }, looseBooks)) +
+            known.map { byKey.getValue(it.key).libraryId }
+        // the same folder under a new key: chosen again (the same name), or renamed (the same series in it)
+        val chosenAgainOrNew = newFolders.map { folder ->
+            val member = unmatched.firstOrNull { folderName(it.folder) == folder.name } ?: renamedTo(folder, unmatched)
+            if (member != null) {
+                unmatched.remove(member)
+                moveMember(member, folder)
+            } else addMember(group, folder.key, memberName(folder), rootOnly = false)
+        }
+        val (staying, gone) = unmatched.partition { staysWithoutFolder(it, kind) }
+        gone.forEach { removeMember(it) }
+        return kept + chosenAgainOrNew + staying.map { it.libraryId }
+    }
 
-        val byKey = unmatched.associateBy { it.folder }
-        val newFolders = mutableListOf<LocalEntry>()
-        for (folder in folders) {
-            val member = byKey[folder.key]
-            if (member != null) {
-                unmatched.remove(member)
-                kept += member.libraryId
-            } else newFolders += folder
+    /** Whether the folder of libraries can be read now, kept with it. */
+    private suspend fun noteReachable(group: LocalLibraryGroup): Boolean {
+        val reachable = access.isReachable(group.folder)
+        val status = if (reachable) LocalLibraryStatus.READY else LocalLibraryStatus.UNREACHABLE
+        if (group.status != status) localLibraries.saveGroup(group.copy(status = status))
+        return reachable
+    }
+
+    /** The library [member]'s folder is [folder] now. */
+    private suspend fun moveMember(member: LocalLibrary, folder: LocalEntry): KomgaLibraryId {
+        localLibraries.save(member.copy(folder = folder.key, status = LocalLibraryStatus.READY))
+        libraries.find(member.libraryId)?.let { library ->
+            // named after its folder, it goes on being that; a name of your own stays
+            val namedAfterFolder = library.name == LocalNames.seriesName(folderName(member.folder))
+            val name = if (namedAfterFolder) LocalNames.seriesName(folder.name) else library.name
+            libraries.save(library.copy(root = folder.key, name = name))
         }
-        // the same folder under a new key (the folder was chosen again): match by name
-        for (folder in newFolders) {
-            val member = unmatched.firstOrNull { folderName(it.folder) == folder.name }
-            if (member != null) {
-                unmatched.remove(member)
-                localLibraries.save(member.copy(folder = folder.key, status = LocalLibraryStatus.READY))
-                libraries.find(member.libraryId)?.let { libraries.save(it.copy(root = folder.key)) }
-                kept += member.libraryId
-            } else kept += addMember(group, folder.key, memberName(folder), rootOnly = false)
+        return member.libraryId
+    }
+
+    /**
+     * Whether a library whose folder wasn't listed stays. Only one whose own folder really can't be read is removed:
+     * a listing that missed a folder (a slow storage provider) must not take a library with it. And a check made by
+     * itself removes nothing that holds anything: the bud says the folder is missing, and it may be back in a moment.
+     */
+    private suspend fun staysWithoutFolder(member: LocalLibrary, kind: ScanKind): Boolean =
+        access.isReachable(member.folder) ||
+            (kind == ScanKind.QUIET && series.findAllByLibraryId(member.libraryId).isNotEmpty())
+
+    /** The missing library that [folder] is, renamed: most of its series are folders in it. */
+    private suspend fun renamedTo(folder: LocalEntry, missing: List<LocalLibrary>): LocalLibrary? {
+        if (missing.isEmpty()) return null
+        val inside = access.list(folder.key).filter { it.isDirectory }.map { it.name }.toSet()
+        return missing.firstOrNull { member ->
+            val known = series.findAllByLibraryId(member.libraryId).filterNot { it.deleted }.map { folderName(it.url) }
+            known.isNotEmpty() && known.count { it in inside } * 2 > known.size && !access.isReachable(member.folder)
         }
-        // only a library whose own folder really can't be read is removed: a listing that missed a folder
-        // (a slow storage provider) must not take a library with it
-        for (member in unmatched) {
-            if (access.isReachable(member.folder)) kept += member.libraryId else removeMember(member)
-        }
-        return kept
     }
 
     /** A new library's name: its folder's file's (a downloaded library), else its folder's without a download id. */
@@ -672,44 +699,109 @@ class LocalLibraries(
         access.comparablePath(access.locationKey(downloadsDirectory.first())),
     )
 
+    /** Why a scan runs, which decides how much of it is shown. */
+    private enum class ScanKind {
+        /** Someone asked for it: shown as it goes, and books that couldn't be read are tried again. */
+        ASKED,
+
+        /** The app started: shown as it goes. */
+        START,
+
+        /** A check the app makes by itself: nothing is shown until it finds something. */
+        QUIET,
+    }
+
     /** Scans one library in the background; a second request waits for the first. */
-    fun rescan(libraryId: KomgaLibraryId): Job = scope.launch {
-        lockFor(libraryId).withLock { scanNow(libraryId) }
-    }
+    fun rescan(libraryId: KomgaLibraryId): Job = scope.launch { scanLocked(libraryId, ScanKind.ASKED) }
 
-    /** Checks every library (reachable or not) and scans the reachable ones: run when the app starts. */
-    fun rescanAll(): Job = scope.launch {
+    /** Checks every library (reachable or not) and scans the reachable ones; [atStart]: as the app starts. */
+    fun rescanAll(atStart: Boolean = false): Job =
+        scope.launch { scanAll(if (atStart) ScanKind.START else ScanKind.ASKED) }
+
+    /**
+     * fork (11 Dec): looks for files added, changed, renamed or gone since the last look, without showing that it
+     * does (see [LocalFolderWatch]). Cheap when nothing is: it lists the folders and reads no file.
+     */
+    suspend fun checkQuietly() = scanAll(ScanKind.QUIET)
+
+    private suspend fun scanAll(kind: ScanKind) {
         val onTheirOwn = localLibraries.findAll().filter { it.groupId == null }
-        localLibraries.findAllGroups().forEach { rescanGroup(it.id).join() }
-        onTheirOwn.forEach { rescan(it.libraryId).join() }
+        localLibraries.findAllGroups().forEach { rescanGroupNow(it.id, kind) }
+        onTheirOwn.forEach { scanLocked(it.libraryId, kind) }
     }
 
-    private suspend fun scanNow(libraryId: KomgaLibraryId) {
+    /** A folder added to the app that can't be read now: [id] a library's or a folder of libraries'. */
+    data class MissingFolder(val id: String, val name: String, val colour: Long?)
+
+    /** The added folders that can't be read now; a folder of libraries counts once, not with each library in it. */
+    suspend fun missingFolders(): List<MissingFolder> {
+        val groups = localLibraries.findAllGroups()
+        val missingGroups = groups.filterNot { access.isReachable(it.folder) }
+        val missingGroupIds = missingGroups.map { it.id }.toSet()
+        val missing = localLibraries.findAll()
+            .filter { it.groupId !in missingGroupIds && !access.isReachable(it.folder) }
+        return missingGroups.map { MissingFolder(it.id, groupName(it), it.colour) } + missing.map { local ->
+            val colour = local.colour ?: groups.firstOrNull { it.id == local.groupId }?.colour
+            val name = libraries.find(local.libraryId)?.name ?: folderName(local.folder)
+            MissingFolder(local.libraryId.value, name, colour)
+        }
+    }
+
+    private suspend fun scanLocked(libraryId: KomgaLibraryId, kind: ScanKind) =
+        lockFor(libraryId).withLock { scanNow(libraryId, kind) }
+
+    private suspend fun scanNow(libraryId: KomgaLibraryId, kind: ScanKind) {
         val local = localLibraries.find(libraryId) ?: return
+        val quiet = kind == ScanKind.QUIET
         if (!access.isReachable(local.folder)) {
+            if (quiet && local.status == LocalLibraryStatus.UNREACHABLE) return
             localLibraries.save(local.copy(status = LocalLibraryStatus.UNREACHABLE))
             events.emit(KomgaEvent.LibraryChanged(libraryId))
             return
         }
-        localLibraries.save(local.copy(status = LocalLibraryStatus.SCANNING))
-        runCatching {
-            scanner.scan(local, libraries.find(libraryId)?.name) { done, total ->
-                mutableScans.update { it + (libraryId to ScanProgress(done, total)) }
-            }
-        }.onSuccess { result ->
-            logger.info { "Scanned local library ${local.folder}: $result" }
-            localLibraries.save(local.copy(status = LocalLibraryStatus.READY, lastScanDate = clock.now()))
-        }.onFailure { e ->
-            mutableScans.update { it - libraryId }
-            if (e is CancellationException) throw e
-            logger.warn(e) { "Scan of ${local.folder} failed" }
-            val reachable = access.isReachable(local.folder)
-            val status = if (reachable) LocalLibraryStatus.READY else LocalLibraryStatus.UNREACHABLE
-            localLibraries.save(local.copy(status = status))
+        if (!quiet) localLibraries.save(local.copy(status = LocalLibraryStatus.SCANNING))
+        val found = scanFolder(local, kind)
+        val changed = found?.changedSeries.orEmpty().isNotEmpty()
+        if (!quiet || changed) logger.info { "Scanned local library ${local.folder}: $found" }
+        val after = afterScan(local, found)
+        if (!quiet || changed || after.status != local.status) {
+            localLibraries.save(after)
+            events.emit(KomgaEvent.LibraryChanged(libraryId))
         }
-        mutableScans.update { it - libraryId }
-        events.emit(KomgaEvent.LibraryChanged(libraryId))
-        series.findAllByLibraryId(libraryId).forEach { events.emit(KomgaEvent.SeriesChanged(it.id, libraryId)) }
+        if (found != null) announce(libraryId, found)
+    }
+
+    /** [local] as it is after a scan that [found] something, or failed (null): perhaps its folder went away. */
+    private suspend fun afterScan(local: LocalLibrary, found: LocalLibraryScanner.Result?): LocalLibrary = when {
+        found != null -> local.copy(status = LocalLibraryStatus.READY, lastScanDate = clock.now())
+        access.isReachable(local.folder) -> local.copy(status = LocalLibraryStatus.READY)
+        else -> local.copy(status = LocalLibraryStatus.UNREACHABLE)
+    }
+
+    /** The scan itself, with its progress shown unless it is a quiet one that finds nothing; null when it failed. */
+    private suspend fun scanFolder(local: LocalLibrary, kind: ScanKind): LocalLibraryScanner.Result? {
+        val id = local.libraryId
+        val name = libraries.find(id)?.name
+        return try {
+            scanner.scan(local, name, readFailedAgain = kind == ScanKind.ASKED) { done, total, found ->
+                if (kind != ScanKind.QUIET || found.changedSeries.isNotEmpty())
+                    mutableScans.update { it + (id to ScanProgress(done, total)) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // an error too, not only an exception: a broken file must not end the app's other scans
+            logger.warn(e) { "Scan of ${local.folder} failed" }
+            null
+        } finally {
+            mutableScans.update { it - id }
+        }
+    }
+
+    /** Tells the screens, and a reader with one of the books open, what a scan found different. */
+    private suspend fun announce(libraryId: KomgaLibraryId, found: LocalLibraryScanner.Result) {
+        books.findIn(found.changedBooks).forEach { events.emit(KomgaEvent.BookChanged(it.id, it.seriesId, libraryId)) }
+        found.changedSeries.forEach { events.emit(KomgaEvent.SeriesChanged(it, libraryId)) }
     }
 
     private suspend fun lockFor(libraryId: KomgaLibraryId): Mutex =

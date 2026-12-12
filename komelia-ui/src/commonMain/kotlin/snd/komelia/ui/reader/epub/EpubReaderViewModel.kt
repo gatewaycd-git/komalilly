@@ -21,12 +21,19 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.EpubReaderSettingsRepository
+import snd.komelia.settings.model.EpubReaderType
 import snd.komelia.settings.model.EpubReaderType.KOMGA_EPUB
 import snd.komelia.settings.model.EpubReaderType.TTSU_EPUB
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.platform.PlatformType
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.sse.KomgaEvent
+import snd.komelia.AppNotification
+import snd.komelia.ui.reader.OpenBookWatch
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_book_file_replaced_reopen
+import kotlinx.coroutines.flow.emptyFlow
 import snd.webview.embeddedBrowser
 import snd.webview.KomeliaWebview
 
@@ -46,9 +53,41 @@ class EpubReaderViewModel(
     private val bookSiblingsContext: BookSiblingsContext,
     /** fork (several servers): the address of the book's own server */
     private val serverUrl: Flow<String>,
+    private val komgaEvents: Flow<KomgaEvent> = emptyFlow(),
+    private val isLocalLibrary: suspend (KomgaLibraryId) -> Boolean = { false },
 ) : StateScreenModel<LoadState<EpubReaderState>>(LoadState.Uninitialized) {
     /** fork: whether the book opens from a downloaded copy; null until worked out. */
     val loadingLocalCopy = MutableStateFlow<Boolean?>(null)
+    private var watching = false
+
+    /**
+     * fork (12 Dec): the file of the book being read is gone, or another one: said once. The reader page has the old
+     * file's contents and places, so the new file is read by opening the book again.
+     */
+    private fun watchBook() {
+        if (watching) return
+        watching = true
+        var openedAs: KomeliaBook? = null
+        OpenBookWatch(
+            bookApi = bookApi,
+            events = komgaEvents,
+            notifications = notifications,
+            current = {
+                val read = (state.value as? LoadState.Success)?.value?.book?.value
+                // told of a newer file already: that one is what further changes are measured against
+                openedAs?.takeIf { it.id == read?.id } ?: read
+            },
+            isLocalLibrary = isLocalLibrary,
+            onChange = { change ->
+                val isNew = !change.isBack
+                openedAs = change.book
+                if (isNew) notifications.add(
+                    AppNotification.Normal(getString(Res.string.reader_book_file_replaced_reopen))
+                )
+                false
+            },
+        ).start(screenModelScope)
+    }
 
     /** The book's page ended by itself; the place read up to was saved while reading. */
     fun onWebviewGone() {
@@ -78,6 +117,7 @@ class EpubReaderViewModel(
     }
 
     private suspend fun open(navigator: Navigator) {
+        watchBook()
         loadingLocalCopy.value = bookApi.isContentLocal(bookId)
         // fork: the last book opened, for Appearance's preview
         settingsRepository.putLastOpenedBookId(bookId.value)
@@ -85,10 +125,13 @@ class EpubReaderViewModel(
         val readerType = epubSettingsRepository.getReaderType().first()
         try {
             checkEpubBrowser(readerType, embeddedBrowser())
+            openWith(readerType, navigator)
         } catch (e: EpubBrowserException) {
             mutableState.value = LoadState.Error(e)
-            return
         }
+    }
+
+    private suspend fun openWith(readerType: EpubReaderType, navigator: Navigator) {
         when (readerType) {
             KOMGA_EPUB -> {
                 val komgaState = KomgaEpubReaderState(

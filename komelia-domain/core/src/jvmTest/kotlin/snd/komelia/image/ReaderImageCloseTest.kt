@@ -8,10 +8,12 @@ import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -134,6 +136,20 @@ class ReaderImageCloseTest {
         assertEquals(0, usedAfterClose.get(), "the changed image was freed while the resize was reading it")
         page.close()
         eventually("all freed in the end") { synchronized(decoded) { decoded.all { it.closed.get() > 0 } } }
+    }
+
+    @Test
+    fun `closed by several at once frees it only once`() = runBlocking {
+        suspend fun timesFreed(closes: Int): Int {
+            synchronized(decoded) { decoded.clear() }
+            val page = Page()
+            page.originalSize.filterNotNull().first()
+            coroutineScope { repeat(closes) { launch(Dispatchers.IO) { page.close() } } }
+            eventually("freed") { decoded.single().closed.get() > 0 }
+            delay(100)
+            return decoded.single().closed.get()
+        }
+        assertEquals(timesFreed(closes = 1), timesFreed(closes = 8))
     }
 
     @Test

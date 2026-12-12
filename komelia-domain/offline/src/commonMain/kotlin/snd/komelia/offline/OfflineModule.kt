@@ -121,6 +121,10 @@ import snd.komelia.offline.local.LocalDevice
 import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.offline.local.LocalCoverMaker
 import snd.komelia.offline.local.LocalFolderAccess
+import snd.komelia.offline.local.LocalFolderWatch
+import snd.komelia.offline.local.LocalFolderWatch.Trouble.Kind
+import snd.komelia.offline.sync.DownloadFiles
+import snd.komelia.offline.sync.MissingDownloads
 import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.offline.local.LocalLibraryScanner
@@ -191,6 +195,9 @@ abstract class OfflineModule(
 
     /** fork: the app is on screen (always, on desktop); set by the app before [initDependencies]. */
     var isVisible: Flow<Boolean> = flowOf(true)
+
+    /** fork: keeps looking at the local libraries' folders (see [LocalFolderWatch]); tests look by themselves. */
+    var watchesFolders: Boolean = true
 
     /** fork: closes the HTTP client's idle kept-alive connections; set by the app before [initDependencies]. */
     var dropIdleConnections: () -> Unit = {}
@@ -469,6 +476,7 @@ abstract class OfflineModule(
             localLibraries = repositories.localLibraryRepository,
             libraries = repositories.libraryRepository,
             series = repositories.seriesRepository,
+            books = repositories.bookRepository,
             scanner = LocalLibraryScanner(
                 access = localAccess,
                 archives = LocalArchiveReader(),
@@ -492,7 +500,19 @@ abstract class OfflineModule(
             events = komgaEvents,
             scope = moduleScope,
         )
-        val startupScan = localLibraries.rescanAll()
+        val startupScan = localLibraries.rescanAll(atStart = true)
+        val missingDownloads = missingDownloads(localAccess, actions)
+        val folderWatch = LocalFolderWatch(
+            check = localLibraries::checkQuietly,
+            missing = {
+                localLibraries.missingFolders().map { LocalFolderWatch.Trouble.Folder(it.id, it.name, it.colour) } +
+                    listOfNotNull(missingDownloadFolder(localAccess) ?: missingBooks(missingDownloads))
+            },
+            scope = moduleScope,
+            isVisible = isVisible,
+            startupScan = startupScan,
+        )
+        if (watchesFolders) folderWatch.start()
         val keptLibraries = keptLibrariesOf(localAccess, repositories, localLibraries)
         // fork (6 Dec): a server logged out of can be removed, its downloads deleted or kept as local libraries
         val serverRemoval = ServerRemoval(
@@ -522,6 +542,8 @@ abstract class OfflineModule(
             taskFailures = taskFailures,
             localSeriesDetails = localSeriesDetails,
             startupScan = startupScan,
+            folderWatch = folderWatch,
+            missingDownloads = missingDownloads,
             localBookCopies = snd.komelia.offline.local.LocalBookCopyStore(localAccess, repositories.seriesRepository),
             savedServers = savedServers,
             serverConnections = serverConnections,
@@ -539,6 +561,38 @@ abstract class OfflineModule(
             },
         )
     }
+
+    /** The download folder when there are downloads and it can't be read (on a card that was taken out, say). */
+    private suspend fun missingDownloadFolder(access: LocalFolderAccess): LocalFolderWatch.Trouble.Folder? {
+        val key = access.locationKey(repositories.offlineSettingsRepository.getDownloadDirectory().first())
+        if (access.isReachable(key)) return null
+        val local = repositories.localLibraryRepository.findAll().map { it.libraryId }.toSet()
+        if ((repositories.bookRepository.findLibrariesWithDownloads() - local).isEmpty()) return null
+        return LocalFolderWatch.Trouble.Folder(DOWNLOAD_FOLDER, access.displayPath(key), colour = null, Kind.DOWNLOADS)
+    }
+
+    private suspend fun missingBooks(downloads: MissingDownloads): LocalFolderWatch.Trouble.Folder? {
+        val count = downloads.look().size
+        if (count == 0) return null
+        return LocalFolderWatch.Trouble.Folder(
+            DOWNLOADED_BOOKS, name = "", colour = null, kind = Kind.DOWNLOADED_BOOKS, books = count,
+        )
+    }
+
+    private fun missingDownloads(access: LocalFolderAccess, actions: OfflineActions) = MissingDownloads(
+        downloaded = { repositories.bookRepository.findAllDownloaded() },
+        localLibraries = { repositories.localLibraryRepository.findAll().map { it.libraryId }.toSet() },
+        files = DownloadFiles(access),
+        forget = { id ->
+            val book = repositories.bookRepository.find(id)
+            val removal = actions.get<DownloadRemoveAction>()
+            when {
+                book == null -> Unit
+                removal.keepsListing(book.libraryId) -> removal.removeBook(id, deleteFile = false)
+                else -> actions.get<BookDeleteAction>().execute(id, deleteFile = false)
+            }
+        },
+    )
 
     private fun serverConnection(
         url: String,
@@ -838,3 +892,7 @@ private fun keptLibrariesOf(access: LocalFolderAccess, repositories: OfflineRepo
         books = repositories.bookRepository,
         rescan = { local.rescan(it).join() },
     )
+
+/** The download folder's id among the folders the bud tells of. */
+private const val DOWNLOAD_FOLDER = "downloads"
+private const val DOWNLOADED_BOOKS = "downloaded books"

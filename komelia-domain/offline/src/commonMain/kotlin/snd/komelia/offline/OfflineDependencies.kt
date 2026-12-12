@@ -58,6 +58,10 @@ data class OfflineDependencies(
     val localBookCopies: snd.komelia.offline.local.BookCopyStore? = null,
     /** fork: the scan of every local library started with the app; tests wait for it before adding their own */
     val startupScan: Job? = null,
+    /** fork: keeps up with the folders on the device, and tells which are missing */
+    val folderWatch: snd.komelia.offline.local.LocalFolderWatch? = null,
+    /** fork (12 Dec): downloaded books whose file is gone */
+    val missingDownloads: snd.komelia.offline.sync.MissingDownloads? = null,
     /** fork: the Komga servers known here, their names, colours and kept sign-ins (several servers, step 1) */
     val savedServers: snd.komelia.offline.server.SavedServers? = null,
     /** fork: what every signed-in server does in the background (several servers, step 2) */

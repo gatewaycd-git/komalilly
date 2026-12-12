@@ -54,6 +54,15 @@ private const val HOURGLASS =
     "M160-80v-80h80v-120q0-61 28.5-114.5T348-480q-51-32-79.5-85.5T240-680v-120h-80v-80h640v80h-80v120q0 61-28.5 " +
     "114.5T612-480q51 32 79.5 85.5T720-280v120h80v80H160Z"
 
+/** folder_off: a folder on the device is missing. */
+private const val FOLDER_OFF =
+    "M808.61-271.17 341.43-738.35q-22.39-22.39-10.19-51.63 12.19-29.24 43.72-29.24 9.69 0 18.04 3.28 8.35" +
+        " 3.29 15.48 10.42l74.78 74.78h309.96q44.3 0 75.15 30.85 30.85 30.85 30.85 75.15v316.09q0 35.48-32.7 " +
+        "49.08-32.69 13.61-57.91-11.6ZM166.78-140.78q-44.3 0-75.15-30.85-30.85-30.85-30.85-75.15v-466.44q0-39" +
+        ".78 25.48-68.93 25.48-29.15 63.57-34.81l103.74 103.74H129.7l-82.74-82.74q-12.7-12.69-12.92-30.61-.21" +
+        "-17.91 12.92-31.04 12.69-12.69 31.1-12.69 18.42 0 31.11 12.69l749 749q13.13 13.13 12.63 30.83-.5 17." +
+        "69-13.63 30.82-13.13 12.7-30.82 12.92-17.7.21-30.83-12.92l-93.82-93.82H166.78Z"
+
 /** Room round the shape for its edge, in the icons' units (24 dp = 960). */
 private const val PAD = 60f
 private const val GLYPH = 960f
@@ -63,6 +72,7 @@ private fun ServerIssue.pathData(): String = when (this) {
     ServerIssue.SIGN_IN -> KEY
     ServerIssue.UNREACHABLE -> CLOUD_OFF
     ServerIssue.SLOW -> HOURGLASS
+    ServerIssue.FOLDER_MISSING -> FOLDER_OFF
 }
 
 /**

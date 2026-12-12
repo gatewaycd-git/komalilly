@@ -280,6 +280,8 @@ fun MainView(
                     if (windowFocused) {
                         dependencies.serverHeartbeat?.wake()
                         dependencies.offlineDependencies?.serverConnections?.wake()
+                        // files may have been put in, or taken from, the local libraries meanwhile
+                        dependencies.offlineDependencies?.folderWatch?.wake()
                     }
                 }
             }

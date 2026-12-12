@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_local
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_local_library
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_network
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_not_downloaded
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_not_found
@@ -80,10 +81,14 @@ enum class PageErrorKind(val message: StringResource) {
 
     /** Reading or decoding the downloaded copy failed. */
     LOCAL_FILE(Res.string.reader_page_error_local),
+
+    /** fork: the same for a book of a library added from the device: there is nothing to download again. */
+    LOCAL_LIBRARY_FILE(Res.string.reader_page_error_local_library),
     UNKNOWN(Res.string.reader_page_error_unknown),
 }
 
-fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?): PageErrorKind {
+/** [isLocalLibrary]: the book is in a library added from the device. */
+fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?, isLocalLibrary: Boolean = false): PageErrorKind {
     if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {
         return when (error.response.status.value) {
@@ -93,6 +98,7 @@ fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?): PageErrorKind {
         }
     }
     if (error is BookNotDownloadedException) return PageErrorKind.NOT_DOWNLOADED
+    if (isLocalLibrary) return PageErrorKind.LOCAL_LIBRARY_FILE
     if (isLocalCopy == true) return PageErrorKind.LOCAL_FILE
     if (error is IOException) return PageErrorKind.NETWORK
     return PageErrorKind.UNKNOWN
@@ -105,7 +111,7 @@ fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?): PageErrorKind {
 @Composable
 fun PageErrorCard(error: Throwable) {
     val isLocal = LocalReaderIsLocalCopy.current
-    val kind = pageErrorKind(error, isLocal)
+    val kind = pageErrorKind(error, isLocal, LocalReaderIsLocalLibrary.current)
     val retry = LocalReaderPageRetry.current
     Box(
         modifier = Modifier.fillMaxHeight().aspectRatio(0.7f).background(Color.White),

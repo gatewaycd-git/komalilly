@@ -23,6 +23,9 @@ import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.Page
 import snd.komga.client.readlist.KomgaReadList
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 private val logger = KotlinLogging.logger("snd.komelia.api.LocalFirstBookApi")
 
@@ -32,7 +35,7 @@ private val logger = KotlinLogging.logger("snd.komelia.api.LocalFirstBookApi")
  *
  * Local content is used when [preferLocal] is enabled or when the remote file is known to be unavailable.
  * Any failure to read local content falls back to the remote api; the book then streams from the server
- * for the rest of the session and the user is notified once.
+ * for a few minutes, after which the file is tried again, and the user is notified once.
  */
 class LocalFirstBookApi(
     private val remote: KomgaBookApi,
@@ -47,8 +50,14 @@ class LocalFirstBookApi(
      * account's libraries); [local] when there is no other
      */
     private val serverDownloads: suspend () -> KomgaBookApi? = { local },
+    private val time: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) : KomgaBookApi by remote {
-    private val localReadFailures = MutableStateFlow<Set<KomgaBookId>>(emptySet())
+    private val localReadFailures = MutableStateFlow<Map<KomgaBookId, TimeMark>>(emptyMap())
+
+    private companion object {
+        /** A downloaded file that couldn't be read is tried again after this long. */
+        val LOCAL_RETRY_AFTER = 5.minutes
+    }
 
     override suspend fun getBookPages(bookId: KomgaBookId): List<KomgaBookPage> =
         localOrRemote(bookId, { local.getBookPages(bookId) }, { remote.getBookPages(bookId) })
@@ -196,7 +205,9 @@ class LocalFirstBookApi(
     }
 
     private suspend fun useLocal(bookId: KomgaBookId): Boolean {
-        if (bookId in localReadFailures.value) return false
+        // fork (12 Dec): not for good: the book may have been downloaded again, or its card put back
+        val failedAt = localReadFailures.value[bookId]
+        if (failedAt != null && failedAt.elapsedNow() < LOCAL_RETRY_AFTER) return false
         val offlineBook = try {
             offlineBookRepository.find(bookId)
         } catch (e: CancellationException) {
@@ -229,7 +240,7 @@ class LocalFirstBookApi(
     }
 
     private fun onLocalReadFailure(bookId: KomgaBookId) {
-        val previous = localReadFailures.getAndUpdate { it + bookId }
+        val previous = localReadFailures.getAndUpdate { it + (bookId to time.markNow()) }
         if (bookId !in previous) {
             notifications?.add(AppNotification.Normal("Couldn't read downloaded copy, streaming from server"))
         }

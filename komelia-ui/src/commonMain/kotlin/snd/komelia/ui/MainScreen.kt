@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.heartbeat.FolderKind
+import snd.komelia.ui.settings.hub.SettingsSection
 import snd.komelia.ui.login.FadeInFromBud
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import snd.komelia.ui.common.components.StartupMark
@@ -218,7 +220,7 @@ class MainScreen(
             } else vm.toggleNavBar()
         }
         // fork: on the desktop the bud is the top bar's alone (the pages' headers don't get it: one bud, one card)
-        val budStatus = rememberBudStatus(vm)
+        val budStatus = rememberBudStatus(vm, navigator, mobile = false)
         val keyEvents = LocalKeyEvents.current
         LaunchedEffect(width) {
             keyEvents.collect { event ->
@@ -285,7 +287,7 @@ class MainScreen(
         // fork: in a short window (a phone on its side) the buttons go down the left edge as a rail; along the
         // bottom they took a fifth of the height and left a strip one cover tall
         val railNavigation = LocalWindowHeight.current == COMPACT
-        val budStatus = rememberBudStatus(vm)
+        val budStatus = rememberBudStatus(vm, navigator, mobile = true)
         // fork: left at the root for the screens opened over this one (Settings), which have their own bud
         val rootBud = LocalRootBudStatus.current
         LaunchedEffect(budStatus, rootBud) { rootBud?.status = budStatus }
@@ -359,7 +361,7 @@ class MainScreen(
 
     /** fork: the servers' state for the bud on every top bar, and what its card can do about it. */
     @Composable
-    private fun rememberBudStatus(vm: MainScreenViewModel) = remember(vm) {
+    private fun rememberBudStatus(vm: MainScreenViewModel, navigator: Navigator, mobile: Boolean) = remember(vm) {
         BudStatus(
             marks = vm.serverMarks,
             showingDownloads = vm.showingDownloads,
@@ -372,7 +374,19 @@ class MainScreen(
             offline = vm.isOffline,
             canGoOnline = vm.showGoOnline,
             goOnline = { vm.goOnline() },
+            folderSettings = { kind -> openFolderSettings(kind, navigator, mobile) },
+            missingDownloads = vm.missingDownloads,
         )
+    }
+
+    /** Where a missing folder can be chosen again: a library's in Accounts & libraries, the downloads' in Offline. */
+    private fun openFolderSettings(kind: FolderKind, navigator: Navigator, mobile: Boolean) {
+        val section = when (kind) {
+            FolderKind.LOCAL_LIBRARY -> SettingsSection.ACCOUNT
+            FolderKind.DOWNLOADS, FolderKind.DOWNLOADED_BOOKS -> SettingsSection.OFFLINE
+        }
+        if (mobile) navigator.replaceAll(MobileSettingsScreen(initialSection = section))
+        else navigator.parent?.push(SettingsScreen(initialSection = section))
     }
 
     @Composable

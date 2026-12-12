@@ -90,6 +90,9 @@ class PanelsReaderState(
 
     val pageMetadata: MutableStateFlow<List<PageMetadata>> = MutableStateFlow(emptyList())
 
+    /** fork: the pages the reader was last set up with; null: none yet (see [onNewBookLoaded]) */
+    private var shownPages: List<PageMetadata>? = null
+
     val currentPageIndex = MutableStateFlow(PageIndex(0, 0, false))
     val currentPage: MutableStateFlow<PanelsPage?> = MutableStateFlow(null)
     val transitionPage: MutableStateFlow<TransitionPage?> = MutableStateFlow(null)
@@ -150,6 +153,7 @@ class PanelsReaderState(
     }
 
     fun stop() {
+        shownPages = null
         stateScope.coroutineContext.cancelChildren()
         // fork: the pages still being loaded too
         pageLoadScope.coroutineContext.cancelChildren()
@@ -202,6 +206,9 @@ class PanelsReaderState(
     }
 
     private fun onNewBookLoaded(bookState: BookState) {
+        // fork (12 Dec): only the book before or after this one changed (its file was replaced): this one stays put
+        if (bookState.currentBookPages == shownPages && currentPage.value != null) return
+        shownPages = bookState.currentBookPages
         val newPages = bookState.currentBookPages
         if (newPages.isEmpty()) return
         // fork (upstream #186): a page the new book doesn't have (it's shorter) opens its last page, not a crash
@@ -448,7 +455,7 @@ class PanelsReaderState(
         if (cached != null && !cached.isCancelled) return cached
 
         val loadJob: Deferred<PanelsPage> = pageFetchScope.async {
-            val imageResult = imageLoader.loadReaderImage(meta.bookId, meta.pageNumber)
+            val imageResult = imageLoader.loadReaderImage(meta.bookId, meta.pageNumber, meta.fileVersion)
             val image = imageResult.image ?: return@async PanelsPage(
                 metadata = meta,
                 imageResult = imageResult,

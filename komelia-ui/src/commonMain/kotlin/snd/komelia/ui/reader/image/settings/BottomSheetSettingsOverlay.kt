@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_back
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_continuous_page_spacing
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_continuous_reading_direction
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_continuous_side_padding
@@ -70,6 +71,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_paged_la
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_paged_offset_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_paged_reading_direction
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_paged_scale_type
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_settings_image_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_settings_reading_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type
@@ -157,7 +159,7 @@ fun BottomSheetSettingsOverlay(
             onClick = onBackPress,
             modifier = Modifier.size(46.dp)
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.reader_back))
         }
 
         book?.let {
@@ -192,7 +194,7 @@ fun BottomSheetSettingsOverlay(
             onClick = { showSettingsDialog = true },
             modifier = Modifier.size(46.dp)
         ) {
-            Icon(Icons.Default.Settings, null)
+            Icon(Icons.Default.Settings, stringResource(Res.string.reader_settings))
         }
     }
 

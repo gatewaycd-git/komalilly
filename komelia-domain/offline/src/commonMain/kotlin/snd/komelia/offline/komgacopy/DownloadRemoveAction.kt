@@ -41,14 +41,15 @@ class DownloadRemoveAction(
     suspend fun keepsListingSeries(seriesId: KomgaSeriesId): Boolean =
         seriesRepository.find(seriesId)?.let { keepsListing(it.libraryId) } == true
 
-    suspend fun removeBook(bookId: KomgaBookId) {
+    /** [deleteFile]: false when the file is gone already: then no file is touched (fork, 12 Dec). */
+    suspend fun removeBook(bookId: KomgaBookId, deleteFile: Boolean = true) {
         val book = bookRepository.find(bookId)
         if (book == null || !book.fileDownloaded) return
         bookRepository.save(book.toMetadataOnly())
         // the page list and reading map are only needed to read the file
         mediaRepository.find(bookId)?.let { mediaRepository.save(it.copy(pages = emptyList(), extension = null)) }
         komgaEvents.emit(KomgaEvent.BookChanged(book.id, book.seriesId, book.libraryId))
-        taskEmitter.deleteBookFiles(book.fileDownloadPath, libraryId = book.libraryId)
+        if (deleteFile) taskEmitter.deleteBookFiles(book.fileDownloadPath, libraryId = book.libraryId)
     }
 
     suspend fun removeSeries(seriesId: KomgaSeriesId) {

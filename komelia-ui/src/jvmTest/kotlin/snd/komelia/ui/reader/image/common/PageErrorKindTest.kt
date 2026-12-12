@@ -27,6 +27,12 @@ class PageErrorKindTest {
     }
 
     @Test
+    fun aLocalLibrarysBookIsNeverCalledADownload() {
+        val kind = pageErrorKind(IOException("no such file"), isLocalCopy = true, isLocalLibrary = true)
+        assertEquals(PageErrorKind.LOCAL_LIBRARY_FILE, kind)
+    }
+
+    @Test
     fun anythingElseIsAGeneralFailure() {
         assertEquals(PageErrorKind.UNKNOWN, pageErrorKind(IllegalArgumentException("x"), isLocalCopy = false))
         assertEquals(PageErrorKind.UNKNOWN, pageErrorKind(IllegalArgumentException("x"), isLocalCopy = null))

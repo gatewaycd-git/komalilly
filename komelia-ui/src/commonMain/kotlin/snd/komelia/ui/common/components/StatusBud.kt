@@ -87,6 +87,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_5
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_6
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_7
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_tickles
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_bud
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_details
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_go_offline
@@ -101,6 +102,15 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_toast_se
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_check_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_try_again
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_slow
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_downloads_looking
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_downloads_missing
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_downloads_missing_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_looking
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_missing
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_missing_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_settings
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_toast_folders
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_toast_problems
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_slow_note
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_try_now
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_unreachable
@@ -108,12 +118,21 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_unreacha
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_books_looking
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_books_missing
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_books_show
 import snd.komelia.ui.common.looks.OnLookColour
+import snd.komelia.ui.heartbeat.FolderKind
+import snd.komelia.ui.heartbeat.MissingDownloadsDialog
+import snd.komelia.ui.heartbeat.MissingDownloadsState
 import snd.komelia.ui.heartbeat.ServerIssue
 import snd.komelia.ui.heartbeat.ServerMark
 import snd.komelia.ui.heartbeat.newlyUnreachable
 import snd.komelia.ui.platform.cursorForHand
+import kotlin.random.Random
+import org.jetbrains.compose.resources.StringResource
 
 /** Most marks stacked beside the bud; past that the last place says "+N". */
 private const val MOST_MARKS = 3
@@ -190,6 +209,10 @@ class BudStatus(
     /** Offline with a Komga server to go back to; false: local libraries only, nothing to reach. */
     val canGoOnline: StateFlow<Boolean> = MutableStateFlow(false),
     val goOnline: () -> Unit = {},
+    /** fork (11 Dec): opens the settings where a missing folder can be chosen again. */
+    val folderSettings: (FolderKind) -> Unit = {},
+    /** fork (12 Dec): the list of downloaded books that can't be found. */
+    val missingDownloads: MissingDownloadsState? = null,
 ) {
     /** The card under the bud is open. */
     var cardOpen by mutableStateOf(false)
@@ -506,7 +529,7 @@ private fun SayWhenStillUnreachable(status: BudStatus) {
         if (asked == null) return@LaunchedEffect
         delay(ASKING_AGAIN_MILLIS)
         status.askingAgain = null
-        status.message = status.marks.value.filter { it.url == asked && it.issue == ServerIssue.UNREACHABLE }
+        status.message = status.marks.value.filter { it.url == asked && it.isOutOfReach }
     }
 }
 
@@ -547,7 +570,9 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
         onDismissRequest = { status.cardOpen = false },
         modifier = Modifier.widthIn(max = 320.dp),
     ) {
-        if (marks.isEmpty()) NothingWrongRow(status)
+        // offline mode and its Go online stay in the card beside a missing folder
+        val offlineToo = status.offline.collectAsState().value && status.canGoOnline.collectAsState().value
+        if (marks.isEmpty() || offlineToo) NothingWrongRow(status)
         marks.forEach { mark ->
             val downloadsStandIn = mark.shown && showingDownloads
             Row(
@@ -560,6 +585,15 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
                     Text(rowText(mark, downloadsStandIn), style = MaterialTheme.typography.bodyMedium)
                     if (mark.issue == ServerIssue.SLOW) Text(
                         stringResource(Res.string.status_slow_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    // missing books: their list says it
+                    if (mark.issue == ServerIssue.FOLDER_MISSING && mark.folder != FolderKind.DOWNLOADED_BOOKS) Text(
+                        stringResource(
+                            if (mark.folder == FolderKind.DOWNLOADS) Res.string.status_downloads_missing_note
+                            else Res.string.status_folder_missing_note
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -578,6 +612,13 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
 
                     mark.issue == ServerIssue.SLOW ->
                         stringResource(Res.string.status_check_again) to { status.askAgain(mark) }
+
+                    mark.issue == ServerIssue.FOLDER_MISSING && mark.folder == FolderKind.DOWNLOADED_BOOKS ->
+                        stringResource(Res.string.status_books_show) to { status.missingDownloads?.open() ?: Unit }
+
+                    mark.issue == ServerIssue.FOLDER_MISSING ->
+                        stringResource(Res.string.status_folder_settings) to
+                            { status.folderSettings(mark.folder ?: FolderKind.LOCAL_LIBRARY) }
 
                     mark.shown && canGoOffline && !showingDownloads ->
                         stringResource(Res.string.status_go_offline) to status.goOffline
@@ -603,7 +644,7 @@ private fun NothingWrongRow(status: BudStatus) {
     val offline = status.offline.collectAsState().value
     val canGoOnline = status.canGoOnline.collectAsState().value
     // picked as the card opens (the row is only there while it is open), so it stays put while it is read
-    val allWell = remember { ALL_WELL.random() }
+    val allWell = remember { allWellLine() }
     Row(
         Modifier.padding(start = 16.dp, end = if (offline && canGoOnline) 8.dp else 16.dp, top = 6.dp, bottom = 6.dp)
             .heightIn(min = 40.dp)
@@ -653,14 +694,36 @@ private val ALL_WELL = listOf(
     Res.string.status_all_well_7,
 )
 
+/** One time in this many, opening the card when all is well tickles the bud (the user, 11 Dec). */
+internal const val TICKLE_ONE_IN = 50
+
+/** What the card says when all is well: one of [ALL_WELL], or now and then that it tickles. */
+internal fun allWellLine(random: Random = Random): StringResource =
+    if (random.nextInt(TICKLE_ONE_IN) == 0) Res.string.status_all_well_tickles else ALL_WELL.random(random)
+
+
 @Composable
 private fun rowText(mark: ServerMark, downloadsStandIn: Boolean): String = when (mark.issue) {
-    ServerIssue.RETRYING -> stringResource(Res.string.status_retrying, mark.name)
+    ServerIssue.RETRYING -> when (mark.folder) {
+        FolderKind.LOCAL_LIBRARY -> stringResource(Res.string.status_folder_looking, mark.name)
+        FolderKind.DOWNLOADS -> stringResource(Res.string.status_downloads_looking)
+        FolderKind.DOWNLOADED_BOOKS -> stringResource(Res.string.status_books_looking)
+        null -> stringResource(Res.string.status_retrying, mark.name)
+    }
+
+    ServerIssue.FOLDER_MISSING -> folderMissingText(mark)
     ServerIssue.SIGN_IN -> stringResource(Res.string.status_sign_in, mark.name)
     ServerIssue.SLOW -> stringResource(Res.string.status_slow, mark.name)
     ServerIssue.UNREACHABLE ->
         if (downloadsStandIn) stringResource(Res.string.status_unreachable_downloads, mark.name)
         else stringResource(Res.string.status_unreachable, mark.name)
+}
+
+@Composable
+private fun folderMissingText(mark: ServerMark): String = when (mark.folder) {
+    FolderKind.DOWNLOADS -> stringResource(Res.string.status_downloads_missing)
+    FolderKind.DOWNLOADED_BOOKS -> pluralStringResource(Res.plurals.status_books_missing, mark.books, mark.books)
+    else -> stringResource(Res.string.status_folder_missing, mark.name)
 }
 
 /**
@@ -670,6 +733,8 @@ private fun rowText(mark: ServerMark, downloadsStandIn: Boolean): String = when 
  */
 @Composable
 fun StatusMessage(status: BudStatus, modifier: Modifier = Modifier) {
+    // here as it is wherever the bud's card is, also on the screens opened over the main one
+    status.missingDownloads?.let { MissingDownloadsDialog(it) }
     val marks = status.marks.collectAsState().value
     LaunchedEffect(marks) {
         val new = newlyUnreachable(status.lastSeen, marks)
@@ -744,6 +809,11 @@ fun StatusMessage(status: BudStatus, modifier: Modifier = Modifier) {
 @Composable
 private fun messageText(named: List<ServerMark>, showingDownloads: Boolean): String = when {
     named.isEmpty() -> ""
+    // folders, alone or with servers at the same moment
+    named.size == 1 && named.single().folder != null -> folderMissingText(named.single())
+    named.all { it.folder != null && it.folder != FolderKind.DOWNLOADED_BOOKS } ->
+        stringResource(Res.string.status_toast_folders, named.size)
+    named.any { it.folder != null } -> stringResource(Res.string.status_toast_problems, named.size)
     named.size == 1 && named.single().shown && showingDownloads ->
         stringResource(Res.string.status_unreachable_downloads, named.single().name)
 

@@ -47,6 +47,8 @@ class AppNotifications {
     }
 
     fun add(notification: AppNotification) {
+        // fork: in the log too: gone in seconds from the screen, and what Tools/screen-driver reads
+        KotlinLogging.logger("snd.komelia.AppNotifications").info { "Notice: ${notification.message}" }
         notifications.update { current ->
             current.plus(notification.id to notification)
         }
@@ -126,9 +128,9 @@ private val nextNotificationId = AtomicLong(1)
 
 @OptIn(ExperimentalAtomicApi::class)
 // fork: a number of its own (it was the time in milliseconds: of two messages at once, one was lost)
-sealed class AppNotification(val id: Long = nextNotificationId.fetchAndAdd(1)) {
-    class Success(val message: String) : AppNotification()
-    class Normal(val message: String) : AppNotification()
-    class Error(val message: String) : AppNotification()
+sealed class AppNotification(val message: String, val id: Long = nextNotificationId.fetchAndAdd(1)) {
+    class Success(message: String) : AppNotification(message)
+    class Normal(message: String) : AppNotification(message)
+    class Error(message: String) : AppNotification(message)
 }
 

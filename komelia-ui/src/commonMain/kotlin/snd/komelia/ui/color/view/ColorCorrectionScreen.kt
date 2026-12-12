@@ -44,13 +44,15 @@ import snd.komga.client.book.KomgaBookId
 
 class ColorCorrectionScreen(
     val bookId: KomgaBookId,
-    val page: Int
+    val page: Int,
+    /** fork: which version of the book's file the page is of */
+    val fileVersion: String = "",
 ) : Screen {
 
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
-        val vm = rememberScreenModel { viewModelFactory.getCurvesViewModel(bookId, page) }
+        val vm = rememberScreenModel { viewModelFactory.getCurvesViewModel(bookId, page, fileVersion) }
         LaunchedEffect(Unit) { vm.initialize() }
         val navigator = LocalNavigator.currentOrThrow
 

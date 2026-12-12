@@ -643,6 +643,7 @@ abstract class AppModule {
         offlineEvents = offlineEvents ?: MutableSharedFlow(),
         serverEvents = serverEvents,
         serverUrl = serverUrl,
+        isVisible = isVisible,
     )
 
     protected fun createCoil(

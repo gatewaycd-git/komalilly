@@ -41,7 +41,7 @@ class StatusBudTimingTest {
 
     /** How many bud buttons are on screen: always one, marks or not (the user, 10 Dec). */
     private fun ComposeUiTest.buds() =
-        onAllNodesWithContentDescription("What's happening with the servers", useUnmergedTree = true)
+        onAllNodesWithContentDescription("What's happening", useUnmergedTree = true)
             .fetchSemanticsNodes().size
 
     private fun ComposeUiTest.after(millis: Long) {
@@ -124,7 +124,7 @@ class StatusBudTimingTest {
         marks.value = listOf(down.copy(issue = ServerIssue.RETRYING))
         after(5000)
         assertEquals(0, budsWithMarks(), "the ring stays calm")
-        onNodeWithContentDescription("What's happening with the servers").performClick()
+        onNodeWithContentDescription("What's happening").performClick()
         after(500)
         onNodeWithTag(BUD_ALL_WELL_TAG).assertDoesNotExist()
         onNodeWithText("Heather didn't answer · asking again").assertExists()
@@ -136,7 +136,7 @@ class StatusBudTimingTest {
         showBud()
         after(2000)
         fun tryAgain() {
-            onNodeWithContentDescription("What's happening with the servers").performClick()
+            onNodeWithContentDescription("What's happening").performClick()
             after(500)
             onNodeWithText("Try again").performClick()
         }
@@ -171,7 +171,7 @@ class StatusBudTimingTest {
     fun `with nothing wrong the bud's card says all is well`() = runComposeUiTest {
         showBud()
         after(2000)
-        onNodeWithContentDescription("What's happening with the servers").performClick()
+        onNodeWithContentDescription("What's happening").performClick()
         after(500)
         onNodeWithTag(BUD_ALL_WELL_TAG).assertExists()
     }
@@ -193,7 +193,7 @@ class StatusBudTimingTest {
         mainClock.autoAdvance = false
         setContent { StatusBud(status = offlineStatus) }
         after(2000)
-        onNodeWithContentDescription("What's happening with the servers").performClick()
+        onNodeWithContentDescription("What's happening").performClick()
         after(500)
         onNodeWithText("Offline · showing your downloads").assertExists()
         onNodeWithText("Go online").performClick()

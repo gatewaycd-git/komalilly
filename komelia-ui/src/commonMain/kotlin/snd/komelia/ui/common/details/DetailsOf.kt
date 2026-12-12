@@ -50,6 +50,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.DefaultDateTimeFormats.localDateTimeFormat
 import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.komga.api.model.pageReached
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalShowFileDetails
 import snd.komelia.ui.library.SeriesScreenFilter
@@ -243,11 +244,12 @@ private fun bookProgress(book: KomeliaBook): DetailProgress? {
     if (progress.completed) {
         return DetailProgress(1f, "${stringResource(Res.string.details_read)} · $lastReadText")
     }
-    val fraction = if (pages > 0) progress.page.toFloat() / pages else 0f
+    val page = book.pageReached ?: 0
+    val fraction = if (pages > 0) page.toFloat() / pages else 0f
     val percent = (fraction * 100).roundToInt()
     return DetailProgress(
         fraction = fraction,
-        text = "${stringResource(Res.string.details_page_of, progress.page, pages)} · $percent% · $lastReadText",
+        text = "${stringResource(Res.string.details_page_of, page, pages)} · $percent% · $lastReadText",
     )
 }
 

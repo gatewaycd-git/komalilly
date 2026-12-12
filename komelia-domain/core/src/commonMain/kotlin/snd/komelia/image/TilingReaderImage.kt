@@ -458,8 +458,13 @@ abstract class TilingReaderImage(
         )
     }
 
-    // fork: freed once the work on it has ended (a resize in native code can't be interrupted): it was freed first
+    private val isClosed = MutableStateFlow(false)
+
+    // fork: freed once the work on it has ended (a resize in native code can't be interrupted): it was freed first.
+    // And only once, whoever else lets go of it: leaving Continuous mode closed its pages twice, from two threads at
+    // the same time, and Android ends the app when a bitmap is recycled by both (12 Dec, on a tablet)
     override fun close() {
+        if (!isClosed.compareAndSet(expect = false, update = true)) return
         processingScope.cancel()
         imageAwaitScope.cancel()
         animationScope.cancel()

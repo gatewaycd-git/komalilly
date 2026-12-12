@@ -320,33 +320,19 @@ private suspend fun handlePageScrollEvents(state: ContinuousReaderState) {
     // the series" card in a short window) is skipped; .first { } threw there and stopped the reader
     fun pages(layout: LazyListLayoutInfo) = layout.visibleItemsInfo.mapNotNull { it.key as? PageMetadata }
     val startPages = snapshotFlow { pages(state.lazyListState.layoutInfo) }.first { it.isNotEmpty() }
-    var previousFistPage = startPages.first()
-    var previousLastPage = startPages.last()
+    val pageReached = PageReached(startPages.first(), startPages.last())
 
     snapshotFlow { state.lazyListState.layoutInfo }.collect { layout ->
+        state.onLayout(layout)
         val visiblePages = pages(layout)
         if (visiblePages.isEmpty()) return@collect
         val firstPage = visiblePages.first()
         val lastPage = visiblePages.last()
-
-        when {
-            previousFistPage.bookId != firstPage.bookId -> state.onCurrentPageChange(firstPage)
-            previousLastPage.bookId != lastPage.bookId -> state.onCurrentPageChange(lastPage)
-
-            // scrolled back
-            previousFistPage.pageNumber > firstPage.pageNumber -> state.onCurrentPageChange(firstPage)
-
-            // scrolled through more than 1 item (possible navigation jump)
-            (firstPage.pageNumber - previousFistPage.pageNumber) > 2 -> state.onCurrentPageChange(firstPage)
-
-            // scrolled forward
-            previousLastPage.pageNumber < lastPage.pageNumber -> state.onCurrentPageChange(lastPage)
-
-            else -> return@collect
-        }
-
-        previousFistPage = firstPage
-        previousLastPage = lastPage
+        // fork (12 Dec): other pages are on screen because a book's file was replaced, or the window has another size,
+        // not because of scrolling: the next book can show below a new, shorter last page, and the reader must not go
+        // on to it by itself
+        if (state.isSettling) pageReached.settle(firstPage, lastPage)
+        else pageReached.scrolledTo(firstPage, lastPage)?.let { state.onCurrentPageChange(it) }
     }
 }
 

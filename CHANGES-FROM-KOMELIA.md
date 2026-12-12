@@ -5,6 +5,40 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The app keeps up with files that change** (`LocalFolderWatch`, `LocalLibraryScanner`, `MovedBooks`,
+  `OpenBookWatch`, `MissingDownloads`, `MissedChanges`, `LocalFirstBookApi`; tests `LocalFolderWatchTest`,
+  `MovedBooksTest`, `OpenBookWatchTest`, `ReplacedFileTest`, `ReplacedBookPagesTest`, `MissingDownloadsTest`,
+  `MissedChangesTest`). Nothing on the device is ever deleted, moved or renamed for any of it.
+  - Local libraries are checked by themselves: when the app comes back to the front and once a minute while it is on
+    screen. Only the folders are listed; a book is read when its file is new or changed. Before, changes showed only
+    after a restart or a scan asked for by hand.
+  - A book renamed or moved inside a library stays the same book, with its reading place, details and cover. It was
+    taken for a deleted one and a new one.
+  - A folder that can't be found (a library's, or the downloads', on a card taken out for instance) shows on the bud
+    like a server that can't be reached: noticed, then confirmed, and gone once the folder is back.
+  - So do downloaded books whose files were deleted or moved. The bud's card lists them, to download again or take off
+    the list, which deletes nothing. A file that couldn't be read is tried again after five minutes; the book was
+    streamed for the rest of the session, even when it had been downloaded again.
+  - A book whose file is replaced while it is being read goes on with the new file's pages, on the same page or the
+    last one if it's shorter, and says so once. Pages kept for the old file are no longer shown for the new one. A book
+    whose file is gone says so once (it did at every page turned), and its failed pages load again when it's back.
+  - Changes made on Komga while the app was in the background or had no connection show when it comes back. Komga
+    doesn't repeat its live events, so lists kept what they had until something else reloaded them. The app asks for
+    the newest change of three lists and looks further only when there is one.
+  - In Continuous mode a replaced file isn't taken for scrolling: ending up on a shorter book's last page marked it
+    as read, and the next book showing below that page opened by itself (`ContinuousReaderState.isSettling`).
+  - Continuous mode saves every page read. On a wide screen the first page or two after opening a book weren't: pages
+    have a guessed, smaller size at first, so several fit on screen and counted as reached (Komelia's; `PageReached`,
+    test `PageReachedTest`).
+  - Leaving Continuous mode could end the app: its pages were freed twice, by two threads at the same time
+    (`TilingReaderImage.close`; test in `ReaderImageCloseTest`).
+  - Continuous mode keeps the spot on the page when the device is turned or the window changes size (Komelia's;
+    `PlaceOnPage`, test `PlaceOnPageTest`).
+  - A book replaced by a shorter one said "Page 5 of 3 · 167%". The page shown is never past the last one.
+  - Short messages stay long enough to read them: two sentences were gone after 3 seconds, as two words were
+    (`timeToRead`; test `TimeToReadTest`). Each is also written to the log.
+  - Signing in to an address where there is no Komga says so; it spoke of an unexpected response.
+- **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
 - **The bud's ring ripples once a problem is confirmed** (`StatusBud`, `MissedAnswers`, `ServerConnection`,
   `ServerConnections.unsureServers`, `ServerMarks`; tests `StatusBudTimingTest`, `ServerMarksTest`,
   `MissedAnswersTest`). The rule: a problem noticed makes the bud breathe; one confirmed also gives the outline the

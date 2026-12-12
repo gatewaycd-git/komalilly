@@ -36,6 +36,9 @@ import snd.komelia.image.ReaderImageResult
 /** fork: whether the open book's pages come from a downloaded copy (null: not known), for the page placeholder. */
 val LocalReaderIsLocalCopy = compositionLocalOf<Boolean?> { null }
 
+/** fork: whether the open book is in a library added from the device, for the words about a page that failed. */
+val LocalReaderIsLocalLibrary = compositionLocalOf { false }
+
 @Composable
 fun ReaderImageContent(imageResult: ReaderImageResult?) {
     when (imageResult) {

@@ -38,7 +38,10 @@ import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
 import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.sse.KomgaEvent
+import kotlinx.coroutines.flow.emptyFlow
 
 private val cleanupScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.ReaderViewModel")
@@ -60,6 +63,8 @@ class ReaderViewModel(
     private val panelDetector: KomeliaPanelDetector?,
     private val upscaler: KomeliaUpscaler?,
     val colorCorrectionIsActive: Flow<Boolean>,
+    komgaEvents: Flow<KomgaEvent> = emptyFlow(),
+    isLocalLibrary: suspend (KomgaLibraryId) -> Boolean = { false },
 ) : ScreenModel {
     val screenScaleState = ScreenScaleState()
     private val pageChangeFlow = MutableSharedFlow<Unit>(
@@ -92,6 +97,8 @@ class ReaderViewModel(
         bookSiblingsContext = bookSiblingsContext,
         colorCorrectionRepository = colorCorrectionRepository,
         pageChangeFlow = pageChangeFlow,
+        komgaEvents = komgaEvents,
+        isLocalLibrary = isLocalLibrary,
     )
 
     val pagedReaderState = PagedReaderState(

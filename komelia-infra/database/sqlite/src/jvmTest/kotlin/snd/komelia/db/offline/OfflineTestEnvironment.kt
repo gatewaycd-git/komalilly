@@ -115,7 +115,10 @@ class OfflineTestEnvironment(
         komgaClientFactory = clients,
         clientsOf = ::clientsOf,
         connectionTimings = timings,
-    ).also { it.isVisible = visible }.initDependencies()
+    ).also {
+        it.isVisible = visible
+        it.watchesFolders = false
+    }.initDependencies()
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 

@@ -24,10 +24,12 @@ class BookImageLoader(
 ) {
     val fileSystem = diskCache?.fileSystem
 
-    suspend fun loadReaderImage(bookId: KomgaBookId, page: Int): ReaderImageResult {
+    /** fork: [fileVersion] tells versions of the book's file apart: pages kept on disk are one version's. */
+    suspend fun loadReaderImage(bookId: KomgaBookId, page: Int, fileVersion: String = ""): ReaderImageResult {
         return try {
-            val source = doLoad(bookId, page)
-            ReaderImageResult.Success(readerImageFactory.getImage(source, ReaderImage.PageId(bookId.value, page)))
+            val pageId = ReaderImage.PageId(bookId.value, page, fileVersion)
+            val source = doLoad(bookId, pageId)
+            ReaderImageResult.Success(readerImageFactory.getImage(source, pageId))
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
             logger.catching(e)
@@ -36,9 +38,9 @@ class BookImageLoader(
     }
 
     // TODO remove
-    suspend fun loadImage(bookId: KomgaBookId, page: Int): ImageResult {
+    suspend fun loadImage(bookId: KomgaBookId, page: Int, fileVersion: String = ""): ImageResult {
         return try {
-            doLoad(bookId, page).use { source ->
+            doLoad(bookId, ReaderImage.PageId(bookId.value, page, fileVersion)).use { source ->
                 val image = when (source) {
                     is ImageSource.FilePathSource -> {
                         val fileSystem = checkNotNull(fileSystem)
@@ -56,8 +58,8 @@ class BookImageLoader(
         }
     }
 
-    private suspend fun doLoad(bookId: KomgaBookId, page: Int): ImageSource {
-        val pageId = ReaderImage.PageId(bookId.value, page)
+    private suspend fun doLoad(bookId: KomgaBookId, pageId: ReaderImage.PageId): ImageSource {
+        val page = pageId.pageNumber
         if (diskCache == null) {
             val bytes = fetchPicture(bookId, page)
             return ImageSource.MemorySource(bytes)

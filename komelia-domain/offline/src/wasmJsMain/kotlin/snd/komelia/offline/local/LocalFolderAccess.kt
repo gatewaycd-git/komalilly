@@ -8,6 +8,7 @@ actual class LocalFolderAccess actual constructor() {
     actual fun keyOf(folder: PlatformFile): String? = null
     actual suspend fun displayName(folderKey: String): String? = null
     actual suspend fun isReachable(folderKey: String): Boolean = false
+    actual suspend fun isFile(key: String): Boolean = false
     actual suspend fun list(folderKey: String): List<LocalEntry> = emptyList()
     actual fun childFolder(parentKey: String, name: String, create: Boolean): String? = null
     actual fun writeFile(folderKey: String, name: String, bytes: ByteArray): Unit =

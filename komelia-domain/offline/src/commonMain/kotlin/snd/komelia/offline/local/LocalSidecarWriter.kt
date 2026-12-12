@@ -68,7 +68,7 @@ class LocalSidecarWriter(
             // nothing edited and nothing read: no file, unless one is there to bring up to date
             if (!hasContent && !exists(seriesFolder, fileName)) return@withContext
             val folder = access.childFolder(seriesFolder, LocalSidecars.FOLDER, create = true) ?: return@withContext
-            access.writeFile(folder, fileName, LocalSidecars.toJson(sidecar).encodeToByteArray())
+            writeIfDifferent(folder, fileName, LocalSidecars.toJson(sidecar).encodeToByteArray())
         }
         writeBookCover(bookId, seriesFolder, name)
     }
@@ -89,8 +89,19 @@ class LocalSidecarWriter(
             val present = access.list(folder).filter { !it.isDirectory }.map { it.name }.toSet()
             LocalCoverFile.allForBook(bookFile).filter { it != name && it in present }
                 .forEach { access.deleteFile(folder, it) }
-            if (chosen != null && name != null) access.writeFile(folder, name, chosen)
+            if (chosen != null && name != null) writeIfDifferent(folder, name, chosen)
         }
+    }
+
+    /**
+     * fork (11 Dec): leaves a file alone that says the same already. A check of the folders reads files newer than
+     * the last one; writing them again each time a change is announced would keep the two going for ever.
+     */
+    private suspend fun writeIfDifferent(folder: String, name: String, bytes: ByteArray) {
+        val present = access.list(folder).firstOrNull { !it.isDirectory && it.name == name }
+        val same = present != null && present.size == bytes.size.toLong() &&
+            runCatching { access.readBytes(present.key) }.getOrNull()?.contentEquals(bytes) == true
+        if (!same) access.writeFile(folder, name, bytes)
     }
 
     private suspend fun exists(seriesFolder: String, fileName: String): Boolean {
@@ -107,12 +118,12 @@ class LocalSidecarWriter(
             if (edits.locked.isEmpty() && !exists(found.url, LocalSidecars.SERIES_FILE)) return@withContext
             val folder = access.childFolder(found.url, LocalSidecars.FOLDER, create = true) ?: return@withContext
             val text = LocalSidecars.toJson(SeriesSidecar(metadata = edits))
-            access.writeFile(folder, LocalSidecars.SERIES_FILE, text.encodeToByteArray())
+            writeIfDifferent(folder, LocalSidecars.SERIES_FILE, text.encodeToByteArray())
 
             val mylar = access.list(found.url).firstOrNull { !it.isDirectory && it.name == LocalSidecars.MYLAR_FILE }
             val existing = mylar?.let { runCatching { access.readBytes(it.key).decodeToString() }.getOrNull() }
             LocalSidecars.mergeMylar(existing, edits)?.let { merged ->
-                access.writeFile(found.url, LocalSidecars.MYLAR_FILE, merged.encodeToByteArray())
+                writeIfDifferent(found.url, LocalSidecars.MYLAR_FILE, merged.encodeToByteArray())
             }
         }
     }

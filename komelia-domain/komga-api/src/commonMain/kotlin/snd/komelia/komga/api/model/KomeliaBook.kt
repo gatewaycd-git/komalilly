@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.komga.api.model
 
 import kotlinx.serialization.Serializable
@@ -69,3 +70,10 @@ data class KomeliaBook(
         remoteFileUnavailable = remoteFileUnavailable
     )
 }
+
+/**
+ * fork: the page reached, never past the book's last one: a file replaced by a shorter one keeps its old reading place
+ * until it is read on ("Page 5 of 3 · 167%"). Null when it was never opened.
+ */
+val KomeliaBook.pageReached: Int?
+    get() = readProgress?.page?.let { if (media.pagesCount > 0) it.coerceIn(0, media.pagesCount) else it }

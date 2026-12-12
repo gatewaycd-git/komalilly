@@ -122,6 +122,8 @@ import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeriesId
 import snd.komelia.offline.local.LocalDevice
+import snd.komelia.offline.book.model.OfflineBook
+import snd.komelia.ui.heartbeat.MissingDownload
 import snd.komga.client.user.KomgaUser
 
 // One factory method per screen's view model: large because the app has many screens, not because it does much.
@@ -272,6 +274,15 @@ class ViewModelFactory(
         )
     }
 
+    private suspend fun missingDownload(book: OfflineBook): MissingDownload {
+        val repositories = dependencies.offlineDependencies?.repositories
+        return MissingDownload(
+            book = book,
+            title = repositories?.bookMetadataRepository?.find(book.id)?.title ?: book.name,
+            series = repositories?.seriesRepository?.find(book.seriesId)?.name.orEmpty(),
+        )
+    }
+
     fun getNavigationViewModel(): MainScreenViewModel {
         return MainScreenViewModel(
             libraryApi = komgaApi.libraryApi,
@@ -296,6 +307,9 @@ class ViewModelFactory(
             itemOwners = dependencies.offlineDependencies?.itemOwners,
             serverConnections = dependencies.offlineDependencies?.serverConnections,
             leaveForSignIn = dependencies.komgaSharedState::leaveForSignIn,
+            folderWatch = dependencies.offlineDependencies?.folderWatch,
+            missingDownloads = dependencies.offlineDependencies?.missingDownloads,
+            missingDownloadDetails = ::missingDownload,
             listOwners = dependencies.listOwners,
             librariesWithDownloads = {
                 dependencies.offlineDependencies?.repositories?.bookRepository?.findLibrariesWithDownloads().orEmpty()
@@ -404,6 +418,8 @@ class ViewModelFactory(
             upscaler = dependencies.upscaler,
             bookSiblingsContext = bookSiblingsContext,
             markReadProgress = markReadProgress,
+            komgaEvents = dependencies.komgaEvents.events,
+            isLocalLibrary = ::isLocalLibrary,
         )
     }
 
@@ -994,6 +1010,8 @@ class ViewModelFactory(
             platformType = platformType,
             bookSiblingsContext = bookSiblingsContext,
             serverUrl = serverUrlOf(bookId),
+            komgaEvents = dependencies.komgaEvents.events,
+            isLocalLibrary = ::isLocalLibrary,
         )
     }
 
@@ -1010,6 +1028,7 @@ class ViewModelFactory(
     fun getCurvesViewModel(
         bookId: KomgaBookId,
         pageNumber: Int,
+        fileVersion: String,
     ): ColorCorrectionViewModel {
         return ColorCorrectionViewModel(
             bookColorCorrectionRepository = appRepositories.bookColorCorrectionRepository,
@@ -1019,8 +1038,14 @@ class ViewModelFactory(
             appNotifications = dependencies.appNotifications,
             bookId = bookId,
             pageNumber = pageNumber,
+            fileVersion = fileVersion,
         )
     }
+
+    /** fork: whether a library was added from the device (no server has its books). */
+    suspend fun isLocalLibrary(id: KomgaLibraryId): Boolean =
+        dependencies.offlineDependencies?.repositories?.libraryRepository?.find(id)
+            ?.let { LocalDevice.isLocal(it.mediaServerId) } ?: false
 
     fun getSeriesBulkActions() = SeriesBulkActions(
         seriesApi = komgaApi.seriesApi,

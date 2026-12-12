@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import snd.komga.client.sse.KomgaEvent
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -313,5 +317,76 @@ class LocalLibrariesTest {
         )
         assertEquals(idsBefore, runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet())
         assertTrue(runBlocking { repos.localLibraryRepository.findAll() }.all { it.status == LocalLibraryStatus.READY })
+    }
+
+    @Test
+    fun aQuietCheckFindsANewFileAndTellsOnlyWhatChanged() {
+        cbz(comics.resolve("Bone/Bone 01.cbz"))
+        cbz(comics.resolve("Saga/Saga 01.cbz"))
+        val id = assertIs<AddResult.Added>(add(comics)).libraryId
+        scannedSeries(id)
+        val events = java.util.Collections.synchronizedList(mutableListOf<KomgaEvent>())
+        val listening = CoroutineScope(Dispatchers.Default).launch { env.offline.komgaEvents.collect { events += it } }
+        runBlocking {
+            delay(200)
+            events.clear()
+            local.checkQuietly()
+            delay(200)
+            assertEquals(emptyList(), events.toList(), "nothing new, nothing said")
+
+            cbz(comics.resolve("Saga/Saga 02.cbz"))
+            local.checkQuietly()
+            delay(200)
+        }
+        listening.cancel()
+        val saga = runBlocking { repos.seriesRepository.findAllByLibraryId(id) }.single { it.name == "Saga" }
+        assertEquals(2, saga.bookCount)
+        assertEquals(setOf(saga.id), events.filterIsInstance<KomgaEvent.SeriesChanged>().map { it.seriesId }.toSet())
+    }
+
+    @Test
+    fun aRenamedLibraryInAFolderOfLibrariesIsStillThatLibrary() {
+        shelfOfLibraries()
+        addShelf()
+        val before = runBlocking { repos.localLibraryRepository.findAll() }
+        val manga = before.single { it.folder.endsWith("Manga") }
+        assertTrue(shelf.resolve("Manga").renameTo(shelf.resolve("Manga and more")))
+
+        runBlocking { local.checkQuietly() }
+
+        val after = runBlocking { repos.localLibraryRepository.findAll() }
+        assertEquals(before.map { it.libraryId }.toSet(), after.map { it.libraryId }.toSet())
+        val renamed = after.single { it.libraryId == manga.libraryId }
+        assertTrue(renamed.folder.endsWith("Manga and more"))
+        assertEquals(LocalLibraryStatus.READY, renamed.status)
+        assertEquals("Manga and more", runBlocking { repos.libraryRepository.get(manga.libraryId) }.name)
+        val series = runBlocking { repos.seriesRepository.findAllByLibraryId(manga.libraryId) }
+        assertEquals(listOf("Akira" to false), series.map { it.name to it.deleted })
+    }
+
+    @Test
+    fun aQuietCheckRemovesNoLibraryAndSaysWhichIsMissing() {
+        shelfOfLibraries()
+        addShelf()
+        val before = runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet()
+        val away = temp.resolve("Manga away")
+        assertTrue(shelf.resolve("Manga").renameTo(away))
+
+        runBlocking { local.checkQuietly() }
+        assertEquals(before, runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet())
+        assertEquals(listOf("Manga"), runBlocking { local.missingFolders() }.map { it.name })
+
+        assertTrue(away.renameTo(shelf.resolve("Manga")))
+        runBlocking { local.checkQuietly() }
+        assertEquals(emptyList(), runBlocking { local.missingFolders() })
+        assertTrue(runBlocking { repos.localLibraryRepository.findAll() }.all { it.status == LocalLibraryStatus.READY })
+    }
+
+    @Test
+    fun aMissingFolderOfLibrariesIsSaidOnce() {
+        shelfOfLibraries()
+        addShelf()
+        assertTrue(shelf.renameTo(temp.resolve("away")))
+        assertEquals(listOf("Shelf"), runBlocking { local.missingFolders() }.map { it.name })
     }
 }

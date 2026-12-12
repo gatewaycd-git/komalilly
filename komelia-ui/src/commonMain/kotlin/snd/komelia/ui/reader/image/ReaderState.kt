@@ -16,6 +16,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -35,6 +37,7 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.komga.api.model.pageReached
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.ReaderFlashColor
@@ -47,9 +50,13 @@ import snd.komelia.ui.platform.CommonParcelable
 import snd.komelia.ui.platform.CommonParcelize
 import snd.komelia.ui.platform.CommonParcelizeRawValue
 import snd.komelia.ui.series.SeriesScreen
+import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.common.KomgaReadingDirection
+import snd.komga.client.sse.KomgaEvent
+import snd.komelia.ui.reader.OpenBookChange
+import snd.komelia.ui.reader.OpenBookWatch
 
 typealias SpreadIndex = Int
 
@@ -74,6 +81,9 @@ class ReaderState(
     private val bookSiblingsContext: BookSiblingsContext,
     private val colorCorrectionRepository: BookColorCorrectionRepository,
     val pageChangeFlow: SharedFlow<Unit>,
+    /** fork: what changed on Komga and in the folders on the device, to keep up with the open book's file */
+    komgaEvents: Flow<KomgaEvent> = emptyFlow(),
+    isLocalLibrary: suspend (KomgaLibraryId) -> Boolean = { false },
 ) {
     private val previewLoadScope = CoroutineScope(Dispatchers.Default.limitedParallelism(1) + SupervisorJob())
     val state = MutableStateFlow<LoadState<Unit>>(LoadState.Uninitialized)
@@ -94,6 +104,17 @@ class ReaderState(
             .onEach { isLocalCopy.value = bookApi.isContentLocal(it) }
             .launchIn(stateScope)
     }
+
+    // fork (12 Dec): the file of a book open here was replaced, or is gone
+    private val bookWatch = OpenBookWatch(
+        bookApi = bookApi,
+        events = komgaEvents,
+        notifications = appNotifications,
+        current = { booksState.value?.currentBook },
+        neighbours = { booksState.value?.let { listOfNotNull(it.previousBook, it.nextBook) }.orEmpty() },
+        isLocalLibrary = isLocalLibrary,
+        onChange = ::onBookFileChanged,
+    ).also { it.start(stateScope) }
 
     /** Re-checks the content source, e.g. after a failed local read switched the book to streaming. */
     fun refreshIsLocalCopy() {
@@ -177,7 +198,7 @@ class ReaderState(
             val bookProgress = opened.book.readProgress
             readProgressPage.value = when {
                 bookProgress == null || bookProgress.completed -> 1
-                else -> bookProgress.page
+                else -> opened.book.pageReached ?: 1
             }
             currentBookId.value = bookId
 
@@ -209,15 +230,18 @@ class ReaderState(
      */
     private suspend fun lookUp(bookId: KomgaBookId): OpenedBook = coroutineScope {
         val book = async { bookApi.getOne(bookId) }
-        val pages = async { loadBookPages(bookId) }
-        val previous = async { getPreviousBook(bookId)?.let { it to loadBookPages(it.id) } }
-        val next = async { getNextBook(bookId)?.let { it to loadBookPages(it.id) } }
+        val pages = async { loadBookPages(bookId) { book.await() } }
+        val previous = async { getPreviousBook(bookId)?.let { it to loadBookPages(it) } }
+        val next = async { getNextBook(bookId)?.let { it to loadBookPages(it) } }
         val series = async { seriesApi.getOneSeries(book.await().seriesId) }
         OpenedBook(book.await(), pages.await(), previous.await(), next.await(), series.await())
     }
 
-    private suspend fun loadBookPages(bookId: KomgaBookId): List<PageMetadata> {
+    private suspend fun loadBookPages(book: KomeliaBook) = loadBookPages(book.id) { book }
+
+    private suspend fun loadBookPages(bookId: KomgaBookId, book: suspend () -> KomeliaBook): List<PageMetadata> {
         val pages = bookApi.getBookPages(bookId)
+        val version = book().fileVersion(isLocalCopy = bookApi.isContentLocal(bookId))
 
         return pages.map {
             val width = it.width
@@ -225,7 +249,8 @@ class ReaderState(
             PageMetadata(
                 bookId = bookId,
                 pageNumber = it.number,
-                size = if (width != null && height != null) IntSize(width, height) else null
+                size = if (width != null && height != null) IntSize(width, height) else null,
+                fileVersion = version,
             )
         }
     }
@@ -241,7 +266,7 @@ class ReaderState(
     ): Pair<KomeliaBook?, List<PageMetadata>> =
         try {
             val book = find()
-            book to (if (book != null) loadBookPages(book.id) else emptyList())
+            book to (if (book != null) loadBookPages(book) else emptyList())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -288,6 +313,7 @@ class ReaderState(
 
     suspend fun loadNextBook() {
         val booksState = requireNotNull(booksState.value)
+        if (isPageUnsaved) onProgressChange(readProgressPage.value)
         if (booksState.nextBook != null) {
             if (beforeNextBook?.invoke(booksState.nextBook) == false) return
             val (nextBook, nextBookPages) = siblingOrNone(NEXT_LOOKUP_FAILED) { getNextBook(booksState.nextBook.id) }
@@ -320,6 +346,7 @@ class ReaderState(
                 getPreviousBook(booksState.previousBook.id)
             }
 
+            isPageUnsaved = false
             readProgressPage.value = booksState.previousBookPages.size
             this.booksState.value = BookState(
                 currentBook = booksState.previousBook,
@@ -337,16 +364,47 @@ class ReaderState(
 
     suspend fun onProgressChange(page: Int) {
         readProgressPage.value = page
+        isPageUnsaved = false
 
         if (markReadProgress) {
             appNotifications.runCatchingToNotifications {
                 val currentBook = requireNotNull(booksState.value?.currentBook)
-                bookApi.markReadProgress(
-                    currentBook.id,
-                    KomgaBookReadProgressUpdateRequest(page)
-                )
+                // fork: a book Komga no longer has is said once, not at every page turn
+                bookWatch.unlessGone(currentBook) {
+                    bookApi.markReadProgress(currentBook.id, KomgaBookReadProgressUpdateRequest(page))
+                }
             }
         }
+    }
+
+    /** The page on screen came with a replaced file: going on from it to the next book saves it ([loadNextBook]). */
+    private var isPageUnsaved = false
+
+    /** How often the file of a book open here was gone and came back. */
+    private var timesBack = 0
+
+    /**
+     * fork (12 Dec): [change]'s file is another one now: its pages are asked for again, under the new file's version
+     * (see [PageId]), and the reader stays on the page it was on, or on the last one of a shorter book. False when
+     * the new pages can't be had yet (Komga reads a replaced file first, and tells again when it has).
+     */
+    private suspend fun onBookFileChanged(change: OpenBookChange): Boolean {
+        val book = change.book
+        val found = loadBookPages(book)
+        if (found.isEmpty()) return false
+        // the same file, back again: pages that failed meanwhile are kept as failed, so these count as other ones
+        val pages = if (!change.isBack) found
+        else (++timesBack).let { times -> found.map { it.copy(fileVersion = "${it.fileVersion}-$times") } }
+        val state = booksState.value ?: return false
+        if (state.currentBook.id == book.id) {
+            isLocalCopy.value = bookApi.isContentLocal(book.id)
+            // before the pages: a page the new file doesn't have must not be looked for
+            readProgressPage.value = readProgressPage.value.coerceIn(1, pages.size)
+        }
+        // the page isn't saved here: on the last one of a shorter book that would mark it as read
+        if (state.currentBook.id == book.id) isPageUnsaved = true
+        booksState.value = state.withPages(book, pages)
+        return true
     }
 
     fun onReaderTypeChange(type: ReaderType) {
@@ -422,13 +480,15 @@ data class PageMetadata(
     val bookId: @CommonParcelizeRawValue KomgaBookId,
     val pageNumber: Int,
     val size: @CommonParcelizeRawValue IntSize?,
+    /** fork: which version of the book's file the page is of (see [fileVersion]) */
+    val fileVersion: String = "",
 ) : CommonParcelable {
     fun isLandscape(): Boolean {
         if (size == null) return false
         return size.width > size.height
     }
 
-    fun toPageId() = PageId(bookId.value, pageNumber)
+    fun toPageId() = PageId(bookId.value, pageNumber, fileVersion)
 }
 
 data class BookState(
@@ -438,4 +498,24 @@ data class BookState(
     val previousBookPages: List<PageMetadata>,
     val nextBook: KomeliaBook?,
     val nextBookPages: List<PageMetadata>,
-)
+) {
+    /** fork: [book] with its [pages] in place of what was known of it, wherever it is: read now, before or after. */
+    fun withPages(book: KomeliaBook, pages: List<PageMetadata>) = copy(
+        currentBook = if (currentBook.id == book.id) book else currentBook,
+        currentBookPages = if (currentBook.id == book.id) pages else currentBookPages,
+        previousBook = if (previousBook?.id == book.id) book else previousBook,
+        previousBookPages = if (previousBook?.id == book.id) pages else previousBookPages,
+        nextBook = if (nextBook?.id == book.id) book else nextBook,
+        nextBookPages = if (nextBook?.id == book.id) pages else nextBookPages,
+    )
+}
+
+/**
+ * fork: tells versions of the book's file apart, so pages kept from an earlier one aren't shown for the new one. The
+ * date is to the second, as the device keeps it: a downloaded copy has the date of the file it was made from, so its
+ * pages and the streamed ones are the same version.
+ */
+fun KomeliaBook.fileVersion(isLocalCopy: Boolean): String {
+    val date = localFileLastModified?.takeIf { isLocalCopy } ?: fileLastModified
+    return "${date.epochSeconds}-$sizeBytes"
+}

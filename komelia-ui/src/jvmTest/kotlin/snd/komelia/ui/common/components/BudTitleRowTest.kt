@@ -53,7 +53,7 @@ class BudTitleRowTest {
     }
 
     private fun ComposeUiTest.bud() =
-        onNodeWithContentDescription("What's happening with the servers").getBoundsInRoot()
+        onNodeWithContentDescription("What's happening").getBoundsInRoot()
 
     private fun ComposeUiTest.bounds(tag: String) = onNodeWithTag(tag).getBoundsInRoot()
 

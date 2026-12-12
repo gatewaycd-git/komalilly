@@ -23,6 +23,8 @@ actual class LocalFolderAccess actual constructor() {
         folder.isDirectory && folder.canRead()
     }
 
+    actual suspend fun isFile(key: String): Boolean = withContext(Dispatchers.IO) { File(key).isFile }
+
     actual suspend fun list(folderKey: String): List<LocalEntry> = withContext(Dispatchers.IO) {
         val children = File(folderKey).listFiles() ?: error("Can't read folder $folderKey")
         children.map { file ->

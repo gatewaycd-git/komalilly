@@ -91,6 +91,9 @@ class PagedReaderState(
         .build()
 
     val pageSpreads = MutableStateFlow<List<List<PageMetadata>>>(emptyList())
+
+    /** fork: the pages the reader was last set up with; null: none yet (see [onNewBookLoaded]) */
+    private var shownPages: List<PageMetadata>? = null
     val currentSpreadIndex = MutableStateFlow(0)
     val currentSpread: MutableStateFlow<PageSpread> = MutableStateFlow(PageSpread(emptyList()))
     val transitionPage: MutableStateFlow<TransitionPage?> = MutableStateFlow(null)
@@ -143,6 +146,7 @@ class PagedReaderState(
     }
 
     fun stop() {
+        shownPages = null
         stateScope.coroutineContext.cancelChildren()
         // fork: the pages still being loaded too
         pageLoadScope.coroutineContext.cancelChildren()
@@ -225,6 +229,9 @@ class PagedReaderState(
     }
 
     private fun onNewBookLoaded(bookState: BookState) {
+        // fork (12 Dec): only the book before or after this one changed (its file was replaced): this one stays put
+        if (bookState.currentBookPages == shownPages && currentSpread.value.pages.isNotEmpty()) return
+        shownPages = bookState.currentBookPages
         val pageSpreads = buildSpreadMap(bookState.currentBookPages, layout.value)
         this.pageSpreads.value = pageSpreads
 
@@ -392,7 +399,7 @@ class PagedReaderState(
 
             if (cached != null && !cached.isCancelled) cached
             else pageFetchScope.async {
-                val imageResult = imageLoader.loadReaderImage(meta.bookId, meta.pageNumber)
+                val imageResult = imageLoader.loadReaderImage(meta.bookId, meta.pageNumber, meta.fileVersion)
                 Page(meta, imageResult)
             }.also { imageCache.put(pageId, it) }
         }

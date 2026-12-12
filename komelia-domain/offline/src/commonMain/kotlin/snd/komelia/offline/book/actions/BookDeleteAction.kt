@@ -34,7 +34,8 @@ class BookDeleteAction(
     private val seriesDeleteAction: SeriesDeleteAction,
 ) : OfflineAction {
 
-    suspend fun execute(bookId: KomgaBookId) {
+    /** [deleteFile]: false when the file is gone already: then no file is touched (fork, 12 Dec). */
+    suspend fun execute(bookId: KomgaBookId, deleteFile: Boolean = true) {
         val existing = bookRepository.get(bookId)
         if (existing.fileDownloaded) {
             val seriesBooks = bookRepository.findAll(existing.seriesId)
@@ -43,7 +44,7 @@ class BookDeleteAction(
                 // the series is still partly downloaded: keep listing this book offline, as unavailable
                 bookRepository.save(existing.toMetadataOnly())
                 komgaEvents.emit(BookChanged(existing.id, existing.seriesId, existing.libraryId))
-                taskEmitter.deleteBookFiles(existing.fileDownloadPath, libraryId = existing.libraryId)
+                if (deleteFile) taskEmitter.deleteBookFiles(existing.fileDownloadPath, libraryId = existing.libraryId)
                 return
             }
             // last downloaded book of the series: its metadata-only siblings go with it
@@ -68,7 +69,8 @@ class BookDeleteAction(
         } else {
             komgaEvents.emit(BookChanged(book.id, book.seriesId, book.libraryId))
         }
-        if (book.fileDownloaded) taskEmitter.deleteBookFiles(book.fileDownloadPath, libraryId = book.libraryId)
+        if (book.fileDownloaded && deleteFile)
+            taskEmitter.deleteBookFiles(book.fileDownloadPath, libraryId = book.libraryId)
 
         // that was the series' last book (download and listed siblings are gone): drop the empty series too
         if (bookRepository.findAll(book.seriesId).isEmpty()) {

@@ -66,6 +66,7 @@ import snd.komelia.ui.LocalOfflineMode
 import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.komga.api.model.pageReached
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.ui.LocalBookDownloadEvents
 import snd.komelia.ui.LocalLibraries
@@ -371,7 +372,8 @@ private fun getReadProgressPercentage(book: KomeliaBook): Float {
     val progress = book.readProgress ?: return 0f
     if (progress.completed) return 100f
 
-    return progress.page / book.media.pagesCount.toFloat()
+    val pages = book.media.pagesCount
+    return if (pages > 0) (book.pageReached ?: 0) / pages.toFloat() else 0f
 }
 
 

@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.heartbeat
 
+import snd.komelia.offline.local.LocalFolderWatch
 import snd.komelia.heartbeat.HeartbeatState
 import snd.komelia.offline.server.ServerConnection
 import snd.komelia.offline.server.model.OfflineMediaServer
@@ -22,17 +23,32 @@ enum class ServerIssue {
 
     /** fork (10 Dec): it answers, but slowly (the hourglass): pages and covers take longer. */
     SLOW,
+
+    /** fork (the user, 11 Dec): decided: a folder on the device the app uses can't be found ([ServerMark.folder]). */
+    FOLDER_MISSING,
 }
 
-/** One server's mark beside the bud. [shown]: the server the app is showing (its downloads can stand in for it). */
+/** fork (11 Dec): what a mark about a folder on the device is about, instead of a server. */
+typealias FolderKind = LocalFolderWatch.Trouble.Kind
+
+/**
+ * One server's mark beside the bud, or one [folder]'s (then [url] is only its key). [shown]: the server the app is
+ * showing (its downloads can stand in for it).
+ */
 data class ServerMark(
     val url: String,
     val name: String,
     val colour: Long,
     val issue: ServerIssue,
     val shown: Boolean = false,
+    val folder: FolderKind? = null,
+    /** How many, when it is about downloaded books that can't be found. */
+    val books: Int = 0,
 ) {
     val decided: Boolean get() = issue != ServerIssue.RETRYING
+
+    /** Decided: the server can't be reached, or the folder found. */
+    val isOutOfReach: Boolean get() = issue == ServerIssue.UNREACHABLE || issue == ServerIssue.FOLDER_MISSING
 }
 
 /**
@@ -79,6 +95,22 @@ fun serverMarks(
     return all.sortedWith(compareBy({ it.name.lowercase() }, { it.url }))
 }
 
+/**
+ * fork (the user, 11 Dec): the marks for folders that can't be found: local libraries', and the downloads'. Offline
+ * mode has them too: a folder has nothing to do with the network.
+ */
+fun folderMarks(troubles: List<LocalFolderWatch.Trouble>): List<ServerMark> = troubles.map { trouble ->
+    val folder = trouble.folder
+    ServerMark(
+        url = "folder:${folder.id}",
+        name = folder.name,
+        colour = folder.colour ?: Flowers.fallbackColour(folder.id),
+        issue = if (trouble.confirmed) ServerIssue.FOLDER_MISSING else ServerIssue.RETRYING,
+        folder = folder.kind,
+        books = folder.books,
+    )
+}.sortedWith(compareBy({ it.name.lowercase() }, { it.url }))
+
 /** The mark for the server at [url], named and coloured as saved in [saved]. */
 fun serverMark(url: String, issue: ServerIssue, saved: List<OfflineMediaServer>, shown: Boolean = false): ServerMark {
     val server = saved.firstOrNull { it.url == url }
@@ -92,8 +124,8 @@ fun serverMark(url: String, issue: ServerIssue, saved: List<OfflineMediaServer>,
     )
 }
 
-/** The servers newly decided unreachable since [before]: the ones the message names. */
+/** The servers newly decided unreachable, and folders newly decided missing, since [before]: the message names them. */
 fun newlyUnreachable(before: List<ServerMark>, now: List<ServerMark>): List<ServerMark> {
-    val known = before.filter { it.issue == ServerIssue.UNREACHABLE }.map { it.url }.toSet()
-    return now.filter { it.issue == ServerIssue.UNREACHABLE && it.url !in known }
+    val known = before.filter { it.isOutOfReach }.map { it.url }.toSet()
+    return now.filter { it.isOutOfReach && it.url !in known }
 }

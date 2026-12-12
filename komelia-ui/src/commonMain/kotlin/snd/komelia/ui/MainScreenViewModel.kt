@@ -39,6 +39,7 @@ import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.ui.heartbeat.ServerHeartbeatState
 import snd.komelia.ui.heartbeat.ServerMark
 import snd.komelia.ui.heartbeat.ServerIssue
+import snd.komelia.ui.heartbeat.folderMarks
 import snd.komelia.ui.heartbeat.serverMark
 import snd.komelia.ui.heartbeat.serverMarks
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -64,6 +65,11 @@ import snd.komga.client.sse.KomgaEvent.LibraryDeleted
 import snd.komga.client.sse.KomgaEvent.ReadListDeleted
 import snd.komga.client.sse.KomgaEvent.SeriesDeleted
 import snd.komga.client.sse.KomgaEvent.TaskQueueStatus
+import snd.komelia.offline.local.LocalFolderWatch
+import snd.komelia.offline.book.model.OfflineBook
+import snd.komelia.offline.sync.MissingDownloads
+import snd.komelia.ui.heartbeat.MissingDownload
+import snd.komelia.ui.heartbeat.MissingDownloadsState
 import snd.komelia.offline.server.SavedServers
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.offline.server.ServerConnection
@@ -119,7 +125,22 @@ class MainScreenViewModel(
     private val librariesWithDownloads: suspend () -> Set<KomgaLibraryId> = { emptySet() },
     /** fork: asks the server in the background when the app opened with what it remembered from the last time */
     private val rememberedSignInCheck: RememberedSignInCheck? = null,
+    /** fork (11 Dec): tells which folders on the device can't be found */
+    private val folderWatch: LocalFolderWatch? = null,
+    /** fork (12 Dec): downloaded books whose file is gone, and what the dialog says of one */
+    missingDownloads: MissingDownloads? = null,
+    missingDownloadDetails: suspend (OfflineBook) -> MissingDownload = { MissingDownload(it, it.name, "") },
 ) : ScreenModel {
+    /** The dialog for downloaded books that can't be found, opened from the bud's card. */
+    val missingDownloads: MissingDownloadsState? = if (missingDownloads == null) null else MissingDownloadsState(
+        downloads = missingDownloads,
+        details = missingDownloadDetails,
+        downloadAgain = { taskEmitter?.downloadBook(it) },
+        lookAgain = { folderWatch?.wake() },
+        notifications = appNotifications,
+        scope = screenModelScope,
+    )
+
     /** fork (several servers, step 1): the address of the server shown, and its name and colour if it has them. */
     val serverUrl: StateFlow<String> = serverUrl.stateIn(screenModelScope, SharingStarted.Eagerly, "")
     val currentServer: StateFlow<OfflineMediaServer?> =
@@ -161,8 +182,9 @@ class MainScreenViewModel(
         root.replaceAll(LoginScreen(addingServer = true, signInTo = server))
     }
 
-    /** "Try again" on the bar: every server is asked now. */
+    /** "Try again" on the bar: every server is asked now, and missing folders are looked for. */
     val askServersAgain: () -> Unit = {
+        folderWatch?.wake()
         serverConnections?.wake()
         serverHeartbeat?.wake()
     }
@@ -189,7 +211,7 @@ class MainScreenViewModel(
         }
     }.stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
 
-    /** fork: the bud's marks, one per server with something going on (see [serverMarks]). */
+    /** fork: the bud's marks, one per server with something going on (see [serverMarks]) or folder missing. */
     val serverMarks: StateFlow<List<ServerMark>> = combine(
         this.serverUrl,
         serverHeartbeat?.state ?: flowOf(null),
@@ -203,6 +225,7 @@ class MainScreenViewModel(
     ) { shown, state, (others, slow, unsure), saved, offline ->
         serverMarks(shown, state, others, saved, offline, slow, unsure)
     }
+        .combine(folderWatch?.troubles ?: flowOf(emptyList())) { servers, folders -> servers + folderMarks(folders) }
         .distinctUntilChanged()
         .stateIn(screenModelScope, SharingStarted.Eagerly, emptyList())
 
