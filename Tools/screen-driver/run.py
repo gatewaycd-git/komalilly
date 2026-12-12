@@ -129,7 +129,7 @@ def run_test(job, device, given, trouble=None):
         if trouble: raise trouble
         t.run_from(job.first)
     part(all_steps)
-    device.due = None    # the rest isn't measured
+    device.due, device.in_steps = None, False    # the rest isn't measured, and done in any case
     # where to start it again: the first check that didn't pass, or how far it came
     result['step'] = next((c['step'] for c in result['checks'] if c['result'] != 'PASS'), t.at)
     with device.unstoppable():

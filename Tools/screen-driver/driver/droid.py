@@ -17,6 +17,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from .ear import Ear
+
 
 def find_adb():
     """adb: from ADB, the PATH, or the Android SDK."""
@@ -160,6 +162,8 @@ class Dev:
         self.turn_back()
         self.made = None    # see size()
         self.reader = fast_reader(serial)
+        self.ear = Ear(serial, pkg)
+        self.ear.pids.update(self.sh(f'pidof {pkg}').split())    # it may be running already
         self.sh('input keyevent KEYCODE_WAKEUP'); self.sh('wm dismiss-keyguard')
 
     # --- the device
@@ -169,10 +173,37 @@ class Dev:
         """Says that this is getting on: run.py starts a device again that says nothing for minutes. A step that does
         this and that and never comes to an end is stopped here."""
         Path(self.out, 'alive').touch()
+        if self.in_steps: self.hear()
         if self.step_ends and time.time() > self.step_ends:
             self.step_ends = None
             self.stop('this step took too long')
         if self.due and time.time() > self.due: self.check_up()
+
+    # --- what the device's log says meanwhile
+    in_steps = False    # in a test's own steps, which end at once when there is no point in going on
+    ear = None
+
+    def hear(self):
+        """Ends the step as soon as the log says that nothing more can come of it."""
+        if self.ear.crashed: why = f'the app crashed or hangs: {self.ear.crashed[0]}'
+        elif self.ear.jammed: why = f'the device was too slow to tell, it jammed: {self.ear.jammed}'
+        elif self.ear.ended and self.meant_to_run:
+            said, self.ear.ended = self.ear.ended, ''
+            self.in_steps = False    # not again from in here
+            running = self.sh(f'pidof {self.pkg}').strip()
+            self.in_steps = True
+            if running: return    # it was started again since, by the test or by Android
+            why = f'the app is not running any more: {said}'
+        else: return
+        self.in_steps = False
+        raise Stuck(why)
+
+    def complaints(self):
+        """What the app's log complained of since the step it is in began, in a few words."""
+        said = self.ear.since(self.began)[-3:] if self.ear else []
+        return f"; the app's log meanwhile: {' | '.join(said)}" if said else ''
+
+    began = 0
 
     # --- a step that takes longer than it mostly does
     due = None    # when the step it is in is late, and looked into
@@ -188,7 +219,7 @@ class Dev:
         """The step is late. It needn't wait to its end when the app is gone or the device is in no state to be tested."""
         self.due = None    # not again from in here
         since = time.time() - self.began
-        print(f'    late: {since:.0f} s' + (f', mostly {self.usual:.0f} s' if self.usual is not None else '') + '; looked into')
+        print(f'    late: {since:.0f} s' + (f', mostly {self.usual:.0f} s' if self.usual is not None else '') + '; looked into' + self.complaints())
         if self.crashes(): raise Stuck('the app crashed or hangs')    # "the app did not crash" says the rest
         if self.meant_to_run and not self.sh(f'pidof {self.pkg}').strip(): raise Stuck('the app is not running any more')
         took = []
@@ -479,6 +510,8 @@ class Dev:
     def begin(self):
         """Before each test."""
         self.adb('logcat', '-c')
+        self.ear.clear()
+        self.in_steps = True
         self.boot = self.boot_id()
 
     boot = ''    # tells one start of the device from another
@@ -501,7 +534,7 @@ class Dev:
         """result: PASS; FAIL, the app did wrong; STUCK, the test could not get on, which says nothing of the app."""
         lost = '' if result == 'PASS' else self.lost()
         if lost and result == 'FAIL': raise Stuck(lost)
-        why = lost or why
+        why = lost or why + ('' if result == 'PASS' else self.complaints())
         step, test = (self.test.at, self.test.name) if self.test else (0, 'check')
         words = re.sub(r'\W+', '-', name)[:50].strip('-')
         picture = picture or self.shot(f"{re.sub(r'[^-.A-Za-z0-9]+', '-', test).strip('-')}-{step:02}-{'' if result == 'PASS' else result + '-'}{words}")
@@ -513,4 +546,5 @@ class Dev:
     def crashes(self):
         """What the device's log says of the app crashing, hanging, or ending in native code, since the test began."""
         app = re.escape(self.pkg)
-        return re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d'))
+        found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d'))
+        return found or list(self.ear.crashed)    # the device's own log is short: a busy one has pushed it out

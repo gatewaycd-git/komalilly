@@ -144,6 +144,11 @@ the test ends there, and doesn't wait for what can't come; when a look at the sc
 beyond its usual time, the device is started again and does the test once more, and what comes of that counts. Each such look
 is in the device's log, as `late: 41 s, mostly 12 s; looked into`.
 
+**Listening to the log.** While a test runs the driver also follows the device's own log, so it needn't wait to find out: when
+the app crashes, hangs or is ended, the step stops there, within about five seconds; when Android's own parts jam (its screen
+bars, or its watchdog), the device is started again and does the test once more. What other apps say is left out. A check that
+didn't pass also tells what the app complained of since its step began (`the app's log meanwhile: ...`).
+
 A test that failed on two devices and has no fix yet goes to the end on the others: what may well pass comes first.
 It is still done there, as it says whether only some devices have the fault.
 

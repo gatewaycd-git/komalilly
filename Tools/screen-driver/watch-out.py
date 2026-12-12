@@ -93,7 +93,7 @@ class Run:
 
     def items(self):
         """The to-do list, with what an older run doesn't write in it: what has to pass again."""
-        if not self.second: return self.todo
+        if not self.second: return [{**x, 'over': True} for x in self.todo] if self.result else self.todo
         # a check that passed in a test that did not has to pass again with it
         of = lambda test, d: self.owed.get(d, {}).get(test) or bool(self.open.get((test, d))) * 1
         left = lambda x: {d: n for d in x['open'] + x['done'] if (n := of(x['test'], d))}
@@ -113,7 +113,9 @@ class Run:
             self.began, self.devices, self.tests = line['at'], list(line['devices']), line['tests']
             self.its = line.get('of') or {}
             self.tells = line.get('owes', False)
-        elif line.get('event') == 'done': self.ended, self.result = line['at'], line['result']
+        elif line.get('event') == 'done':
+            self.ended, self.result = line['at'], line['result']
+            if self.second: self.second, self.owed = False, {}    # only worked out here: the run was not going to do it
         elif line.get('event') == 'begins':
             self.ends[line['test'], line['device']] = 'running'
             self.steps[line['test']] = line['steps']
@@ -351,7 +353,7 @@ class View:
             line += paint(f" · the run before ({', '.join(tests)}): ", 'grey') + paint(said, colour_before)
         if run.cut_off(): line = paint('The run has ended before its time. ', 'red') + paint('python run.py --again', 'bold') + ' goes on from here'
         elif run.notes: line += ' · ' + paint(run.notes[-1], 'yellow')
-        bar = meter(1 if run.result == 'PASSED' else share, max(20, wide - 4 - length(counts) - 2), *run.stand(1 if run.result == 'PASSED' else share))
+        bar = meter(share, max(20, wide - 4 - length(counts) - 2), *run.stand(share))    # the devices' own bars, taken together
         return box(f'screen driver · run of {run.began[:5]}', [line, bar + '  ' + counts], wide, 4,
                    paint(('held · ' if self.held else '') + (state if run.cut_off() else f'{state} · {lasted(run.secs())}'), colour))
 

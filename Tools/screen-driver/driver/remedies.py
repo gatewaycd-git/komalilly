@@ -135,7 +135,8 @@ def boxes(item):
 
 def words(item):
     """tablet: says that the folder is missing (missing-folder 4) → restart the device"""
-    what = 'done' if through(item) else 'fixed, waits to be done again' if waits(item) else item['what'] if item['open'] else 'passes, will be checked again'
+    if item.get('over') and not item['open'] and not through(item): what = 'passes, but the run ended before it was checked again'    # see watch-out.py
+    else: what = 'done' if through(item) else 'fixed, waits to be done again' if waits(item) else item['what'] if item['open'] else 'passes, will be checked again'
     return f"{', '.join(item['open'] or item['done'])}: {item['check']} ({item['test']} {item['step']}) → {what}"
 
 
