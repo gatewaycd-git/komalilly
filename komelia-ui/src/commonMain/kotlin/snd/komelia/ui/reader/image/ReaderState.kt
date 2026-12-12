@@ -9,7 +9,9 @@ import io.ktor.http.HttpStatusCode.Companion.NotFound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlin.coroutines.cancellation.CancellationException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -127,6 +129,17 @@ class ReaderState(
      * still easy on the server and at most a page more downloaded than read when you stop.
      */
     fun preloadAhead(): Int = if (preloadDownloaded.value && isLocalCopy.value) 4 else 2
+
+    /**
+     * fork: how many pages (or spreads) ahead to fetch, whether drawn already or not: two more than [preloadAhead]
+     * when streaming, so that quick turns seldom meet a page still on its way. A fetched page that isn't drawn takes
+     * next to no memory. Not on mobile data, where pages never read could cost money.
+     */
+    fun fetchAhead(): Int = if (isLocalCopy.value || isMetered()) preloadAhead() else preloadAhead() + 2
+
+    /** fork: whether the connection is one to go easy on (mobile data); set by the reader screen. */
+    var isMetered: () -> Boolean = { false }
+
     val pixelDensity = MutableStateFlow<Density?>(null)
 
     suspend fun initialize(bookId: KomgaBookId) {
@@ -151,32 +164,24 @@ class ReaderState(
             if (currentBooksState == null) state.value = LoadState.Loading
             isLocalCopy.value = bookApi.isContentLocal(bookId)
             isLocalCopyKnown.value = true
-            val newBook = bookApi.getOne(bookId)
-
-            val bookPages = loadBookPages(newBook.id)
-
-            val prevBook = getPreviousBook(bookId)
-            val prevBookPages = if (prevBook != null) loadBookPages(prevBook.id) else emptyList()
-            val nextBook = getNextBook(bookId)
-            val nextBookPages = if (nextBook != null) loadBookPages(nextBook.id) else emptyList()
-
+            val opened = lookUp(bookId)
             booksState.value = BookState(
-                currentBook = newBook,
-                currentBookPages = bookPages,
-                previousBook = prevBook,
-                previousBookPages = prevBookPages,
-                nextBook = nextBook,
-                nextBookPages = nextBookPages
+                currentBook = opened.book,
+                currentBookPages = opened.pages,
+                previousBook = opened.previous?.first,
+                previousBookPages = opened.previous?.second.orEmpty(),
+                nextBook = opened.next?.first,
+                nextBookPages = opened.next?.second.orEmpty()
             )
 
-            val bookProgress = newBook.readProgress
+            val bookProgress = opened.book.readProgress
             readProgressPage.value = when {
                 bookProgress == null || bookProgress.completed -> 1
                 else -> bookProgress.page
             }
             currentBookId.value = bookId
 
-            val currentSeries = seriesApi.getOneSeries(newBook.seriesId)
+            val currentSeries = opened.series
             series.value = currentSeries
             readerType.value = when (currentSeries.metadata.readingDirection) {
                 KomgaReadingDirection.LEFT_TO_RIGHT -> ReaderType.PAGED
@@ -188,6 +193,27 @@ class ReaderState(
             state.value = LoadState.Success(Unit)
         }.onFailure { state.value = LoadState.Error(it) }
 
+    }
+
+    private class OpenedBook(
+        val book: KomeliaBook,
+        val pages: List<PageMetadata>,
+        val previous: Pair<KomeliaBook, List<PageMetadata>>?,
+        val next: Pair<KomeliaBook, List<PageMetadata>>?,
+        val series: KomeliaSeries,
+    )
+
+    /**
+     * fork: what the reader needs to know before the first page is asked for, all looked up at once. They used to be
+     * seven requests one after the other, each waiting for the server in turn: half a second and more away from home.
+     */
+    private suspend fun lookUp(bookId: KomgaBookId): OpenedBook = coroutineScope {
+        val book = async { bookApi.getOne(bookId) }
+        val pages = async { loadBookPages(bookId) }
+        val previous = async { getPreviousBook(bookId)?.let { it to loadBookPages(it.id) } }
+        val next = async { getNextBook(bookId)?.let { it to loadBookPages(it.id) } }
+        val series = async { seriesApi.getOneSeries(book.await().seriesId) }
+        OpenedBook(book.await(), pages.await(), previous.await(), next.await(), series.await())
     }
 
     private suspend fun loadBookPages(bookId: KomgaBookId): List<PageMetadata> {

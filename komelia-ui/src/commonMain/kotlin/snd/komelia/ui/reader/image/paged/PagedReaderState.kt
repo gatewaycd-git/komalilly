@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import snd.komelia.AppNotifications
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.ReaderImage.PageId
@@ -52,6 +53,9 @@ import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookSta
 import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
+
+private val DRAW_WAIT = 5.seconds
 
 private val logger =
     io.github.oshai.kotlinlogging.KotlinLogging.logger("snd.komelia.ui.reader.image.paged.PagedReaderState")
@@ -350,7 +354,13 @@ class PagedReaderState(
         // (RemoteBookApi), and the page just left was asked before the next one
         val ahead = loadRange.filter { it > loadSpreadIndex }
         val behind = loadRange.filter { it < loadSpreadIndex }
-        (ahead + behind).forEach { spreadIndex -> enqueueSpreadLoadJob(pageSpreads.value[spreadIndex]) }
+        val fetched = (ahead + behind).associateWith { fetchPages(pageSpreads.value[it]) }
+        pageLoadScope.launch {
+            awaitDrawn(currentSpreadJob.await().spread.pages)
+            fetched
+                .filterKeys { it <= loadSpreadIndex + readerState.preloadAhead() }
+                .values.forEach { drawAhead(it) }
+        }
 
         if (currentSpreadJob.isActive) {
             delay(10)
@@ -375,8 +385,8 @@ class PagedReaderState(
         val scale: ScreenScaleState
     )
 
-    private fun launchSpreadLoadJob(pagesMeta: List<PageMetadata>): Deferred<PagesLoadJob> {
-        val pages = pagesMeta.map { meta ->
+    private fun fetchPages(pagesMeta: List<PageMetadata>): List<Deferred<Page>> =
+        pagesMeta.map { meta ->
             val pageId = meta.toPageId()
             val cached = imageCache.get(pageId)
 
@@ -387,6 +397,8 @@ class PagedReaderState(
             }.also { imageCache.put(pageId, it) }
         }
 
+    private fun launchSpreadLoadJob(pagesMeta: List<PageMetadata>): Deferred<PagesLoadJob> {
+        val pages = fetchPages(pagesMeta)
         return pageLoadScope.async {
             val completed = pages.awaitAll()
             completeLoadJob(completed)
@@ -426,9 +438,24 @@ class PagedReaderState(
 
     }
 
-    @Suppress("DeferredResultUnused")
-    private fun enqueueSpreadLoadJob(pagesMeta: List<PageMetadata>) {
-        launchSpreadLoadJob(pagesMeta)
+    /**
+     * fork: gets a fetched spread ready to be turned to, one at a time and after the one on screen ([awaitDrawn]).
+     * They were all drawn at once, so on opening a book its page shared the processor with three others and took more
+     * than twice as long to appear.
+     */
+    private suspend fun drawAhead(pages: List<Deferred<Page>>) {
+        val fetched = pages.awaitAll()
+        completeLoadJob(fetched)
+        awaitDrawn(fetched)
+    }
+
+    /** Until each of [pages] is drawn or has failed; [DRAW_WAIT] at most, so a page never drawn holds up nothing. */
+    private suspend fun awaitDrawn(pages: List<Page>) {
+        withTimeoutOrNull(DRAW_WAIT) {
+            pages.mapNotNull { it.imageResult?.image }.forEach { image ->
+                combine(image.painter, image.error) { painter, error -> painter != null || error != null }.first { it }
+            }
+        }
     }
 
     private fun getMaxPageSize(pages: List<PageMetadata>, containerSize: IntSize): IntSize {
@@ -516,7 +543,7 @@ class PagedReaderState(
 
     private fun getSpreadLoadRange(spreadIndex: Int): IntRange {
         val spreads = pageSpreads.value
-        return (spreadIndex - 1).coerceAtLeast(0)..(spreadIndex + readerState.preloadAhead())
+        return (spreadIndex - 1).coerceAtLeast(0)..(spreadIndex + readerState.fetchAhead())
             .coerceAtMost(spreads.size - 1)
     }
 

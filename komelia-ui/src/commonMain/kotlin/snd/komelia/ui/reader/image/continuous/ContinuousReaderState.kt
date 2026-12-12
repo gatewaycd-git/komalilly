@@ -426,6 +426,12 @@ class ContinuousReaderState(
             }
         }
 
+        // fork: and the pages after it fetched, not drawn yet (see ReaderState.fetchAhead)
+        val pages = getPagesFor(requestPage.bookId).orEmpty()
+        for (further in 1 until readerState.fetchAhead()) {
+            pages.getOrNull(requestPage.pageNumber + further)?.let { launchImageJob(it) }
+        }
+
         return requestedPageJob.await()
     }
 

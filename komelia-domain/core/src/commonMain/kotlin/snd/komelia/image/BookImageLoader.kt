@@ -19,6 +19,8 @@ class BookImageLoader(
     private val readerImageFactory: ReaderImageFactory,
     //TODO consider non coil disk cache implementation?
     val diskCache: DiskCache?,
+    // fork: PDF books' pages drawn on the device, where the platform can
+    private val pdfPages: PdfPages? = null,
 ) {
     val fileSystem = diskCache?.fileSystem
 
@@ -57,7 +59,7 @@ class BookImageLoader(
     private suspend fun doLoad(bookId: KomgaBookId, page: Int): ImageSource {
         val pageId = ReaderImage.PageId(bookId.value, page)
         if (diskCache == null) {
-            val bytes: ByteArray = bookClient.value.getPage(bookId, page)
+            val bytes = fetchPicture(bookId, page)
             return ImageSource.MemorySource(bytes)
         }
 
@@ -67,7 +69,7 @@ class BookImageLoader(
             return ImageSource.FilePathSource(existingSnapshot)
         }
 
-        val bytes = bookClient.value.getPage(bookId, page)
+        val bytes = fetchPicture(bookId, page)
         val newSnapshot = writeToDiskCache(
             fileSystem = fileSystem,
             cacheKey = pageId.toString(),
@@ -76,6 +78,11 @@ class BookImageLoader(
 
         return newSnapshot?.let { ImageSource.FilePathSource(it) }
             ?: ImageSource.MemorySource(bytes)
+    }
+
+    private suspend fun fetchPicture(bookId: KomgaBookId, page: Int): ByteArray {
+        val fetched = bookClient.value.getPage(bookId, page)
+        return pdfPages?.pictureOf(bookId, fetched) { bookClient.value.getPage(bookId, page) } ?: fetched
     }
 
     private fun writeToDiskCache(

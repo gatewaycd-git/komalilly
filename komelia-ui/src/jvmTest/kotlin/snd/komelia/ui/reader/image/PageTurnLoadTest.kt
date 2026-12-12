@@ -1,6 +1,11 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import cafe.adriel.voyager.navigator.Navigator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -15,7 +20,10 @@ import kotlinx.coroutines.runBlocking
 import snd.komelia.AppNotifications
 import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.image.BookImageLoader
+import snd.komelia.image.ImageSource
+import snd.komelia.image.KomeliaImage
 import snd.komelia.image.KomeliaImageDecoder
+import snd.komelia.image.ReaderImage
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
@@ -112,7 +120,7 @@ class PageTurnLoadTest {
         val waited = arrived.getValue(3) - turned
         assertEquals(1, asked.getValue(3).get(), "page 3 asked for again after the turn")
         assertTrue(waited < PAGE_TAKES_MS, "waited $waited ms for a page that was more than half there")
-        // page 1 is out of range now (one behind and one ahead are kept); pages 2 and 3 go on
+        // page 1 is out of range now (one behind is kept); the others go on
         assertEquals(listOf(1), stopped.toList(), "only the page no longer wanted is stopped")
     }
 
@@ -123,14 +131,80 @@ class PageTurnLoadTest {
         )
         reader.pageSpreads.value = pages.map { listOf(it) }
         reader.onPageChange(1)
-        repeat(200) { if (asked[4] == null) delay(5) }
+        repeat(200) { if (asked[6] == null) delay(5) }
 
         reader.onPageChange(6)
         repeat(200) { if (asked[8] == null) delay(5) }
         delay(100)
 
-        // around page 2: one behind and two ahead (streaming); none of them is wanted around page 7
-        assertEquals(setOf(1, 2, 3, 4), stopped.toSet(), "the pages around page 2 stop after the jump to page 7")
+        // around page 2: one behind and four ahead (streaming); around page 7 only page 6 of them is still wanted
+        assertEquals(setOf(1, 2, 3, 4, 5), stopped.toSet(), "the pages around page 2 stop after the jump to page 7")
+    }
+
+    @Test
+    fun `on mobile data only two pages ahead are fetched`() = runBlocking {
+        readerState.isMetered = { true }
+        val reader = PagedReaderState(
+            scope, settings, AppNotifications(), readerState, loader, MutableSharedFlow(), ScreenScaleState(),
+        )
+        reader.pageSpreads.value = pages.map { listOf(it) }
+        reader.onPageChange(1)
+        repeat(200) { if (asked[4] == null) delay(5) }
+        delay(100)
+
+        assertEquals(setOf(1, 2, 3, 4), asked.keys.toSet())
+    }
+
+    /** A page asked to be drawn joins [drawing]; it is drawn when the test says so. */
+    private class FakePage(
+        override val pageId: ReaderImage.PageId,
+        private val drawing: MutableCollection<Int>,
+    ) : ReaderImage {
+        override val originalSize = MutableStateFlow<IntSize?>(IntSize(100, 150))
+        override val displaySize = MutableStateFlow<IntSize?>(null)
+        override val currentSize = MutableStateFlow<IntSize?>(null)
+        override val painter = MutableStateFlow<Painter?>(null)
+        override val error = MutableStateFlow<Throwable?>(null)
+        override fun requestUpdate(maxDisplaySize: IntSize, zoomFactor: Float, visibleDisplaySize: IntRect) {
+            if (pageId.pageNumber !in drawing) drawing += pageId.pageNumber
+        }
+
+        override suspend fun getOriginalImageSize() = Result.success(IntSize(100, 150))
+        override suspend fun getOriginalImage(): Result<KomeliaImage> = Result.failure(IllegalStateException())
+        override fun close() = Unit
+    }
+
+    @Test
+    fun `the page on screen is drawn before the pages ahead, and those one at a time`() = runBlocking {
+        val drawing = ConcurrentLinkedQueue<Int>()
+        val images = ConcurrentHashMap<Int, FakePage>()
+        val factory = object : ReaderImageFactory {
+            override suspend fun getImage(imageSource: ImageSource, pageId: ReaderImage.PageId): ReaderImage =
+                FakePage(pageId, drawing).also { images[pageId.pageNumber] = it }
+        }
+        val screen = ScreenScaleState().apply { setAreaSize(IntSize(1000, 1500)) }
+        val reader = PagedReaderState(
+            scope, settings, AppNotifications(), readerState,
+            BookImageLoader(MutableStateFlow(bookApi), fake<KomeliaImageDecoder>(), factory, diskCache = null),
+            MutableSharedFlow(), screen,
+        )
+        suspend fun drawingIs(vararg pages: Int) {
+            repeat(200) { if (drawing.size < pages.size) delay(10) }
+            delay(150)
+            assertEquals(pages.toList(), drawing.toList())
+        }
+        reader.pageSpreads.value = pages.map { listOf(it) }
+        reader.onPageChange(1)
+
+        drawingIs(2)
+        images.getValue(2).painter.value = ColorPainter(Color.Black)
+        drawingIs(2, 3)
+        // one that can't be drawn doesn't hold up the next
+        images.getValue(3).error.value = IllegalStateException("damaged")
+        drawingIs(2, 3, 4)
+        images.getValue(4).painter.value = ColorPainter(Color.Black)
+        // then the one behind; pages 5 and 6 are only fetched
+        drawingIs(2, 3, 4, 1)
     }
 
     private companion object {

@@ -5,6 +5,17 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Pages from Komga come much faster, PDF books' most of all** (`PdfPages`, `AndroidPdfPageDrawer`,
+  `PagedReaderState`, `ContinuousReaderState`, `ReaderState`; tests `PdfPagesTest`, `PageTurnLoadTest`).
+  - Android: a PDF book's page is asked of Komga as it is and drawn on the device. Komga took about 1.6 s to draw one
+    on a home server, and needed a lot of memory for it; handing it over takes 0.1 to 0.3 s, drawing it on the TCL
+    tablet about 0.4 s. A page that can't be drawn on the device is asked for again as a picture, and so are that
+    book's other pages until the app is started again.
+  - The page on screen is drawn first, then the ones ahead, one at a time. They were all drawn at once, so on opening a
+    book its page took more than twice as long (1.5 s instead of 0.7 s).
+  - Streaming fetches 4 pages ahead and draws 2 of them (on mobile data 2, as before).
+  - Opening a book looks up the book, its pages, its neighbours and its series at once, not one after the other.
+  - On the TCL tablet: the last of eight quick turns is on screen after 0.7 s instead of 4.4 s.
 - **Covers load much faster, and opening Browse no longer freezes** (`CoverDecoding`, `CoilAwareDecoder`, test
   `CoverDecodingTest`). Every cover on the screen used to be decoded at once by vips, which kept all of the app's
   background threads busy; the screen waits for those same threads to load its texts and icons, so opening Browse often

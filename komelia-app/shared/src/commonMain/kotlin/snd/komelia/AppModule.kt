@@ -73,6 +73,7 @@ import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaImageDecoder
 import snd.komelia.image.KomeliaPanelDetector
 import snd.komelia.image.KomeliaUpscaler
+import snd.komelia.image.PdfPages
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.coil.CoilAwareDecoder
 import snd.komelia.image.coil.CoilDecoder
@@ -578,6 +579,9 @@ abstract class AppModule {
      * server check timed out: a connection the network dropped without a word looks fine, and requests on it hang.
      */
     protected open fun dropIdleConnections() {}
+
+    /** fork: draws PDF books' pages on the device; null where Komga draws them */
+    protected open val pdfPages: PdfPages? = null
     protected open suspend fun beforeInit() = Unit
     protected open suspend fun afterInit(dependencies: DependencyContainer) = Unit
 
@@ -683,7 +687,8 @@ abstract class AppModule {
             bookClient = bookApi,
             readerImageFactory = imageFactory,
             imageDecoder = imageDecoder,
-            diskCache = diskCache
+            diskCache = diskCache,
+            pdfPages = pdfPages,
         )
     }
 

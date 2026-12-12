@@ -69,10 +69,12 @@ import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.fonts.fontsDirectory
 import snd.komelia.http.APP_USER_AGENT
 import snd.komelia.image.AndroidPanelDetector
+import snd.komelia.image.AndroidPdfPageDrawer
 import snd.komelia.image.AndroidReaderImageFactory
 import snd.komelia.image.KomeliaImageDecoder
 import snd.komelia.image.KomeliaPanelDetector
 import snd.komelia.image.KomeliaUpscaler
+import snd.komelia.image.PdfPages
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.UpsamplingMode
 import snd.komelia.image.VipsImageDecoder
@@ -112,11 +114,26 @@ class AndroidAppModule(
 
     private val databases = KomeliaDatabase(context.filesDir.absolutePath.toString())
 
+    // fork: PDF books' pages are drawn here, not by Komga
+    override val pdfPages = PdfPages(
+        AndroidPdfPageDrawer(context.cacheDir.resolve("pdf_pages")) {
+            context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) }
+        }
+    )
+
     private val okHttpLogger = KotlinLogging.logger("http.logging")
     private val okHttpClientWithoutCache: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(0, TimeUnit.SECONDS)
         .writeTimeout(0, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.SECONDS)
+        // fork: a PDF book's page is asked for as it is, and drawn here (see PdfPages)
+        .addInterceptor { chain ->
+            val request = chain.request()
+            when (val accept = pdfPages.acceptHeader(request.url.encodedPath)) {
+                null -> chain.proceed(request)
+                else -> chain.proceed(request.newBuilder().header("Accept", accept).build())
+            }
+        }
 //        .addInterceptor(HttpLoggingInterceptor { okHttpLogger.info { it } }
 //            .setLevel(HttpLoggingInterceptor.Level.BASIC))
         .build()

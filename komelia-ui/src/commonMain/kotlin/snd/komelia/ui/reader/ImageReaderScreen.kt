@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader
 
+import snd.komelia.ui.settings.offline.downloads.rememberMeteredNetworkCheck
 import snd.komelia.ui.reader.image.common.LocalReaderIsLocalCopy
 import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.heartbeat.LocalServerAvailability
@@ -114,7 +115,9 @@ class ImageReaderScreen(
         val notifications = LocalNotifications.current
         val unavailableGuard = rememberUnavailableBookGuard()
         // moving on to the next book inside the reader gets the same newer-version check as opening one
+        val isMetered = rememberMeteredNetworkCheck()
         LaunchedEffect(vm) {
+            vm.readerState.isMetered = isMetered
             vm.readerState.beforeNextBook = { next ->
                 val outdated = outdatedCopyCheck?.findOutdatedCopy(next.id)
                 if (outdated != null && outdatedCopyPrompt.ask() == OutdatedCopyChoice.DOWNLOAD_UPDATE) {
