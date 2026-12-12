@@ -90,6 +90,19 @@ class DownloadsMoverTest {
         assertFalse(File(newFile.path + PARTIAL_DOWNLOAD_SUFFIX).exists())
     }
 
+    /** Android: one folder under two addresses ("home:Comics" is "primary:Documents/Comics"). */
+    @Test
+    fun movingToTheSameFolderUnderItsOtherAddressKeepsTheBook() {
+        val oldFile = downloadedBook("b1", "Volume 01.cbz").fileDownloadPath.file
+        val result = runBlocking {
+            val onePlace = { key: String -> key.replace(newRoot.path, oldRoot.path) }
+            DownloadsMover(libraries, series, books, servers, this, placeOf = onePlace)
+                .moveAll(PlatformFile(oldRoot), PlatformFile(newRoot))
+        }
+        assertEquals(DownloadsMover.Result(moved = 1, failed = 0), result)
+        assertTrue(oldFile.exists(), "it is the only copy")
+    }
+
     @Test
     fun sameNamedSeriesStayApart() {
         val twin = series("Saga", "ser2", library.id).also { series.items[it.id] = it }

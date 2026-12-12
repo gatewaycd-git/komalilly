@@ -7,6 +7,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.local.LocalDevice
+import snd.komelia.offline.local.LocalFolderAccess
 import snd.komelia.offline.local.LocalFolderGuard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -46,6 +47,8 @@ class DownloadsMover(
     private val onMoved: suspend (KomgaBookId) -> Unit = {},
     /** fork (6 Dec): the kept libraries in the old location, moved after the books */
     private val keptLibraries: KeptLibraries? = null,
+    /** fork (11 Dec): where a key really is (on Android one folder can have two keys) */
+    private val placeOf: (String) -> String = LocalFolderAccess()::comparablePath,
 ) {
     /** [keptMoved]/[keptFailed]: kept libraries' folders moved, or left in the old location. */
     data class Result(val moved: Int, val failed: Int, val keptMoved: Int = 0, val keptFailed: Int = 0)
@@ -141,6 +144,10 @@ class DownloadsMover(
         }
     }
 
+    /** When it can't be told, they count as the same: an old copy left behind is better than a book lost. */
+    private fun isSamePlace(old: PlatformFile, new: PlatformFile): Boolean =
+        runCatching { placeOf(old.locationKey()) == placeOf(new.locationKey()) }.getOrDefault(true)
+
     /** Copies one book into [to], points the book at the copy and removes the old file; false when it failed. */
     private suspend fun moveOne(item: MoveItem, to: PlatformFile, oldFiles: BookDeleteFilesAction): Boolean {
         val book = item.book
@@ -152,10 +159,11 @@ class DownloadsMover(
             logger.warn(it) { "Can't prepare ${book.url} in the new location" }
             return false
         }
+        val newFile: PlatformFile
         try {
             book.fileDownloadPath.openForReading().buffered().use { source -> source.transferTo(target.sink) }
             target.sink.close()
-            val newFile = target.commit()
+            newFile = target.commit()
             bookRepository.save(book.copy(fileDownloadPath = newFile))
         } catch (e: Exception) {
             // cancelled (e.g. the app closing) is not a failed book: stop moving
@@ -165,7 +173,10 @@ class DownloadsMover(
             runCatching { target.discard() }
             return false
         }
-        runCatching { oldFiles.execute(book.fileDownloadPath) }
+        // the "new" place is the old one under its other address: the book was written over itself, and removing the
+        // old copy would remove the only one
+        if (isSamePlace(book.fileDownloadPath, newFile)) logger.info { "${book.url} was already in the new location" }
+        else runCatching { oldFiles.execute(book.fileDownloadPath) }
             .onFailure { logger.warn(it) { "Moved ${book.url}, but the old copy couldn't be removed" } }
         runCatching { onMoved(book.id) }
             .onFailure { logger.warn(it) { "Moved ${book.url}, but its metadata file couldn't be written" } }

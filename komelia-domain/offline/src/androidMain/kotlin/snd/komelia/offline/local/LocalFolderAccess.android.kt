@@ -149,12 +149,12 @@ actual class LocalFolderAccess actual constructor() {
         if (!isContent(key)) return File(key).absoluteFile.normalize().path
         val uri = Uri.parse(key)
         // external storage document ids are "volume:path/inside"
-        return "${uri.authority}/${documentIdOf(uri).replace(':', '/')}"
+        return "${uri.authority}/${plainDocumentId(documentIdOf(uri)).replace(':', '/')}"
     }
 
     actual fun displayPath(key: String): String {
         if (!isContent(key)) return appStoragePath(key) ?: File(key).absolutePath
-        val id = documentIdOf(Uri.parse(key))
+        val id = plainDocumentId(documentIdOf(Uri.parse(key)))
         val volume = id.substringBefore(':')
         val parts = id.substringAfter(':', "").split('/').filter { it.isNotEmpty() }
         val place = if (volume == "primary") "Internal storage" else "SD card or USB drive"

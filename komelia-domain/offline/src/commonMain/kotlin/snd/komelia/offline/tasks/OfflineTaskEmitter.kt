@@ -126,7 +126,7 @@ class OfflineTaskEmitter(
     ) {
         if (libraryId != null && localLibraryRepository?.find(libraryId) != null) return
         // fork: checked here too, while the library is still known (removing a local library forgets its folder)
-        if (LocalFolderGuard.isInside(file.locationKey(), localLibraryRepository.allLocalFolders())) return
+        if (LocalFolderGuard.isProtected(file.locationKey(), localLibraryRepository.allLocalFolders())) return
         submitTask(
             TaskEntry(
                 priority = priority,

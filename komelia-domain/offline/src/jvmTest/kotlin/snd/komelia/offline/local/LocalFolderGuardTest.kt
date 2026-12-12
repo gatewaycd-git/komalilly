@@ -54,4 +54,32 @@ class LocalFolderGuardTest {
         assertFalse(LocalFolderGuard.isInside("/books/Comics/x.cbz", listOf()))
         assertFalse(LocalFolderGuard.isInside("/books/Comics/x.cbz", ""))
     }
+
+    /** As Android's `comparablePath`: the document id behind either kind of URI. */
+    private fun placeOf(uri: String): String {
+        val id = uri.substringAfter("/document/", uri.substringAfter("/tree/"))
+        return plainDocumentId(id.replace("%3A", ":").replace("%2F", "/").replace("%20", " ")).replace(':', '/')
+    }
+
+    private val storage = "content://com.android.externalstorage.documents/tree"
+
+    @Test
+    fun oneFolderPickedInTwoWaysOverlapsItself() {
+        val shortcut = placeOf("$storage/home%3AComics")
+        assertTrue(LocalFolderGuard.isInside(shortcut, placeOf("$storage/primary%3ADocuments%2FComics")))
+        assertTrue(LocalFolderGuard.isInside(shortcut, placeOf("$storage/primary%3ADocuments")))
+        assertTrue(LocalFolderGuard.isInside(shortcut, placeOf("$storage/primary%3A")))
+        assertFalse(LocalFolderGuard.isInside(shortcut, placeOf("$storage/primary%3AComics")))
+    }
+
+    @Test
+    fun theUsersFileIsProtectedWhicheverAddressItIsReachedBy() {
+        val library = listOf("$storage/home%3AComics")
+        fun file(id: String, tree: String) = "$storage/$tree/document/$id"
+        val mine = file("primary%3ADocuments%2FComics%2FBone%2001.cbz", tree = "primary%3ADocuments")
+        assertFalse(LocalFolderGuard.isInside(mine, library), "the addresses alone don't show it")
+        assertTrue(LocalFolderGuard.isProtected(mine, library, ::placeOf))
+        val download = file("primary%3ADocuments%2FKomalilly%2FBone%2001.cbz", tree = "primary%3ADocuments")
+        assertFalse(LocalFolderGuard.isProtected(download, library, ::placeOf))
+    }
 }

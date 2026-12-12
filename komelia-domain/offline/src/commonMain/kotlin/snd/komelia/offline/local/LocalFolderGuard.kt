@@ -15,6 +15,22 @@ object LocalFolderGuard {
     fun isInside(fileKey: String, localFolders: Collection<String>): Boolean =
         localFolders.any { folder -> isInside(fileKey, folder) }
 
+    /**
+     * fork (11 Dec): whether a file is one of the user's own, for anything about to delete it. On Android the same
+     * place can have two keys that look nothing alike (two picked folders, one inside the other; or the Documents
+     * shortcut, see [plainDocumentId]), so the places themselves are compared too ([placeOf]). A key whose place
+     * can't be read is compared as it is.
+     */
+    fun isProtected(
+        fileKey: String,
+        localFolders: Collection<String>,
+        placeOf: (String) -> String = LocalFolderAccess()::comparablePath,
+    ): Boolean {
+        if (isInside(fileKey, localFolders)) return true
+        fun place(key: String) = runCatching { placeOf(key) }.getOrDefault(key)
+        return isInside(place(fileKey), localFolders.map(::place))
+    }
+
     fun isInside(fileKey: String, folder: String): Boolean {
         val root = folder.trimEnd('/', '\\')
         // a boundary has to follow the folder, so "/books/Comics" doesn't claim "/books/Comics2/x.cbz"
