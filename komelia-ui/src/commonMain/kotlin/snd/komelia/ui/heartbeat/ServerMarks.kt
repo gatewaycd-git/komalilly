@@ -33,12 +33,6 @@ data class ServerMark(
     val shown: Boolean = false,
 ) {
     val decided: Boolean get() = issue != ServerIssue.RETRYING
-
-    /**
-     * Its part of the bud's ring breathes: still being asked, or slow (the user, 10 Dec: on the button a slow server
-     * is just its colour and some breathing, no icon and no ping).
-     */
-    val breathes: Boolean get() = issue == ServerIssue.RETRYING || issue == ServerIssue.SLOW
 }
 
 /**
@@ -54,6 +48,8 @@ fun serverMarks(
     offline: Boolean,
     /** fork (10 Dec): the other servers that answer slowly (see `ServerConnections.slowServers`). */
     slowOthers: Set<String> = emptySet(),
+    /** fork (11 Dec): the other servers that missed an answer, not confirmed yet: undecided, like the one shown. */
+    unsureOthers: Set<String> = emptySet(),
 ): List<ServerMark> {
     if (offline) return emptyList()
     fun mark(url: String, issue: ServerIssue, shown: Boolean = false) = serverMark(url, issue, saved, shown)
@@ -68,7 +64,7 @@ fun serverMarks(
         }
     }
     val shownMark = shownIssue?.takeIf { shownUrl.isNotBlank() }?.let { mark(shownUrl, it, shown = true) }
-    val otherMarks = others.filterKeys { it != shownUrl }.mapNotNull { (url, trouble) ->
+    val otherMarks = (others - unsureOthers).filterKeys { it != shownUrl }.mapNotNull { (url, trouble) ->
         when (trouble) {
             ServerConnection.Trouble.NOT_ANSWERING -> mark(url, ServerIssue.UNREACHABLE)
             ServerConnection.Trouble.SIGN_IN_AGAIN -> mark(url, ServerIssue.SIGN_IN)
@@ -76,9 +72,10 @@ fun serverMarks(
             ServerConnection.Trouble.GETTING_ITS_LIST -> null
         }
     }
-    val troubled = otherMarks.map { it.url }.toSet() + shownUrl
+    val unsureMarks = (unsureOthers - shownUrl).map { mark(it, ServerIssue.RETRYING) }
+    val troubled = (otherMarks + unsureMarks).map { it.url }.toSet() + shownUrl
     val slowMarks = (slowOthers - troubled).map { mark(it, ServerIssue.SLOW) }
-    val all = listOfNotNull(shownMark) + otherMarks + slowMarks
+    val all = listOfNotNull(shownMark) + otherMarks + unsureMarks + slowMarks
     return all.sortedWith(compareBy({ it.name.lowercase() }, { it.url }))
 }
 

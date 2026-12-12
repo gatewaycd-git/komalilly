@@ -124,6 +124,15 @@ class ServerConnections(
         }
     }.distinctUntilChanged()
 
+    /** fork (11 Dec): the servers not shown that missed an answer, unconfirmed (see [ServerConnection.unsure]). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val unsureServers: Flow<Set<String>> = connections.flatMapLatest { all ->
+        if (all.isEmpty()) flowOf(emptySet())
+        else combine(all.values.map { connection -> connection.unsure.map { connection.url to it } }) { pairs ->
+            pairs.filter { it.second }.map { it.first }.toSet()
+        }
+    }.distinctUntilChanged()
+
     /** The connection that takes care of a book: its server's, when signed in there; otherwise the one shown. */
     /** See [ServerConnection.answersNow]; null when the book is on the server shown, which the app watches itself. */
     suspend fun otherAnswersNow(id: KomgaBookId): Boolean? {

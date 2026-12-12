@@ -62,9 +62,12 @@ private val logger = KotlinLogging.logger("snd.komelia.offline.server.ServerConn
 data class ConnectionTimings(
     /** While it answers. */
     val whileUp: Duration = 60.seconds,
-    /** After one missed answer, and the first wait while it's down; doubled each time up to [whileDownAtMost]. */
+    /**
+     * After one missed answer, and the first wait while it's down; doubled each time up to [whileDownAtMost]. No
+     * longer than while it answers: at 5 minutes the bud went on saying it can't be reached long after it was back.
+     */
     val whileDown: Duration = 15.seconds,
-    val whileDownAtMost: Duration = 5.minutes,
+    val whileDownAtMost: Duration = 60.seconds,
     /** While its sign-in is no longer accepted (or it's another address of a server already connected). */
     val whileRefused: Duration = 15.minutes,
     val answerWithin: Duration = 10.seconds,
@@ -162,6 +165,12 @@ class ServerConnection(
         shown != url && slow && status == Status.ONLINE
     }.distinctUntilChanged()
 
+    /** fork (11 Dec): it missed an answer, which may be a short miss ([MissedAnswers]); only while it isn't shown. */
+    private val missedAnswers = MissedAnswers(confirmedAfter = timings.whileDown)
+    val unsure: Flow<Boolean> = combine(shownUrl, missedAnswers.unsure) { shown, unsure ->
+        shown != url && unsure
+    }.distinctUntilChanged()
+
     val trouble: Flow<Trouble?> = flow {
         emitAll(
             combine(shownUrl, status, copySync.progress) { shown, status, copying ->
@@ -184,6 +193,7 @@ class ServerConnection(
             combine(shownUrl, isOffline) { shown, offline -> (shown == url) to offline }
                 .distinctUntilChanged()
                 .collectLatest { (shown, offline) ->
+                    missedAnswers.forget()
                     when {
                         shown -> followTheApp()
                         offline -> setUser(null, Status.OFFLINE)
@@ -209,6 +219,7 @@ class ServerConnection(
         if (isOffline.value) return false
         val answers = ask() != Answer.None
         if (!answers && !isShown) {
+            missedAnswers.missed()
             setUser(null, Status.DOWN)
             wake()
         }
@@ -264,17 +275,22 @@ class ServerConnection(
             when (val answer = ask()) {
                 is Answer.SignedIn -> {
                     misses = 0
+                    missedAnswers.forget()
                     if (isConnectedElsewhere(answer.user)) setUser(null, Status.CONNECTED_ELSEWHERE)
                     else setUser(answer.user, Status.ONLINE)
                 }
 
                 Answer.Refused -> {
                     misses = 0
+                    missedAnswers.forget()
                     setUser(null, Status.SIGN_IN_NEEDED)
                 }
 
                 // one missed answer doesn't stop a sync that's running
-                Answer.None -> if (++misses > 1 || user.value == null) setUser(null, Status.DOWN)
+                Answer.None -> {
+                    missedAnswers.missed()
+                    if (++misses > 1 || user.value == null) setUser(null, Status.DOWN)
+                }
             }
             withTimeoutOrNull(waitFor(misses)) { wakeups.first() }
         }

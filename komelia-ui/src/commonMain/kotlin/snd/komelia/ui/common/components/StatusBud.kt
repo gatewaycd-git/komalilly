@@ -156,6 +156,16 @@ private const val PING_MILLIS = 900
 private val PING_REACH = 6.dp
 private const val PING_ALPHA = 0.7f
 
+/**
+ * The ripple going out from a ring that breathes, one with each breath as it lets go: how far and how strong (the
+ * user, 11 Dec: very subtle; a server's colour can be close to the app's own green, so colour alone is easy to miss).
+ */
+private val RIPPLE_REACH = 7.dp
+private const val RIPPLE_ALPHA = 0.45f
+
+/** How long the bud shows that a server is being asked after Try again, before it says it still can't reach it. */
+internal const val ASKING_AGAIN_MILLIS = 4_000L
+
 /** How long the message for a newly decided server stays (the user: it goes by itself, like any toast). */
 private const val MESSAGE_MILLIS = 5_000L
 
@@ -190,6 +200,14 @@ class BudStatus(
     /** The marks the message last went by: kept here, so a screen with its own message doesn't name them again. */
     internal var lastSeen: List<ServerMark> = emptyList()
 
+    /** The server asked again from the card, until its answer has had time to come: the bud breathes meanwhile. */
+    internal var askingAgain by mutableStateOf<String?>(null)
+
+    internal fun askAgain(mark: ServerMark) {
+        askingAgain = mark.url
+        tryNow()
+    }
+
     /** The message names the server the app went offline from at start-up ("showing your downloads"). */
     internal var startupMessage by mutableStateOf(false)
 }
@@ -218,10 +236,10 @@ fun currentBudStatus(): BudStatus? = LocalBudStatus.current ?: LocalRootBudStatu
 /**
  * The bud in a round button, always there with the app's status (the user, 10 Dec): at the right end of a screen's
  * title row, in the same place on every screen ([atEnd], see [BudTitleRow]); the desktop top bar has it at its own
- * right end ([besideMenu]). Breathes while something is under way ([refreshing], or a server being asked again); stands
- * still otherwise. Something wrong: its ring says so (see [drawBudRing]). Tapped, it opens the card (nothing wrong: it
- * says so); tapped again, closes it. Without a [status] (sign-in, previews) it is only there while the screen's own
- * work is under way.
+ * right end ([besideMenu]). Breathes while something is under way ([refreshing]) or a server has a problem; stands
+ * still otherwise. Once the problem is certain its ring says so too (see [drawBudRing]). Tapped, it opens the card
+ * (nothing wrong: it says so); tapped again, closes it. Without a [status] (sign-in, previews) it is only there
+ * while the screen's own work is under way.
  */
 @Composable
 fun StatusBud(
@@ -310,8 +328,11 @@ private fun BudButton(
     modifier: Modifier = Modifier,
 ) {
     val marked = if (marksShown) marks else emptyList()
-    // the bud breathes for anything going on; the ring and its ping wait out a short miss (see [lastedTrouble])
-    val underWay = refreshing || marked.any { it.breathes }
+    // the user, 11 Dec: something noticed, the bud breathes; once it is certain the ring takes the server's colour and
+    // ripples as well, whatever it is. The ring and its ping wait out a short miss (see [lastedTrouble])
+    val asking = status?.askingAgain
+    val underWay = refreshing || asking != null || marked.isNotEmpty()
+    if (status != null) SayWhenStillUnreachable(status)
     val trouble = lastedTrouble(marked)
     val breath = rememberBreath(running = underWay)
     val description = if (status == null) refreshingDescription else stringResource(Res.string.status_bud)
@@ -330,7 +351,7 @@ private fun BudButton(
                 modifier = Modifier
                     .size(BUTTON_SIZE)
                     .drawBehind {
-                        drawBudRing(base, outline, ring, troubleShown, breath.level, ping.value)
+                        drawBudRing(base, outline, ring, troubleShown, breath, ping.value)
                     }
                     .clip(CircleShape)
                     .then(
@@ -353,7 +374,8 @@ private fun BudButton(
                 )
             }
         }
-        if (status != null) StatusCard(status, trouble, expanded = status.cardOpen)
+        // the card says what is so already during the short miss the ring waits out: it said "All's well" meanwhile
+        if (status != null) StatusCard(status, marked, expanded = status.cardOpen)
     }
 }
 
@@ -413,15 +435,15 @@ private fun rememberPing(trouble: List<ServerMark>): Animatable<Float, Animation
 /**
  * The button's face and ring. Nothing wrong: a round button outlined like the library pill. Something wrong: a thicker
  * ring in the server's colour, one part for each server (up to three), and a faint wash of the first one's colour
- * inside; a part for a server still being asked breathes brighter. [shown] fades between the two; [ping] draws the
- * ping.
+ * inside; each part grows brighter with the [breath] and sends out ripples. [shown] fades between the two; [ping]
+ * draws the ping.
  */
 private fun DrawScope.drawBudRing(
     base: Color,
     outline: Color,
     ring: List<ServerMark>,
     shown: Float,
-    breath: Float,
+    breath: Breath,
     ping: Float,
 ) {
     val radius = size.minDimension / 2
@@ -442,10 +464,10 @@ private fun DrawScope.drawBudRing(
             val start = -90f + i * part + gap / 2
             val stroke = Stroke(width, cap = if (gap > 0f) StrokeCap.Round else StrokeCap.Butt)
             drawArc(colour.copy(alpha = shown), start, part - gap, false, inset, arcSize, style = stroke)
-            if (mark.breathes) {
-                val lighter = lerp(colour, Color.White, BREATH_LIGHTER)
-                drawArc(lighter.copy(alpha = shown * breath), start, part - gap, false, inset, arcSize, style = stroke)
-            }
+            val lighter = lerp(colour, Color.White, BREATH_LIGHTER)
+            val level = shown * breath.level
+            drawArc(lighter.copy(alpha = level), start, part - gap, false, inset, arcSize, style = stroke)
+            drawRipple(colour, start, part - gap, shown, breath.phase)
         }
     }
     if (first != null && ping > 0f && ping < 1f) {
@@ -454,6 +476,37 @@ private fun DrawScope.drawBudRing(
             radius = radius + PING_REACH.toPx() * ping,
             style = Stroke(RING_WIDTH.toPx() * (1f - ping) + 0.5.dp.toPx()),
         )
+    }
+}
+
+/** One ripple of a breathing ring: out from it and gone while the breath lets go ([phase] 0.5 to 1). */
+private fun DrawScope.drawRipple(colour: Color, start: Float, sweep: Float, shown: Float, phase: Float) {
+    val gone = (phase - 0.5f) * 2
+    if (gone <= 0f) return
+    val reach = RIPPLE_REACH.toPx() * gone
+    drawArc(
+        color = colour.copy(alpha = shown * RIPPLE_ALPHA * (1f - gone)),
+        startAngle = start,
+        sweepAngle = sweep,
+        useCenter = false,
+        topLeft = Offset(-reach, -reach),
+        size = Size(size.width + reach * 2, size.height + reach * 2),
+        style = Stroke(1.5.dp.toPx(), cap = if (sweep < 360f) StrokeCap.Round else StrokeCap.Butt),
+    )
+}
+
+/**
+ * fork (11 Dec): after Try again the server still doesn't answer: the message says so once more. The card just closed
+ * and nothing showed that it had been tried.
+ */
+@Composable
+private fun SayWhenStillUnreachable(status: BudStatus) {
+    val asked = status.askingAgain
+    LaunchedEffect(asked) {
+        if (asked == null) return@LaunchedEffect
+        delay(ASKING_AGAIN_MILLIS)
+        status.askingAgain = null
+        status.message = status.marks.value.filter { it.url == asked && it.issue == ServerIssue.UNREACHABLE }
     }
 }
 
@@ -520,12 +573,16 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
                     mark.issue == ServerIssue.SIGN_IN ->
                         stringResource(Res.string.status_sign_in_action) to { status.signIn(mark.url) }
 
-                    mark.issue == ServerIssue.RETRYING -> stringResource(Res.string.status_try_now) to status.tryNow
-                    mark.issue == ServerIssue.SLOW -> stringResource(Res.string.status_check_again) to status.tryNow
+                    mark.issue == ServerIssue.RETRYING ->
+                        stringResource(Res.string.status_try_now) to { status.askAgain(mark) }
+
+                    mark.issue == ServerIssue.SLOW ->
+                        stringResource(Res.string.status_check_again) to { status.askAgain(mark) }
+
                     mark.shown && canGoOffline && !showingDownloads ->
                         stringResource(Res.string.status_go_offline) to status.goOffline
 
-                    else -> stringResource(Res.string.status_try_again) to status.tryNow
+                    else -> stringResource(Res.string.status_try_again) to { status.askAgain(mark) }
                 }
                 TextButton(onClick = {
                     status.cardOpen = false

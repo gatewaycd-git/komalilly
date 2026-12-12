@@ -37,6 +37,17 @@ class ServerMarksTest {
     }
 
     @Test
+    fun anotherServerThatMissedOneAnswerIsUndecidedToo() {
+        val marks = serverMarks(
+            heather.url, HeartbeatState(), mapOf(iris.url to Trouble.NOT_ANSWERING), saved, false,
+            unsureOthers = setOf(iris.url, mint.url),
+        )
+        val expected = listOf("Iris" to ServerIssue.RETRYING, "Mint" to ServerIssue.RETRYING)
+        assertEquals(expected, marks.map { it.name to it.issue })
+        assertEquals(emptyList(), newlyUnreachable(emptyList(), marks), "no message rises for it yet")
+    }
+
+    @Test
     fun theShownServerDownIsDecided() {
         val mark = marks(HeartbeatState(serverDown = true, serverUnreachable = true)).single()
         assertEquals(ServerIssue.UNREACHABLE, mark.issue)
@@ -44,10 +55,9 @@ class ServerMarksTest {
     }
 
     @Test
-    fun aSlowServerBreathesAndIsNotAnUnreachableOne() {
+    fun aSlowServerIsNotAnUnreachableOne() {
         val mark = marks(HeartbeatState(serverReachable = true, slow = true)).single()
         assertEquals(ServerIssue.SLOW, mark.issue)
-        assertTrue(mark.breathes, "its colour breathes on the ring")
         assertEquals(emptyList(), newlyUnreachable(emptyList(), listOf(mark)), "no message rises for it")
     }
 
@@ -59,7 +69,6 @@ class ServerMarksTest {
         )
         val expected = listOf("Iris" to ServerIssue.UNREACHABLE, "Mint" to ServerIssue.SLOW)
         assertEquals(expected, marks.map { it.name to it.issue })
-        assertTrue(marks.last().breathes)
     }
 
     @Test

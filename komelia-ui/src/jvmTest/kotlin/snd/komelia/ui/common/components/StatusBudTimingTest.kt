@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
  */
 @OptIn(ExperimentalTestApi::class)
 class StatusBudTimingTest {
-    // decided, so nothing breathes: the clock only moves when the test moves it
+    // the clock only moves when the test moves it (a problem makes the bud breathe without end)
     private val down = ServerMark("http://heather:25600", "Heather", 0xFFCF9CBE, ServerIssue.UNREACHABLE)
     private val marks = MutableStateFlow(emptyList<ServerMark>())
     private val status = BudStatus(
@@ -115,6 +115,42 @@ class StatusBudTimingTest {
         assertEquals(0, budsWithMarks(), "a phone just unlocked: no colour yet, only breathing")
         after(1500)
         assertEquals(1, budsWithMarks(), "it lasted: the ring takes the server's colour")
+    }
+
+    @Test
+    fun `during a short miss the card says the server is being asked again`() = runComposeUiTest {
+        showBud()
+        after(2000)
+        marks.value = listOf(down.copy(issue = ServerIssue.RETRYING))
+        after(5000)
+        assertEquals(0, budsWithMarks(), "the ring stays calm")
+        onNodeWithContentDescription("What's happening with the servers").performClick()
+        after(500)
+        onNodeWithTag(BUD_ALL_WELL_TAG).assertDoesNotExist()
+        onNodeWithText("Heather didn't answer · asking again").assertExists()
+    }
+
+    @Test
+    fun `after Try again a server still down is named once more, one that is back isn't`() = runComposeUiTest {
+        marks.value = listOf(down)
+        showBud()
+        after(2000)
+        fun tryAgain() {
+            onNodeWithContentDescription("What's happening with the servers").performClick()
+            after(500)
+            onNodeWithText("Try again").performClick()
+        }
+        tryAgain()
+        after(ASKING_AGAIN_MILLIS / 2)
+        assertEquals(emptyList(), status.message, "not before the server has had time to answer")
+        after(ASKING_AGAIN_MILLIS)
+        assertEquals(listOf(down), status.message)
+
+        status.message = emptyList()
+        tryAgain()
+        marks.value = emptyList()
+        after(ASKING_AGAIN_MILLIS + 500)
+        assertEquals(emptyList(), status.message)
     }
 
     @Test

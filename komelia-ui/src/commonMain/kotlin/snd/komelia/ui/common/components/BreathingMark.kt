@@ -131,6 +131,7 @@ fun rememberBreath(
         if (!running || still) {
             breath.breaths = 0
             breath.level = STILL_LEVEL
+            breath.phase = 0f
             if (!running) return@LaunchedEffect
             while (true) {
                 delay(BREATH_MILLIS)

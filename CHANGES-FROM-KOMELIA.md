@@ -5,6 +5,25 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The bud's ring ripples once a problem is confirmed** (`StatusBud`, `MissedAnswers`, `ServerConnection`,
+  `ServerConnections.unsureServers`, `ServerMarks`; tests `StatusBudTimingTest`, `ServerMarksTest`,
+  `MissedAnswersTest`). The rule: a problem noticed makes the bud breathe; one confirmed also gives the outline the
+  server's colour and sends soft ripples out from it, whatever the problem is (can't reach, sign in, slow). All well
+  and offline mode stand still. Colour alone was easy to miss when a server's colour is close to the app's green.
+  Found by bringing about every status on an emulator and checking the button and its card:
+  - During the short miss the ring waits out, the card said all is well; it says the server is being asked again.
+  - Try again on a server still down closed the card and nothing else happened. The bud breathes while it asks, and
+    after 4 s the message says again that it can't be reached.
+  - A server in the background counted as down after one missed answer, and coloured the ring at once. Its first miss
+    now counts as undecided too, until it still doesn't answer 15 s later.
+  - A server in the background that was down was asked less and less often, up to every 5 minutes, so the bud went on
+    saying it can't be reached long after it was back. It's asked at least once a minute.
+- **A folder in Documents is recognised however it was picked** (`plainDocumentId`, `LocalFolderGuard.isProtected`,
+  `DownloadsMover`; tests `DocumentIdsTest`, `LocalFolderGuardTest`, `DownloadsMoverTest`). Android (8 and 9 for
+  certain) has two addresses for it, "home:Comics" and "primary:Documents/Comics", and they were taken for two places.
+  So a library around another one wasn't refused, the path was shown as on an SD card, and the check before deleting a
+  file compared addresses rather than places. Moving the downloads to the folder they were in under its other address
+  would have written each book over itself and then removed it as the old copy.
 - **Pages from Komga come much faster, PDF books' most of all** (`PdfPages`, `AndroidPdfPageDrawer`,
   `PagedReaderState`, `ContinuousReaderState`, `ReaderState`; tests `PdfPagesTest`, `PageTurnLoadTest`).
   - Android: a PDF book's page is asked of Komga as it is and drawn on the device. Komga took about 1.6 s to draw one
@@ -31,8 +50,8 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The bud is always on the top bar, in a round button** (`StatusBud`, test `StatusBudTimingTest`). It looks like
   the app's other round buttons (Download, Find details). The server marks moved into its card; the button itself says
   something is wrong with its ring: thicker and in the server's colour (one part per server, up to three), with a faint
-  wash of that colour inside. A part for a server still being asked breathes; a decided one holds still; a new issue
-  sends one soft ping out from the button. Tapped with nothing wrong, its card says "Networking is fine"; in offline
+  wash of that colour inside. A new issue sends one soft ping out from the button
+  (when it breathes and ripples: see above). Tapped with nothing wrong, its card says "Networking is fine"; in offline
   mode "Offline · showing your downloads" with Go online; with only local libraries "Local libraries only · no
   network needed". The bud is drawn optically centred in its circle.
 - **A slow server shows on the bud** (`SlowAnswers`, `ServerHeartbeat`, `ServerConnection`, `ServerMarks`). A server
@@ -325,7 +344,7 @@ automated tests, they are named. These are the changes made leading up to versio
   page. The add sheet now looks through the picked folder (as deep as books can lie, at most 1,000 folders, after the
   series count so that isn't held up) and says how many CBR files won't be available and why. When CBRs are all it
   holds, that note takes the place of "N series found": the library will have no books to read, and it can still be
-  added for when CBR support comes (1.4.0). Only reads folder listings; if the look fails the sheet is as before.
+  added for when CBR support comes (1.2.0). Only reads folder listings; if the look fails the sheet is as before.
   Checked on the phone emulator with a CBR-only folder and a mixed one.
 - **CBR books are refused for download, with a plain reason** (`RarBooks`, `BookDownloadService`,
   `BookContentExtractors`, `DownloadWorker`, `DownloadsTracker`, `DownloadsScreen`, `KeepNextDownloader`,
@@ -335,7 +354,7 @@ automated tests, they are named. These are the changes made leading up to versio
   and that they can be read streamed (a series download refuses them one by one: they make one toast); Downloads
   shows the same reason without a retry button, and Android gets no tray notification for each. Keep next
   downloaded skips CBRs like books with no file. A CBR downloaded by an earlier build says so in plain words when
-  opened. Reading CBRs streamed is unchanged (Komga unpacks them). CBR support itself is planned as 1.4.0. Checked on
+  opened. Reading CBRs streamed is unchanged (Komga unpacks them). CBR support itself is planned as 1.2.0. Checked on
   the phone emulator with Komga's RAR4 and RAR5 test archives and a CBZ in one series.
 - **The ッツ EPUB reader keeps the position label off the text** (`TtsuReaderSettings`): its top and bottom margin
   was 0, so on a 7-inch held upright the label ("593 / 2993 19.81%") could sit on the last line. The default is now
