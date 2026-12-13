@@ -49,7 +49,6 @@ include(":komelia-komf-extension:shared")
 
 include(":third_party:ChipTextField:chiptextfield-core")
 include(":third_party:ChipTextField:chiptextfield-m3")
-include(":third_party:compose-sonner:sonner")
 
 includeBuild("third_party/secret-service") {
     dependencySubstitution { substitute(module("de.swiesend:secret-service")) }
