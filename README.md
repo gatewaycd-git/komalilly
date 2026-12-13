@@ -1,5 +1,10 @@
 # Komalilly
 
+> [!WARNING]
+> **Komalilly is free. If anyone charges you for it, you are being scammed.**
+> The only places to get it are Google Play, F-Droid and this repository. It isn't in the two stores yet: until this
+> line is gone, a Komalilly you find there isn't ours.
+
 Komalilly is a reader for comics, manga and books. It connects to a [Komga](https://komga.org) server to browse and
 read your library, downloads books to read offline, and can also read folders of files on the device itself, with no
 server at all. It runs on Android; desktop (Windows, Linux) and web builds are in the repository too.
