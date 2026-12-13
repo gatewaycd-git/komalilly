@@ -7,6 +7,8 @@ import java.io.IOException
 internal class Rar5Headers(private val source: Source) {
     private var isSolid = false
     private var start = 0L
+    private var isAnyPacked = false
+    private val corrections = mutableMapOf<Long, ByteArray>()
     private var isPart = false
     private val entries = mutableListOf<RarEntry>()
     private var index = 0
@@ -27,7 +29,10 @@ internal class Rar5Headers(private val source: Source) {
             when (type) {
                 MAIN -> header.next().let { isSolid = it and 4 != 0L; isPart = it and 1 != 0L }
                     .also { this.start = headerAt + headerSize }
-                FILE -> file(header, extra.toInt(), place = at until headerAt + headerSize + data)
+                FILE -> {
+                    val howAt = file(header, extra.toInt(), place = at until headerAt + headerSize + data)
+                    correct(source.bytes(at, 4 + size.at + headerSize.toInt()), at, 4 + size.at + howAt)
+                }
                 ENCRYPTION -> return found(hidesNames = true)
                 END -> return found(hidesNames = false)
             }
@@ -37,19 +42,37 @@ internal class Rar5Headers(private val source: Source) {
     }
 
     private fun found(hidesNames: Boolean) =
-        RarHeaders(version = 5, isSolid, hidesNames, isPart, entries.toList(), start)
+        RarHeaders(version = 5, isSolid, hidesNames, isPart, entries.toList(), start, corrections)
 
-    private fun file(header: Numbers, extra: Int, place: LongRange) {
+    /**
+     * A file that goes on from those before it, when none of those is packed: there is nothing to go on from, and
+     * libarchive refuses it. So it gets a header that doesn't say so.
+     */
+    private fun correct(header: ByteArray, at: Long, howAt: Int) {
+        val how = header[howAt].toInt()
+        val method = Numbers(header.copyOfRange(howAt, header.size)).next() shr 7 and 7
+        if (how and GOES_ON != 0 && !isAnyPacked) {
+            header[howAt] = (how and GOES_ON.inv()).toByte()
+            littleEndian(crc32(header, from = 4), 4).copyInto(header)
+            corrections[at] = header
+        }
+        if (method != 0L) isAnyPacked = true
+    }
+
+    /** Where in the header it says how the file is packed. */
+    private fun file(header: Numbers, extra: Int, place: LongRange): Int {
         val flags = header.next()
         val size = header.next()
         header.next() // attributes
         if (flags and 2 != 0L) header.skip(4) // when it was changed
         val checksum = if (flags and 4 != 0L) header.bytes(4).littleEndian().getInt(0) else null
-        header.next() // how it is packed
+        val howAt = header.at
+        header.next()
         header.next() // the system it was packed on
         val name = header.text(header.next())
         if (flags and 1 == 0L) entries += RarEntry(index, name, size, isEncrypted(header.last(extra)), place, checksum)
         index++
+        return howAt
     }
 
     /** Records of a size, a type and what belongs to it; type 1 says how the file is encrypted. */
@@ -70,6 +93,7 @@ internal class Rar5Headers(private val source: Source) {
         const val FILE = 2L
         const val ENCRYPTION = 4L
         const val END = 5L
+        const val GOES_ON = 0x40
     }
 }
 

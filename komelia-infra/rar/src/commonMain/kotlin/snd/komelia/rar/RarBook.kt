@@ -3,6 +3,7 @@ package snd.komelia.rar
 
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.nio.ByteBuffer
 import java.nio.channels.SeekableByteChannel
 
 /** It is one, and not damaged, but can't be read. The message is for the user. */
@@ -12,6 +13,15 @@ class UnreadableRarException(val trouble: RarTrouble) : IOException(
         RarTrouble.IS_A_PART -> "This CBR is only one part of a comic that was split into several files"
     }
 )
+
+/** Null when it is something else, whatever its name says. [open] as in [RarBook]. */
+fun rarBookOrNull(open: () -> SeekableByteChannel): RarBook? {
+    val start = ByteBuffer.allocate(8)
+    open().use { file ->
+        while (start.hasRemaining() && file.read(start) >= 0) Unit
+    }
+    return if (RarHeaders.versionOf(start.array()) == null) null else RarBook(open)
+}
 
 /** A comic in a RAR file. [open] gives the file anew each time, at its beginning; what it gives is closed here. */
 class RarBook(private val open: () -> SeekableByteChannel) {
@@ -26,7 +36,7 @@ class RarBook(private val open: () -> SeekableByteChannel) {
     /** Null when there is no such file. For a page of a solid one: that is unpacked once, and kept for a while. */
     fun read(name: String): ByteArray? {
         val entry = entries().firstOrNull { it.name == name } ?: return null
-        return if (headers.isSolid) SolidRars.read(headers, entry, open) else readAlone(entry)
+        return if (headers.isSolid) SolidRars.read(headers, entry, ::openWhole) else readAlone(entry)
     }
 
     /** Several at once; those that don't exist are left out. A solid one is gone through once, with nothing kept. */
@@ -34,11 +44,26 @@ class RarBook(private val open: () -> SeekableByteChannel) {
         val wanted = entries().filter { it.name in names }.distinctBy { it.name }
         if (!headers.isSolid) return wanted.associate { it.name to readAlone(it) }
         val found = mutableMapOf<String, ByteArray>()
-        goThrough(open) { index, contents ->
+        goThrough(::openWhole) { index, contents ->
             wanted.firstOrNull { it.index == index }?.let { found[it.name] = contents() }
             found.size < wanted.size
         }
         return found
+    }
+
+    private fun openWhole(): SeekableByteChannel {
+        if (headers.corrections.isEmpty()) return open()
+        val file = open()
+        val pieces = buildList {
+            var at = 0L
+            for ((place, header) in headers.corrections) {
+                add(Piece.Packed(at, place - at))
+                add(Piece.Written(header))
+                at = place + header.size
+            }
+            add(Piece.Packed(at, file.size() - at))
+        }
+        return UnlockedRar(file, pieces)
     }
 
     /** As if it were the only one in the RAR file: what comes before it needn't be read. */

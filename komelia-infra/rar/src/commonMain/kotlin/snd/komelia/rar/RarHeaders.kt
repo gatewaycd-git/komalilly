@@ -37,6 +37,8 @@ data class RarHeaders(
     val entries: List<RarEntry>,
     /** Where the first header after the one of the archive itself begins. */
     val start: Long = 0,
+    /** Headers to put in place of those that libarchive can't read: where they are, and of the same size. */
+    internal val corrections: Map<Long, ByteArray> = emptyMap(),
 ) {
     /** Null: it can be unpacked, as far as can be seen without doing it. */
     val trouble: RarTrouble? = when {

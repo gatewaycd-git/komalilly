@@ -37,6 +37,26 @@ class RarBookTest {
         }
     }
 
+    /** The pages aren't packed, so in the solid ones there is nothing to go on from. */
+    @Test
+    fun comicsWithStoredPagesAreRead() {
+        for (name in listOf("comic_rar4.cbr", "comic_rar4_solid.cbr", "comic_rar5.cbr", "comic_rar5_solid.cbr")) {
+            val book = book(name)
+            for (page in listOf(2, 10, 1)) {
+                assertContentEquals("image $page".toByteArray(), book.read("pages/$page.png"), name)
+            }
+            assertEquals(setOf("pages/1.png"), book.readAll(setOf("pages/1.png", "other.png")).keys, name)
+        }
+    }
+
+    @Test
+    fun aComicProtectedWithAPasswordIsReadWithIt() {
+        val bytes = bytes("comic_rar5_password.cbr")
+        val book = RarBook { unlockRar(BytesChannel(bytes), "lily") }
+        assertContentEquals("image 2".toByteArray(), book.read("pages/2.png"))
+        assertFailsWith<WrongRarPasswordException> { unlockRar(BytesChannel(bytes), "rose") }
+    }
+
     @Test
     fun saysWhyOneCannotBeRead() {
         assertEquals(
