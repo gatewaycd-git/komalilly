@@ -48,6 +48,7 @@ import snd.komelia.settings.model.ReaderType
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.MainScreen
+import snd.komelia.offline.opened.OpenedFiles
 import snd.komelia.ui.oneshot.OneshotScreen
 import snd.komelia.ui.platform.CommonParcelable
 import snd.komelia.ui.platform.CommonParcelize
@@ -370,6 +371,9 @@ class ReaderState(
                 nextBookPages = nextBookPages
             )
             onProgressChange(1)
+        } else if (OpenedFiles.isOne(booksState.currentBook.id)) {
+            // fork: a file from another app has no series to show; under the reader is the way back to that app
+            navigator.pop()
         } else {
             navigator replace MainScreen(
                 if (booksState.currentBook.oneshot) OneshotScreen(booksState.currentBook, bookSiblingsContext)
@@ -509,8 +513,16 @@ class ReaderState(
         }
     }
 
+    /**
+     * fork: this reader is in front (again). While a file opened from another app is read there are two, and what is
+     * kept for the book on screen, such as its colours, is then that one's.
+     */
+    fun onInFront() {
+        booksState.value?.currentBook?.let { currentBookId.value = it.id }
+    }
+
     fun onDispose() {
-        currentBookId.value = null
+        booksState.value?.currentBook?.let { currentBookId.compareAndSet(it.id, null) }
         previewLoadScope.cancel()
     }
 }

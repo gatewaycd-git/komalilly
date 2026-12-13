@@ -101,6 +101,7 @@ import snd.komelia.offline.local.DecoderCoverMaker
 import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.OfflineRepositories
+import snd.komelia.offline.opened.OpenedFilesSource
 import snd.komelia.offline.user.model.accountOf
 import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
@@ -260,6 +261,11 @@ abstract class AppModule {
             .stateIn(initScope, SharingStarted.Eagerly, isOffline.value)
 
         val androidContext = createCoilContext()
+        val archivePasswords = ArchivePasswords(
+            read = { appRepositories.secretsRepository.getSecret(ARCHIVE_PASSWORDS) },
+            write = { passwords -> appRepositories.secretsRepository.setSecret(ARCHIVE_PASSWORDS, passwords) },
+        )
+        val shownServer = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
         val offlineModule: OfflineDependencies? = offlineRepositories?.let {
             createOfflineModule(
                 repositories = offlineRepositories,
@@ -267,18 +273,26 @@ abstract class AppModule {
                 signIn = signInFlow
                     .combine(useOfflineData) { signIn, offlineData -> if (offlineData) null else signIn }
                     .stateIn(initScope),
-                onlineServerUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope),
+                onlineServerUrl = shownServer,
                 isOffline = isOffline,
                 clientsOf = { url -> clientsOf(url, ktorWithoutCache) },
             )?.also {
                 it.localCoverMaker = DecoderCoverMaker(imageDecoder)
                 it.isVisible = isVisible
-                it.archivePasswords = ArchivePasswords(
-                    read = { appRepositories.secretsRepository.getSecret(ARCHIVE_PASSWORDS) },
-                    write = { passwords -> appRepositories.secretsRepository.setSecret(ARCHIVE_PASSWORDS, passwords) },
-                )
+                it.archivePasswords = archivePasswords
                 it.dropIdleConnections = ::dropIdleConnections
-            }?.initDependencies()
+            }?.initDependencies()?.copy(
+                openedFiles = openedFilesSource { repositories ->
+                    createOfflineModule(
+                        repositories = repositories,
+                        komgaClientFactory = komgaClientFactory,
+                        signIn = MutableStateFlow(null),
+                        onlineServerUrl = shownServer,
+                        isOffline = isOffline,
+                        clientsOf = { url -> clientsOf(url, ktorWithoutCache) },
+                    )?.also { it.archivePasswords = archivePasswords }
+                }
+            )
         }
         offlineModule?.savedServers?.all?.drop(1)?.onEach { knownServers.value = it }?.launchIn(initScope)
         // fork (upstream #124): progress read online is also kept on the device for kept books, as the signed-in user
@@ -743,7 +757,8 @@ abstract class AppModule {
     ): KomgaApi {
         val local = offline?.localKomgaApi ?: return this
         val device = if (online) offline.copyKomgaApi else null
-        return if (lookup == null) this else LocalRoutingApi(this, local, lookup, device, others)
+        return if (lookup == null) this
+        else LocalRoutingApi(this, local, lookup, device, others, offline.openedFiles?.let(::OpenedBooksApi))
     }
 
     /** fork (several servers): everything is read from the downloads, those of every server signed in to. */
@@ -757,8 +772,22 @@ abstract class AppModule {
             lookup = OfflineTogetherLookup(lookup, together),
             device = offline.togetherKomgaApi,
             others = others,
+            opened = offline.openedFiles?.let(::OpenedBooksApi),
         )
     }
+
+    /** fork: books opened from other apps, in a database of their own; null where that isn't offered. */
+    private fun openedFilesSource(module: (OfflineRepositories) -> OfflineModule?): OpenedFilesSource? {
+        if (!offersOpenWith) return null
+        return OpenedFilesSource {
+            val repositories = checkNotNull(createOpenedFilesRepositories()) { "No place for opened files" }
+            checkNotNull(module(repositories)) { "Opened files can't be read here" }.initOpenedFiles()
+        }
+    }
+
+    /** fork: other apps can have their files opened here. */
+    protected open val offersOpenWith: Boolean = false
+    protected open suspend fun createOpenedFilesRepositories(): OfflineRepositories? = null
 
     protected abstract suspend fun createImageDecoder(): KomeliaImageDecoder
     protected abstract suspend fun createReaderImageFactory(

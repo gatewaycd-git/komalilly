@@ -107,6 +107,15 @@ class EpubScreen(
         }
 
         val state = vm.state.collectAsState().value
+        val backToBook: () -> Unit = {
+            if (navigator.canPop) navigator.pop()
+            else navigator.replaceAll(
+                MainScreen(
+                    book?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
+                        ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)
+                )
+            )
+        }
         Column {
             PlatformTitleBar(applyInsets = false) {
                 if (canIntegrateWithSystemBar()) {
@@ -135,12 +144,7 @@ class EpubScreen(
                 }
                 is LoadState.Error -> ErrorContent(
                     exception = state.exception,
-                    onExit = {
-                        val screen = book?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
-                            ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)
-
-                        navigator.replaceAll(MainScreen(screen))
-                    },
+                    onExit = backToBook,
                     onReload = { coroutineScope.launch { vm.reload(navigator) } },
                 )
 
@@ -168,15 +172,6 @@ class EpubScreen(
             if (loadError != null) coroutineScope.launch {
                 unavailableGuard.onLoadError(bookId, loadError) { vm.reload(navigator) }
             }
-        }
-        val backToBook = {
-            if (navigator.canPop) navigator.pop()
-            else navigator.replaceAll(
-                MainScreen(
-                    book?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
-                        ?: BookScreen(bookId = bookId, bookSiblingsContext = bookSiblingsContext)
-                )
-            )
         }
         // loading or failed: the reader itself, which handles Back, isn't there yet
         if (state !is LoadState.Success) BackPressHandler { backToBook() }

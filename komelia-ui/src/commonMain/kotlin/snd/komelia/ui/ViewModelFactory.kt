@@ -12,6 +12,7 @@ import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsModels
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.ui.settings.local.LocalLibrariesViewModel
@@ -123,6 +124,8 @@ import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeriesId
 import snd.komelia.offline.local.LocalDevice
+import snd.komelia.offline.opened.IncomingFile
+import snd.komelia.offline.opened.OpenedFiles
 import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.ui.heartbeat.MissingDownload
 import snd.komga.client.user.KomgaUser
@@ -160,7 +163,9 @@ class ViewModelFactory(
             // fork: remember the last book opened (also the next/previous one inside the reader) for
             // Appearance's preview, whether or not a page gets turned
             CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-                current.filterNotNull().collect { appRepositories.settingsRepository.putLastOpenedBookId(it.value) }
+                // a file from another app is gone from here once it is closed
+                current.filterNotNull().filterNot(OpenedFiles::isOne)
+                    .collect { appRepositories.settingsRepository.putLastOpenedBookId(it.value) }
             }
         }
 
@@ -425,7 +430,21 @@ class ViewModelFactory(
     }
 
     fun getUnreadableBookViewModel(bookId: KomgaBookId, book: KomeliaBook?) =
-        UnreadableBookViewModel(bookId, book, komgaApi.bookApi, dependencies.offlineDependencies?.localLibraries)
+        UnreadableBookViewModel(bookId, book, komgaApi.bookApi, unlock = unlockingOf(bookId))
+
+    private fun unlockingOf(bookId: KomgaBookId): (suspend (String) -> Boolean)? {
+        val offline = dependencies.offlineDependencies ?: return null
+        return if (OpenedFiles.isOne(bookId))
+            offline.openedFiles?.let { files -> { password -> files.get().unlock(bookId, password) } }
+        else
+            offline.localLibraries?.let { libraries -> { password -> libraries.unlock(bookId, password) } }
+    }
+
+    /** fork: a file from another app, as a book the readers can open. */
+    suspend fun openFile(file: IncomingFile): KomeliaBook {
+        val openedFiles = checkNotNull(dependencies.offlineDependencies?.openedFiles) { "Files can't be opened here" }
+        return openedFiles.get().let { it.bookApi.getOne(it.open(file)) }
+    }
 
     fun getLoginViewModel(): LoginViewModel {
         return LoginViewModel(
@@ -1047,7 +1066,7 @@ class ViewModelFactory(
 
     /** fork: whether a library was added from the device (no server has its books). */
     suspend fun isLocalLibrary(id: KomgaLibraryId): Boolean =
-        dependencies.offlineDependencies?.repositories?.libraryRepository?.find(id)
+        id == OpenedFiles.LIBRARY_ID || dependencies.offlineDependencies?.repositories?.libraryRepository?.find(id)
             ?.let { LocalDevice.isLocal(it.mediaServerId) } ?: false
 
     fun getSeriesBulkActions() = SeriesBulkActions(

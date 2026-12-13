@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import snd.komelia.offline.opened.FileToOpen
 import snd.komelia.ui.MainView
 import snd.komelia.ui.platform.StartupThemeCache
 import snd.komelia.ui.platform.PlatformType
@@ -34,23 +35,40 @@ import snd.komelia.ui.platform.WindowSizeClass
 
 private val initScope = CoroutineScope(Dispatchers.Default)
 private val initMutex = Mutex()
-private val mainActivity = MutableStateFlow<MainActivity?>(null)
 
-class MainActivity : AppCompatActivity() {
+/** The one on screen last: the app itself, or a file opened from another app. */
+private val activityInFront = MutableStateFlow<Activity?>(null)
+
+class MainActivity : KomalillyActivity()
+
+/** fork: what the app's own window has in common with that of a file opened from another app ([OpenFileActivity]). */
+abstract class KomalillyActivity : AppCompatActivity() {
+    /** Shown in place of the app. */
+    protected open val fileToOpen: FileToOpen? = null
+
+    override fun onResume() {
+        super.onResume()
+        activityInFront.value = this
+    }
+
+    override fun onDestroy() {
+        activityInFront.compareAndSet(this, null)
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // fork: the splash's icon, kept as it closes, so the app's bud carries on in its very place
         keepSplashIcon(this)
         FileKit.init(this)
-        mainActivity.value = this
+        activityInFront.value = this
 
         initScope.launch {
             initMutex.withLock {
                 if (dependencies.value == null) {
                     val module = AndroidAppModule(
                         context = applicationContext,
-                        mainActivity = mainActivity
+                        mainActivity = activityInFront
                     )
                     val deps = module.initDependencies()
                     dependencies.value = deps
@@ -79,6 +97,7 @@ class MainActivity : AppCompatActivity() {
                 keyEvents = MutableSharedFlow(),
                 startupTheme = startupTheme,
                 onThemeSettings = themeCache::write,
+                fileToOpen = fileToOpen,
             )
         }
     }

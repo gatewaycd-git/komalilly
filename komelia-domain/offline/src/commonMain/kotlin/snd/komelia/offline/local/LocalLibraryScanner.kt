@@ -149,10 +149,49 @@ class LocalLibraryScanner(
     }
 
     /** Whether [password] opens this protected book. Throws when its file can't be read at all. */
-    fun opensWith(book: OfflineBook, password: String): Boolean {
-        val file = access.fileOf(book.url)
-        val isPdf = LocalNames.bookKind(nameIn(book.url)) == LocalBookKind.PDF
-        return if (isPdf && pdf != null) pdf.opensWith(file, password) else archives.opensWith(file, password)
+    fun opensWith(book: OfflineBook, password: String): Boolean =
+        opensWith(book.url, LocalNames.bookKind(nameIn(book.url)), password)
+
+    fun opensWith(key: String, kind: LocalBookKind?, password: String): Boolean {
+        val file = access.fileOf(key)
+        return if (kind == LocalBookKind.PDF && pdf != null) pdf.opensWith(file, password)
+        else archives.opensWith(file, password)
+    }
+
+    /**
+     * Reads a file that is in no library's folder, as the only book of a series of its own, both with this [id]. When
+     * it was read before only what is different is read, or all of it [again].
+     */
+    suspend fun readSingle(
+        library: LocalLibrary,
+        id: KomgaBookId,
+        file: LocalEntry,
+        kind: LocalBookKind,
+        again: Boolean = false,
+    ) {
+        val now = clock.now()
+        val known = bookRepository.find(id)
+        // some apps don't say when it was changed: as it is the same file, it was when it was then
+        val dated = if (file.lastModified > 0 || known == null) file
+        else file.copy(lastModified = known.localFileLastModified.toEpochMilliseconds())
+        val seriesId = KomgaSeriesId(id.value)
+        val before = seriesRepository.find(seriesId)
+        val series = OfflineSeries(
+            id = seriesId,
+            libraryId = library.libraryId,
+            name = LocalNames.bookTitle(file.name),
+            url = file.key,
+            oneshot = false,
+            bookCount = 1,
+            deleted = false,
+            created = before?.created ?: now,
+            lastModified = now,
+            fileLastModified = dated.lastModified.toInstantOr(now),
+        )
+        saveSeries(series, before, isRoot = false)
+        val readAgain = if (again) ReadAgain.EVERYTHING else ReadAgain.FAILED
+        scanBook(library, series, Candidate(dated, kind, idWhenNew = id), number = 1, known, now, readAgain)
+        aggregateSeries(seriesId)
     }
 
     /** Reads one book anew, with the passwords there are now; its library isn't looked through for it. */
@@ -350,7 +389,13 @@ class LocalLibraryScanner(
     }
 
     /** A book found in a series folder: a book file, or a folder with images directly in it. */
-    private class Candidate(val entry: LocalEntry, val kind: LocalBookKind, val images: List<LocalEntry> = emptyList())
+    private class Candidate(
+        val entry: LocalEntry,
+        val kind: LocalBookKind,
+        val images: List<LocalEntry> = emptyList(),
+        /** The id it gets when it is new; one is made up when it doesn't matter. */
+        val idWhenNew: KomgaBookId = KomgaBookId(newId()),
+    )
 
     private suspend fun bookCandidates(children: List<LocalEntry>): List<Candidate> {
         val files = children.filter { !it.isDirectory }
@@ -391,7 +436,7 @@ class LocalLibraryScanner(
             return Result(booksUnchanged = 1, changedSeries = setOf(series.id))
         }
 
-        val bookId = existing?.id ?: KomgaBookId(newId())
+        val bookId = existing?.id ?: candidate.idWhenNew
         val analysis = runCatching { analyze(bookId, candidate) }.getOrElse { e ->
             if (e is CancellationException) throw e
             logger.warn(e) { "Can't read local book ${file.name}" }
@@ -630,104 +675,6 @@ class LocalLibraryScanner(
             null
         }
 
-    /** [reason]: one of [LocalBookTrouble], or the error as it is, which the app shows only under "Details". */
-    private fun failedMedia(bookId: KomgaBookId, kind: LocalBookKind, reason: String) = OfflineMedia(
-        bookId = bookId,
-        status = KomgaMediaStatus.ERROR,
-        mediaType = kind.mediaType,
-        mediaProfile = null,
-        comment = reason,
-        epubDivinaCompatible = false,
-        pageCount = 0,
-        pages = emptyList(),
-    )
-
-    /** Fields the user locked (edited) keep their values; the rest follow the file. */
-    private fun bookMetadata(
-        book: OfflineBook,
-        info: ComicInfo?,
-        existing: OfflineBookMetadata?,
-        now: Instant,
-    ): OfflineBookMetadata {
-        val number = info?.number ?: book.number.toString()
-        val fresh = OfflineBookMetadata(
-            bookId = book.id,
-            title = info?.title ?: book.name,
-            summary = info?.summary.orEmpty(),
-            number = number,
-            numberSort = number.toFloatOrNull() ?: book.number.toFloat(),
-            releaseDate = info?.releaseDate,
-            authors = info?.authors.orEmpty(),
-            tags = info?.tags.orEmpty(),
-            isbn = info?.isbn.orEmpty(),
-            links = emptyList(),
-            titleLock = false,
-            summaryLock = false,
-            numberLock = false,
-            numberSortLock = false,
-            releaseDateLock = false,
-            authorsLock = false,
-            tagsLock = false,
-            isbnLock = false,
-            linksLock = false,
-            created = existing?.created ?: now,
-            lastModified = now,
-        )
-        if (existing == null) return fresh
-        return fresh.copy(
-            title = if (existing.titleLock) existing.title else fresh.title,
-            titleLock = existing.titleLock,
-            summary = if (existing.summaryLock) existing.summary else fresh.summary,
-            summaryLock = existing.summaryLock,
-            number = if (existing.numberLock) existing.number else fresh.number,
-            numberLock = existing.numberLock,
-            numberSort = if (existing.numberSortLock) existing.numberSort else fresh.numberSort,
-            numberSortLock = existing.numberSortLock,
-            releaseDate = if (existing.releaseDateLock) existing.releaseDate else fresh.releaseDate,
-            releaseDateLock = existing.releaseDateLock,
-            authors = if (existing.authorsLock) existing.authors else fresh.authors,
-            authorsLock = existing.authorsLock,
-            tags = if (existing.tagsLock) existing.tags else fresh.tags,
-            tagsLock = existing.tagsLock,
-            isbn = if (existing.isbnLock) existing.isbn else fresh.isbn,
-            isbnLock = existing.isbnLock,
-            links = existing.links,
-            linksLock = existing.linksLock,
-        )
-    }
-
-    private fun newSeriesMetadata(seriesId: KomgaSeriesId, title: String) = OfflineSeriesMetadata(
-        seriesId = seriesId,
-        status = KomgaSeriesStatus.ONGOING,
-        statusLock = false,
-        title = title,
-        alternateTitles = emptyList(),
-        alternateTitlesLock = false,
-        titleLock = false,
-        titleSort = title,
-        titleSortLock = false,
-        summary = "",
-        summaryLock = false,
-        readingDirection = null,
-        readingDirectionLock = false,
-        publisher = "",
-        publisherLock = false,
-        ageRating = null,
-        ageRatingLock = false,
-        language = "",
-        languageLock = false,
-        genres = emptyList(),
-        genresLock = false,
-        tags = emptyList(),
-        tagsLock = false,
-        totalBookCount = null,
-        totalBookCountLock = false,
-        sharingLabels = emptyList(),
-        sharingLabelsLock = false,
-        links = emptyList(),
-        linksLock = false,
-    )
-
     private operator fun Result.plus(o: Result) = Result(
         series = series + o.series,
         booksAdded = booksAdded + o.booksAdded,
@@ -756,3 +703,101 @@ class LocalLibraryScanner(
         val STILL_ARRIVING = 10.minutes
     }
 }
+
+/** [reason]: one of [LocalBookTrouble], or the error as it is, which the app shows only under "Details". */
+private fun failedMedia(bookId: KomgaBookId, kind: LocalBookKind, reason: String) = OfflineMedia(
+    bookId = bookId,
+    status = KomgaMediaStatus.ERROR,
+    mediaType = kind.mediaType,
+    mediaProfile = null,
+    comment = reason,
+    epubDivinaCompatible = false,
+    pageCount = 0,
+    pages = emptyList(),
+)
+
+/** Fields the user locked (edited) keep their values; the rest follow the file. */
+private fun bookMetadata(
+    book: OfflineBook,
+    info: ComicInfo?,
+    existing: OfflineBookMetadata?,
+    now: Instant,
+): OfflineBookMetadata {
+    val number = info?.number ?: book.number.toString()
+    val fresh = OfflineBookMetadata(
+        bookId = book.id,
+        title = info?.title ?: book.name,
+        summary = info?.summary.orEmpty(),
+        number = number,
+        numberSort = number.toFloatOrNull() ?: book.number.toFloat(),
+        releaseDate = info?.releaseDate,
+        authors = info?.authors.orEmpty(),
+        tags = info?.tags.orEmpty(),
+        isbn = info?.isbn.orEmpty(),
+        links = emptyList(),
+        titleLock = false,
+        summaryLock = false,
+        numberLock = false,
+        numberSortLock = false,
+        releaseDateLock = false,
+        authorsLock = false,
+        tagsLock = false,
+        isbnLock = false,
+        linksLock = false,
+        created = existing?.created ?: now,
+        lastModified = now,
+    )
+    if (existing == null) return fresh
+    return fresh.copy(
+        title = if (existing.titleLock) existing.title else fresh.title,
+        titleLock = existing.titleLock,
+        summary = if (existing.summaryLock) existing.summary else fresh.summary,
+        summaryLock = existing.summaryLock,
+        number = if (existing.numberLock) existing.number else fresh.number,
+        numberLock = existing.numberLock,
+        numberSort = if (existing.numberSortLock) existing.numberSort else fresh.numberSort,
+        numberSortLock = existing.numberSortLock,
+        releaseDate = if (existing.releaseDateLock) existing.releaseDate else fresh.releaseDate,
+        releaseDateLock = existing.releaseDateLock,
+        authors = if (existing.authorsLock) existing.authors else fresh.authors,
+        authorsLock = existing.authorsLock,
+        tags = if (existing.tagsLock) existing.tags else fresh.tags,
+        tagsLock = existing.tagsLock,
+        isbn = if (existing.isbnLock) existing.isbn else fresh.isbn,
+        isbnLock = existing.isbnLock,
+        links = existing.links,
+        linksLock = existing.linksLock,
+    )
+}
+
+private fun newSeriesMetadata(seriesId: KomgaSeriesId, title: String) = OfflineSeriesMetadata(
+    seriesId = seriesId,
+    status = KomgaSeriesStatus.ONGOING,
+    statusLock = false,
+    title = title,
+    alternateTitles = emptyList(),
+    alternateTitlesLock = false,
+    titleLock = false,
+    titleSort = title,
+    titleSortLock = false,
+    summary = "",
+    summaryLock = false,
+    readingDirection = null,
+    readingDirectionLock = false,
+    publisher = "",
+    publisherLock = false,
+    ageRating = null,
+    ageRatingLock = false,
+    language = "",
+    languageLock = false,
+    genres = emptyList(),
+    genresLock = false,
+    tags = emptyList(),
+    tagsLock = false,
+    totalBookCount = null,
+    totalBookCountLock = false,
+    sharingLabels = emptyList(),
+    sharingLabelsLock = false,
+    links = emptyList(),
+    linksLock = false,
+)

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.zIndex
 import cafe.adriel.voyager.core.model.rememberScreenModel
+import androidx.compose.ui.platform.LocalWindowInfo
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
@@ -165,6 +166,9 @@ class ImageReaderScreen(
             vm.readerState.booksState.filterNotNull()
                 .collect { currentBookId = it.currentBook.id.value }
         }
+
+        val isInFront = LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(isInFront) { if (isInFront) vm.readerState.onInFront() }
 
         // lets the server-down dialog hold off while this is a downloaded book
         val serverAvailability = LocalServerAvailability.current

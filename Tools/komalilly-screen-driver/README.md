@@ -769,6 +769,8 @@ after that; it is given up, and the others go on.
 | `driver/modules.py` | plugs in what lies in `modules`, and keeps what is wrong with it from the rest |
 | `modules/whole_page.py` | the step for a page longer than the screen |
 | `modules/around.py` | the steps for a memory card, the line to a server and Wi-Fi |
+| `modules/open_with.py` | the steps for files opened from another app: Android's Files app, or `sender/` |
+| `sender/` | a small app that sends a file to the app under test in the ways other apps do: as a stream, slowly, without a name, or not at all. `make.py` builds it when a test first needs it (a JDK and the Android SDK), and it is taken off the device after the test |
 | `driver/ear.py` | follows the device's log during a test |
 | `driver/project.py`, `lists.py`, `valid.py` | read the project, the lists and the tests, and find what is wrong with them |
 | `driver/health.py`, `remedies.py`, `cases.py` | look after the devices; keep the to-do list; tell all about what didn't pass |

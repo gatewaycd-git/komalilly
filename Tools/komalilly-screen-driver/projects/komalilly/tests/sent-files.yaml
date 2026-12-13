@@ -1,0 +1,58 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Files another app passes on in awkward ways are read, or say why not
+# Without its server all the while: nothing about a file opened this way may ask for it.
+steps:
+  - start point
+  - end app
+  - line: cut
+    to: ${KOMGA_HOST}
+  - send to app: comics/sent/Sent 01.cbz
+    way: stream
+  - reading mode: Paged
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#3c1e78"
+    check: one that only comes from beginning to end is read
+  - back
+  - see: This is the app that sent it
+    check: Back returns to the app that sent it
+  - send to app: comics/sent/Sent 01.cbz
+    way: slow
+    named: Another name.cbz
+  - see: Getting the file…
+    check: one that takes long to come says so
+  - page is: 3 / 4
+    within: 20
+    check: and opens where it was left, whatever it is called now
+  - back
+  - send to app: comics/sent/Sent 01.cbz
+    way: unnamed
+  - page is: 3 / 4
+    check: one without a name opens too
+  - back
+  - send to app: comics/epubs/Novels/Novels 01.epub
+    way: stream
+  - text controls: true
+    check: an EPUB that only comes as a stream opens
+  - send to app: comics/sent/Sent 01.cbz
+    way: gone
+  - see: ~The file isn’t there any more
+    check: one that is gone says so
+  - picture: gone
+  - tap: Try again
+  - see: ~The file isn’t there any more
+    check: also when tried again
+  - tap: Close
+    then: This is the app that sent it
+    check: and Close returns to the other app
+  - send to app: comics/sent/Sent 01.cbz
+    way: refused
+  - see: ~Komalilly may no longer read this file
+    check: one that may not be read says so
+  - send to app: comics/sent/Photo.jpg
+    way: stream
+    type: application/pdf    # so that Komalilly is asked at all
+    named: Photo.jpg
+  - see: ~This file is none of these
+    check: something that is no book says what can be opened
+  - tap: Close

@@ -2,10 +2,12 @@
 package snd.komelia.db.offline
 
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.api.LocalRoutingApi
+import snd.komelia.api.SwitchingKomgaApi
 import snd.komelia.offline.local.LocalArchiveReader
 import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.local.LocalFolderAccess
@@ -35,6 +37,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Instant
@@ -113,6 +116,25 @@ class LocalRoutingTest {
         assertEquals(10, page.content.size)
         // a search that doesn't say how many (Browse's filter): all that match, as before
         assertEquals(45, lookups.getAuthors(search = "writer", libraryIds = listOf(library)).content.size)
+    }
+
+    /** The server being away keeps no book of this device from opening, with "hide deleted books" on either. */
+    @Test
+    fun whatAReaderAsksOfALocalBookIsNotAskedOfTheServer() = runBlocking {
+        cbz(temp.resolve("Comics/Bone/Bone 02.cbz"))
+        cbz(temp.resolve("Comics/Bone/Bone 03.cbz"))
+        val library = addLocal()
+        // a file that is gone isn't counted, and not taken off a second time
+        temp.resolve("Comics/Bone/Bone 03.cbz").delete()
+        env.offline.localLibraries!!.rescan(library).join()
+        val series = repos.seriesRepository.findAllByLibraryId(library).single()
+        val away = LocalRoutingApi(env.offline.komgaApi.withoutServer(), env.offline.localKomgaApi!!, lookup)
+        val shown = SwitchingKomgaApi(MutableStateFlow(away), hideDeleted = { true })
+
+        assertEquals(2, shown.seriesApi.getOneSeries(series.id).booksCount)
+        val book = repos.bookRepository.findAllDownloaded().first { !it.deleted }
+        assertEquals(1, shown.bookApi.getBookPages(shown.bookApi.getOne(book.id).id).size)
+        assertTrue(shown.bookApi.isContentLocal(book.id))
     }
 
     private fun addLocal(): KomgaLibraryId = runBlocking {

@@ -1,0 +1,79 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Files opened from another app are read, and their place is kept
+values:
+  folder: /sdcard/KomalillyOpen    # the test's own: no server, and nothing of the app's is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p ${folder}/Other
+  - push: comics/zips/Zips/Zips 01.cbz
+    to: ${folder}/Open 01.cbz
+  - push: comics/rars/Rars/Rars 01.cbr
+    to: ${folder}/Open v1.5 02.cbr
+  - push: comics/pdfs/Papers/Papers 01.pdf
+    to: ${folder}/Open 03.pdf
+  - push: comics/epubs/Novels/Novels 01.epub
+    to: ${folder}/Open 04.epub
+  - protected comic: comics/zips/Zips 04.cbz
+    to: ${folder}/Open 05.cbz
+    save as: password
+  - shell: echo nothing > "${folder}/Open 06.cbz"
+  - start point
+  - end app    # the file has to open with the app not running
+  - open with app: KomalillyOpen/Open 01.cbz
+  - reading mode: Paged
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#aa1e1e"
+    check: a CBZ opens from another app, with Komalilly not running
+  - back in files: true
+    check: Back returns to the other app
+  - shell: mv "${folder}/Open 01.cbz" "${folder}/Other/Renamed 01.cbz"
+  - open with app: KomalillyOpen/Other/Renamed 01.cbz
+  - page is: 3 / 4
+    check: the same file, moved and renamed, opens where it was left
+  - turn device: sideways
+  - turn device: upright
+  - page is: 3 / 4
+    check: turning the device keeps the place
+  - turn pages: 2
+  - see: There's no next book
+    check: after its last page it says that there is no other
+  - back in files: true
+    check: and can be left from there
+  - open with app: KomalillyOpen/Open v1.5 02.cbr
+  - turn to page: 2
+    check: a CBR opens, also with dots in its name
+  - back in files
+  - open with app: KomalillyOpen/Open 03.pdf
+  - page is: 1 / 4
+    check: a PDF opens
+  - back in files
+  - open with app: KomalillyOpen/Open 04.epub
+  - text controls: true
+    check: an EPUB opens
+  - back in files
+  - open with app: KomalillyOpen/Open 05.cbz
+  - see: This book is protected with a password.
+    check: a protected one asks for its password
+  - fill: Password
+    value: ${password}
+    secret: true
+  - tap: Open
+  - page is: / 4
+    check: and opens with it
+  - back in files
+  - open with app: KomalillyOpen/Open 06.cbz
+  - see: ~can’t be opened
+    check: a damaged one says so
+  - tap: Go back
+  - files app is shown: true
+    check: and goes back to the other app
+  - start app
+  - browse
+  - do not see: [Opened files, KomalillyOpen]
+    check: none of them is in the app
+  - home
+  - do not see: [Renamed 01, "Open v1.5 02", Open 04]
+    check: nor on Home
+afterwards:
+  - turn device: by itself
+  - shell: rm -rf ${folder}

@@ -8,6 +8,8 @@ import snd.komelia.ui.common.components.RootBudStatus
 import snd.komelia.ui.common.components.RootStatusMessage
 import snd.komelia.ui.error.LocalSignInAgain
 import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.offline.opened.FileToOpen
+import snd.komelia.ui.opened.OpenFileContent
 import snd.komelia.settings.model.AlphabetStripStyle
 import androidx.compose.ui.platform.LocalWindowInfo
 import snd.komelia.ui.theme.LocalCoverCornerStyle
@@ -98,6 +100,8 @@ fun MainView(
     startupTheme: ThemeSettings? = null,
     /** fork: told the theme settings each time they're read or change, to keep [startupTheme]'s copy current */
     onThemeSettings: (ThemeSettings) -> Unit = {},
+    /** fork: shown in place of the app: a file another app asked to have opened */
+    fileToOpen: FileToOpen? = null,
 ) {
     // the fork's themes are generated from the theme settings (mode, palette, accents); System follows the device
     var themeSettings by remember { mutableStateOf(startupTheme) }
@@ -258,7 +262,8 @@ fun MainView(
                 LocalDataSourceKey provides dataSourceGeneration,
                 LocalBottomBarHeight provides remember { mutableIntStateOf(0) },
             ) {
-                MainContent(platformType, dependencies.komgaSharedState)
+                if (fileToOpen != null) OpenFileContent(fileToOpen)
+                else MainContent(platformType, dependencies.komgaSharedState)
 
                 // errors in notices are said in plain words, as on the pages
                 val notifications = remember(dependencies) {

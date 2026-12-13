@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="app.screendriver.sender" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:mimeType="*/*"/></intent></queries>
+    <application android:label="Sender" android:allowBackup="false">
+        <activity android:name=".Send" android:exported="true" android:theme="@android:style/Theme.DeviceDefault.Light"/>
+        <provider android:name=".Files" android:authorities="app.screendriver.sender.files"
+                  android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

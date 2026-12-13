@@ -57,7 +57,6 @@ import snd.komelia.komga.api.model.UnreadableReason
 import snd.komelia.komga.api.model.canBeRead
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.model.KomeliaBook
-import snd.komelia.offline.local.LocalLibraries
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalViewModelFactory
@@ -212,7 +211,8 @@ class UnreadableBookViewModel(
     private val bookId: KomgaBookId,
     known: KomeliaBook?,
     private val bookApi: KomgaBookApi,
-    private val localLibraries: LocalLibraries?,
+    /** Whether the password opens it; null when the app has no way to try one. */
+    private val unlock: (suspend (String) -> Boolean)?,
 ) : StateScreenModel<LoadState<KomeliaBook>>(
     if (known == null) LoadState.Uninitialized else LoadState.Success(known)
 ) {
@@ -223,20 +223,20 @@ class UnreadableBookViewModel(
         load()
     }
 
-    /** Only the app itself opens protected books, so only those in its own libraries. */
+    /** Only the app itself opens protected books, so only those on this device that it found or was given. */
     fun canUnlock(book: KomeliaBook): Boolean =
-        localLibraries != null && book.unreadableReason() == UnreadableReason.NEEDS_PASSWORD
+        unlock != null && book.unreadableReason() == UnreadableReason.NEEDS_PASSWORD
 
     fun forgetTrouble() {
         if (mutableUnlocking.value != Unlocking.Busy) mutableUnlocking.value = Unlocking.None
     }
 
     fun unlock(password: String) {
-        val libraries = localLibraries ?: return
+        val tryPassword = unlock ?: return
         mutableUnlocking.value = Unlocking.Busy
         screenModelScope.launch {
             try {
-                val isOpen = libraries.unlock(bookId, password)
+                val isOpen = tryPassword(password)
                 if (isOpen) mutableState.value = LoadState.Success(bookApi.getOne(bookId))
                 mutableUnlocking.value = if (isOpen) Unlocking.None else Unlocking.WrongPassword
             } catch (e: CancellationException) {

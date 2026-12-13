@@ -34,6 +34,58 @@
             </intent-filter>
 
         </activity>
+
+        <!-- fork: "Open with": one file from another app. Without an affinity it never lands in the app's own task -->
+        <activity
+                android:windowSoftInputMode="adjustResize"
+                android:exported="true"
+                android:taskAffinity=""
+                android:name="snd.komelia.OpenFileActivity"
+        >
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="application/epub+zip"/>
+                <data android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:mimeType="application/vnd.comicbook-rar"/>
+                <data android:mimeType="application/x-cbz"/>
+                <data android:mimeType="application/x-cbr"/>
+            </intent-filter>
+            <!-- many apps know no type for comics: then the name must say it (one pattern for each dot in it) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/rar"/>
+                <data android:mimeType="application/vnd.rar"/>
+                <data android:mimeType="application/x-rar-compressed"/>
+                <data android:pathPattern=".*\\.cbz"/>
+                <data android:pathPattern=".*\\..*\\.cbz"/>
+                <data android:pathPattern=".*\\..*\\..*\\.cbz"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cbz"/>
+                <data android:pathPattern=".*\\.cbr"/>
+                <data android:pathPattern=".*\\..*\\.cbr"/>
+                <data android:pathPattern=".*\\..*\\..*\\.cbr"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cbr"/>
+                <data android:pathPattern=".*\\.epub"/>
+                <data android:pathPattern=".*\\..*\\.epub"/>
+                <data android:pathPattern=".*\\..*\\..*\\.epub"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.epub"/>
+                <data android:pathPattern=".*\\.pdf"/>
+                <data android:pathPattern=".*\\..*\\.pdf"/>
+                <data android:pathPattern=".*\\..*\\..*\\.pdf"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.pdf"/>
+                <data android:pathPattern=".*\\.CBZ"/>
+                <data android:pathPattern=".*\\.CBR"/>
+                <data android:pathPattern=".*\\.EPUB"/>
+                <data android:pathPattern=".*\\.PDF"/>
+            </intent-filter>
+        </activity>
         <activity
                 android:name="snd.komelia.CrashActivity"
                 android:exported="false"

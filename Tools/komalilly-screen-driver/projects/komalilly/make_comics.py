@@ -133,6 +133,8 @@ book(HERE / 'large' / 'Large 01.cbz', 'Large 01', 4, (90, 60, 20), noise=750_000
 formats(HERE / 'formats' / 'Formats' / 'Formats 01.cbz')
 rars(HERE / 'rars' / 'Rars')
 zips(HERE / 'zips' / 'Zips')
+book(HERE / 'sent' / 'Sent 01.cbz', 'Sent 01', 4, (60, 30, 120))
+(HERE / 'sent' / 'Photo.jpg').write_bytes(next(iter(pictures('A photo', 1, (90, 90, 90))))[1])
 pdfs(HERE / 'pdfs' / 'Papers')
 epub(HERE / 'epub' / 'Gate' / 'Gate 01.epub', 'Gate 01', 'The first version')
 epub(HERE / 'new' / 'Gate 01.epub', 'Gate 01', 'The second version')

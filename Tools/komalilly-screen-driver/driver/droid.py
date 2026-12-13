@@ -33,6 +33,7 @@ def find_adb():
 ADB = find_adb()
 PICKERS = ('com.android.permissioncontroller', 'com.google.android.permissioncontroller', 'com.android.packageinstaller',
            'com.google.android.packageinstaller', 'com.google.android.documentsui', 'com.android.documentsui')
+CHOOSERS = ('android', 'com.android.intentresolver', 'com.google.android.intentresolver')    # "Open with" which app
 
 
 class Stuck(Exception):
@@ -460,7 +461,7 @@ class Dev:
 
     # --- touching it
     def guard(self, s):
-        if s.pkg != self.pkg and s.pkg not in PICKERS: self.stop(f'{s.pkg} is in front, not the test app', s)
+        if s.pkg not in (self.pkg, *PICKERS, *CHOOSERS): self.stop(f'{s.pkg} is in front, not the test app', s)
 
     def touch(self, x, y):
         """Taps a place. Through the reader where it can be: the device's own command starts anew for every tap."""

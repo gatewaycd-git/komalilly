@@ -80,6 +80,19 @@ automated tests, they are named. These are the changes made leading up to versio
   (`BookPasswordsRow`); the books that need one ask for it again then.
   Tests: `ZipBookTest` (also with each byte of a file wrong in turn), `PdfBoxExtractorTest`, `LocalEpubMapTest`,
   `ProtectedBooksTest`.
+- **"Open with": comics, PDFs and EPUBs of other apps open in Komalilly** (Android: `OpenFileActivity`, `IncomingFiles`,
+  `OpenedFiles`, `OpenFileScreen`). Files, a browser or a mail app can have a CBZ, CBR, PDF or EPUB opened here, with no
+  server, sign-in or library needed, and also when the app isn't running. Back returns to the other app. The place in it
+  is remembered: what is in a file tells it apart (`IncomingFile.fingerprint`), so it may be moved or renamed. Nothing of
+  it is in the app's lists, on Home or in a library, as those files are kept in a database of their own
+  (`opened-files.sqlite`), made when the first one is opened. The file is only ever read, and read where it is; one that
+  the other app can only pass on from beginning to end is copied to the app's cache while it is read. What kind it is
+  its content tells (`incomingKind`), whatever the other app calls it. A password is asked for as in the libraries, and a
+  file that is gone, may not be read, doesn't fit or is no book says so. Tests: `OpenedFilesTest`, `IncomingKindTest`,
+  and on devices `open-with` and `sent-files`.
+- **A book on the device opens without its server also while deleted books are hidden** (`RoutingBookApi.getDeletedBooks`;
+  test `LocalRoutingTest`). Opening one of a local library asked the server which of the series' books are deleted, and
+  failed when it didn't answer.
 - **The two EPUB readers keep to what one expects** (`TtsuReaderState`, `readerForBook`, both readers' pages): the ッツ
   reader keeps the place when a book is left within seconds of moving in it (it was saved after 3 seconds of rest only,
   and the first jump to a chapter not at all), records nothing for a book read incognito, and closes its table of

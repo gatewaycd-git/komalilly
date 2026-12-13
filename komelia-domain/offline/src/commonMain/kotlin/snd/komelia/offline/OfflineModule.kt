@@ -128,6 +128,8 @@ import snd.komelia.offline.sync.DownloadFiles
 import snd.komelia.offline.sync.MissingDownloads
 import snd.komelia.offline.local.KeptLibraries
 import snd.komelia.offline.local.LocalLibraries
+import snd.komelia.offline.opened.OpenedFiles
+import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
 import snd.komelia.offline.local.LocalLibraryScanner
 import snd.komelia.offline.local.LocalFolderPages
 import snd.komelia.offline.local.LocalSidecarSync
@@ -565,6 +567,67 @@ abstract class OfflineModule(
                     .flatMap { deviceApiOf(it.url, downloadedOnly = true)?.libraryApi?.getLibraries().orEmpty() }
                 (komgaApi.libraryApi.getLibraries() + others).distinctBy { it.id }
             },
+        )
+    }
+
+    /**
+     * fork: only what books opened from another app need (see [OpenedFiles]); this module then has a database of its
+     * own for them, and [initDependencies] isn't called.
+     */
+    fun initOpenedFiles(): OpenedFiles {
+        val komgaEvents = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 64, onBufferOverflow = DROP_OLDEST)
+        val actions = createActions(
+            isOffline = isOffline,
+            downloadsDirectory = repositories.offlineSettingsRepository.getDownloadDirectory(),
+            komgaEvents = komgaEvents,
+            taskEmitter = OfflineTaskEmitter(
+                tasksRepository = repositories.tasksRepository,
+                tasksFlow = MutableSharedFlow(extraBufferCapacity = 64, onBufferOverflow = DROP_OLDEST),
+                localLibraryRepository = repositories.localLibraryRepository,
+            ),
+        )
+        val user = MutableStateFlow(LocalDevice.USER_ID)
+        return OpenedFiles(
+            repositories = repositories,
+            scanner = LocalLibraryScanner(
+                access = LocalFolderAccess(),
+                archives = LocalArchiveReader(archivePasswords),
+                pdf = createPdfExtractor(),
+                covers = null,
+                seriesRepository = repositories.seriesRepository,
+                seriesMetadataRepository = repositories.seriesMetadataRepository,
+                aggregationRepository = repositories.bookMetadataAggregationRepository,
+                bookRepository = repositories.bookRepository,
+                bookMetadataRepository = repositories.bookMetadataRepository,
+                mediaRepository = repositories.mediaRepository,
+                thumbnailRepository = repositories.thumbnailBookRepository,
+                readProgressRepository = repositories.readProgressRepository,
+                aggregateSeries = { actions.get<SeriesAggregateBookMetadataAction>().execute(it) },
+                transactionTemplate = repositories.transactionTemplate,
+            ),
+            passwords = archivePasswords,
+            bookApi = OfflineBookApi(
+                mediaRepository = repositories.mediaRepository,
+                komeliaBookRepository = repositories.bookDtoRepository,
+                bookRepository = repositories.bookRepository,
+                thumbnailBookRepository = repositories.thumbnailBookRepository,
+                readProgressRepository = repositories.readProgressRepository,
+                actions = actions,
+                fileContentExtractors = BookContentExtractors(
+                    createDivinaExtractors(), createEpubExtractor(), createPdfExtractor(),
+                ),
+                offlineUserId = user,
+            ),
+            seriesApi = OfflineSeriesApi(
+                actions = actions,
+                seriesDtoRepository = repositories.seriesDtoRepository,
+                seriesThumbnailRepository = repositories.thumbnailSeriesRepository,
+                seriesRepository = repositories.seriesRepository,
+                libraryRepository = repositories.libraryRepository,
+                bookRepository = repositories.bookRepository,
+                thumbnailBookRepository = repositories.thumbnailBookRepository,
+                offlineUserId = user,
+            ),
         )
     }
 

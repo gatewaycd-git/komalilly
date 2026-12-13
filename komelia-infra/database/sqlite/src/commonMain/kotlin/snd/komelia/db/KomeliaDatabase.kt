@@ -21,10 +21,29 @@ import javax.sql.DataSource
  */
 private const val HELD_TOO_LONG = 10_000L
 
-class KomeliaDatabase(databaseDir: String) {
+class KomeliaDatabase(private val databaseDir: String) {
     val app: Database
     val offline: Database
     val offlineReadOnly: Database
+
+    /** fork: books opened from other apps, kept apart from everything else; made when the first one is opened. */
+    val openedFiles: Database by lazy {
+        val config = SQLiteConfig().apply {
+            setJournalMode(SQLiteConfig.JournalMode.WAL)
+            enforceForeignKeys(true)
+            transactionMode = SQLiteConfig.TransactionMode.IMMEDIATE
+            busyTimeout = 5_000
+        }
+        val datasource = HikariDataSource(
+            HikariConfig().apply {
+                dataSource = SQLiteDataSource(config).apply { url = "jdbc:sqlite:${databaseDir}/opened-files.sqlite" }
+                poolName = "DB opened files pool"
+                maximumPoolSize = 1
+            }
+        )
+        flywayMigrate(datasource, OfflineMigrations())
+        Database.connect(datasource)
+    }
 
     init {
         val appUrl = "jdbc:sqlite:${databaseDir}/komelia.sqlite"

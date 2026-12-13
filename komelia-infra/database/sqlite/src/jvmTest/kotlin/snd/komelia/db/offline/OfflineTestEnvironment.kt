@@ -27,6 +27,8 @@ import snd.komelia.db.repository.OfflineSettingsRepositoryWrapper
 import snd.komelia.offline.DesktopOfflineModule
 import snd.komelia.offline.OfflineDependencies
 import snd.komelia.offline.OfflineRepositories
+import snd.komelia.offline.opened.OpenedFiles
+import org.jetbrains.exposed.v1.jdbc.Database
 import snd.komga.client.KomgaClientFactory
 import snd.komga.client.user.KomgaUser
 import java.io.File
@@ -63,22 +65,24 @@ class OfflineTestEnvironment(
         .baseUrl { serverUrl.value }
         .build()
 
-    val repositories = OfflineRepositories(
-        mediaServerRepository = ExposedOfflineMediaServerRepository(database.offline),
-        mediaRepository = ExposedMediaRepository(database.offline),
-        bookRepository = ExposedOfflineBookRepository(database.offline),
-        bookMetadataRepository = ExposedOfflineBookMetadataRepository(database.offline),
-        bookMetadataAggregationRepository = ExposedOfflineBookMetadataAggregationRepository(database.offline),
-        libraryRepository = ExposedOfflineLibraryRepository(database.offline),
-        readProgressRepository = ExposedOfflineReadProgressRepository(database.offline),
-        seriesMetadataRepository = ExposedOfflineSeriesMetadataRepository(database.offline),
-        seriesRepository = ExposedOfflineSeriesRepository(database.offline),
-        thumbnailBookRepository = ExposedOfflineThumbnailBookRepository(database.offline),
-        thumbnailSeriesRepository = ExposedOfflineThumbnailSeriesRepository(database.offline),
-        userRepository = ExposedOfflineUserRepository(database.offline),
-        tasksRepository = ExposedOfflineTasksRepository(database.offline),
-        logJournalRepository = ExposedLogJournalRepository(database.offline),
-        offlineSettingsRepository = ExposedOfflineSettingsRepository(database.offline).let { repo ->
+    val repositories = repositories(database.offline, database.offlineReadOnly)
+
+    private fun repositories(database: Database, readOnly: Database) = OfflineRepositories(
+        mediaServerRepository = ExposedOfflineMediaServerRepository(database),
+        mediaRepository = ExposedMediaRepository(database),
+        bookRepository = ExposedOfflineBookRepository(database),
+        bookMetadataRepository = ExposedOfflineBookMetadataRepository(database),
+        bookMetadataAggregationRepository = ExposedOfflineBookMetadataAggregationRepository(database),
+        libraryRepository = ExposedOfflineLibraryRepository(database),
+        readProgressRepository = ExposedOfflineReadProgressRepository(database),
+        seriesMetadataRepository = ExposedOfflineSeriesMetadataRepository(database),
+        seriesRepository = ExposedOfflineSeriesRepository(database),
+        thumbnailBookRepository = ExposedOfflineThumbnailBookRepository(database),
+        thumbnailSeriesRepository = ExposedOfflineThumbnailSeriesRepository(database),
+        userRepository = ExposedOfflineUserRepository(database),
+        tasksRepository = ExposedOfflineTasksRepository(database),
+        logJournalRepository = ExposedLogJournalRepository(database),
+        offlineSettingsRepository = ExposedOfflineSettingsRepository(database).let { repo ->
             OfflineSettingsRepositoryWrapper(
                 SettingsStateWrapper(
                     settings = runBlocking { repo.get() }
@@ -87,13 +91,13 @@ class OfflineTestEnvironment(
                 )
             )
         },
-        transactionTemplate = ExposedTransactionTemplate(database.offline),
-        localLibraryRepository = ExposedLocalLibraryRepository(database.offline),
-        komgaCopyStateRepository = ExposedKomgaCopyStateRepository(database.offline),
-        itemOwnerRepository = ExposedItemOwnerRepository(database.offlineReadOnly),
-        bookDtoRepository = ExposedOfflineBookDtoRepository(database.offlineReadOnly),
-        seriesDtoRepository = ExposedSeriesDtoRepository(database.offlineReadOnly),
-        referentialRepository = ExposedOfflineReferentialRepository(database.offlineReadOnly),
+        transactionTemplate = ExposedTransactionTemplate(database),
+        localLibraryRepository = ExposedLocalLibraryRepository(database),
+        komgaCopyStateRepository = ExposedKomgaCopyStateRepository(database),
+        itemOwnerRepository = ExposedItemOwnerRepository(readOnly),
+        bookDtoRepository = ExposedOfflineBookDtoRepository(readOnly),
+        seriesDtoRepository = ExposedSeriesDtoRepository(readOnly),
+        referentialRepository = ExposedOfflineReferentialRepository(readOnly),
     )
 
     val signIn = MutableStateFlow<ServerSignIn?>(null)
@@ -119,6 +123,18 @@ class OfflineTestEnvironment(
         it.isVisible = visible
         it.watchesFolders = false
     }.initDependencies()
+
+    /** Books opened from other apps, as the Android app has them: in a database of their own. */
+    val openedFiles: OpenedFiles by lazy {
+        DesktopOfflineModule(
+            repositories = repositories(database.openedFiles, database.openedFiles),
+            signIn = MutableStateFlow(null),
+            onlineServerUrl = serverUrl,
+            isOffline = isOffline,
+            komgaClientFactory = clients,
+            clientsOf = ::clientsOf,
+        ).initOpenedFiles()
+    }
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 

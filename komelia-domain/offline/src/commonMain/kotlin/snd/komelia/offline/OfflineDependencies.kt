@@ -82,6 +82,8 @@ data class OfflineDependencies(
     /** fork (6 Dec): kept libraries move with the download location, which can't be in or around a local library */
     val keptLibraries: KeptLibraries? = null,
     val togetherKomgaApi: OfflineKomgaApi? = null,
+    /** fork (13 Dec): books opened from another app, which are in no library (Android only for now) */
+    val openedFiles: snd.komelia.offline.opened.OpenedFilesSource? = null,
     /** fork: the libraries offline mode has, whichever account is read offline, every signed-in server's */
     val offlineLibraries: suspend () -> List<KomgaLibrary> = { komgaApi.libraryApi.getLibraries() },
 ) {

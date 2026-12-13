@@ -11,7 +11,7 @@ first what could cost somebody their books, their place in one, or a connection.
 | Every page opens | `every-page`, upright and sideways: Home, Browse, a series, a book, each settings page | search, a collection, a read list |
 | Local libraries | adding one (part of other tests), `removed-library` (the files stay), `hidden-library` (a server's) | a folder of libraries, a folder chosen again |
 | Servers | signing in (`fresh-start`), `wrong-sign-in`, `two-servers` (signed out, removed with its downloads), `kept-downloads` | signing in again with downloads of before |
-| Reading | turning pages, modes; `kept-place`, `turned-device`, `reader-back`, `next-book`, `marked-read`, `image-formats`, `cbr-books`, `cbz-books`, `pdf-books` (each kind of them, also with a password), `forget-passwords` | double pages, zoom, direction, color correction |
+| Reading | turning pages, modes; `kept-place`, `turned-device`, `reader-back`, `next-book`, `marked-read`, `image-formats`, `cbr-books`, `cbz-books`, `pdf-books` (each kind of them, also with a password), `forget-passwords`; `open-with` (from Android's Files app) and `sent-files` (from an app that passes them on in awkward ways) | double pages, zoom, direction, color correction |
 | EPUB | opening (`replaced-epub`), `epub-books` (its kinds, one with copy protection), `epub-readers` (both readers: contents, text size, the place kept, read incognito), `epub-pages` (the ッツ reader page by page) | the other settings of the two readers |
 | Details | a title changed on the server | editing a book and a series, on a server and on the device; covers |
 | Browse | opening a library and a series | sorting, filters, the A–Z strip, selecting several, search |

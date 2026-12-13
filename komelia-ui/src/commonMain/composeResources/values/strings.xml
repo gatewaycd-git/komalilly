@@ -2223,4 +2223,13 @@
     <string name="unreadable_book_komga_not_yet">Komga hasn’t looked through this book’s file yet. Try again in a moment.</string>
     <string name="reader_opens_alone">This book opens on a page of its own.</string>
     <string name="reader_opens_alone_open">Open it</string>
+    <!-- fork: a file another app asked to have opened ("Open with") -->
+    <string name="open_file_getting">Getting the file…</string>
+    <string name="open_file_title">This file can’t be opened</string>
+    <string name="open_file_gone">The file isn’t there any more, or the app it came from didn’t pass it on.</string>
+    <string name="open_file_no_access">Komalilly may no longer read this file. Go back to the app it’s in and open it from there again.</string>
+    <string name="open_file_no_space">There isn’t enough room on this device to open this file. Make some room, then try again.</string>
+    <string name="open_file_not_a_book">Komalilly opens comics (CBZ and CBR), PDFs and EPUBs. This file is none of these.</string>
+    <string name="open_file_cant_read">The file couldn’t be read. Try again, or go back to the app it’s in and open it from there again.</string>
+    <string name="open_file_close">Close</string>
 </resources>

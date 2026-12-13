@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.io.files.Path
 import okhttp3.Cache
+import org.jetbrains.exposed.v1.jdbc.Database
 import snd.komelia.http.SavedCoverFallback
 import snd.komelia.http.savedCoverCacheControl
 import okhttp3.OkHttpClient
@@ -222,26 +223,34 @@ class AndroidAppModule(
         )
     }
 
-    override suspend fun createOfflineRepositories(): OfflineRepositories {
+    override suspend fun createOfflineRepositories() =
+        offlineRepositories(databases.offline, readOnly = databases.offlineReadOnly)
+
+    // fork: files other apps have opened here
+    override val offersOpenWith = true
+    override suspend fun createOpenedFilesRepositories() =
+        offlineRepositories(databases.openedFiles, readOnly = databases.openedFiles)
+
+    private suspend fun offlineRepositories(database: Database, readOnly: Database): OfflineRepositories {
         return OfflineRepositories(
-            mediaServerRepository = ExposedOfflineMediaServerRepository(databases.offline),
-            mediaRepository = ExposedMediaRepository(databases.offline),
-            bookRepository = ExposedOfflineBookRepository(databases.offline),
-            bookMetadataRepository = ExposedOfflineBookMetadataRepository(databases.offline),
-            bookMetadataAggregationRepository = ExposedOfflineBookMetadataAggregationRepository(databases.offline),
-            libraryRepository = ExposedOfflineLibraryRepository(databases.offline),
-            readProgressRepository = ExposedOfflineReadProgressRepository(databases.offline),
-            seriesMetadataRepository = ExposedOfflineSeriesMetadataRepository(databases.offline),
-            seriesRepository = ExposedOfflineSeriesRepository(databases.offline),
-            thumbnailBookRepository = ExposedOfflineThumbnailBookRepository(databases.offline),
-            thumbnailSeriesRepository = ExposedOfflineThumbnailSeriesRepository(databases.offline),
-            userRepository = ExposedOfflineUserRepository(databases.offline),
-            bookDtoRepository = ExposedOfflineBookDtoRepository(databases.offline),
-            referentialRepository = ExposedOfflineReferentialRepository(databases.offline),
-            seriesDtoRepository = ExposedSeriesDtoRepository(databases.offline),
-            tasksRepository = ExposedOfflineTasksRepository(databases.offline),
-            logJournalRepository = ExposedLogJournalRepository(databases.offline),
-            offlineSettingsRepository = ExposedOfflineSettingsRepository(databases.offline).let { repo ->
+            mediaServerRepository = ExposedOfflineMediaServerRepository(database),
+            mediaRepository = ExposedMediaRepository(database),
+            bookRepository = ExposedOfflineBookRepository(database),
+            bookMetadataRepository = ExposedOfflineBookMetadataRepository(database),
+            bookMetadataAggregationRepository = ExposedOfflineBookMetadataAggregationRepository(database),
+            libraryRepository = ExposedOfflineLibraryRepository(database),
+            readProgressRepository = ExposedOfflineReadProgressRepository(database),
+            seriesMetadataRepository = ExposedOfflineSeriesMetadataRepository(database),
+            seriesRepository = ExposedOfflineSeriesRepository(database),
+            thumbnailBookRepository = ExposedOfflineThumbnailBookRepository(database),
+            thumbnailSeriesRepository = ExposedOfflineThumbnailSeriesRepository(database),
+            userRepository = ExposedOfflineUserRepository(database),
+            bookDtoRepository = ExposedOfflineBookDtoRepository(database),
+            referentialRepository = ExposedOfflineReferentialRepository(database),
+            seriesDtoRepository = ExposedSeriesDtoRepository(database),
+            tasksRepository = ExposedOfflineTasksRepository(database),
+            logJournalRepository = ExposedLogJournalRepository(database),
+            offlineSettingsRepository = ExposedOfflineSettingsRepository(database).let { repo ->
                 OfflineSettingsRepositoryWrapper(
                     SettingsStateWrapper(
                         settings = repo.get() ?: OfflineSettings(
@@ -253,10 +262,10 @@ class AndroidAppModule(
             },
 
 
-            transactionTemplate = ExposedTransactionTemplate(databases.offline),
-            localLibraryRepository = ExposedLocalLibraryRepository(databases.offline),
-            komgaCopyStateRepository = ExposedKomgaCopyStateRepository(databases.offline),
-            itemOwnerRepository = ExposedItemOwnerRepository(databases.offlineReadOnly),
+            transactionTemplate = ExposedTransactionTemplate(database),
+            localLibraryRepository = ExposedLocalLibraryRepository(database),
+            komgaCopyStateRepository = ExposedKomgaCopyStateRepository(database),
+            itemOwnerRepository = ExposedItemOwnerRepository(readOnly),
         )
     }
 
