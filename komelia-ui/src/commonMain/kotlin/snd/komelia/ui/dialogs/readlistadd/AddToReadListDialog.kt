@@ -38,6 +38,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_book_d
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_create
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_exists
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_search_or_create
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_close
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -82,7 +83,9 @@ private fun Header(onDismissRequest: () -> Unit) {
                 style = MaterialTheme.typography.titleLarge
             )
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onDismissRequest) { Icon(Icons.Default.Close, null) }
+            IconButton(onClick = onDismissRequest) {
+                Icon(Icons.Default.Close, stringResource(Res.string.dialog_close))
+            }
         }
         HorizontalDivider()
     }

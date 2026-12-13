@@ -56,6 +56,10 @@ import snd.komelia.ui.readlist.BookReadListsContent
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.readlist.KomgaReadList
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_edit
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun OneshotScreenContent(
@@ -168,7 +172,7 @@ private fun ToolbarOneshotActions(
         Box {
             var expandActions by remember { mutableStateOf(false) }
             IconButton(onClick = { expandActions = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = null)
+                Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.button_more))
             }
             OneshotActionsMenu(
                 series = series,
@@ -183,7 +187,7 @@ private fun ToolbarOneshotActions(
         var showEditDialog by remember { mutableStateOf(false) }
         if (canEdit(series.libraryId)) {
             IconButton(onClick = { showEditDialog = true }) {
-                Icon(Icons.Default.Edit, null)
+                Icon(Icons.Default.Edit, stringResource(Res.string.button_edit))
             }
         }
         if (showEditDialog) {

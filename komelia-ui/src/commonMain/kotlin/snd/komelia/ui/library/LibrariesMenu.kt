@@ -59,6 +59,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_add_new
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_actions
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_all_libraries
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_libraries
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalLibraries
 import snd.komelia.ui.LocalOfflineMode
@@ -127,7 +128,9 @@ val LocalLibraryKinds = compositionLocalOf { LibraryKinds() }
 @Composable
 fun LibrariesMenuButton() {
     val openMenu = LocalOpenLibrariesMenu.current ?: return
-    IconButton(onClick = openMenu) { Icon(Icons.Rounded.Menu, contentDescription = null) }
+    IconButton(onClick = openMenu) {
+        Icon(Icons.Rounded.Menu, contentDescription = stringResource(Res.string.button_libraries))
+    }
 }
 
 /**

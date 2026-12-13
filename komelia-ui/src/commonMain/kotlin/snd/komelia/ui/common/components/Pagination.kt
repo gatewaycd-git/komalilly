@@ -27,6 +27,10 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 import snd.komelia.ui.common.components.LabeledEntry.Companion.intEntry
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_next_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_previous_page
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Pagination(
@@ -70,7 +74,7 @@ fun Pagination(
                 ) {
                     Icon(
                         Icons.Rounded.ChevronLeft,
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.button_previous_page),
                     )
                 }
 
@@ -96,7 +100,7 @@ fun Pagination(
                 ) {
                     Icon(
                         Icons.Rounded.ChevronRight,
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.button_next_page),
                     )
                 }
         }

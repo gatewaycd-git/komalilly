@@ -53,6 +53,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.actions_show_more
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bulk_select_all
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bulk_selected_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_close
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.platform.cursorForHand
@@ -74,7 +75,7 @@ fun BulkActionsContainer(
             .clip(cornerShape(5.dp))
             .background(MaterialTheme.colorScheme.secondary.copy(alpha = .3f))
     ) {
-        IconButton(onClick = onCancel) { Icon(Icons.Default.Close, null) }
+        IconButton(onClick = onCancel) { Icon(Icons.Default.Close, stringResource(Res.string.dialog_close)) }
         Row(
             modifier = Modifier
                 .clip(cornerShape(5.dp))

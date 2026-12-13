@@ -25,6 +25,10 @@ import com.dokar.chiptextfield.ChipTextFieldState
 import com.dokar.chiptextfield.m3.ChipTextField
 import com.dokar.chiptextfield.rememberChipTextFieldState
 import snd.komelia.ui.StateHolder
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_lock_field
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_unlock_field
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LockIcon(
@@ -45,13 +49,13 @@ fun LockIcon(
         if (locked) {
             Icon(
                 Icons.Default.Lock,
-                contentDescription = null,
+                contentDescription = stringResource(Res.string.button_unlock_field),
                 tint = MaterialTheme.colorScheme.tertiary
             )
         } else {
             Icon(
                 Icons.Default.LockOpen,
-                contentDescription = null,
+                contentDescription = stringResource(Res.string.button_lock_field),
                 tint = MaterialTheme.colorScheme.primary
             )
         }

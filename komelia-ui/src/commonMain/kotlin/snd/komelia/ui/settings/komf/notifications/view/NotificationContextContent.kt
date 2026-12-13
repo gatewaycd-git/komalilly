@@ -82,6 +82,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notificati
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_context_series_total_book_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_context_weblink_label
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_context_weblink_url
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.NumberField
 import snd.komelia.ui.dialogs.AppDialog
@@ -281,7 +282,7 @@ fun NotificationContextDialogContent(
                     Text(stringResource(Res.string.komf_notification_context_series_book_number, index + 1))
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { state.onBookDelete(book) }) {
-                        Icon(Icons.Default.Delete, null)
+                        Icon(Icons.Default.Delete, stringResource(Res.string.button_delete))
                     }
                 }
                 AnimatedVisibility(
@@ -433,7 +434,7 @@ private fun <T> ValueList(
                     )
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { onDelete(value) }) {
-                        Icon(Icons.Default.Delete, null)
+                        Icon(Icons.Default.Delete, stringResource(Res.string.button_delete))
                     }
                 }
                 AnimatedVisibility(

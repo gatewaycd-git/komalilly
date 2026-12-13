@@ -78,6 +78,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_books
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_collections
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_tab_details
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_edit
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_komf_actions
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
@@ -413,7 +416,7 @@ fun SeriesActionMenuButton(
     Box {
         var expandActions by remember { mutableStateOf(false) }
         IconButton(onClick = { expandActions = true }) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = null)
+            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.button_more))
         }
 
         SeriesActionsMenu(
@@ -439,7 +442,7 @@ fun SeriesEditDialogButton(series: KomeliaSeries) {
             tooltip = { PlainTooltip { Text(stringResource(Res.string.series_edit)) } }
         ) {
             IconButton(onClick = { showEditDialog = true }) {
-                Icon(Icons.Rounded.Edit, contentDescription = null)
+                Icon(Icons.Rounded.Edit, contentDescription = stringResource(Res.string.button_edit))
             }
         }
     }
@@ -502,7 +505,7 @@ fun KomfSeriesActionsButton(series: KomeliaSeries) {
         tooltip = { PlainTooltip { Text("Komf actions") } }
     ) {
         IconButton(onClick = { showDropdown = true }) {
-            Icon(AppIcons.Outlined.LinkedServices, contentDescription = null)
+            Icon(AppIcons.Outlined.LinkedServices, contentDescription = stringResource(Res.string.button_komf_actions))
         }
 
         DropdownMenu(

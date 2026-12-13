@@ -38,6 +38,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_exis
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_search_or_create
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_series_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_add_to_collection
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_close
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -79,7 +80,9 @@ private fun Header(onDismissRequest: () -> Unit) {
         ) {
             Text(stringResource(Res.string.series_add_to_collection), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onDismissRequest) { Icon(Icons.Default.Close, null) }
+            IconButton(onClick = onDismissRequest) {
+                Icon(Icons.Default.Close, stringResource(Res.string.dialog_close))
+            }
         }
         HorizontalDivider()
     }

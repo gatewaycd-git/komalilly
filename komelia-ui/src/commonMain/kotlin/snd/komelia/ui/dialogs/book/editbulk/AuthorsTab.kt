@@ -36,6 +36,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_edit_add_custom_role
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_edit_bulk_warning
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_edit_tab_authors
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_add
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.LockableChipTextField
 import snd.komelia.ui.dialogs.tabs.DialogTab
@@ -130,7 +131,7 @@ private fun AuthorsTabContent(
                         newCustomRole = ""
                     }
                 }) {
-                    Icon(Icons.Default.Add, contentDescription = null)
+                    Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.button_add))
                 }
             }
         )

@@ -37,6 +37,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_edit_mode_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_edit_ordered_mode_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_series_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaSeries
@@ -154,7 +155,7 @@ private fun CollectionToolbar(
             Box {
                 var expandActions by remember { mutableStateOf(false) }
                 IconButton(onClick = { expandActions = true }) {
-                    Icon(Icons.Rounded.MoreVert, null)
+                    Icon(Icons.Rounded.MoreVert, stringResource(Res.string.button_more))
                 }
 
                 CollectionActionsMenu(

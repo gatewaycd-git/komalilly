@@ -65,6 +65,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_librarie
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_libraries_unavailable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.navbar_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.sidebar_task_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_add
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalKomgaState
@@ -176,7 +178,7 @@ fun ColumnScope.LibrariesNavBarContent(
                 IconButton(onClick = { showLibraryAddDialog = true }) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.button_add),
                     )
                 }
             }
@@ -224,7 +226,7 @@ private fun LibraryNavButton(
 
                     Icon(
                         Icons.Default.MoreVert,
-                        contentDescription = null,
+                        contentDescription = stringResource(Res.string.button_more),
                     )
 
                     LibraryActionsMenu(

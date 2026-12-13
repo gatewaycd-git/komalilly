@@ -31,6 +31,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_lan
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_operator
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_publisher
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_sharing_label
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.DropdownChoiceMenu
 import snd.komelia.ui.common.components.LabeledEntry
@@ -109,7 +110,7 @@ fun SeriesMatchConditionContent(
                     onOptionChange = { state.setMatchType(it.value) }
                 )
                 IconButton(onClick = onConditionRemove) {
-                    Icon(Icons.Default.Delete, null)
+                    Icon(Icons.Default.Delete, stringResource(Res.string.button_delete))
                 }
             }
 

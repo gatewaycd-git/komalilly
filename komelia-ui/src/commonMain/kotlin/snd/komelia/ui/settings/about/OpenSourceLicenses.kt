@@ -45,6 +45,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_native_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_source
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_back
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.stringResource
@@ -314,7 +315,9 @@ class LicenseTextScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 8.dp, top = 6.dp, end = 12.dp),
             ) {
-                IconButton(onClick = { navigator.pop() }) { Icon(Icons.AutoMirrored.Default.ArrowBack, null) }
+                IconButton(onClick = { navigator.pop() }) {
+                    Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(Res.string.button_back))
+                }
                 Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
             }
             LazyColumn(

@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.links_edit_label
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.links_edit_url
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_add
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.LockIcon
 import snd.komelia.ui.common.components.withTextFieldNavigation
@@ -78,13 +80,13 @@ fun LinksEditContent(
                     )
                 }
                 IconButton(onClick = { onLinkRemove(index) }) {
-                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(Res.string.button_delete))
                 }
             }
         }
 
         FilledTonalIconButton(onClick = onLinkAdd) {
-            Icon(Icons.Default.Add, contentDescription = null)
+            Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.button_add))
         }
     }
 }

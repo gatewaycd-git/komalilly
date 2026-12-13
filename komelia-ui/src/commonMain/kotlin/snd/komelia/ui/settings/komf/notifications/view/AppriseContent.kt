@@ -54,6 +54,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notificati
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_apprise_velocity_link
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_context
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_template
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import io.ktor.http.parseUrl
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalWindowWidth
@@ -98,7 +99,7 @@ fun AppriseContent(
                 )
 
                 IconButton(onClick = { onUrlRemove(url) }, modifier = Modifier.cursorForHand()) {
-                    Icon(Icons.Default.Delete, null)
+                    Icon(Icons.Default.Delete, stringResource(Res.string.button_delete))
                 }
             }
         }

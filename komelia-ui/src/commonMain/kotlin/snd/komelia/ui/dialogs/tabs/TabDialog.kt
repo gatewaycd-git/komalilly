@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_close
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.dialogs.AppDialogLayout
@@ -121,7 +122,7 @@ private fun CompactTabDialog(
                     onClick = onDismissRequest,
                     modifier = Modifier.cursorForHand()
                 ) {
-                    Icon(Icons.Default.Close, null)
+                    Icon(Icons.Default.Close, stringResource(Res.string.dialog_close))
                 }
             }
             Text(

@@ -2046,6 +2046,25 @@
     <string name="accounts_removed">%1$s removed.</string>
     <string name="accounts_removed_kept">%1$s removed. Its downloads are local libraries now, in %2$s.</string>
     <string name="dialog_close">Close</string>
+    <!-- fork: what a screen reader says for buttons that are only an icon -->
+    <string name="button_more">More</string>
+    <string name="button_edit">Edit</string>
+    <string name="button_add">Add</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_back">Back</string>
+    <string name="button_help">Help</string>
+    <string name="button_refresh">Refresh</string>
+    <string name="button_leave_full_screen">Leave full screen</string>
+    <string name="button_libraries">Libraries</string>
+    <string name="button_komf_actions">Komf actions</string>
+    <string name="button_previous_page">Previous page</string>
+    <string name="button_next_page">Next page</string>
+    <string name="button_scroll_back">Scroll back</string>
+    <string name="button_scroll_on">Scroll on</string>
+    <string name="button_lock_field">Lock this field</string>
+    <string name="button_unlock_field">Unlock this field</string>
+    <string name="button_show_filters">Show filters</string>
+    <string name="button_hide_filters">Hide filters</string>
     <string name="local_files_info_label">Why there’s no delete</string>
     <string name="local_files_info_title">Your files stay yours</string>
     <string name="local_files_info_body">This is a local library: Komalilly reads its books where they are and never deletes them, so there’s no delete button. To take a book or series out, delete or move it with your file manager; after the next rescan it shows as no longer there. To hide the whole library, switch it off in Accounts &amp; libraries; removing it there takes it out of Komalilly and leaves every file where it is.</string>

@@ -26,6 +26,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit_alt_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit_alt_title_label
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit_tab_alt_titles
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_add
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.StateHolder
 import snd.komelia.ui.common.components.LockIcon
@@ -102,13 +104,13 @@ private fun AlternativeTitlesTabContent(
                 )
 
                 IconButton(onClick = { onTitleRemove(index) }) {
-                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(Res.string.button_delete))
                 }
             }
         }
 
         FilledTonalIconButton(onClick = onTitleAdd) {
-            Icon(Icons.Default.Add, contentDescription = null)
+            Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.button_add))
         }
     }
 

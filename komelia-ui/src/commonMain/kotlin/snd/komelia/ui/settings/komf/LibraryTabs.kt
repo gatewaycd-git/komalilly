@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_settings_library_default
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_unknown_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_add
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.platform.cursorForHand
 import snd.komf.api.mediaserver.KomfMediaServerLibrary
@@ -145,7 +146,7 @@ fun <T> LibraryTabs(
                         .menuAnchor(PrimaryNotEditable),
 
                     ) {
-                    Icon(Icons.Default.Add, null)
+                    Icon(Icons.Default.Add, stringResource(Res.string.button_add))
                 }
 
                 ExposedDropdownMenu(

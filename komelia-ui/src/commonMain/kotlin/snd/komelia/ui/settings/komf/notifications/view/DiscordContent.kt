@@ -82,6 +82,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notificati
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_discord_webhook_url
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_discord_webhooks
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_notification_template
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import io.ktor.http.parseUrl
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalWindowWidth
@@ -138,7 +139,7 @@ fun DiscordNotificationsContent(
                 )
 
                 IconButton(onClick = { onDiscordWebhookRemove(webhook) }, modifier = Modifier.cursorForHand()) {
-                    Icon(Icons.Default.Delete, null)
+                    Icon(Icons.Default.Delete, stringResource(Res.string.button_delete))
                 }
             }
         }
@@ -484,7 +485,7 @@ private fun TemplateFieldsEditor(
                     Text(stringResource(Res.string.komf_notification_discord_template_field_number, index + 1))
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { onFieldDelete(field) }) {
-                        Icon(Icons.Default.Delete, null)
+                        Icon(Icons.Default.Delete, stringResource(Res.string.button_delete))
                     }
                 }
                 AnimatedVisibility(

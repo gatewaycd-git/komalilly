@@ -95,6 +95,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_dow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_delete_downloaded_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_download_confirm
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_edit
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
@@ -314,7 +316,7 @@ internal fun ToolbarBookActions(
         Box {
             var expandActions by remember { mutableStateOf(false) }
             IconButton(onClick = { expandActions = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = null)
+                Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.button_more))
             }
             BookActionsMenu(
                 book = book,
@@ -332,7 +334,7 @@ internal fun ToolbarBookActions(
 
         if (canEdit(book.libraryId)) {
             IconButton(onClick = { showEditDialog = true }) {
-                Icon(Icons.Default.Edit, null)
+                Icon(Icons.Default.Edit, stringResource(Res.string.button_edit))
             }
         }
         if (showEditDialog) {

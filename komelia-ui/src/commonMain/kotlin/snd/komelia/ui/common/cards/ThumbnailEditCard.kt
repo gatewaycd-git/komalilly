@@ -46,6 +46,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.thumbnail_local
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.thumbnail_mark_as_selected
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.thumbnail_to_be_uploaded
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.thumbnail_user_uploaded
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import io.github.vinceglb.filekit.size
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.formatDecimal
@@ -184,14 +185,14 @@ private fun ThumbnailCardContent(
         ) {
             IconWithTooltip(tooltip = typeTooltip) {
                 IconButton(onClick = {}, enabled = false) {
-                    Icon(typeIcon, null)
+                    Icon(typeIcon, typeTooltip)
                 }
             }
             IconWithTooltip(tooltip = stringResource(Res.string.thumbnail_mark_as_selected)) {
                 IconButton(onClick = onSelect) {
                     Icon(
                         Icons.Default.Check,
-                        null,
+                        stringResource(Res.string.thumbnail_mark_as_selected),
                         tint = if (isSelected) MaterialTheme.colorScheme.secondary
                         else LocalContentColor.current
                     )
@@ -203,7 +204,7 @@ private fun ThumbnailCardContent(
                     IconButton(onClick = onDelete) {
                         Icon(
                             Icons.Default.Delete,
-                            null,
+                            stringResource(Res.string.button_delete),
                             tint = if (isDeleted) MaterialTheme.colorScheme.errorContainer
                             else LocalContentColor.current
                         )

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_unavailable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.LocalLibraries
@@ -169,7 +170,10 @@ private fun SeriesCardHoverOverlay(
                                     containerColor = MaterialTheme.colorScheme.surface
                                 )
                             ) {
-                                Icon(Icons.Default.MoreVert, contentDescription = null)
+                                Icon(
+                                    Icons.Default.MoreVert,
+                                    contentDescription = stringResource(Res.string.button_more),
+                                )
                             }
 
                             SeriesActionsMenu(

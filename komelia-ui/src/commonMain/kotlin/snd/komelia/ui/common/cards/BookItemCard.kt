@@ -61,6 +61,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable_offline
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import androidx.compose.runtime.collectAsState
 import snd.komelia.ui.LocalOfflineMode
 import kotlinx.coroutines.flow.filter
@@ -515,7 +516,7 @@ private fun BookDetailedListDetails(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     ) {
-                        Icon(Icons.Default.MoreVert, null)
+                        Icon(Icons.Default.MoreVert, stringResource(Res.string.button_more))
                     }
                     BookActionsMenu(
                         book = book,
@@ -543,7 +544,7 @@ private fun BookMenuActionsDropdown(
             onClick = { onActionsMenuExpand(true) },
             colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
-            Icon(Icons.Default.MoreVert, null)
+            Icon(Icons.Default.MoreVert, stringResource(Res.string.button_more))
         }
 
         BookActionsMenu(

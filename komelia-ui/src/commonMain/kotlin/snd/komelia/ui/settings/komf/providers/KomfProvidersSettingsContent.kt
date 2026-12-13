@@ -95,6 +95,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_series_tags
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_series_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_unset
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_edit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
@@ -520,14 +522,14 @@ private fun ProviderCard(
             onClick = { showEditDialog = true },
             modifier = Modifier.cursorForHand()
         ) {
-            Icon(Icons.Default.Edit, null)
+            Icon(Icons.Default.Edit, stringResource(Res.string.button_edit))
         }
         Spacer(Modifier.weight(1.0f))
         IconButton(
             onClick = { onProviderRemove(state) },
             modifier = Modifier.cursorForHand()
         ) {
-            Icon(Icons.Default.Delete, null)
+            Icon(Icons.Default.Delete, stringResource(Res.string.button_delete))
         }
     }
 

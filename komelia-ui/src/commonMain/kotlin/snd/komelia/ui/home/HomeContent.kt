@@ -62,6 +62,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_all
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_scroll_back
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_scroll_on
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
@@ -242,7 +244,7 @@ private fun Toolbar(
                         ),
                         onClick = { coroutineScope.launch { lazyRowState.animateScrollBy(-200.0f) } },
                     ) {
-                        Icon(Icons.Default.ChevronLeft, null)
+                        Icon(Icons.Default.ChevronLeft, stringResource(Res.string.button_scroll_back))
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -253,7 +255,7 @@ private fun Toolbar(
                         ),
                         onClick = { coroutineScope.launch { lazyRowState.animateScrollBy(200.0f) } },
                     ) {
-                        Icon(Icons.Default.ChevronRight, null)
+                        Icon(Icons.Default.ChevronRight, stringResource(Res.string.button_scroll_on))
                     }
                 }
             }

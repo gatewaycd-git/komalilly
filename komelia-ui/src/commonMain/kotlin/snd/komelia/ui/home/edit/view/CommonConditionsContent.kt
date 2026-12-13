@@ -59,6 +59,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_sor
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_sort_direction
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_tag
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_value
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_delete
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -96,7 +97,7 @@ fun <T> SimpleConditionLayout(
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onConditionRemove) { Icon(Icons.Default.Delete, null) }
+        IconButton(onClick = onConditionRemove) { Icon(Icons.Default.Delete, stringResource(Res.string.button_delete)) }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),

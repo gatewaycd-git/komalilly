@@ -52,6 +52,9 @@ import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.VerticalScrollbar
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_back
+import org.jetbrains.compose.resources.stringResource
 
 /** The scroll position of the settings page around the content, so a page that swaps its own sub-pages
  *  (Appearance > Palette) can bring the main page back to where it was. */
@@ -110,7 +113,7 @@ private fun PaneContainer(
             modifier = Modifier.padding(start = 12.dp, top = 6.dp, end = 12.dp),
         ) {
             if (navigator.canPop) IconButton(onClick = { navigator.pop() }) {
-                Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(Res.string.button_back))
             }
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 10.dp))
         }
@@ -140,7 +143,7 @@ private fun MobileContainer(
         // fork: the bud at the right end of the title row, as on every screen (the user, 10 Dec)
         BudTitleRow(modifier = Modifier.fillMaxWidth().padding(vertical = TITLE_ROW_PADDING)) {
             IconButton(onClick = { navigator.pop() }) {
-                Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(Res.string.button_back))
             }
             Spacer(Modifier.width(10.dp))
             Text(
@@ -198,7 +201,7 @@ private fun DesktopContent(title: String, content: @Composable ColumnScope.() ->
                 onClick = { navigator.pop() },
                 modifier = Modifier.cursorForHand()
             ) {
-                Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(Res.string.button_back))
             }
             Text(title, style = MaterialTheme.typography.titleLarge)
         }

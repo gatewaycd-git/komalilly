@@ -821,6 +821,8 @@ automated tests, they are named. These are the changes made leading up to versio
   tools for local libraries" (off by default, no admin role or server needed); Komga's is now called "Hide Komga
   edit and library tools" (on by default). Download actions (download, delete downloaded, keep next) aren't offered
   for local books and series, nor are Komga's analyze, refresh, read lists and collections.
+- (13 Dec) Buttons that are only an icon (the three dots, Edit, Back, the arrows and so on, about 60 of them) have a name
+  for screen readers (`button_*` in strings.xml); before, TalkBack could only say "button".
 - (13 Dec) **BMP pages are shown.** In a local library they were left out of the book without a word. The picture
   library can't read BMP, so a plain one is turned into PPM in memory (`BmpPicture`; the file isn't touched), for
   local, downloaded and streamed books alike. A rare kind (compressed, 16 bits) keeps its place in the book and says

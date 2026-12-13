@@ -402,7 +402,7 @@ fun ChannelSelection(
         )
         Tooltip(stringResource(Res.string.color_correction_channel_reset)) {
             IconButton(onClick = onChannelReset) {
-                Icon(Icons.Default.SettingsBackupRestore, null)
+                Icon(Icons.Default.SettingsBackupRestore, stringResource(Res.string.color_correction_channel_reset))
             }
         }
     }

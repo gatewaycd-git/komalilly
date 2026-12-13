@@ -65,7 +65,7 @@ fun <T : Preset> PresetsContent(
         if (selectedPreset == null)
             Tooltip(stringResource(Res.string.color_correction_preset_save)) {
                 IconButton(onClick = { showNameDialog = true }) {
-                    Icon(Icons.Default.Add, null)
+                    Icon(Icons.Default.Add, stringResource(Res.string.color_correction_preset_save))
                 }
             }
         else {
@@ -73,7 +73,7 @@ fun <T : Preset> PresetsContent(
                 IconButton(
                     onClick = { state.onPresetDelete(selectedPreset) },
                 ) {
-                    Icon(Icons.Default.Delete, null)
+                    Icon(Icons.Default.Delete, stringResource(Res.string.color_correction_preset_delete))
                 }
             }
         }

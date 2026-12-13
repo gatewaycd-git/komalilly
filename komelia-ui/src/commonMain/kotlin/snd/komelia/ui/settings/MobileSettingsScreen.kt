@@ -51,6 +51,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_mobile_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_back
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.ui.LocalViewModelFactory
@@ -101,7 +102,7 @@ class MobileSettingsScreen(private val initialSection: SettingsSection? = null) 
                     ) {
                         if (!topLevel) {
                             IconButton(onClick = { currentNavigator.pop() }) {
-                                Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                                Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(Res.string.button_back))
                             }
                             Spacer(Modifier.width(10.dp))
                         }

@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_series_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.images.CollectionThumbnail
@@ -95,7 +96,7 @@ private fun CollectionCardHoverOverlay(
                     IconButton(
                         onClick = { isActionsMenuExpanded = true },
                         colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) { Icon(Icons.Default.MoreVert, contentDescription = null) }
+                    ) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.button_more)) }
 
                     CollectionActionsMenu(
                         collection = collection,

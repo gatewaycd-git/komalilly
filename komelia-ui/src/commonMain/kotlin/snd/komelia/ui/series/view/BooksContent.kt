@@ -74,6 +74,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_hide_filters
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_show_filters
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_filter_authors
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_filter_read_status
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_book_filter_sort
@@ -484,7 +486,9 @@ fun ExpandableBookFiltersRow(filterState: BooksFilterState) {
             IconButton(onClick = { showFilters = !showFilters }, modifier = Modifier.cursorForHand()) {
                 Icon(
                     imageVector = if (showFilters) Icons.Default.ChevronLeft else Icons.Default.ChevronRight,
-                    contentDescription = null,
+                    contentDescription = stringResource(
+                        if (showFilters) Res.string.button_hide_filters else Res.string.button_show_filters
+                    ),
                 )
             }
         }

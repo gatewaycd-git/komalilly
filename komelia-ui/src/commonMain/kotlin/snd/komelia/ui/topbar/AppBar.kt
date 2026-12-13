@@ -49,6 +49,11 @@ import snd.komelia.ui.search.SearchBar
 import snd.komelia.ui.search.SearchResults
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_back
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_leave_full_screen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_refresh
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppBar(
@@ -93,7 +98,7 @@ fun AppBar(
             onClick = { navigator.pop() },
             enabled = navigator.canPop
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.button_back))
         }
         val reloadableScreen = remember(navigator.lastItem) { navigator.lastItem as? ReloadableScreen }
         RefreshIndicator(
@@ -128,7 +133,7 @@ fun AppBar(
                 modifier = Modifier.align(Alignment.End),
                 onClick = { coroutineScope.launch { windowState.setFullscreen(false) } },
             ) {
-                Icon(Icons.Default.FullscreenExit, null)
+                Icon(Icons.Default.FullscreenExit, stringResource(Res.string.button_leave_full_screen))
             }
         }
 
@@ -193,7 +198,7 @@ private fun RefreshIndicator(
                         modifier = Modifier.size(17.dp)
                     )
                 } else {
-                    Icon(Icons.Default.Refresh, null)
+                    Icon(Icons.Default.Refresh, stringResource(Res.string.button_refresh))
                 }
             }
         }

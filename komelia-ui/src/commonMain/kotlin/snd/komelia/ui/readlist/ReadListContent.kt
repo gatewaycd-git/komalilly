@@ -39,6 +39,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_book_c
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_edit_mode_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_edit_mode_ordered_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_readlist_name
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_more
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
@@ -161,7 +162,7 @@ private fun ReadListToolbar(
             Box {
                 var expandActions by remember { mutableStateOf(false) }
                 IconButton(onClick = { expandActions = true }) {
-                    Icon(Icons.Rounded.MoreVert, null)
+                    Icon(Icons.Rounded.MoreVert, stringResource(Res.string.button_more))
                 }
 
                 ReadListActionsMenu(

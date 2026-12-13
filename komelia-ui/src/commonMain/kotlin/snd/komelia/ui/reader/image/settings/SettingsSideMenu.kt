@@ -67,6 +67,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_pages_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_zoom
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_help
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.image.ReduceKernel
@@ -170,7 +171,9 @@ fun SettingsSideMenuOverlay(
                     Text(stringResource(Res.string.reader_close_book))
                 }
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { onShowHelpMenu() }) { Icon(Icons.AutoMirrored.Default.Help, null) }
+                IconButton(onClick = { onShowHelpMenu() }) {
+                    Icon(Icons.AutoMirrored.Default.Help, stringResource(Res.string.button_help))
+                }
             }
             if (book != null) {
                 BookTitles(book, isLocalCopy)
