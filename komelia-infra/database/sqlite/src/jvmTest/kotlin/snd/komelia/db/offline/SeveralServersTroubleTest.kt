@@ -3,6 +3,9 @@ package snd.komelia.db.offline
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -14,6 +17,11 @@ import kotlinx.coroutines.cancel
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import snd.komelia.offline.sync.BookDownloadService
+import snd.komelia.offline.sync.model.DownloadEvent
+import snd.komelia.offline.book.actions.BookDeleteAction
+import snd.komelia.offline.komgacopy.KomgaCopyDropAction
+import snd.komelia.offline.library.actions.LibraryDeleteAction
+import snd.komelia.offline.series.actions.SeriesDeleteAction
 import snd.komelia.offline.server.ItemOwnerRepository
 import snd.komelia.offline.server.ItemOwners
 import snd.komelia.offline.server.ServerConnections
@@ -26,6 +34,7 @@ import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.KomgaSort
 import snd.komga.client.search.allOfSeries
 import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.library.KomgaLibraryId
 import java.net.ServerSocket
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -302,6 +311,46 @@ class SeveralServersTroubleTest : TwoServersTest() {
         val left = (1..4).mapNotNull { repos.bookRepository.find(KomgaBookId("friend-b$it")) }
         assertEquals(listOf("friend-b1"), left.map { it.id.value }, "the finished download stays, and only it")
         assertTrue(left.single().fileDownloaded)
+    }
+
+    // CI run 246: what has nothing downloaded is forgotten just between the saving of a download's series and of its
+    // book: the book couldn't be saved, and its file was deleted
+    @Test
+    fun aListForgottenWhileADownloadIsSavedLeavesTheDownload() = runBlocking<Unit> {
+        bothReady()
+        friend.answersAfterMillis = 40
+        val server = repos.mediaServerRepository.findByUrl(friend.url)!!.id
+        val forget = env.offline.actions.get<KomgaCopyDropAction>()
+        val forgetting = launch(Dispatchers.Default) {
+            while (isActive) {
+                forget.forgetAllButDownloads(server)
+                delay(5)
+            }
+        }
+        val events = try {
+            env.offline.downloadService.downloadBook(KomgaBookId("friend-b1")).toList()
+        } finally {
+            forgetting.cancelAndJoin()
+        }
+
+        assertIs<DownloadEvent.BookDownloadCompleted>(events.last(), events.last().toString())
+        assertTrue(downloaded("friend-b1"))
+        assertEquals(1, env.downloadedFiles().size, env.downloadedFiles().toString())
+    }
+
+    @Test
+    fun aDownloadThatFinishedJustBeforeTheDeletingIsNotDeleted() = runBlocking<Unit> {
+        bothReady()
+        env.offline.downloadService.downloadBook(KomgaBookId("friend-b1")).toList()
+
+        // what a caller does that looked a moment ago, when nothing was downloaded yet
+        env.offline.actions.get<SeriesDeleteAction>().execute(friendSeriesId, unlessDownloaded = true)
+        env.offline.actions.get<BookDeleteAction>().execute(KomgaBookId("friend-b1"), unlessDownloaded = true)
+        env.offline.actions.get<LibraryDeleteAction>().execute(KomgaLibraryId("friend-lib"), onlyIfEmpty = true)
+
+        delay(300)    // a file is deleted in the background
+        assertTrue(downloaded("friend-b1"))
+        assertEquals(1, env.downloadedFiles().size, env.downloadedFiles().toString())
     }
 
     @Test

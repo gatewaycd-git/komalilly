@@ -87,16 +87,20 @@ class BookDownloadService(
 
                 val bookFile = doDownload(connection, library, series, book).also { downloaded = it }.file
 
-                val offlineServer = saveServerAction.execute(serverUrl)
-                libraryImportAction.execute(library, offlineServer.id)
-                seriesImportAction.execute(series)
-                val offlineUser = saveUserAction.execute(user, offlineServer.id)
+                // fork: saved with the book, all or nothing (CI run 246: signed out right after the series was saved,
+                // it was forgotten for having no download, the book couldn't be saved and its file was deleted)
+                val seriesCover = seriesImportAction.fetchThumbnail(series)
                 bookImportAction.execute(
                     book = book,
                     offlinePath = bookFile,
-                    userId = offlineUser.id,
-                    localFileModifiedDate = book.fileLastModified
-                )
+                    userId = user.id,
+                    localFileModifiedDate = book.fileLastModified,
+                ) {
+                    val offlineServer = saveServerAction.execute(serverUrl)
+                    libraryImportAction.execute(library, offlineServer.id)
+                    seriesImportAction.save(series, seriesCover)
+                    saveUserAction.execute(user, offlineServer.id)
+                }
                 // the database now points at the new file; remove an old copy at a different location.
                 // Never when the location is the same: the new file replaced it in place
                 if (previousFile != null && previousFile.locationKey() != bookFile.locationKey()) {
@@ -109,7 +113,7 @@ class BookDownloadService(
                 }
                 // list the series' other books offline as unavailable; not worth failing the download over
                 try {
-                    bookImportAction.importSeriesSiblings(book.seriesId, offlineUser.id)
+                    bookImportAction.importSeriesSiblings(book.seriesId, user.id)
                 } catch (e: Exception) {
                     currentCoroutineContext().ensureActive()
                     logger.warn(e) { "Failed to import other books of series ${book.seriesId}" }

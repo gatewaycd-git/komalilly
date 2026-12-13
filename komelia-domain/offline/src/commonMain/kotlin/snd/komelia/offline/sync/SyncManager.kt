@@ -139,7 +139,7 @@ class SyncManager(
                 // series too) would be listed offline as an empty series
                 if (bookRepository.findAll(series.id).isEmpty()) {
                     try {
-                        seriesDeleteAction.execute(series.id)
+                        seriesDeleteAction.execute(series.id, unlessDownloaded = true)
                     } catch (e: Exception) {
                         currentCoroutineContext().ensureActive()
                         logger.catching(e)

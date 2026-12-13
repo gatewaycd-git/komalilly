@@ -31,8 +31,8 @@ class KomgaCopyDropAction(
             if (LocalDevice.isLocal(library.mediaServerId)) continue
             val (kept, dropped) = seriesRepository.findAllByLibraryId(library.id)
                 .partition { series -> bookRepository.findAll(series.id).any { it.fileDownloaded } }
-            dropped.forEach { seriesDeleteAction.execute(it.id) }
-            if (kept.isEmpty()) libraryDeleteAction.execute(library.id)
+            dropped.forEach { seriesDeleteAction.execute(it.id, unlessDownloaded = true) }
+            if (kept.isEmpty()) libraryDeleteAction.execute(library.id, onlyIfEmpty = true)
         }
         copyStateRepository.deleteAll()
     }
@@ -46,10 +46,12 @@ class KomgaCopyDropAction(
         for (library in libraryRepository.findAllByMediaServer(server)) {
             for (series in seriesRepository.findAllByLibraryId(library.id)) {
                 val books = bookRepository.findAll(series.id)
-                if (books.none { it.fileDownloaded }) seriesDeleteAction.execute(series.id)
-                else books.filterNot { it.fileDownloaded }.forEach { bookDeleteAction.execute(it.id) }
+                if (books.none { it.fileDownloaded }) seriesDeleteAction.execute(series.id, unlessDownloaded = true)
+                // a download can have finished by now: then there are other books to forget, and its own to keep
+                bookRepository.findAll(series.id).filterNot { it.fileDownloaded }
+                    .forEach { bookDeleteAction.execute(it.id, unlessDownloaded = true) }
             }
-            if (seriesRepository.findAllByLibraryId(library.id).isEmpty()) libraryDeleteAction.execute(library.id)
+            libraryDeleteAction.execute(library.id, onlyIfEmpty = true)
         }
         copyStateRepository.delete(server)
     }

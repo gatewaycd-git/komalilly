@@ -35,10 +35,7 @@ class SeriesKomgaImportAction(
         try {
             // fork: the cover is asked for before the transaction, not inside it (that held the database meanwhile)
             val thumbnail = if (withThumbnail) fetchThumbnail(series) else null
-            transactionTemplate.execute {
-                save(series, thumbnail)
-                logJournalRepository.logInfo { "Series updated '${series.metadata.title}'" }
-            }
+            save(series, thumbnail)
         } catch (e: Exception) {
             logJournalRepository.logError(e) { "The series ${series.metadata.title} couldn't be brought up to date" }
             throw e
@@ -46,19 +43,22 @@ class SeriesKomgaImportAction(
 
     }
 
-    private suspend fun fetchThumbnail(series: KomgaSeries) = seriesClient.getThumbnails(series.id)
+    /** fork: asks Komga for the cover [save] keeps with the series. */
+    suspend fun fetchThumbnail(series: KomgaSeries) = seriesClient.getThumbnails(series.id)
         .firstOrNull { it.selected }
         ?.let { thumb ->
             val thumbnailBytes = seriesClient.getThumbnail(thumb.seriesId, thumb.id)
             thumb.toOfflineThumbnailSeries(thumbnailBytes)
         }
 
-    private suspend fun save(series: KomgaSeries, thumbnail: OfflineThumbnailSeries?) {
+    /** fork: only saves, nothing is asked of Komga: it can be part of a larger transaction. */
+    suspend fun save(series: KomgaSeries, thumbnail: OfflineThumbnailSeries?) = transactionTemplate.execute {
         val offlineSeries = series.toOfflineSeries()
         seriesRepository.save(offlineSeries)
         seriesMetadataRepository.save(series.metadata.toOfflineMetadata(series.id))
         bookMetadataAggregationRepository.save(OfflineBookMetadataAggregation(seriesId = offlineSeries.id))
         thumbnail?.let { thumbnailSeriesRepository.save(it) }
+        logJournalRepository.logInfo { "Series updated '${series.metadata.title}'" }
     }
 
     private fun KomgaSeries.toOfflineSeries() =

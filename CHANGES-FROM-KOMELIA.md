@@ -55,6 +55,11 @@ automated tests, they are named. These are the changes made leading up to versio
   marked a book of 3 pages as read, and pages after it were refused; progress made offline was refused too, and kept the
   sync from ever being done. The place now goes as far as the server's file does, and the book is read once the copy was
   read to its end.
+- **A download can't be lost while it is being saved** (`BookDownloadService`, `BookKomgaImportAction`,
+  `SeriesDeleteAction`, `BookDeleteAction`, `LibraryDeleteAction`; tests in `SeveralServersTroubleTest`). Signing out, a
+  sync or switching the list of Komga's books off removes series with nothing downloaded. Just as a series' first
+  download was being saved, that took the series away, and the finished file was deleted. Now the book is saved together
+  with its series, and what removes a series looks for downloads in the same step.
 - **The log names what keeps the offline database busy** (`KomeliaDatabase`). One connection writes to it; one held for
   more than 10 seconds is logged with the code that took it.
 - **The bud's ring ripples once a problem is confirmed** (`StatusBud`, `MissedAnswers`, `ServerConnection`,

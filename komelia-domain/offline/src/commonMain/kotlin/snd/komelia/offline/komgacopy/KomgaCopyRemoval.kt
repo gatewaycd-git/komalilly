@@ -34,7 +34,7 @@ class KomgaCopyRemoval(
         if (book.fileDownloaded) {
             if (!book.remoteUnavailable) bookMarkDeleted.execute(id)
         } else {
-            bookDelete.execute(id)
+            bookDelete.execute(id, unlessDownloaded = true)
         }
     }
 
@@ -45,7 +45,7 @@ class KomgaCopyRemoval(
         if (server != null && series != null && owner != server) return
         val books = bookRepository.findAll(id)
         if (books.none { it.fileDownloaded }) {
-            if (series != null) seriesDelete.execute(id)
+            if (series != null) seriesDelete.execute(id, unlessDownloaded = true)
             return
         }
         books.forEach { removeBook(it.id) }
@@ -56,6 +56,6 @@ class KomgaCopyRemoval(
         val library = libraryRepository.find(id) ?: return
         if (library.mediaServerId != server) return
         seriesRepository.findAllByLibraryId(id).forEach { removeSeries(it.id) }
-        if (seriesRepository.findAllByLibraryId(id).isEmpty()) libraryDelete.execute(id)
+        libraryDelete.execute(id, onlyIfEmpty = true)
     }
 }

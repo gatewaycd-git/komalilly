@@ -52,17 +52,24 @@ class BookKomgaImportAction(
     private val komgaEvents: MutableSharedFlow<KomgaEvent>,
 ) : OfflineAction {
 
+    /**
+     * [saveFirst]: what the book belongs to (its library, its series), when that has to be saved too (fork). It's one
+     * transaction with the book: saved before it by themselves, they could be deleted again for having no download,
+     * and the book couldn't be saved.
+     */
     suspend fun execute(
         book: KomgaBook,
         offlinePath: PlatformFile,
         userId: KomgaUserId?,
         localFileModifiedDate: Instant,
+        saveFirst: suspend () -> Unit = {},
     ) {
         val event = try {
             // fork: Komga's answers first, then one short transaction that only saves (the requests used to run
             // inside it, holding the database for the rest of the app during every download's import)
             val remote = fetch(book, userId, metadataOnly = false)
             transactionTemplate.execute {
+                saveFirst()
                 val existing = bookRepository.find(book.id)
                 if (existing != null && existing.fileDownloaded && existing.fileDownloadPath != offlinePath) {
                     taskEmitter.deleteBookFiles(existing.fileDownloadPath)

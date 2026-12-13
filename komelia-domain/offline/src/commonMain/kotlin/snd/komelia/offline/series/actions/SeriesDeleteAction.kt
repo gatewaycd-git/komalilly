@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.series.actions
 
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,10 +26,17 @@ class SeriesDeleteAction(
     private val isOffline: StateFlow<Boolean>,
 ) : OfflineAction {
 
-    suspend fun execute(seriesId: KomgaSeriesId) {
+    /**
+     * fork: with [unlessDownloaded], a series with a downloaded book is left as it is. It's looked up here, together
+     * with the deleting: a download that finished just after the caller looked would be deleted, file and all.
+     */
+    suspend fun execute(seriesId: KomgaSeriesId, unlessDownloaded: Boolean = false) {
         val series = transactionTemplate.execute {
-            val series = seriesRepository.get(seriesId)
+            val series = seriesRepository.find(seriesId)
+            if (series == null && unlessDownloaded) return@execute null
+            checkNotNull(series) { "Series with id $seriesId does not exist" }
             val books = bookRepository.findAll(series.id)
+            if (unlessDownloaded && books.any { it.fileDownloaded }) return@execute null
             bookDeleteManyAction.execute(books)
 
             seriesThumbnailSeriesRepository.deleteBySeriesId(series.id)
@@ -38,7 +46,7 @@ class SeriesDeleteAction(
             seriesRepository.delete(series.id)
 
             series
-        }
+        } ?: return
 
         if (isOffline.value) {
             komgaEvents.emit(KomgaEvent.SeriesDeleted(series.id, series.libraryId))
