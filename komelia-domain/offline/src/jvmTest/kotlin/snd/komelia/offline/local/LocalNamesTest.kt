@@ -40,6 +40,7 @@ class LocalNamesTest {
         assertNull(LocalNames.bookKind("notes.txt"))
         assertEquals("image/webp", LocalNames.imageMediaType("001.WEBP"))
         assertEquals("image/jxl", LocalNames.imageMediaType("p.jxl"))
+        assertEquals("image/bmp", LocalNames.imageMediaType("p.BMP"))
         assertNull(LocalNames.imageMediaType("Thumbs.db"))
         assertTrue(LocalNames.isHidden(".komalilly"))
         assertTrue(LocalNames.isHidden("__MACOSX"))

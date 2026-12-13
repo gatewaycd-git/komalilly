@@ -785,7 +785,7 @@ automated tests, they are named. These are the changes made leading up to versio
   they come back. It never writes to the folder. Local EPUBs get the reading map Komga normally builds on the server
   (manifest, contents from the EPUB 3 nav or EPUB 2 NCX, positions every 1024 bytes or one per fixed-layout page),
   made from the book's own files; their links use the reader's internal host, so no server is needed. A folder of images
-  inside a series folder is a book too (Series/Book/001.jpg; JPEG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF): its
+  inside a series folder is a book too (Series/Book/001.jpg; JPEG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF, BMP): its
   page list stores each image's own location, so pages open directly, and the readers are unchanged (one more page
   source next to the CBZ one, which refuses any page outside its book's folder).
   Edits and reading progress are kept in metadata files beside the books, so they survive an uninstall:
@@ -819,6 +819,10 @@ automated tests, they are named. These are the changes made leading up to versio
   tools for local libraries" (off by default, no admin role or server needed); Komga's is now called "Hide Komga
   edit and library tools" (on by default). Download actions (download, delete downloaded, keep next) aren't offered
   for local books and series, nor are Komga's analyze, refresh, read lists and collections.
+- (13 Dec) **BMP pages are shown.** In a local library they were left out of the book without a word. The picture
+  library can't read BMP, so a plain one is turned into PPM in memory (`BmpPicture`; the file isn't touched), for
+  local, downloaded and streamed books alike. A rare kind (compressed, 16 bits) keeps its place in the book and says
+  that it can't be shown. Comics added before get the missing pages with a scan that is asked for.
 - **Offline library filters fixed (upstream bug)**: offline, "any of" conditions started from TRUE (`TRUE OR x`),
   and the recently added/updated series lists built their library filter as a separate condition that was dropped,
   so Home's series shelves ignored the chosen library. Both fixed (books and series).
@@ -1061,7 +1065,7 @@ automated tests, they are named. These are the changes made leading up to versio
   after the library; a folder of images in a series folder is one book; deeper folders are skipped. A small example
   folder tree shows each case. Also: files are never copied, moved or deleted; edits and progress live in series.json
   and a hidden .komalilly folder; supported files (CBZ, ZIP, PDF, EPUB, and image folders: JPG, PNG, WebP, AVIF,
-  HEIC, JPEG XL, TIFF, GIF), and that CBR, RAR and 7Z are skipped.
+  HEIC, JPEG XL, TIFF, GIF, BMP), and that CBR, RAR and 7Z are skipped.
 - **Server dropping and coming back, and no server at all**: Home stays at the top when the server comes back
   (the Continue reading card, Keep reading and On deck returned above the top of the screen and looked missing);
   a series page with none of its books downloaded says "None of this series is downloaded to this device"

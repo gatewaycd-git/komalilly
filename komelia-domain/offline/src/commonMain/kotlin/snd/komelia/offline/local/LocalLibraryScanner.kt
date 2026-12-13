@@ -353,7 +353,7 @@ class LocalLibraryScanner(
         // the database keeps file times to the second
         val unchanged = existing != null && !existing.deleted && existing.url == file.key &&
             existing.sizeBytes == file.size && existing.localFileLastModified.epochSeconds == modified.epochSeconds
-        if (unchanged && !couldBeReadNow(existing, modified, now, readFailedAgain)) {
+        if (unchanged && !isReadAgain(existing, candidate, now, readFailedAgain)) {
             if (existing.number == number) return Result(booksUnchanged = 1)
             bookRepository.save(existing.copy(number = number))
             return Result(booksUnchanged = 1, changedSeries = setOf(series.id))
@@ -400,6 +400,12 @@ class LocalLibraryScanner(
             .copy(changedBooks = setOfNotNull(existing?.id))
     }
 
+    /** Whether a book is read again though its file looks the same. [asked]: the user asked for the scan. */
+    private suspend fun isReadAgain(book: OfflineBook, candidate: Candidate, now: Instant, asked: Boolean): Boolean {
+        if (couldBeReadNow(book, candidate.entry.lastModified.toInstantOr(now), now, asked)) return true
+        return asked && hasOtherPages(book, candidate)
+    }
+
     /**
      * A book that couldn't be read, whose file looks the same, may be readable now: some programs make a copy its
      * full size first and fill it after. Tried again while the file is [STILL_ARRIVING] new, or when asked to.
@@ -408,6 +414,25 @@ class LocalLibraryScanner(
         val mayBeArriving = (now - modified).absoluteValue < STILL_ARRIVING
         if (!asked && !mayBeArriving) return false
         return mediaRepository.find(book.id)?.status != KomgaMediaStatus.READY
+    }
+
+    /**
+     * An older Komalilly left out pictures of kinds it didn't know yet (BMP, until 13 Dec 2026): the same file has
+     * more pages now. Only the list of what is in the file is read for it. A folder of pictures needs no such look:
+     * its size is that of its pictures, so it isn't unchanged then.
+     */
+    private suspend fun hasOtherPages(book: OfflineBook, candidate: Candidate): Boolean {
+        if (candidate.kind != LocalBookKind.ZIP) return false
+        val known = mediaRepository.find(book.id)?.pageCount ?: return false
+        return try {
+            pagesIn(archives.entries(access.fileOf(candidate.entry.key))).size != known
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // it was readable before: kept as it is, opening it says what is wrong
+            logger.warn(e) { "Can't look into ${candidate.entry.name} again" }
+            false
+        }
     }
 
     private fun resultOf(media: OfflineMedia, isNew: Boolean): Result = when {
@@ -463,13 +488,16 @@ class LocalLibraryScanner(
         return Analysis(media, null, cover)
     }
 
+    /** The pictures in a comic file with their types, in the order they are read. */
+    private fun pagesIn(entries: List<ArchiveEntry>): List<Pair<ArchiveEntry, String>> = entries
+        .filter { !LocalNames.isHidden(it.name.substringAfterLast('/')) && !it.name.startsWith("__MACOSX/") }
+        .mapNotNull { entry -> LocalNames.imageMediaType(entry.name)?.let { entry to it } }
+        .sortedWith(compareBy(NaturalOrder) { it.first.name })
+
     private suspend fun analyzeZip(bookId: KomgaBookId, file: LocalEntry): Analysis {
         val platformFile = access.fileOf(file.key)
         val entries = archives.entries(platformFile)
-        val pages = entries
-            .filter { !LocalNames.isHidden(it.name.substringAfterLast('/')) && !it.name.startsWith("__MACOSX/") }
-            .mapNotNull { entry -> LocalNames.imageMediaType(entry.name)?.let { entry to it } }
-            .sortedWith(compareBy(NaturalOrder) { it.first.name })
+        val pages = pagesIn(entries)
         if (pages.isEmpty()) {
             return Analysis(failedMedia(bookId, LocalBookKind.ZIP, "No images in this file"), null, null)
         }

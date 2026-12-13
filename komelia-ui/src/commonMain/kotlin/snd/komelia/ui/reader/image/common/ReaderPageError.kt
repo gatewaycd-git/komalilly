@@ -48,9 +48,11 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_err
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_server
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_unknown
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_unsupported
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_retry
 import io.ktor.client.plugins.ResponseException
 import kotlinx.io.IOException
+import snd.komelia.image.UnsupportedPictureException
 import snd.komelia.offline.mediacontainer.BookNotDownloadedException
 import snd.komelia.ui.common.components.Button
 import org.jetbrains.compose.resources.StringResource
@@ -84,11 +86,16 @@ enum class PageErrorKind(val message: StringResource) {
 
     /** fork: the same for a book of a library added from the device: there is nothing to download again. */
     LOCAL_LIBRARY_FILE(Res.string.reader_page_error_local_library),
+
+    /** fork: a kind of picture the app can't show, however often it is tried. */
+    UNSUPPORTED(Res.string.reader_page_error_unsupported),
     UNKNOWN(Res.string.reader_page_error_unknown),
 }
 
 /** [isLocalLibrary]: the book is in a library added from the device. */
 fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?, isLocalLibrary: Boolean = false): PageErrorKind {
+    val causes = generateSequence(error) { it.cause }.take(10)
+    if (causes.any { it is UnsupportedPictureException }) return PageErrorKind.UNSUPPORTED
     if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {
         return when (error.response.status.value) {
@@ -141,7 +148,7 @@ fun PageErrorCard(error: Throwable) {
                 color = Color.Black,
                 textAlign = TextAlign.Center,
             )
-            if (retry != null) Button(
+            if (retry != null && kind != PageErrorKind.UNSUPPORTED) Button(
                 onClick = retry,
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
             ) {

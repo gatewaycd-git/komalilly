@@ -2,6 +2,7 @@
 package snd.komelia.ui.reader.image.common
 
 import kotlinx.io.IOException
+import snd.komelia.image.UnsupportedPictureException
 import snd.komelia.offline.mediacontainer.BookNotDownloadedException
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +31,14 @@ class PageErrorKindTest {
     fun aLocalLibrarysBookIsNeverCalledADownload() {
         val kind = pageErrorKind(IOException("no such file"), isLocalCopy = true, isLocalLibrary = true)
         assertEquals(PageErrorKind.LOCAL_LIBRARY_FILE, kind)
+    }
+
+    @Test
+    fun aPictureThatCanNeverBeShownSaysSoWhereverTheBookIs() {
+        val error = UnsupportedPictureException("BMP with compression 1")
+        assertEquals(PageErrorKind.UNSUPPORTED, pageErrorKind(error, isLocalCopy = false))
+        assertEquals(PageErrorKind.UNSUPPORTED, pageErrorKind(error, isLocalCopy = true, isLocalLibrary = true))
+        assertEquals(PageErrorKind.UNSUPPORTED, pageErrorKind(IllegalStateException(error), isLocalCopy = true))
     }
 
     @Test

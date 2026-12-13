@@ -1517,6 +1517,7 @@
     <string name="reader_book_file_replaced">This book's file was replaced. You're reading the new one now.</string>
     <string name="reader_book_file_replaced_reopen">This book's file was replaced. Open the book again to read the new one.</string>
     <string name="reader_book_file_gone">This book's file is gone. Pages that were already loaded can still be read.</string>
+    <string name="reader_page_error_unsupported">This page is a kind of BMP picture that Komalilly can't show. Saved as PNG or JPG it would work. The other pages aren't affected.</string>
     <string name="reader_page_error_unknown">Something went wrong showing this page.</string>
     <string name="reader_page_retry">Try again</string>
     <string name="unavailable_book_message_offline">This book isn't downloaded. Go online to open it.</string>
@@ -1669,7 +1670,7 @@
     <string name="local_help_files_archives">Comics and manga: CBZ and ZIP</string>
     <string name="local_help_files_pdf">PDF</string>
     <string name="local_help_files_epub">Books: EPUB</string>
-    <string name="local_help_files_images">A folder of pictures read as one book: JPG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF and GIF</string>
+    <string name="local_help_files_images">A folder of pictures read as one book: JPG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF and BMP</string>
     <string name="local_help_files_other">Other files, including CBR, RAR and 7Z, are skipped.</string>
     <string name="local_help_limits_heading">A few things that won't work</string>
     <string name="local_help_limits_downloads">The folder Komalilly keeps its Komga downloads in can't be a local library, because its books would be listed twice.</string>

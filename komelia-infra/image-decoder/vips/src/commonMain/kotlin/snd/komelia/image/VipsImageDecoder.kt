@@ -2,13 +2,14 @@ package snd.komelia.image
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class VipsImageDecoder : KomeliaImageDecoder {
     override suspend fun decode(encoded: ByteArray, nPages: Int?): KomeliaImage {
         return withContext(Dispatchers.Default) {
             VipsBackedImage(
                 VipsImage.decode(
-                    encoded,
+                    readable(encoded),
                     nPages?.let { Integer.valueOf(it) }
                 )
             )
@@ -17,6 +18,7 @@ class VipsImageDecoder : KomeliaImageDecoder {
 
     override suspend fun decodeFromFile(path: String, nPages: Int?): KomeliaImage {
         return withContext(Dispatchers.Default) {
+            bmpIn(path)?.let { return@withContext decode(it, nPages) }
             VipsBackedImage(
                 VipsImage.decodeFromFile(
                     path,
@@ -34,6 +36,7 @@ class VipsImageDecoder : KomeliaImageDecoder {
         nPages: Int?
     ): KomeliaImage {
         return withContext(Dispatchers.Default) {
+            bmpIn(path)?.let { return@withContext decodeAndResize(it, scaleWidth, scaleHeight, crop, nPages) }
             VipsBackedImage(
                 VipsImage.thumbnail(
                     path = path,
@@ -55,7 +58,7 @@ class VipsImageDecoder : KomeliaImageDecoder {
         return withContext(Dispatchers.Default) {
             VipsBackedImage(
                 VipsImage.thumbnailBuffer(
-                    encoded = encoded,
+                    encoded = readable(encoded),
                     scaleWidth = scaleWidth.coerceAtMost(VipsImage.DIMENSION_MAX_SIZE),
                     scaleHeight = scaleHeight.coerceAtMost(VipsImage.DIMENSION_MAX_SIZE),
                     crop = crop
@@ -63,6 +66,18 @@ class VipsImageDecoder : KomeliaImageDecoder {
             )
         }
     }
+}
+
+/** fork: the picture library can't read BMP, see [BmpPicture]. */
+private fun readable(encoded: ByteArray): ByteArray =
+    if (BmpPicture.isBmp(encoded)) BmpPicture.toPpm(encoded) else encoded
+
+/** fork: the whole file when it is a BMP picture, otherwise null: the library reads it from the file itself. */
+private fun bmpIn(path: String): ByteArray? {
+    val file = File(path)
+    val start = ByteArray(2)
+    val read = if (file.isFile) file.inputStream().use { it.read(start) } else 0
+    return if (read == 2 && BmpPicture.isBmp(start)) file.readBytes() else null
 }
 
 fun KomeliaImage.toVipsImage(): VipsImage = when (this) {

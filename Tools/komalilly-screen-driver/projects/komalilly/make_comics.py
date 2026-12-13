@@ -27,7 +27,7 @@ def book(path, words, pages, colour, noise=0):
 def formats(path):
     """A page of every kind of picture that Pillow can write, each in a colour of its own."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    kinds = ('jpg', 'JPEG', (170, 30, 30)), ('png', 'PNG', (20, 90, 60)), ('gif', 'GIF', (30, 60, 130)), ('webp', 'WEBP', (120, 30, 130)), ('bmp', 'BMP', (150, 90, 20)), ('avif', 'AVIF', (20, 120, 130))
+    kinds = ('jpg', 'JPEG', (170, 30, 30)), ('png', 'PNG', (20, 90, 60)), ('gif', 'GIF', (30, 60, 130)), ('webp', 'WEBP', (120, 30, 130)), ('avif', 'AVIF', (20, 120, 130)), ('bmp', 'BMP', (150, 90, 20))
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as comic:
         for n, (ending, kind, colour) in enumerate(kinds, 1):
             data = io.BytesIO()

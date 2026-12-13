@@ -444,6 +444,30 @@ class LocalLibraryScannerTest {
     }
 
     @Test
+    fun pagesAnOlderVersionLeftOutComeWithAScanThatIsAskedFor() {
+        cbz(root.resolve("Bone/Bone 1.cbz"), listOf("1.png", "2.bmp", "3.png"))
+        cbz(root.resolve("Bone/Bone 2.cbz"), listOf("1.png"))
+        addLibrary()
+        scan()
+        val book = books("Bone").first()
+        runBlocking {
+            // as it was saved when BMP wasn't known yet
+            val media = repos.mediaRepository.get(book.id)
+            assertEquals(3, media.pageCount)
+            val pages = media.pages.filterNot { it.fileName.endsWith(".bmp") }
+            repos.mediaRepository.save(media.copy(pages = pages, pageCount = pages.size))
+
+            assertEquals(0, scanner.scan(library).booksUpdated, "a scan by itself doesn't look into every file")
+            val asked = scanner.scan(library, readFailedAgain = true)
+            assertEquals(1 to 1, asked.booksUpdated to asked.booksUnchanged)
+            val now = repos.mediaRepository.get(book.id).pages.map { it.fileName }
+            assertEquals(listOf("1.png", "2.bmp", "3.png"), now)
+            val later = scanner.scan(library, readFailedAgain = true)
+            assertEquals(0, later.booksUpdated, "and then it is as it should be")
+        }
+    }
+
+    @Test
     fun aBookStillBeingCopiedIsReadAgain() {
         val file = root.resolve("Bone/Bone 1.cbz")
         cbz(file, listOf("1.png"))

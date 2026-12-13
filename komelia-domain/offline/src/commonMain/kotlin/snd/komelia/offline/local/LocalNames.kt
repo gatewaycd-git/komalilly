@@ -28,6 +28,7 @@ object LocalNames {
         "tif" to "image/tiff",
         "tiff" to "image/tiff",
         "gif" to "image/gif",
+        "bmp" to "image/bmp",
     )
 
     /** Hidden entries (".komalilly", ".DS_Store") and macOS resource forks are never books, series or pages. */
