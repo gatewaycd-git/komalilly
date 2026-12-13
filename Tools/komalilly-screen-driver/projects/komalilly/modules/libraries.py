@@ -65,11 +65,12 @@ def add_library(d, path):
 
 @step('remove local library')
 def remove_library(d, name):
-    """From the app only, its files stay. Every one of that name; nothing when there is none."""
-    mine, title = '^' + re.escape(name) + '$', f'^Remove {re.escape(name)}'
+    """From the app only, its files stay. Every one of that name, with the others of its folder of libraries; nothing
+    when there is none."""
+    mine, title = '^' + re.escape(name) + '$', '^Remove .'
     do(d, 'settings page', 'Accounts & libraries')
     for _ in range(5):
         if not d.reveal(mine)[1]: return
-        do(d, 'tap', 'Remove', below=name, then=f'~Remove {name}')
+        do(d, 'tap', 'Remove', below=name, then='/^Remove ./')
         d.tap('^Remove$', i=-1, expect=lambda s: not s.find(title), secs=60)
     d.stop(f'{name} is still there')

@@ -16,9 +16,12 @@ def downloads_folder(d, path):
         if d.reveal('^Change location$')[1] and not d.still().find(there):
             d.tap('^Use app storage$', expect=there, secs=60)    # the downloads move first
         return
-    if d.reveal(re.escape(re.sub('^memory card/', 'SD card or USB drive/', path).replace('/', ' › ')) + '$')[1]: return
+    chosen = re.escape(re.sub('^memory card/', 'SD card or USB drive/', path).replace('/', ' › ')) + '$'
+    if d.reveal(chosen)[1]: return
     d.tap('^Change location$', expect=None); d.until(lambda s: 'documentsui' in s.pkg, 15, 'the picker')
     d.pick_folder(*path.split('/'))
+    if d.until(chosen, 30, 'the folder that was picked'): return
+    d.stop(f'the app did not take {path} for the downloads')    # a library in it, say: the page says why
 
 
 @step('downloads page')

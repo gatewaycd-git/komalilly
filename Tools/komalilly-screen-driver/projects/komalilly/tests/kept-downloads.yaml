@@ -32,3 +32,5 @@ steps:
   - leave reader
   - see: /^(Continue|Read again|Read|Start)/
     check: and its book can be read
+afterwards:    # in its folder the downloads of other tests are refused
+  - remove local library: ${KOMGA_2_LIBRARY}
