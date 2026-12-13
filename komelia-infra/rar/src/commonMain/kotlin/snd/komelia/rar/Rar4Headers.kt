@@ -7,6 +7,7 @@ import java.io.IOException
 /** RAR 1.5 to 4: blocks of a checksum (2 bytes), a type (1), flags (2), its size (2) and, with some, packed data. */
 internal class Rar4Headers(private val source: Source) {
     private var isSolid = false
+    private var start = 0L
     private var isPart = false
     private val entries = mutableListOf<RarEntry>()
     private var index = 0
@@ -23,22 +24,23 @@ internal class Rar4Headers(private val source: Source) {
             if (type == MAIN) {
                 isSolid = flags and 0x0008 != 0
                 isPart = flags and 0x0001 != 0
+                this.start = at + size
                 if (flags and 0x0080 != 0) return found(hidesNames = true)
             }
-            at += size + if (type == FILE) file(source.bytes(at, size), flags) else dataAfter(at, size, flags)
+            at += size + if (type == FILE) file(at, source.bytes(at, size), flags) else dataAfter(at, size, flags)
         }
         return found(hidesNames = false)
     }
 
     private fun found(hidesNames: Boolean) =
-        RarHeaders(version = 4, isSolid, hidesNames, isPart, entries.toList())
+        RarHeaders(version = 4, isSolid, hidesNames, isPart, entries.toList(), start)
 
     private fun dataAfter(at: Long, size: Int, flags: Int): Long =
         if (flags and 0x8000 == 0 || size < BLOCK + 4) 0
         else source.bytes(at + BLOCK, 4).littleEndian().getInt(0).toLong() and 0xFFFFFFFFL
 
     /** Keeps the file that [header] is about; how many bytes its packed data takes. */
-    private fun file(header: ByteArray, flags: Int): Long {
+    private fun file(at: Long, header: ByteArray, flags: Int): Long {
         val large = flags and 0x0100 != 0
         val nameAt = if (large) 40 else 32
         if (header.size < nameAt) throw IOException("A header in this RAR file is broken")
@@ -58,6 +60,8 @@ internal class Rar4Headers(private val source: Source) {
                 name = nameOf(name, flags and 0x0200 != 0),
                 size = unpacked,
                 isEncrypted = flags and 0x0004 != 0,
+                place = at until at + header.size + packed,
+                checksum = it.getInt(16),
             )
         }
         index++

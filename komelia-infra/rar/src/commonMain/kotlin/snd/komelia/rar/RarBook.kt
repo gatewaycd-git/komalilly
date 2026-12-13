@@ -1,0 +1,85 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.rar
+
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.nio.channels.SeekableByteChannel
+
+/** It is one, and not damaged, but can't be read. The message is for the user. */
+class UnreadableRarException(val trouble: RarTrouble) : IOException(
+    when (trouble) {
+        RarTrouble.NEEDS_PASSWORD -> "This CBR is protected with a password"
+        RarTrouble.IS_A_PART -> "This CBR is only one part of a comic that was split into several files"
+    }
+)
+
+/** A comic in a RAR file. [open] gives the file anew each time, at its beginning; what it gives is closed here. */
+class RarBook(private val open: () -> SeekableByteChannel) {
+    val headers: RarHeaders by lazy { open().use { RarHeaders.read(it) } }
+
+    /** Its files, which can be read; an [UnreadableRarException] when they can't. */
+    fun entries(): List<RarEntry> {
+        headers.trouble?.let { throw UnreadableRarException(it) }
+        return headers.entries
+    }
+
+    /** Null when there is no such file. For a page of a solid one: that is unpacked once, and kept for a while. */
+    fun read(name: String): ByteArray? {
+        val entry = entries().firstOrNull { it.name == name } ?: return null
+        return if (headers.isSolid) SolidRars.read(headers, entry, open) else readAlone(entry)
+    }
+
+    /** Several at once; those that don't exist are left out. A solid one is gone through once, with nothing kept. */
+    fun readAll(names: Set<String>): Map<String, ByteArray> {
+        val wanted = entries().filter { it.name in names }.distinctBy { it.name }
+        if (!headers.isSolid) return wanted.associate { it.name to readAlone(it) }
+        val found = mutableMapOf<String, ByteArray>()
+        goThrough(open) { index, contents ->
+            wanted.firstOrNull { it.index == index }?.let { found[it.name] = contents() }
+            found.size < wanted.size
+        }
+        return found
+    }
+
+    /** As if it were the only one in the RAR file: what comes before it needn't be read. */
+    private fun readAlone(entry: RarEntry): ByteArray {
+        val place = entry.place
+        val end = if (headers.version == 4) END_4 else END_5
+        val pieces = listOf(
+            Piece.Packed(0, headers.start),
+            Piece.Packed(place.first, place.last + 1 - place.first),
+            Piece.Written(end),
+        )
+        return RarUnpacker(UnlockedRar(open(), pieces)).use { unpacker ->
+            if (!unpacker.next()) throw IOException("The RAR file is damaged")
+            unpacker.readWhole()
+        }
+    }
+
+    private companion object {
+        /** The last header of a RAR file, always the same. */
+        val END_4 = byteArrayOf(0xC4.toByte(), 0x3D, 0x7B, 0x00, 0x40, 0x07, 0x00)
+        val END_5 = byteArrayOf(0x1D, 0x77, 0x56, 0x51, 0x03, 0x05, 0x04, 0x00)
+    }
+}
+
+/** From the first file to the last, as long as [each] says to go on. It needn't take the contents. */
+internal fun goThrough(open: () -> SeekableByteChannel, each: (index: Int, contents: () -> ByteArray) -> Boolean) {
+    RarUnpacker(open()).use { unpacker ->
+        var index = 0
+        while (unpacker.next()) {
+            if (!each(index, unpacker::readWhole)) return
+            index++
+        }
+    }
+}
+
+internal fun RarUnpacker.readWhole(): ByteArray {
+    val out = ByteArrayOutputStream()
+    val some = ByteArray(64 * 1024)
+    while (true) {
+        val count = read(some)
+        if (count < 0) return out.toByteArray()
+        out.write(some, 0, count)
+    }
+}

@@ -12,6 +12,10 @@ data class RarEntry(
     val name: String,
     val size: Long,
     val isEncrypted: Boolean,
+    /** Where it is in the RAR file, its header included. */
+    val place: LongRange = LongRange.EMPTY,
+    /** Of its contents, when the file says it. */
+    val checksum: Int? = null,
 )
 
 /** Why a RAR file can't be unpacked, though nothing is wrong with it. */
@@ -31,6 +35,8 @@ data class RarHeaders(
     /** One part of an archive in several files. */
     val isPart: Boolean,
     val entries: List<RarEntry>,
+    /** Where the first header after the one of the archive itself begins. */
+    val start: Long = 0,
 ) {
     /** Null: it can be unpacked, as far as can be seen without doing it. */
     val trouble: RarTrouble? = when {

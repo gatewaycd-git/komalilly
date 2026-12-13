@@ -61,7 +61,7 @@ internal fun littleEndian(value: Int, bytes: Int) = ByteArray(bytes) { (value sh
 internal fun joined(vararg parts: ByteArray): ByteArray =
     ByteArrayOutputStream().apply { parts.forEach { write(it) } }.toByteArray()
 
-private class UnlockedRar(
+internal class UnlockedRar(
     private val file: SeekableByteChannel,
     private val pieces: List<Piece>,
 ) : SeekableByteChannel {

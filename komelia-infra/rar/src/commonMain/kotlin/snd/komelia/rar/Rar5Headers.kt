@@ -6,6 +6,7 @@ import java.io.IOException
 /** RAR 5 to 7: a checksum (4 bytes), the header's size, and the header, with numbers of 7 bits a byte. */
 internal class Rar5Headers(private val source: Source) {
     private var isSolid = false
+    private var start = 0L
     private var isPart = false
     private val entries = mutableListOf<RarEntry>()
     private var index = 0
@@ -25,7 +26,8 @@ internal class Rar5Headers(private val source: Source) {
             if (data < 0 || extra !in 0..headerSize) throw IOException("A header in this RAR file is broken")
             when (type) {
                 MAIN -> header.next().let { isSolid = it and 4 != 0L; isPart = it and 1 != 0L }
-                FILE -> file(header, extra.toInt())
+                    .also { this.start = headerAt + headerSize }
+                FILE -> file(header, extra.toInt(), place = at until headerAt + headerSize + data)
                 ENCRYPTION -> return found(hidesNames = true)
                 END -> return found(hidesNames = false)
             }
@@ -35,18 +37,18 @@ internal class Rar5Headers(private val source: Source) {
     }
 
     private fun found(hidesNames: Boolean) =
-        RarHeaders(version = 5, isSolid, hidesNames, isPart, entries.toList())
+        RarHeaders(version = 5, isSolid, hidesNames, isPart, entries.toList(), start)
 
-    private fun file(header: Numbers, extra: Int) {
+    private fun file(header: Numbers, extra: Int, place: LongRange) {
         val flags = header.next()
         val size = header.next()
         header.next() // attributes
         if (flags and 2 != 0L) header.skip(4) // when it was changed
-        if (flags and 4 != 0L) header.skip(4) // checksum
+        val checksum = if (flags and 4 != 0L) header.bytes(4).littleEndian().getInt(0) else null
         header.next() // how it is packed
         header.next() // the system it was packed on
         val name = header.text(header.next())
-        if (flags and 1 == 0L) entries += RarEntry(index, name, size, isEncrypted(header.last(extra)))
+        if (flags and 1 == 0L) entries += RarEntry(index, name, size, isEncrypted(header.last(extra)), place, checksum)
         index++
     }
 

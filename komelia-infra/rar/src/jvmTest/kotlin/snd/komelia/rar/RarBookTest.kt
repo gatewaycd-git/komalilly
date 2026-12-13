@@ -1,0 +1,115 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.rar
+
+import org.junit.Assume.assumeTrue
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+
+/** Needs the native library for this computer in build/native; see build.gradle.kts. */
+class RarBookTest {
+    @BeforeTest
+    fun onlyWithTheLibrary() = assumeTrue("no komelia_rar in build/native", runCatching { loadRarLibrary() }.isSuccess)
+
+    @Test
+    fun readsEachFileFromAnywhere() {
+        for (name in READABLE) {
+            val book = book(name)
+            val all = RarUnpacker(BytesChannel(bytes(name))).use { unpacker ->
+                buildList { while (unpacker.next()) add(unpacker.readWhole()) }
+            }
+            for (entry in book.entries().reversed()) {
+                assertContentEquals(all[entry.index], book.read(entry.name), "$name ${entry.name}")
+            }
+            val together = book.readAll(book.entries().map { it.name }.toSet())
+            assertEquals(book.entries().map { it.name }.toSet(), together.keys, name)
+            for (entry in book.entries()) assertContentEquals(all[entry.index], together[entry.name], name)
+            assertNull(book.read("not in it"))
+        }
+    }
+
+    @Test
+    fun saysWhyOneCannotBeRead() {
+        assertEquals(
+            "This CBR is protected with a password",
+            assertFailsWith<UnreadableRarException> { book("rar5_encrypted.rar").entries() }.message,
+        )
+        assertEquals(
+            RarTrouble.IS_A_PART,
+            assertFailsWith<UnreadableRarException> { book("rar5_multiarchive.part01.rar").read("a") }.trouble,
+        )
+    }
+
+    @Test
+    fun aSolidOneIsGoneThroughOnlyOnce() {
+        val opened = AtomicInteger()
+        val (solid, entries) = solid(opened)
+        val readers = entries.reversed().map { entry -> thread { solid.read(entry) } }
+        readers.forEach { it.join() }
+        entries.forEach { assertEquals(it.size, solid.read(it).size.toLong()) }
+        assertEquals(1, opened.get())
+    }
+
+    @Test
+    fun whatTheSystemClearedIsMadeAgain() {
+        val opened = AtomicInteger()
+        val folder = folder()
+        val (solid, entries) = solid(opened, folder)
+        val before = solid.read(entries.last())
+        while (solid.isUnpacking) Thread.sleep(5)
+        folder.deleteRecursively()
+        assertContentEquals(before, solid.read(entries.last()))
+        assertEquals(2, opened.get())
+    }
+
+    @Test
+    fun itIsReadWithNoRoomToKeepIt() {
+        val inTheWay = folder().resolve("file").apply { writeText("no folder can be made here") }
+        val (solid, entries) = solid(AtomicInteger(), inTheWay)
+        entries.forEach { assertEquals(it.size, solid.read(it).size.toLong()) }
+    }
+
+    @Test
+    fun oneThatIsDamagedHalfwayGivesWhatCameBefore() {
+        val good = bytes(SOLID)
+        val entries = RarHeaders.read(BytesChannel(good)).entries
+        val cut = good.copyOf((entries[2].place.first + 60).toInt())
+        val solid = SolidRar(folder(), entries).apply { open = { BytesChannel(cut) } }
+        assertEquals(entries[0].size, solid.read(entries[0]).size.toLong())
+        assertFailsWith<IOException> { solid.read(entries[3]) }
+        assertEquals(entries[1].size, solid.read(entries[1]).size.toLong())
+    }
+
+    private fun solid(opened: AtomicInteger, folder: File = folder()): Pair<SolidRar, List<RarEntry>> {
+        val bytes = bytes(SOLID)
+        val entries = RarHeaders.read(BytesChannel(bytes)).entries
+        val solid = SolidRar(folder, entries).apply {
+            open = {
+                opened.incrementAndGet()
+                BytesChannel(bytes)
+            }
+        }
+        return solid to entries
+    }
+
+    private fun folder(): File = Files.createTempDirectory("solid").toFile().apply { deleteOnExit() }
+    private fun book(name: String) = bytes(name).let { bytes -> RarBook { BytesChannel(bytes) } }
+    private fun bytes(name: String) =
+        assertNotNull(javaClass.getResourceAsStream("/rar/$name"), name).use { it.readBytes() }
+
+    private companion object {
+        const val SOLID = "rar5_multiple_files_solid.rar"
+        val READABLE = listOf(
+            "rar.rar", "rar_unicode.rar", "lipsum_rar4_delta.rar", "rar5_stored.rar", "rar5_multiple_files.rar", SOLID,
+        )
+    }
+}
