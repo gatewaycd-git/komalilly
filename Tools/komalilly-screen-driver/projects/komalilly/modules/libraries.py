@@ -29,7 +29,8 @@ def add(d, *path):
     d.tap('^Local library$', expect=None); d.until(lambda s: 'documentsui' in s.pkg, 15, 'the picker')
     d.pick_folder(*path)
     # the sheet comes once the folder has been looked through; nothing is touched before
-    if not d.until('^Name this library$', 60, 'the sheet'): d.stop('the sheet to add the library did not come')
+    # its title or its button: a small screen shows only one of them, depending on how far it is scrolled
+    if not d.until('^(Name this library|Add and scan)$', 60, 'the sheet'): d.stop('the sheet to add the library did not come')
     any_field = lambda s: next((n for n in s.nodes if n.cls == 'EditText'), None)
     d.tap('^Name it yourself$', expect=any_field)
     d.fill('.', path[-1])

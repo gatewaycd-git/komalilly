@@ -1,0 +1,66 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: CBR books are read like CBZ, each kind of them, also one with a password
+values:
+  folder: /sdcard/KomalillyCbr    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/CBR Comics"
+  - push: comics/rars/Rars
+    to: ${folder}/CBR Comics/
+  - protected comic: comics/rars/Rars 05.cbz
+    to: ${folder}/CBR Comics/Rars/Rars 05.cbr
+    save as: password
+  - start point
+  - remove local library: CBR Comics    # left by a run that was cut off
+  - add local library: KomalillyCbr/CBR Comics
+  - open series: Rars
+  - read: Rars 01
+  - reading mode: Paged
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#aa1e1e"
+    check: an older one (RAR 4) is shown
+  - leave reader
+  - open series: Rars
+  - read: Rars 02
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#145a3c"
+    check: a newer one (RAR 5) is shown
+  - leave reader
+  - open series: Rars
+  - read: Rars 03
+  - turn to page: 4
+  - page is: 4 / 4
+  - mostly: "#1e3c82"
+    check: a solid one is shown
+  - leave reader
+  - open series: Rars
+  - read: Rars 04
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#781e82"
+    check: a ZIP file named .cbr is shown
+  - leave reader
+  - open series: Rars
+  - tap: Rars 05
+  - tap: /^(Start|Read|Start reading)$/
+    then: This comic is protected with a password.
+    check: one with a password asks for it
+  - fill: Password
+    value: rose
+    secret: true    # it shows dots
+  - tap: Open
+    then: That isn’t this comic’s password.
+    check: and says when it is another one's
+  - fill: Password
+    value: ${password}
+    secret: true
+  - tap: Open
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#965a14"
+    check: one with a password is shown
+  - leave reader
+afterwards:
+  - remove local library: CBR Comics
+  - shell: rm -rf ${folder}

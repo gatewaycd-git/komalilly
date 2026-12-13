@@ -11,8 +11,8 @@ first what could cost somebody their books, their place in one, or a connection.
 | Every page opens | `every-page`, upright and sideways: Home, Browse, a series, a book, each settings page | search, a collection, a read list |
 | Local libraries | adding one (part of other tests), `removed-library` (the files stay), `hidden-library` (a server's) | a folder of libraries, a folder chosen again |
 | Servers | signing in (`fresh-start`), `wrong-sign-in`, `two-servers` (signed out, removed with its downloads), `kept-downloads` | signing in again with downloads of before |
-| Reading | turning pages, modes; `kept-place`, `turned-device`, `reader-back`, `next-book`, `marked-read`, `image-formats` | double pages, zoom, direction, color correction |
-| EPUB | opening (`replaced-epub`) | both readers, contents, text size, the place kept |
+| Reading | turning pages, modes; `kept-place`, `turned-device`, `reader-back`, `next-book`, `marked-read`, `image-formats`, `cbr-books` (each kind of RAR, one with a password) | double pages, zoom, direction, color correction; the kinds of CBZ and PDF |
+| EPUB | opening (`replaced-epub`) | both readers, contents, text size, the place kept, the kinds of EPUB |
 | Details | a title changed on the server | editing a book and a series, on a server and on the device; covers |
 | Browse | opening a library and a series | sorting, filters, the A–Z strip, selecting several, search |
 | Settings | reading mode, download location, `kept-settings` (kept after a restart) | what each one changes |
