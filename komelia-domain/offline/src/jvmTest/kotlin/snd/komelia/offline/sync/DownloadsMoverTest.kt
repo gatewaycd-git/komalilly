@@ -241,6 +241,18 @@ class DownloadsMoverTest {
     }
 
     @Test
+    fun whenTheLocationChangesAgainDuringAMoveTheBooksGoOn() = runTest {
+        downloadedBook("b1", "Volume 01.cbz")
+        val last = temp.resolve("last").apply { mkdirs() }
+        val mover = mover(this)
+        mover.start(PlatformFile(oldRoot), PlatformFile(newRoot))
+        mover.start(PlatformFile(newRoot), PlatformFile(last))
+        testScheduler.advanceUntilIdle()
+        assertEquals(last.resolve(seriesFolder).resolve("Volume 01.cbz"), pathOf("b1"))
+        assertEquals(1, temp.walk().filter { it.name == "Volume 01.cbz" }.count())
+    }
+
+    @Test
     fun serverFolderNameComesFromTheAddress() {
         assertEquals("komga.example", serverDirectoryName("https://komga.example"))
         assertEquals("komga.example_25600", serverDirectoryName("http://komga.example:25600"))

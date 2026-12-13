@@ -68,11 +68,15 @@ class DownloadsMover(
 
     private var job: Job? = null
 
-    /** Starts moving everything downloaded from [from] to [to] in the background (one move at a time). */
+    /**
+     * Starts moving everything downloaded from [from] to [to] in the background. One move at a time: when the location
+     * is changed again during one, the books are moved on after it.
+     */
     fun start(from: PlatformFile, to: PlatformFile) {
-        if (job?.isActive == true) return
-        mutableProgress.value = Progress(0, 0, finished = false)
+        val before = job?.takeIf { it.isActive }
+        if (before == null) mutableProgress.value = Progress(0, 0, finished = false)
         job = scope.launch {
+            before?.join()
             val result = runCatching {
                 moveAll(from, to) { done, total -> mutableProgress.value = Progress(done, total, finished = false) }
             }.getOrElse {

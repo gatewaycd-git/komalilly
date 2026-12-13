@@ -271,7 +271,8 @@ fun unavailableCaption(): String {
 private fun BookDownloadCardOverlay(book: KomeliaBook) {
     val downloadEvents = LocalBookDownloadEvents.current
     var downloadEvent: DownloadEvent? by remember { mutableStateOf(null) }
-    LaunchedEffect(downloadEvents, book) {
+    // by its id: the book is loaded again as others finish, and what is told in that moment must not be missed
+    LaunchedEffect(downloadEvents, book.id) {
         downloadEvents?.filter { it.bookId == book.id }?.collect { downloadEvent = it }
     }
 

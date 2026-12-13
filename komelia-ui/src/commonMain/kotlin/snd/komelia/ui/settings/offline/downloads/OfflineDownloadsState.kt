@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.offline.sync.model.DownloadEvent.BookDownloadCompleted
@@ -62,7 +64,12 @@ class OfflineDownloadsState(
         coroutineScope.launch { settingsRepository.putMoveDownloadsOnLocationChange(enabled) }
     }
 
-    private suspend fun changeLocation(directory: PlatformFile) {
+    /** Goes on when the page is left at once: the folder was picked, and nothing would say it wasn't taken. */
+    private fun changeLocation(directory: PlatformFile) {
+        coroutineScope.launch { withContext(NonCancellable) { checkAndChange(directory) } }
+    }
+
+    private suspend fun checkAndChange(directory: PlatformFile) {
         val old = settingsRepository.getDownloadDirectory().first()
         val move = settingsRepository.getMoveDownloadsOnLocationChange().first()
         // fork (the user, 6 Dec): never in or around a local library: nothing changes, and the page says why
@@ -149,11 +156,11 @@ class OfflineDownloadsState(
     }
 
     fun onStorageLocationChange(directory: PlatformFile) {
-        coroutineScope.launch { changeLocation(directory) }
+        changeLocation(directory)
     }
 
     fun onStorageLocationReset() {
-        coroutineScope.launch { changeLocation(internalDownloadDir.platformFile) }
+        changeLocation(internalDownloadDir.platformFile)
     }
 
     private fun updateDownloads(event: DownloadEvent) {

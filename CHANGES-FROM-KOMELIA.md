@@ -52,6 +52,11 @@ automated tests, they are named. These are the changes made leading up to versio
   170 KB and read through the app's own file access. Tests with their sample files, and thousands of damaged ones.
   `unlockRar` opens one that is protected with a password, also with hidden names: it shows the file to both as it would
   be without, decrypting as it is read (AES from Java itself). Nothing decrypted is written to a file.
+- **A folder picked for the downloads is taken also when Settings is left at once** (`OfflineDownloadsState`): the change
+  ended with the page, and nothing said so. Changed again during a move, the books go on to the last one
+  (`DownloadsMover`); that second move was left out.
+- **The ring of a download goes away when the book is there** (`BookItemCard`): it could stay at 100 % when the list was
+  loaded again in the moment the download ended.
 - **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
 - **A screen driver for testing on devices** (`Tools/komalilly-screen-driver`, new). Short YAML files say what to do and what
   to check; a Python program does it over `adb` on any number of devices or emulators at once and writes all results
