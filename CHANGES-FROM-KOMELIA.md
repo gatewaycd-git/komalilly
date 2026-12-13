@@ -38,6 +38,10 @@ automated tests, they are named. These are the changes made leading up to versio
   - Short messages stay long enough to read them: two sentences were gone after 3 seconds, as two words were
     (`timeToRead`; test `TimeToReadTest`). Each is also written to the log.
   - Signing in to an address where there is no Komga says so; it spoke of an unexpected response.
+- **The short messages at the bottom are the app's own** (`AppNotices.kt`; it was the library `compose-sonner`). The
+  library's window covered the whole screen, unseen: as long as a message was up, a screen reader found nothing of the
+  page behind it, and said only the message. The window is as large as the messages now, and they are read out when
+  they come. They stay above the bar with Browse, Home and Settings. Up to three are shown at once; more wait.
 - **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
 - **A screen driver for testing on devices** (`Tools/komalilly-screen-driver`, new). Short YAML files say what to do and what
   to check; a Python program does it over `adb` on any number of devices or emulators at once and writes all results

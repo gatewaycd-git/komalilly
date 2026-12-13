@@ -108,6 +108,8 @@ import snd.komelia.ui.topbar.SidebarState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.layout.onSizeChanged
 import kotlinx.coroutines.flow.first
 
 class MainScreen(
@@ -291,10 +293,13 @@ class MainScreen(
         // fork: left at the root for the screens opened over this one (Settings), which have their own bud
         val rootBud = LocalRootBudStatus.current
         LaunchedEffect(budStatus, rootBud) { rootBud?.status = budStatus }
+        // fork: the short messages (AppNotices) stay above the bar
+        val barHeight = LocalBottomBarHeight.current
+        DisposableEffect(Unit) { onDispose { barHeight.intValue = 0 } }
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             bottomBar = {
-                Column {
+                Column(Modifier.onSizeChanged { barHeight.intValue = it.height }) {
                     // the top bar isn't shown on mobile, so the manual "Go online" action lives here
                     // fork: the servers' state is the bud's (marks on every top bar, a message once decided); only
                     // offline mode, the user's own choice, keeps its bar with Go online

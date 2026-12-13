@@ -34,9 +34,7 @@ import androidx.compose.foundation.layout.Box
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -54,22 +52,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.CurrentScreen
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.NavigatorDisposeBehavior
-import com.dokar.sonner.ToastWidthPolicy
-import com.dokar.sonner.Toaster
-import com.dokar.sonner.listenMany
-import com.dokar.sonner.rememberToasterState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.KomgaAuthenticationState.DataState.AuthenticationRequired
 import snd.komelia.KomgaAuthenticationState.DataState.Loaded
@@ -78,7 +68,7 @@ import snd.komelia.settings.model.DetailsLayout
 import snd.komelia.ui.common.details.LocalDetailsLayout
 import snd.komelia.ui.theme.ThemeBuilder
 import androidx.compose.foundation.isSystemInDarkTheme
-import snd.komelia.ui.Theme.ThemeType
+import androidx.compose.runtime.mutableIntStateOf
 import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.error.plainErrorText
 import snd.komelia.ui.heartbeat.LocalServerAvailability
@@ -266,6 +256,7 @@ fun MainView(
                 // api's identity: the offline api is one long-lived instance, so switching back to it would
                 // otherwise hand screens their old (stale) view model again
                 LocalDataSourceKey provides dataSourceGeneration,
+                LocalBottomBarHeight provides remember { mutableIntStateOf(0) },
             ) {
                 MainContent(platformType, dependencies.komgaSharedState)
 
@@ -273,7 +264,7 @@ fun MainView(
                 val notifications = remember(dependencies) {
                     dependencies.appNotifications.also { it.plainText = { error -> plainErrorText(error) } }
                 }
-                AppNotifications(notifications, theme)
+                AppNotices(notifications)
                 // fork: back in front (woken up, unlocked, switched back to): check the server right away
                 val windowFocused = LocalWindowInfo.current.isWindowFocused
                 LaunchedEffect(windowFocused) {
@@ -384,40 +375,4 @@ private fun MainContent(
         }
     }
 
-}
-
-
-@Composable
-fun AppNotifications(
-    appNotifications: AppNotifications,
-    theme: Theme,
-    showCloseButton: Boolean = true,
-) {
-    val toaster =
-        rememberToasterState(onToastDismissed = { appNotifications.remove(it.id as Long) })
-
-    LaunchedEffect(toaster) {
-        val toastsFlow = appNotifications.getNotifications()
-            .map { notifications -> notifications.map { it.toToast() } }
-        toaster.listenMany(toastsFlow)
-    }
-
-    Toaster(
-        state = toaster,
-        richColors = true,
-        darkTheme = theme.type == ThemeType.DARK,
-        showCloseButton = showCloseButton,
-        widthPolicy = { ToastWidthPolicy(max = 500.dp) },
-        actionSlot = { toast ->
-            when (toast.action) {
-                null -> {}
-                else -> {}
-            }
-        },
-        // Known limitation: on Android API 35 popup is shown under nav bar due to enforced edge to edge mode.
-        // WindowInsets doesn't seem to provide any values inside dialogs
-        // add offset from main window as workaround, as a side effect, on lower apis it's drawn higher than usual
-        // there's no simple way to enable edge to edge in compose dialogs on lower apis
-        offset = IntOffset(0, -WindowInsets.navigationBars.getBottom(LocalDensity.current))
-    )
 }

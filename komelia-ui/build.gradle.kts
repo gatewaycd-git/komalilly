@@ -61,7 +61,6 @@ kotlin {
             implementation(projects.komeliaInfra.webview)
             implementation(projects.komeliaInfra.database.transaction)
             implementation(projects.thirdParty.chipTextField.chiptextfieldM3)
-            implementation(projects.thirdParty.composeSonner.sonner)
 
             api(libs.compose.runtime)
             api(libs.compose.foundation)
