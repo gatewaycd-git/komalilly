@@ -268,7 +268,19 @@ class Run:
             if any(c['result'] == r for c in mine): return paint(MARKS[r][1] + ' ' + r.lower(), MARKS[r][0])
         if how: return paint('– stopped', 'grey')    # cut off before its end: that says nothing
         if self.running() and device in self.paused: return paint('‖ paused', 'yellow')
-        return paint('· waiting' if self.running() else '· no run', 'grey')
+        if not self.running(): return paint('· no run', 'grey')
+        waits = self.queue(device)
+        place = waits.index(test) + 1 if test in waits else 0
+        nth = 'th' if place % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(place % 10, 'th')
+        return paint('· next' if place == 1 else f'· {place}{nth}' if place else '· waiting', 'grey')
+
+    def queue(self, device):
+        """What this device has still to begin, in the order it does it; the rows are in another device's. What failed on
+        two devices and waits for a fix comes last."""
+        order = [t for t in self.its.get(device, self.tests) if t in self.tests]
+        try: late = json.loads(Path(self.out, 'later.json').read_text(encoding='utf8'))
+        except (OSError, ValueError): late = []    # none, or being written just now
+        return sorted((t for t in order if (t, device) not in self.ends), key=lambda t: t in late)
 
 
 def meter(share, wide, *parts, again=0):

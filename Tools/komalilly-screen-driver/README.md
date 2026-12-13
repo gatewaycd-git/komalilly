@@ -189,7 +189,9 @@ Each device gets the tests it doesn't have already, and those it can do; free de
 the test they are in (`--next`), or at their end. What a device has had in this run is only done again with `--fixed`.
 What was started by mistake, or isn't wanted any more, is taken out again with `--remove moved-files -d tablet`; a test in the
 middle of its steps goes to its end, and one whose file was deleted is left out when its turn comes. The viewer follows all of
-it: devices and tests appear and go as they do here, within a second or so, without starting it again.
+it: devices and tests appear and go as they do here, within a second or so, without starting it again. A test that hasn't
+begun shows its place in that device's own order (`next`, `2nd`, `3rd`), which needn't be the order of the rows: what failed on
+two devices and has no fix yet is done last by the others.
 
 **A break.** `--pause` lets every device end the test it is in, and then nothing is done until `--resume`: the devices are
 free meanwhile. Nothing is lost or done twice, which is why it is better than ending the run. With `-d tablet` only that
