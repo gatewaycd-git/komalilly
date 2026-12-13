@@ -75,6 +75,7 @@ class Run:
         self.owed = {}    # device: {test: how many times it has to pass again}
         self.open = {}    # (test, device): what didn't pass the last time it was done, until it passes
         self.round = {}    # the same of the time it is being done now
+        self.paused = []    # devices that rest after the test they are in
         self.notes = []    # devices that hung and were started again
 
     def read(self):
@@ -137,7 +138,8 @@ class Run:
             there = {t for tests in self.its.values() for t in tests} | {t for t, _ in self.ends}
             self.tests = {t: title for t, title in self.tests.items() if t in there}
         elif line.get('event') == 'owes': self.owed[line['device']] = line['tests']
-        elif line.get('event') == 'left': pass
+        elif line.get('event') in ('left', 'rests'): pass
+        elif line.get('event') == 'paused': self.paused = line['devices']
         elif line.get('event') == 'module': self.notes.append(f"{line['at']} {line['device']}: {line['why']}")
         elif line.get('event') == 'slow': self.notes.append(f"{line['at']} {line['why']}")
         elif line.get('event') == 'outdated':    # they passed with the app before this one
@@ -247,11 +249,11 @@ class Run:
         counted = test and self.through(test, device)    # done again: the bar has it already
         part = lambda step: (ended + (0 if counted else min(1, step / max(1, self.steps.get(test, 1))))) / max(1, len(mine))
         if not self.running(): return '', '', None, part(0)
-        if not test: return '', 'finished' if ended == len(mine) and not self.again_left(device) else 'waiting for its turn' if ended else 'starting', None, part(0)
+        if not test: return '', 'finished' if ended == len(mine) and not self.again_left(device) else 'paused' if device in self.paused else 'waiting for its turn' if ended else 'starting', None, part(0)
         step = next((m for m in (re.match(r'(\d\d:\d\d:\d\d) (\d+)\. (.*)', x) for x in reversed(self.log(device))) if m), None)
         if not step: return test, 'starting', None, part(0)
         of = lambda t: sum(int(x) * y for x, y in zip(t.split(':'), (3600, 60, 1)))
-        return test, step[3], (of(time.strftime('%H:%M:%S')) - of(step[1])) % 86400, part(int(step[2]) - 1)
+        return test, ('pauses after this · ' if device in self.paused else '') + step[3], (of(time.strftime('%H:%M:%S')) - of(step[1])) % 86400, part(int(step[2]) - 1)
 
     def state(self, test, device):
         """How a test stands on a device, in a mark."""
@@ -390,6 +392,9 @@ class View:
         run = self.run
         if run.began is None: return box('komalilly-screen-driver', ['Waiting for a run to start.'], wide, 3, paint('no run', 'grey'))
         colour, state = ENDS[run.result] if run.result else ('blue', 'running')
+        if run.paused and run.running():
+            rest = [d for d in run.paused if not run.doing(d)[0]]
+            if len(rest) == len(run.devices): colour, state = 'yellow', 'paused'
         if run.cut_off(): colour, state = 'red', f'cut off {lasted(run.silent())} ago'
         share = sum(run.doing(d)[3] for d in run.devices) / max(1, len(run.devices))
         counts = '  '.join(paint(f'{mark} {run.count(r)} {w}', c if run.count(r) else 'grey')
@@ -403,7 +408,8 @@ class View:
             tests, result = run.before
             colour_before, said = ENDS.get(result, ('yellow', 'was cut off'))
             line += paint(f" · the run before ({', '.join(tests)}): ", 'grey') + paint(said, colour_before)
-        if run.cut_off(): line = paint('The run has ended before its time. ', 'red') + paint('python run.py --again', 'bold') + ' goes on from here'
+        if run.paused and run.running() and not run.cut_off(): line += ' · ' + paint(f"paused: {', '.join(run.paused)}; run.py --resume goes on", 'yellow')
+        if run.cut_off(): line = paint('The run has ended before its time. ', 'red') + paint('python run.py --resume', 'bold') + ' goes on from here'
         elif run.notes: line += ' · ' + paint(run.notes[-1], 'yellow')
         bar = meter(share, max(20, wide - 4 - length(counts) - 2), *run.stand(share), again=run.again_left(None))    # the devices' own bars, taken together
         return box(f'komalilly-screen-driver · run of {run.began[:5]}', [line, bar + '  ' + counts], wide, 4,

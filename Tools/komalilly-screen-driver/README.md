@@ -145,6 +145,8 @@ the repository or printed.
 | `--fixed [TEST ...]` | tells a run that is going on that these tests, or all that failed, have a fix (below) |
 | `--add TEST ...` | the same as starting them while a run is going on (below), but never starts a run of its own |
 | `--remove TEST ...` | takes tests or lists out of the run that is going on, on all devices or those given with `-d`: the ones they haven't begun, and those that wait to be checked again. What was done stays, with its result |
+| `--pause` | each device ends the test it is in, then waits; with `-d` only these devices (below) |
+| `--resume` | goes on after that with what is left, also when the run was ended meanwhile |
 | `--next` | they come before the tests a device still has, right after the one it is in. One that is waiting already moves to the front |
 | `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
@@ -188,6 +190,13 @@ the test they are in (`--next`), or at their end. What a device has had in this 
 What was started by mistake, or isn't wanted any more, is taken out again with `--remove moved-files -d tablet`; a test in the
 middle of its steps goes to its end, and one whose file was deleted is left out when its turn comes. The viewer follows all of
 it: devices and tests appear and go as they do here, within a second or so, without starting it again.
+
+**A break.** `--pause` lets every device end the test it is in, and then nothing is done until `--resume`: the devices are
+free meanwhile. Nothing is lost or done twice, which is why it is better than ending the run. With `-d tablet` only that
+one rests. What is told to a paused run (`--fixed`, more tests) is done after `--resume`. `--wait` says when everything
+rests. A run that was ended while it was paused, or in the middle of its tests, goes on with `--resume` too: a new run is
+started then, with all that hasn't passed, also the tests that hadn't begun. With nothing to pause or to resume, both only say so.
+
 A run works with the environment it was started in. A test that needs something set since then isn't added, and that is said:
 it comes with the next run.
 Options such as `--autopilot` and `--fast` stay as the run was started with. A value (`-s`) that differs from the run's makes
@@ -737,7 +746,7 @@ after that; it is given up, and the others go on.
 **`--autopilot`** is for a run nobody watches: it restarts real devices too and never waits for anybody.
 
 - **A run that is cut off** (its window closed, the computer restarted) stops its devices, which first do what their test
-  has under `afterwards` if they still can. `python run.py --again` goes on from there, on the same devices.
+  has under `afterwards` if they still can. `python run.py --resume` goes on from there, on the same devices.
 - **A step that never ends** is stopped after five minutes (or twice what it says with `within`): the test counts as
   stuck, and the device goes on with the next one.
 - **What must never happen on a device** is written down once, see [Your devices](#your-devices). No command or list gets

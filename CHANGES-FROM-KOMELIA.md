@@ -85,6 +85,8 @@ automated tests, they are named. These are the changes made leading up to versio
   `watch-out.py` is a live view of the run: tests and devices that are added or taken out show up in it, and every box,
   also the to-do list, goes with the chosen device. Lists say what to run after which change (`quick`, `pages`,
   `browsing`, `reader`, `downloads`, `servers`, `everything`).
+  `--pause` lets each device end the test it is in and then rest; `--resume` goes on with the rest, also when the run was
+  ended meanwhile.
   Tests started while a run is going on join it, with devices of their own if need be, and can be taken out again. New
   kinds of steps are plugged in as modules (`modules`); one that is broken only costs the tests that use it. A test can take away and give
   back a memory card, the line to the server (cut, slow or silent) and Wi-Fi.

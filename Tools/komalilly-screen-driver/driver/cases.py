@@ -37,6 +37,17 @@ def running(out, told):
     except OSError: return False
 
 
+def paused(told):
+    """The devices of a run that --pause stopped after a test, or is about to."""
+    return next((p['devices'] for p in reversed(told or []) if p.get('event') == 'paused'), [])
+
+
+def resting(told):
+    """Whether nothing is done in the run until --resume; the point that says so."""
+    last = next((p for p in reversed(told or []) if p.get('event') in ('paused', 'rests', 'done')), {})
+    return last if last.get('event') == 'rests' else None
+
+
 # --- on the device, as the check is made
 
 def keep(device, check):
@@ -134,8 +145,9 @@ def wait(out, for_start=600):
         told = points(out) or []
         new = news(told, known)
         if new: break
+        if resting(told) and running(out, told): print('the run is paused: --resume goes on with it'); return 0
         if told and told[-1].get('event') != 'done' and not running(out, told):
-            if time.time() - began > CUT_OFF: print('the run was cut off: --again goes on with it'); return 1
+            if time.time() - began > CUT_OFF: print('the run was cut off: --resume goes on with it'); return 1
         elif not running(out, told) and time.time() - began > for_start: print('no run was started'); return 1
         time.sleep(2)
     path.write_text(json.dumps(sorted(known | set(new))[-2000:], ensure_ascii=False), encoding='utf8')

@@ -215,9 +215,6 @@ def install(serial, alive):
     if done[0]: raise Stuck(f'the app could not be installed: {done[1].strip()[-300:]}')
 
 
-def size(path): return path.stat().st_size if path.exists() else 0
-
-
 def put_off(out):
     """The tests that failed on two devices and have no fix: the others do them last, and what may pass first."""
     try: return json.loads(Path(out, LATER).read_text(encoding='utf8'))
@@ -259,8 +256,8 @@ def work(name, start, shared, to_run):
         except OSError: stop.set()    # the run is gone: nobody listens
 
     def tell(event, **more): send({'event': event, 'at': time.strftime('%H:%M:%S'), **about, **more})
-    fixes = Path(options['out'], FIXES)
-    known = size(fixes)
+    # counted from what the run had read as it started this: what came in between is news here, too
+    news = lambda: len(fixes_in(options['out'])) > options['read']
     finished, why = False, ''
     failed = {job.name: (job, those) for job, those in options['failed']}    # what did not pass, and {module: version} of what it used
     rested = -REST    # when its emulator was last restarted for being worn out
@@ -325,7 +322,7 @@ def work(name, start, shared, to_run):
                 return
             while not turn.acquire(timeout=5):
                 device.alive()
-                if size(fixes) != known: return
+                if news(): return
             holder.value = serial.encode()
             try:
                 if not stop.is_set(): one(job)
@@ -341,7 +338,7 @@ def work(name, start, shared, to_run):
             return True
 
         left, at_once = list(jobs), set()
-        while size(fixes) == known:    # otherwise a fix came: run() starts this again, with that first
+        while not news():    # otherwise a fix came, or a pause: run() starts this again, with that first or when it is over
             # between two tests no module is in use: one that was changed since is taken now
             for said in its.look_at_modules(): print(f'\n{said}'); tell('module', why=said)
             for name, (job, those) in list(failed.items()):    # that they failed says nothing of the version there is now
@@ -385,6 +382,8 @@ class Worker:
         self.recheck = options['recheck']    # how many times what passes after a fix has to pass again
         self.owed = {}    # test: how many times it still has to
         self.told_owed = {}
+        self.read = 0    # how many messages for the run it knows of
+        self.paused = False    # it ends the test it is in, and waits for --resume
 
     def start(self, jobs=None, install=False, jammed=False):
         """jammed: it hung before, and an emulator is started again first."""
@@ -394,7 +393,7 @@ class Worker:
         again = {job.name for job in jobs or self.jobs}
         its = {t['name']: t.get('modules', {}) for t in self.result['tests'] if not t['passed'] and not t['stopped']}
         failed = [(job, its[job.name]) for job in self.jobs if job.name in its and job.name not in again]
-        options = {**self.options, 'failed': failed, 'jammed': jammed, 'given_up': self.given_up, 'install': install or (self.options['install'] and not self.result['app'])}
+        options = {**self.options, 'failed': failed, 'jammed': jammed, 'given_up': self.given_up, 'read': self.read, 'install': install or (self.options['install'] and not self.result['app'])}
         start = self.serial, jobs or self.jobs, options, self.starts > 0, dict(self.fixed)
         self.process = multiprocessing.Process(target=work, args=(self.name, start, self.shared, end), daemon=True)
         self.starts += 1
@@ -427,6 +426,9 @@ class Worker:
         turn, holder, _ = self.shared
         if holder.value == self.serial.encode(): holder.value = b''; turn.release()    # the others wait for it
         jobs = self.left_to_do()
+        if self.paused:    # only the test it was in; the rest waits
+            jobs = [job for job in jobs if job.name == self.at]
+            if not jobs: self.over = self.through = True; return {'event': 'again', 'at': time.strftime('%H:%M:%S'), 'device': self.name, 'why': f'{why}, as it was paused', 'gave_up': False}
         if self.at:    # twice in the same test: that one is left alone, the device goes on with the others
             self.ended_in[self.at] = self.ended_in.get(self.at, 0) + 1
             if self.ended_in[self.at] > 1: self.given_up[self.at], jammed = why, False
@@ -475,7 +477,11 @@ class Worker:
 
     def goes_on(self):
         """Whether it is through with what it had, but there is more to do: a fix came, or something has to pass again."""
-        return self.over and self.hung <= 1 and bool(self.fixes or self.owed and self.result['finished'])
+        return self.over and not self.rests() and self.hung <= 1 and bool(self.fixes or self.owed and self.result['finished'])
+
+    def rests(self):
+        """Whether it is paused and through with the test it was in, with more to do after --resume."""
+        return self.paused and self.over and self.hung <= 1 and bool(self.left_to_do())
 
     def named(self, tests): return {job.name for job in self.jobs if job.name in tests or Path(job.file).stem in tests}
 
@@ -573,7 +579,7 @@ def run(jobs, options):
             later = sorted({name for name in failed if failed.count(name) > 1})
             if later != put_off(out): (out / LATER).write_text(json.dumps(later), encoding='utf8')
         see_what_waits()
-        fixes = 0    # how many were taken
+        fixes, told_rest = 0, False    # how many were taken; whether it was said that everything waits
         for w in workers: w.start()
         while True:
             (out / 'alive').touch()    # for watch-out.py: without it this run was cut off
@@ -589,9 +595,12 @@ def run(jobs, options):
                     if any(w.serial == serial for w in workers): continue
                     workers.append(Worker(serial, name, [], {**options, 'cut_off': False}, shared))
                     workers[-1].over = workers[-1].through = True    # it has had nothing to do so far
+                    workers[-1].paused = all(w.paused for w in workers[:-1])
                     options['absent'] = [d for d in options['absent'] if d != name]
                     tell({'event': 'joined', 'at': time.strftime('%H:%M:%S'), 'device': name, 'serial': serial})
                 for w in workers:
+                    w.read = fixes
+                    if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']): w.paused = fix['pause']
                     w.fixes.append(fix)
                     w.due |= w.named(fix['tests'])
                     w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})
@@ -599,12 +608,17 @@ def run(jobs, options):
                     w.more(fix['add'], fix['next'])
                     if not fix['devices'] or w.name in fix['devices']: w.pull(fix.get('remove', []))
                     see_what_is_owed(w)
+                if 'pause' in fix or fix.get('joins'): told_rest = False; tell({'event': 'paused', 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers if w.paused]})
                 who_does_what(time.strftime('%H:%M:%S'))
                 see_what_waits()
             for w in workers:    # the others when they leave, after the test they are in
                 if w.goes_on(): w.double_back()
             busy = [w for w in workers if not w.over]
-            if not busy: break    # after looking for news once more: tests can be added until the end
+            if not busy:
+                if not any(w.rests() for w in workers): break    # after looking for news once more: tests can be added until the end
+                if not told_rest: told_rest = True; tell({'event': 'rests', 'at': time.strftime('%H:%M:%S')})    # for --wait
+                time.sleep(1)
+                continue
             ready = multiprocessing.connection.wait([w.pipe for w in busy], timeout=2)
             for w in busy:
                 if w.pipe in ready: came(w)
@@ -741,6 +755,8 @@ def tell_run(a, what, jobs, more):
         told.write(json.dumps({'tests': [], 'install': a.install, 'recheck': a.recheck, 'only_failed': a.recheck_failed, 'add': [], 'next': False, 'devices': [], **more}, ensure_ascii=False) + '\n')
     if not taken(a.out): return False
     if jobs: print(f'{what}: ' + ', '.join(job.name for job in jobs))
+    waits = cases.paused(points)
+    if jobs and waits: print(f"paused, so not before --resume: {', '.join(waits)}")
     return True
 
 
@@ -854,6 +870,26 @@ def remove(a):
         if old := [t for t in tests if (d, t) in begun]: print(f"not checked again on {d}: {', '.join(old)}")
 
 
+def pause(a, on):
+    """Lets the devices of the run that is going on rest after the test each is in, or (not on) go on with what is left."""
+    points = cases.points(a.out)
+    has = points[0]['jobs']
+    names = list(has) if a.device in (None, ['all']) else a.device
+    if unknown := [d for d in names if d not in has]: raise SystemExit(f"{', '.join(unknown)} is not in this run; its devices: {', '.join(has)}")
+    was = cases.paused(points)
+    change = [d for d in names if (d in was) != on]
+    if not change: print('paused already' if on else 'nothing is paused'); return
+    everything = set(names) == set(has)    # also devices that join meanwhile
+    if not tell_run(a, '', [], {'pause': on, 'devices': [] if everything else change}): raise SystemExit('the run ended just then')
+    if not on: print(f"goes on: {', '.join(change)}"); return
+    now = {}
+    for p in points:
+        if p.get('event') == 'begins': now[p['device']] = p['test']
+        elif p.get('event') in ('ends', 'left'): now.pop(p['device'], None)
+    for d in change: print(f'{d} ' + (f'ends {now[d]} first, then it is paused' if d in now else 'is paused'))
+    print('--resume goes on with the rest, also after this run was ended')
+
+
 def brief(a):
     """Everything to start with. The lists are made from what is there, so they are never out of date."""
     its = project.Project(a.project)
@@ -926,6 +962,8 @@ def main():
                    'each device does them again after the test it is in')
     p.add_argument('--add', nargs='+', metavar='TEST', help='give the run that is going on more tests or lists, as starting them does, too. -d: only these devices, also such as are not in it yet')
     p.add_argument('--remove', nargs='+', metavar='TEST', help='take tests or lists out of the run that is going on, where they have not begun yet. -d: only on these devices')
+    p.add_argument('--pause', action='store_true', help='let each device end the test it is in, then wait. -d: only these devices')
+    p.add_argument('--resume', action='store_true', help='go on after --pause with what is left, or with a run that was cut off. -d: only these devices')
     p.add_argument('--next', action='store_true', help='tests that join a run: before those that are still to come, not after them')
     p.add_argument('--wait', action='store_true', help='say nothing until something new did not pass or the run is over; then tell all about it')
     p.add_argument('--brief', action='store_true', help='start here: how to work with this on one page, with the tests, steps and devices there are')
@@ -956,6 +994,17 @@ def main():
         if not is_: raise SystemExit(f'--set takes NAME=value, not {pair}')
         a.given[name] = value
     a.last = {}
+    if a.pause and a.resume: raise SystemExit('--pause or --resume, not both')
+    if (a.pause or a.resume) and (a.tests or a.again or a.fixed is not None or a.add or a.remove or a.exclude):
+        raise SystemExit('--pause and --resume are given by themselves, or with -d for some of the devices')
+    if a.pause or a.resume:
+        told = cases.points(a.out)
+        if cases.running(a.out, told): pause(a, a.pause); return
+        # nothing to do is no mistake: it is said, and that is all
+        if a.pause: print('no run is going on, so there is nothing to pause'); return
+        if not told: print('nothing is paused: there was no run yet'); return
+        if told[-1].get('event') == 'done': print('nothing is paused: the last run is over; --again does what did not pass'); return
+        a.again = True    # the run is gone: what it wrote down is enough to go on from
     inventory.Devices(its_folder(a)).to_environment()
     if a.recheck is not None and not 0 <= a.recheck <= MOST_RECHECKS: raise SystemExit(f'--recheck takes how many times, {MOST_RECHECKS} at most; for more, start it again')
     a.install = a.install or a.build

@@ -23,7 +23,8 @@ RULES
 - FAIL: the app did wrong. STUCK: the test could not get on, and that says nothing about the app.
 - Never loosen a check to make it pass. Change a test only when the picture shows that the app is right.
 - Don't read logs or results of what passed; --wait and --why have what is needed.
-- Don't stop a run to start it again: it goes on with everything else while you work.
+- Don't stop a run to start it again: it goes on with everything else while you work. For a break: --pause (each device ends
+  the test it is in), and --resume goes on with the rest, also when the run was ended meanwhile.
 - Frozen, slow and lost devices are seen to by the tool. A device that was given up is for a person.
 
 A REPORT, when somebody wants one
