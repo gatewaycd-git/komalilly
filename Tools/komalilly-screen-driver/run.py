@@ -721,8 +721,7 @@ def last_run(a):
     else:
         print('the last run was cut off: this goes on from there')
         a.cut_off = True
-        through = {(p['device'], p['test']) for p in points if p.get('event') == 'ends' and p['result'] == 'passed'}
-        before = {(device, test): {'passed': True} for device, test in through}
+        before = {at: {'passed': True} for at in cases.through(points)}
     for name, job in jobs.items():
         for t in (t for fix in points if fix.get('event') == 'fixed' for t in fix.get('add', [])):
             if name in t.get('devices', [name]): job['tests'].append({k: t[k] for k in ('file', 'values', 'sideways')})

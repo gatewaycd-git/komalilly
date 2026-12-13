@@ -42,6 +42,16 @@ def paused(told):
     return next((p['devices'] for p in reversed(told or []) if p.get('event') == 'paused'), [])
 
 
+def through(told):
+    """{(device, test)} of a run that was cut off: what passed the last time it was done, and didn't have to pass again."""
+    last, owed = {}, {}
+    for p in told:
+        if p.get('event') == 'begins': last[p['device'], p['test']] = None    # cut off in it, unless its end follows
+        elif p.get('event') == 'ends': last[p['device'], p['test']] = p['result']
+        elif p.get('event') == 'owes': owed[p['device']] = p['tests']
+    return {(device, test) for (device, test), result in last.items() if result == 'passed' and test not in owed.get(device, {})}
+
+
 def resting(told):
     """Whether nothing is done in the run until --resume; the point that says so."""
     last = next((p for p in reversed(told or []) if p.get('event') in ('paused', 'rests', 'done')), {})
