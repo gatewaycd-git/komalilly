@@ -19,6 +19,7 @@ Komalilly's screens, steps and tests. How to run and write them is in the [drive
 | `KOMGA_USER`, `KOMGA_PASSWORD` | the account on the test server (an administrator, for the test that edits a title) |
 | `KOMGA_HOST` | its address, `127.0.0.1:25600` when not set |
 | `KOMGA_LIBRARY`, `KOMGA_SERIES`, `KOMGA_OTHER_SERIES` | a library, a series in it with exactly three books, and another series in it |
+| `KOMGA_FOLDER` | that library's folder on this computer; a test that replaces a file there makes a series of its own, `Screen driver` and the device's name |
 | `READING_MODE` | `Paged` (unless set), `Continuous` or `Panels`, for the tests that read |
 | `APP_ID` | the app to test, `app.komalilly.meadow` when not set |
 

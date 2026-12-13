@@ -7,11 +7,13 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komelia.offline.readprogress.placeForServer
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookPage
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
@@ -54,13 +56,21 @@ class LocalFirstBookApi(
 ) : KomgaBookApi by remote {
     private val localReadFailures = MutableStateFlow<Map<KomgaBookId, TimeMark>>(emptyMap())
 
+    /** fork: how many pages each book opened has in the downloaded copy, and in the file Komga has. */
+    private val copyPages = MutableStateFlow<Map<KomgaBookId, Int>>(emptyMap())
+    private val serverPages = MutableStateFlow<Map<KomgaBookId, Int>>(emptyMap())
+
     private companion object {
         /** A downloaded file that couldn't be read is tried again after this long. */
         val LOCAL_RETRY_AFTER = 5.minutes
     }
 
     override suspend fun getBookPages(bookId: KomgaBookId): List<KomgaBookPage> =
-        localOrRemote(bookId, { local.getBookPages(bookId) }, { remote.getBookPages(bookId) })
+        localOrRemote(
+            bookId,
+            { local.getBookPages(bookId).also { pages -> copyPages.update { it + (bookId to pages.size) } } },
+            { remote.getBookPages(bookId) },
+        )
 
     override suspend fun getPage(bookId: KomgaBookId, page: Int): ByteArray =
         localOrRemote(bookId, { local.getPage(bookId, page) }, { remote.getPage(bookId, page) })
@@ -86,7 +96,11 @@ class LocalFirstBookApi(
      * from the device's copy, where asking Komga would only say "not found" and the reader could not open it.
      */
     override suspend fun getOne(bookId: KomgaBookId): KomeliaBook =
-        fromDeviceWhenGone(bookId, { local.getOne(bookId) }, { remote.getOne(bookId) })
+        fromDeviceWhenGone(
+            bookId,
+            { local.getOne(bookId) },
+            { remote.getOne(bookId).also { book -> serverPages.update { it + (bookId to book.media.pagesCount) } } },
+        )
 
     // the reader asks these too; Komga answers them for a book it deleted with "not found" or a server error
     override suspend fun getBookSiblingPrevious(bookId: KomgaBookId): KomeliaBook? =
@@ -144,8 +158,20 @@ class LocalFirstBookApi(
     }
 
     override suspend fun markReadProgress(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
-        toServerUnlessGone(bookId) { remote.markReadProgress(bookId, request) }
+        forServer(bookId, request)?.let { toServerUnlessGone(bookId) { remote.markReadProgress(bookId, it) } }
         mirror(bookId) { it.marked(bookId, request) }
+    }
+
+    /** [request], with a page of a downloaded copy longer than Komga's file now told as [placeForServer] says. */
+    private suspend fun forServer(
+        bookId: KomgaBookId,
+        request: KomgaBookReadProgressUpdateRequest,
+    ): KomgaBookReadProgressUpdateRequest? {
+        val page = request.page ?: return request
+        val copy = copyPages.value[bookId] ?: return request
+        val server = serverPages.value[bookId] ?: return request
+        if (copy <= server || !useLocal(bookId)) return request
+        return placeForServer(page, isFinished = page >= copy, serverPages = server)
     }
 
     override suspend fun updateReadiumProgression(bookId: KomgaBookId, progression: R2Progression) {

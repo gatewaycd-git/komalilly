@@ -131,7 +131,7 @@ class SeveralServersComingBackTest : SeveralServersFixture() {
     fun bothComingBackAtOnceEachCatchUp() = runBlocking<Unit> {
         bothReady()
         readOffline(homeBook, "home-user", page = 2)
-        readOffline(friendBook, "friend-user", page = 5)
+        readOffline(friendBook, "friend-user", page = 4)
         home.switchOff()
         friend.switchOff()
         env.onlineUser.value = null
@@ -141,7 +141,7 @@ class SeveralServersComingBackTest : SeveralServersFixture() {
         friend.switchOn()
         env.onlineUser.value = env.clients.userClient().getMe()
 
-        env.eventually("both got theirs") { homeBook.pageRead == 2 && friendBook.pageRead == 5 }
+        env.eventually("both got theirs") { homeBook.pageRead == 2 && friendBook.pageRead == 4 }
         assertEquals(1, home.progressUpdates.size)
         assertEquals(1, friend.progressUpdates.size)
     }

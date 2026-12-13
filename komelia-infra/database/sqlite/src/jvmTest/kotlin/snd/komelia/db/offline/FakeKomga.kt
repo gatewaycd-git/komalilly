@@ -404,11 +404,12 @@ class FakeKomga(
         }
     }
 
-    /** Komga's PATCH read-progress: {"page":N} or {"completed":true}; answers 204 with no body. */
+    /** Komga's PATCH read-progress: {"page":N} or {"completed":true}; answers 204, or 400 to a page too far. */
     private fun HttpExchange.updateProgress(book: Book) {
         val body = requestBody.readBytes().decodeToString()
         progressUpdates += "${book.id} $body"
         val page = Regex(""""page":(\d+)""").find(body)?.groupValues?.get(1)?.toInt()
+        if (page != null && page !in 1..book.pages.size) return respond(400, """{"message":"Page argument ($page)"}""")
         book.pageRead = if ("\"completed\":true" in body) book.pages.size else page ?: book.pageRead
         book.progressModified = java.time.Instant.now().toString()
         sendResponseHeaders(204, -1)

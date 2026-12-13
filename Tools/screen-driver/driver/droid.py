@@ -510,6 +510,8 @@ class Dev:
     def begin(self):
         """Before each test."""
         self.adb('logcat', '-c')
+        # some devices refuse that and keep what earlier tests left there: nothing from before this moment is read
+        self.since = self.sh("date +'%m-%d %H:%M:%S.000'").strip()
         self.ear.clear()
         self.in_steps = True
         self.boot = self.boot_id()
@@ -546,5 +548,5 @@ class Dev:
     def crashes(self):
         """What the device's log says of the app crashing, hanging, or ending in native code, since the test began."""
         app = re.escape(self.pkg)
-        found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d'))
+        found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d', '-T', self.since))
         return found or list(self.ear.crashed)    # the device's own log is short: a busy one has pushed it out

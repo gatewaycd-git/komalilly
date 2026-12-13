@@ -7,6 +7,7 @@ settings:
   KOMGA_USER: an administrator's account on the test server
   KOMGA_PASSWORD: its password
   KOMGA_LIBRARY: a library on the test server
+  KOMGA_FOLDER: the folder of that library on this computer (tests make a series of their own in it)
   KOMGA_SERIES: a series in it with exactly three books
   KOMGA_OTHER_SERIES: another series in it
 

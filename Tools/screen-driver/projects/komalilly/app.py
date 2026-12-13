@@ -2,11 +2,13 @@
 """What project.yaml can't say about Komalilly: signing in, libraries, the reader, the status button (the "bud"), and
 the steps a test can use for them. The words are the app's own, in English."""
 import re
+import shutil
 import time
+from pathlib import Path
 
 from driver import app
 from driver.droid import Stuck
-from driver.steps import rx, step
+from driver.steps import rx, step, web
 
 COUNT = r'^\d+ / \d+$'
 READ = r'^(Start|Continue|Read|Read again|Start reading|Read #.*)$'
@@ -212,6 +214,41 @@ def remove_downloads(d, _):
     d.tap(remove, expect='^Confirm$')
     d.tap('^Confirm$', expect=lambda s: not s.find('^Confirm$'))
     if not d.until('^Download$', 30, 'the downloads gone'): d.stop('the downloads are still there')
+
+
+@step('server book', needs='test server')
+def server_book(d, file, server, user, password, library, folder):
+    """Makes or replaces the one book of a series that belongs to this device alone, on the test server, and waits until
+    the server has read it. folder: the library's, on this computer. Gives the series' name, to keep with "save as"."""
+    ask = lambda path, **more: web(d, f'{server}/{path}', user=user, password=password, **more)
+    series = f'Screen driver {Path(d.out).name}'    # no other name is ever written to
+    if not Path(folder).is_dir(): d.stop(f'there is no folder {folder}: KOMGA_FOLDER')
+    source, own = Path(d.test.file(file)), Path(folder, series)
+    own.mkdir(exist_ok=True)
+    target = own / source.name
+    half = own / f'{source.name}.part'
+    shutil.copyfile(source, half)    # not its time: the server goes by that
+    half.replace(target)
+    size = source.stat().st_size
+    place = next((x['id'] for x in ask('libraries') if x['name'] == library), None)
+    if not place: d.stop(f'the server has no library {library}')
+
+    def book():
+        there = ask('books/list?size=500', method='POST', send={'fullTextSearch': target.stem})['content']
+        return next((b for b in there if b['seriesTitle'] == series and b['sizeBytes'] == size and b['media']['status'] == 'READY'), None)
+    for _ in range(30):
+        ask(f'libraries/{place}/scan', method='POST')
+        d.pause(4)
+        if book(): return series
+    d.stop(f'the server did not take up {target}')
+
+
+@step('forget progress', needs='test server')
+def forget_progress(d, series, server, user, password):
+    """Of every book in the series, on the server: as if nobody had read it."""
+    ask = lambda path, **more: web(d, f'{server}/{path}', user=user, password=password, **more)
+    for book in ask('books/list?size=500', method='POST', send={})['content']:
+        if book['seriesTitle'] == series and book['readProgress']: ask(f"books/{book['id']}/read-progress", method='DELETE')
 
 
 @step('open library')

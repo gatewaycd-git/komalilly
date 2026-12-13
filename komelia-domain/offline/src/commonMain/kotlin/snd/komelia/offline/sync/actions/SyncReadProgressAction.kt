@@ -6,6 +6,7 @@ import kotlinx.coroutines.ensureActive
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
 import snd.komelia.offline.book.repository.OfflineBookMetadataRepository
+import snd.komelia.offline.readprogress.placeForServer
 import snd.komelia.offline.readprogress.OfflineReadProgress
 import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
@@ -74,7 +75,7 @@ class SyncReadProgressAction(
                 val mediaProfile = remoteBook.media.mediaProfile
                 when {
                     mediaProfile == DIVINA || mediaProfile == PDF || remoteBook.media.epubDivinaCompatible ->
-                        updateDivinaProgress(remoteBook.id, localProgress)
+                        updateDivinaProgress(remoteBook.id, localProgress, remoteBook.media.pagesCount)
 
                     mediaProfile == EPUB -> updateEpubProgress(remoteBook.id, localProgress)
                 }
@@ -96,12 +97,9 @@ class SyncReadProgressAction(
         }
     }
 
-    private suspend fun updateDivinaProgress(bookId: KomgaBookId, progress: OfflineReadProgress) {
-        val request = when {
-            progress.completed -> KomgaBookReadProgressUpdateRequest(completed = true)
-            else -> KomgaBookReadProgressUpdateRequest(page = progress.page)
-        }
-
+    private suspend fun updateDivinaProgress(bookId: KomgaBookId, progress: OfflineReadProgress, serverPages: Int) {
+        // fork: the copy read here can be an older, longer file; Komga refused its page, and the sync never got done
+        val request = placeForServer(progress.page, progress.completed, serverPages) ?: return
         bookClient.markReadProgress(bookId, request)
     }
 

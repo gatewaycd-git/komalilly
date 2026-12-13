@@ -1,0 +1,75 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A downloaded book whose file is replaced on the server
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - server book: comics/Changed Files/Alpha/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - run: parts/signed-in.yaml
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - remove downloads
+  - tap: Alpha 01
+    then: Download
+  - tap: Download
+    then: Confirm
+  - tap: Confirm
+    then: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  - read again
+  - reading mode: Paged
+  - turn to page: 5
+  - page is: 5 / 8
+  - mostly: "#145a3c"
+    check: the downloaded book is read
+  - leave reader
+  - server book: comics/new/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+  - wait for: /^Download$/
+    within: 60
+    check: the newer file can be downloaded
+  - see: Local download outdated
+    check: says that the downloaded copy is an older one
+  - picture: outdated
+  - read again
+  - page is: / 8
+    check: until then the downloaded copy is read
+  - mostly: "#145a3c"
+    check: with the downloaded copy's pages
+  - turn to page: 6    # the server's file has three
+  - page is: 6 / 8
+    check: and can be read on, past the end of the new file
+  - leave reader
+  - see: ~Page 2 of 3
+    within: 20
+    check: not marked as read, though page 3 of the copy is the new file's last one
+  - tap: /^Download$/
+    then: Confirm
+  - tap: Confirm
+    then: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  - do not see: Local download outdated
+    check: the copy is the newest now
+  - read again
+  - page is: / 3
+    check: the new file's pages are counted
+  - mostly: "#aa1e1e"
+    check: and shown
+  - leave reader
+  - see: ~Page 2 of 3
+    check: the book's page counts the new file's pages

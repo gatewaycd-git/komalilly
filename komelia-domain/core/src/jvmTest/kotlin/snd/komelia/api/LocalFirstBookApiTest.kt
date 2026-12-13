@@ -5,10 +5,13 @@ import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
+import snd.komga.client.book.KomgaBook
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookPage
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
@@ -32,6 +35,28 @@ import kotlin.time.Instant
  */
 class LocalFirstBookApiTest {
 
+    private companion object {
+        private const val DATE = "2026-12-12T12:00:00Z"
+
+        val aBook = KomeliaBook(
+            Json { ignoreUnknownKeys = true }.decodeFromString<KomgaBook>(
+                """
+                {"id":"book","seriesId":"s","seriesTitle":"s","libraryId":"l","name":"book","url":"/book.cbz","number":1,
+                "created":"$DATE","lastModified":"$DATE","fileLastModified":"$DATE","sizeBytes":1,"size":"1 B",
+                "media":{"status":"READY","mediaType":"application/zip","pagesCount":10,"comment":"",
+                "epubDivinaCompatible":false,"epubIsKepub":false,"mediaProfile":"DIVINA"},
+                "metadata":{"title":"book","titleLock":false,"summary":"","summaryLock":false,"number":"1",
+                "numberLock":false,"numberSort":1,"numberSortLock":false,"releaseDate":null,
+                "releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,"isbn":"",
+                "isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
+                "readProgress":null,"deleted":false,"fileHash":"","oneshot":false}
+                """
+            ),
+            localFileLastModified = null,
+            remoteFileUnavailable = false,
+        )
+    }
+
     /** A book api that records the calls it gets and answers page requests with its own name. */
     private class FakeBookApi(private val name: String) {
         val calls = mutableListOf<String>()
@@ -53,6 +78,7 @@ class LocalFirstBookApiTest {
                         "getBookPages" -> emptyList<KomgaBookPage>()
                         "getPage", "getPageThumbnail", "getBookEpubResource" -> name.encodeToByteArray()
                         "isContentLocal" -> contentLocal
+                        "getOne" -> aBook
                         else -> null
                     }
                 }

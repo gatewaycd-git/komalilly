@@ -2,9 +2,12 @@
 package snd.komelia.db.offline
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import snd.komelia.api.LocalFirstBookApi
+import snd.komelia.api.RemoteBookApi
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.offline.sync.model.OfflineLogEntry
 import snd.komga.client.book.KomgaBookId
@@ -16,6 +19,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -138,6 +142,49 @@ class ReadProgressSyncTest {
             delay(200)
             volume1.pageRead == 3
         }
+    }
+
+    /** The server's file of volume 1 is another one now, with [pages] pages. */
+    private fun replacedOnTheServer(pages: Int) = komga.book("b1", saga, 1, pageCount = pages)
+
+    @Test
+    fun aPageTheServersNewFileDoesNotHaveDoesNotHoldUpTheSync() = runBlocking {
+        goOffline()
+        readOffline(b1, 4)
+        readOffline(b2, 2)
+        val replaced = replacedOnTheServer(pages = 3)
+
+        signInAndSync()
+
+        env.eventually("both books' places went up") { replaced.pageRead != null && volume2.pageRead == 2 }
+        assertEquals(2, replaced.pageRead, "as far as the new file goes, short of marking it as read")
+        assertEquals(0, progressErrorsLogged())
+        env.eventually("the sync counts as done") {
+            env.repositories.mediaServerRepository.findAll().any { it.readProgressSyncDate != null }
+        }
+    }
+
+    @Test
+    fun readingAnOlderLongerCopyOnlineMarksItAsReadAtItsOwnEnd() = runBlocking {
+        download(volume1)
+        env.repositories.offlineSettingsRepository.putUserId(KomgaUserId(FakeKomga.USER_ID))
+        val replaced = replacedOnTheServer(pages = 3)
+        val reader = LocalFirstBookApi(
+            remote = RemoteBookApi(env.clients.bookClient(), env.repositories.bookRepository),
+            local = offlineApi,
+            offlineBookRepository = env.repositories.bookRepository,
+            preferLocal = MutableStateFlow(true),
+        )
+        env.eventually("the downloaded copy is read") {
+            runCatching { reader.getBookPages(b1).size }.getOrNull() == 5
+        }
+        reader.getOne(b1)
+
+        for (page in 1..4) reader.markReadProgress(b1, KomgaBookReadProgressUpdateRequest(page))
+        assertEquals(2, replaced.pageRead, "the new file's last page would mark it as read")
+
+        reader.markReadProgress(b1, KomgaBookReadProgressUpdateRequest(5))
+        assertTrue("\"completed\":true" in komga.progressUpdates.last(), komga.progressUpdates.last())
     }
 
     @Test

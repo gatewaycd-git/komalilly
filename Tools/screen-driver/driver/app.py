@@ -140,8 +140,8 @@ class App(Dev):
         """The short messages shown since the test began, oldest first, as the app logs them: they can come and go
         between two looks, and are in a window that the slow screen reader leaves out."""
         tags = self.project.notices['tags']
-        log = self.adb('logcat', '-d', '-v', 'raw', '-s', *(f'{tag}:I' for tag in tags))
-        return re.findall(self.project.notices['pattern'], log)
+        log = self.adb('logcat', '-d', '-T', self.since, '-v', 'raw', '-s', *(f'{tag}:I' for tag in tags))
+        return [n.strip() for n in re.findall(self.project.notices['pattern'], log)]
 
 
 # --- the steps that need to know the app
