@@ -98,7 +98,7 @@ Komalilly's own APKs are signed with the certificate whose SHA-256 fingerprint i
 
 ### Testing on devices
 
-[`Tools/screen-driver`](Tools/screen-driver/README.md) uses the app on real Android devices or emulators and checks what
+[`Tools/komalilly-screen-driver`](Tools/komalilly-screen-driver/README.md) uses the app on real Android devices or emulators and checks what
 it does. It needs only `adb` and Python; tests are short YAML files, and its README says how to write and run them.
 
 ### Komf web UI (Wasm)

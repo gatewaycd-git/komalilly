@@ -1,0 +1,41 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The memory card with the downloads is taken out, and put back
+values:
+  folder: memory card/CardKept
+  where: ${card}/CardKept
+steps:
+  - memory card: new
+    save as: card
+  - run: parts/three-downloads.yaml
+  - home
+  - memory card: out
+  - bud says: ~Can't find the download folder
+    within: 110
+    check: says that the download folder is missing
+  - picture: card-out
+  - bud does not say: /downloaded books? can't be found/
+    check: doesn't offer to take the books off the list
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+  - see: Downloaded
+    check: the books still count as downloaded
+  - end app
+  - start app
+  - bud says: ~Can't find the download folder
+    within: 110
+    check: says it also after a start without the card
+  - bud does not say: /downloaded books? can't be found/
+    check: and still doesn't count the books as lost
+  - memory card: in
+  - bud does not say: /Can't find|looking again/
+    within: 60
+    check: with the card back nothing is missing
+  - output: ${files} | wc -l
+    expected: 3
+    check: all three files are there
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+  - see: Downloaded
+    check: and the books are still downloaded
+afterwards:
+  - downloads folder: app storage

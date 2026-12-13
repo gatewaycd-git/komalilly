@@ -1,0 +1,65 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The question on opening an older downloaded copy
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - server book: comics/Changed Files/Alpha/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - run: parts/signed-in.yaml
+  - downloads folder: app storage
+  - settings page: Downloads & offline
+  - switch: Check downloaded books for newer versions
+    to: true
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - remove downloads
+  - tap: Alpha 01
+    then: Download
+  - tap: Download
+    then: Confirm
+  - tap: Confirm
+    then: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  - server book: comics/new/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+  - wait for: Local download outdated
+    within: 60
+  - tap: "/^(Start|Continue|Read|Read again|Start reading|Read #.*)$/"
+    then: Newer version on server
+    check: asks which one to read
+  - picture: question
+  - tap: Open downloaded copy
+  - page is: / 8
+    within: 20
+    check: the downloaded copy is opened
+  - leave reader
+  - tap: "/^(Start|Continue|Read|Read again|Start reading|Read #.*)$/"
+    then: Newer version on server
+  - tap: Download update
+  - picture: updating
+  - wait for: /^Delete downloaded$/
+    within: 60
+  - do not see: Local download outdated
+    check: the update is downloaded
+  - read again
+  - page is: / 3
+    check: and read, without a question
+  - leave reader
+afterwards:
+  - settings page: Downloads & offline
+  - switch: Check downloaded books for newer versions
+    to: false

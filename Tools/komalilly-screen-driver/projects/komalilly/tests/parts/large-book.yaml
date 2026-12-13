@@ -1,0 +1,21 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The page of a large book on the server, which isn't downloaded
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - line: open    # before the app starts: what it has open already goes past it
+    to: ${KOMGA_HOST:-127.0.0.1:25600}
+  - server book: comics/large/Large 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - run: signed-in.yaml
+  - downloads folder: app storage
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - remove downloads
+  - tap: Large 01
+    then: Download

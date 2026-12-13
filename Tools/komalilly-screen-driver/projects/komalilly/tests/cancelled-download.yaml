@@ -1,0 +1,36 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A download is cancelled, and then started again
+steps:
+  - run: parts/large-book.yaml
+  - line: slow
+    to: ${KOMGA_HOST:-127.0.0.1:25600}
+    speed: 60
+  - tap: Download
+    then: Confirm
+  - tap: Confirm
+    then: Large 01
+  - downloads page
+  - wait for: Downloading and waiting
+    check: the download is listed while it is under way
+  - wait for: /\d.* / \d/
+    check: with how much of it is there
+  - picture: downloading
+  - tap: Cancel
+    then: Cancelled
+  - do not see: Downloading and waiting
+    check: nothing is downloaded any more
+  - line: open
+    to: ${KOMGA_HOST:-127.0.0.1:25600}
+  - tap: Try again
+  - wait for: ~Downloaded ·
+    within: 60
+    check: started again, it comes to its end
+  - picture: downloaded
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - tap: Large 01
+    then: Delete downloaded
+  - read again
+  - page is: / 4
+    check: and can be read
+  - leave reader

@@ -1,0 +1,29 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A download waits for Wi-Fi
+steps:
+  - run: parts/large-book.yaml
+  - settings page: Downloads & offline
+  - switch: Download over Wi-Fi only
+    to: true
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - tap: Large 01
+    then: Download
+  - wifi: off
+  - tap: Download
+    then: Confirm
+  - tap: Confirm
+  - wait for: Waiting for Wi-Fi
+    check: says that the download waits
+  - picture: waiting
+  - tap: OK
+  - downloads page
+  - see: ~Waiting (for Wi-Fi
+    check: and it is listed as waiting
+  - wait: 20
+  - see: ~Waiting (for Wi-Fi
+    check: nothing is downloaded over mobile data
+  - wifi: on
+  - wait for: ~Downloaded ·
+    within: 120
+    check: with Wi-Fi it comes

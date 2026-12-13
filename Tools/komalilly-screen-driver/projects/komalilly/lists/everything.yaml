@@ -1,0 +1,4 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Every test, and reading in all its variations. Not on a device whose app should keep its data
+options: {autopilot: true}
+tests: [fresh-start, reading, place, replaced-epub, moved-files, missing-folder, card-library, server]

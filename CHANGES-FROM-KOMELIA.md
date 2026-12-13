@@ -39,7 +39,7 @@ automated tests, they are named. These are the changes made leading up to versio
     (`timeToRead`; test `TimeToReadTest`). Each is also written to the log.
   - Signing in to an address where there is no Komga says so; it spoke of an unexpected response.
 - **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
-- **A screen driver for testing on devices** (`Tools/screen-driver`, new). Short YAML files say what to do and what
+- **A screen driver for testing on devices** (`Tools/komalilly-screen-driver`, new). Short YAML files say what to do and what
   to check; a Python program does it over `adb` on any number of devices or emulators at once and writes all results
   in one form. It finds things by their words, not by position, so one test runs on phones and tablets.
   `watch-out.py` shows a run live, all on one screen with keys like `top`. What doesn't pass goes on a to-do list that
@@ -53,6 +53,9 @@ automated tests, they are named. These are the changes made leading up to versio
   Android's "… isn't responding" window is seen to, and an emulator that jammed is started again before anything else is
   tried on it. A run says which of its devices weren't connected. `--report-html` and `--report-json` write a report.
   With all devices chosen, `watch-out.py` shows their logs run together.
+  Tests started while a run is going on join it, with devices of their own if need be, and can be taken out again. New
+  kinds of steps are plugged in as modules (`modules`); one that is broken only costs the tests that use it. A test can take away and give
+  back a memory card, the line to the server (cut, slow or silent) and Wi-Fi.
 - **Reading an older downloaded copy no longer confuses the server** (`placeForServer`, `LocalFirstBookApi`,
   `SyncReadProgressAction`; tests in `ReadProgressSyncTest`). With a shorter file on the server, the copy's page 3 of 8
   marked a book of 3 pages as read, and pages after it were refused; progress made offline was refused too, and kept the

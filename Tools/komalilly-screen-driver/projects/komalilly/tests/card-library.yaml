@@ -1,0 +1,41 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The memory card with a local library is taken out while reading, and put back
+values:
+  library: ${card}/Card Comics
+steps:
+  - memory card: new
+    save as: card
+  - push: comics/Changed Files
+    to: ${card}/
+  - shell: mv "${card}/Changed Files" "${library}"
+  - run: parts/signed-in.yaml
+  - add local library: memory card/Card Comics
+  - open series: Beta
+  - read: Beta 01
+  - reading mode: Paged
+  - turn to page: 5
+  - page is: 5 / 16
+  - memory card: out
+  - turn pages: 8
+  - wait: 5
+  - picture: reader-card-out
+  - leave reader
+  - home
+  - bud says: ~Can't find the folder of
+    within: 110
+    check: says that the library's folder is missing
+  - bud does not say: /deleted|removed/
+    check: doesn't take the books for deleted
+  - open series: Beta
+  - see: [Beta 01, Beta 02, Beta 03]
+    check: its books are still listed
+  - memory card: in
+  - bud does not say: /Can't find|looking again/
+    within: 110
+    check: with the card back nothing is missing
+  - open series: Beta
+  - read: Beta 01
+  - page is: / 16
+    within: 20
+    check: and the book can be read
+  - leave reader

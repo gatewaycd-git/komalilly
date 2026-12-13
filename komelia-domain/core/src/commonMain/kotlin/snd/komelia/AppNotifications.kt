@@ -47,7 +47,7 @@ class AppNotifications {
     }
 
     fun add(notification: AppNotification) {
-        // fork: in the log too: gone in seconds from the screen, and what Tools/screen-driver reads
+        // fork: in the log too: gone in seconds from the screen, and what Tools/komalilly-screen-driver reads
         KotlinLogging.logger("snd.komelia.AppNotifications").info { "Notice: ${notification.message}" }
         notifications.update { current ->
             current.plus(notification.id to notification)
