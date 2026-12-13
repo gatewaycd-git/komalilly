@@ -575,6 +575,23 @@ can't do its work. `python run.py --brief` lists the modules there are, with the
 Nothing else of the driver, and no other module directly: such a module is out of order, and `--check` says which line it
 is. So each module can be changed, taken away or be broken without the others.
 
+**A module can be changed while a run goes on.** Save the file, and each device takes the new version between two of its
+tests; nothing has to be told or started again. Which version is which is known by its content, so there is no number to
+raise.
+
+| When a new version is saved | |
+| --- | --- |
+| while a test uses the module | that test goes on with the version it began with, to its last step: a device has it in its memory, and swaps nothing while a test runs |
+| that test doesn't pass | it is done again at once, with the new version: that it failed says nothing of that one. Once for each new version, and only tests that used the module. What passed isn't repeated |
+| the new version is out of order, or is only half saved yet | the one before stays in use, and the run says so. A device whose process was started again meanwhile doesn't have that one any more: there the tests that use it are `STUCK` |
+| the file is deleted | its steps are gone from the next test on |
+| a device has no test left | it is through, and looks no more: `--fixed TEST` brings it back |
+
+The devices try a new version one after the other, behind a lock: the first does it, the others wait that second and go
+by what came of it. For a moment one can be a version ahead of another, so each test's line in `out/points.jsonl` has the
+versions it went by. A module's own variables begin anew with a new version; keep what has to last on `d`.
+This is for modules only. A changed test, `project.yaml` or `app.py` counts from `--fixed` on.
+
 **A module can only harm the tests that use it.** The others go on, on that device too:
 
 | What is wrong | What comes of it |
@@ -705,7 +722,9 @@ The tool looks after its devices before and during a run (`driver/health.py`):
 
 | What is wrong | What it does |
 | --- | --- |
-| a device doesn't answer | connects it again; an emulator that still doesn't answer is ended and started with the same command |
+| a device doesn't answer | connects it again; an emulator that still doesn't answer is ended and started with the same command, also when its program crashed or its window was closed |
+| that doesn't help | the device leaves the run, which `--wait` says; the others go on, and it comes back with the next `--fixed` |
+| the app crashed | the test fails, with that. Android's window about it is closed, the app opened again, and the next test goes on. If it doesn't stay open, the device leaves the run: every test after it would fail, and say nothing new |
 | Android itself hangs ("Process system isn't responding"), or a command has no answer | starts an emulator again, before anything else |
 | an emulator is so slow that a look at the screen takes over four seconds | starts it again; this happens to emulators that run for many hours |
 | either of these during a test | the same, and then the test once more: what came of it says nothing about the app |

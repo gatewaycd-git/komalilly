@@ -381,11 +381,15 @@ class Dev:
     slow = 0    # how many looks in a row took long
     closed = 0    # how many windows of other apps that hang were closed since the test began
 
+    def named_in_windows(self):
+        """The apps that Android has a window about: one isn't responding, or keeps stopping."""
+        return re.findall(r'Application (?:Not Responding|Error): ([\w.]+)', self.sh('dumpsys window windows', timeout=20))
+
     def not_responding(self, s):
         """A window says that something isn't responding, or keeps stopping. It lies over the app, and takes the taps
         meant for it. Another app's is closed. The test app's own is a crash; Android's own means that the device jammed."""
         title = s.hung['alertTitle'].label if 'alertTitle' in s.hung else 'a window says that something is not responding'
-        whose = re.findall(r'Application (?:Not Responding|Error): ([\w.]+)', self.sh('dumpsys window windows', timeout=20))
+        whose = self.named_in_windows()
         print(f"    {title} ({', '.join(dict.fromkeys(whose)) or 'it is not known which'})")
         if self.pkg in whose and not self.ear.jammed:
             self.ear.crashed.append(title)
@@ -573,13 +577,47 @@ class Dev:
 
     def begin(self):
         """Before each test."""
+        self.close_crash()
+        self.from_now()
+        self.closed = 0
+        self.in_steps = True
+        self.boot = self.boot_id()
+
+    def from_now(self):
+        """What the app did before says nothing of what comes now."""
         self.adb('logcat', '-c')
         # some devices refuse that and keep what earlier tests left there: nothing from before this moment is read
         self.since = self.sh("date +'%m-%d %H:%M:%S.000'").strip()
         self.ear.clear()
-        self.closed = 0
-        self.in_steps = True
-        self.boot = self.boot_id()
+
+    def close_crash(self):
+        """Takes away Android's window that says the app crashed. It stays until somebody does, and lies over every
+        test after that one."""
+        for again in range(4):
+            shown = self.read_screen()
+            if not shown.hung or self.pkg not in self.named_in_windows(): return
+            button = shown.hung.get('aerr_close') or shown.hung.get('aerr_restart')
+            if again and button: self.touch(button.x, button.y); time.sleep(1)    # then the gentle way didn't help
+            self.sh(f'am force-stop {self.pkg}; am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS')
+            time.sleep(1)
+        raise Stuck("Android's window that says the app crashed can't be closed")
+
+    def opens_again(self):
+        """After a crash: whether the app can be opened, and stays open. '' if so, or why the next tests make no sense."""
+        why = ''
+        for _ in range(2):
+            try:
+                self.close_crash()
+                self.sh(f'am force-stop {self.pkg}')    # an app can have a crash page of its own, which would be in front
+                self.from_now()
+                Dev.start(self)    # that it is in front is enough: which page it opens is for the tests
+                self.pause(5)
+                if self.crashes(): why = f'the app crashes when it is opened: {self.crashes()[0]}'
+                elif not self.sh(f'pidof {self.pkg}').strip(): why = 'the app ends by itself when it is opened'
+                else: return ''
+            except Halted: return ''
+            except Stuck as e: why = f'after it crashed the app does not open any more: {e}'
+        return why
 
     def end(self):
         """After each test: what it took away from around the app is put back (see around.py)."""

@@ -138,6 +138,7 @@ class Run:
             self.tests = {t: title for t, title in self.tests.items() if t in there}
         elif line.get('event') == 'owes': self.owed[line['device']] = line['tests']
         elif line.get('event') == 'left': pass
+        elif line.get('event') == 'module': self.notes.append(f"{line['at']} {line['device']}: {line['why']}")
         elif line.get('event') == 'slow': self.notes.append(f"{line['at']} {line['why']}")
         elif line.get('event') == 'outdated':    # they passed with the app before this one
             for at, how in self.ends.items():

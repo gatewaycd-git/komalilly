@@ -112,13 +112,14 @@ def why(out, names):
 
 def news(told, known):
     """What somebody should hear of, as {key: point}: each failure once, however many devices have it, and again only
-    when it comes back after a fix; a device that was given up; the end."""
+    when it comes back after a fix; a device that was given up or left with tests to do; the end."""
     found, fixes = {}, {}
     run = f"{told[0]['at']} {told[0].get('run', '')}" if told else ''
     for p in told:
         if p.get('event') == 'fixed':
             for test in p['tests']: fixes[test] = fixes.get(test, 0) + 1
         elif p.get('event') == 'again' and p['gave_up']: found[f"{run} {p['device']} given up"] = p
+        elif p.get('event') == 'left' and p['why']: found[f"{run} {p['device']} left {p['at']}"] = p
         elif p.get('event') == 'done': found[f'{run} done'] = p
         elif p.get('result') in ('FAIL', 'STUCK'): found.setdefault(f"{run} {p['test']} {p['check']} {p.get('fix', 0)}", p)
     return {k: p for k, p in found.items() if k not in known}
@@ -142,6 +143,7 @@ def wait(out, for_start=600):
     for p in new.values():
         if p.get('event') == 'done': end = p['result']
         elif p.get('event') == 'again': print(f"{p['device']} was given up: {p['why']}\n")
+        elif p.get('event') == 'left': print(f"{p['device']} left the run at {p['at']}, the others go on: {p['why']}\nit comes back with --fixed, once it is well\n")
         else: print(case(out, p['test'], p['check']) + '\n')
     if end is None: return 1
     left = [remedies.line(x) for x in remedies.read(out)]

@@ -31,8 +31,7 @@ class Project:
         self.said = found if isinstance(found, dict) else {}
         self.settings = self.part('settings')    # what it needs from the environment: {name: what it is}
         self.screens, self.home = self.part('screens'), self.part('home')
-        modules.load(modules.OWN, self.folder / 'modules')
-        self.needs = {**NEEDS, **modules.NEEDS, **self.part('needs')}    # what its tests can need of a device: {name: what it is}
+        self.look_at_modules()
         self.notices, self.advice = self.part('notices'), self.part('advice')
         self.app = App
         self.out_of_order = ''    # why its app.py can't be used: only the tests that need something of it fail
@@ -40,6 +39,12 @@ class Project:
         self.macros = self.part('steps')
         for name, it in self.macros.items():
             if isinstance(it, dict) and isinstance(it.get('do'), list): steps.STEPS[name] = macro(name, it)
+
+    def look_at_modules(self):
+        """Takes the modules there are, and those that were changed since; what became of these, a line for each."""
+        told = modules.load(modules.OWN, self.folder / 'modules')
+        self.needs = {**NEEDS, **modules.NEEDS, **self.part('needs')}    # what its tests can need of a device: {name: what it is}
+        return told
 
     def part(self, key):
         found = self.said.get(key)

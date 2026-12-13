@@ -48,26 +48,43 @@ def answers(serial):
     return any(not hangs(ask(serial, 'shell', ASK_ANDROID)) for _ in range(2))
 
 
-def ready(serial, alive, may_restart=True, autopilot=False):
+def ready(serial, alive, may_restart=True, autopilot=False, command_in=None):
     """Sees to it that the device answers, or raises Stuck; True when an emulator was started again for it. alive: called
-    meanwhile, this can take minutes."""
+    meanwhile, this can take minutes. command_in: the file that keeps how an emulator is started, for when it is gone."""
     alive()
-    if answers(serial): return
+    if answers(serial): remember(serial, command_in); return
     print('    the device does not answer; it is connected again')
     alive()
     ask(serial, 'reconnect')
     end_at = time.time() + 60    # it may only just be starting
     while time.time() < end_at:
         alive()
-        if answers(serial): return
+        if answers(serial): remember(serial, command_in); return
         time.sleep(2)
     if not serial.startswith('emulator-'):
         if autopilot and may_restart: restart_real(serial, alive)
         else: raise Stuck('the device does not answer: unlock it and check its cable or its Wi-Fi')
         return
     if not may_restart: raise Stuck('the emulator does not answer and may not be restarted')
-    restart(serial, alive)
+    restart(serial, alive, command_in)
     return True
+
+
+def remember(serial, command_in):
+    """Keeps the command of an emulator that runs: once its program crashed or was closed, nothing else tells it."""
+    if not command_in or not serial.startswith('emulator-'): return
+    try:
+        mine = processes(serial)
+        if mine: command_in.write_text(json.dumps(command_of(mine)), encoding='utf8')
+    except (OSError, ValueError, subprocess.SubprocessError) as e: print(f'    how {serial} was started is not known: {e}')
+
+
+def command_of(mine): return next((c for _, c in mine if 'qemu' not in os.path.basename(c[0])), mine[0][1])
+
+
+def remembered(command_in):
+    try: return json.loads(command_in.read_text(encoding='utf8')) if command_in else None
+    except (OSError, ValueError): return None
 
 
 def restart_real(serial, alive):
@@ -83,12 +100,13 @@ def restart_real(serial, alive):
     raise Stuck('the device does not answer to more than its PIN after the restart: unlock it')
 
 
-def restart(serial, alive):
-    """Ends an emulator and starts it with the same command. What is on it stays."""
+def restart(serial, alive, command_in=None):
+    """Ends an emulator, if it still runs, and starts it with the same command. What is on it stays."""
     print(f'    {serial} is started again')
     mine = processes(serial)
-    if not mine: raise Stuck('the emulator does not answer, and the command it was started with was not found: start it again')
-    command = next((c for _, c in mine if 'qemu' not in os.path.basename(c[0])), mine[0][1])
+    command = command_of(mine) if mine else remembered(command_in)
+    if not command: raise Stuck('the emulator is gone, and the command it was started with is not known: start it, then say --fixed with the test it was in')
+    if not mine: print('    its program had ended: it crashed, or somebody closed it')
     for pid, _ in mine: end(pid)
     for _ in range(20):    # its disk is in use until it is gone
         if not processes(serial): break

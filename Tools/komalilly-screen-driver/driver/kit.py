@@ -12,5 +12,6 @@ __all__ = ['App', 'Stuck', 'do', 'rx', 'step', 'web']
 def do(d, name, value=None, **options):
     """Another step, by the name that tests use: how a module uses what is in another one. What that step needs of a
     device, the step that calls it has to say too."""
-    if name not in steps.STEPS: raise Stuck(modules.why_not(name) or f'no step is called "{name}"')
-    return steps.STEPS[name](d, value, **options)
+    found = modules.find(name)
+    if not found: raise Stuck(modules.why_not(name) or f'no step is called "{name}"')
+    return found(d, value, **options)
