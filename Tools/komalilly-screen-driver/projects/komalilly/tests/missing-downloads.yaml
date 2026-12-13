@@ -2,7 +2,11 @@
 name: Downloaded books deleted with another app
 steps:
   - run: parts/three-downloads.yaml
-  - home
+  - browse
+  # a trouble that goes on is only told once, so one that an earlier test left would keep the message from coming
+  - bud does not say: ~can't be found
+    within: 60
+    check: nothing is missing before
   - leave app
   - shell: ${files} | sort | head -2 | while read f; do rm "$f"; done
   - wait: 60

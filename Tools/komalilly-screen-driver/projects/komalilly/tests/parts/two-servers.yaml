@@ -25,7 +25,7 @@ steps:
     when:
       - see: Confirm
         do:
-          - tap: Confirm
+          - confirm download
           - wait for: Downloaded
             within: 180
             optional: true

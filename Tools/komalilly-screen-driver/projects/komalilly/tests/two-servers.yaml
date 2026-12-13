@@ -6,7 +6,7 @@ steps:
     check: the libraries of both servers are listed
   - picture: both
   - open library: ${KOMGA_LIBRARY}
-  - open series: ${KOMGA_OTHER_SERIES}
+  - open series: ${KOMGA_SERIES}
     check: the first server's series still open
   - settings page: Accounts & libraries
   - tap: Sign out
@@ -38,5 +38,5 @@ steps:
     within: 60
     check: it is gone from the list
   - open library: ${KOMGA_LIBRARY}
-  - open series: ${KOMGA_OTHER_SERIES}
+  - open series: ${KOMGA_SERIES}
     check: the first server is as it was

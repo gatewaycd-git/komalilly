@@ -7,7 +7,7 @@ steps:
   - line: open
     to: ${host}
   - run: parts/three-downloads.yaml
-  - shell: f=$(find "${place}" -name "${KOMGA_SERIES} 02.cb?" | head -1); test -n "$f" && head -c 4000 /dev/urandom > "$f"
+  - shell: f=$(find "${place}" -name "${KOMGA_SERIES} 02.cb?" | head -1); test -n "$f" && dd if=/dev/urandom of="$f" bs=4000 count=1 2>/dev/null
   - line: cut    # the server would show the page otherwise
     to: ${host}
   - end app
@@ -23,7 +23,9 @@ steps:
   - do not see: /Exception|ktor|zip|EOCD|stream/
     check: in plain words
   - picture: broken-page
-  - leave reader
+  - leave reader    # to the book's own page
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
   - read: ${KOMGA_SERIES} 01
   - page:    # the others are not touched by it
     save as: shown
@@ -31,5 +33,8 @@ steps:
 afterwards:
   - line: open
     to: ${host}
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+  - remove downloads    # the broken one stays behind otherwise, and the app says so in other tests
+  - downloads folder: app storage    # before the folder goes: books of other tests are in it too
   - shell: rm -rf "${place}"
-  - downloads folder: app storage
