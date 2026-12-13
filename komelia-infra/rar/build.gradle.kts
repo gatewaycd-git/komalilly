@@ -24,6 +24,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.komeliaInfra.jni)
+            implementation(libs.commons.compress)
         }
         jvmTest.dependencies {
             implementation(libs.kotlin.test)

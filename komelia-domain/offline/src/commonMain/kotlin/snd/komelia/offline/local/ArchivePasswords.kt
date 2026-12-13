@@ -11,8 +11,9 @@ import kotlin.concurrent.Volatile
 private val logger = KotlinLogging.logger { }
 
 /**
- * The passwords that opened a protected CBR so far, the last one first: each is tried on the next such book. They are
- * kept where the sign-ins are ([read] and [write]), which can be nowhere; then they last until the app is closed.
+ * The passwords that opened a protected book (CBR, CBZ or PDF) so far, the last one first: each is tried on the next
+ * such book. They are kept where the sign-ins are ([read] and [write]), which can be nowhere; then they last until
+ * the app is closed.
  */
 class ArchivePasswords(
     private val read: suspend () -> String? = { null },
@@ -36,7 +37,7 @@ class ArchivePasswords(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            logger.warn(e) { "The password of a CBR can't be kept for the next start" }
+            logger.warn(e) { "The password of a book can't be kept for the next start" }
         }
     }
 
@@ -49,7 +50,7 @@ class ArchivePasswords(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            logger.warn(e) { "The passwords of CBRs can't be read" }
+            logger.warn(e) { "The passwords of books can't be read" }
         }
     }
 

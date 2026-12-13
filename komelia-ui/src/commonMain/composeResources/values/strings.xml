@@ -2202,7 +2202,10 @@
     <string name="unreadable_book_password_kept">It’s remembered on this device, and tried on other protected comics too.</string>
     <string name="unreadable_book_is_a_part">This file is only one part of a comic that was split into several files, so it can’t be opened by itself.</string>
     <string name="unreadable_book_no_pages">There are no pictures in this file.</string>
-    <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged.</string>
+    <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged, or only partly copied.</string>
+    <string name="unreadable_book_other_packing">This file is packed in a way Komalilly can’t open, such as 7z or TAR. Saved again as an ordinary CBZ, it can be read.</string>
+    <string name="unreadable_book_pdf_password">This PDF is protected with a password. Those can only be opened on Android 15 or newer.</string>
+    <string name="unreadable_book_copy_protected">This book has copy protection (DRM). Only the app of the shop it came from can open it.</string>
     <string name="unreadable_book_komga_no_file">Komga couldn’t open this book’s file. It may have been moved, or Komga may not be allowed to read it.</string>
     <string name="unreadable_book_komga_other_kind">Komga can’t read this kind of file.</string>
     <string name="unreadable_book_komga_password">This comic is protected with a password, and Komga can’t open those.</string>

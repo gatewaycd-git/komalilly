@@ -2,6 +2,7 @@
 package snd.komelia.db.offline
 
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.api.LocalRoutingApi
@@ -127,6 +128,8 @@ class LocalRoutingTest {
 
     /** A stand-in for a downloaded Komga library: same tables, another server, not a local library. */
     private fun addKomgaLike(): KomgaLibraryId = runBlocking {
+        // what starts with the app forgets the list of a server that's signed out: not of this one, half added
+        env.offline.savedServers!!.loaded.first { it }
         val server = OfflineMediaServer(OfflineMediaServerId("komga"), "http://komga.example")
         repos.mediaServerRepository.save(server)
         val folder = temp.resolve("Downloads")

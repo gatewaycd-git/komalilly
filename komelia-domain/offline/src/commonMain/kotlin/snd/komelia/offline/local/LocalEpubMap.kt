@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.local
 
+import snd.komelia.komga.api.model.LocalBookTrouble
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.parser.Parser
@@ -36,6 +37,9 @@ object LocalEpubMap {
 
     /** [read] gives an entry's bytes (null when missing); [entries] lists the EPUB's files with their sizes. */
     fun build(bookId: KomgaBookId, entries: List<ArchiveEntry>, read: (String) -> ByteArray?): MediaExtensionEpub {
+        if (isCopyProtected(read)) {
+            throw UnreadableArchiveException(LocalBookTrouble.COPY_PROTECTED, IllegalStateException("It has DRM"))
+        }
         val pkg = readPackage(read)
         val readingOrder = pkg.spineItems.map { WPLink(href = resourceUrl(bookId, it.path), type = it.type) }
         val spinePaths = pkg.spineItems.map { it.path }.toSet()
@@ -67,6 +71,18 @@ object LocalEpubMap {
             manifest = manifest,
         )
     }
+
+    /**
+     * The EPUB says itself which of its files are encrypted, and how. Only the fonts, in one of the two ways that
+     * just keep them from being copied out of the book, is no hindrance to reading it.
+     */
+    private fun isCopyProtected(read: (String) -> ByteArray?): Boolean {
+        val said = read("META-INF/encryption.xml")?.decodeToString() ?: return false
+        return ENCRYPTION_METHOD.findAll(said).any { it.groupValues[1] !in FOR_FONTS }
+    }
+
+    private val ENCRYPTION_METHOD = Regex("""EncryptionMethod\b[^>]*\bAlgorithm\s*=\s*["']([^"']*)["']""")
+    private val FOR_FONTS = setOf("http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC")
 
     private class Item(val path: String, val type: String, val properties: Set<String>)
 

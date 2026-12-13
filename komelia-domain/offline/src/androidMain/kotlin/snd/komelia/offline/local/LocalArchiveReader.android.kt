@@ -5,7 +5,6 @@ import io.github.vinceglb.filekit.AndroidFile
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.context
-import org.apache.commons.compress.archivers.zip.ZipFile
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.mediacontainer.SafSeekableReadByteChannel
 import snd.komelia.rar.RarBook
@@ -13,7 +12,9 @@ import snd.komelia.rar.RarTrouble
 import snd.komelia.rar.UnreadableRarException
 import snd.komelia.rar.opensRar
 import snd.komelia.rar.rarBookOrNull
-import java.io.IOException
+import snd.komelia.zip.UnreadableZipException
+import snd.komelia.zip.ZipBook
+import snd.komelia.zip.ZipTrouble
 import java.nio.channels.SeekableByteChannel
 import java.nio.file.Files
 
@@ -22,27 +23,20 @@ actual class LocalArchiveReader actual constructor(private val passwords: Archiv
 
     actual fun entries(file: PlatformFile): List<ArchiveEntry> {
         rar(file)?.let { return entriesOf(it) }
-        return zip(file).use { zip ->
-            zip.entries.asSequence()
-                .filterNot { it.isDirectory }
-                .map { ArchiveEntry(it.name, it.size.coerceAtLeast(0)) }
-                .toList()
-        }
+        return entriesOf(zip(file))
     }
 
     actual fun opensWith(file: PlatformFile, password: String): Boolean =
-        rar(file) == null || opensRar(password) { open(file) }
+        if (rar(file) != null) opensRar(password) { open(file) } else zip(file).opensWith(password)
 
     actual fun read(file: PlatformFile, entryName: String): ByteArray? {
         rar(file)?.let { return it.read(entryName) }
-        return zip(file).use { zip -> zip.read(entryName) }
+        return zip(file).read(entryName)
     }
 
     actual fun readAll(file: PlatformFile, entryNames: Set<String>): Map<String, ByteArray> {
         rar(file)?.let { return it.readAll(entryNames) }
-        return zip(file).use { zip ->
-            entryNames.mapNotNull { name -> zip.read(name)?.let { name to it } }.toMap()
-        }
+        return zip(file).readAll(entryNames)
     }
 
     private fun entriesOf(rar: RarBook): List<ArchiveEntry> = try {
@@ -55,24 +49,19 @@ actual class LocalArchiveReader actual constructor(private val passwords: Archiv
         throw UnreadableArchiveException(trouble, e)
     }
 
-    private fun ZipFile.read(name: String): ByteArray? =
-        getEntry(name)?.let { entry -> getInputStream(entry).use { it.readBytes() } }
+    private fun entriesOf(zip: ZipBook): List<ArchiveEntry> = try {
+        zip.entries().map { ArchiveEntry(it.name, it.size) }
+    } catch (e: UnreadableZipException) {
+        val trouble = when (e.trouble) {
+            ZipTrouble.NEEDS_PASSWORD -> LocalBookTrouble.NEEDS_PASSWORD
+            ZipTrouble.OTHER_PACKING -> LocalBookTrouble.OTHER_PACKING
+        }
+        throw UnreadableArchiveException(trouble, e)
+    }
 
     private fun rar(file: PlatformFile): RarBook? = rarBookOrNull(passwords.known) { open(file) }
 
-    private fun zip(file: PlatformFile): ZipFile {
-        val channel = open(file)
-        return try {
-            ZipFile.builder()
-                .setSeekableByteChannel(channel)
-                .setUseUnicodeExtraFields(true)
-                .setIgnoreLocalFileHeader(true)
-                .get()
-        } catch (e: IOException) {
-            channel.close()
-            throw e
-        }
-    }
+    private fun zip(file: PlatformFile) = ZipBook(passwords.known) { open(file) }
 
     private fun open(file: PlatformFile): SeekableByteChannel = when (val f = file.androidFile) {
         is AndroidFile.FileWrapper -> Files.newByteChannel(f.file.toPath())

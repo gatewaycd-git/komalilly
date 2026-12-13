@@ -10,10 +10,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.offline.mediacontainer.DivinaExtractor
 import snd.komelia.offline.mediacontainer.EpubExtractor
-import snd.komelia.offline.mediacontainer.EpubZipExtractor
+import snd.komelia.offline.mediacontainer.EpubArchiveExtractor
 import snd.komelia.offline.mediacontainer.PdfExtractor
 import snd.komelia.offline.mediacontainer.PdfRendererExtractor
-import snd.komelia.offline.mediacontainer.ZipExtractor
 import snd.komelia.offline.sync.AndroidDownloadManager
 import snd.komelia.offline.sync.BookDownloadService
 import snd.komelia.offline.sync.PlatformDownloadManager
@@ -37,18 +36,17 @@ class AndroidOfflineModule(
     komgaClientFactory = komgaClientFactory,
     clientsOf = clientsOf,
 ) {
-    private val zipExtractor = ZipExtractor()
 
     override fun createDivinaExtractors(): List<DivinaExtractor> {
         return listOf(DivinaArchiveExtractor(LocalArchiveReader(archivePasswords)))
     }
 
     override fun createEpubExtractor(): EpubExtractor {
-        return EpubZipExtractor(zipExtractor)
+        return EpubArchiveExtractor(LocalArchiveReader(archivePasswords))
     }
 
     override fun createPdfExtractor(): PdfExtractor {
-        return PdfRendererExtractor(context)
+        return PdfRendererExtractor(context, archivePasswords)
     }
 
 

@@ -11,8 +11,7 @@ import snd.komelia.offline.mediacontainer.DivinaExtractor
 import snd.komelia.offline.mediacontainer.EpubExtractor
 import snd.komelia.offline.mediacontainer.PdfBoxExtractor
 import snd.komelia.offline.mediacontainer.PdfExtractor
-import snd.komelia.offline.mediacontainer.divina.EpubZipExtractor
-import snd.komelia.offline.mediacontainer.divina.ZipExtractor
+import snd.komelia.offline.mediacontainer.EpubArchiveExtractor
 import snd.komelia.offline.sync.BookDownloadService
 import snd.komelia.offline.sync.DesktopDownloadManager
 import snd.komelia.offline.sync.PlatformDownloadManager
@@ -37,18 +36,17 @@ class DesktopOfflineModule(
     clientsOf = clientsOf,
     connectionTimings = connectionTimings,
 ) {
-    private val zipExtractor = ZipExtractor()
 
     override fun createDivinaExtractors(): List<DivinaExtractor> {
         return listOf(DivinaArchiveExtractor(LocalArchiveReader(archivePasswords)))
     }
 
     override fun createEpubExtractor(): EpubExtractor {
-        return EpubZipExtractor(zipExtractor)
+        return EpubArchiveExtractor(LocalArchiveReader(archivePasswords))
     }
 
     override fun createPdfExtractor(): PdfExtractor {
-        return PdfBoxExtractor()
+        return PdfBoxExtractor(archivePasswords)
     }
 
     override fun createPlatformDownloadManager(

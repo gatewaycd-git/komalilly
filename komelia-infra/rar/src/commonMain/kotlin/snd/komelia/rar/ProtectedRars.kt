@@ -16,7 +16,6 @@ import javax.crypto.spec.SecretKeySpec
  */
 internal object ProtectedRars {
     private const val MOST = 8
-    private const val START_AND_END = 4096
 
     private val opened = object : LinkedHashMap<String, List<Piece>>(MOST, 0.75f, true) {
         override fun removeEldestEntry(eldest: Map.Entry<String, List<Piece>>) = size > MOST
@@ -29,7 +28,7 @@ internal object ProtectedRars {
         passwords: List<String>,
         open: () -> SeekableByteChannel,
     ): (() -> SeekableByteChannel)? {
-        val name = open().use(::nameOf)
+        val name = open().use(::fingerprint)
         val pieces = opened[name]
             ?: passwords.firstNotNullOfOrNull { piecesWith(headers, it, open) }?.also { opened[name] = it }
             ?: return null
@@ -58,17 +57,19 @@ internal object ProtectedRars {
             false
         }
     }
+}
 
-    /** By what is in it: the same file can be at another place later, and another one at its place. */
-    private fun nameOf(file: SeekableByteChannel): String {
-        val source = Source(file)
-        val end = maxOf(0, source.size - START_AND_END)
-        val digest = MessageDigest.getInstance("SHA-256")
-        digest.update("${source.size}".encodeToByteArray())
-        digest.update(source.upTo(0, START_AND_END))
-        digest.update(source.upTo(end, START_AND_END))
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
+private const val START_AND_END = 4096
+
+/** Tells files apart by what is in them: the same one can be at another place later, and another one at its place. */
+internal fun fingerprint(file: SeekableByteChannel): String {
+    val source = Source(file)
+    val end = maxOf(0, source.size - START_AND_END)
+    val digest = MessageDigest.getInstance("SHA-256")
+    digest.update("${source.size}".encodeToByteArray())
+    digest.update(source.upTo(0, START_AND_END))
+    digest.update(source.upTo(end, START_AND_END))
+    return digest.digest().joinToString("") { "%02x".format(it) }
 }
 
 /** Keeps what is decrypted unreadable on disk. The key is only in memory, so what an earlier start left is no use. */

@@ -3,6 +3,10 @@ package snd.komelia.db.offline
 
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.runBlocking
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import org.junit.Assume.assumeTrue
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.book.model.OfflineBook
@@ -22,7 +26,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** CBR books protected with a password, in a library of this device. The password of these is lily. */
+/** Books protected with a password, in a library of this device. The password of these is lily. */
 class ProtectedBooksTest {
     private val env = OfflineTestEnvironment()
     private val repos = env.repositories
@@ -84,6 +88,28 @@ class ProtectedBooksTest {
         protected("Bone/2.cbr")
         local.checkQuietly()
         assertEquals(listOf(KomgaMediaStatus.READY, KomgaMediaStatus.READY), books().map { media(it).status })
+    }
+
+    /** One password opens all of them, whatever kind they are. */
+    @Test
+    fun aCbzAndAPdfAskForItToo() = runBlocking {
+        comics.resolve("Bone").mkdirs()
+        val zip = File("../../rar/src/jvmTest/resources/zip/password-aes.cbz")
+        zip.copyTo(comics.resolve("Bone/1.cbz"))
+        PDDocument().use { document ->
+            repeat(4) { document.addPage(PDPage()) }
+            document.protect(StandardProtectionPolicy("owner", "lily", AccessPermission()))
+            document.save(comics.resolve("Bone/2.pdf"))
+        }
+        val (comic, pdf) = added()
+        assertEquals(List(2) { LocalBookTrouble.NEEDS_PASSWORD }, listOf(comic, pdf).map { media(it).comment })
+
+        assertFalse(local.unlock(pdf.id, "rose"))
+        assertTrue(local.unlock(pdf.id, "lily"))
+        assertEquals(4, media(pdf).pageCount)
+        env.eventually("the CBZ is read too") { media(comic).status == KomgaMediaStatus.READY }
+        assertContentEquals("page 2 ".repeat(60).toByteArray(), env.offline.komgaApi.bookApi.getPage(comic.id, 2))
+        assertTrue(env.offline.komgaApi.bookApi.getPage(pdf.id, 4).isNotEmpty())
     }
 
     @Test

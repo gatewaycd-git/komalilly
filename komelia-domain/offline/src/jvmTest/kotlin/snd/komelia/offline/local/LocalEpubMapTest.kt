@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.local
 
+import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.WPReadingProgression
 import kotlin.test.Test
@@ -128,6 +129,20 @@ class LocalEpubMapTest {
         val map = map(epub3 + ("OEBPS/content.opf" to opf))
         assertTrue(map.isFixedLayout)
         assertEquals(2, map.positions.size)
+    }
+
+    @Test
+    fun oneWithCopyProtectionSaysSo() {
+        fun encrypted(algorithm: String) = epub3 + (
+            "META-INF/encryption.xml" to """<encryption><enc:EncryptedData>
+                <enc:EncryptionMethod Algorithm="$algorithm"/></enc:EncryptedData></encryption>"""
+            )
+        val error = assertFailsWith<UnreadableArchiveException> {
+            map(encrypted("http://www.w3.org/2001/04/xmlenc#aes128-cbc"))
+        }
+        assertEquals(LocalBookTrouble.COPY_PROTECTED, error.trouble)
+        // only its fonts are kept from being copied
+        assertEquals(2, map(encrypted("http://www.idpf.org/2008/embedding")).manifest.readingOrder.size)
     }
 
     @Test

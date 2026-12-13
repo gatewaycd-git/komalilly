@@ -31,6 +31,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_back
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_retry
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_copy_protected
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_damaged
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_is_a_part
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_komga_no_file
@@ -41,8 +42,10 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_needs_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_no_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_open
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_other_packing
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_password_kept
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_pdf_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_wrong_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_title
 import kotlinx.coroutines.CancellationException
@@ -114,10 +117,17 @@ class UnreadableBookScreen(
     }
 }
 
+private val PROTECTED = setOf(
+    UnreadableReason.NEEDS_PASSWORD,
+    UnreadableReason.PDF_PASSWORD,
+    UnreadableReason.COPY_PROTECTED,
+    UnreadableReason.KOMGA_PASSWORD,
+)
+
 @Composable
 private fun UnreadableBookContent(book: KomeliaBook, onTryAgain: () -> Unit, onExit: () -> Unit) {
     val reason = book.unreadableReason()
-    val isProtected = reason == UnreadableReason.NEEDS_PASSWORD || reason == UnreadableReason.KOMGA_PASSWORD
+    val isProtected = reason in PROTECTED
     MessagePage(
         icon = if (isProtected) Icons.Default.Lock else Icons.Default.ErrorOutline,
         title = stringResource(Res.string.unreadable_book_title, book.metadata.title),
@@ -176,6 +186,9 @@ private fun wordsFor(reason: UnreadableReason) = when (reason) {
     UnreadableReason.NEEDS_PASSWORD -> Res.string.unreadable_book_needs_password
     UnreadableReason.IS_A_PART -> Res.string.unreadable_book_is_a_part
     UnreadableReason.NO_PAGES -> Res.string.unreadable_book_no_pages
+    UnreadableReason.OTHER_PACKING -> Res.string.unreadable_book_other_packing
+    UnreadableReason.PDF_PASSWORD -> Res.string.unreadable_book_pdf_password
+    UnreadableReason.COPY_PROTECTED -> Res.string.unreadable_book_copy_protected
     UnreadableReason.KOMGA_NO_FILE -> Res.string.unreadable_book_komga_no_file
     UnreadableReason.KOMGA_OTHER_KIND -> Res.string.unreadable_book_komga_other_kind
     UnreadableReason.KOMGA_PASSWORD -> Res.string.unreadable_book_komga_password

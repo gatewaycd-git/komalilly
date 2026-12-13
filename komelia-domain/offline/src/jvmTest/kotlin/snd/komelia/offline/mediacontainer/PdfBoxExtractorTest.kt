@@ -2,10 +2,17 @@
 package snd.komelia.offline.mediacontainer
 
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.runBlocking
+import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.common.PDRectangle
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
+import snd.komelia.komga.api.model.LocalBookTrouble
+import snd.komelia.offline.local.ArchivePasswords
+import snd.komelia.offline.local.UnreadableArchiveException
 import java.awt.Color
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -17,6 +24,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PdfBoxExtractorTest {
@@ -44,6 +52,37 @@ class PdfBoxExtractorTest {
     @AfterTest
     fun deletePdf() {
         pdf.delete()
+    }
+
+    @Test
+    fun aProtectedOneOpensWithItsPassword() = runBlocking {
+        Loader.loadPDF(pdf).use { document ->
+            document.protect(StandardProtectionPolicy("owner", "lily", AccessPermission()))
+            document.save(pdf)
+        }
+        val passwords = ArchivePasswords()
+        val extractor = PdfBoxExtractor(passwords)
+        val file = PlatformFile(pdf)
+        val error = assertFailsWith<UnreadableArchiveException> { extractor.pageCount(file) }
+        assertEquals(LocalBookTrouble.NEEDS_PASSWORD, error.trouble)
+        assertFalse(extractor.opensWith(file, "rose"))
+        assertTrue(extractor.opensWith(file, "lily"))
+
+        passwords.remember("lily")
+        passwords.remember("rose")
+        assertEquals(2, extractor.pageCount(file))
+        assertTrue(extractor.renderPage(file, 1).isNotEmpty())
+    }
+
+    @Test
+    fun aFileThatWasReplacedIsReadAnew() {
+        val extractor = PdfBoxExtractor()
+        assertEquals(2, extractor.pageCount(PlatformFile(pdf)))
+        PDDocument().use { document ->
+            repeat(3) { document.addPage(PDPage(PDRectangle.A5)) }
+            document.save(pdf)
+        }
+        assertEquals(3, extractor.pageCount(PlatformFile(pdf)))
     }
 
     @Test

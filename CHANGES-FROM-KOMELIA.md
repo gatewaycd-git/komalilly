@@ -67,6 +67,15 @@ automated tests, they are named. These are the changes made leading up to versio
   `ProtectedBooksTest`). The password is kept with the app's other secrets (`ArchivePasswords`, the last 50) and tried on
   other protected comics of the local libraries too, also on those found before. The pages of a protected solid one
   are only in the cache encrypted, with a key that is gone when the app ends; its cover is kept like any other.
+- **CBZ, PDF and EPUB of every kind open, or say why not.** One ZIP reader for Android and desktop (`ZipBook`, in
+  `komelia-infra/rar`; it replaces both `ZipExtractor`s): stored, deflated, Deflate64 and bzip2 pages, Zip64, names in
+  an old encoding (two chapters with Japanese names used to show the same pages), and pages protected with a password,
+  the old way or with AES (`ZipLocks`). Before, a protected CBZ was listed as readable and no page of it opened, and one
+  packed with Zstandard could end the app. One packed in another way, or really a 7z or TAR, says so.
+  A protected PDF asks for its password too (on Android that needs Android 15; before, it says so), and a PDF that was
+  replaced by another file is read anew. An EPUB with copy protection (DRM) says that only its shop's app can open it.
+  Tests: `ZipBookTest` (also with each byte of a file wrong in turn), `PdfBoxExtractorTest`, `LocalEpubMapTest`,
+  `ProtectedBooksTest`.
 - **A server that doesn't answer keeps its libraries in the library menu** (`RoutingLibraryApi`, `knownLibraries`): when the
   app started without it and a local library was looked through, only the local ones stayed in the list, and the downloads
   of the server couldn't be reached from there. A list that can't be read again no longer ends the app either.

@@ -20,12 +20,22 @@ object LocalBookTrouble {
     const val NEEDS_PASSWORD = "LOCAL_NEEDS_PASSWORD"
     const val IS_A_PART = "LOCAL_IS_A_PART"
     const val NO_PAGES = "LOCAL_NO_PAGES"
+    const val OTHER_PACKING = "LOCAL_OTHER_PACKING"
+
+    /** A PDF with a password, on an Android before 15, which can't open those. */
+    const val PDF_PASSWORD = "LOCAL_PDF_PASSWORD"
+
+    /** An EPUB from a shop, with DRM. */
+    const val COPY_PROTECTED = "LOCAL_COPY_PROTECTED"
 }
 
 enum class UnreadableReason {
     NEEDS_PASSWORD,
     IS_A_PART,
     NO_PAGES,
+    OTHER_PACKING,
+    PDF_PASSWORD,
+    COPY_PROTECTED,
     KOMGA_NO_FILE,
     KOMGA_OTHER_KIND,
     KOMGA_PASSWORD,
@@ -39,6 +49,9 @@ fun KomeliaBook.unreadableReason(): UnreadableReason = when (media.comment) {
     LocalBookTrouble.NEEDS_PASSWORD -> UnreadableReason.NEEDS_PASSWORD
     LocalBookTrouble.IS_A_PART, "ERR_1004" -> UnreadableReason.IS_A_PART
     LocalBookTrouble.NO_PAGES, "ERR_1006" -> UnreadableReason.NO_PAGES
+    LocalBookTrouble.OTHER_PACKING -> UnreadableReason.OTHER_PACKING
+    LocalBookTrouble.PDF_PASSWORD -> UnreadableReason.PDF_PASSWORD
+    LocalBookTrouble.COPY_PROTECTED -> UnreadableReason.COPY_PROTECTED
     "ERR_1000" -> UnreadableReason.KOMGA_NO_FILE
     "ERR_1001" -> UnreadableReason.KOMGA_OTHER_KIND
     "ERR_1002" -> UnreadableReason.KOMGA_PASSWORD

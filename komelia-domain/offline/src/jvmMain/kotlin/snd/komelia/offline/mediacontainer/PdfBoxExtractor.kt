@@ -4,8 +4,12 @@ package snd.komelia.offline.mediacontainer
 import io.github.vinceglb.filekit.PlatformFile
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
 import org.apache.pdfbox.rendering.ImageType
 import org.apache.pdfbox.rendering.PDFRenderer
+import snd.komelia.komga.api.model.LocalBookTrouble
+import snd.komelia.offline.local.ArchivePasswords
+import snd.komelia.offline.local.UnreadableArchiveException
 import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.imageio.IIOImage
@@ -16,9 +20,9 @@ import javax.imageio.ImageWriteParam
  * Renders PDF pages with Apache PDFBox (the same library Komga uses server side).
  *
  * PDDocument is not thread safe, so all access is serialized. The most recently used document is kept open
- * to avoid reloading the file for every page.
+ * to avoid reloading the file for every page, as long as it is still the file there.
  */
-class PdfBoxExtractor : PdfExtractor {
+class PdfBoxExtractor(private val passwords: ArchivePasswords = ArchivePasswords()) : PdfExtractor {
     private val lock = Any()
     private var openPath: String? = null
     private var openDocument: PDDocument? = null
@@ -47,18 +51,37 @@ class PdfBoxExtractor : PdfExtractor {
     override fun pageCount(file: PlatformFile): Int = synchronized(lock) { documentFor(file.file).first.numberOfPages }
 
     private fun documentFor(file: File): Pair<PDDocument, PDFRenderer> {
-        val path = file.absolutePath
+        val path = "${file.absolutePath} ${file.length()} ${file.lastModified()}"
         val document = openDocument
         val renderer = openRenderer
         if (document != null && renderer != null && openPath == path) return document to renderer
 
         closeCurrent()
-        val newDocument = Loader.loadPDF(file)
+        val newDocument = load(file)
         val newRenderer = PDFRenderer(newDocument)
         openPath = path
         openDocument = newDocument
         openRenderer = newRenderer
         return newDocument to newRenderer
+    }
+
+    override fun opensWith(file: PlatformFile, password: String): Boolean = try {
+        Loader.loadPDF(file.file, password).close()
+        true
+    } catch (_: InvalidPasswordException) {
+        false
+    }
+
+    private fun load(file: File): PDDocument = try {
+        Loader.loadPDF(file)
+    } catch (e: InvalidPasswordException) {
+        passwords.known.firstNotNullOfOrNull { password ->
+            try {
+                Loader.loadPDF(file, password)
+            } catch (_: InvalidPasswordException) {
+                null
+            }
+        } ?: throw UnreadableArchiveException(LocalBookTrouble.NEEDS_PASSWORD, e)
     }
 
     private fun closeCurrent() {

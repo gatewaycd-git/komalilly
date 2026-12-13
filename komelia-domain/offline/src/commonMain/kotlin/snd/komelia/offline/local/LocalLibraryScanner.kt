@@ -149,8 +149,11 @@ class LocalLibraryScanner(
     }
 
     /** Whether [password] opens this protected book. Throws when its file can't be read at all. */
-    fun opensWith(book: OfflineBook, password: String): Boolean =
-        archives.opensWith(access.fileOf(book.url), password)
+    fun opensWith(book: OfflineBook, password: String): Boolean {
+        val file = access.fileOf(book.url)
+        val isPdf = LocalNames.bookKind(nameIn(book.url)) == LocalBookKind.PDF
+        return if (isPdf && pdf != null) pdf.opensWith(file, password) else archives.opensWith(file, password)
+    }
 
     /** Reads one book anew, with the passwords there are now; its library isn't looked through for it. */
     suspend fun readAnew(library: LocalLibrary, book: OfflineBook): Result {
