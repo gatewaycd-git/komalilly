@@ -7,8 +7,8 @@ import java.nio.ByteBuffer
 import java.nio.channels.SeekableByteChannel
 
 /**
- * Unpacks a RAR file, from one file in it to the next: [next] goes to the first, then to the second, folders included,
- * so that the count is [RarEntry.index]. Closing it closes [file]. For one thread at a time.
+ * Unpacks a RAR file, from one file in it to the next: [next] goes to the first, then to the second, so that the count
+ * is [RarEntry.index]. Closing it closes [file]. For one thread at a time.
  */
 class RarUnpacker(private val file: SeekableByteChannel) : Closeable {
     private var handle = 0L
@@ -16,7 +16,9 @@ class RarUnpacker(private val file: SeekableByteChannel) : Closeable {
     init {
         try {
             loadRarLibrary()
-            handle = RarNative.open(RarInput(file))
+            val version = RarHeaders.versionOf(Source(file).upTo(0, START)) ?: throw IOException("Not a RAR file")
+            file.position(0)
+            handle = RarNative.open(RarInput(file), old = version == 4)
         } catch (e: IOException) {
             file.close()
             throw e
@@ -37,6 +39,10 @@ class RarUnpacker(private val file: SeekableByteChannel) : Closeable {
         RarNative.close(handle)
         handle = 0
         file.close()
+    }
+
+    private companion object {
+        const val START = 8
     }
 
     private fun opened(): Long = handle.also { if (it == 0L) throw IOException("The RAR file is closed") }
@@ -66,7 +72,7 @@ internal class RarInput(private val file: SeekableByteChannel) {
 }
 
 internal object RarNative {
-    external fun open(input: RarInput): Long
+    external fun open(input: RarInput, old: Boolean): Long
     external fun next(handle: Long): Boolean
     external fun read(handle: Long, into: ByteArray): Int
     external fun close(handle: Long)

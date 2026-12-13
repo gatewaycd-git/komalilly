@@ -6,18 +6,16 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.SeekableByteChannel
 
-/** A file in a RAR archive. [index] counts the folders in it too: it is its place in the archive. */
+/** A file in a RAR archive. [index] is its place in what [RarUnpacker] goes through: with RAR 5 folders count too. */
 data class RarEntry(
     val index: Int,
     val name: String,
     val size: Long,
     val isEncrypted: Boolean,
-    /** Packed the way RAR did until version 2.9 of 2001. */
-    val isPackedTheOldWay: Boolean = false,
 )
 
-/** Why a RAR file can't be unpacked, though nothing is wrong with it. libarchive knows none of these. */
-enum class RarTrouble { NEEDS_PASSWORD, IS_A_PART, OLD_PACKING, SOLID_RAR4 }
+/** Why a RAR file can't be unpacked, though nothing is wrong with it. */
+enum class RarTrouble { NEEDS_PASSWORD, IS_A_PART }
 
 /**
  * What a RAR file says about itself, without unpacking any of it. Headers are never compressed, so this is quick for
@@ -38,8 +36,6 @@ data class RarHeaders(
     val trouble: RarTrouble? = when {
         hidesNames || entries.any { it.isEncrypted } -> RarTrouble.NEEDS_PASSWORD
         isPart -> RarTrouble.IS_A_PART
-        entries.any { it.isPackedTheOldWay } -> RarTrouble.OLD_PACKING
-        isSolid && version == 4 -> RarTrouble.SOLID_RAR4
         else -> null
     }
 

@@ -73,3 +73,6 @@
 [submodule "third_party/libarchive"]
 	path = third_party/libarchive
 	url = https://github.com/libarchive/libarchive.git
+[submodule "third_party/unarr"]
+	path = third_party/unarr
+	url = https://github.com/selmf/unarr.git

@@ -96,16 +96,6 @@ class RarHeadersTest {
             "rar5_multiple_files_solid.rar" to null,
         )
         for ((name, trouble) in why) assertEquals(trouble, headersOf(name).trouble, name)
-        assertEquals(RarTrouble.SOLID_RAR4, headersOf("rar_compress_normal.rar").copy(isSolid = true).trouble)
-    }
-
-    /** Found in a comic scanned around 2000: libarchive says "Prefix found" to each page. */
-    @Test
-    fun knowsTheOldWayOfPacking() {
-        val old = sample("rar_compress_normal.rar").readBytes().also { it[FIRST_FILE + 24] = 20 }
-        assertEquals(RarTrouble.OLD_PACKING, headersOf(old).trouble)
-        old[FIRST_FILE + 25] = 0x30 // not packed at all, only put in: that can be read
-        assertFalse(headersOf(old).entries.first().isPackedTheOldWay)
     }
 
     @Test
@@ -151,8 +141,4 @@ class RarHeadersTest {
     private fun headersOf(bytes: ByteArray): RarHeaders = RarHeaders.read(BytesChannel(bytes))
 
     private fun open(file: Path): SeekableByteChannel = Files.newByteChannel(file)
-
-    private companion object {
-        const val FIRST_FILE = 20 // after the signature (7) and the header of the archive (13)
-    }
 }

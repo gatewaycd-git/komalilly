@@ -50,6 +50,7 @@ internal class Rar4Headers(private val source: Source) {
         if (packed < 0 || nameAt + nameSize > header.size) throw IOException("A header in this RAR file is broken")
 
         val isFolder = flags and 0x00E0 == 0x00E0
+        if (isFolder && packed == 0L) return 0 // unarr goes past these by itself
         if (!isFolder) {
             val name = header.copyOfRange(nameAt, nameAt + nameSize)
             entries += RarEntry(
@@ -57,7 +58,6 @@ internal class Rar4Headers(private val source: Source) {
                 name = nameOf(name, flags and 0x0200 != 0),
                 size = unpacked,
                 isEncrypted = flags and 0x0004 != 0,
-                isPackedTheOldWay = it.get(24) < FIRST_OF_TODAY && it.get(25) != STORED,
             )
         }
         index++
@@ -110,7 +110,5 @@ internal class Rar4Headers(private val source: Source) {
         const val MAIN = 0x73
         const val FILE = 0x74
         const val END = 0x7B
-        const val FIRST_OF_TODAY: Byte = 29 // the version needed to unpack it: 2.9
-        const val STORED: Byte = 0x30
     }
 }

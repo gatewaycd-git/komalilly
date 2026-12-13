@@ -109,11 +109,10 @@ class RarUnpackerTest {
     private fun open(file: Path): SeekableByteChannel = Files.newByteChannel(file)
 
     private companion object {
-        val LINKS = mapOf(
-            "rar.rar" to 1, "rar_compress_normal.rar" to 1, "rar_unicode.rar" to 4, "rar5_unicode.rar" to 1,
-        )
+        val LINKS = mapOf("rar5_unicode.rar" to 1)
         val READABLE = listOf(
-            "rar.rar", "rar_compress_normal.rar", "rar_unicode.rar", "rar5_stored.rar", "rar5_multiple_files.rar",
+            "rar.rar", "rar_compress_normal.rar", "rar_unicode.rar", "lipsum_rar4_delta.rar",
+            "lipsum_rar4_ppmd.rar", "silent_rar4_audio.rar", "rar5_stored.rar", "rar5_multiple_files.rar",
             "rar5_multiple_files_solid.rar", "rar5_solid.rar", "rar5_unicode.rar",
         )
     }
