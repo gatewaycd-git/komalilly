@@ -1,0 +1,39 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""Where downloads are kept, the list of them, and removing them."""
+import re
+
+from driver.kit import do, step
+
+
+@step('downloads folder', needs=lambda line: None if line['downloads folder'] == 'app storage' else 'test server')
+def downloads_folder(d, path):
+    """Where downloads are kept: a folder in the device's storage, or on the "memory card/", or "app storage"."""
+    d.home(); d.tap('^Settings$', i=-1)
+    # some of the page: it may open scrolled down, and on a wide screen it comes beside the list
+    d.tap('^Downloads & offline$', expect='^(Prefer downloaded files when online|Download over Wi-Fi only|Change location|Keep a copy of the Komga library list)$')
+    if path == 'app storage':
+        there = "^This app's own storage"
+        if d.reveal('^Change location$')[1] and not d.still().find(there):
+            d.tap('^Use app storage$', expect=there, secs=60)    # the downloads move first
+        return
+    if d.reveal(re.escape(re.sub('^memory card/', 'SD card or USB drive/', path).replace('/', ' › ')) + '$')[1]: return
+    d.tap('^Change location$', expect=None); d.until(lambda s: 'documentsui' in s.pkg, 15, 'the picker')
+    d.pick_folder(*path.split('/'))
+
+
+@step('downloads page')
+def downloads_page(d, _):
+    """In Settings, under "Downloads & offline": what is being downloaded, waits, or came since the app was started."""
+    do(d, 'settings page', 'Downloads & offline')
+    d.tap('^Downloads$', expect=lambda s: s.find('^(Downloading and waiting|Finished|No downloads yet this session.)$'))
+
+
+@step('remove downloads', needs='test server')
+def remove_downloads(d, _):
+    """Of the series whose page is shown, from the device only; nothing when there are none."""
+    menu, remove = '^Download(ed)?$', '^Delete downloaded series$'
+    d.tap(menu, expect=lambda s: s.find(remove) or s.find('^Download series$'))
+    if not d.still().find(remove): d.back(); return
+    d.tap(remove, expect='^Confirm$')
+    d.tap('^Confirm$', expect=lambda s: not s.find('^Confirm$'))
+    if not d.until('^Download$', 30, 'the downloads gone'): d.stop('the downloads are still there')

@@ -80,6 +80,9 @@ The lists say what to run after which change. Each can be given further tests wh
 
 ## Its own steps
 
+They are in `modules`, one file for each part of the app: `accounts`, `libraries`, `downloads`, `reader`, `bud`, and
+`server` for the test server. A mistake in one only costs the tests that use it. `app.py` has what several of them go by.
+
 | Step | What it does |
 | --- | --- |
 | `sign in: address` with `user:`, `password:` | from the welcome page to Home; nothing when it's signed in already |

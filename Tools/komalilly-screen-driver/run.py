@@ -1001,10 +1001,11 @@ def plan(a):
     for job in lists.jobs: job.sideways = job.sideways or a.sideways
     asked = lists.jobs or (list({job.name: job for jobs in a.last.values() for job in jobs}.values()) if a.again else [])
     lists.jobs = asked
-    wrong = [*its.mistakes(), *lists.wrong]
+    wrong = [*its.mistakes(), *lists.wrong] + [f'{its.folder / "app.py"}: it is out of order: {its.out_of_order}'] * bool(a.check and its.out_of_order)
     bad = {job.name: found for job in asked if (found := mistakes(job.file, its, {*a.given, *job.values}))}
     if wrong or a.check and bad or bad and len(bad) == len(asked):
         raise SystemExit('nothing was run:\n' + '\n'.join(dict.fromkeys([*wrong, *(x for found in bad.values() for x in found)])))
+    if its.out_of_order: print(f'app.py is out of order, and what needs something of it fails: {its.out_of_order}', flush=True)
     for name, found in bad.items(): print(f'{name} is not in order, the others are run: ' + '; '.join(found), flush=True)
     if a.look:
         for name, serial in chosen(a.device, its.folder, excluded(a.exclude, its.folder)).items(): print(f'\n{name}:'); look(its, serial)

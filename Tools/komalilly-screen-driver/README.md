@@ -509,15 +509,12 @@ advice:                            # for the to-do list: what to do about troubl
   HTTP Error 401: correct NOTES_PASSWORD
 ```
 
-Where that isn't enough, put an **`app.py`** beside it. It is Python, with the whole driver at hand:
+Where that isn't enough, its steps go into [modules](#modules) in the project's folder `modules`, one file for each part of
+the app. They are Python:
 
 ```python
-from driver import app
-from driver.steps import step, rx
-
-class App(app.App):                # only for screens that words can't describe
-    def own_screens(self):
-        return [*super().own_screens(), ('a full screen photo', lambda s: s.pkg == self.pkg and not s.labels(), self.back)]
+"""Lists: their order."""
+from driver.kit import rx, step
 
 @step('sort by')                   # - sort by: Title
 def sort_by(d, what):
@@ -526,8 +523,18 @@ def sort_by(d, what):
     return bool(d.until(rx(f'Sorted by {what}'), 5, '')), 'it is not sorted'    # (ok, why not): a check
 ```
 
-`d` has `tap`, `fill`, `until`, `reveal`, `go`, `back`, `look`, `sh` (a command on the device) and more; see
-`driver/droid.py`.
+What `d`, the device, can do is listed under [Modules](#modules).
+
+A project can have an **`app.py`** too, for what several of its modules go by, and for screens that words can't describe:
+
+```python
+from driver import kit
+
+class App(kit.App):
+    DATE = r'^\d+ \w+ \d{4}$'       # a module has this as d.DATE
+    def own_screens(self):
+        return [*super().own_screens(), ('a full screen photo', lambda s: s.pkg == self.pkg and not s.labels(), self.back)]
+```
 
 ## Modules
 
@@ -538,8 +545,7 @@ example to go by.
 
 ```python
 """Battery: what a test can do with it."""
-from driver.droid import Stuck
-from driver.steps import step
+from driver.kit import Stuck, step
 
 NEEDS = {'a battery that may be faked': 'Android may be told another charge there'}    # what a device must have for it
 
@@ -555,18 +561,33 @@ def before(d): d.sh('dumpsys battery reset')    # before each test; there is aft
 A step gives back nothing, something for `save as`, or `(ok, why not)`, which makes it a check. `raise Stuck(why)` when it
 can't do its work. `python run.py --brief` lists the modules there are, with their steps.
 
+**What a module may use** is the same for all of them, and stays as it is when the driver changes inside:
+
+| | |
+| --- | --- |
+| from `driver.kit` | `step` (names a step), `rx` (a label as tests write it, as a pattern), `Stuck`, `web` (asks a server), `do`, and `App` for an `app.py` |
+| of the device, `d` | finding: `look()`, `still()` (once nothing moves), `until(what, seconds, its name)`, `reveal(label)` (scrolls to it), `main(screen)` (whether it is a main page), `where()` |
+| | doing: `tap(label, expect=...)`, `fill(label, text)`, `back()`, `xy(x, y)`, `go(goal, ways)` (with `anywhere`, what can come at any time), `home()`, `reach(address)`, `pick_folder(...)`, `sh(command)` on the device, `adb(...)`, `pause(seconds)`, `stop(why)` |
+| | knowing: `pkg`, `serial`, `out` (its folder of results), `test.file(name)`, `at_end` (what is put back after the test) |
+| of another module | its steps, by their names: `do(d, 'settings page', 'Reading')`. What that step needs of a device, the step that calls it says too |
+
+Nothing else of the driver, and no other module directly: such a module is out of order, and `--check` says which line it
+is. So each module can be changed, taken away or be broken without the others.
+
 **A module can only harm the tests that use it.** The others go on, on that device too:
 
 | What is wrong | What comes of it |
 | --- | --- |
 | it can't be loaded: a slip of the pen, a package that isn't there, it never comes to an end, it ends the program | none of its steps count; a test that uses one is `STUCK`, with the module, the mistake and its line. It is tried in a program of its own first, for 20 s at most |
+| it uses the inside of the driver, or another module directly | the same, with the line |
 | it has a step the driver or another module has already | the same: what tests use already never changes its meaning |
 | it can't say what a step needs of a device | tests with that step run on no device |
 | a step goes wrong | the test is `STUCK`, and says why |
 | a step hangs, or ends the program | the device's process is started again and does the test once more; the second time that test is `STUCK` and the device goes on with the next |
 | its `before` or `after` goes wrong | that is said in the device's log and not done any more; the tests go on |
 
-The same holds for a project's `app.py`, whose steps may take the place of the driver's, and for a test file that is in no
+The same holds for a project's `app.py`: what its modules miss of it says so, and the rest goes on. Its steps may take the
+place of the driver's. And it holds for a test file that is in no
 order: with `--check` its mistakes are listed, in a run it is `STUCK` and the others are done.
 A module is a program that runs on this computer as you: only use one you have read.
 
@@ -708,11 +729,12 @@ after that; it is given up, and the others go on.
 
 | | |
 | --- | --- |
-| `run.py` | reads the tests, runs the devices side by side, writes the results. Everything is read at the start: changing a test during a run changes the next run |
+| `run.py` | reads the tests, runs the devices side by side, writes the results. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
 | `watch-out.py` | shows a run to people, from what `run.py` writes |
 | `driver/droid.py` | the device. `Screen` is what is shown now, read with `uiautomator2`, which puts a small helper on the device (in `/data/local/tmp`) and answers in a fraction of a second; without it the device's own `uiautomator` is used, several times slower. `Dev` finds something by its words, scrolls it into view, keeps clear of the keyboard, acts, and checks. `go` recognises which screen is shown, does that screen's step, and repeats until the goal is there |
 | `driver/app.py` | an app as `project.yaml` describes it |
 | `driver/steps.py` | the steps |
+| `driver/kit.py` | what modules may use: the one door between them and the driver |
 | `driver/modules.py` | plugs in what lies in `modules`, and keeps what is wrong with it from the rest |
 | `modules/around.py` | the steps for a memory card, the line to a server and Wi-Fi |
 | `driver/ear.py` | follows the device's log during a test |

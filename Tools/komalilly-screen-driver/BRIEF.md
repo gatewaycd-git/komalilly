@@ -38,4 +38,5 @@ A NEW TEST
   to it. "run.py --setup" shows which devices can do it.
 - No step does what is needed? Plug one in: a Python file in modules/ (README, "Modules"; modules/around.py is an example).
   If it goes wrong only the tests that use it are stuck.
-- A step that many tests need goes into the project (project.yaml, or app.py when it takes code).
+- A step that many tests need goes into the project: project.yaml, or a module in its folder modules when it takes code.
+  A module imports driver.kit only, and uses other steps with do(d, 'name of the step', ...). See README.md, "Modules".

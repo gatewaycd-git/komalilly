@@ -1,0 +1,153 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""An open book: opening it, turning pages, how it is read, and leaving it."""
+import re
+import time
+
+from driver.kit import step
+
+
+def read_on(d):
+    """Opens the book whose page is shown."""
+    d.tap(d.READ, expect=lambda s: not d.main(s) and not s.find(d.READ), secs=20)
+    d.go(lambda s: not s.find('^(Got it|GOT IT)$'), d.anywhere)
+
+
+def page_now(d):
+    """'3 / 8', from the reader's controls (opened for it, and closed again)."""
+    for secs in (0, 12, 12):    # a message at the bottom lies over the count for up to 10 s
+        s = d.until(d.COUNT, secs, 'the page count')
+        if s: break
+        middle(d)
+    else: d.stop(f'the reader shows no page count; this is {d.where()}')
+    now = s.find(d.COUNT).label
+    middle(d)
+    d.until(lambda s: not s.find(d.COUNT), 3, 'the controls closed')
+    return now
+
+
+def middle(d):
+    """Opens or closes the controls; not on a button, which a page that didn't load has there."""
+    s = d.look()
+    buttons = [n for n in s.nodes if n.on('clickable') and n.h < s.H * .2]
+    free = lambda y: not any(n.box[0] <= s.W // 2 <= n.box[2] and n.box[1] - 10 <= y <= n.box[3] + 10 for n in buttons)
+    places = [int(s.H * part) for part in (.5, .45, .55, .4, .6, .35, .65)]
+    d.xy(s.W // 2, next((y for y in places if free(y)), places[0]))
+
+
+def go_on(d, n=1):
+    """n pages on, or back when n is below 0."""
+    s = d.look()
+    for _ in range(abs(n)): d.xy(int(s.W * (.95 if n > 0 else .05)), s.H // 2, .5)
+
+
+def go_to(d, page):
+    """To a page by its number, from wherever the book opened. Either way can be on (a series read right to left),
+    and in Continuous mode a tap goes on by a screen, which can be more or less than a page: what a tap does is
+    measured with the first, and the rest is done in parts, so as not to run on into the next book. When it goes
+    past, the nearest it comes to is near enough, two pages at most."""
+    now, book = count(d)
+    # first: what is tried until one shows what a tap does
+    a_tap, best, first = None, 99, [1, 2, -1, -2, 3, -3] if page > now else [-1, -2, 1, 2, -3, 3]
+    for _ in range(20):
+        if now == page: return
+        on = page > now
+        # under half of the way: pages that can't be loaded are short, and a tap passes more of them. With the book's
+        # file gone there is no way back from the next book
+        taps = min(12, max(1, int(abs(page - now) / abs(a_tap) * .4))) if a_tap else first[0]
+        if a_tap and (a_tap < 0) == on: taps = -taps
+        go_on(d, taps)
+        after, shown = count(d)
+        print(f'    · {taps} taps: page {now} -> {after} of {shown}', flush=True)
+        left = shown != book    # it went on into the book before or after
+        back = -1 if taps > 0 else 1
+        for step in [back] * 4 + [-back] * 12:    # by one until it is this one again
+            if shown == book: break
+            go_on(d, step)
+            after, shown = count(d)
+        off = abs(after - page)
+        if off <= 2 and off == best: return    # as near as this screen lets it come
+        best = min(best, off)
+        if left: a_tap, first = None, [back, -back, 2 * back, -2 * back]    # says nothing of what a tap does
+        elif after != now: a_tap = (after - now) / taps
+        elif not a_tap: first = first[1:] or [1, -1, 2, -2, 3, -3]    # less than a page, or the book's end
+        elif abs(taps) > 1:    # the measure was wrong (pages that still took their size): the other way first
+            a_tap, first = None, [back, 2 * back, 3 * back, -back, -2 * back, -3 * back]
+        now = after
+    d.stop(f'page {page} was not reached, but {now}')
+
+
+def count(d): return [int(n) for n in page_now(d).split(' / ')]
+
+
+def leave(d):
+    out = lambda s: d.main(s) or s.find(d.READ)
+
+    def once():    # it can take a moment to close: a second Back would leave the book's page too
+        d.back()
+        d.until(out, 5, 'the page the book was opened from')
+    d.go(out, d.anywhere + [('the reader', lambda s: s.pkg == d.pkg, once)])
+
+
+@step('read')
+def read(d, book):
+    d.tap('^' + re.escape(book), expect=d.READ)
+    read_on(d)
+
+
+@step('read again')
+def read_again(d, _): read_on(d)
+
+
+@step('turn pages')
+def turn(d, n): go_on(d, int(n))
+
+
+@step('turn to page')
+def turn_to(d, page): go_to(d, int(page))
+
+
+@step('page')
+def page(d, _): return page_now(d)
+
+
+@step('page is')
+def page_is(d, expected, within=5):
+    """The reader's count, "3 / 8"; "/ 8" for any page of eight."""
+    end = time.time() + within
+    while True:
+        now = page_now(d)
+        ok = now == expected or (str(expected).startswith('/') and now.endswith(f' {expected}'))
+        if ok or time.time() > end: return ok, f'it is {now}, not {expected}'
+
+
+@step('reading mode')
+def reading_mode(d, mode):
+    """Paged, Panels or Continuous, for the open book; the app keeps it for the next ones. It is in a panel beside the
+    page on a tablet, and in a sheet behind a button on a phone."""
+    chosen, panel = '^' + mode + '$', '^Reader type$'
+    for _ in range(3):    # the first tap can go to the hint shown as a book opens
+        middle(d)
+        if d.until(lambda s: s.find('^Reading settings$') or s.find(panel), 4, ''): break
+    if d.look().find('^Reading settings$'):
+        d.tap('^Reading settings$', expect='^Reading mode$')
+        d.tap('^Reading mode$', expect=panel)
+    elif not d.still().find(chosen): d.tap(panel, expect=chosen)    # opens the list, where it isn't chosen already
+    if not d.reveal(chosen)[1]: d.stop(f'there is no reading mode {mode}')
+    d.tap(chosen, i=-1, expect=None)
+    d.go(lambda s: not s.find(panel) and not s.find(d.COUNT), [
+        ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
+        ('the list in the panel', lambda s: s.find(chosen) and s.find('^Panels$') and s.find('^Continuous$') and s.find('^Paged$'), lambda: d.tap(chosen, i=-1, expect=None)),
+        ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
+
+
+@step('reader controls')
+def reader_controls(d, _):
+    """Opens them, and leaves them open."""
+    for _ in range(4):
+        if d.until(d.COUNT, 3, 'the controls'): return
+        middle(d)
+    d.stop('the reader shows no controls')
+
+
+@step('leave reader')
+def leave_reader(d, _): leave(d)

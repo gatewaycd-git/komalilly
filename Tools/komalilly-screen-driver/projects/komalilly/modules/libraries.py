@@ -1,0 +1,75 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""Libraries, the series in them, and the device's own libraries."""
+import re
+import time
+
+from driver.kit import do, step
+
+
+def menu(s): return s.find('^Choose several libraries$') or s.find('^Show .* too$')
+
+
+def show(d, name):
+    d.home_page()
+    d.tap('^Choose library$', expect=menu)
+    d.tap('^' + re.escape(name) + '$', expect=lambda s: not s.find('^Show .* too$')); return d.still()
+
+
+def find_series(d, name):
+    for k in range(3):
+        d.browse(); s, n = d.reveal('^' + re.escape(name) + '$')
+        if n: return d.tap('^' + re.escape(name) + '$', expect=lambda s: s.find(d.READ) or s.find('^(Books|Download series|Download)$')) and d.still()
+        time.sleep(4)    # a scan may not have finished
+    return None
+
+
+def add(d, *path):
+    d.home(); d.tap('^Settings$', i=-1)
+    d.tap('^Accounts & libraries$'); d.tap('^Add$', expect='^Local library$')
+    d.tap('^Local library$', expect=None); d.until(lambda s: 'documentsui' in s.pkg, 15, 'the picker')
+    d.pick_folder(*path)
+    # the sheet comes once the folder has been looked through; nothing is touched before
+    if not d.until('^Name this library$', 60, 'the sheet'): d.stop('the sheet to add the library did not come')
+    any_field = lambda s: next((n for n in s.nodes if n.cls == 'EditText'), None)
+    d.tap('^Name it yourself$', expect=any_field)
+    d.fill('.', path[-1])
+    d.tap('^Add and scan$', expect=lambda s: not s.find('^Add and scan$'), secs=60)
+
+
+@step('browse')
+def browse(d, _): d.browse()
+
+
+@step('open library')
+def open_library(d, name): show(d, name)
+
+
+@step('open series')
+def open_series(d, name):
+    if not find_series(d, name): d.stop(f'Browse has no series {name}')
+
+
+@step('add local library')
+def add_library(d, path):
+    """Opens the library named after the folder at path (in the device's storage, or on the "memory card/"); adds it first if it isn't there."""
+    path = path.split('/')
+    name = '^' + re.escape(path[-1]) + '$'
+    d.home_page()
+    d.tap('^Choose library$', expect=menu)
+    if d.reveal(name)[1]: d.tap(name, expect=lambda s: not menu(s))
+    else:
+        d.back()
+        add(d, *path)
+        show(d, path[-1])
+
+
+@step('remove local library')
+def remove_library(d, name):
+    """From the app only, its files stay. Every one of that name; nothing when there is none."""
+    mine, title = '^' + re.escape(name) + '$', f'^Remove {re.escape(name)}'
+    do(d, 'settings page', 'Accounts & libraries')
+    for _ in range(5):
+        if not d.reveal(mine)[1]: return
+        do(d, 'tap', 'Remove', below=name, then=f'~Remove {name}')
+        d.tap('^Remove$', i=-1, expect=lambda s: not s.find(title), secs=60)
+    d.stop(f'{name} is still there')

@@ -7,8 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from driver.droid import Stuck
-from driver.steps import step
+from driver.kit import Stuck, step
 
 NEEDS = {
     'a memory card may be made': 'Android may put a memory card of its own making in it ("sm set-virtual-disk"), and take it out: for emulators',

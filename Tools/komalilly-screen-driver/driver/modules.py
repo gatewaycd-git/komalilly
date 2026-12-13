@@ -2,6 +2,7 @@
 """Modules: files with steps of their own that are plugged in by lying in a folder named modules, the driver's or a
 project's. Whatever is wrong with one stays with the tests that use it. It is tried in a program of its own first, so
 one that never comes to an end, or ends the program it is in, is found out there. See README.md, "Modules"."""
+import ast
 import contextlib
 import hashlib
 import importlib.util
@@ -37,9 +38,27 @@ def steps_in(file):
     except OSError: return []
 
 
+class ReachesIn(ImportError):
+    """A module uses what isn't meant for modules."""
+    def __init__(self, why, lineno): super().__init__(why); self.lineno = lineno
+
+
+def only_the_kit(file):
+    """Of the driver a module may use driver.kit only, and of other modules only their steps: then each can be changed,
+    or be out of order, without the others."""
+    others = {f.stem for f in file.parent.glob('*.py') if f != file and not f.name.startswith('_')} if file.parent.name == 'modules' else set()
+    for line in ast.walk(ast.parse(file.read_text(encoding='utf8'))):
+        if isinstance(line, ast.ImportFrom) and line.module: used = [f'{line.module}.{x.name}' for x in line.names]
+        elif isinstance(line, ast.Import): used = [x.name for x in line.names]
+        else: continue
+        for name in used:
+            if name.split('.')[0] == 'driver' and name.split('.')[1:2] != ['kit']: raise ReachesIn(f'it uses {name}; a module uses driver.kit only', line.lineno)
+            if name.split('.')[0] in others: raise ReachesIn(f'it uses the module {name.split(".")[0]}; its steps can be used with do(d, "name of the step", ...)', line.lineno)
+
+
 def trial(file, may_replace=False):
     """Loads it in a program of its own; why that didn't work, or ''. may_replace: see take()."""
-    try: key = hashlib.sha256(file.read_bytes() + b''.join(p.read_bytes() for p in (Path(steps.__file__), Path(__file__)))).hexdigest()
+    try: key = hashlib.sha256(file.read_bytes() + b''.join(p.read_bytes() for p in (Path(steps.__file__), Path(__file__), Path(__file__).with_name('kit.py')))).hexdigest()
     except OSError as e: return tell_of(e)
     try: known = json.loads(TRIED.read_text(encoding='utf8'))
     except (OSError, ValueError): known = {}
@@ -66,6 +85,7 @@ def take(file, may_replace=False):
     before, steps.STEPS_OF = dict(steps.STEPS), None if may_replace else file
     broken.pop(file, None)
     try:
+        only_the_kit(file)
         spec = importlib.util.spec_from_file_location(f'module_{re.sub(r"[^A-Za-z0-9]", "_", file.stem)}', file)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

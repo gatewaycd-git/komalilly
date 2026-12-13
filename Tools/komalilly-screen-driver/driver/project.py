@@ -57,7 +57,7 @@ class Project:
             except (Exception, SystemExit) as e: self.out_of_order = modules.tell_of(e)
         if self.out_of_order:
             steps.STEPS.clear(); steps.STEPS.update(before)
-            return App
+            return without(self.out_of_order)
         own = getattr(module, 'App', App)
         return own if inspect.isclass(own) and issubclass(own, App) else App
 
@@ -102,6 +102,13 @@ class Project:
                 if key not in ('do', 'with'): yield f'{self.file}: step "{name}": "{key}" means nothing here; there are do, with'
             known = {'value', *(it.get('with') or {}), *self.settings}
             yield from File(self.file, known, (), self).lines(it['do'], f'step "{name}"')
+
+
+def without(why):
+    """The driver's own App, for a project whose app.py is out of order: what a module misses of it says so."""
+    class Plain(App):
+        def __getattr__(self, name): raise AttributeError(f'there is no {name}: app.py is out of order: {why}')
+    return Plain
 
 
 def macro(name, it):
