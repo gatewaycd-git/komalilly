@@ -77,6 +77,16 @@ if (KOMELIA_SUPERBUILD)
             BUILD_ALWAYS true
             USES_TERMINAL_BUILD true
     )
+    # fork: unpacks CBR comics; libarchive is built with it, see its CMakeLists.txt
+    ExternalProject_Add(ep_komelia_rar
+            DOWNLOAD_COMMAND ""
+            UPDATE_COMMAND ""
+            SOURCE_DIR ${PROJECT_SOURCE_DIR}/komelia-infra/rar/native
+            CMAKE_ARGS
+            ${EP_CMAKE_ARGS}
+            BUILD_ALWAYS true
+            USES_TERMINAL_BUILD true
+    )
     if (WIN32)
         set(KOMELIA_ONNXRUNTIME_DEPENDENCIES "ep_komelia_vips")
     else ()
@@ -118,6 +128,7 @@ if (KOMELIA_SUPERBUILD)
 else ()
     project(komelia C CXX)
     add_subdirectory(${PROJECT_SOURCE_DIR}/komelia-infra/image-decoder/vips/native)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/komelia-infra/rar/native)
 
     if (NOT ANDROID)
         add_subdirectory(${PROJECT_SOURCE_DIR}/komelia-infra/webview/native)

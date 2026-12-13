@@ -113,6 +113,7 @@ val linuxCommonLibs = setOf(
     "libwebpmux.so",
     "libz.so",
     "libkomelia_vips.so",
+    "libkomelia_rar.so",
     "libkomelia_onnxruntime.so",
 )
 val androidLibs = linuxCommonLibs + setOf(
@@ -132,6 +133,7 @@ val desktopLinuxLibs = linuxCommonLibs + setOf(
 )
 val desktopJniLibs = setOf(
     "libkomelia_vips.so",
+    "libkomelia_rar.so",
     "libkomelia_onnxruntime.so",
     "libkomelia_enumerate_devices_cuda.so",
     "libkomelia_enumerate_devices_rocm.so",
@@ -176,6 +178,7 @@ val windowsLibs = setOf(
     "libgcc_s_seh-1.dll",
     "libgomp-1.dll",
     "libkomelia_vips.dll",
+    "komelia_rar.dll",
     "libkomelia_onnxruntime.dll",
     "libkomelia_onnxruntime_dml.dll",
     "libkomelia_enumerate_devices_dxgi.dll",
@@ -406,11 +409,13 @@ tasks.register<Sync>("cmakeSystemDepsCopyJniLibs") {
     dependsOn("cmakeSystemDepsBuild")
     inputs.dir("$projectDir/cmake-build/komelia-infra/webview/native")
     inputs.dir("$projectDir/cmake-build/komelia-infra/image-decoder/vips/native")
+    inputs.dir("$projectDir/cmake-build/komelia-infra/rar/native")
     inputs.dir("$projectDir/cmake-build/komelia-infra/onnxruntime/native")
     outputs.dir(resourcesDir)
 
     from(
         "$projectDir/cmake-build/komelia-infra/image-decoder/vips/native",
+        "$projectDir/cmake-build/komelia-infra/rar/native",
         "$projectDir/cmake-build/komelia-infra/webview/native",
         "$projectDir/cmake-build/komelia-infra/onnxruntime/native"
     )
