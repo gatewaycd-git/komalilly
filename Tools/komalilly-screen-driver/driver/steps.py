@@ -182,14 +182,18 @@ def count(d, text, expected, within=10):
 
 @step('mostly')
 def mostly(d, colour, within=15):
-    """The screen is at least a third this colour ("#aa1e1e"): which page is shown, where there are no words to read."""
+    """The middle of the screen is at least a third this colour ("#aa1e1e"): which page is shown, where there are no words
+    to read. The middle is a square as wide as the screen's short side: an upright page leaves most of a wide screen empty."""
     wanted = tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
     end = time.time() + within
     while True:
-        small = Image.open(io.BytesIO(d.picture())).convert('RGB').resize((60, 60))
+        shown = Image.open(io.BytesIO(d.picture())).convert('RGB')
+        side = min(shown.size)
+        left, top = (shown.width - side) // 2, (shown.height - side) // 2
+        small = shown.crop((left, top, left + side, top + side)).resize((60, 60))
         near = sum(all(abs(a - b) <= 24 for a, b in zip(p, wanted)) for p in small.getdata()) / 3600
         if near >= 1 / 3: return True, ''
-        if time.time() > end: return False, f'only {near:.0%} of the screen is'
+        if time.time() > end: return False, f'only {near:.0%} of the middle of the screen is'
         d.pause(1)
 
 

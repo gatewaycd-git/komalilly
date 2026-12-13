@@ -4,7 +4,7 @@ more makes its own class App(driver.app.App) in its app.py."""
 import re
 import time
 
-from .droid import PICKERS, Dev, Stuck
+from .droid import PICKERS, TOO_SLOW, Dev, Over, Stuck
 from .steps import becomes, rx, several, step
 
 PERM = ('com.android.permissioncontroller', 'com.google.android.permissioncontroller', 'com.android.packageinstaller',
@@ -183,7 +183,11 @@ def notice(d, text, within=15):
         if said is not None:
             d.notices_seen += said + 1
             # uiautomator alone can't see the window it is in
+            began = time.time()
             shown = not d.reader or d.until(lambda s: s.find(rx(text)), 2, '')
+            took = time.time() - began
+            if not shown and took > 2 + TOO_SLOW:    # one look can take 20 s, and the message is gone by then
+                raise Over(f'the device was too slow to tell: {took:.0f} s for a look at a message that is there for a few')
             return bool(shown), 'the app sent it, but it was not on the screen'
         if time.time() > end: return False, f'not in {within} s; it said {new}'
         d.pause(.2)

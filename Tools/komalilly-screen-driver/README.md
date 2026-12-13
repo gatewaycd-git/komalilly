@@ -418,7 +418,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `go:` | `until: label`, `when: [{see:, do: []}]` | does the steps of whichever screen is shown, until it is there |
 | `push: file` | `to: path` | copies a file or folder from here to the device |
 | `shell: command` | | runs it on the device |
-| `mostly: "#aa1e1e"` ✓ | `within: 15` | at least a third of the screen has that colour: which page is shown, where there are no words |
+| `mostly: "#aa1e1e"` ✓ | `within: 15` | at least a third of the middle of the screen has that colour: which page is shown, where there are no words |
 | `output: command` ✓ | `expected:`, `within: 0` | what a command on the device prints |
 | `pick folder: Folder/Inner` | | in Android's folder picker, from wherever it opened; `memory card/Folder` is on the card (below) |
 | `notice: label` ✓, `no notice: label` ✓ | `within: 15` | a short message at the bottom of the screen, since the last `notice` step |

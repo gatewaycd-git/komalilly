@@ -176,6 +176,7 @@ class Dev:
         self.turn_back()
         self.lines, self.card, self.at_end = {}, None, {}    # what a test took away from around the app, see around.py
         self.made = None    # see size()
+        self.on_side = None    # whether the screen has to be wide, in a test with the device on its side
         self.reader = fast_reader(serial)
         self.ear = Ear(serial, pkg)
         self.ear.pids.update(self.sh(f'pidof {pkg}').split())    # it may be running already
@@ -285,8 +286,14 @@ class Dev:
         if not self.halt: time.sleep(secs)
 
     def start(self):
-        self.sh(f'monkey -p {self.pkg} -c android.intent.category.LAUNCHER 1')
-        self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
+        """Opens it as its icon does. Not with "monkey": that turns the screen upright again when it ends."""
+        which = '-a android.intent.action.MAIN -c android.intent.category.LAUNCHER'
+        said = self.sh(f'cmd package resolve-activity --brief {which} {self.pkg}').split()
+        if not said or not said[-1].startswith(f'{self.pkg}/'): self.stop(f'{self.pkg} has no page that its icon opens: {" ".join(said)[:200]}')
+        self.sh(f"am start -f 0x10200000 {which} -n '{said[-1]}'")
+        s = self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
+        if s and self.on_side is not None and s.wide != self.on_side and not self.until(lambda s: s.wide == self.on_side, 10, ''):
+            self.stop('the screen did not stay turned, so this would be tested upright')
         self.meant_to_run = True
 
     def turn_back(self):
@@ -319,8 +326,10 @@ class Dev:
         self.sh(f'settings put system user_rotation {(tall.turned + 1) % 2}')
         try:
             if not self.until(lambda s: s.wide != tall.wide, 10, ''): raise Stuck('the screen did not turn')
+            self.on_side = not tall.wide
             yield
         finally:
+            self.on_side = None
             with self.unstoppable():
                 self.turn_back()
 
