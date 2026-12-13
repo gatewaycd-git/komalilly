@@ -45,6 +45,11 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The app no longer ends when a page is drawn while its picture is released** (seen on Android 8 as the device was
   turned). One thread released the pictures of a page that got another size while another drew them; now neither can
   happen in the middle of the other. The same on desktop.
+- **CBR (RAR) comics** (new module `komelia-infra/rar`). `RarHeaders` lists what is in a RAR 1.5 to 7 file without
+  unpacking any of it, also in a solid one, and says which can't be unpacked: protected with a password, one part of
+  several, packed the way RAR did before 2.9 (2001), or a solid RAR4. `RarUnpacker` unpacks with libarchive (BSD), built
+  with its two RAR readers only: about 140 KB, reading through the app's own file access. Tests with libarchive's sample
+  files, and thousands of damaged ones.
 - **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
 - **A screen driver for testing on devices** (`Tools/komalilly-screen-driver`, new). Short YAML files say what to do and what
   to check; a Python program does it over `adb` on any number of devices or emulators at once and writes all results
