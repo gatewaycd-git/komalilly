@@ -14,17 +14,32 @@ class UnreadableRarException(val trouble: RarTrouble) : IOException(
     }
 )
 
-/** Null when it is something else, whatever its name says. [open] as in [RarBook]. */
-fun rarBookOrNull(open: () -> SeekableByteChannel): RarBook? {
+/**
+ * Null when it is something else, whatever its name says. [open] as in [RarBook]. One that is protected is read with
+ * the password of it that is among [passwords]; without it, it says so as it is read.
+ */
+fun rarBookOrNull(passwords: List<String> = emptyList(), open: () -> SeekableByteChannel): RarBook? {
     val start = ByteBuffer.allocate(8)
     open().use { file ->
         while (start.hasRemaining() && file.read(start) >= 0) Unit
     }
-    return if (RarHeaders.versionOf(start.array()) == null) null else RarBook(open)
+    if (RarHeaders.versionOf(start.array()) == null) return null
+    val book = RarBook(open)
+    if (passwords.isEmpty() || book.headers.trouble != RarTrouble.NEEDS_PASSWORD) return book
+    val unlocked = ProtectedRars.unlocked(book.headers, passwords, open) ?: return book
+    return RarBook(isProtected = true, unlocked)
+}
+
+/** Whether [password] opens it; also when it has none. Throws an [IOException] when the file can't be read. */
+fun opensRar(password: String, open: () -> SeekableByteChannel): Boolean {
+    val headers = open().use { RarHeaders.read(it) }
+    return headers.trouble != RarTrouble.NEEDS_PASSWORD || ProtectedRars.piecesWith(headers, password, open) != null
 }
 
 /** A comic in a RAR file. [open] gives the file anew each time, at its beginning; what it gives is closed here. */
-class RarBook(private val open: () -> SeekableByteChannel) {
+class RarBook internal constructor(private val isProtected: Boolean, private val open: () -> SeekableByteChannel) {
+    constructor(open: () -> SeekableByteChannel) : this(isProtected = false, open)
+
     val headers: RarHeaders by lazy { open().use { RarHeaders.read(it) } }
 
     /** Its files, which can be read; an [UnreadableRarException] when they can't. */
@@ -36,7 +51,7 @@ class RarBook(private val open: () -> SeekableByteChannel) {
     /** Null when there is no such file. For a page of a solid one: that is unpacked once, and kept for a while. */
     fun read(name: String): ByteArray? {
         val entry = entries().firstOrNull { it.name == name } ?: return null
-        return if (headers.isSolid) SolidRars.read(headers, entry, ::openWhole) else readAlone(entry)
+        return if (headers.isSolid) SolidRars.read(headers, entry, isProtected, ::openWhole) else readAlone(entry)
     }
 
     /** Several at once; those that don't exist are left out. A solid one is gone through once, with nothing kept. */

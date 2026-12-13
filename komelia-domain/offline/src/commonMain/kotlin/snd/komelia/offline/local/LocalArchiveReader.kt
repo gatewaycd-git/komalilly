@@ -13,12 +13,15 @@ data class ArchiveEntry(val name: String, val size: Long)
 class UnreadableArchiveException(val trouble: String, cause: Throwable) : Exception(cause.message, cause)
 
 /** Lists and reads the files inside such a book. Goes by what is in it: many a CBR is a ZIP, and the reverse. */
-expect class LocalArchiveReader() {
+expect class LocalArchiveReader(passwords: ArchivePasswords = ArchivePasswords()) {
     /**
      * Every file in the archive (folders left out), in archive order. An [UnreadableArchiveException] when there is no
      * way in.
      */
     fun entries(file: PlatformFile): List<ArchiveEntry>
+
+    /** Whether [password] opens this book, whatever is known of it so far; also true when it needs none. */
+    fun opensWith(file: PlatformFile, password: String): Boolean
 
     /** One file's bytes, or null when the archive has no such entry. */
     fun read(file: PlatformFile, entryName: String): ByteArray?

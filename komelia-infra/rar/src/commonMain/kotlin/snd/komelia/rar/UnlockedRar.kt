@@ -17,16 +17,19 @@ class WrongRarPasswordException : IOException("This isn't the password of the RA
  * Throws a [WrongRarPasswordException] when that is certain. RAR 4 without hidden names has nothing that tells: there
  * a wrong one looks like a damaged file when it is unpacked. Closing it closes [file].
  */
-fun unlockRar(file: SeekableByteChannel, password: String): SeekableByteChannel {
+fun unlockRar(file: SeekableByteChannel, password: String): SeekableByteChannel =
+    UnlockedRar(file, unlockingPieces(file, password))
+
+/** What the unlocked file is made of, for this file only. */
+internal fun unlockingPieces(file: SeekableByteChannel, password: String): List<Piece> {
     val source = Source(file)
     val keys = RarKeys(password)
     val start = source.upTo(0, 8)
-    val pieces = when (RarHeaders.versionOf(start)) {
+    return when (RarHeaders.versionOf(start)) {
         4 -> Rar4Unlocking(source, keys).pieces()
         5 -> Rar5Unlocking(source, keys).pieces()
         else -> throw IOException("Not a RAR file")
     }
-    return UnlockedRar(file, pieces)
 }
 
 /** A part of the unlocked file. */

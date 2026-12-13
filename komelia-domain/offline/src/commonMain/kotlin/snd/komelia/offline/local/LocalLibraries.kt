@@ -25,6 +25,7 @@ import snd.komelia.offline.local.model.LocalLibraryGroup
 import snd.komelia.offline.local.model.LocalLibraryStatus
 import snd.komelia.offline.local.repository.LocalLibraryRepository
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
+import snd.komga.client.book.KomgaBookId
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.sse.KomgaEvent
 import kotlin.time.Clock
@@ -47,6 +48,7 @@ class LocalLibraries(
     private val books: OfflineBookRepository,
     private val scanner: LocalLibraryScanner,
     private val libraryDelete: LibraryDeleteAction,
+    private val passwords: ArchivePasswords,
     private val downloadsDirectory: Flow<PlatformFile>,
     private val events: MutableSharedFlow<KomgaEvent>,
     private val scope: CoroutineScope,
@@ -415,7 +417,7 @@ class LocalLibraries(
     fun rescanGroup(groupId: String): Job = scope.launch { rescanGroupNow(groupId, ScanKind.ASKED) }
 
     private suspend fun rescanGroupNow(groupId: String, kind: ScanKind) {
-        if (kind != ScanKind.QUIET) mutableGroupScans.update { it + groupId }
+        if (!kind.isQuiet) mutableGroupScans.update { it + groupId }
         try {
             val members = groupLock.withLock {
                 // a folder that can't be listed right now changes nothing: its libraries stay and scan as usual
@@ -427,7 +429,7 @@ class LocalLibraries(
                 }
             }
             members.forEach { scanLocked(it, kind) }
-            if (kind != ScanKind.QUIET) localLibraries.findGroup(groupId)
+            if (!kind.isQuiet) localLibraries.findGroup(groupId)
                 ?.let { localLibraries.saveGroup(it.copy(lastScanDate = clock.now())) }
         } finally {
             mutableGroupScans.update { it - groupId }
@@ -497,7 +499,7 @@ class LocalLibraries(
      */
     private suspend fun staysWithoutFolder(member: LocalLibrary, kind: ScanKind): Boolean =
         access.isReachable(member.folder) ||
-            (kind == ScanKind.QUIET && series.findAllByLibraryId(member.libraryId).isNotEmpty())
+            (kind.isQuiet && series.findAllByLibraryId(member.libraryId).isNotEmpty())
 
     /** The missing library that [folder] is, renamed: most of its series are folders in it. */
     private suspend fun renamedTo(folder: LocalEntry, missing: List<LocalLibrary>): LocalLibrary? {
@@ -657,6 +659,20 @@ class LocalLibraries(
         access.comparablePath(access.locationKey(downloadsDirectory.first())),
     )
 
+    /**
+     * Opens a protected book with [password] and reads it. False: that isn't its password. One that fits is remembered
+     * and tried on the other protected books too, in the background. Throws when the file can't be read.
+     */
+    suspend fun unlock(bookId: KomgaBookId, password: String): Boolean {
+        val book = books.get(bookId)
+        val library = checkNotNull(localLibraries.find(book.libraryId)) { "Not a book of this device's libraries" }
+        if (!withContext(localIoDispatcher) { scanner.opensWith(book, password) }) return false
+        passwords.remember(password)
+        announce(book.libraryId, withContext(localIoDispatcher) { scanner.readAnew(library, book) })
+        scope.launch { scanAll(ScanKind.UNLOCKED) }
+        return true
+    }
+
     /** Why a scan runs, which decides how much of it is shown. */
     private enum class ScanKind {
         /** Someone asked for it: shown as it goes, and books that couldn't be read are tried again. */
@@ -667,6 +683,12 @@ class LocalLibraries(
 
         /** A check the app makes by itself: nothing is shown until it finds something. */
         QUIET,
+
+        /** As [QUIET], and books that needed a password are tried again: one was typed in. */
+        UNLOCKED,
+        ;
+
+        val isQuiet get() = this == QUIET || this == UNLOCKED
     }
 
     /** Scans one library in the background; a second request waits for the first. */
@@ -710,7 +732,7 @@ class LocalLibraries(
 
     private suspend fun scanNow(libraryId: KomgaLibraryId, kind: ScanKind) {
         val local = localLibraries.find(libraryId) ?: return
-        val quiet = kind == ScanKind.QUIET
+        val quiet = kind.isQuiet
         if (!access.isReachable(local.folder)) {
             if (quiet && local.status == LocalLibraryStatus.UNREACHABLE) return
             localLibraries.save(local.copy(status = LocalLibraryStatus.UNREACHABLE))
@@ -741,8 +763,14 @@ class LocalLibraries(
         val id = local.libraryId
         val name = libraries.find(id)?.name
         return try {
-            scanner.scan(local, name, readFailedAgain = kind == ScanKind.ASKED) { done, total, found ->
-                if (kind != ScanKind.QUIET || found.changedSeries.isNotEmpty())
+            val readAgain = when (kind) {
+                ScanKind.ASKED -> LocalLibraryScanner.ReadAgain.FAILED
+                ScanKind.UNLOCKED -> LocalLibraryScanner.ReadAgain.PROTECTED
+                else -> LocalLibraryScanner.ReadAgain.NONE
+            }
+            passwords.load()
+            scanner.scan(local, name, readAgain) { done, total, found ->
+                if (!kind.isQuiet || found.changedSeries.isNotEmpty())
                     mutableScans.update { it + (id to ScanProgress(done, total)) }
             }
         } catch (e: CancellationException) {

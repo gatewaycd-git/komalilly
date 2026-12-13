@@ -425,7 +425,7 @@ class ViewModelFactory(
     }
 
     fun getUnreadableBookViewModel(bookId: KomgaBookId, book: KomeliaBook?) =
-        UnreadableBookViewModel(bookId, book, komgaApi.bookApi)
+        UnreadableBookViewModel(bookId, book, komgaApi.bookApi, dependencies.offlineDependencies?.localLibraries)
 
     fun getLoginViewModel(): LoginViewModel {
         return LoginViewModel(

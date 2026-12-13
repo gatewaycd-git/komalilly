@@ -136,7 +136,7 @@ class UnlockedRarTest {
 
     private fun file(name: String) = BytesChannel(bytes(name))
 
-    private companion object {
+    internal companion object {
         /** libarchive's samples and their passwords, as its own tests tell them. */
         val LOCKED = mapOf(
             "rar4_password.rar" to "12345678",

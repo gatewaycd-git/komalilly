@@ -51,7 +51,7 @@ automated tests, they are named. These are the changes made leading up to versio
   unarr (LGPL), which also knows solid ones and the packing from before RAR 2.9 (2001). Both are in one library of about
   170 KB and read through the app's own file access. Tests with their sample files, and thousands of damaged ones.
   `unlockRar` opens one that is protected with a password, also with hidden names: it shows the file to both as it would
-  be without, decrypting as it is read (AES from Java itself). Nothing decrypted is written to a file.
+  be without, decrypting as it is read (AES from Java itself).
   CBR books are now read like CBZ: in local libraries (pages, cover, ComicInfo.xml) and downloaded from Komga, which was
   refused before (`LocalArchiveReader`, `DivinaArchiveExtractor` in place of the two `DivinaZipExtractor`). What is in
   the file counts, not its name: many a CBR is a ZIP. `RarBook` reads one page without what comes before it. A solid one
@@ -63,6 +63,15 @@ automated tests, they are named. These are the changes made leading up to versio
   part of several, no pictures, a file Komga couldn't open or doesn't know), with the technical side under "Details",
   and opens the book once it can be read. Such a book no longer keeps the ones before and after it from opening: going on
   to it from the reader leads to that page, and in Continuous mode a card in its place has a button for it.
+- **A CBR protected with a password asks for it** on that page, and opens (`ProtectedRars`, `LocalLibraries.unlock`; test
+  `ProtectedBooksTest`). The password is kept with the app's other secrets (`ArchivePasswords`, the last 50) and tried on
+  other protected comics of the local libraries too, also on those found before. The pages of a protected solid one
+  are only in the cache encrypted, with a key that is gone when the app ends; its cover is kept like any other.
+- **A server that doesn't answer keeps its libraries in the library menu** (`RoutingLibraryApi`, `knownLibraries`): when the
+  app started without it and a local library was looked through, only the local ones stayed in the list, and the downloads
+  of the server couldn't be reached from there. A list that can't be read again no longer ends the app either.
+- **The card of a local library has room for its text on a narrow screen** (`CardHead`): on a phone held sideways its tag
+  left a few letters a line.
 - **A folder picked for the downloads is taken also when Settings is left at once** (`OfflineDownloadsState`): the change
   ended with the page, and nothing said so. Changed again during a move, the books go on to the last one
   (`DownloadsMover`); that second move was left out.

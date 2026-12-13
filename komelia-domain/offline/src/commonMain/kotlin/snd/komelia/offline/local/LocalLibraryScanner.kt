@@ -104,13 +104,12 @@ class LocalLibraryScanner(
 
     /**
      * [libraryName] names the series of book files lying in the library folder itself (the folder's own name when
-     * not given). [onProgress] gets (series done, series total) as the scan goes. [readFailedAgain]: books that
-     * couldn't be read are tried again though their file looks the same (the user asked for the scan).
+     * not given). [onProgress] gets (series done, series total) as the scan goes.
      */
     suspend fun scan(
         library: LocalLibrary,
         libraryName: String? = null,
-        readFailedAgain: Boolean = false,
+        readAgain: ReadAgain = ReadAgain.NONE,
         onProgress: suspend (done: Int, total: Int, found: Result) -> Unit = { _, _, _ -> },
     ): Result {
         val now = clock.now()
@@ -132,7 +131,7 @@ class LocalLibraryScanner(
 
         var result = Result(series = total)
         listed.forEachIndexed { index, folder ->
-            if (folder.files != null) result = result + scanSeries(library, folder, plan, now, readFailedAgain)
+            if (folder.files != null) result = result + scanSeries(library, folder, plan, now, readAgain)
             onProgress(index + 1, total, result)
         }
         // series folders that are gone: their books become unavailable, nothing is deleted
@@ -147,6 +146,35 @@ class LocalLibraryScanner(
             )
         }
         return result
+    }
+
+    /** Whether [password] opens this protected book. Throws when its file can't be read at all. */
+    fun opensWith(book: OfflineBook, password: String): Boolean =
+        archives.opensWith(access.fileOf(book.url), password)
+
+    /** Reads one book anew, with the passwords there are now; its library isn't looked through for it. */
+    suspend fun readAnew(library: LocalLibrary, book: OfflineBook): Result {
+        val series = seriesRepository.find(book.seriesId) ?: return Result()
+        val name = nameIn(book.url)
+        val kind = LocalNames.bookKind(name) ?: return Result()
+        val modified = book.localFileLastModified.toEpochMilliseconds()
+        val file = LocalEntry(book.url, name, isDirectory = false, size = book.sizeBytes, lastModified = modified)
+        val now = clock.now()
+        val result = scanBook(library, series, Candidate(file, kind), book.number, book, now, ReadAgain.EVERYTHING)
+        aggregateSeries(series.id)
+        return result.copy(changedSeries = setOf(series.id))
+    }
+
+    /** Which books are read again though their file looks the same. */
+    enum class ReadAgain {
+        NONE,
+
+        /** Those that needed a password: there is a new one. */
+        PROTECTED,
+
+        /** All that couldn't be read, and those with other pages than they had: the user asked for the scan. */
+        FAILED,
+        EVERYTHING,
     }
 
     /** A series' folder and what is in it; [files] is null when it couldn't be listed (then nothing is known). */
@@ -253,7 +281,7 @@ class LocalLibraryScanner(
         listed: ListedSeries,
         plan: Plan,
         now: Instant,
-        readFailedAgain: Boolean,
+        readAgain: ReadAgain,
     ): Result {
         val folder = listed.folder
         val files = listed.files.orEmpty()
@@ -278,7 +306,7 @@ class LocalLibraryScanner(
         var result = Result()
         files.forEachIndexed { index, file ->
             val before = existingBooks[file.entry.key]
-            result = result + scanBook(library, fresh, file, index + 1, before, now, readFailedAgain)
+            result = result + scanBook(library, fresh, file, index + 1, before, now, readAgain)
         }
         val keys = files.map { it.entry.key }.toSet()
         for (gone in existingBooks.filterKeys { it !in keys }.values.filter { !it.deleted }) {
@@ -347,14 +375,14 @@ class LocalLibraryScanner(
         number: Int,
         existing: OfflineBook?,
         now: Instant,
-        readFailedAgain: Boolean,
+        readAgain: ReadAgain,
     ): Result {
         val file = candidate.entry
         val modified = file.lastModified.toInstantOr(now)
         // the database keeps file times to the second
         val unchanged = existing != null && !existing.deleted && existing.url == file.key &&
             existing.sizeBytes == file.size && existing.localFileLastModified.epochSeconds == modified.epochSeconds
-        if (unchanged && !isReadAgain(existing, candidate, now, readFailedAgain)) {
+        if (unchanged && !isReadAgain(existing, candidate, now, readAgain)) {
             if (existing.number == number) return Result(booksUnchanged = 1)
             bookRepository.save(existing.copy(number = number))
             return Result(booksUnchanged = 1, changedSeries = setOf(series.id))
@@ -402,11 +430,22 @@ class LocalLibraryScanner(
             .copy(changedBooks = setOfNotNull(existing?.id))
     }
 
-    /** Whether a book is read again though its file looks the same. [asked]: the user asked for the scan. */
-    private suspend fun isReadAgain(book: OfflineBook, candidate: Candidate, now: Instant, asked: Boolean): Boolean {
+    /** Whether a book is read again though its file looks the same. */
+    private suspend fun isReadAgain(
+        book: OfflineBook,
+        candidate: Candidate,
+        now: Instant,
+        readAgain: ReadAgain,
+    ): Boolean {
+        if (readAgain == ReadAgain.EVERYTHING) return true
+        if (readAgain == ReadAgain.PROTECTED && needsPassword(book)) return true
+        val asked = readAgain == ReadAgain.FAILED
         if (couldBeReadNow(book, candidate.entry.lastModified.toInstantOr(now), now, asked)) return true
         return asked && hasOtherPages(book, candidate)
     }
+
+    private suspend fun needsPassword(book: OfflineBook): Boolean =
+        mediaRepository.find(book.id)?.comment == LocalBookTrouble.NEEDS_PASSWORD
 
     /**
      * A book that couldn't be read, whose file looks the same, may be readable now: some programs make a copy its

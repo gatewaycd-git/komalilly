@@ -115,6 +115,7 @@ import snd.komelia.offline.tasks.model.TaskAddedEvent
 import snd.komelia.offline.tasks.repository.OfflineTasksRepository
 import snd.komelia.offline.user.actions.UserDeleteAction
 import snd.komelia.offline.user.actions.UserKomgaImportAction
+import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.local.LocalArchiveReader
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.offline.local.LocalDevice
@@ -192,6 +193,9 @@ abstract class OfflineModule(
 
     /** fork: makes local books' covers; set by the app (it owns the image decoder) before [initDependencies]. */
     var localCoverMaker: LocalCoverMaker? = null
+
+    /** fork: what opens protected CBRs; set by the app (it has the secrets) before [initDependencies]. */
+    var archivePasswords: ArchivePasswords = ArchivePasswords()
 
     /** fork: the app is on screen (always, on desktop); set by the app before [initDependencies]. */
     var isVisible: Flow<Boolean> = flowOf(true)
@@ -480,7 +484,7 @@ abstract class OfflineModule(
             books = repositories.bookRepository,
             scanner = LocalLibraryScanner(
                 access = localAccess,
-                archives = LocalArchiveReader(),
+                archives = LocalArchiveReader(archivePasswords),
                 // its own instance: the readers' one keeps the open PDF to themselves
                 pdf = createPdfExtractor(),
                 covers = localCoverMaker,
@@ -497,6 +501,7 @@ abstract class OfflineModule(
                 seriesThumbnails = repositories.thumbnailSeriesRepository,
             ),
             libraryDelete = actions.get(),
+            passwords = archivePasswords,
             downloadsDirectory = repositories.offlineSettingsRepository.getDownloadDirectory(),
             events = komgaEvents,
             scope = moduleScope,

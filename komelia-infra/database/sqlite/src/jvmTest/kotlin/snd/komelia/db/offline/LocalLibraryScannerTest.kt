@@ -502,11 +502,11 @@ class LocalLibraryScannerTest {
             repos.mediaRepository.save(media.copy(pages = pages, pageCount = pages.size))
 
             assertEquals(0, scanner.scan(library).booksUpdated, "a scan by itself doesn't look into every file")
-            val asked = scanner.scan(library, readFailedAgain = true)
+            val asked = scanner.scan(library, readAgain = LocalLibraryScanner.ReadAgain.FAILED)
             assertEquals(1 to 1, asked.booksUpdated to asked.booksUnchanged)
             val now = repos.mediaRepository.get(book.id).pages.map { it.fileName }
             assertEquals(listOf("1.png", "2.bmp", "3.png"), now)
-            val later = scanner.scan(library, readFailedAgain = true)
+            val later = scanner.scan(library, readAgain = LocalLibraryScanner.ReadAgain.FAILED)
             assertEquals(0, later.booksUpdated, "and then it is as it should be")
         }
     }

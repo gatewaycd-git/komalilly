@@ -8,6 +8,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -69,8 +70,7 @@ class KomgaAuthenticationState(
         _unconfirmed.value = false
         signInFlow.value = ServerSignIn(serverUrl.value, user)
         currentUserFlow.value = user
-        _allLibraries.value = libraries
-        publishLibraries()
+        updateLibraries(libraries)
         _authenticationState.value = DataState.Loaded
     }
 
@@ -98,8 +98,23 @@ class KomgaAuthenticationState(
         return user to libraries
     }
 
-    fun updateLibraries(libraries: List<KomgaLibrary>) {
+    /** fork: ids of libraries removed since the list was last read, see [knownLibraries]. */
+    private val removed = MutableStateFlow<Set<KomgaLibraryId>>(emptySet())
+
+    fun libraryRemoved(id: KomgaLibraryId) = removed.update { it + id }
+
+    /**
+     * fork: the libraries listed last for the server shown, for while it doesn't answer. Empty when they aren't this
+     * server's (signing in to another one). Holds this device's and the other servers' libraries too.
+     */
+    fun knownLibraries(): List<KomgaLibrary> =
+        if (signInFlow.value?.url != serverUrl.value) emptyList()
+        else _allLibraries.value.filterNot { it.id in removed.value }
+
+    private fun updateLibraries(libraries: List<KomgaLibrary>) {
         _allLibraries.value = libraries
+        // listed again: there after all (only the device's copy of it was removed)
+        removed.update { ids -> ids - libraries.map { it.id }.toSet() }
         publishLibraries()
     }
 

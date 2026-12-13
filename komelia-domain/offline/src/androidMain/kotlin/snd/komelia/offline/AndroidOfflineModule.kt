@@ -40,7 +40,7 @@ class AndroidOfflineModule(
     private val zipExtractor = ZipExtractor()
 
     override fun createDivinaExtractors(): List<DivinaExtractor> {
-        return listOf(DivinaArchiveExtractor(LocalArchiveReader()))
+        return listOf(DivinaArchiveExtractor(LocalArchiveReader(archivePasswords)))
     }
 
     override fun createEpubExtractor(): EpubExtractor {

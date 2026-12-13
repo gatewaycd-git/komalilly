@@ -17,14 +17,22 @@ internal object SolidRars {
     private val folder by lazy { File(System.getProperty("java.io.tmpdir"), "komalilly-solid-cbr") }
     private val books = mutableMapOf<String, SolidRar>()
 
-    fun read(headers: RarHeaders, entry: RarEntry, open: () -> SeekableByteChannel): ByteArray =
-        book(nameOf(headers), headers, open).read(entry)
+    /** [isProtected]: its pages aren't put on disk as they are, see [CacheSeal]. */
+    fun read(headers: RarHeaders, entry: RarEntry, isProtected: Boolean, open: () -> SeekableByteChannel): ByteArray {
+        val name = nameOf(headers) + if (isProtected) "$SEALED${CacheSeal.session}" else ""
+        return book(name, headers, isProtected, open).read(entry)
+    }
 
     @Synchronized
-    private fun book(name: String, headers: RarHeaders, open: () -> SeekableByteChannel): SolidRar {
+    private fun book(
+        name: String,
+        headers: RarHeaders,
+        isProtected: Boolean,
+        open: () -> SeekableByteChannel,
+    ): SolidRar {
         val known = books[name]
         if (known == null) makeRoom()
-        val book = known ?: SolidRar(File(folder, name), headers.entries).also { books[name] = it }
+        val book = known ?: SolidRar(File(folder, name), headers.entries, isProtected).also { books[name] = it }
         // the same file may be at another place now: this one is certainly there
         book.open = open
         return book
@@ -38,7 +46,10 @@ internal object SolidRars {
     }
 
     private fun makeRoom() {
-        val kept = folder.listFiles().orEmpty().sortedByDescending { it.lastModified() }
+        val (useless, usable) = folder.listFiles().orEmpty()
+            .partition { SEALED in it.name && !it.name.endsWith(CacheSeal.session) }
+        useless.forEach { it.deleteRecursively() }
+        val kept = usable.sortedByDescending { it.lastModified() }
         var size = 0L
         kept.forEachIndexed { index, book ->
             size += book.listFiles().orEmpty().sumOf { it.length() }
@@ -50,11 +61,16 @@ internal object SolidRars {
         }
     }
 
+    private const val SEALED = "-sealed-"
     private const val MOST_BOOKS = 3
     private const val MOST_BYTES = 500L * 1024 * 1024
 }
 
-internal class SolidRar(private val folder: File, private val entries: List<RarEntry>) {
+internal class SolidRar(
+    private val folder: File,
+    private val entries: List<RarEntry>,
+    private val isProtected: Boolean = false,
+) {
     private val lock = Object()
     private var trouble: IOException? = null
     private var isFull = false
@@ -74,7 +90,7 @@ internal class SolidRar(private val folder: File, private val entries: List<RarE
             if (!page.exists() && !isFull) throw trouble ?: IOException("The RAR file is damaged")
         }
         return try {
-            page.readBytes()
+            page.readBytes().let { if (isProtected) CacheSeal.open(it) else it }
         } catch (e: IOException) {
             // no room to keep it, or the system cleared the cache just now
             unpackOnly(entry) ?: throw e
@@ -124,7 +140,7 @@ internal class SolidRar(private val folder: File, private val entries: List<RarE
         if (file.exists()) return true
         val part = File(folder, "$index.part")
         return try {
-            part.writeBytes(bytes)
+            part.writeBytes(if (isProtected) CacheSeal.seal(bytes) else bytes)
             part.renameTo(file)
         } catch (_: IOException) {
             part.delete()

@@ -92,12 +92,14 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.offline.OfflineDependencies
 import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.book.KomgaBookId
 import snd.komelia.api.ListOwners
 import snd.komelia.api.LocalRoutingApi
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.offline.local.DecoderCoverMaker
 import snd.komelia.offline.OfflineModule
+import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.OfflineRepositories
 import snd.komelia.offline.user.model.accountOf
 import snd.komelia.onnxruntime.OnnxRuntime
@@ -271,6 +273,10 @@ abstract class AppModule {
             )?.also {
                 it.localCoverMaker = DecoderCoverMaker(imageDecoder)
                 it.isVisible = isVisible
+                it.archivePasswords = ArchivePasswords(
+                    read = { appRepositories.secretsRepository.getSecret(ARCHIVE_PASSWORDS) },
+                    write = { passwords -> appRepositories.secretsRepository.setSecret(ARCHIVE_PASSWORDS, passwords) },
+                )
                 it.dropIdleConnections = ::dropIdleConnections
             }?.initDependencies()
         }
@@ -285,6 +291,7 @@ abstract class AppModule {
             ?.launchIn(initScope)
 
         // fork: local libraries (folders on this device) are read from the device whatever the data source
+        val sharedState = MutableStateFlow<KomgaAuthenticationState?>(null) // made further down, from the api
         val localLookup = offlineRepositories?.let { repos ->
             object : LocalLibraryLookup {
                 override suspend fun localLibraryIds() =
@@ -294,6 +301,14 @@ abstract class AppModule {
                     repos.seriesRepository.find(seriesId)?.libraryId
                 override suspend fun libraryOfBook(bookId: KomgaBookId) = repos.bookRepository.find(bookId)?.libraryId
                 override suspend fun allLibrariesFromDevice() = offlineModule?.komgaCopySync?.hasCopy() == true
+                override suspend fun knownLibraries(): List<KomgaLibrary> {
+                    val state = sharedState.value ?: return emptyList()
+                    // the other servers' and this device's are listed on their own
+                    return state.knownLibraries().filter { library ->
+                        val owner = offlineModule?.itemOwners?.ofLibrary(library.id)
+                        owner == null || owner.url == state.serverUrl.value
+                    }
+                }
             }
         }
 
@@ -397,6 +412,7 @@ abstract class AppModule {
             serverUrl = currentServerUrl,
             signInFlow = signInFlow,
         )
+        sharedState.value = komgaSharedState
 
         // fork (several servers): a server signed in to or logged out of: its libraries come or go
         offlineModule?.savedServers?.all
@@ -503,7 +519,6 @@ abstract class AppModule {
         val komgaEvents = ManagedKomgaEvents(
             komgaApi = komgaApi,
             memoryCache = coil.memoryCache,
-            libraryApi = komgaApi.map { it.libraryApi },
             komgaSharedState = komgaSharedState
         )
 
@@ -782,6 +797,9 @@ abstract class AppModule {
         clientsOf: (serverUrl: String) -> KomgaClientFactory,
     ): OfflineModule?
 }
+
+/** Under this name among the app's secrets. */
+private const val ARCHIVE_PASSWORDS = "cbr-passwords"
 
 /** Where an item's server is, once the offline side is there to tell. */
 private class OwnerUrls {

@@ -13,12 +13,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import snd.komelia.komga.api.KomgaApi
-import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.readlist.KomgaReadListId
@@ -39,7 +37,6 @@ private val logger = KotlinLogging.logger("snd.komelia.ManagedKomgaEvents")
 
 class ManagedKomgaEvents(
     komgaApi: Flow<KomgaApi>,
-    private val libraryApi: Flow<KomgaLibraryApi>,
     private val komgaSharedState: KomgaAuthenticationState,
 
     private val memoryCache: MemoryCache?,
@@ -97,7 +94,11 @@ class ManagedKomgaEvents(
                 is ThumbnailCollectionEvent -> removeCollectionThumbnailCache(event.collectionId)
                 is ThumbnailReadListEvent -> removeReadListThumbnailCache(event.readListId)
 
-                is LibraryEvent -> updateLibraries()
+                is LibraryEvent -> {
+                    if (event is KomgaEvent.LibraryDeleted) komgaSharedState.libraryRemoved(event.libraryId)
+                    // fork: a list that can't be read keeps the one there is (it used to end the app)
+                    manageScope.launch { komgaSharedState.refreshLibraries() }
+                }
 
                 else -> {}
             }
@@ -114,12 +115,6 @@ class ManagedKomgaEvents(
             else -> {}
         }
         broadcastScope.launch { _events.emit(event) }
-    }
-
-    private fun updateLibraries() {
-        manageScope.launch {
-            komgaSharedState.updateLibraries(libraryApi.first().getLibraries())
-        }
     }
 
     private fun removeSeriesThumbnailCache(seriesId: KomgaSeriesId) {

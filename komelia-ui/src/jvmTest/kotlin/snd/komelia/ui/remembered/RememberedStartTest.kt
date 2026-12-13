@@ -13,6 +13,7 @@ import snd.komelia.KomgaAuthenticationState
 import snd.komelia.homefilters.BooksHomeScreenFilter
 import snd.komelia.homefilters.SeriesHomeScreenFilter
 import snd.komelia.komga.api.KomgaLibraryApi
+import snd.komga.client.library.KomgaLibraryId
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.remembered.RememberedHero
 import snd.komelia.remembered.RememberedHome
@@ -227,8 +228,9 @@ class RememberedStartTest {
             else -> error("unexpected ${method.name}")
         }
     }
+    private val serverUrl = MutableStateFlow(home)
     private val auth = KomgaAuthenticationState(
-        MutableStateFlow(userApi), MutableStateFlow(libraryApi), MutableStateFlow(null), MutableStateFlow(home)
+        MutableStateFlow(userApi), MutableStateFlow(libraryApi), MutableStateFlow(null), serverUrl
     )
     private val serverAnswers = MutableStateFlow<Boolean?>(null)
 
@@ -246,6 +248,22 @@ class RememberedStartTest {
         assertFalse(auth.unconfirmed.value)
         assertEquals(listOf("l1", "new"), auth.allLibraries.value.map { it.id.value })
         assertEquals(listOf("l1", "new"), store().server(home)?.libraries?.map { it.id.value })
+    }
+
+    @Test
+    fun `the libraries known are this server's, without those removed since`() = runTest {
+        auth.setRememberedValues(user("ann"), listOf(library("l1"), library("l2")))
+        assertEquals(listOf("l1", "l2"), auth.knownLibraries().map { it.id.value })
+
+        auth.libraryRemoved(KomgaLibraryId("l1"))
+        assertEquals(listOf("l2"), auth.knownLibraries().map { it.id.value })
+
+        // listed again by the server: only the device's copy of it was removed
+        auth.refreshLibraries()
+        assertEquals(listOf("l1", "new"), auth.knownLibraries().map { it.id.value })
+
+        serverUrl.value = "http://another.example"
+        assertEquals(emptyList(), auth.knownLibraries(), "signing in to another server")
     }
 
     @Test

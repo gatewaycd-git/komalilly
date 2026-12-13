@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.api
 
+import kotlinx.coroutines.CancellationException
 import snd.komelia.komga.api.KomgaApi
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaLibraryApi
@@ -47,6 +48,9 @@ interface LocalLibraryLookup {
      * Asked only when there are local libraries and a device API was given.
      */
     suspend fun allLibrariesFromDevice(): Boolean = false
+
+    /** The libraries the server shown had when it last gave its list: what's listed while it doesn't answer. */
+    suspend fun knownLibraries(): List<KomgaLibrary> = emptyList()
 }
 
 /**
@@ -124,6 +128,7 @@ internal class Router(
     private val allOthers = others
     private val others get() = allOthers?.takeIf { it.active }
 
+    suspend fun knownLibraries(): List<KomgaLibrary> = lookup.knownLibraries()
     suspend fun othersLibraries(): List<KomgaLibrary> = others?.libraries().orEmpty()
     suspend fun otherOf(id: KomgaLibraryId): KomgaApi? = others?.ofLibrary(id)
     suspend fun otherOf(id: KomgaSeriesId): KomgaApi? = others?.ofSeries(id)
@@ -500,9 +505,14 @@ private class RoutingLibraryApi(
     override suspend fun getLibraries(): List<KomgaLibrary> {
         val locals = local.getLibraries()
         val localIds = locals.map { it.id }.toSet()
-        // a server that can't be reached doesn't hide this device's libraries
-        val shown = runCatching { current.getLibraries() }
-            .getOrElse { if (locals.isEmpty()) throw it else emptyList() }
+        // a server that can't be reached hides neither this device's libraries nor its own (its downloads are in them)
+        val shown = try {
+            current.getLibraries()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            router.knownLibraries().ifEmpty { if (locals.isEmpty()) throw e else emptyList() }
+        }
         return ((shown + router.othersLibraries()).filterNot { it.id in localIds } + locals).distinctBy { it.id }
     }
 

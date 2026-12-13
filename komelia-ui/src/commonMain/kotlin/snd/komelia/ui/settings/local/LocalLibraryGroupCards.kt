@@ -174,28 +174,24 @@ private fun GroupCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                LookBadge(colour, LibrarySource.Kind.FOLDER.icon)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(group.name, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        pluralStringResource(
-                            Res.plurals.local_libraries_group_count,
-                            group.libraries.size,
-                            group.libraries.size,
-                        ) + " · " + group.place,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    // fork (the user, 6 Dec): a removed server's kept downloads, still in the app's own storage
-                    if (group.goesWithTheApp) Text(
-                        stringResource(Res.string.local_library_in_app_storage),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                tag()
+            CardHead({ LookBadge(colour, LibrarySource.Kind.FOLDER.icon) }, tag) {
+                Text(group.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    pluralStringResource(
+                        Res.plurals.local_libraries_group_count,
+                        group.libraries.size,
+                        group.libraries.size,
+                    ) + " · " + group.place,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            // fork (the user, 6 Dec): a removed server's kept downloads, still in the app's own storage
+            if (group.goesWithTheApp) Text(
+                stringResource(Res.string.local_library_in_app_storage),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             if (unreachable) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

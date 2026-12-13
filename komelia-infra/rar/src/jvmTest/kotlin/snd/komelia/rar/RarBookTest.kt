@@ -12,8 +12,10 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Needs the native library for this computer in build/native; see build.gradle.kts. */
 class RarBookTest {
@@ -55,6 +57,34 @@ class RarBookTest {
         val book = RarBook { unlockRar(BytesChannel(bytes), "lily") }
         assertContentEquals("image 2".toByteArray(), book.read("pages/2.png"))
         assertFailsWith<WrongRarPasswordException> { unlockRar(BytesChannel(bytes), "rose") }
+    }
+
+    @Test
+    fun theRightPasswordIsFoundAmongThoseKnown() {
+        for ((name, password) in UnlockedRarTest.LOCKED) {
+            val open = bytes(name).let { bytes -> { BytesChannel(bytes) } }
+            assertTrue(opensRar(password, open), name)
+            assertFalse(opensRar("rose", open), name)
+            val locked = assertNotNull(rarBookOrNull(listOf("rose", ""), open), name)
+            assertFailsWith<UnreadableRarException>(name) { locked.entries() }
+            val book = assertNotNull(rarBookOrNull(listOf("rose", password), open), name)
+            for (entry in book.entries()) assertEquals(entry.size, book.read(entry.name)?.size?.toLong(), name)
+        }
+    }
+
+    @Test
+    fun aProtectedSolidOneIsNotPutOnDiskAsItIs() {
+        val bytes = bytes("rar5_solid_encrypted.rar")
+        val open = { unlockRar(BytesChannel(bytes), "password") }
+        val entries = RarHeaders.read(open()).entries
+        val folder = folder()
+        val solid = SolidRar(folder, entries, isProtected = true).apply { this.open = open }
+        assertEquals("This is from a.txt", solid.read(entries[0]).decodeToString())
+        while (solid.isUnpacking) Thread.sleep(5)
+        val kept = folder.listFiles().orEmpty()
+        assertEquals(entries.size, kept.size)
+        assertTrue(kept.none { "This is" in it.readText(Charsets.ISO_8859_1) })
+        assertEquals("This is from d.txt", solid.read(entries[3]).decodeToString())
     }
 
     @Test

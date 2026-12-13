@@ -2196,6 +2196,10 @@
     <!-- fork: in place of the reader, for a book that can't be read -->
     <string name="unreadable_book_title">%1$s can’t be opened</string>
     <string name="unreadable_book_needs_password">This comic is protected with a password.</string>
+    <string name="unreadable_book_password">Password</string>
+    <string name="unreadable_book_open">Open</string>
+    <string name="unreadable_book_wrong_password">That isn’t this comic’s password.</string>
+    <string name="unreadable_book_password_kept">It’s remembered on this device, and tried on other protected comics too.</string>
     <string name="unreadable_book_is_a_part">This file is only one part of a comic that was split into several files, so it can’t be opened by itself.</string>
     <string name="unreadable_book_no_pages">There are no pictures in this file.</string>
     <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged.</string>

@@ -1,0 +1,97 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.db.offline
+
+import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
+import snd.komelia.komga.api.model.LocalBookTrouble
+import snd.komelia.offline.book.model.OfflineBook
+import snd.komelia.offline.local.LocalLibraries.AddResult
+import snd.komga.client.book.KomgaMediaStatus
+import java.io.File
+import java.io.IOException
+import kotlin.io.path.createTempDirectory
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** CBR books protected with a password, in a library of this device. The password of these is lily. */
+class ProtectedBooksTest {
+    private val env = OfflineTestEnvironment()
+    private val repos = env.repositories
+    private val local = env.offline.localLibraries!!
+    private val comics: File = createTempDirectory("komalilly-protected").toFile()
+
+    @BeforeTest
+    fun onlyWithTheLibrary() = assumeTrue(
+        "no komelia_rar for this computer",
+        File(System.getProperty("java.library.path")).list().orEmpty().isNotEmpty(),
+    )
+
+    @AfterTest
+    fun cleanup() {
+        env.close()
+        comics.deleteRecursively()
+    }
+
+    private fun protected(name: String) = comics.resolve(name).also { file ->
+        file.parentFile.mkdirs()
+        val sample = assertNotNull(javaClass.getResourceAsStream("/rar/comic_rar5_password.cbr"))
+        file.writeBytes(sample.use { it.readBytes() })
+    }
+
+    private fun books(): List<OfflineBook> = runBlocking {
+        repos.bookRepository.findAllDownloaded().sortedBy { it.name }
+    }
+
+    private fun media(book: OfflineBook) = runBlocking { repos.mediaRepository.get(book.id) }
+
+    private fun added(): List<OfflineBook> = runBlocking {
+        assertIs<AddResult.Added>(local.add(PlatformFile(comics), "Comics"))
+        env.eventually("the books are found") { books().isNotEmpty() && local.scans.value.isEmpty() }
+        books()
+    }
+
+    @Test
+    fun theRightPasswordOpensItAndTheOthersWithIt() = runBlocking {
+        protected("Bone/1.cbr")
+        protected("Saga/1.cbr")
+        val (first, second) = added()
+        assertEquals(LocalBookTrouble.NEEDS_PASSWORD, media(first).comment)
+
+        assertFalse(local.unlock(first.id, "rose"))
+        assertEquals(KomgaMediaStatus.ERROR, media(first).status)
+
+        assertTrue(local.unlock(first.id, "lily"))
+        assertEquals(KomgaMediaStatus.READY, media(first).status)
+        assertEquals(3, media(first).pageCount)
+        assertContentEquals("image 10".toByteArray(), env.offline.komgaApi.bookApi.getPage(first.id, 3))
+        env.eventually("the other one is read too") { media(second).status == KomgaMediaStatus.READY }
+        assertContentEquals("image 1".toByteArray(), env.offline.komgaApi.bookApi.getPage(second.id, 1))
+    }
+
+    @Test
+    fun aBookThatComesLaterOpensByItself() = runBlocking {
+        protected("Bone/1.cbr")
+        assertTrue(local.unlock(added().single().id, "lily"))
+        protected("Bone/2.cbr")
+        local.checkQuietly()
+        assertEquals(listOf(KomgaMediaStatus.READY, KomgaMediaStatus.READY), books().map { media(it).status })
+    }
+
+    @Test
+    fun aFileThatIsGoneIsNoWrongPassword() = runBlocking {
+        val file = protected("Bone/1.cbr")
+        val book = added().single()
+        assertTrue(file.delete())
+        assertFailsWith<IOException> { local.unlock(book.id, "lily") }
+        Unit
+    }
+}

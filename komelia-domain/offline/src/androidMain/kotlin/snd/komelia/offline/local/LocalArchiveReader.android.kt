@@ -11,13 +11,14 @@ import snd.komelia.offline.mediacontainer.SafSeekableReadByteChannel
 import snd.komelia.rar.RarBook
 import snd.komelia.rar.RarTrouble
 import snd.komelia.rar.UnreadableRarException
+import snd.komelia.rar.opensRar
 import snd.komelia.rar.rarBookOrNull
 import java.io.IOException
 import java.nio.channels.SeekableByteChannel
 import java.nio.file.Files
 
 /** Reads files in app storage directly and those in a picked folder through a seekable channel on the content URI. */
-actual class LocalArchiveReader actual constructor() {
+actual class LocalArchiveReader actual constructor(private val passwords: ArchivePasswords) {
 
     actual fun entries(file: PlatformFile): List<ArchiveEntry> {
         rar(file)?.let { return entriesOf(it) }
@@ -28,6 +29,9 @@ actual class LocalArchiveReader actual constructor() {
                 .toList()
         }
     }
+
+    actual fun opensWith(file: PlatformFile, password: String): Boolean =
+        rar(file) == null || opensRar(password) { open(file) }
 
     actual fun read(file: PlatformFile, entryName: String): ByteArray? {
         rar(file)?.let { return it.read(entryName) }
@@ -54,7 +58,7 @@ actual class LocalArchiveReader actual constructor() {
     private fun ZipFile.read(name: String): ByteArray? =
         getEntry(name)?.let { entry -> getInputStream(entry).use { it.readBytes() } }
 
-    private fun rar(file: PlatformFile): RarBook? = rarBookOrNull { open(file) }
+    private fun rar(file: PlatformFile): RarBook? = rarBookOrNull(passwords.known) { open(file) }
 
     private fun zip(file: PlatformFile): ZipFile {
         val channel = open(file)

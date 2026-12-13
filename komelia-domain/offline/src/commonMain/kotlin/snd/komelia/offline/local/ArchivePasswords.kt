@@ -1,0 +1,59 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.offline.local
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
+import kotlin.concurrent.Volatile
+
+private val logger = KotlinLogging.logger { }
+
+/**
+ * The passwords that opened a protected CBR so far, the last one first: each is tried on the next such book. They are
+ * kept where the sign-ins are ([read] and [write]), which can be nowhere; then they last until the app is closed.
+ */
+class ArchivePasswords(
+    private val read: suspend () -> String? = { null },
+    private val write: suspend (String) -> Unit = {},
+) {
+    private val lock = Mutex()
+    private var isLoaded = false
+
+    @Volatile
+    var known: List<String> = emptyList()
+        private set
+
+    /** Once, before the first look at the libraries. What can't be read is asked for again. */
+    suspend fun load() = lock.withLock { loadOnce() }
+
+    suspend fun remember(password: String) = lock.withLock {
+        loadOnce()
+        known = (listOf(password) + known).distinct().take(MOST)
+        try {
+            write(Json.encodeToString(known))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "The password of a CBR can't be kept for the next start" }
+        }
+    }
+
+    private suspend fun loadOnce() {
+        if (isLoaded) return
+        try {
+            val kept = read()?.let { Json.decodeFromString<List<String>>(it) }.orEmpty()
+            known = (known + kept).distinct()
+            isLoaded = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "The passwords of CBRs can't be read" }
+        }
+    }
+
+    private companion object {
+        const val MOST = 50
+    }
+}

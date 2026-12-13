@@ -19,10 +19,14 @@ import snd.komelia.offline.user.model.OfflineUser
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.common.KomgaPageRequest
+import snd.komelia.komga.api.KomgaApi
+import snd.komelia.komga.api.KomgaLibraryApi
+import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.allOfSeries
 import snd.komga.client.series.KomgaSeriesId
 import java.io.File
+import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.createTempDirectory
@@ -150,6 +154,28 @@ class LocalRoutingTest {
         val komga = addKomgaLike()
         val libraries = runBlocking { api.libraryApi.getLibraries() }
         assertEquals(listOf(komga, local), libraries.map { it.id })
+    }
+
+    /** A local library looked through while the server is down used to take the server's libraries off the list. */
+    @Test
+    fun aServerThatDoesNotAnswerKeepsItsLibrariesInTheList() = runBlocking {
+        val local = addLocal()
+        val komga = addKomgaLike()
+        val all = api.libraryApi.getLibraries()
+        var known = all
+        val down = object : KomgaApi by env.offline.komgaApi {
+            override val libraryApi = object : KomgaLibraryApi by env.offline.komgaApi.libraryApi {
+                override suspend fun getLibraries(): List<KomgaLibrary> = throw IOException("refused")
+            }
+        }
+        val remembering = object : LocalLibraryLookup by lookup {
+            override suspend fun knownLibraries() = known
+        }
+        val routed = LocalRoutingApi(down, env.offline.localKomgaApi!!, remembering)
+
+        assertEquals(listOf(komga, local), routed.libraryApi.getLibraries().map { it.id })
+        known = emptyList()
+        assertEquals(listOf(local), routed.libraryApi.getLibraries().map { it.id }, "nothing known of the server")
     }
 
     @Test

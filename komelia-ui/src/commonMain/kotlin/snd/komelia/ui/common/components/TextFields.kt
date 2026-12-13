@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -85,6 +86,8 @@ fun PasswordTextField(
     supportingText: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
     isError: Boolean = false,
+    /** fork: Enter, or the keyboard's own button for being through */
+    onDone: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
@@ -98,7 +101,11 @@ fun PasswordTextField(
         supportingText = supportingText,
         isError = isError,
         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = if (onDone == null) ImeAction.Default else ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = onDone?.let { done -> { done() } }),
         trailingIcon = {
             val image = if (passwordVisible)
                 Icons.Default.Visibility
@@ -113,7 +120,7 @@ fun PasswordTextField(
                 Icon(imageVector = image, description)
             }
         },
-        modifier = modifier.withTextFieldNavigation()
+        modifier = modifier.withTextFieldNavigation(onEnterPress = onDone)
     )
 }
 

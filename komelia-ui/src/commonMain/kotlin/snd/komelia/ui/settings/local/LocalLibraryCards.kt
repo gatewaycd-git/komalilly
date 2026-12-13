@@ -12,7 +12,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -179,6 +181,29 @@ internal fun LocalLibraryCards(
     }
 }
 
+/**
+ * The top of a library's or folder's card: [badge], [text] and [tag] beside each other. The tag goes below on a narrow
+ * card (Settings beside its list on a phone on its side): it left the text a few letters a line.
+ */
+@Composable
+internal fun CardHead(
+    badge: @Composable () -> Unit,
+    tag: @Composable () -> Unit,
+    text: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints {
+        val isNarrow = maxWidth < 300.dp
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                badge()
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp), content = text)
+                if (!isNarrow) tag()
+            }
+            if (isNarrow) tag()
+        }
+    }
+}
+
 @Composable
 private fun LibraryCard(
     library: LocalLibraries.Overview,
@@ -207,33 +232,29 @@ private fun LibraryCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                // fork (several servers, step 1): its own colour
-                LookBadge(colour, LibrarySource.Kind.LOCAL_LIBRARY.icon)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(library.name, style = MaterialTheme.typography.titleMedium)
-                    // fork (6 Dec): a downloaded library added on its own says which server it came from
-                    library.cameFrom?.let { server ->
-                        Text(
-                            stringResource(Res.string.local_library_came_from, server),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+            // fork (several servers, step 1): its own colour
+            CardHead({ LookBadge(colour, LibrarySource.Kind.LOCAL_LIBRARY.icon) }, tag) {
+                Text(library.name, style = MaterialTheme.typography.titleMedium)
+                // fork (6 Dec): a downloaded library added on its own says which server it came from
+                library.cameFrom?.let { server ->
                     Text(
-                        library.place,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    // fork (the user, 6 Dec): a removed server's kept downloads, still in the app's own storage
-                    if (library.goesWithTheApp) Text(
-                        stringResource(Res.string.local_library_in_app_storage),
+                        stringResource(Res.string.local_library_came_from, server),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                tag()
+                Text(
+                    library.place,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            // fork (the user, 6 Dec): a removed server's kept downloads, still in the app's own storage
+            if (library.goesWithTheApp) Text(
+                stringResource(Res.string.local_library_in_app_storage),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             // fork: the icon heads the card and the library is a line under it, as on a server's or folder's card
             if (onShownChange != null) ShownLine(library.name, colour, shown, onShownChange)
             when {
