@@ -1,5 +1,5 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-package snd.komelia.offline.sync
+package snd.komelia.offline.mediacontainer
 
 import kotlin.test.Test
 import kotlin.test.assertFalse

@@ -3,23 +3,54 @@ package snd.komelia.offline.local
 
 import io.github.vinceglb.filekit.PlatformFile
 import org.apache.commons.compress.archivers.zip.ZipFile
+import snd.komelia.rar.RarBook
+import snd.komelia.rar.rarBookOrNull
+import java.io.IOException
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.Files
 
 actual class LocalArchiveReader actual constructor() {
 
-    actual fun entries(file: PlatformFile): List<ArchiveEntry> = open(file).use { zip ->
-        zip.entries.asSequence()
-            .filterNot { it.isDirectory }
-            .map { ArchiveEntry(it.name, it.size.coerceAtLeast(0)) }
-            .toList()
+    actual fun entries(file: PlatformFile): List<ArchiveEntry> {
+        rar(file)?.let { rar -> return rar.entries().map { ArchiveEntry(it.name, it.size) } }
+        return zip(file).use { zip ->
+            zip.entries.asSequence()
+                .filterNot { it.isDirectory }
+                .map { ArchiveEntry(it.name, it.size.coerceAtLeast(0)) }
+                .toList()
+        }
     }
 
-    actual fun read(file: PlatformFile, entryName: String): ByteArray? = open(file).use { zip ->
-        zip.getEntry(entryName)?.let { entry -> zip.getInputStream(entry).use { it.readBytes() } }
+    actual fun read(file: PlatformFile, entryName: String): ByteArray? {
+        rar(file)?.let { return it.read(entryName) }
+        return zip(file).use { zip -> zip.read(entryName) }
     }
 
-    private fun open(file: PlatformFile): ZipFile = ZipFile.builder()
-        .setFile(file.file)
-        .setUseUnicodeExtraFields(true)
-        .setIgnoreLocalFileHeader(true)
-        .get()
+    actual fun readAll(file: PlatformFile, entryNames: Set<String>): Map<String, ByteArray> {
+        rar(file)?.let { return it.readAll(entryNames) }
+        return zip(file).use { zip ->
+            entryNames.mapNotNull { name -> zip.read(name)?.let { name to it } }.toMap()
+        }
+    }
+
+    private fun ZipFile.read(name: String): ByteArray? =
+        getEntry(name)?.let { entry -> getInputStream(entry).use { it.readBytes() } }
+
+    private fun rar(file: PlatformFile): RarBook? = rarBookOrNull { open(file) }
+
+    private fun zip(file: PlatformFile): ZipFile {
+        val channel = open(file)
+        return try {
+            ZipFile.builder()
+                .setSeekableByteChannel(channel)
+                .setUseUnicodeExtraFields(true)
+                .setIgnoreLocalFileHeader(true)
+                .get()
+        } catch (e: IOException) {
+            channel.close()
+            throw e
+        }
+    }
+
+    private fun open(file: PlatformFile): SeekableByteChannel = Files.newByteChannel(file.file.toPath())
 }

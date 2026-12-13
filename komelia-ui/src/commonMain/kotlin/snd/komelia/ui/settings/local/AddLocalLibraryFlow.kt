@@ -1,9 +1,6 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
-import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlinx.coroutines.CancellationException
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -67,9 +64,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add_and_scan
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_add_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_change_folder
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_cbr_only
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_cbr_skipped
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_cbr_skipped_more
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_found
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_found_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_is_downloads
@@ -78,6 +72,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_not_a_folder
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_overlaps
 import io.github.vinceglb.filekit.PlatformFile
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.offline.local.FolderMarkers.Marked
@@ -164,20 +160,6 @@ private fun AddLocalLibrarySheet(
     }
     val downloadFolder = marked as? Marked.Downloads
     val seriesFound = layout?.seriesAsOneLibrary
-    // fork: CBR files a scan will skip; looked for after the layout, so the series count isn't held up by it
-    var cbrLook by remember(folder) { mutableStateOf<LocalLibraries.CbrLook?>(null) }
-    LaunchedEffect(folder) {
-        cbrLook = try {
-            libraries.lookForCbr(folder)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // the note is only a help: without it the sheet works as before
-            logger.warn(e) { "Couldn't look for CBR files in the picked folder" }
-            null
-        }
-    }
-    val cbrOnly = cbrLook?.let { it.complete && !it.readable && it.cbr > 0 } == true
 
     val sheetState = rememberExpandedSheetState()
     ModalBottomSheet(onDismissRequest = onCancel, sheetState = sheetState) {
@@ -245,9 +227,6 @@ private fun AddLocalLibrarySheet(
             markedNote(marked)?.let { Note(Icons.Default.Info, it) }
             if (downloadFolder != null) {
                 // the servers' own notes stand for the series count: each is a folder of libraries
-            } else if (cbrOnly) {
-                val count = cbrLook?.cbr ?: 0
-                Note(Icons.Default.Warning, pluralStringResource(Res.plurals.local_libraries_cbr_only, count, count))
             } else if (asGroup) {
                 val shown = inside.take(4).joinToString(", ")
                 val names = if (inside.size > 4) {
@@ -268,11 +247,6 @@ private fun AddLocalLibrarySheet(
                 } else {
                     Note(Icons.Default.Warning, stringResource(Res.string.local_libraries_none_found))
                 }
-            }
-            cbrLook?.takeIf { !cbrOnly && it.cbr > 0 }?.let { look ->
-                val text = if (look.complete) Res.plurals.local_libraries_cbr_skipped
-                else Res.plurals.local_libraries_cbr_skipped_more
-                Note(Icons.Default.Warning, pluralStringResource(text, look.cbr, look.cbr))
             }
             // fork (the user, 6 Dec): a folder new to the app is told what the app keeps in it; a download folder, or
             // one added before (its .komalilly file says so), already has it

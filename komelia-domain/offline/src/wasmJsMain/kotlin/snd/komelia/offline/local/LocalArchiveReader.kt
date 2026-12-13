@@ -7,4 +7,5 @@ import io.github.vinceglb.filekit.PlatformFile
 actual class LocalArchiveReader actual constructor() {
     actual fun entries(file: PlatformFile): List<ArchiveEntry> = emptyList()
     actual fun read(file: PlatformFile, entryName: String): ByteArray? = null
+    actual fun readAll(file: PlatformFile, entryNames: Set<String>): Map<String, ByteArray> = emptyMap()
 }

@@ -29,6 +29,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import org.junit.Assume.assumeTrue
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -208,6 +209,48 @@ class LocalLibraryScannerTest {
         assertContentEquals("image a.".toByteArray(), cover.thumbnail)
         // the series cover comes from its first book
         assertNotNull(runBlocking { env.offline.komgaApi.seriesApi.getDefaultThumbnail(seriesNamed("Bone").id) })
+    }
+
+    @Test
+    fun cbrBooksAreReadLikeCbz() {
+        assumeTrue(
+            "no komelia_rar for this computer",
+            File(System.getProperty("java.library.path")).list().orEmpty().isNotEmpty(),
+        )
+        val kinds = listOf("rar4", "rar4_solid", "rar5", "rar5_solid")
+        for (kind in kinds) rar("comic_$kind.cbr", root.resolve("Bone/$kind.cbr"))
+        addLibrary()
+        assertEquals(kinds.size, scan().booksAdded)
+
+        for (book in books("Bone")) {
+            val media = runBlocking { repos.mediaRepository.get(book.id) }
+            assertEquals(listOf("pages/1.png", "pages/2.png", "pages/10.png"), media.pages.map { it.fileName })
+            assertEquals("In a RAR", runBlocking { repos.bookMetadataRepository.get(book.id) }.title)
+            val cover = assertNotNull(runBlocking { repos.thumbnailBookRepository.findSelectedByBookId(book.id) })
+            assertContentEquals("image 1".toByteArray(), cover.thumbnail)
+            val page = runBlocking { env.offline.komgaApi.bookApi.getPage(book.id, 3) }
+            assertContentEquals("image 10".toByteArray(), page)
+        }
+    }
+
+    @Test
+    fun aCbrThatCannotBeReadSaysWhy() {
+        rar("comic_rar5_password.cbr", root.resolve("Bone/1.cbr"))
+        rar("rar5_multiarchive.part01.rar", root.resolve("Bone/2.cbr"))
+        addLibrary()
+        assertEquals(2, scan().booksFailed)
+        assertEquals(
+            listOf(
+                "This CBR is protected with a password",
+                "This CBR is only one part of a comic that was split into several files",
+            ),
+            books("Bone").map { runBlocking { repos.mediaRepository.get(it.id) }.comment },
+        )
+    }
+
+    private fun rar(sample: String, file: File) {
+        file.parentFile.mkdirs()
+        file.writeBytes(assertNotNull(javaClass.getResourceAsStream("/rar/$sample"), sample).use { it.readBytes() })
     }
 
     @Test

@@ -7,30 +7,58 @@ import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.context
 import org.apache.commons.compress.archivers.zip.ZipFile
 import snd.komelia.offline.mediacontainer.SafSeekableReadByteChannel
+import snd.komelia.rar.RarBook
+import snd.komelia.rar.rarBookOrNull
+import java.io.IOException
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.Files
 
-/** Reads zips in app storage directly and zips in a picked folder through a seekable channel on the content URI. */
+/** Reads files in app storage directly and those in a picked folder through a seekable channel on the content URI. */
 actual class LocalArchiveReader actual constructor() {
 
-    actual fun entries(file: PlatformFile): List<ArchiveEntry> = open(file).use { zip ->
-        zip.entries.asSequence()
-            .filterNot { it.isDirectory }
-            .map { ArchiveEntry(it.name, it.size.coerceAtLeast(0)) }
-            .toList()
-    }
-
-    actual fun read(file: PlatformFile, entryName: String): ByteArray? = open(file).use { zip ->
-        zip.getEntry(entryName)?.let { entry -> zip.getInputStream(entry).use { it.readBytes() } }
-    }
-
-    private fun open(file: PlatformFile): ZipFile {
-        val builder = ZipFile.builder()
-            .setUseUnicodeExtraFields(true)
-            .setIgnoreLocalFileHeader(true)
-        when (val f = file.androidFile) {
-            is AndroidFile.FileWrapper -> builder.setFile(f.file)
-            is AndroidFile.UriWrapper ->
-                builder.setSeekableByteChannel(SafSeekableReadByteChannel(f.uri, FileKit.context))
+    actual fun entries(file: PlatformFile): List<ArchiveEntry> {
+        rar(file)?.let { rar -> return rar.entries().map { ArchiveEntry(it.name, it.size) } }
+        return zip(file).use { zip ->
+            zip.entries.asSequence()
+                .filterNot { it.isDirectory }
+                .map { ArchiveEntry(it.name, it.size.coerceAtLeast(0)) }
+                .toList()
         }
-        return builder.get()
+    }
+
+    actual fun read(file: PlatformFile, entryName: String): ByteArray? {
+        rar(file)?.let { return it.read(entryName) }
+        return zip(file).use { zip -> zip.read(entryName) }
+    }
+
+    actual fun readAll(file: PlatformFile, entryNames: Set<String>): Map<String, ByteArray> {
+        rar(file)?.let { return it.readAll(entryNames) }
+        return zip(file).use { zip ->
+            entryNames.mapNotNull { name -> zip.read(name)?.let { name to it } }.toMap()
+        }
+    }
+
+    private fun ZipFile.read(name: String): ByteArray? =
+        getEntry(name)?.let { entry -> getInputStream(entry).use { it.readBytes() } }
+
+    private fun rar(file: PlatformFile): RarBook? = rarBookOrNull { open(file) }
+
+    private fun zip(file: PlatformFile): ZipFile {
+        val channel = open(file)
+        return try {
+            ZipFile.builder()
+                .setSeekableByteChannel(channel)
+                .setUseUnicodeExtraFields(true)
+                .setIgnoreLocalFileHeader(true)
+                .get()
+        } catch (e: IOException) {
+            channel.close()
+            throw e
+        }
+    }
+
+    private fun open(file: PlatformFile): SeekableByteChannel = when (val f = file.androidFile) {
+        is AndroidFile.FileWrapper -> Files.newByteChannel(f.file.toPath())
+        is AndroidFile.UriWrapper -> SafSeekableReadByteChannel(f.uri, FileKit.context)
     }
 }

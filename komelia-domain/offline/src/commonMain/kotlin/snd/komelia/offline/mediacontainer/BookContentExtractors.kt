@@ -6,8 +6,6 @@ import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.media.model.OfflineMedia
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.book.MediaProfile
-import snd.komelia.offline.sync.RarNotReadableException
-import snd.komelia.offline.sync.isRarBook
 
 private val logger = KotlinLogging.logger("snd.komelia.offline.mediacontainer.BookContentExtractors")
 
@@ -68,7 +66,7 @@ class BookContentExtractors(
     fun supportsContent(media: OfflineMedia): Boolean {
         if (media.status != KomgaMediaStatus.READY) return false
         return when (media.mediaProfile) {
-            MediaProfile.DIVINA -> media.mediaType != null && divinaExtractors.containsKey(media.mediaType)
+            MediaProfile.DIVINA -> divinaExtractor(media) != null
             MediaProfile.EPUB -> epubExtractor != null
             MediaProfile.PDF -> pdfExtractor != null
             null -> false
@@ -90,10 +88,9 @@ class BookContentExtractors(
         }
     }
 
-    private fun getDivinaExtractorOrThrow(media: OfflineMedia): DivinaExtractor {
-        val type = checkNotNull(media.mediaType) { "Book media type is null" }
-        // fork: a CBR downloaded by an earlier build says so in plain words
-        if (isRarBook(type)) throw RarNotReadableException()
-        return checkNotNull(divinaExtractors[type]) { "Unsupported book file format $type" }
-    }
+    private fun divinaExtractor(media: OfflineMedia): DivinaExtractor? =
+        divinaExtractors[if (isRarBook(media.mediaType)) RAR_MEDIA_TYPE else media.mediaType]
+
+    private fun getDivinaExtractorOrThrow(media: OfflineMedia): DivinaExtractor =
+        checkNotNull(divinaExtractor(media)) { "Unsupported book file format ${media.mediaType}" }
 }

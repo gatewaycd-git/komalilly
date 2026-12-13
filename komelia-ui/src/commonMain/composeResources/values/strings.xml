@@ -1606,19 +1606,6 @@
         <item quantity="one">1 library found: %2$s.</item>
         <item quantity="other">%1$d libraries found: %2$s.</item>
     </plurals>
-    <!-- fork: CBR files a scan skips (CBR support is planned for 1.4.0) -->
-    <plurals name="local_libraries_cbr_skipped">
-        <item quantity="one">1 CBR file found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
-        <item quantity="other">%1$d CBR files found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
-    </plurals>
-    <plurals name="local_libraries_cbr_skipped_more">
-        <item quantity="one">At least 1 CBR file found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
-        <item quantity="other">At least %1$d CBR files found here won't be available: Komalilly can't read CBR (RAR) books yet. Support is planned for a future version.</item>
-    </plurals>
-    <plurals name="local_libraries_cbr_only">
-        <item quantity="one">This library will have no books to read: the only book found is a CBR file, and Komalilly can't read CBR (RAR) books yet. Support is planned for a future version; you can add the library now and it will be read then.</item>
-        <item quantity="other">This library will have no books to read: the only books found are %1$d CBR files, and Komalilly can't read CBR (RAR) books yet. Support is planned for a future version; you can add the library now and it will be read then.</item>
-    </plurals>
     <string name="local_libraries_and_more">%1$s and %2$d more</string>
     <string name="local_libraries_group_desc">Each folder directly inside %1$s becomes a library, and books lying in it directly make one more, named after it. A new folder becomes a library at the next scan, and a library goes when its folder does.</string>
     <plurals name="local_libraries_group_count">
@@ -1667,11 +1654,11 @@
     <string name="local_help_unreach_heading">When a folder can't be reached</string>
     <string name="local_help_unreach">If the memory card or USB drive is taken out, or Android takes back Komalilly's access, the library turns red in Settings. Its books stay listed but can't be opened until the folder is back: put it back and press Rescan. If the folder has moved, press "Choose folder again" and pick its new place. Your libraries keep their names and switches.</string>
     <string name="local_help_files_heading">Supported files</string>
-    <string name="local_help_files_archives">Comics and manga: CBZ and ZIP</string>
+    <string name="local_help_files_archives">Comics and manga: CBZ, ZIP, CBR and RAR</string>
     <string name="local_help_files_pdf">PDF</string>
     <string name="local_help_files_epub">Books: EPUB</string>
     <string name="local_help_files_images">A folder of pictures read as one book: JPG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF and BMP</string>
-    <string name="local_help_files_other">Other files, including CBR, RAR and 7Z, are skipped.</string>
+    <string name="local_help_files_other">Other files, including 7Z, are skipped.</string>
     <string name="local_help_limits_heading">A few things that won't work</string>
     <string name="local_help_limits_downloads">The folder Komalilly keeps its Komga downloads in can't be a local library, because its books would be listed twice.</string>
     <string name="local_help_limits_overlap">A folder that's already part of a local library, or holds one, can't be added again.</string>

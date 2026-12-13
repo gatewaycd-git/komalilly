@@ -13,7 +13,10 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import org.junit.Assume.assumeTrue
 
 class LocalArchiveReaderTest {
     private val temp: File = createTempDirectory("komalilly-archive").toFile()
@@ -40,6 +43,26 @@ class LocalArchiveReaderTest {
         assertEquals(listOf("pages/2.png", "pages/10.png", "ComicInfo.xml"), entries.map { it.name })
         assertContentEquals("ten".toByteArray(), reader.read(PlatformFile(cbz), "pages/10.png"))
         assertNull(reader.read(PlatformFile(cbz), "missing.png"))
+    }
+
+    @Test
+    fun whatIsInTheFileCountsNotItsName() {
+        val library = File(System.getProperty("java.library.path"))
+        assumeTrue("no komelia_rar for this computer", library.list().orEmpty().isNotEmpty())
+        val rarNamedCbz = temp.resolve("rar.cbz")
+        rarNamedCbz.writeBytes(assertNotNull(javaClass.getResourceAsStream("/rar/comic_rar5.cbr")).readBytes())
+        val zipNamedCbr = temp.resolve("zip.cbr")
+        ZipOutputStream(zipNamedCbr.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("pages/2.png"))
+            zip.write("image 2".toByteArray())
+            zip.closeEntry()
+        }
+        val reader = LocalArchiveReader()
+        for (file in listOf(rarNamedCbz, zipNamedCbr).map { PlatformFile(it) }) {
+            assertTrue(ArchiveEntry("pages/2.png", 7) in reader.entries(file))
+            assertContentEquals("image 2".toByteArray(), reader.read(file, "pages/2.png"))
+            assertEquals(setOf("pages/2.png"), reader.readAll(file, setOf("pages/2.png", "missing.png")).keys)
+        }
     }
 
     @Test

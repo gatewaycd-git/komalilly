@@ -52,6 +52,12 @@ automated tests, they are named. These are the changes made leading up to versio
   170 KB and read through the app's own file access. Tests with their sample files, and thousands of damaged ones.
   `unlockRar` opens one that is protected with a password, also with hidden names: it shows the file to both as it would
   be without, decrypting as it is read (AES from Java itself). Nothing decrypted is written to a file.
+  CBR books are now read like CBZ: in local libraries (pages, cover, ComicInfo.xml) and downloaded from Komga, which was
+  refused before (`LocalArchiveReader`, `DivinaArchiveExtractor` in place of the two `DivinaZipExtractor`). What is in
+  the file counts, not its name: many a CBR is a ZIP. `RarBook` reads one page without what comes before it. A solid one
+  must be unpacked from its beginning: that is done once, into the app's cache, with each page there as it comes
+  (`SolidRars`: the last three books, at most 500 MB; made again when the system cleared them, and read without the
+  cache when there is no room). One that can't be read says why: a password, or one part of several.
 - **A folder picked for the downloads is taken also when Settings is left at once** (`OfflineDownloadsState`): the change
   ended with the page, and nothing said so. Changed again during a move, the books go on to the last one
   (`DownloadsMover`); that second move was left out.
@@ -440,23 +446,6 @@ automated tests, they are named. These are the changes made leading up to versio
   nothing as it breathes out, change unseen, and fade in again). At about 35 s it says it can't reach the server, with what to try,
   Try again (starts over), Read downloaded books and Details; the server is still asked meanwhile. With "Remove
   animations" on, the bud stands still.
-- **Adding a local library says when its CBR files won't be available** (`LocalLibraries.lookForCbr`,
-  `LocalNames.isCbr`, `AddLocalLibraryFlow`): a scan skips CBR (RAR) files, which nothing said outside the help
-  page. The add sheet now looks through the picked folder (as deep as books can lie, at most 1,000 folders, after the
-  series count so that isn't held up) and says how many CBR files won't be available and why. When CBRs are all it
-  holds, that note takes the place of "N series found": the library will have no books to read, and it can still be
-  added for when CBR support comes (1.2.0). Only reads folder listings; if the look fails the sheet is as before.
-  Checked on the phone emulator with a CBR-only folder and a mixed one.
-- **CBR books are refused for download, with a plain reason** (`RarBooks`, `BookDownloadService`,
-  `BookContentExtractors`, `DownloadWorker`, `DownloadsTracker`, `DownloadsScreen`, `KeepNextDownloader`,
-  `ViewModelFactory`; tested in `RarBooksTest`, `RefusedRarTextTest`): the app has nothing to read a RAR file with, so a
-  downloaded CBR could never be opened, and it failed with "Unsupported book file format". Every download passes
-  through one place, which now refuses a CBR before anything is fetched. One toast says how many weren't downloaded
-  and that they can be read streamed (a series download refuses them one by one: they make one toast); Downloads
-  shows the same reason without a retry button, and Android gets no tray notification for each. Keep next
-  downloaded skips CBRs like books with no file. A CBR downloaded by an earlier build says so in plain words when
-  opened. Reading CBRs streamed is unchanged (Komga unpacks them). CBR support itself is planned as 1.2.0. Checked on
-  the phone emulator with Komga's RAR4 and RAR5 test archives and a CBZ in one series.
 - **The ッツ EPUB reader keeps the position label off the text** (`TtsuReaderSettings`): its top and bottom margin
   was 0, so on a 7-inch held upright the label ("593 / 2993 19.81%") could sit on the last line. The default is now
   24: paged view pads the text by it, and continuous view turns a page by that much less, so a covered line shows
@@ -1088,7 +1077,7 @@ automated tests, they are named. These are the changes made leading up to versio
   after the library; a folder of images in a series folder is one book; deeper folders are skipped. A small example
   folder tree shows each case. Also: files are never copied, moved or deleted; edits and progress live in series.json
   and a hidden .komalilly folder; supported files (CBZ, ZIP, PDF, EPUB, and image folders: JPG, PNG, WebP, AVIF,
-  HEIC, JPEG XL, TIFF, GIF, BMP), and that CBR, RAR and 7Z are skipped.
+  HEIC, JPEG XL, TIFF, GIF, BMP), and that 7Z is skipped.
 - **Server dropping and coming back, and no server at all**: Home stays at the top when the server comes back
   (the Continue reading card, Keep reading and On deck returned above the top of the screen and looked missing);
   a series page with none of its books downloaded says "None of this series is downloaded to this device"

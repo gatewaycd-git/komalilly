@@ -162,11 +162,8 @@ private fun DownloadRow(
                 }
 
             State.FAILED, State.CANCELLED ->
-                // fork: not for a refused CBR, which can only be refused again
-                if (entry.canRetry) {
-                    IconButton(onClick = { onRetry(entry.bookId) }) {
-                        Icon(Icons.Default.Refresh, stringResource(Res.string.status_try_again))
-                    }
+                IconButton(onClick = { onRetry(entry.bookId) }) {
+                    Icon(Icons.Default.Refresh, stringResource(Res.string.status_try_again))
                 }
 
             State.DONE -> {}

@@ -215,12 +215,6 @@ class LocalLibraries(
         val goesWithTheApp: Boolean = false,
     )
 
-    /**
-     * fork: CBR files in a picked folder, which a scan skips: [readable] tells whether anything else could be a book;
-     * [complete] is false when the look stopped at its limit, so [cbr] is a lower bound and [readable] unknown.
-     */
-    data class CbrLook(val cbr: Int, val readable: Boolean, val complete: Boolean)
-
     /** What a picked folder holds, for the add sheet. */
     data class FolderLayout(
         /** Series when added as one library: its folders, plus one for loose book files. */
@@ -358,42 +352,6 @@ class LocalLibraries(
             looksLikeFolderOfLibraries = folders.isNotEmpty() && libraryLike * 2 > folders.take(LAYOUT_SAMPLE).size,
             folders = folders.size,
         )
-    }
-
-    /**
-     * fork: counts the CBR files a scan would skip, as deep as books can lie (folder of libraries, library, series,
-     * picture-folder book), so the add sheet can say they won't be available. Only lists folders; stops after
-     * [CBR_LOOK_FOLDERS] of them so a very large folder can't keep it busy.
-     */
-    suspend fun lookForCbr(folder: PlatformFile): CbrLook? {
-        val key = access.keyOf(folder) ?: return null
-        var found = CbrLook(cbr = 0, readable = false, complete = true)
-        var listed = 0
-        var level = listOf(key)
-        repeat(CBR_LOOK_DEPTH) {
-            val next = mutableListOf<String>()
-            for (dir in level) {
-                if (listed++ >= CBR_LOOK_FOLDERS) return found.copy(complete = false)
-                found = lookIn(dir, found, next)
-            }
-            level = next
-        }
-        return found
-    }
-
-    private suspend fun lookIn(dir: String, found: CbrLook, folders: MutableList<String>): CbrLook {
-        var cbr = found.cbr
-        var readable = found.readable
-        for (entry in access.list(dir)) {
-            when {
-                LocalNames.isHidden(entry.name) -> Unit
-                entry.isDirectory -> folders += entry.key
-                LocalNames.isCbr(entry.name) -> cbr++
-                LocalNames.bookKind(entry.name) != null || LocalNames.imageMediaType(entry.name) != null ->
-                    readable = true
-            }
-        }
-        return found.copy(cbr = cbr, readable = readable)
     }
 
     /**
@@ -810,9 +768,5 @@ class LocalLibraries(
     private companion object {
         /** Folders looked into when guessing a picked folder's layout. */
         const val LAYOUT_SAMPLE = 6
-
-        /** fork: how deep [lookForCbr] goes and how many folders it lists at most. */
-        const val CBR_LOOK_DEPTH = 4
-        const val CBR_LOOK_FOLDERS = 1000
     }
 }

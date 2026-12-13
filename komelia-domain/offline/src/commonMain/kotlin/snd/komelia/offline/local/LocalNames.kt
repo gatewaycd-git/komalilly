@@ -1,9 +1,12 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.local
 
+import snd.komelia.offline.mediacontainer.RAR_MEDIA_TYPE
+
 /** What a file in a series folder is, judged by its extension. */
 enum class LocalBookKind(val mediaType: String) {
     ZIP("application/zip"),
+    RAR(RAR_MEDIA_TYPE),
     PDF("application/pdf"),
     EPUB("application/epub+zip"),
 
@@ -41,13 +44,11 @@ object LocalNames {
 
     fun bookKind(fileName: String): LocalBookKind? = when (extension(fileName)) {
         "cbz", "zip" -> LocalBookKind.ZIP
+        "cbr", "rar" -> LocalBookKind.RAR
         "pdf" -> LocalBookKind.PDF
         "epub" -> LocalBookKind.EPUB
         else -> null
     }
-
-    /** fork: a CBR (RAR) comic, which no scan reads yet (CBR support is planned); the add sheet counts them. */
-    fun isCbr(fileName: String): Boolean = extension(fileName) in setOf("cbr", "rar")
 
     /** The media type of a page image, or null when the file isn't an image a reader can show. */
     fun imageMediaType(fileName: String): String? = imageTypes[extension(fileName)]

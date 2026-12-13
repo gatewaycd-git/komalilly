@@ -55,6 +55,7 @@ kotlin {
         }
 
         androidMain.dependencies {
+            implementation(projects.komeliaInfra.rar)
             implementation(libs.commons.compress)
             implementation(libs.androidx.documentfile)
             implementation(libs.androidx.workManager)
@@ -66,8 +67,10 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.pdfbox)
             implementation(projects.komeliaInfra.jni)
+            implementation(projects.komeliaInfra.rar)
         }
 
+        jvmTest { resources.srcDir(rootProject.file("komelia-infra/rar/src/jvmTest/resources")) }
         jvmTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
@@ -75,3 +78,9 @@ kotlin {
     }
 }
 
+
+
+// the tests with CBR files need komelia_rar for this computer (see komelia-infra/rar); without it they are left out
+tasks.withType<Test>().configureEach {
+    systemProperty("java.library.path", rootProject.file("komelia-infra/rar/build/native").path)
+}

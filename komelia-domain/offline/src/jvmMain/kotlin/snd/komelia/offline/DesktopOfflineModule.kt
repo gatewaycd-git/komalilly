@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline
 
+import snd.komelia.offline.local.LocalArchiveReader
+import snd.komelia.offline.mediacontainer.DivinaArchiveExtractor
 import snd.komelia.offline.server.ConnectionTimings
 import snd.komelia.offline.server.ServerSignIn
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -9,7 +11,6 @@ import snd.komelia.offline.mediacontainer.DivinaExtractor
 import snd.komelia.offline.mediacontainer.EpubExtractor
 import snd.komelia.offline.mediacontainer.PdfBoxExtractor
 import snd.komelia.offline.mediacontainer.PdfExtractor
-import snd.komelia.offline.mediacontainer.divina.DivinaZipExtractor
 import snd.komelia.offline.mediacontainer.divina.EpubZipExtractor
 import snd.komelia.offline.mediacontainer.divina.ZipExtractor
 import snd.komelia.offline.sync.BookDownloadService
@@ -39,7 +40,7 @@ class DesktopOfflineModule(
     private val zipExtractor = ZipExtractor()
 
     override fun createDivinaExtractors(): List<DivinaExtractor> {
-        return listOf(DivinaZipExtractor(zipExtractor))
+        return listOf(DivinaArchiveExtractor(LocalArchiveReader()))
     }
 
     override fun createEpubExtractor(): EpubExtractor {

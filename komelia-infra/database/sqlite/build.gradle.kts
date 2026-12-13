@@ -58,6 +58,7 @@ kotlin {
             implementation(libs.sqlite.xerial.jdbc)
             implementation(libs.kotlin.logging)
         }
+        jvmTest { resources.srcDir(rootProject.file("komelia-infra/rar/src/jvmTest/resources")) }
         // fork: integration tests of downloads and sync against a real database and a fake Komga server
         jvmTest.dependencies {
             implementation(libs.kotlin.test)
@@ -68,6 +69,11 @@ kotlin {
             implementation(libs.pdfbox) // builds test PDFs for the local library scanner
         }
     }
+}
+
+// fork: the tests with CBR files need komelia_rar for this computer (see komelia-infra/rar); without it they are left out
+tasks.withType<Test>().configureEach {
+    systemProperty("java.library.path", rootProject.file("komelia-infra/rar/build/native").path)
 }
 
 // fork: create() instead of the deprecated "by configurations.creating" delegate (same configuration)

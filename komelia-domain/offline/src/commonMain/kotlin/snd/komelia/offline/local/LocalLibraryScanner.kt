@@ -422,7 +422,7 @@ class LocalLibraryScanner(
      * its size is that of its pictures, so it isn't unchanged then.
      */
     private suspend fun hasOtherPages(book: OfflineBook, candidate: Candidate): Boolean {
-        if (candidate.kind != LocalBookKind.ZIP) return false
+        if (candidate.kind != LocalBookKind.ZIP && candidate.kind != LocalBookKind.RAR) return false
         val known = mediaRepository.find(book.id)?.pageCount ?: return false
         return try {
             pagesIn(archives.entries(access.fileOf(candidate.entry.key))).size != known
@@ -463,7 +463,7 @@ class LocalLibraryScanner(
 
     private suspend fun analyze(bookId: KomgaBookId, candidate: Candidate): Analysis =
         when (candidate.kind) {
-            LocalBookKind.ZIP -> analyzeZip(bookId, candidate.entry)
+            LocalBookKind.ZIP, LocalBookKind.RAR -> analyzeComic(bookId, candidate.entry, candidate.kind)
             LocalBookKind.PDF -> analyzePdf(bookId, candidate.entry)
             LocalBookKind.EPUB -> analyzeEpub(bookId, candidate.entry)
             LocalBookKind.IMAGE_FOLDER -> analyzeFolder(bookId, candidate.images)
@@ -494,24 +494,23 @@ class LocalLibraryScanner(
         .mapNotNull { entry -> LocalNames.imageMediaType(entry.name)?.let { entry to it } }
         .sortedWith(compareBy(NaturalOrder) { it.first.name })
 
-    private suspend fun analyzeZip(bookId: KomgaBookId, file: LocalEntry): Analysis {
+    private suspend fun analyzeComic(bookId: KomgaBookId, file: LocalEntry, kind: LocalBookKind): Analysis {
         val platformFile = access.fileOf(file.key)
         val entries = archives.entries(platformFile)
         val pages = pagesIn(entries)
         if (pages.isEmpty()) {
-            return Analysis(failedMedia(bookId, LocalBookKind.ZIP, "No images in this file"), null, null)
+            return Analysis(failedMedia(bookId, kind, "No images in this file"), null, null)
         }
 
-        val comicInfo = entries.firstOrNull { it.name.equals("ComicInfo.xml", ignoreCase = true) }
-            ?.let { archives.read(platformFile, it.name) }
-            ?.let { runCatching { ComicInfo.parse(it.decodeToString()) }.getOrNull() }
-        val cover = covers?.let { maker ->
-            archives.read(platformFile, pages.first().first.name)?.let { coverOf(maker, it) }
-        }
+        val infoName = entries.firstOrNull { it.name.equals("ComicInfo.xml", ignoreCase = true) }?.name
+        val firstPage = pages.first().first.name
+        val found = archives.readAll(platformFile, setOfNotNull(infoName, firstPage.takeIf { covers != null }))
+        val comicInfo = found[infoName]?.let { runCatching { ComicInfo.parse(it.decodeToString()) }.getOrNull() }
+        val cover = covers?.let { maker -> found[firstPage]?.let { coverOf(maker, it) } }
         val media = OfflineMedia(
             bookId = bookId,
             status = KomgaMediaStatus.READY,
-            mediaType = LocalBookKind.ZIP.mediaType,
+            mediaType = kind.mediaType,
             mediaProfile = MediaProfile.DIVINA,
             comment = "",
             epubDivinaCompatible = false,
