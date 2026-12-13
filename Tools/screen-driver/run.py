@@ -16,7 +16,7 @@ import traceback
 from dataclasses import replace
 from pathlib import Path
 
-from driver import cases, health, inventory, project, steps
+from driver import cases, health, inventory, project, report, steps
 from driver.cases import SECRET
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.history import History, usual
@@ -168,28 +168,35 @@ def get_ready(its, serial, out, stop, options, restart=False):
     """The device, once it answers, has the app, and is quick enough to be tested."""
     alive = (out / 'alive').touch
     health.ready(serial, alive, options['restart'], options['autopilot'])
-    if options['install']: install(serial)
+    may_restart = options['restart'] and serial.startswith('emulator-')
     for once_more in (True, False):
-        if restart and options['restart'] and serial.startswith('emulator-'): health.restart(serial, alive)
-        device = its.app(serial, options['app'] or its.app_id(), str(out), stop, its)
-        device.stay = options['stay']
-        if 'package:' not in device.sh(f'pm path {device.pkg}'): raise Stuck(f'{device.pkg} is not installed on this device')
-        took = []
-        for _ in range(3):
-            began = time.time()
-            device.look()
-            took.append(time.time() - began)
-        if min(took) <= TOO_SLOW: break
-        print(f'    a look at the screen takes {min(took):.0f} s')
-        restart = once_more
+        # before anything else: on a device that jammed nothing else comes to an end
+        if restart and may_restart: health.restart(serial, alive)
+        try:
+            if options['install']: install(serial, alive)
+            options['install'] = False    # not again after a later restart
+            device = its.app(serial, options['app'] or its.app_id(), str(out), stop, its)
+            device.stay = options['stay']
+            if 'package:' not in device.sh(f'pm path {device.pkg}'): raise Stuck(f'{device.pkg} is not installed on this device')
+            took = []
+            for _ in range(3):
+                began = time.time()
+                device.look()
+                took.append(time.time() - began)
+            if min(took) <= TOO_SLOW: break
+            print(f'    a look at the screen takes {min(took):.0f} s')
+        except Stuck as e:
+            if not (once_more and may_restart and re.search('too slow to tell|can not be read', str(e))): raise
+            print(f'    {e}')
+        restart = True
     return device
 
 
-def install(serial):
+def install(serial, alive):
     """Puts the newest version of the app on the device, with the command under "install" in devices.yaml."""
-    try: done = subprocess.run(os.environ['SCREEN_DRIVER_INSTALL'].replace('{serial}', serial), shell=True, capture_output=True, text=True, timeout=200)
-    except subprocess.TimeoutExpired: raise Stuck('the app could not be installed: it took longer than 200 s')
-    if done.returncode: raise Stuck(f'the app could not be installed: {(done.stdout + done.stderr).strip()[-300:]}')
+    done = health.within(os.environ['SCREEN_DRIVER_INSTALL'].replace('{serial}', serial), 200, alive)
+    if not done: raise Stuck('the device was too slow to tell: the app was not installed after 200 s')
+    if done[0]: raise Stuck(f'the app could not be installed: {done[1].strip()[-300:]}')
 
 
 def size(path): return path.stat().st_size if path.exists() else 0
@@ -210,7 +217,7 @@ def build(device):
 
 def trouble_of(device, result):
     """Why a test that didn't pass says nothing of the app: the device's fault. None otherwise."""
-    if any('too slow to tell' in c['why'] for c in result['checks']): return 'the device was too slow'
+    if device.ear.jammed or any('too slow to tell' in c['why'] for c in result['checks']): return 'the device was too slow'
     lost = device.lost()
     if lost: return lost
     return None if health.answers(device.serial) else 'the device did not answer'
@@ -242,7 +249,7 @@ def work(name, start, shared, to_run):
     try:
         its = project.Project(options['project'])
         for job in jobs: mistakes(job.file, its)    # reads them all
-        device = get_ready(its, serial, out, stop, options)
+        device = get_ready(its, serial, out, stop, options, restart=options['jammed'])
         shown = device.look()
         about.update(android=device.sh('getprop ro.build.version.release').strip(), screen=f'{shown.W} x {shown.H}',
                      app=' '.join(re.findall(r'(?:versionName|lastUpdateTime)=(\S+(?: \S+)?)', device.sh(f'dumpsys package {device.pkg}'))[:2] + build(device)))
@@ -266,7 +273,7 @@ def work(name, start, shared, to_run):
         def one(job):
             nonlocal device, rested
             # looked at before it can spoil a test. Not twice in a row: where a restart didn't help another one won't
-            worn = device.worn_out() if options['restart'] and serial.startswith('emulator-') and time.monotonic() - rested > REST else ''
+            worn = device.unfit() if options['restart'] and serial.startswith('emulator-') and time.monotonic() - rested > REST else ''
             if worn:
                 tell('again', why=worn, gave_up=False)
                 device = get_ready(its, serial, out, stop, options, restart=True)
@@ -335,9 +342,11 @@ class Worker:
         self.owed = {}    # test: how many times it still has to
         self.told_owed = {}
 
-    def start(self, jobs=None, install=False):
+    def start(self, jobs=None, install=False, jammed=False):
+        """jammed: it hung before, and an emulator is started again first."""
         self.pipe, end = multiprocessing.Pipe(duplex=False)
-        options = {**self.options, 'install': install or (self.options['install'] and not self.starts)}
+        # the app's version is only known once it was installed, and the device was ready
+        options = {**self.options, 'jammed': jammed, 'install': install or (self.options['install'] and not self.result['app'])}
         start = self.serial, jobs or self.jobs, options, self.starts > 0, dict(self.fixed)
         self.process = multiprocessing.Process(target=work, args=(self.name, start, self.shared, end), daemon=True)
         self.starts += 1
@@ -363,7 +372,7 @@ class Worker:
         once_more = [job for job in self.jobs if job.name in self.owed]
         return [replace(job, first=1, kept={}) for job in double_back + rest + once_more]
 
-    def again(self, why):
+    def again(self, why, jammed=False):
         """Starts it once more, with the test it was in and those after it; gives up the second time."""
         self.process.kill()
         self.process.join(10)
@@ -372,7 +381,7 @@ class Worker:
         jobs, self.hung = self.left_to_do(), self.hung + 1
         if self.hung > 1 or not jobs:
             self.over, self.result['why'] = True, f'{why}; see {Path(self.options["out"], self.name, "log.txt")}'
-        else: self.start(jobs)
+        else: self.start(jobs, jammed=jammed)
         return {'event': 'again', 'at': time.strftime('%H:%M:%S'), 'device': self.name, 'why': why, 'gave_up': self.over}
 
     def more(self, told, next_one):
@@ -477,7 +486,7 @@ def run(jobs, options):
         past = History(out, options['project'])
         todo.write()
         said = set()
-        tell({'event': 'started', 'owes': True, 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'tests': titles,
+        tell({'event': 'started', 'owes': True, 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
               'of': {w.name: [job.name for job in w.jobs] for w in workers},
               'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
               'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project')},
@@ -525,8 +534,8 @@ def run(jobs, options):
             ready = multiprocessing.connection.wait([w.pipe for w in busy], timeout=2)
             for w in busy:
                 if w.pipe in ready: came(w)
-                elif w.hangs(): tell(w.again(f'it gave no sign for {QUIET // 60} minutes'))
-        result, code = finish(out, [{**w.result, 'rechecks': w.owed} for w in workers], todo, options['verbose'])
+                elif w.hangs(): tell(w.again(f'it gave no sign for {QUIET // 60} minutes', jammed=True))
+        result, code = finish(out, [{**w.result, 'rechecks': w.owed} for w in workers], todo, options)
         tell({'event': 'done', 'at': time.strftime('%H:%M:%S'), 'result': result})
     return code
 
@@ -538,23 +547,24 @@ def in_words(p):
     return f"{said}\n    why: {p['why'][:600]}\n    picture: {p['picture']}"
 
 
-def finish(out, devices, todo, verbose):
+def finish(out, devices, todo, options):
     """The results of all devices in one file; the to-do list, and the same last line every time."""
     checks = [c['result'] for d in devices for t in d['tests'] for c in t['checks']]
     failed, stuck = checks.count('FAIL'), checks.count('STUCK')
     whole = bool(checks) and not stuck and all(d['finished'] and not d['rechecks'] for d in devices)
     verdict = 'FAILED' if failed else 'PASSED' if whole else 'STUCK'
     path = out / 'results.json'
-    path.write_text(json.dumps({'result': verdict, 'checks': len(checks), 'failed': failed, 'stuck': stuck, 'to_do': todo.items,
+    path.write_text(json.dumps({'result': verdict, 'checks': len(checks), 'failed': failed, 'stuck': stuck, 'not_connected': options['absent'], 'to_do': todo.items,
                                 'devices': devices}, indent=2, ensure_ascii=False), encoding='utf8')
     for d in devices:
-        if not verbose and not d['why']: continue
+        if not options['verbose'] and not d['why']: continue
         tests = ', '.join(f"{t['name']} {'passed' if t['passed'] else 'stopped' if t['stopped'] else 'did not pass'} "
                           f"({t['seconds']} s)" for t in d['tests'])
         print(f"{d['device']}: {tests or 'nothing'}{'; ' + d['why'] if d['why'] else ''}")
     if todo.items: print('all that was found:')
     for x in todo.items: print(line(x))
-    print(f"DONE {verdict} checks={len(checks)} failed={failed} stuck={stuck} results={path}", flush=True)
+    missing = f" not-connected={','.join(options['absent'])}" if options['absent'] else ''
+    print(f"DONE {verdict} checks={len(checks)} failed={failed} stuck={stuck}{missing} results={path}", flush=True)
     return verdict, {'PASSED': 0, 'FAILED': 1, 'STUCK': 2}[verdict]
 
 
@@ -573,6 +583,14 @@ def excluded(names, folder):
         else: raise SystemExit(f'--exclude-devices: there is no {d}; there are ' + ', '.join(dict.fromkeys([*devices.part('groups'), *devices.part('devices'), *map(devices.name, here)])))
         out.update(serials)
     return out
+
+
+def absent(asked, folder, without=()):
+    """The devices meant by a group or by "all" that aren't connected. They don't stop the others, but a run that passed
+    without them must say so."""
+    here, devices = health.connected(), inventory.Devices(folder)
+    names = [name for d in asked or [] for name in (devices.part('devices') if d == 'all' else devices.inside(d))]
+    return [name for name in dict.fromkeys(names) if not {*devices.serials(name)} & {*here, *without}]
 
 
 def chosen(asked, folder, without=()):
@@ -769,6 +787,9 @@ def main():
     p.add_argument('--recheck-failed', action='store_true', help='after a fix with --install, check again only what had failed, not all that had passed: '
                    'sooner done, but it does not say whether the new app broke something else. For the whole run, or with --fixed')
     p.add_argument('--build', action='store_true', help='first build the app, with the command under "build" in devices.yaml, then --install')
+    p.add_argument('--report-html', action='store_true', help='write a report for people when the run is over: one page, in the folder reports. '
+                   'Without tests: of the last run')
+    p.add_argument('--report-json', action='store_true', help='the same report for programs; both can be given')
     p.add_argument('--from', dest='first', default='1', help='start each test at this step, or "failed": where it failed')
     p.add_argument('--stay', action='store_true', default=os.environ.get('SCREEN_DRIVER_STAY') == '1',
                    help="don't restart the app for each test: look where it is, and go to the start from there")
@@ -793,6 +814,10 @@ def main():
     if a.build: make_app()
     if a.exclude and (a.fixed is not None or a.wait or a.why is not None or a.new or a.brief or a.setup):
         raise SystemExit('--exclude-devices goes with the start of a run, --look or --add')
+    a.reports = [kind for kind, wanted in (('html', a.report_html), ('json', a.report_json)) if wanted]
+    if a.reports and (a.fixed is not None or a.add or a.wait or a.why is not None or a.new or a.brief or a.setup or a.look or a.check):
+        raise SystemExit('--report-html and --report-json go with the start of a run, or by themselves for the last one')
+    if a.reports and not a.tests and not a.again: write_reports(a); return
     if a.fixed is not None: fixed(a); return
     if a.add: add(a); return
     if a.wait: raise SystemExit(cases.wait(a.out))
@@ -804,7 +829,22 @@ def main():
     if a.setup: setup(a); return
     planned = plan(a)
     if not planned: return
-    raise SystemExit(run(*planned))
+    code = run(*planned)
+    write_reports(a)
+    raise SystemExit(code)
+
+
+def write_reports(a):
+    """Those asked for, of the last run in the folder. What goes wrong here doesn't change what the run came to."""
+    if not a.reports: return
+    points = cases.points(a.out)
+    if not points: raise SystemExit('there is no run to report on')
+    folder = points[0].get('options', {}).get('project')
+    try: name = project.Project(folder).said.get('name') or Path(folder).name
+    except (Exception, SystemExit): name = 'The app'    # moved or changed since
+    try:
+        for path in report.write(a.out, name, a.reports): print(f'report: {path}', flush=True)
+    except OSError as e: print(f'the report could not be written: {e}', flush=True)
 
 
 def its_folder(a):
@@ -841,7 +881,10 @@ def plan(a):
     if a.check: print(f'{its.said.get("name") or its.folder.name}: {len(asked)} tests are in order'); return None
     asked.sort(key=Job.alone)    # those that wait for each other: last
 
-    use, devices = chosen(a.device, its.folder, excluded(a.exclude, its.folder)), inventory.Devices(its.folder)
+    without = excluded(a.exclude, its.folder)
+    use, devices = chosen(a.device, its.folder, without), inventory.Devices(its.folder)
+    missing = absent(a.device, its.folder, without)
+    if missing: print(f"not connected, so not tested: {', '.join(missing)}", flush=True)
 
     def on(device, job):
         was = before.get((device, job.name), {})
@@ -861,7 +904,7 @@ def plan(a):
     jobs = [(serial, name, to_do(name)) for name, serial in use.items()]
     jobs = [j for j in jobs if j[2]]
     if not jobs: print('everything passed the last time' if a.again else 'none of these can run on these devices: see devices.yaml, or run.py --setup'); return None
-    return jobs, {'out': a.out, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
+    return jobs, {'out': a.out, 'absent': missing, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
                   'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'verbose': a.verbose, 'project': str(a.project)}
 
 

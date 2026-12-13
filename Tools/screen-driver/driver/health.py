@@ -7,6 +7,7 @@ import re
 import shlex
 import signal
 import subprocess
+import tempfile
 import time
 
 from .droid import ADB, Stuck
@@ -18,9 +19,33 @@ def ask(serial, *command, secs=10):
     except subprocess.TimeoutExpired: return None
 
 
+def within(command, secs, alive):
+    """Runs a command line; (how it ended, what it said), or None when it took longer. What it says goes to a file: a
+    program it started, and that hangs, would keep a pipe open and this waiting long after the time is over."""
+    own = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else {'start_new_session': True}
+    with tempfile.TemporaryFile() as said:
+        p = subprocess.Popen(command, shell=True, stdin=subprocess.DEVNULL, stdout=said, stderr=subprocess.STDOUT, **own)
+        end_at = time.time() + secs
+        while p.poll() is None:
+            alive()
+            if time.time() > end_at: end_all(p.pid); return None
+            time.sleep(.5)
+        said.seek(0)
+        return p.returncode, said.read().decode('utf8', 'replace')
+
+
+def end_all(pid):
+    """Ends a program that within() started, and those it started itself."""
+    try:
+        if os.name == 'nt': subprocess.run(['taskkill', '/F', '/T', '/PID', str(pid)], capture_output=True, timeout=30)
+        else: os.killpg(pid, signal.SIGKILL)
+    except (OSError, subprocess.TimeoutExpired): pass    # it went by itself
+
+
 def answers(serial):
-    """It answers, and not only adb for it: one that is frozen is still listed as connected."""
-    return any('ok' in (ask(serial, 'shell', 'echo ok') or '') for _ in range(2))
+    """It answers, and not only adb for it: one that is frozen is still listed as connected. Android itself is asked: one
+    that jammed still does what needs nothing of it, such as "echo"."""
+    return any('size:' in (ask(serial, 'shell', 'wm size') or '') for _ in range(2))
 
 
 def ready(serial, alive, may_restart=True, autopilot=False):
@@ -30,7 +55,11 @@ def ready(serial, alive, may_restart=True, autopilot=False):
     print('    the device does not answer; it is connected again')
     alive()
     ask(serial, 'reconnect')
-    if wait_for(serial, alive, 20): return
+    end_at = time.time() + 60    # it may only just be starting
+    while time.time() < end_at:
+        alive()
+        if answers(serial): return
+        time.sleep(2)
     if not serial.startswith('emulator-'):
         if autopilot and may_restart: restart_real(serial, alive)
         else: raise Stuck('the device does not answer: unlock it and check its cable or its Wi-Fi')

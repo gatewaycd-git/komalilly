@@ -19,6 +19,9 @@ HERE = Path(__file__).resolve().parent
 OFF = '\033[0m'
 COLOURS = {'green': '\033[32m', 'red': '\033[31m', 'yellow': '\033[33m', 'orange': '\033[38;5;208m', 'grey': '\033[90m', 'bold': '\033[1m',
            'blue': '\033[36m', 'chosen': '\033[30;46m', 'heads': '\033[30;42m'}
+# for the devices' names where their logs run together; not those that mean something: red, orange, yellow, green
+OWN = ('own 1', 'own 2', 'own 3', 'own 4', 'own 5', 'own 6')
+COLOURS |= dict(zip(OWN, (f'\033[38;5;{n}m' for n in (75, 176, 80, 180, 141, 109))))
 MARKS = {'PASS': ('green', '✓'), 'FAIL': ('red', '✗'), 'STUCK': ('orange', '?')}
 MEANS = {'PASS': 'As it should be.', 'FAIL': 'The app did wrong: ', 'STUCK': "The test couldn't get on: "}
 ENDS = {'PASSED': ('green', 'everything passed'), 'FAILED': ('red', 'something failed'), 'STUCK': ('orange', "didn't get to the end")}
@@ -204,6 +207,17 @@ class Run:
         try: return Path(self.out, device, 'log.txt').read_text(encoding='utf8', errors='replace').splitlines()
         except OSError: return []
 
+    def all_logs(self):
+        """The newest lines of every device's log, [(device, line)], in the order they were written."""
+        of = lambda t: sum(int(x) * y for x, y in zip(t.split(':'), (3600, 60, 1)))
+        began, found = of(self.began) if self.began else 0, []
+        for device in self.devices:
+            when = 0    # a line without a time of its own belongs to the one before it
+            for line in self.log(device)[-400:]:
+                if re.match(r'\d\d:\d\d:\d\d ', line): when = (of(line[:8]) - began) % 86400    # also past midnight
+                found.append((when, device, line))
+        return [(device, line) for _, device, line in sorted(found, key=lambda x: x[0])]
+
     def doing(self, device):
         """(the test it is in, what it does now, for how many seconds, how much of all its tests is done: 0 to 1)."""
         mine = {t: self.ends.get((t, device)) for t in self.of(device)}
@@ -246,7 +260,7 @@ def meter(share, wide, *parts):
     return paint('[', 'bold') + out + paint(bar[at:], 'grey') + paint(']', 'bold')
 
 
-HELP = [('1 2 3 4 5', 'show or hide a box: tests, checks, the chosen check, the log, what to do'), ('← →  h l', 'the device: one, or all of them'),
+HELP = [('1 2 3 4 5', 'show or hide a box: tests, checks, the chosen check, the log, what to do'), ('← →  h l', 'the device: one, or all of them; the log goes with it'),
         ('↑ ↓  k j', 'the check; the newest is followed again at the bottom'), ('PgUp PgDn', 'ten at a time'),
         ('Tab', 'the arrows go through the tests, then the to-do list (with why beside it), then the checks again'), ('g G  Home End', 'the first; the newest'), ('f', "only what didn't pass, or everything"), ('[ ]', 'the log, up and down'),
         ('o  Enter', "the chosen check's picture"), ('p  Space', 'hold the screen still; the run goes on'), ('? ', 'this help'), ('q  Esc', 'quit; the run goes on')]
@@ -468,16 +482,19 @@ class View:
         return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{len(items)} done', 'green' if done == len(items) else 'yellow'))
 
     def box_log(self, wide, high):
-        c = self.selected()
-        device = self.chosen() or (c['device'] if c and self.back else next((d for d in self.run.devices if self.run.doing(d)[0]), self.run.devices[0] if self.run.devices else ''))
+        device = self.chosen()
+        lines = [(device, line) for line in self.run.log(device)] if device else self.run.all_logs()
+        names = min(10, max(map(len, self.run.devices), default=0)) + 1
         rows = []
-        for line in self.run.log(device)[-400:] if device else []:
+        for whose, line in lines[-400:]:
             colour = {'PASS': 'green', 'FAIL': 'red', 'STUC': 'yellow'}.get(line[:4]) or ('bold' if line[:2] in ('##', '==') else None)
-            rows += [paint(x, colour) for x in textwrap.wrap(line, wide - 4)]
+            # with all of them together each line says whose it is
+            mine = '' if device else paint(fit(whose, names - 1), OWN[self.run.devices.index(whose) % len(OWN)]) + ' '
+            rows += [mine + paint(x, colour) for x in textwrap.wrap(line, wide - 4 - length(mine))]
         room = high - 2
         self.log_back = max(0, min(self.log_back, len(rows) - room))
         end = len(rows) - self.log_back
-        return box(f'⁴log · {device}', rows[max(0, end - room):end], wide, high, paint('[ ]', 'bold'))
+        return box(f"⁴log · {device or 'all'}", rows[max(0, end - room):end], wide, high, paint('[ ]', 'bold'))
 
     def foot(self, wide):
         keys = [('1-5', 'Boxes'), ('←→', 'Test' if self.within == 'tests' else 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),

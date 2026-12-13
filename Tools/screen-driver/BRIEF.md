@@ -25,6 +25,9 @@ RULES
 - Don't stop a run to start it again: it goes on with everything else while you work.
 - Frozen, slow and lost devices are seen to by the tool. A device that was given up is for a person.
 
+A REPORT, when somebody wants one
+  python run.py --report-html --report-json     of the last run, or given with the start of one; see README, "Reports"
+
 A NEW TEST
 - python run.py --look -d DEVICE prints what is on the screen, in the words a test can use.
 - Put the file in the project's tests, then: python run.py NAME --check, and run it on one device before all.

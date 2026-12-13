@@ -152,6 +152,8 @@ the repository or printed.
 | `--recheck-failed` | after a fix with `--install`, only what had failed is checked again, not all that had passed. Sooner done, but the run then doesn't say whether the new app broke something else. For the whole run, or with `--fixed` |
 | `--build` | builds the app before that, with the command under `build` in `devices.yaml`. `--fixed TEST --build` does it all after a fix; when the build fails, its errors are printed and the run is told nothing. It runs with a low priority; a build tool that works in a process of its own has to be told too (Gradle: `--priority=low`) |
 | `--no-restart` | never restart a device, not even an emulator |
+| `--report-html` | writes a report for people when the run is over: one page that can be handed on (see [Reports](#reports)). Without tests: of the last run |
+| `--report-json` | the same report for programs. Give one of them, both, or neither: then no report is written |
 | `--check` | only check the test files; no device is needed |
 | `--from 7`, `--from failed` | start at that step, with the screen as it is now; or each device where it stopped |
 | `--stay` | don't restart the app for each test (below) |
@@ -162,6 +164,9 @@ the repository or printed.
 | `--out FOLDER` | where results, logs and pictures go, instead of the folder `out` here |
 
 `-d` takes the names and groups in [`devices.yaml`](#your-devices), or serials. `-d all` is every device that is connected.
+A device that is in the file but not connected: asked for by its name, nothing is run and that is said. As one of a group or of
+`all` it doesn't stop the others; the run says first `not connected, so not tested: tcl`, again in its last line
+(`not-connected=tcl`), and the reports have it too.
 `-x` (`--exclude-devices`) takes the same names and leaves those out of this one run, with nothing to change in the file.
 
 All devices start together, each in a process of its own. A test that doesn't pass holds nothing up: the device goes on
@@ -188,6 +193,12 @@ as long, and what should pass fails. Before each test the driver closes the app 
 not, it is started again first. When four looks at the screen in a row take over 4 s each, the test goes no further: that says
 nothing of the app, so the device is started again and does the test once more. `--no-restart` turns both off; a real device
 isn't restarted for this.
+
+**"… isn't responding".** Android's window about an app that hangs or keeps stopping lies over everything and takes the taps
+meant for the app. The driver knows it in every language, and who it is about. Another app's is closed, and the test goes
+on; the fourth one in a test means that the device can't keep up. The tested app's own is a `FAIL`. Android's own (`Process
+system`, the system bars) means that the device jammed: it is started again and does the test once more. A command that the
+device never answers counts as that too. After a jam the restart comes first, before anything is installed or looked at.
 
 **Late steps.** The driver remembers how long each step mostly takes. One that takes over twice that, and 10 s more, is looked
 into while it is going on (after 30 s where it isn't known yet, and every 30 s from then): when the app has crashed or is gone
@@ -279,8 +290,8 @@ It works like `top` and its relatives: one screen with everything, and every key
 │ missing-file    ✓ passed   ✓ passed          ││ moved-files step 12 · phone, Android 16    │
 │ moved-files     … running  ✓ passed          ││ o picture: moved-files-12-the-moved-...png │
 ╰──────────────────────────────────────────────╯╰────────────────────────────────────────────╯
-╭─ ²checks ─────────────────────────── newest ─╮╭─ ⁴log · phone ───────────────────── [ ] ───╮
-│ TIME      DEVICE     CHECK                   ││ 10:36:35 1. add local library: ...         │
+╭─ ²checks ─────────────────────────── newest ─╮╭─ ⁴log · all ─────────────────────── [ ] ───╮
+│ TIME      DEVICE     CHECK                   ││ phone    10:36:35 1. add local library: ...│
 ╰──────────────────────────────────────────────╯╰────────────────────────────────────────────╯
 ╭─ ⁵to do ───────────────────────────────────────────────────────────────────────── 1/2 done ─╮
 │ [✗] android8: the moved book kept its reading place (moved-files 12) → correct the app or t… │
@@ -296,7 +307,7 @@ they passed after a fix. `✗` and `?` count what is still open, `✓` every che
 | Key | |
 | --- | --- |
 | `1` to `5` | show or hide a box: tests, checks, the chosen check, the log, the to-do list |
-| `←` `→` or `h` `l` | one device, or all of them |
+| `←` `→` or `h` `l` | one device, or all of them. The log goes with it: that device's, or all of them run together as it happens, each line with its device's name |
 | `↑` `↓` or `k` `j`, `PgUp` `PgDn` | choose a check: the box beside it says why, and has its picture |
 | `Tab` | the arrows go through the tests, all of them, also where the box is too small; again: through the to-do list, with why and the picture in the box of the chosen check; again: back to the checks |
 | `g`, `G` | the first check; the newest, which is followed from then on |
@@ -514,7 +525,7 @@ In the folder `out`:
   only this device, comes and goes, or never passed yet. It only says where to look first. A step that took three times
   as long as it mostly does, and 20 seconds more at least, is told as `slow on …`; no test fails by it.
 - **`todo.json`**: the to-do list, with why and the last picture of each.
-- **`results.json`**: the whole run at its end:
+- **`results.json`**: the whole run at its end (the tool itself goes on from it; a report to keep is better made with `--report-json`):
   ```json
   {
     "result": "FAILED", "checks": 43, "failed": 1, "stuck": 0, "to_do": [ ... ],
@@ -536,6 +547,38 @@ In the folder `out`:
   `finished` is false when a device didn't get to the end, and `why` says what went wrong; `stopped` is a test that
   was cut off by `--fast`; `step` is where `--from failed` goes on; `kept` is what `save as` kept.
 - **A folder for each device** with the pictures and `log.txt`, every step with its time.
+- **`reports`**: the reports that were asked for. The next run clears away the rest, these stay.
+
+### Reports
+
+`--report-html` and `--report-json` write `out/reports/DATE_TIME.html` and `.json` when the run is over; by themselves
+(`python run.py --report-html`) they do so for the last run, or the one that is going on. A run that was cut off has a report as well. Both
+say the same:
+
+- what it came to, when, and how many tests (one for each device) and checks passed, failed, got stuck, didn't finish or were not run
+- what didn't pass: why, and in the page also the picture, the steps, the screen's words and the app's log
+- each test on each device, with its time and how many tries it took; only the last try counts
+- the devices, with Android version, screen and version of the app, and those that weren't connected. No serial numbers
+- what was wrong with the devices, and what the tool did about it
+
+The page is a single file, with its pictures in it. They show the app as it was, with whatever is in it: look before
+handing one on. In the JSON `format` is 1; it goes up when something in it is renamed or removed:
+
+```json
+{
+  "format": 1, "app": "Komalilly", "result": "FAILED", "began": "2026-12-12T16:52:05", "ended": "2026-12-12T17:03:14", "seconds": 669,
+  "tests": { "all": 20, "passed": 19, "failed": 1, "stuck": 0, "not_finished": 0, "not_run": 0 },
+  "checks": { "all": 120, "passed": 119, "failed": 1, "stuck": 0 },
+  "devices": [ { "name": "phone", "android": "16", "screen": "1080 x 2400", "app": "...", "connected": true, "finished": true, "why": "" } ],
+  "results": [
+    { "name": "missing-downloads", "title": "Downloaded books deleted with another app",
+      "devices": { "phone": { "result": "passed", "tries": 1, "seconds": 225, "checks": [ { "step": 7, "check": "...", "result": "PASS", "why": "", "picture": "..." } ] } } }
+  ],
+  "trouble": [ { "at": "16:54:16", "device": "tablet", "what": "the device was too slow", "done": "started again" } ]
+}
+```
+
+`result` is `PASSED`, `FAILED`, `STUCK`, `CUT OFF` or `RUNNING`.
 
 ## When something hangs or ends
 
@@ -544,9 +587,10 @@ The tool looks after its devices before and during a run (`driver/health.py`):
 | What is wrong | What it does |
 | --- | --- |
 | a device doesn't answer | connects it again; an emulator that still doesn't answer is ended and started with the same command |
+| Android itself hangs ("Process system isn't responding"), or a command has no answer | starts an emulator again, before anything else |
 | an emulator is so slow that a look at the screen takes over four seconds | starts it again; this happens to emulators that run for many hours |
 | either of these during a test | the same, and then the test once more: what came of it says nothing about the app |
-| a device's process gives no sign for four minutes, or ends by itself | starts it again, with the test it was in and those after it. The second time the device is given up, and the others go on |
+| a device's process gives no sign for four minutes, or ends by itself | starts it again, with the test it was in and those after it; after four minutes without a sign an emulator is started again first. The second time the device is given up, and the others go on |
 
 What is on an emulator stays. A real device is only connected again, unless the run has `--autopilot`: then it is
 restarted as well, if it is on a cable (over Wi-Fi it would not come back). One with a PIN needs somebody to type it
@@ -573,6 +617,7 @@ after that; it is given up, and the others go on.
 | `driver/steps.py` | the steps |
 | `driver/project.py`, `lists.py`, `valid.py` | read the project, the lists and the tests, and find what is wrong with them |
 | `driver/health.py`, `remedies.py`, `cases.py` | look after the devices; keep the to-do list; tell all about what didn't pass |
+| `driver/report.py` | the reports |
 | `projects/` | one folder for each app |
 
 When the driver meets a screen it doesn't know, or a step changes nothing three times, it stops with a picture. It

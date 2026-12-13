@@ -17,7 +17,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .ear import Ear
+from .ear import SYSTEM, Ear
 
 
 def find_adb():
@@ -122,6 +122,10 @@ class Screen:
         if not self.W: self.W, self.H = (max((n.box[k] for n in everything), default=0) for k in (2, 3))
         self.wide = self.W > self.H
         apps = [w for w in windows if w.pkg != 'com.android.systemui' and 'inputmethod' not in w.pkg] or windows
+        # Android's own window over everything: an app "isn't responding", or "keeps stopping". Known by the names of its
+        # buttons, which are the same in every language
+        self.hung = {n.a.get('resource-id', '')[11:]: n for n in everything if n.a.get('resource-id', '').startswith('android:id/')}
+        if not any(name.startswith('aerr_') for name in self.hung): self.hung = {}
         # a bar over the app, such as a tablet's taskbar, isn't what is in front
         front = max(apps, key=lambda w: (w.h, w.w), default=None)
         apps = [w for w in apps if w.pkg in (front.pkg, *PICKERS) or w.h > self.H / 4]
@@ -185,8 +189,9 @@ class Dev:
 
     def hear(self):
         """Ends the step as soon as the log says that nothing more can come of it."""
-        if self.ear.crashed: why = f'the app crashed or hangs: {self.ear.crashed[0]}'
-        elif self.ear.jammed: why = f'the device was too slow to tell, it jammed: {self.ear.jammed}'
+        # this first: where Android hangs every app hangs with it, which says nothing of this one
+        if self.ear.jammed: why = f'the device was too slow to tell, it jammed: {self.ear.jammed}'
+        elif self.ear.crashed: why = f'the app crashed or hangs: {self.ear.crashed[0]}'
         elif self.ear.ended and self.meant_to_run:
             said, self.ear.ended = self.ear.ended, ''
             self.in_steps = False    # not again from in here
@@ -235,8 +240,15 @@ class Dev:
     def adb(self, *a, timeout=90, raw=False):
         if self.halt and self.halt.is_set(): raise Halted()
         self.alive()
-        r = subprocess.run([ADB, '-s', self.serial, *a], capture_output=True, timeout=timeout).stdout
+        # after one command without an answer the next ones aren't waited for that long
+        try: r = subprocess.run([ADB, '-s', self.serial, *a], capture_output=True, timeout=min(timeout, 10) if self.mute else timeout).stdout
+        except subprocess.TimeoutExpired:
+            self.mute = True
+            raise Stuck(f'the device was too slow to tell: no answer to "{" ".join(a)[:60]}" in {timeout} s')
+        self.mute = False
         return r if raw else r.decode('utf8', 'replace')
+
+    mute = False    # the last command had no answer
 
     def sh(self, c, **k): return self.adb('shell', c, **k)
 
@@ -312,6 +324,12 @@ class Dev:
         spent = [b - a for a, b in zip(*said)]
         return 1 - (spent[3] + spent[4]) / max(1, sum(spent))    # idle, and waiting for the disk
 
+    def unfit(self):
+        """Why it should be started again before the next test, or ''."""
+        if self.ear.jammed: return f'the device jammed: {self.ear.jammed}'
+        try: return self.worn_out()
+        except Stuck as e: return str(e)
+
     def worn_out(self):
         """Why a device with no app to run is still at work, or ''. An emulator can wear out after some hours: its own
         services take the whole processor, everything takes ten times as long, and tests fail that should pass."""
@@ -330,6 +348,9 @@ class Dev:
         """The screen now. A device that takes long for several in a row isn't asked on until the test's end."""
         began = time.time()
         shown = self.read_screen()
+        while shown.hung:
+            self.not_responding(shown)
+            shown = self.read_screen()
         self.slow = self.slow + 1 if time.time() - began > TOO_SLOW else 0
         if self.slow >= SLOW_LOOKS:
             self.slow = 0
@@ -337,6 +358,25 @@ class Dev:
         return shown
 
     slow = 0    # how many looks in a row took long
+    closed = 0    # how many windows of other apps that hang were closed since the test began
+
+    def not_responding(self, s):
+        """A window says that something isn't responding, or keeps stopping. It lies over the app, and takes the taps
+        meant for it. Another app's is closed. The test app's own is a crash; Android's own means that the device jammed."""
+        title = s.hung['alertTitle'].label if 'alertTitle' in s.hung else 'a window says that something is not responding'
+        whose = re.findall(r'Application (?:Not Responding|Error): ([\w.]+)', self.sh('dumpsys window windows', timeout=20))
+        print(f"    {title} ({', '.join(dict.fromkeys(whose)) or 'it is not known which'})")
+        if self.pkg in whose and not self.ear.jammed:
+            self.ear.crashed.append(title)
+            raise Stuck(f'the app crashed or hangs: {title}')
+        self.closed += 1
+        button = s.hung.get('aerr_close') or s.hung.get('aerr_wait') or s.hung.get('aerr_restart')
+        # several of them: it isn't those apps, the device can't keep up
+        if not whose or self.closed > 3 or not button or any(re.fullmatch(SYSTEM, w) for w in whose):
+            self.ear.jammed = self.ear.jammed or title
+            raise Stuck(f'the device was too slow to tell, it jammed: {title}')
+        self.touch(button.x, button.y)
+        time.sleep(1)
 
     def read_screen(self):
         """uiautomator2 keeps Android's reader running on the device and answers many times faster
@@ -513,6 +553,7 @@ class Dev:
         # some devices refuse that and keep what earlier tests left there: nothing from before this moment is read
         self.since = self.sh("date +'%m-%d %H:%M:%S.000'").strip()
         self.ear.clear()
+        self.closed = 0
         self.in_steps = True
         self.boot = self.boot_id()
 
@@ -522,7 +563,8 @@ class Dev:
 
     def lost(self):
         """Whether the device went away or started anew during the test: what is seen then says nothing of the app."""
-        now = self.boot_id() if self.boot else ''
+        try: now = self.boot_id() if self.boot else ''
+        except Stuck as e: return str(e)
         if now == self.boot: return ''
         return 'the device was restarted during the test' if now else 'the device does not answer'
 
@@ -539,7 +581,8 @@ class Dev:
         why = lost or why + ('' if result == 'PASS' else self.complaints())
         step, test = (self.test.at, self.test.name) if self.test else (0, 'check')
         words = re.sub(r'\W+', '-', name)[:50].strip('-')
-        picture = picture or self.shot(f"{re.sub(r'[^-.A-Za-z0-9]+', '-', test).strip('-')}-{step:02}-{'' if result == 'PASS' else result + '-'}{words}")
+        try: picture = picture or self.shot(f"{re.sub(r'[^-.A-Za-z0-9]+', '-', test).strip('-')}-{step:02}-{'' if result == 'PASS' else result + '-'}{words}")
+        except Stuck: picture = ''    # it doesn't even answer to that
         check = {'step': step, 'check': name, 'result': result, 'why': why, 'picture': picture}
         self.checks.append(check)
         print(f'{result} {name}' + (f': {why}' if why else ''))
@@ -548,5 +591,6 @@ class Dev:
     def crashes(self):
         """What the device's log says of the app crashing, hanging, or ending in native code, since the test began."""
         app = re.escape(self.pkg)
-        found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d', '-T', self.since))
+        try: found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d', '-T', self.since))
+        except Stuck: found = []
         return found or list(self.ear.crashed)    # the device's own log is short: a busy one has pushed it out

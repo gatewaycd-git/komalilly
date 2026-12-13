@@ -35,6 +35,7 @@ def running(out, told):
 
 def keep(device, check):
     """Writes down what is gone a moment later, beside the picture. It must never make things worse."""
+    if not check['picture']: return    # the device answers nothing at all
     def part(what, get):
         try: return [what, *(f'  {x}' for x in get())]
         except Exception as e: return [what, f'  not known: {type(e).__name__}: {e}'[:200]]
@@ -138,5 +139,6 @@ def wait(out, for_start=600):
         else: print(case(out, p['test'], p['check']) + '\n')
     if end is None: return 1
     left = [remedies.line(x) for x in remedies.read(out)]
-    print('\n'.join([*left, f'the run is over: {end}']))
+    absent = ', '.join((points(out) or [{}])[0].get('absent', []))
+    print('\n'.join([*left, f'the run is over: {end}' + (f'; not connected, so not tested: {absent}' if absent else '')]))
     return 0 if end == 'PASSED' else 1

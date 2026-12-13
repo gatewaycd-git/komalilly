@@ -50,6 +50,9 @@ automated tests, they are named. These are the changes made leading up to versio
   what must never run where; `run.py --setup` makes the file and says what is missing. A test says what it needs, and a
   device that doesn't have that leaves it out. A project can put a `devices.yaml` of its own on top; `--exclude-devices`
   leaves a device out of one run.
+  Android's "… isn't responding" window is seen to, and an emulator that jammed is started again before anything else is
+  tried on it. A run says which of its devices weren't connected. `--report-html` and `--report-json` write a report.
+  With all devices chosen, `watch-out.py` shows their logs run together.
 - **Reading an older downloaded copy no longer confuses the server** (`placeForServer`, `LocalFirstBookApi`,
   `SyncReadProgressAction`; tests in `ReadProgressSyncTest`). With a shorter file on the server, the copy's page 3 of 8
   marked a book of 3 pages as read, and pages after it were refused; progress made offline was refused too, and kept the
