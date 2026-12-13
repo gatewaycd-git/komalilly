@@ -33,15 +33,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_cancelled
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_clear_finished
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_done
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_empty
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_failed
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_interrupted
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_section_active
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_section_finished
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_waiting
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_try_again
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.settings.SettingsScreenContainer
@@ -134,7 +137,11 @@ private fun DownloadRow(
                     } else LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
 
-                State.WAITING -> Status(stringResource(Res.string.downloads_waiting))
+                State.WAITING -> Status(
+                    stringResource(
+                        if (entry.interrupted) Res.string.downloads_interrupted else Res.string.downloads_waiting
+                    )
+                )
                 State.FAILED -> Status(
                     stringResource(Res.string.downloads_failed, entry.error ?: ""),
                     error = true,
@@ -150,12 +157,16 @@ private fun DownloadRow(
         Spacer(Modifier.padding(4.dp))
         when (entry.state) {
             State.DOWNLOADING, State.WAITING ->
-                IconButton(onClick = { onCancel(entry.bookId) }) { Icon(Icons.Default.Cancel, null) }
+                IconButton(onClick = { onCancel(entry.bookId) }) {
+                    Icon(Icons.Default.Cancel, stringResource(Res.string.dialog_cancel))
+                }
 
             State.FAILED, State.CANCELLED ->
                 // fork: not for a refused CBR, which can only be refused again
                 if (entry.canRetry) {
-                    IconButton(onClick = { onRetry(entry.bookId) }) { Icon(Icons.Default.Refresh, null) }
+                    IconButton(onClick = { onRetry(entry.bookId) }) {
+                        Icon(Icons.Default.Refresh, stringResource(Res.string.status_try_again))
+                    }
                 }
 
             State.DONE -> {}

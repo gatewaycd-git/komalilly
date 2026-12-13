@@ -77,7 +77,9 @@ class KeepNextDownloader(
 
     init {
         downloadEvents.onEach { event ->
-            if (event is DownloadEvent.BookDownloadCompleted || event is DownloadEvent.BookDownloadError) {
+            // one that tries again by itself is still on its way
+            val failed = event is DownloadEvent.BookDownloadError && !event.willRetry
+            if (event is DownloadEvent.BookDownloadCompleted || failed) {
                 mutex.withLock { requested.remove(event.bookId) }
             }
         }.launchIn(scope)

@@ -93,7 +93,9 @@ class DownloadWorker(
 
         try {
             downloadService.downloadBook(bookId)
-                .onEach { sharedEvents.emit(it) }
+                .onEach {
+                    sharedEvents.emit(if (it is BookDownloadError) it.copy(willRetry = shouldRetry(it.error)) else it)
+                }
                 .conflate()
                 .collect {
                     when (it) {
@@ -125,7 +127,7 @@ class DownloadWorker(
         } catch (e: Throwable) {
             logger.catching(e)
             lastError = e
-            sharedEvents.emit(BookDownloadError(bookId = bookId, error = e))
+            sharedEvents.emit(BookDownloadError(bookId = bookId, error = e, willRetry = shouldRetry(e)))
             currentCoroutineContext().ensureActive()
         } finally {
             if (isSuccess.get()) {

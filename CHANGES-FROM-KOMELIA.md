@@ -56,6 +56,12 @@ automated tests, they are named. These are the changes made leading up to versio
   Tests started while a run is going on join it, with devices of their own if need be, and can be taken out again. New
   kinds of steps are plugged in as modules (`modules`); one that is broken only costs the tests that use it. A test can take away and give
   back a memory card, the line to the server (cut, slow or silent) and Wi-Fi.
+- **A download that is broken off isn't called failed** (`DownloadWorker`, `DownloadsTracker`, `DownloadsScreen`,
+  `PlainErrors`). When the connection breaks, the book stays under "Downloading and waiting" in Downloads, with
+  "Interrupted · tries again by itself"; only one that isn't tried any more is listed as failed. Notices, dialogs and the
+  download log say "Can't reach the server" without speaking of a page. The buttons to cancel a download and to try it
+  again have names for screen readers. A refused sign-in says that the username or password isn't right
+  instead of "Invalid credentials".
 - **Reading an older downloaded copy no longer confuses the server** (`placeForServer`, `LocalFirstBookApi`,
   `SyncReadProgressAction`; tests in `ReadProgressSyncTest`). With a shorter file on the server, the copy's page 3 of 8
   marked a book of 3 pages as read, and pages after it were refused; progress made offline was refused too, and kept the

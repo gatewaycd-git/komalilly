@@ -44,6 +44,8 @@ data class DownloadEntry(
     val seriesId: KomgaSeriesId? = null,
     /** fork: false when trying again can only fail the same way (a CBR book): no retry button */
     val canRetry: Boolean = true,
+    /** fork: waiting because it was interrupted; it tries again by itself */
+    val interrupted: Boolean = false,
 ) {
     enum class State { WAITING, DOWNLOADING, FAILED, CANCELLED, DONE }
 }
@@ -163,22 +165,29 @@ class DownloadsTracker(
                 )
             )
 
-            is DownloadEvent.BookDownloadError -> {
-                if (event.error is RarDownloadRefusedException) toastRefusedRar()
-                val title = event.book?.metadata?.title ?: entriesMap.value[event.bookId]?.title ?: event.bookId.value
-                val cancelled = event.error is CancellationException
-                put(
-                    event.bookId,
-                    DownloadEntry(
-                        bookId = event.bookId,
-                        title = title,
-                        state = if (cancelled) DownloadEntry.State.CANCELLED else DownloadEntry.State.FAILED,
-                        error = if (cancelled) null else plainErrorText(event.error),
-                        canRetry = event.error !is RarDownloadRefusedException,
-                    )
-                )
-            }
+            is DownloadEvent.BookDownloadError -> onError(event)
         }
+    }
+
+    private suspend fun onError(event: DownloadEvent.BookDownloadError) {
+        if (event.error is RarDownloadRefusedException) toastRefusedRar()
+        val title = event.book?.metadata?.title ?: entriesMap.value[event.bookId]?.title ?: event.bookId.value
+        val cancelled = event.error is CancellationException
+        put(
+            event.bookId,
+            DownloadEntry(
+                bookId = event.bookId,
+                title = title,
+                state = when {
+                    cancelled -> DownloadEntry.State.CANCELLED
+                    event.willRetry -> DownloadEntry.State.WAITING
+                    else -> DownloadEntry.State.FAILED
+                },
+                error = if (cancelled || event.willRetry) null else plainErrorText(event.error),
+                interrupted = event.willRetry && !cancelled,
+                canRetry = event.error !is RarDownloadRefusedException,
+            )
+        )
     }
 
     private fun put(bookId: KomgaBookId, entry: DownloadEntry) {

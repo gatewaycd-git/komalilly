@@ -6,6 +6,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_out_of_me
 import androidx.compose.runtime.Composable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_bad_address
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_no_answer
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_not_allowed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_not_found
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_plain_unknown
@@ -39,6 +40,10 @@ private fun wordsFor(kind: ErrorKind): StringResource? = when (kind) {
     ErrorKind.OWN_WORDS -> null
 }
 
+/** [wordsFor] where no page is meant: a download, a notice, a dialog. */
+private fun wordsOffPage(kind: ErrorKind): StringResource? =
+    if (kind == ErrorKind.NO_ANSWER) Res.string.error_no_answer else wordsFor(kind)
+
 @Composable
 fun plainError(e: Throwable): String {
     val kind = errorKind(e)
@@ -55,6 +60,7 @@ fun plainError(e: Throwable): String {
  */
 @Composable
 fun plainErrorOfText(text: String): String =
-    wordsFor(errorKindOfText(text))?.let { stringResource(it) } ?: text.substringAfter(':', text).trim()
+    wordsOffPage(errorKindOfText(text))?.let { stringResource(it) } ?: text.substringAfter(':', text).trim()
 
-suspend fun plainErrorText(e: Throwable): String = wordsFor(errorKind(e))?.let { getString(it) } ?: e.message.orEmpty()
+suspend fun plainErrorText(e: Throwable): String =
+    wordsOffPage(errorKind(e))?.let { getString(it) } ?: e.message.orEmpty()

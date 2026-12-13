@@ -1403,7 +1403,7 @@
     <string name="settings_allow_plain_http">Allow insecure connections</string>
     <string name="settings_allow_plain_http_desc">Unencrypted http:// addresses. Your password and books can be read by others on the same network.</string>
     <string name="settings_allow_plain_http_off_title">Turn off insecure connections?</string>
-    <string name="settings_allow_plain_http_off_body">Your server is at %1$s, which isn't secure (http://). Turning this off logs you out; sign in again with an https:// address.</string>
+    <string name="settings_allow_plain_http_off_body">Your server is at %1$s, which isn't secure (http://). Turning this off signs you out; sign in again with an https:// address.</string>
     <string name="login_username">Username</string>
     <string name="login_password">Password</string>
     <string name="login_password_show">Show password</string>
@@ -1425,7 +1425,7 @@
     <string name="login_komf_desc">Requires adding this host and port to Komga CORS configuration</string>
     <string name="login_android_lan_access_dialog">In order to connect to local addresses "nearby devices" permission is required.\nPlease allow this via the following dialog box or change it via system setting</string>
     <string name="login_unexpected_response">There doesn't seem to be a Komga server at %1$s. Check the address.</string>
-    <string name="login_invalid_credentials">Invalid credentials</string>
+    <string name="login_invalid_credentials">The username or password isn't right.</string>
     <string name="login_cancel_error">Signing in was cancelled</string>
     <string name="login_error">Couldn't sign in: %1$s</string>
 
@@ -1453,6 +1453,7 @@
     <string name="downloads_section_finished">Finished</string>
     <string name="downloads_clear_finished">Clear</string>
     <string name="downloads_waiting">Waiting (for Wi-Fi or another download)</string>
+    <string name="downloads_interrupted">Interrupted · tries again by itself</string>
     <string name="downloads_failed">Failed: %1$s</string>
     <string name="downloads_cancelled">Cancelled</string>
     <string name="downloads_done">Downloaded</string>
@@ -1529,6 +1530,7 @@
     <string name="reader_unavailable_title">Can't open this book</string>
     <string name="reader_unavailable_message">This book isn't downloaded and the server can't be reached. Try again when the server is back.</string>
     <string name="reader_unavailable_message_offline">This book isn't downloaded and the server can't be reached. Go offline to read the books you have downloaded, or try again when the server is back.</string>
+    <string name="error_no_answer">Can't reach the server.</string>
     <string name="error_server_unreachable">Can't reach the server. This page needs the server and isn't available offline.</string>
     <string name="offline_server_reachable">server reachable</string>
     <string name="offline_back_online">The server is back: online again.</string>
@@ -2049,7 +2051,7 @@
     <string name="accounts_sign_in_ran_out">Its sign-in has run out</string>
     <string name="accounts_try_again">Try again</string>
     <string name="accounts_plain_http">Allow plain http for this server</string>
-    <string name="accounts_plain_http_off_body">%1$s is only reached over plain http. Turning this off logs you out of it; your downloaded books stay.</string>
+    <string name="accounts_plain_http_off_body">%1$s is only reached over plain http. Turning this off signs you out of it; your downloaded books stay.</string>
     <string name="login_already_added">This is %1$s, which you're signed in to at %2$s. To use this address instead, sign out of it there first.</string>
     <string name="login_switch_account_title">Switch account?</string>
     <string name="login_switch_account_body">You're signed in to %1$s as %2$s. Switch to %3$s instead? Downloads and reading progress of the other account stay on this device.</string>

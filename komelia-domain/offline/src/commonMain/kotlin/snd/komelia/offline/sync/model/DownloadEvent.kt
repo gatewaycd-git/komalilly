@@ -25,6 +25,8 @@ sealed interface DownloadEvent {
         override val bookId: KomgaBookId,
         val error: Throwable,
         val book: KomgaBook?=null,
+        /** fork: it was only interrupted, and is tried again by itself */
+        val willRetry: Boolean = false,
     ) : DownloadEvent
 
     data class BookDownloadCompleted(
