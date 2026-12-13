@@ -2197,6 +2197,14 @@
     <string name="no_password_store">This computer has no password store (GNOME Keyring or KWallet), so sign-ins are only kept until Komalilly is closed.</string>
     <!-- fork: in place of the reader, for a book that can't be read -->
     <string name="unreadable_book_title">%1$s can’t be opened</string>
+    <string name="book_passwords">Passwords of protected books</string>
+    <plurals name="book_passwords_remembered">
+        <item quantity="one">%1$d is remembered on this device</item>
+        <item quantity="other">%1$d are remembered on this device</item>
+    </plurals>
+    <string name="book_passwords_forget">Forget</string>
+    <string name="book_passwords_forget_title">Forget the passwords?</string>
+    <string name="book_passwords_forget_body">Books on this device that need one will ask for it again. The books themselves, and your place in them, stay.</string>
     <string name="unreadable_book_needs_password">This book is protected with a password.</string>
     <string name="unreadable_book_password">Password</string>
     <string name="unreadable_book_open">Open</string>

@@ -19,6 +19,10 @@ steps:
   - wait for: ~Novel 1, chapter 1
     within: 20
     check: the book is shown page by page
+  - leave reader    # a Motorola is told of nothing more in the page after the change, until the book is opened again
+  - read again
+  - wait for: ~Novel 1, chapter 1
+    within: 30
   - text controls
   - tap: Open Table of Contents
     then: Chapter 3

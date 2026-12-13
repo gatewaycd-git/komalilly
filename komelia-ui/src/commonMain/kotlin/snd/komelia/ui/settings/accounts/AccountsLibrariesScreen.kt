@@ -105,6 +105,7 @@ import snd.komelia.ui.settings.hub.AccountHubScreen
 import snd.komelia.ui.settings.hub.rememberSettingsVm
 import snd.komelia.ui.settings.local.AddButton
 import snd.komelia.ui.settings.local.AddLocalLibraryFlow
+import snd.komelia.ui.settings.local.BookPasswordsRow
 import snd.komelia.ui.settings.local.LocalLibraryCards
 import snd.komelia.ui.settings.local.LocalLibrariesViewModel
 import snd.komelia.ui.theme.cornerShape
@@ -339,6 +340,7 @@ private fun AccountsLibrariesContent(
                 ) {
                     TypeTag(Icons.Default.TabletAndroid, stringResource(Res.string.accounts_tag_device), komga = false)
                 }
+                if (localVm != null) BookPasswordsRow(localVm)
             }
         } }
     }

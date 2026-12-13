@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class ArchivePasswordsTest {
     private var kept: String? = null
@@ -24,6 +25,19 @@ class ArchivePasswordsTest {
         passwords().remember("lily")
         passwords().remember("rose")
         assertEquals(listOf("rose", "lily"), passwords().apply { load() }.known)
+    }
+
+    @Test
+    fun forgottenTheyStayForgotten() = runBlocking {
+        passwords().remember("lily")
+        val now = passwords().apply { forgetAll() } // not loaded before: what was kept mustn't come back
+        now.load()
+        assertEquals(emptyList(), now.known)
+        assertEquals(emptyList(), passwords().apply { load() }.known)
+
+        val broken = ArchivePasswords(read = { "[\"lily\"]" }, write = { throw IOException() })
+        assertFailsWith<IOException> { broken.forgetAll() }
+        Unit
     }
 
     @Test

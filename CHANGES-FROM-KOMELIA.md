@@ -76,7 +76,8 @@ automated tests, they are named. These are the changes made leading up to versio
   replaced by another file is read anew. On Android 8 one bad PDF made every later one fail until the app was closed (a
   fault of Android 8): there each is tried in a process of its own first (`PdfCheck`). An EPUB with copy protection (DRM)
   says that only its shop's app can open it; one whose chapters are noise without the file saying so (`LocalEpubMap`) is
-  no longer shown as a book.
+  no longer shown as a book. The passwords that are remembered can be forgotten in Settings › Accounts & libraries
+  (`BookPasswordsRow`); the books that need one ask for it again then.
   Tests: `ZipBookTest` (also with each byte of a file wrong in turn), `PdfBoxExtractorTest`, `LocalEpubMapTest`,
   `ProtectedBooksTest`.
 - **The two EPUB readers keep to what one expects** (`TtsuReaderState`, `readerForBook`, both readers' pages): the ッツ

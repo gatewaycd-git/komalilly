@@ -34,6 +34,10 @@ class LocalLibrariesViewModel(
     val groups: StateFlow<List<LocalLibraries.GroupOverview>> = mutableGroups.asStateFlow()
     val groupScans = libraries.groupScans
 
+    /** How many passwords of protected books are remembered. */
+    private val mutablePasswords = MutableStateFlow(0)
+    val passwords: StateFlow<Int> = mutablePasswords.asStateFlow()
+
     /** A refusal from "choose folder again", shown under that library. */
     val relocateProblem = MutableStateFlow<Pair<KomgaLibraryId, LocalLibraries.AddResult>?>(null)
 
@@ -54,6 +58,12 @@ class LocalLibrariesViewModel(
     private suspend fun refresh() = refreshing.withLock {
         mutableRows.value = libraries.overview()
         mutableGroups.value = libraries.groupOverview()
+        mutablePasswords.value = libraries.rememberedPasswords()
+    }
+
+    fun forgetPasswords() = notifications.runCatchingToNotifications(screenModelScope) {
+        libraries.forgetPasswords()
+        refresh()
     }
 
     fun rescanGroup(id: String) {

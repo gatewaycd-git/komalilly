@@ -673,6 +673,18 @@ class LocalLibraries(
         return true
     }
 
+    /** How many passwords of protected books are remembered. */
+    suspend fun rememberedPasswords(): Int {
+        passwords.load()
+        return passwords.known.size
+    }
+
+    /** Protected books ask for their password again: the libraries are looked through for them. */
+    suspend fun forgetPasswords() {
+        passwords.forgetAll()
+        rescanAll()
+    }
+
     /** Why a scan runs, which decides how much of it is shown. */
     private enum class ScanKind {
         /** Someone asked for it: shown as it goes, and books that couldn't be read are tried again. */

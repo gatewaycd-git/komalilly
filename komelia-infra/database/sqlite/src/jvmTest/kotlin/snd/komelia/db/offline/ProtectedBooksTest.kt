@@ -112,6 +112,33 @@ class ProtectedBooksTest {
         assertTrue(env.offline.komgaApi.bookApi.getPage(pdf.id, 4).isNotEmpty())
     }
 
+    @Test
+    fun forgottenPasswordsAreAskedForAgain() = runBlocking {
+        protected("Bone/1.cbr")
+        PDDocument().use { document ->
+            document.addPage(PDPage())
+            document.save(comics.resolve("Bone/2.pdf")) // needs none: stays as it is
+        }
+        PDDocument().use { document ->
+            repeat(2) { document.addPage(PDPage()) }
+            document.protect(StandardProtectionPolicy("owner", "lily", AccessPermission()))
+            document.save(comics.resolve("Bone/3.pdf"))
+        }
+        val (comic, plain, pdf) = added()
+        assertTrue(local.unlock(comic.id, "lily"))
+        env.eventually("the PDF is read too") { media(pdf).status == KomgaMediaStatus.READY }
+        assertEquals(1, local.rememberedPasswords())
+
+        local.forgetPasswords()
+        assertEquals(0, local.rememberedPasswords())
+        env.eventually("they ask again") {
+            listOf(comic, pdf).all { media(it).comment == LocalBookTrouble.NEEDS_PASSWORD }
+        }
+        assertEquals(KomgaMediaStatus.READY, media(plain).status)
+        assertEquals(listOf(comic.id, plain.id, pdf.id), books().map { it.id })
+        assertTrue(local.unlock(pdf.id, "lily"))
+    }
+
     /** An earlier version took a protected CBZ for readable: looking for books again puts that right. */
     @Test
     fun oneThatWasTakenForReadableIsLookedAtAgain() = runBlocking {

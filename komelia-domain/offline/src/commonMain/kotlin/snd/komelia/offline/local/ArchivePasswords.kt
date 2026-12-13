@@ -41,6 +41,13 @@ class ArchivePasswords(
         }
     }
 
+    /** Throws when that can't be written down: they would be back at the next start, and whoever asked must know. */
+    suspend fun forgetAll() = lock.withLock {
+        write(Json.encodeToString(emptyList<String>()))
+        known = emptyList()
+        isLoaded = true
+    }
+
     private suspend fun loadOnce() {
         if (isLoaded) return
         try {

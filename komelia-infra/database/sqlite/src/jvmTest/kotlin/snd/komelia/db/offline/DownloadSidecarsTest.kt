@@ -81,7 +81,8 @@ class DownloadSidecarsTest {
         val added = assertIs<AddResult.Added>(local.add(PlatformFile(elsewhere.resolve("Comics")), "Comics"))
         env.eventually("the scan finishes") {
             env.repositories.localLibraryRepository.find(added.libraryId)?.status == LocalLibraryStatus.READY &&
-                local.scans.value.isEmpty()
+                local.scans.value.isEmpty() && // so it is before the scan begins, too
+                env.repositories.seriesRepository.findAllByLibraryId(added.libraryId).isNotEmpty()
         }
         val series = env.repositories.seriesRepository.findAllByLibraryId(added.libraryId).single()
         val book = env.repositories.bookRepository.findAll(series.id).single()

@@ -165,10 +165,14 @@ def leave_reader(d, _): leave(d)
 def text_controls(d, _):
     """Shows the bar of the reader for EPUB books, in either of the two."""
     bar = '^(Table of contents|Open Table of Contents)$'
-    for _ in range(4):
+    for attempt in range(4):
         s = d.still()
         if s.find(bar): return
         strip = s.find('^Show the controls$')    # one reader has a strip for it along the top
+        if strip and attempt:
+            # the bar can be there and Android not know of it yet: closed, and opened again, it is told anew
+            d.touch(s.W // 2, s.H // 2)
+            time.sleep(1)
         d.touch(*((strip.x, strip.y) if strip else (s.W // 2, s.H // 2)))
         if d.until(bar, 5, 'the bar of the reader'): return
     d.stop('the reader does not show its bar')
