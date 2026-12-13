@@ -204,7 +204,7 @@ python run.py --fixed replaced-file --install    # the app was: each device gets
 
 Each device finishes the test it is in, goes back to that one if it had failed there, and then goes on where it was. What
 passes now is ticked off on the to-do list. Nothing is done again that nobody said has a fix, with one exception: with `--install` the app is another one, so what
-had passed before is checked once more at the end (`↻ recheck` in the viewer); with `--recheck-failed` only what had failed. A run only counts as passed when
+had passed before is checked once more at the end (`✓ ↻ again` in the viewer, blue in its bars: what passed stays counted meanwhile); with `--recheck-failed` only what had failed. A run only counts as passed when
 everything passed with the app that is on the devices now. `--install` needs the
 command that installs the app on one device: `install: adb -s {serial} install -r app.apk` in `devices.yaml`.
 No device waits for the others: one that is through with its tests goes straight on to what it has to check again, and one

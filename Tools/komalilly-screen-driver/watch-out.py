@@ -200,16 +200,27 @@ class Run:
             for r in bad: bad[r] += kinds.count(r) / len(kinds) if kinds else 0    # a test can have some of both
             through += bool(kinds) and self.through(*at)
         of = lambda n: n / max(1, len(every))
-        return (max(0, share - of(through)), 'green'), *((of(n), MARKS[r][0]) for r, n in bad.items())
+        again = min(of(self.again_left(None)), max(0, share - of(through)))
+        return (max(0, share - of(through) - again), 'green'), (again, 'blue'), *((of(n), MARKS[r][0]) for r, n in bad.items())
 
     def tests_done(self, device):
         """How many of its tests this device is through with: passed, or failed with no fix that waits to be tried."""
         return sum(self.through(t, device) for t in self.of(device))
 
+    def again(self, test, device):
+        """How many times a test that passed has to pass again: a new app came since, or a fix. It stays counted as done
+        meanwhile, so that a run that was nearly through doesn't look as if it had lost everything."""
+        passed = self.ends.get((test, device)) in ('passed', 'running', 'outdated') and not self.open.get((test, device))
+        return self.owed.get(device, {}).get(test, 0) if passed else 0
+
+    def again_left(self, device):
+        """How many tests that is, on a device or (None) on all of them."""
+        return sum(self.again(t, d) > 0 for d in ([device] if device else self.devices) for t in self.of(d))
+
     def through(self, test, device):
         how = self.ends.get((test, device))
+        if self.again(test, device): return True    # it passed; what is left of it is counted by itself
         waits = any(x['test'] == test and device in x['open'] and device in x.get('fixed', []) for x in self.todo)
-        if how == 'passed': return not self.owed.get(device, {}).get(test)
         return how not in (None, 'running', 'outdated') and not waits
 
     def log(self, device):
@@ -232,9 +243,10 @@ class Run:
         mine = {t: self.ends.get((t, device)) for t in self.of(device)}
         ended = self.tests_done(device)
         test = next((t for t, how in mine.items() if how == 'running'), '')
-        part = lambda step: (ended + step / max(1, self.steps.get(test, 1))) / max(1, len(mine))
+        counted = test and self.through(test, device)    # done again: the bar has it already
+        part = lambda step: (ended + (0 if counted else min(1, step / max(1, self.steps.get(test, 1))))) / max(1, len(mine))
         if not self.running(): return '', '', None, part(0)
-        if not test: return '', 'finished' if ended == len(mine) else 'waiting for its turn' if ended else 'starting', None, part(0)
+        if not test: return '', 'finished' if ended == len(mine) and not self.again_left(device) else 'waiting for its turn' if ended else 'starting', None, part(0)
         step = next((m for m in (re.match(r'(\d\d:\d\d:\d\d) (\d+)\. (.*)', x) for x in reversed(self.log(device))) if m), None)
         if not step: return test, 'starting', None, part(0)
         of = lambda t: sum(int(x) * y for x, y in zip(t.split(':'), (3600, 60, 1)))
@@ -246,7 +258,7 @@ class Run:
         how = self.ends.get((test, device))
         if test not in self.of(device): return paint('· no run', 'grey')    # it doesn't have what the test needs
         if how == 'running' and self.running(): return paint('… running', 'blue')
-        if left := how == 'passed' and self.owed.get(device, {}).get(test): return paint('↻ recheck' + (f' {left}x' if left > 1 else ''), 'blue')
+        if left := self.again(test, device): return paint('✓', 'green') + paint(' ↻ again' + (f' {left}x' if left > 1 else ''), 'blue')
         if how == 'passed': return paint('✓ fixed' if any(c['result'] != 'PASS' for c in mine) else '✓ passed', 'green')
         if how == 'outdated': return paint('↻ recheck', 'blue')
         for r in ('FAIL', 'STUCK'):
@@ -255,10 +267,10 @@ class Run:
         return paint('· waiting' if self.running() else '· no run', 'grey')
 
 
-def meter(share, wide, *parts):
+def meter(share, wide, *parts, again=0):
     """[||||||      52%], as htop draws it. parts: (share, colour), from the left; a small one still gets a bar."""
     inner = max(4, wide - 2)
-    said = f'{share:.0%}'
+    said = f'{share:.0%}' + (f' ↻ {again} left' if again and inner > 24 else f' ↻ {again}' if again else '')
     long = [max(round(part * inner), part > 0) for part, _ in parts]
     long[0] = max(0, min(long[0], inner - sum(long[1:])))    # the first makes room for the small ones
     bar = ('|' * sum(long)).ljust(inner)[:inner - len(said)] + said
@@ -385,13 +397,14 @@ class View:
         now = [t for t in run.tests if 'running' in (run.ends.get((t, d)) for d in run.devices)]
         line = f"{paint(f'tests {done}/{len(run.tests)} done', 'bold')} on {len(run.devices)} device{'s' * (len(run.devices) != 1)}"
         if now: line += f" · now {paint(', '.join(now), 'blue')}"
+        if left := run.again_left(None): line += paint(f' · ↻ {left} that passed are done once more, with what is new', 'blue')
         if run.before:
             tests, result = run.before
             colour_before, said = ENDS.get(result, ('yellow', 'was cut off'))
             line += paint(f" · the run before ({', '.join(tests)}): ", 'grey') + paint(said, colour_before)
         if run.cut_off(): line = paint('The run has ended before its time. ', 'red') + paint('python run.py --again', 'bold') + ' goes on from here'
         elif run.notes: line += ' · ' + paint(run.notes[-1], 'yellow')
-        bar = meter(share, max(20, wide - 4 - length(counts) - 2), *run.stand(share))    # the devices' own bars, taken together
+        bar = meter(share, max(20, wide - 4 - length(counts) - 2), *run.stand(share), again=run.again_left(None))    # the devices' own bars, taken together
         return box(f'komalilly-screen-driver · run of {run.began[:5]}', [line, bar + '  ' + counts], wide, 4,
                    paint(('held · ' if self.held else '') + (state if run.cut_off() else f'{state} · {lasted(run.secs())}'), colour))
 
@@ -407,13 +420,18 @@ class View:
                 a = run.about.get(name, {})
                 test, now, since, share = run.doing(name)
                 since = '' if since is None else lasted(since).replace(' min ', ':').replace(' s', '')
-                row = f'{name:<12}' + ('' if small else f"{a.get('android', ''):<9}{a.get('screen', ''):<13}") + f'{run.tests_done(name)}/{len(run.of(name))}'.ljust(7) + meter(share, 19, (share, run.colour(name))) + ' '
+                row = f'{name:<12}' + ('' if small else f"{a.get('android', ''):<9}{a.get('screen', ''):<13}") + f'{run.tests_done(name)}/{len(run.of(name))}'.ljust(7) + self.bar_of(name, share) + ' '
             for r, (colour, _) in MARKS.items():
                 n = run.count(r, name)
                 row += paint(f'{n:>4}', colour if n else 'grey')
             row += f"{since:>7}  {paint(f'{test:<20}', 'blue')} {now}"
             rows.append(paint(fit(ANSI.sub('', row), wide - 4), 'chosen') if i == self.device else row)
         return box('devices', rows, wide, min(len(rows), max(4, most)) + 2, paint('← →', 'bold'))
+
+    def bar_of(self, name, share):
+        left, all_of_it = self.run.again_left(name), max(1, len(self.run.of(name)))
+        again = min(share, left / all_of_it)
+        return meter(share, 19, (share - again, self.run.colour(name)), (again, 'blue'), again=left)
 
     def panes(self, wide, high):
         """The boxes that are on, in two columns where there is room."""
