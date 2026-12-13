@@ -1,0 +1,37 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The download location changes, and the downloaded books move with it
+values:
+  new: KomalillyChanged/Kept elsewhere
+  # what is in each file, without where it is
+  sums: -exec md5sum {} + 2>/dev/null | cut -d" " -f1 | sort | md5sum | cut -c1-32
+steps:
+  - shell: rm -rf "/sdcard/${new}"; mkdir -p "/sdcard/${new}/Mine" /sdcard/KomalillyChanged/Kept; echo mine > "/sdcard/${new}/Mine/notes.txt"; echo mine > /sdcard/KomalillyChanged/Kept/notes.txt
+  - run: parts/three-downloads.yaml
+  - shell: find /sdcard/KomalillyChanged/Kept -name "${KOMGA_SERIES}*.cb?" ${sums} > /sdcard/KomalillyChanged/before.txt
+  - downloads folder: ${new}
+  - output: find "/sdcard/${new}" -name "${KOMGA_SERIES}*.cb?" 2>/dev/null | wc -l
+    expected: 3
+    within: 90
+    check: the three books are in the new folder
+  - output: find "/sdcard/${new}" -name "${KOMGA_SERIES}*.cb?" ${sums} | cmp - /sdcard/KomalillyChanged/before.txt && echo same
+    expected: same
+    check: nothing in them has changed
+  - output: ${files} | wc -l
+    expected: 0
+    within: 30
+    check: none is left in the old one
+  - output: cat /sdcard/KomalillyChanged/Kept/notes.txt "/sdcard/${new}/Mine/notes.txt" | wc -l
+    expected: 2
+    check: the files of others stay in both
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+  - see: Downloaded
+    check: the series is still downloaded
+  - read: ${KOMGA_SERIES} 01
+  - page:    # a moved book opens: the reader shows its count
+    save as: shown
+  - leave reader
+  - bud does not say: ~can't be found
+    check: nothing is missing
+afterwards:
+  - downloads folder: app storage

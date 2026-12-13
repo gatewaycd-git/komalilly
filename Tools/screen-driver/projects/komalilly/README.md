@@ -4,7 +4,8 @@ Komalilly's screens, steps and tests. How to run and write them is in the [drive
 
 > It clears the data of the app it tests and adds, renames and deletes files in one folder of its own on the device
 > (`/sdcard/KomalillyChanged`). Use a test copy of the app (the debug build, or the `app.komalilly.meadow` flavor) and
-> a Komga server with throwaway books, not the ones you read with.
+> a Komga server with throwaway books, not the ones you read with. Only a device that has a `test server` in
+> [`devices.yaml`](../../README.md#your-devices) gets the tests that change one.
 
 ## What it needs
 
@@ -38,6 +39,8 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `moved-files` | books are moved, renamed and deleted while the app is in the background |
 | `missing-folder` | a library's whole folder goes away, and comes back |
 | `missing-downloads` | downloaded books are deleted with another app |
+| `moved-downloads` | the download location changes: the books arrive there unchanged, and other files in both folders stay |
+| `removed-downloads` | downloaded books are removed from the device, and only they; they still open from the server |
 | `changed-while-away` | a title is changed on the server while the app is in the background |
 
 | List | |

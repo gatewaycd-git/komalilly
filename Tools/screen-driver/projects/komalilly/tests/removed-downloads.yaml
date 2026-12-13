@@ -1,0 +1,22 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Downloaded books are removed from the device, and only they
+steps:
+  - run: parts/three-downloads.yaml
+  - shell: ${files} | head -1 | while read f; do echo mine > "$(dirname "$f")/somebody-elses.txt"; done
+  - remove downloads
+  - output: ${files} | wc -l
+    expected: 0
+    within: 30
+    check: its three files are gone
+  - output: find /sdcard/KomalillyChanged/Kept -name somebody-elses.txt | wc -l
+    expected: 1
+    check: a file of somebody else beside them stays
+  - see: ${KOMGA_SERIES} 01
+    check: the books are still listed, from the server
+  - read: ${KOMGA_SERIES} 01
+  - page:    # a removed book still opens, from the server: the reader shows its count
+    save as: shown
+  - leave reader
+afterwards:
+  - shell: rm -rf /sdcard/KomalillyChanged/Kept
+  - downloads folder: app storage

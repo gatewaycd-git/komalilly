@@ -12,7 +12,10 @@ from .app import App
 from .droid import Stuck
 from .valid import NAME, File, load, text_of
 
-KEYS = {'name': str, 'app': str, 'home': list, 'screens': list, 'notices': dict, 'steps': dict, 'settings': dict, 'advice': dict}
+# what the driver's own steps need, see steps.step()
+NEEDS = {'an app that may be cleared': "the app there may lose its data: nobody's account, books or settings are in it",
+         'test server': 'the app there uses a server on which things may be changed and deleted'}
+KEYS = {'name': str, 'app': str, 'home': list, 'screens': list, 'notices': dict, 'steps': dict, 'settings': dict, 'needs': dict, 'advice': dict}
 SCREEN = ('name', 'see', 'field', 'do', 'anywhere', 'start')
 
 
@@ -28,6 +31,7 @@ class Project:
         self.said = found if isinstance(found, dict) else {}
         self.settings = self.part('settings')    # what it needs from the environment: {name: what it is}
         self.screens, self.home = self.part('screens'), self.part('home')
+        self.needs = {**NEEDS, **self.part('needs')}    # what its tests can need of a device: {name: what it is}
         self.notices, self.advice = self.part('notices'), self.part('advice')
         self.app = App
         if (self.folder / 'app.py').exists(): self.app = self.python()
@@ -103,6 +107,7 @@ def macro(name, it):
 
     P = inspect.Parameter
     needs = '${value}' in str(it['do'])
+    done.made_of = it['do']    # for what it needs
     done.__signature__ = inspect.Signature([
         P('d', P.POSITIONAL_OR_KEYWORD), P('value' if needs else '_', P.POSITIONAL_OR_KEYWORD),
         *(P(k.replace(' ', '_'), P.KEYWORD_ONLY, default=P.empty if was is None else was) for k, was in options.items())])

@@ -16,7 +16,7 @@ import traceback
 from dataclasses import replace
 from pathlib import Path
 
-from driver import cases, health, project, steps
+from driver import cases, health, inventory, project, steps
 from driver.cases import SECRET
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.history import History, usual
@@ -95,7 +95,6 @@ class Test:
         self.told.append(f'{time.strftime("%H:%M:%S")} {self.at}. {name}' + (f': {given}' if given is not None else ''))
         print(self.told[-1])
         options = {k.replace(' ', '_'): v if k in ('do', 'when') else self.value(v) for k, v in line.items()}
-        if name in never(Path(self.d.out).name): raise Stuck(f'"{name}" must not be done on this device (SCREEN_DRIVER_NEVER)')
         waits = [float(x) for x in (options.get('within'), given if name == 'wait' else 0) if isinstance(x, (int, float))]
         self.d.step_ends = time.time() + max(STEP, *(2 * x for x in waits), 0) if name not in ('run', 'repeat') else None
         result = steps.STEPS[name](self.d, self.value(given), **options)
@@ -187,7 +186,7 @@ def get_ready(its, serial, out, stop, options, restart=False):
 
 
 def install(serial):
-    """Puts the newest version of the app on the device, with the command in SCREEN_DRIVER_INSTALL."""
+    """Puts the newest version of the app on the device, with the command under "install" in devices.yaml."""
     try: done = subprocess.run(os.environ['SCREEN_DRIVER_INSTALL'].replace('{serial}', serial), shell=True, capture_output=True, text=True, timeout=200)
     except subprocess.TimeoutExpired: raise Stuck('the app could not be installed: it took longer than 200 s')
     if done.returncode: raise Stuck(f'the app could not be installed: {(done.stdout + done.stderr).strip()[-300:]}')
@@ -307,7 +306,10 @@ def work(name, start, shared, to_run):
             later = put_off(options['out'])
             job = next((job for job in left if job.name not in later), left[0])
             left.remove(job)
-            when_free(job)
+            # looked at once more: the file of devices, or the test, may be another one since the run was started
+            why_not = inventory.allowed(serial, job.file, its)
+            if why_not: print(f'\n## {job.name} is left out: {why_not}'); tell('skips', test=job.name)
+            else: when_free(job)
         finished = not stop.is_set()
     except Halted: pass
     except Exception as e:
@@ -325,6 +327,7 @@ class Worker:
         self.due = set()    # tests with a fix, not done again yet
         self.result = {'device': name, 'serial': serial, 'android': '', 'screen': '', 'app': '', 'finished': False, 'why': '', 'tests': []}
         self.over, self.starts, self.hung = False, 0, 0
+        self.through = False    # whether it left because it had done all it had
         self.fixes = []    # that came since it was started
         self.fixed = {}    # how many came for each test
         self.has_failed = set()    # tests that did not pass at some time, whatever became of them
@@ -374,9 +377,9 @@ class Worker:
 
     def more(self, told, next_one):
         """Tests were added (see --add): after those it has, or before them; then one that waits already moves up too."""
-        known, banned = {job.name for job in self.jobs}, never(self.name)
+        known, its = {job.name for job in self.jobs}, project.Project(self.options['project'])
         new = [Job(file=t['file'], values=t['values'], sideways=t['sideways']) for t in told]
-        new = [job for job in new if Path(job.file).stem not in banned]
+        new = [job for job in new if not inventory.allowed(self.serial, job.file, its)]
         if next_one:
             names = {job.name for job in new}
             self.jobs = new + [job for job in self.jobs if job.name not in names]
@@ -416,7 +419,7 @@ class Worker:
         if installs: self.new_app(all(fix['only_failed'] for fix in installs))    # with the test it was in as that came
         self.due |= self.named(fixed)    # with those of earlier fixes it didn't come to yet
         jobs = self.left_to_do()
-        if not jobs: return
+        if not jobs: self.result['finished'] = self.through; return    # the news was for others: it stays as it left
         self.process.join(30)
         self.over = False
         self.result['why'] = ''
@@ -430,7 +433,7 @@ class Worker:
             self.due.discard(whole['name'])
             self.count(whole)
             self.result['tests'] = [t for t in self.result['tests'] if t['name'] != whole['name']] + [whole]
-        if point.get('event') == 'left': self.over = True; self.result.update(finished=point['finished'] and not self.fixes, why=point['why'])
+        if point.get('event') == 'left': self.over, self.through = True, point['finished']; self.result.update(finished=point['finished'] and not self.fixes, why=point['why'])
         return point
 
 
@@ -450,6 +453,10 @@ def run(jobs, options):
                 took = (point.get('whole') or {}).get('took') or {}
                 point = worker.take(point)
             except (EOFError, OSError): tell(worker.again('its process ended by itself')); return
+            if point.get('event') == 'skips':
+                worker.jobs = [job for job in worker.jobs if job.name != point['test']]
+                who_does_what(point['at'])
+                return
             if 'event' not in point:
                 todo.take(point)
                 what = point['test'], point['check']
@@ -476,6 +483,8 @@ def run(jobs, options):
               'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project')},
                           'given': {k: v for k, v in options['given'].items() if not SECRET.search(k)}}})
         (out / FIXES).unlink(missing_ok=True)
+
+        def who_does_what(at): tell({'event': 'of', 'at': at, 'of': {w.name: [job.name for job in w.jobs] for w in workers}})
 
         def see_what_is_owed(w):
             # a check that passed in a test that did not has to pass again with it
@@ -509,7 +518,7 @@ def run(jobs, options):
                     if fix['install']: w.new_app(fix['only_failed'])
                     see_what_is_owed(w)
                     if not fix['devices'] or w.name in fix['devices']: w.more(fix['add'], fix['next'])
-                tell({'event': 'of', 'at': time.strftime('%H:%M:%S'), 'of': {w.name: [job.name for job in w.jobs] for w in workers}})
+                who_does_what(time.strftime('%H:%M:%S'))
                 see_what_waits()
             for w in workers:    # the others when they leave, after the test they are in
                 if w.goes_on(): w.double_back()
@@ -552,23 +561,41 @@ def finish(out, devices, todo, verbose):
 # --- what to run
 
 
-def chosen(asked):
-    """The devices to use, as {name: serial}. Names come from SCREEN_DRIVER_DEVICES ("SERIAL=NAME SERIAL=NAME")."""
-    here = health.connected()
+def excluded(names, folder):
+    """The serials --exclude-devices means, of names, groups and serials. A name nobody knows stops everything: with a
+    slip of the pen the device would be used after all."""
+    here, devices = health.connected(), inventory.Devices(folder)
+    out = set()
+    for d in names or []:
+        if d in devices.part('groups'): serials = [s for name in devices.inside(d) for s in devices.serials(name)]
+        elif d in devices.part('devices'): serials = devices.serials(d)
+        elif d in here: serials = [d]
+        else: raise SystemExit(f'--exclude-devices: there is no {d}; there are ' + ', '.join(dict.fromkeys([*devices.part('groups'), *devices.part('devices'), *map(devices.name, here)])))
+        out.update(serials)
+    return out
+
+
+def chosen(asked, folder, without=()):
+    """The devices to use, as {name: serial}: by the names and groups in devices.yaml, or by serial. without: serials
+    that are left alone, however they were asked for."""
+    here, devices = health.connected(), inventory.Devices(folder)
     if not here: raise SystemExit('no device is connected: "adb devices" lists none')
-    named = dict(reversed(d.split('=', 1)) for d in os.environ.get('SCREEN_DRIVER_DEVICES', '').split())
+    there = {devices.name(serial): serial for serial in here}
     if not asked:
-        if len(here) > 1: raise SystemExit('several devices are connected; say which with -d, or -d all: ' + ', '.join(here))
-        asked = here
-    if asked == ['all']: asked = [n for n in named if named[n] in here] or here
+        if len(here) > 1 and not without: raise SystemExit('several devices are connected; say which with -d, or -d all: ' + ', '.join(there))
+        asked = ['all']
+    if 'all' in asked: asked = list(there)
     found = {}
     for d in asked:
+        if d in devices.part('groups'): found.update({name: there[name] for name in devices.inside(d) if name in there}); continue
         serial, _, name = d.partition('=')
-        name = name or next((n for n, s in named.items() if d in (n, s)), serial)
-        serial = named.get(serial, serial)
-        if serial not in here: raise SystemExit(f'{d} is not connected; connected: ' + ', '.join(here))
-        found[re.sub(r'\W+', '-', name)] = serial
-    return found
+        serial = there.get(serial, serial)
+        if serial not in here: raise SystemExit(f'{d} is not connected; connected: ' + ', '.join(there))
+        found[name or devices.name(serial)] = serial
+    found = {name: serial for name, serial in found.items() if serial not in without}
+    if not found and without: raise SystemExit('no device is left: --exclude-devices leaves out all that were asked for')
+    if not found: raise SystemExit(f"nothing of {', '.join(asked)} is connected; connected: " + ', '.join(there))
+    return {re.sub(r'\W+', '-', name): serial for name, serial in found.items()}
 
 
 def last_run(a):
@@ -650,6 +677,10 @@ def add(a):
     there = list(points[0]['jobs'])
     for d in names:
         if d not in there: raise SystemExit(f'{d} is not in this run; its devices: ' + ', '.join(there))
+    if a.exclude:
+        without = excluded(a.exclude, points[0]['options']['project'])
+        names = [d for d in names or there if points[0]['jobs'][d]['serial'] not in without]
+        if not names: raise SystemExit('no device is left: --exclude-devices leaves out all of them')    # none would mean all
     for job in lists.jobs: job.sideways = job.sideways or a.sideways
     had = {(p['device'], p['test']) for p in points if p.get('event') == 'ends'}
     done = [job.name for job in lists.jobs if all((d, job.name) in had for d in names or there)]
@@ -657,15 +688,6 @@ def add(a):
     lists.jobs = [job for job in lists.jobs if job.name not in done]
     if not lists.jobs: return
     tell_run(a, 'comes next' if a.next else 'added at the end', lists.jobs, {'next': a.next, 'add': [{**job.told(), 'name': job.name, 'title': job.title()} for job in lists.jobs], 'devices': names})
-
-
-def never(device):
-    """What must not be done on this device: tests and steps, from SCREEN_DRIVER_NEVER ("tablet=fresh-start,fresh start;
-    phone=..."). Set once for a computer, so that no list or command can do it by mistake."""
-    for entry in os.environ.get('SCREEN_DRIVER_NEVER', '').split(';'):
-        name, _, what = entry.partition('=')
-        if name.strip() == device: return {x.strip() for x in what.split(',')}
-    return set()
 
 
 def brief(a):
@@ -685,10 +707,14 @@ def brief(a):
         shown = ', '.join(o.name.replace('_', ' ') + ('' if o.default is o.empty else '=') for o in options)
         about = (do.__doc__ or '').strip().split('\n')[0]
         print(f'  {name}' + ('' if given.name == '_' else f': {given.name}') + (f'  ({shown})' if shown else '') + (f'  {about}' if about else ''))
-    named = dict(reversed(d.split('=', 1)) for d in os.environ.get('SCREEN_DRIVER_DEVICES', '').split())
-    here = health.connected()
-    print('\nDEVICES connected: ' + (', '.join(next((n for n, s in named.items() if s == x), x) for x in here) or 'none'))
+    print('\n' + inventory.report(its))
     print('\nOPEN\n' + ('\n'.join(line(x) for x in ToDo(a.out, {}).items) or 'nothing'))
+
+
+def setup(a):
+    new = inventory.add_connected()
+    if new: print(f"written down in {inventory.FILE}: {', '.join(new)}\n")
+    print(inventory.report(project.Project(a.project)))
 
 
 def look(its, serial):
@@ -702,9 +728,9 @@ def look(its, serial):
 
 
 def make_app():
-    """Builds the app, with the command in SCREEN_DRIVER_BUILD. Nothing is run or told when that fails."""
+    """Builds the app, with the command under "build" in devices.yaml. Nothing is run or told when that fails."""
     command, began = os.environ.get('SCREEN_DRIVER_BUILD'), time.time()
-    if not command: raise SystemExit('--build needs SCREEN_DRIVER_BUILD, the command that builds the app')
+    if not command: raise SystemExit('--build needs the command that builds the app: "build" in devices.yaml')
     print('building the app', flush=True)
     # the devices go first: emulators on the same PC miss what a test waits for when a build takes all of it
     low = {'creationflags': subprocess.BELOW_NORMAL_PRIORITY_CLASS} if os.name == 'nt' else {'preexec_fn': lambda: os.nice(10)}
@@ -721,9 +747,12 @@ def main():
     p.add_argument('tests', nargs='*', help='tests and lists of tests, by name or as files; or all')
     p.add_argument('-p', '--project', help='the folder with project.yaml, when there are several')
     p.add_argument('-s', '--set', metavar='NAME=value', nargs='+', action='extend', default=[], help='values for the tests, over those they have')
+    p.add_argument('--setup', action='store_true', help='write the connected devices down in devices.yaml, and say what is there to test with and what is missing')
     p.add_argument('--new', metavar='FOLDER', help='make a new project to start from')
     p.add_argument('--look', action='store_true', help='print what is on the screen now, as a test can name it')
     p.add_argument('-d', '--device', nargs='+', action='extend', help='all, or devices by name or serial (SERIAL=NAME names one)')
+    p.add_argument('-x', '--exclude-devices', dest='exclude', nargs='+', action='extend', metavar='DEVICE',
+                   help='leave these alone, by name, group or serial, whatever -d or a list says; without -d: all the others')
     p.add_argument('--fast', action='store_true', help='stop on all devices at the first check that does not pass')
     p.add_argument('-v', '--verbose', action='store_true', help='print every check as it comes, not only the to-do list and the result')
     p.add_argument('--again', action='store_true', help='only what did not pass the last time, where it did not')
@@ -734,12 +763,12 @@ def main():
     p.add_argument('--wait', action='store_true', help='say nothing until something new did not pass or the run is over; then tell all about it')
     p.add_argument('--brief', action='store_true', help='start here: how to work with this on one page, with the tests, steps and devices there are')
     p.add_argument('--why', nargs='*', metavar='TEST', help='all about what did not pass: what was done, the screen, the log')
-    p.add_argument('--install', action='store_true', help='first put the newest version of the app on each device, with the command in SCREEN_DRIVER_INSTALL')
+    p.add_argument('--install', action='store_true', help='first put the newest version of the app on each device, with the command under "install" in devices.yaml')
     p.add_argument('--recheck', nargs='?', type=int, const=1, metavar='TIMES', help='what passes after a fix has to pass once more at the end, or so many '
                    'times; with --install also all that passed with the app before (that always has to once)')
     p.add_argument('--recheck-failed', action='store_true', help='after a fix with --install, check again only what had failed, not all that had passed: '
                    'sooner done, but it does not say whether the new app broke something else. For the whole run, or with --fixed')
-    p.add_argument('--build', action='store_true', help='first build the app, with the command in SCREEN_DRIVER_BUILD, then --install')
+    p.add_argument('--build', action='store_true', help='first build the app, with the command under "build" in devices.yaml, then --install')
     p.add_argument('--from', dest='first', default='1', help='start each test at this step, or "failed": where it failed')
     p.add_argument('--stay', action='store_true', default=os.environ.get('SCREEN_DRIVER_STAY') == '1',
                    help="don't restart the app for each test: look where it is, and go to the start from there")
@@ -757,10 +786,13 @@ def main():
         if not is_: raise SystemExit(f'--set takes NAME=value, not {pair}')
         a.given[name] = value
     a.last = {}
+    inventory.Devices(its_folder(a)).to_environment()
     if a.recheck is not None and not 0 <= a.recheck <= MOST_RECHECKS: raise SystemExit(f'--recheck takes how many times, {MOST_RECHECKS} at most; for more, start it again')
     a.install = a.install or a.build
-    if a.install and not os.environ.get('SCREEN_DRIVER_INSTALL'): raise SystemExit('--install needs SCREEN_DRIVER_INSTALL, a command with {serial} in it')
+    if a.install and not os.environ.get('SCREEN_DRIVER_INSTALL'): raise SystemExit('--install needs a command with {serial} in it: "install" in devices.yaml')
     if a.build: make_app()
+    if a.exclude and (a.fixed is not None or a.wait or a.why is not None or a.new or a.brief or a.setup):
+        raise SystemExit('--exclude-devices goes with the start of a run, --look or --add')
     if a.fixed is not None: fixed(a); return
     if a.add: add(a); return
     if a.wait: raise SystemExit(cases.wait(a.out))
@@ -769,9 +801,19 @@ def main():
     started_with = a.project or os.environ.get('SCREEN_DRIVER_PROJECT')
     a.project = None if a.again and not started_with else project.find(started_with, HERE).resolve()
     if a.brief: brief(a); return
+    if a.setup: setup(a); return
     planned = plan(a)
     if not planned: return
     raise SystemExit(run(*planned))
+
+
+def its_folder(a):
+    """The project this is about, before anything is done: the last run's for what goes on with that one. None when it
+    isn't clear, which is said where it matters."""
+    points = cases.points(a.out) if a.fixed is not None or a.add or a.again else None
+    if points and not a.project: return points[0].get('options', {}).get('project')
+    try: return project.find(a.project or os.environ.get('SCREEN_DRIVER_PROJECT'), HERE)
+    except SystemExit: return None
 
 
 def plan(a):
@@ -791,13 +833,15 @@ def plan(a):
     wrong = [*its.mistakes(), *lists.mistakes(its, a.given)]
     if wrong: raise SystemExit('nothing was run:\n' + '\n'.join(dict.fromkeys(wrong)))
     if a.look:
-        for name, serial in chosen(a.device).items(): print(f'\n{name}:'); look(its, serial)
+        for name, serial in chosen(a.device, its.folder, excluded(a.exclude, its.folder)).items(): print(f'\n{name}:'); look(its, serial)
         return None
     if not asked:
         there = {kind: ', '.join(sorted(p.stem for p in (its.folder / kind).glob('*.yaml'))) for kind in ('tests', 'lists')}
         raise SystemExit(f"say which tests to run, or all\ntests: {there['tests'] or 'none'}\nlists: {there['lists'] or 'none'}")
     if a.check: print(f'{its.said.get("name") or its.folder.name}: {len(asked)} tests are in order'); return None
     asked.sort(key=Job.alone)    # those that wait for each other: last
+
+    use, devices = chosen(a.device, its.folder, excluded(a.exclude, its.folder)), inventory.Devices(its.folder)
 
     def on(device, job):
         was = before.get((device, job.name), {})
@@ -807,14 +851,16 @@ def plan(a):
     def to_do(device):
         """With --again what didn't pass; with --install too, first that and then the rest: it passed with another app."""
         passed = lambda job: bool(before[device, job.name].get('passed'))
-        may = [job for job in asked if Path(job.file).stem not in never(device)]
+        may = [job for job in asked if job.name not in left_out.get(device, {})]
         if not a.again: return [on(device, job) for job in may]
         there = [job for job in may if (device, job.name) in before]
         return [on(device, job) for job in (sorted(there, key=passed) if a.install else [job for job in there if not passed(job)])]
-    jobs = [(serial, name, to_do(name))
-            for name, serial in chosen(a.device).items()]
+    left_out = {name: {job.name: why for job in asked if (why := devices.why_not(serial, job.file, its))} for name, serial in use.items()}
+    for name, tests in left_out.items():    # said, or somebody looks for them in the results
+        for why in dict.fromkeys(tests.values()): print(f"{name} leaves out {', '.join(t for t, w in tests.items() if w == why)}: {why}")
+    jobs = [(serial, name, to_do(name)) for name, serial in use.items()]
     jobs = [j for j in jobs if j[2]]
-    if not jobs: print('everything passed the last time' if a.again else 'none of these may run on these devices (SCREEN_DRIVER_NEVER)'); return None
+    if not jobs: print('everything passed the last time' if a.again else 'none of these can run on these devices: see devices.yaml, or run.py --setup'); return None
     return jobs, {'out': a.out, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
                   'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'verbose': a.verbose, 'project': str(a.project)}
 

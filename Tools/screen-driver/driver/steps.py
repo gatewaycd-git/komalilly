@@ -18,9 +18,10 @@ from .droid import PICKERS, TOO_SLOW, Stuck
 STEPS = {}
 
 
-def step(name):
+def step(name, needs=None):
+    """needs: what a device must have for it (devices.yaml), or a function that says so from what the step is given."""
     def add(f):
-        STEPS[name] = f
+        STEPS[name], f.needs = f, needs
         return f
     return add
 
@@ -230,7 +231,7 @@ def repeat(d, times, do):
 def run(d, file): d.test.include(file)
 
 
-@step('web')
+@step('web', needs=lambda line: 'test server' if line.get('method', 'GET') != 'GET' else None)
 def web(d, url, method='GET', user=None, password=None, send=None, pick=None):
     """Asks a server something, from this computer. pick: the part of its answer to keep, "content.0.id"."""
     r = urllib.request.Request(url, method=method, data=None if send is None else json.dumps(send).encode())

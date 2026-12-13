@@ -115,6 +115,8 @@ class Run:
             self.tells = line.get('owes', False)
         elif line.get('event') == 'done':
             self.ended, self.result = line['at'], line['result']
+            if self.result == 'PASSED':    # what a device never did was left out there on purpose: it isn't waited for
+                self.its = {d: [t for t in self.of(d) if (t, d) in self.ends] for d in self.devices}
             if self.second: self.second, self.owed = False, {}    # only worked out here: the run was not going to do it
         elif line.get('event') == 'begins':
             self.ends[line['test'], line['device']] = 'running'
@@ -219,7 +221,7 @@ class Run:
         """How a test stands on a device, in a mark."""
         mine = [c for c in self.checks if (c['test'], c['device']) == (test, device)]
         how = self.ends.get((test, device))
-        if test not in self.of(device): return paint('–', 'grey')
+        if test not in self.of(device): return paint('· no run', 'grey')    # it doesn't have what the test needs
         if how == 'running' and self.running(): return paint('… running', 'blue')
         if left := how == 'passed' and self.owed.get(device, {}).get(test): return paint('↻ recheck' + (f' {left}x' if left > 1 else ''), 'blue')
         if how == 'passed': return paint('✓ fixed' if any(c['result'] != 'PASS' for c in mine) else '✓ passed', 'green')
@@ -227,7 +229,7 @@ class Run:
         for r in ('FAIL', 'STUCK'):
             if any(c['result'] == r for c in mine): return paint(MARKS[r][1] + ' ' + r.lower(), MARKS[r][0])
         if how: return paint('– stopped', 'grey')    # cut off before its end: that says nothing
-        return paint('· waiting' if self.running() else '· not run', 'grey')
+        return paint('· waiting' if self.running() else '· no run', 'grey')
 
 
 def meter(share, wide, *parts):

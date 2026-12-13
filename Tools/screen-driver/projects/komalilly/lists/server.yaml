@@ -1,3 +1,3 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: What needs the test server to be changed
-tests: [missing-downloads, changed-while-away]
+tests: [missing-downloads, moved-downloads, removed-downloads, changed-while-away]

@@ -6,7 +6,7 @@ first what could cost somebody their books, their place in one, or a connection.
 | Part | Tested now | Still without a test |
 | --- | --- | --- |
 | Files that change | `replaced-file`, `missing-file`, `moved-files`, `missing-folder` in Paged and Continuous mode, upright and sideways; `replaced-epub` (new) | a card taken out, Panels mode |
-| Downloads | `missing-downloads` | downloading a series, cancel and retry, a broken connection, removing, moving the location, Wi-Fi only |
+| Downloads | `missing-downloads`, `moved-downloads`, `removed-downloads`; downloading a series is part of each | cancel and retry, a broken connection, Wi-Fi only |
 | Server gone and back | `changed-while-away` | the bud in each of its states, going offline by itself, greyed-out books, reading on, coming back, progress sent later |
 | Every page opens | | Home, Browse, search, series, book, collection, read list, each settings page, upright and sideways |
 | Local libraries | adding one (part of other tests) | a folder of libraries, switching off, removing (the files stay), a folder chosen again |

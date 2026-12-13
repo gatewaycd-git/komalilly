@@ -46,6 +46,10 @@ automated tests, they are named. These are the changes made leading up to versio
   the tool ticks off itself, also in a run that is going on: a fix is told to it, and the devices do the test again. It
   knows how long each step mostly takes, looks into one that is late, and starts worn-out emulators again. It knows no app:
   what is about Komalilly is in `projects/komalilly`, and other apps can have a project of their own.
+  Each computer says in its own `devices.yaml` (not in the repository) which devices it has, what is there to test with and
+  what must never run where; `run.py --setup` makes the file and says what is missing. A test says what it needs, and a
+  device that doesn't have that leaves it out. A project can put a `devices.yaml` of its own on top; `--exclude-devices`
+  leaves a device out of one run.
 - **The bud's ring ripples once a problem is confirmed** (`StatusBud`, `MissedAnswers`, `ServerConnection`,
   `ServerConnections.unsureServers`, `ServerMarks`; tests `StatusBudTimingTest`, `ServerMarksTest`,
   `MissedAnswersTest`). The rule: a problem noticed makes the bud breathe; one confirmed also gives the outline the

@@ -66,6 +66,56 @@ emulator -avd android8 -port 5560 &
 These four are a small phone, a tall phone and a tablet, on the oldest Android the app supports, one in between and a
 recent one.
 
+## Your devices
+
+```sh
+python run.py --setup
+```
+
+writes the devices that are connected down in `devices.yaml`, and says what there is to test with and what is missing: which
+tests each device can do, why it can't do the others, which settings and commands aren't there yet. Do it again after
+plugging in another one; what is in the file stays as it is. The file stays on this computer (git leaves it out).
+
+```yaml
+install: adb -s {serial} install -r app.apk    # for --install
+build: ./gradlew assembleDebug                 # for --build
+values:                          # settings the tests ask for; passwords stay in the environment
+  NOTES_SERVER: 127.0.0.1:8080
+
+groups:
+  emulators:
+    has: [test server, an app that may be cleared]
+
+devices:
+  phone:
+    serial: emulator-5554
+    groups: emulators
+  tablet:
+    serial: [R52N, adb-R52N-x._adb-tls-connect._tcp]    # by cable and by Wi-Fi
+    has: []                      # somebody's own: only tests that need nothing run there
+    never: [replaced-file]       # a test or a step that must not run there, whatever the device has
+```
+
+**A test only runs where it has what it needs.** What that is the driver finds in its steps: `fresh start` needs `an app that
+may be cleared`, a `web` step that changes something needs a `test server`. A test can add to it with `needs: [a pen]`, a
+project's own step with `@step('empty the bin', needs='test server')`, and `project.yaml` explains the words under `needs`.
+
+**Another answer for one app.** A `devices.yaml` in the project's folder goes on top of this one: what it says about a device,
+a group or a command replaces what is said here, and the rest stays, point by point. Devices that are only in that one
+are added. So a device can have a test server for one app and
+not for another, and each app its own `install` and `build`:
+
+```yaml
+install: adb -s {serial} install -r notes.apk
+devices:
+  tablet:
+    has: [test server]           # its serial, and what must never run there, still come from the other file
+```
+
+A device nobody wrote anything down for has nothing, so such tests never reach it by mistake. The run says what it leaves
+out and why, and the viewer shows `· no run` there. What a group and its device say adds up, and so do bans in the environment
+(`SCREEN_DRIVER_NEVER="tablet=replaced-file,fresh start; phone=..."`).
+
 ## Running it
 
 ```sh
@@ -87,6 +137,7 @@ the repository or printed.
 | `-p FOLDER` | the project, when there are several: a name in `projects`, or any folder with a `project.yaml`. Also `SCREEN_DRIVER_PROJECT`. Started inside such a folder, it is that one |
 | `-s NAME=value` | values for the tests (`--set`), over those they have |
 | `-d all`, `-d phone tablet` | which devices: all, or by name or serial |
+| `-x tcl`, `--exclude-devices tcl` | leave these alone, whatever `-d` or a list says; without `-d`: all the others |
 | `--fast` | stop on all devices at the first check that doesn't pass |
 | `-v` | print every check as it comes; without it only the to-do list and the result (all of it is in `out` either way) |
 | `--again` | only what didn't pass the last time, on the devices where it didn't. A run that was cut off goes on where it was |
@@ -96,10 +147,10 @@ the repository or printed.
 | `--next` | with `--add`: they come before the tests a device still has, right after the one it is in. One that is waiting already moves to the front |
 | `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
-| `--install` | puts the newest version of the app on each device first, with the command in `SCREEN_DRIVER_INSTALL` |
+| `--install` | puts the newest version of the app on each device first, with the command under `install` in `devices.yaml` |
 | `--recheck [TIMES]` | what passes after a fix has to pass once more at the end, or so many times, 6 at most. For the whole run, or with `--fixed`. `--install` with `--fixed` always does this, once at least, and also for what had passed with the app before |
 | `--recheck-failed` | after a fix with `--install`, only what had failed is checked again, not all that had passed. Sooner done, but the run then doesn't say whether the new app broke something else. For the whole run, or with `--fixed` |
-| `--build` | builds the app before that, with the command in `SCREEN_DRIVER_BUILD`. `--fixed TEST --build` does it all after a fix; when the build fails, its errors are printed and the run is told nothing. It runs with a low priority; a build tool that works in a process of its own has to be told too (Gradle: `--priority=low`) |
+| `--build` | builds the app before that, with the command under `build` in `devices.yaml`. `--fixed TEST --build` does it all after a fix; when the build fails, its errors are printed and the run is told nothing. It runs with a low priority; a build tool that works in a process of its own has to be told too (Gradle: `--priority=low`) |
 | `--no-restart` | never restart a device, not even an emulator |
 | `--check` | only check the test files; no device is needed |
 | `--from 7`, `--from failed` | start at that step, with the screen as it is now; or each device where it stopped |
@@ -110,8 +161,8 @@ the repository or printed.
 | `--new FOLDER` | make a new project to start from |
 | `--out FOLDER` | where results, logs and pictures go, instead of the folder `out` here |
 
-Names for devices are set once: `SCREEN_DRIVER_DEVICES="emulator-5554=phone emulator-5556=tablet"`. `-d all` is then
-those on the list that are connected.
+`-d` takes the names and groups in [`devices.yaml`](#your-devices), or serials. `-d all` is every device that is connected.
+`-x` (`--exclude-devices`) takes the same names and leaves those out of this one run, with nothing to change in the file.
 
 All devices start together, each in a process of its own. A test that doesn't pass holds nothing up: the device goes on
 with its next one, and the others don't notice. Only tests marked `one device at a time`, which change the server, wait
@@ -129,7 +180,7 @@ Each device finishes the test it is in, goes back to that one if it had failed t
 passes now is ticked off on the to-do list. Nothing is done again that nobody said has a fix, with one exception: with `--install` the app is another one, so what
 had passed before is checked once more at the end (`↻ recheck` in the viewer); with `--recheck-failed` only what had failed. A run only counts as passed when
 everything passed with the app that is on the devices now. `--install` needs the
-command that installs the app on one device, for instance `SCREEN_DRIVER_INSTALL="adb -s {serial} install -r app.apk"`.
+command that installs the app on one device: `install: adb -s {serial} install -r app.apk` in `devices.yaml`.
 When the run is over, `--again` does the same.
 
 **Worn-out devices.** After some hours an emulator's own services can take its whole processor: everything takes ten times
@@ -507,8 +558,8 @@ after that; it is given up, and the others go on.
   has under `afterwards` if they still can. `python run.py --again` goes on from there, on the same devices.
 - **A step that never ends** is stopped after five minutes (or twice what it says with `within`): the test counts as
   stuck, and the device goes on with the next one.
-- **What must never happen on a device** is set once, with names of tests and steps:
-  `SCREEN_DRIVER_NEVER="tablet=fresh-start,fresh start; phone=server-test"`. No command or list gets past it.
+- **What must never happen on a device** is written down once, see [Your devices](#your-devices). No command or list gets
+  past it, and it is looked at again before each test.
 - **A device left on its side** by such a run is turned back by the next one.
 
 ## How it is put together

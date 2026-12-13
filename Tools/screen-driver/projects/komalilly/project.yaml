@@ -10,6 +10,9 @@ settings:
   KOMGA_SERIES: a series in it with exactly three books
   KOMGA_OTHER_SERIES: another series in it
 
+needs:
+  test server: the app there is signed in to a Komga with throwaway books, never to one somebody reads with
+
 home: [Home, Browse, Settings]
 
 screens:

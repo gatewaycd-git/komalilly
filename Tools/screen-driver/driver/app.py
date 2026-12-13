@@ -147,7 +147,7 @@ class App(Dev):
 # --- the steps that need to know the app
 
 
-@step('fresh start')
+@step('fresh start', needs='an app that may be cleared')
 def fresh_start(d, _):
     """Clears the app's data and opens it, as after installing it."""
     d.sh(f'pm clear {d.pkg}')

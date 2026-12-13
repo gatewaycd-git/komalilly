@@ -11,7 +11,7 @@ import yaml
 from . import steps
 
 WORDS = ('check', 'save as', 'optional')    # what any step can have besides its own options
-TOP = ('name', 'values', 'steps', 'afterwards', 'one device at a time')
+TOP = ('name', 'needs', 'values', 'steps', 'afterwards', 'one device at a time')
 PATTERNS = ('text', 'texts', 'then', 'until', 'field')    # options that name something on screen
 NUMBERS = ('n', 'seconds', 'times', 'within', 'number')
 NAME = re.compile(r'\$\{([^}]+)\}')
@@ -32,9 +32,44 @@ Reader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, one_of_ea
 
 
 @functools.lru_cache(maxsize=None)    # a test edited during a run changes the next run, not this one
-def load(path): return yaml.load(Path(path).read_text(encoding='utf8'), Reader)
+def load(path): return read(path)
 
 
+def read(path): return yaml.load(Path(path).read_text(encoding='utf8'), Reader)
+
+
+class needs:
+    """What a device must have for a test: what it says itself ("needs"), and what its steps need, also those in the files
+    it runs. With the names of all its files and steps, as one of those may be forbidden on a device."""
+
+    def __init__(self, path, project):
+        self.needs, self.names, self.steps = set(), set(), set()
+        self.file(Path(path))
+
+    def file(self, path):
+        if path.stem in self.names: return
+        self.names.add(path.stem)
+        test = load(path)
+        own = test.get('needs') or []
+        self.needs |= set(own if isinstance(own, list) else [own])
+        self.lines([*(test.get('steps') or []), *(test.get('afterwards') or [])], path)
+
+    def lines(self, lines, path):
+        for line in lines or []:
+            line = {line: None} if isinstance(line, str) else line
+            name = next(iter(line))
+            do = steps.STEPS.get(name)
+            self.steps.add(name)
+            need = getattr(do, 'needs', None)
+            need = need(line) if callable(need) else need
+            if need: self.needs.add(need)
+            self.lines(getattr(do, 'made_of', None), path)
+            if name == 'run': self.file(path.parent / str(line[name]))
+            self.lines(line.get('do'), path)
+            for way in line.get('when') or []: self.lines(way['do'], path)
+
+
+def several(x): return x if isinstance(x, list) else [x] if x else []
 def text_of(x): return isinstance(x, str) and x.strip()
 
 
@@ -57,6 +92,8 @@ class File:
             if key not in TOP: yield f'{self.path}: "{key}" means nothing here; there are {", ".join(TOP)}'
         if not test.get('name'): yield f'{self.path}: it has no name'
         if not test.get('steps'): yield f'{self.path}: it has no steps'
+        for x in several(test.get('needs')):
+            if x not in self.project.needs: yield f'{self.path}: needs: "{x}" is not explained in project.yaml under "needs"; there are {", ".join(self.project.needs) or "none"}'
         values = test.get('values') or {}
         if not isinstance(values, dict): yield f'{self.path}: values are written as "name: value"'; return
         self.known |= set(values)

@@ -187,7 +187,7 @@ def add_library(d, path):
         d.library(path[-1])
 
 
-@step('downloads folder')
+@step('downloads folder', needs=lambda line: None if line['downloads folder'] == 'app storage' else 'test server')
 def downloads_folder(d, path):
     """Where downloads are kept: a folder in the device's storage, or "app storage"."""
     d.home(); d.tap('^Settings$', i=-1)
@@ -203,7 +203,7 @@ def downloads_folder(d, path):
     d.pick_folder(*path.split('/'))
 
 
-@step('remove downloads')
+@step('remove downloads', needs='test server')
 def remove_downloads(d, _):
     """Of the series whose page is shown, from the device only; nothing when there are none."""
     menu, remove = '^Download(ed)?$', '^Delete downloaded series$'

@@ -1,36 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: Downloaded books deleted with another app
-values:
-  # a folder other apps can reach: the app's own storage is closed to them
-  folder: KomalillyChanged/Kept
-  files: find "/sdcard/${folder}" -name "${KOMGA_SERIES}*.cb?" 2>/dev/null
 steps:
-  - run: parts/signed-in.yaml
-  - shell: mkdir -p "/sdcard/${folder}"
-  - downloads folder: ${folder}
-  - open library: ${KOMGA_LIBRARY}
-  - open series: ${KOMGA_SERIES}
-  - remove downloads    # what an earlier run left: all three are downloaded now
-  - go:
-    until: Downloaded
-    when:
-      - see: Confirm
-        do:
-          - tap: Confirm
-          # on a slow device the page says so late: asked again, the second download would put deleted files back
-          - wait for: Downloaded
-            within: 120
-            optional: true
-      - see: Download series
-        do: [tap: Download series]
-      - see: Download
-        do: [tap: Download]
-      - see: ${KOMGA_SERIES}
-        do: [wait: 2]
-  - output: ${files} | wc -l
-    expected: 3
-    within: 60
-    check: its three books are on the device
+  - run: parts/three-downloads.yaml
   - home
   - leave app
   - shell: ${files} | sort | head -2 | while read f; do rm "$f"; done
