@@ -98,6 +98,14 @@ def read(d, book):
 def read_again(d, _): read_on(d)
 
 
+@step('read without recording')
+def read_incognito(d, _):
+    """Opens the book whose page is shown, so that the place in it stays what it was."""
+    d.tap('^More ways to read$', expect='^Read incognito$')
+    d.tap('^Read incognito$', expect=lambda s: not d.main(s) and not s.find(d.READ), secs=20)
+    d.go(lambda s: not s.find('^(Got it|GOT IT)$'), d.anywhere)
+
+
 @step('turn pages')
 def turn(d, n): go_on(d, int(n))
 
@@ -151,3 +159,46 @@ def reader_controls(d, _):
 
 @step('leave reader')
 def leave_reader(d, _): leave(d)
+
+
+@step('text controls')
+def text_controls(d, _):
+    """Shows the bar of the reader for EPUB books, in either of the two."""
+    bar = '^(Table of contents|Open Table of Contents)$'
+    for _ in range(4):
+        s = d.still()
+        if s.find(bar): return
+        strip = s.find('^Show the controls$')    # one reader has a strip for it along the top
+        d.touch(*((strip.x, strip.y) if strip else (s.W // 2, s.H // 2)))
+        if d.until(bar, 5, 'the bar of the reader'): return
+    d.stop('the reader does not show its bar')
+
+
+@step('larger text')
+def larger_text(d, _):
+    """In the settings of Komga's reader for EPUB, opened before: one step up, and down again. The size a run that was
+    cut off left is kept by the app, so it isn't always 100%."""
+    def size():
+        s = d.still()
+        button = s.find('^Larger text$') or d.stop('the text size is not shown')
+        # there is the line height below it, and how far one has read at the page's foot
+        beside = [n for n in s.nodes if re.match(r'^\d+%$', n.label) and abs(n.y - button.y) < button.h / 2]
+        return int(beside[0].label[:-1]) if beside else d.stop(f'no text size beside its buttons: {s.labels()[:40]}')
+
+    was = size()
+    d.tap('^Larger text$', expect=None)
+    time.sleep(1)
+    now = size()
+    d.shot('komga-larger')
+    d.tap('^Smaller text$', expect=None)
+    return now > was, f'it is {now}% after {was}%'
+
+
+@step('view mode')
+def view_mode(d, mode):
+    """Continuous or Paginated, in the ッツ reader with a book open; the app keeps it for the next ones."""
+    settings = '^View Mode$'
+    text_controls(d, None)
+    d.tap('^Settings$', expect=settings)
+    d.tap(f'^{mode}$', expect=None)
+    d.tap('^Return$', expect=lambda s: not s.find(settings))

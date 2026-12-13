@@ -1,7 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """Makes the comics the tests use, in the folder comics: two series of three books, each page with its own words, and a
 shorter, red one to replace a book with; a large one, whose download can be interrupted; an EPUB in two versions; and a
-series of RAR files. Needs Pillow."""
+series each of RAR, ZIP and PDF files of every kind. Needs Pillow."""
 import io
 import random
 import zipfile
@@ -9,7 +9,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from make_pdf import pdf
 from make_rar import rar4, rar5
+from make_zip import zip_of
 
 HERE = Path(__file__).resolve().parent / 'comics'
 
@@ -56,28 +58,69 @@ def rars(folder):
         path.write_bytes(make(list(pictures(words, 4, colour)), **how))
 
 
-def epub(path, title, words):
-    """Three chapters, with the words in every paragraph: a book opens where it was left, which can be anywhere."""
+def zips(folder):
+    """One of each kind, and one that isn't a kind the app can open. Those with a password are made by the test."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for n, (how, colour) in enumerate(((zipfile.ZIP_BZIP2, (170, 30, 30)), (zipfile.ZIP_LZMA, (90, 90, 90))), 1):
+        with zipfile.ZipFile(folder / f'Zips 0{n}.cbz', 'w', how) as comic:
+            for name, data in pictures(f'Zips 0{n}', 4, colour): comic.writestr(name, data)
+    # two chapters with Japanese names, as old programs wrote them
+    chapters = ('第一', (20, 90, 60)), ('第二', (30, 60, 130))
+    pages = [(f'{chapter}/{name}'.encode('shift_jis'), data) for chapter, colour in chapters for name, data in pictures('Zips 03', 2, colour)]
+    (folder / 'Zips 03.cbz').write_bytes(zip_of(pages))
+    book(folder.parent / 'Zips 04.cbz', 'Zips 04', 4, (120, 30, 130))
+    book(folder.parent / 'Zips 05.cbz', 'Zips 05', 4, (150, 90, 20))
+
+
+def pdfs(folder):
+    """One with an upright page, a turned one, a very large one and a very long one; one that was only partly copied."""
+    folder.mkdir(parents=True, exist_ok=True)
+    pages = (612, 792, 0, (170, 30, 30), 'Papers 01, page 1'), (612, 792, 90, (20, 90, 60), 'page 2, turned'), (7200, 10800, 0, (30, 60, 130), 'page 3, very large'), (300, 3000, 0, (120, 30, 130), 'page 4, long')
+    whole = pdf(pages)
+    (folder / 'Papers 01.pdf').write_bytes(whole)
+    (folder / 'Papers 02.pdf').write_bytes(whole[:300])
+
+
+def epub(path, title, words, kind=''):
+    """Three chapters, with the words in every paragraph: a book opens where it was left, which can be anywhere. kind:
+    old (EPUB 2, whose contents are in a file of another kind), fixed (pages of one size, each a colour), leftwards (read
+    from right to left) or protected (with DRM: its chapters are noise, and it says that they are encrypted)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    xml = '<?xml version="1.0" encoding="utf-8"?>'
-    chapters = range(1, 4)
+    xml, number = '<?xml version="1.0" encoding="utf-8"?>', 401 + len(kind)
+    chapters = {n: f'{xml}<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter {n}</title></head><body>'
+                f'<h1>{words}, chapter {n}</h1>' + f'<p>{words}: the old gate creaked in the evening wind.</p>' * 40 + '</body></html>' for n in range(1, 4)}
+    if kind == 'fixed':
+        chapters = {n: f'{xml}<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Page {n}</title><meta name="viewport" content="width=800, height=1200"/>'
+                    f'<style>html, body {{ margin: 0; width: 800px; height: 1200px; background: {colour}; color: white; font-size: 80px }}</style></head>'
+                    f'<body><p>{words}, page {n}</p></body></html>' for n, colour in ((1, '#aa1e1e'), (2, '#145a3c'), (3, '#1e3c82'))}
+    version, spine, extra = '3.0', '', ''
+    contents = '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'
+    if kind == 'old': version, spine, contents = '2.0', ' toc="ncx"', '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>'
+    if kind == 'fixed': extra = '<meta property="rendition:layout">pre-paginated</meta>'
+    if kind == 'leftwards': spine = ' page-progression-direction="rtl"'
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as file:
         file.writestr('mimetype', 'application/epub+zip', zipfile.ZIP_STORED)
         file.writestr('META-INF/container.xml', f'{xml}<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
                       '<rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
-        file.writestr('book.opf', f'{xml}<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">'
+        file.writestr('book.opf', f'{xml}<package xmlns="http://www.idpf.org/2007/opf" version="{version}" unique-identifier="id">'
                       f'<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{title}</dc:title><dc:language>en</dc:language>'
-                      '<dc:identifier id="id">urn:uuid:7d1c2a4e-0000-4000-8000-000000000401</dc:identifier>'
-                      '<meta property="dcterms:modified">2026-12-12T00:00:00Z</meta></metadata><manifest>'
-                      '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'
+                      f'<dc:identifier id="id">urn:uuid:7d1c2a4e-0000-4000-8000-000000000{number}</dc:identifier>'
+                      + ('' if kind == 'old' else '<meta property="dcterms:modified">2026-12-12T00:00:00Z</meta>') + extra + f'</metadata><manifest>{contents}'
                       + ''.join(f'<item id="c{n}" href="c{n}.xhtml" media-type="application/xhtml+xml"/>' for n in chapters)
-                      + '</manifest><spine>' + ''.join(f'<itemref idref="c{n}"/>' for n in chapters) + '</spine></package>')
-        file.writestr('nav.xhtml', f'{xml}<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">'
-                      '<head><title>Contents</title></head><body><nav epub:type="toc"><ol>'
-                      + ''.join(f'<li><a href="c{n}.xhtml">Chapter {n}</a></li>' for n in chapters) + '</ol></nav></body></html>')
-        for n in chapters:
-            file.writestr(f'c{n}.xhtml', f'{xml}<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter {n}</title></head><body>'
-                          f'<h1>{words}, chapter {n}</h1>' + f'<p>{words}: the old gate creaked in the evening wind.</p>' * 40 + '</body></html>')
+                      + f'</manifest><spine{spine}>' + ''.join(f'<itemref idref="c{n}"/>' for n in chapters) + '</spine></package>')
+        if kind == 'old':
+            file.writestr('toc.ncx', f'{xml}<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head/><docTitle><text>{title}</text></docTitle><navMap>'
+                          + ''.join(f'<navPoint id="n{n}" playOrder="{n}"><navLabel><text>Chapter {n}</text></navLabel><content src="c{n}.xhtml"/></navPoint>' for n in chapters)
+                          + '</navMap></ncx>')
+        else:
+            file.writestr('nav.xhtml', f'{xml}<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">'
+                          '<head><title>Contents</title></head><body><nav epub:type="toc"><ol>'
+                          + ''.join(f'<li><a href="c{n}.xhtml">Chapter {n}</a></li>' for n in chapters) + '</ol></nav></body></html>')
+        if kind == 'protected':
+            file.writestr('META-INF/encryption.xml', f'{xml}<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#">'
+                          + ''.join('<enc:EncryptedData><enc:EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes256-cbc"/>'
+                                    f'<enc:CipherData><enc:CipherReference URI="c{n}.xhtml"/></enc:CipherData></enc:EncryptedData>' for n in chapters) + '</encryption>')
+        for n, text in chapters.items(): file.writestr(f'c{n}.xhtml', random.Random(n).randbytes(4000) if kind == 'protected' else text)
 
 
 for series, colour in (('Alpha', (20, 90, 60)), ('Beta', (30, 60, 130))):
@@ -89,6 +132,9 @@ book(HERE / 'new' / 'Alpha 01.cbz', 'Alpha 01\nNEW', 3, (170, 30, 30))
 book(HERE / 'large' / 'Large 01.cbz', 'Large 01', 4, (90, 60, 20), noise=750_000)
 formats(HERE / 'formats' / 'Formats' / 'Formats 01.cbz')
 rars(HERE / 'rars' / 'Rars')
+zips(HERE / 'zips' / 'Zips')
+pdfs(HERE / 'pdfs' / 'Papers')
 epub(HERE / 'epub' / 'Gate' / 'Gate 01.epub', 'Gate 01', 'The first version')
 epub(HERE / 'new' / 'Gate 01.epub', 'Gate 01', 'The second version')
+for n, kind in enumerate(('', 'old', 'fixed', 'leftwards', 'protected'), 1): epub(HERE / 'epubs' / 'Novels' / f'Novels 0{n}.epub', f'Novels 0{n}', f'Novel {n}', kind)
 print(f'made in {HERE}')

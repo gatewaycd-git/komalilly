@@ -44,13 +44,13 @@ steps:
   - open series: Rars
   - tap: Rars 05
   - tap: /^(Start|Read|Start reading)$/
-    then: This comic is protected with a password.
+    then: This book is protected with a password.
     check: one with a password asks for it
   - fill: Password
     value: rose
     secret: true    # it shows dots
   - tap: Open
-    then: That isn’t this comic’s password.
+    then: That isn’t this book’s password.
     check: and says when it is another one's
   - fill: Password
     value: ${password}

@@ -731,6 +731,22 @@
     }
   },
   "epubreader": {
+    "buttons": {
+      "close": "Close the book",
+      "close_settings": "Close the settings",
+      "contents": "Table of contents",
+      "fullscreen": "Fullscreen",
+      "help": "Help",
+      "history_back": "Back to where you were",
+      "history_forward": "Forward again",
+      "larger": "Larger text",
+      "lines_apart": "Lines further apart",
+      "lines_closer": "Lines closer together",
+      "next_book": "Next book",
+      "previous_book": "Previous book",
+      "settings": "Reader settings",
+      "smaller": "Smaller text"
+    },
     "current_chapter": "Current chapter",
     "page_of": "Page {page} of {count}",
     "settings": {

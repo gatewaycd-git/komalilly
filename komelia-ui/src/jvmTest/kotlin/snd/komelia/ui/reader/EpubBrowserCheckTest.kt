@@ -11,12 +11,19 @@ import snd.komelia.ui.reader.epub.EpubBrowserException
 import snd.komelia.ui.reader.epub.EpubBrowserProblem.MISSING
 import snd.komelia.ui.reader.epub.EpubBrowserProblem.TOO_OLD
 import snd.komelia.ui.reader.epub.checkEpubBrowser
+import snd.komelia.ui.reader.epub.readerForBook
+import snd.komga.client.book.WPMetadata
+import snd.komga.client.book.WPPublication
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import snd.komelia.ui.reader.epub.epubBrowserProblem
 import snd.webview.EmbeddedBrowser
 import snd.webview.chromeVersion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Android 8's own WebView (69) showed a blank page instead of the book. */
@@ -47,10 +54,42 @@ class EpubBrowserCheckTest {
     }
 
     @Test
+    fun booksWithFixedPagesOpenWhereTheyLookRight() = runBlocking {
+        fun book(rendition: Map<String, JsonElement>): suspend () -> WPPublication = {
+            WPPublication(
+                context = null,
+                metadata = WPMetadata(title = "Book", rendition = rendition),
+                links = emptyList(),
+                images = emptyList(),
+                readingOrder = emptyList(),
+                resources = emptyList(),
+                toc = emptyList(),
+                landmarks = emptyList(),
+                pageList = emptyList(),
+            )
+        }
+
+        val fixed = book(mapOf("layout" to JsonPrimitive("fixed")))
+        val new = EmbeddedBrowser(133)
+        assertEquals(KOMGA_EPUB, readerForBook(TTSU_EPUB, new, fixed))
+        assertEquals(TTSU_EPUB, readerForBook(TTSU_EPUB, new, book(emptyMap())))
+        assertEquals(TTSU_EPUB, readerForBook(TTSU_EPUB, new, book(mapOf("layout" to JsonArray(emptyList())))))
+        assertEquals(TTSU_EPUB, readerForBook(TTSU_EPUB, EmbeddedBrowser(91), fixed), "its words rather than nothing")
+        assertEquals(TTSU_EPUB, readerForBook(TTSU_EPUB, new) { error("no connection") })
+        assertEquals(KOMGA_EPUB, readerForBook(KOMGA_EPUB, new) { error("not asked") })
+    }
+
+    @Test
     fun itIsSaidInTheAppsOwnWords() = runBlocking {
         val old = assertFailsWith<EpubBrowserException> { checkEpubBrowser(TTSU_EPUB, EmbeddedBrowser(69)) }
         assertTrue("88" in old.message!! && "69" in old.message!!, old.message)
         assertEquals(ErrorKind.OWN_WORDS, errorKind(old))
         checkEpubBrowser(TTSU_EPUB, EmbeddedBrowser(133))
+
+        // the other reader would work: it is offered, but only then
+        val other = assertFailsWith<EpubBrowserException> { checkEpubBrowser(KOMGA_EPUB, EmbeddedBrowser(91)) }
+        assertTrue("107" in other.message!! && "Settings > Reading" in other.message!!, other.message)
+        val neither = assertFailsWith<EpubBrowserException> { checkEpubBrowser(KOMGA_EPUB, EmbeddedBrowser(69)) }
+        assertFalse("Settings > Reading" in neither.message!!, neither.message)
     }
 }

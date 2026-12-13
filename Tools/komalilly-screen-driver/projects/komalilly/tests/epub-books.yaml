@@ -1,0 +1,47 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: EPUB books of each kind open, or say why not
+values:
+  folder: /sdcard/KomalillyEpub    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/EPUB Books"
+  - push: comics/epubs/Novels
+    to: ${folder}/EPUB Books/
+  - start point
+  - remove local library: EPUB Books    # left by a run that was cut off
+  - add local library: KomalillyEpub/EPUB Books
+  - open series: Novels
+  - read: Novels 01
+  - wait for: ~Novel 1, chapter 1
+    within: 30
+    check: an ordinary one is shown
+  - picture: ordinary
+  - leave reader
+  - open series: Novels
+  - read: Novels 02
+  - wait for: ~Novel 2, chapter 1
+    within: 30
+    check: an old one (EPUB 2) is shown
+  - leave reader
+  - open series: Novels
+  - read: Novels 03
+  - wait for: ~Novel 3, page 1
+    within: 30
+    check: one with pages of a fixed size is shown
+  - picture: fixed
+  - leave reader
+  - open series: Novels
+  - read: Novels 04
+  - wait for: ~Novel 4, chapter 1
+    within: 30
+    check: one that is read from right to left is shown
+  - picture: leftwards
+  - leave reader
+  - open series: Novels
+  - tap: Novels 05
+  - tap: /^(Start|Read|Start reading)$/
+    then: ~has copy protection (DRM)
+    check: one with copy protection says so
+  - picture: protected
+afterwards:
+  - remove local library: EPUB Books
+  - shell: rm -rf ${folder}

@@ -122,9 +122,12 @@ class EpubReaderViewModel(
         // fork: the last book opened, for Appearance's preview
         settingsRepository.putLastOpenedBookId(bookId.value)
 
-        val readerType = epubSettingsRepository.getReaderType().first()
+        val browser = embeddedBrowser()
+        val readerType = readerForBook(epubSettingsRepository.getReaderType().first(), browser) {
+            bookApi.getWebPubManifest(bookId)
+        }
         try {
-            checkEpubBrowser(readerType, embeddedBrowser())
+            checkEpubBrowser(readerType, browser)
             openWith(readerType, navigator)
         } catch (e: EpubBrowserException) {
             mutableState.value = LoadState.Error(e)

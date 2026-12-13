@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
   import {nextChapter$} from '$lib/components/book-reader/book-toc/book-toc';
   import HtmlRenderer from '$lib/components/html-renderer.svelte';
@@ -381,6 +382,11 @@
       updateBookmarkScreen(data);
       wasResized = false;
     });
+  });
+
+  // fork: the place now, for leaving the book before it is saved by itself
+  pageChange$.pipe(debounceTime(100), takeUntil(destroy$)).subscribe((isUser) => {
+    if (isUser) dispatch('moved');
   });
 
   if (autoBookmark) {

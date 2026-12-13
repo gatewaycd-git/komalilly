@@ -18,10 +18,18 @@ def downloads_folder(d, path):
         return
     chosen = re.escape(re.sub('^memory card/', 'SD card or USB drive/', path).replace('/', ' › ')) + '$'
     if d.reveal(chosen)[1]: return
-    d.tap('^Change location$', expect=None); d.until(lambda s: 'documentsui' in s.pkg, 15, 'the picker')
-    d.pick_folder(*path.split('/'))
-    if d.until(chosen, 30, 'the folder that was picked'): return
-    d.stop(f'the app did not take {path} for the downloads')    # a library in it, say: the page says why
+    refused = r"^(That folder (holds|is part of) your local library .*|Your local libraries couldn't be read .*)$"
+    for attempt in range(2):
+        d.tap('^Change location$', expect=None); d.until(lambda s: 'documentsui' in s.pkg, 15, 'the picker')
+        d.pick_folder(*path.split('/'))
+        if d.until(chosen, 30, 'the folder that was picked'): return
+        why = d.reveal(refused)[1]    # under the buttons, out of sight on a small screen
+        left = why and re.match(r'That folder holds your local library (.+?), so ', why.label)
+        # a library in a folder of the tests themselves is what a test that was cut off left behind
+        if attempt or not left or not path.startswith('Komalilly'): break
+        do(d, 'remove local library', left[1])
+        do(d, 'settings page', 'Downloads & offline')
+    d.stop(f'the app did not take {path} for the downloads: ' + (why.label if why else 'it does not say why'))
 
 
 @step('downloads page')

@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
   import {faChevronLeft, faChevronRight, faXmark} from '@fortawesome/free-solid-svg-icons';
   import {
@@ -90,12 +91,10 @@
   }
 
   function goToChapter(chapterId: string, closeToc = false) {
-    const nextChapter = chapters.find((chapter) => chapter.reference === chapterId);
-    const hasCharacterChange = exploredCharCount !== nextChapter?.startCharacter;
-
     nextChapter$.next(chapterId);
 
-    if (!hasCharacterChange && closeToc) {
+    // on a phone it covers the whole page: left open, nothing seemed to happen
+    if (closeToc) {
       closeTocMenu();
     }
   }

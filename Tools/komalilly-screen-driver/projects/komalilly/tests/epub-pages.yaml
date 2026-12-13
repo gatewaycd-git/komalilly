@@ -1,0 +1,43 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The ッツ reader for EPUB books shown page by page, and the place it keeps
+values:
+  folder: /sdcard/KomalillyEpub    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/EPUB Books"
+  - push: comics/epubs/Novels
+    to: ${folder}/EPUB Books/
+  - start point
+  - remove local library: EPUB Books    # left by a run that was cut off
+  - add local library: KomalillyEpub/EPUB Books
+  - settings page: Reading
+  - tap: ッツ Ebook Reader
+  - open series: Novels
+  - read: Novels 01
+  - wait for: ~Novel 1, chapter 1
+    within: 30
+  - view mode: Paginated
+  - wait for: ~Novel 1, chapter 1
+    within: 20
+    check: the book is shown page by page
+  - text controls
+  - tap: Open Table of Contents
+    then: Chapter 3
+  - tap: Chapter 3
+  - wait for: ~Novel 1, chapter 3
+    within: 20
+    check: its contents lead to a chapter
+  - picture: page-by-page
+  - leave reader
+  - read again
+  - wait for: ~Novel 1, chapter 3
+    within: 30
+    check: the place is kept, also when the book is left at once
+afterwards:
+  - open series: Novels
+  - read: Novels 01
+  - view mode: Continuous    # as the app comes
+  - leave reader
+  - settings page: Reading
+  - tap: ッツ Ebook Reader
+  - remove local library: EPUB Books
+  - shell: rm -rf ${folder}

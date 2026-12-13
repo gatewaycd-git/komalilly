@@ -2,6 +2,7 @@
 package snd.komelia
 
 import snd.komelia.db.offline.ExposedItemOwnerRepository
+import snd.komelia.offline.mediacontainer.PdfCheck
 import snd.komelia.offline.server.ServerSignIn
 import android.app.Activity
 import android.content.Context
@@ -116,7 +117,7 @@ class AndroidAppModule(
 
     // fork: PDF books' pages are drawn here, not by Komga
     override val pdfPages = PdfPages(
-        AndroidPdfPageDrawer(context.cacheDir.resolve("pdf_pages")) {
+        AndroidPdfPageDrawer(context.cacheDir.resolve("pdf_pages"), PdfCheck(context)::check) {
             context.resources.displayMetrics.run { minOf(widthPixels, heightPixels) }
         }
     )

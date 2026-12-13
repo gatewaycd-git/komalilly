@@ -3,7 +3,7 @@ package snd.komelia.offline.book.actions
 
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.serialization.json.JsonPrimitive
+import snd.komelia.offline.media.isFixedLayout
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
 import snd.komelia.offline.book.model.OfflineBook
@@ -285,19 +285,11 @@ class BookKomgaImportAction(
         if (book.media.mediaProfile != MediaProfile.EPUB) return null
         val positions = bookClient.getReadiumPositions(book.id).positions
         val manifest = bookClient.getWebPubManifest(book.id)
-        val isFixedLayout = manifest.metadata.rendition["layout"]?.let { rendition ->
-            when (rendition) {
-                is JsonPrimitive -> rendition.content == "fixed"
-                else -> false
-            }
-        } ?: false
-
-
         return MediaExtensionEpub(
             toc = manifest.toc.map { it.toTocEntry() },
             landmarks = manifest.landmarks.map { it.toTocEntry() },
             pageList = manifest.pageList.map { it.toTocEntry() },
-            isFixedLayout = isFixedLayout,
+            isFixedLayout = manifest.isFixedLayout,
             positions = positions,
             manifest = manifest
         )

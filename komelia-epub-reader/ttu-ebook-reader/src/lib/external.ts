@@ -22,6 +22,9 @@ export interface ExternalFunctionsWindow extends Window {
 
   putBookmark(bookmarkData: BookmarkData): Promise<CallbackResponse<undefined>>;
 
+  // fork: the place now, not saved yet
+  placeMoved(bookmarkData: BookmarkData): Promise<CallbackResponse<undefined>>;
+
   closeBook(): Promise<CallbackResponse<undefined>>
 
   getAvailableFonts(): Promise<CallbackResponse<string[]>>
@@ -89,6 +92,10 @@ export class ExternalFunctions {
 
   async putBookmark(bookmarkData: BookmarkData): Promise<undefined> {
     return this.windowFunctions.putBookmark(bookmarkData).then((result) => result.result)
+  }
+
+  async placeMoved(bookmarkData: BookmarkData): Promise<undefined> {
+    return this.windowFunctions.placeMoved(bookmarkData).then((result) => result.result)
   }
 
   async closeBook(): Promise<undefined> {

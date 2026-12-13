@@ -71,7 +71,9 @@ def remove_library(d, name):
     mine, title = '^' + re.escape(name) + '$', '^Remove .'
     do(d, 'settings page', 'Accounts & libraries')
     for _ in range(5):
-        if not d.reveal(mine)[1]: return
+        if not d.reveal(mine)[1]:
+            time.sleep(4)    # a slow device lists them a while after the page is there
+            if not d.reveal(mine)[1]: return
         do(d, 'tap', 'Remove', below=name, then='/^Remove ./')
         d.tap('^Remove$', i=-1, expect=lambda s: not s.find(title), secs=60)
     d.stop(f'{name} is still there')

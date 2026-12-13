@@ -1,0 +1,59 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: PDF books of each kind open, or say why not
+values:
+  folder: /sdcard/KomalillyPdf    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/PDF Books"
+  - push: comics/pdfs/Papers
+    to: ${folder}/PDF Books/
+  - protected pdf: ${folder}/PDF Books/Papers/Papers 03.pdf
+    save as: password
+  - start point
+  - remove local library: PDF Books    # left by a run that was cut off
+  - add local library: KomalillyPdf/PDF Books
+  - open series: Papers
+  - read: Papers 01
+  - reading mode: Paged
+  - turn to page: 1
+  - page is: 1 / 4
+  - mostly: "#aa1e1e"
+    check: an ordinary page is shown
+  - turn to page: 2
+  - mostly: "#145a3c"
+    check: a turned page is shown
+  - turn to page: 3
+  - mostly: "#1e3c82"
+    check: a very large page is shown
+  - turn to page: 4
+  - page is: 4 / 4
+    check: a very long page is there
+  - picture: long-page
+  - leave reader
+  - open series: Papers
+  - tap: Papers 02
+  - tap: /^(Start|Read|Start reading)$/
+    then: ~may be damaged, or only partly copied
+    check: one that was only partly copied says so
+  - open series: Papers
+  - tap: Papers 03
+  - tap: /^(Start|Read|Start reading)$/
+    then: ~is protected with a password
+    check: one with a password says that it has one
+  - go:    # Android opens those from 15 on
+    until: /Android 15 or newer|^(Continue|Read again|Read|Start reading)$/
+    when:
+      - see: Password
+        do:
+          - fill: Password
+            value: ${password}
+            secret: true
+          - tap: Open
+          - turn to page: 3
+          - page is: 3 / 3
+          - mostly: "#965a14"
+            check: with its password it is shown
+          - leave reader    # back to its own page
+  - picture: protected
+afterwards:
+  - remove local library: PDF Books
+  - shell: rm -rf ${folder}

@@ -36,6 +36,13 @@
                 android:exported="false"
                 android:process=":error_handler"/>
 
+        <!-- fork: Android 8 can open no PDF any more after a bad one, so they are tried in a process of their own first -->
+        <provider
+                android:name="snd.komelia.offline.mediacontainer.PdfCheckProvider"
+                android:authorities="${applicationId}.pdf_check"
+                android:exported="false"
+                android:process=":pdf_check"/>
+
         <provider
                 android:name="androidx.startup.InitializationProvider"
                 android:authorities="${applicationId}.androidx-startup"

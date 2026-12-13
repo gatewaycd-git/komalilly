@@ -407,6 +407,7 @@
     <string name="book_last_read">Last read:</string>
 
     <string name="book_read_button">Read</string>
+    <string name="book_read_button_more">More ways to read</string>
     <string name="book_read_button_incognito">Read incognito</string>
 
     <string name="book_edit">Edit</string>
@@ -937,7 +938,7 @@
     <string name="settings_epub_reader_type_komga">Komga EPUB reader</string>
     <string name="settings_epub_reader_type_komga_desc">The EPUB reader from Komga's web interface, adapted for this app.</string>
     <string name="settings_epub_reader_type_ttsu">ッツ Ebook Reader</string>
-    <string name="settings_epub_reader_type_ttsu_desc">Loads the whole book at once, so big books can take a while to open. Adapted for this app without its storage and statistics features.</string>
+    <string name="settings_epub_reader_type_ttsu_desc">Loads the whole book at once, so big books can take a while to open. Adapted for this app without its storage and statistics features. Books whose pages have a fixed layout, like picture books, open in the Komga EPUB reader, if this device can run it.</string>
     <string name="settings_epub_reader_type_ttsu_github">Project on GitHub</string>
     <string name="settings_image_title">Image reader</string>
     <string name="settings_image_volume_key_navigation">Volume keys navigation</string>
@@ -1527,6 +1528,7 @@
     <string name="reader_unavailable_downloaded_offline">The server can't be reached. This book is downloaded: try again in a moment, or go offline to read it now.</string>
     <string name="epub_no_webview">EPUB books need Android System WebView, which is missing or turned off on this device. Install it or turn it on (Settings > Apps), then open the book again.</string>
     <string name="epub_webview_gone">The page showing the book stopped, most likely because the device was short of memory. Your place is kept.</string>
+    <string name="epub_old_webview_other_reader">The Komga EPUB reader needs Android System WebView %1$d or newer; this device has %2$d. Update Android System WebView (or Chrome) in the app store, or choose the ッツ Ebook Reader in Settings > Reading: that one works here.</string>
     <string name="epub_old_webview">EPUB books need Android System WebView %1$d or newer; this device has %2$d. Update Android System WebView (or Chrome) in the app store, then open the book again.</string>
     <string name="reader_unavailable_title">Can't open this book</string>
     <string name="reader_unavailable_message">This book isn't downloaded and the server can't be reached. Try again when the server is back.</string>

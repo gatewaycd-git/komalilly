@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
   import {
     nextChapter$,
@@ -20,6 +21,7 @@
   import {faBookmark, faSpinner} from '@fortawesome/free-solid-svg-icons';
   import {
     animationFrameScheduler,
+    animationFrames,
     combineLatest,
     debounce,
     debounceTime,
@@ -29,6 +31,7 @@
     fromEvent,
     map,
     observeOn,
+    share,
     skip,
     Subject,
     switchMap,
@@ -417,12 +420,18 @@
           bookmarkManager.scrollToBookmark(data, customReadingPointScrollOffset);
         })
         .finally(() => {
+          // fork: going to the bookmark is over after two frames. (The first scroll used to be skipped for it, but a
+          // book opened at its start has no such scroll: then the first jump to a chapter was never saved.)
+          const moved$ = animationFrames().pipe(
+            skip(1),
+            take(1),
+            switchMap(() => fromEvent(window, 'scroll')),
+            takeUntil(destroy$),
+            share()
+          );
+          moved$.pipe(debounceTime(100)).subscribe(() => dispatch('moved'));
           if (autoBookmark) {
-            fromEvent(window, 'scroll')
-              .pipe(skip(1), debounceTime(autoBookmarkTime * 1000), takeUntil(destroy$))
-              .subscribe(() => {
-                dispatch('bookmark');
-              });
+            moved$.pipe(debounceTime(autoBookmarkTime * 1000)).subscribe(() => dispatch('bookmark'));
           }
 
           sectionList$

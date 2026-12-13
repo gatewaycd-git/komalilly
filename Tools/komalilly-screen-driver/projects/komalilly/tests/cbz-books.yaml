@@ -1,0 +1,71 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: CBZ books of each kind open, or say why not
+values:
+  folder: /sdcard/KomalillyCbz    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/CBZ Comics"
+  - push: comics/zips/Zips
+    to: ${folder}/CBZ Comics/
+  - protected comic: comics/zips/Zips 04.cbz
+    to: ${folder}/CBZ Comics/Zips/Zips 04.cbz
+    save as: password
+  - protected comic: comics/zips/Zips 05.cbz
+    to: ${folder}/CBZ Comics/Zips/Zips 05.cbz
+    password: ${password}
+    old: true
+  - start point
+  - remove local library: CBZ Comics    # left by a run that was cut off
+  - add local library: KomalillyCbz/CBZ Comics
+  - open series: Zips
+  - read: Zips 01
+  - reading mode: Paged
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#aa1e1e"
+    check: one packed with bzip2 is shown
+  - leave reader
+  - open series: Zips
+  - tap: Zips 02
+  - tap: /^(Start|Read|Start reading)$/
+    then: ~packed in a way Komalilly can’t open
+    check: one packed in a way that isn't known says so
+  - open series: Zips
+  - read: Zips 03
+  - turn to page: 2
+  - page is: 2 / 4
+  - mostly: "#145a3c"
+    check: the first of two chapters with Japanese names from an old program
+  - turn to page: 3
+  - mostly: "#1e3c82"
+    check: and the second, which has pages of its own
+  - leave reader
+  - open series: Zips
+  - tap: Zips 04
+  - tap: /^(Start|Read|Start reading)$/
+    then: This book is protected with a password.
+    check: one with a password asks for it
+  - fill: Password
+    value: rose
+    secret: true    # it shows dots
+  - tap: Open
+    then: That isn’t this book’s password.
+    check: and says when it is another one's
+  - fill: Password
+    value: ${password}
+    secret: true
+  - tap: Open
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#781e82"
+    check: one with a password (AES) is shown
+  - leave reader
+  - open series: Zips
+  - read: Zips 05
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#965a14"
+    check: the password opened the other one too, which has it in the old way
+  - leave reader
+afterwards:
+  - remove local library: CBZ Comics
+  - shell: rm -rf ${folder}

@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
   import {
     animationFrameScheduler,
@@ -289,6 +290,7 @@
         bind:customReadingPointLeft
         bind:customReadingPointScrollOffset
         on:contentChange={(ev) => contentEl$.next(ev.detail)}
+        on:moved
         on:bookmark
     />
   {:else}
@@ -322,6 +324,7 @@
         bind:customReadingPointRange
         bind:showCustomReadingPoint
         on:contentChange={(ev) => contentEl$.next(ev.detail)}
+        on:moved
         on:bookmark
     />
   {/if}

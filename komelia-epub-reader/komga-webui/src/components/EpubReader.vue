@@ -10,6 +10,7 @@
       >
         <v-btn
             icon
+            :aria-label="t('epubreader.buttons.close')"
             @click="closeBook"
         >
           <v-icon :icon="mdiArrowLeft"/>
@@ -18,6 +19,7 @@
         <v-btn
             :disabled="!hasToc && !hasLandmarks && !hasPageList"
             icon
+            :aria-label="t('epubreader.buttons.contents')"
             @click="showToc = !showToc">
           <v-icon :icon="mdiTableOfContents"/>
         </v-btn>
@@ -28,18 +30,21 @@
         <v-btn
             v-if="fullscreenIsAvailable"
             icon
+            :aria-label="t('epubreader.buttons.fullscreen')"
             @click="switchFullscreen()">
           <v-icon :icon="mdiFullscreen"/>
         </v-btn>
 
         <v-btn
             icon
+            :aria-label="t('epubreader.buttons.help')"
             @click="showHelp = !showHelp">
           <v-icon :icon="mdiHelpCircle"/>
         </v-btn>
 
         <v-btn
             icon
+            :aria-label="t('epubreader.buttons.settings')"
             @click="toggleSettings"
         >
           <v-icon :icon="mdiCog"/>
@@ -57,7 +62,7 @@
           horizontal
           v-if="showToolbars"
       >
-        <v-btn icon @click="previousBook">
+        <v-btn icon :aria-label="t('epubreader.buttons.previous_book')" @click="previousBook">
           <v-icon :icon="mdiUndo"/>
         </v-btn>
 
@@ -66,6 +71,7 @@
         <v-btn
             icon
             :disabled="!historyCanGoBack"
+            :aria-label="t('epubreader.buttons.history_back')"
             @click="historyBack"
         >
           <v-icon :icon="mdiChevronLeft"/>
@@ -78,6 +84,7 @@
         <v-btn
             icon
             :disabled="!historyCanGoForward"
+            :aria-label="t('epubreader.buttons.history_forward')"
             @click="historyForward"
         >
           <v-icon :icon="mdiChevronRight"/>
@@ -85,7 +92,7 @@
 
         <v-spacer/>
 
-        <v-btn icon @click="nextBook">
+        <v-btn icon :aria-label="t('epubreader.buttons.next_book')" @click="nextBook">
           <v-icon :icon="mdiRedo"/>
         </v-btn>
       </v-toolbar>
@@ -186,7 +193,7 @@
     >
       <v-card>
         <v-toolbar dark color="primary">
-          <v-btn icon dark @click="showSettings = false">
+          <v-btn icon dark :aria-label="t('epubreader.buttons.close_settings')" @click="showSettings = false">
             <v-icon :icon="mdiClose"/>
           </v-btn>
           <v-toolbar-title>{{ t('bookreader.reader_settings') }}</v-toolbar-title>
@@ -271,23 +278,23 @@
             </v-list-item>
 
             <v-list-item class="d-flex justify-center">
-              <v-btn depressed @click="fontSize-=10">
+              <v-btn depressed :aria-label="t('epubreader.buttons.smaller')" @click="fontSize-=10">
                 <v-icon :icon="mdiFormatTitle" small/>
               </v-btn>
               <span class="caption mx-8" style="width: 2rem">{{ fontSize }}%</span>
-              <v-btn depressed @click="fontSize+=10">
+              <v-btn depressed :aria-label="t('epubreader.buttons.larger')" @click="fontSize+=10">
                 <v-icon :icon="mdiFormatTitle"/>
               </v-btn>
             </v-list-item>
 
             <v-list-item class="d-flex justify-center">
-              <v-btn depressed @click="lineHeight-=.1">
+              <v-btn depressed :aria-label="t('epubreader.buttons.lines_closer')" @click="lineHeight-=.1">
                 <v-icon>
                   <IconFormatLineSpacingDown/>
                 </v-icon>
               </v-btn>
               <span class="caption mx-8" style="width: 2rem">{{ Math.round(lineHeight * 100) }}%</span>
-              <v-btn depressed @click="lineHeight+=.1">
+              <v-btn depressed :aria-label="t('epubreader.buttons.lines_apart')" @click="lineHeight+=.1">
                 <v-icon :icon="mdiFormatLetterSpacing"/>
               </v-btn>
             </v-list-item>

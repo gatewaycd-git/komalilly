@@ -21,8 +21,10 @@ import io.ktor.http.encodeURLPath
 import io.ktor.http.path
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -92,6 +94,9 @@ class TtsuReaderState(
     private val selectedFontFile = MutableStateFlow<PlatformFile?>(null)
     private val navigator = MutableStateFlow<Navigator?>(null)
 
+    /** Where the reader is, until that is saved; never set for a book read without recording. */
+    private val unsavedPlace = MutableStateFlow<TtuBookmarkData?>(null)
+
     @OptIn(ExperimentalResourceApi::class)
     override suspend fun initialize(navigator: Navigator) {
         this.navigator.value = navigator
@@ -130,6 +135,7 @@ class TtsuReaderState(
     }
 
     override fun closeWebview() {
+        savePlaceOnLeaving()
         webview.value?.close()
         if (platformType == PlatformType.MOBILE) windowState.setFullscreen(false)
 
@@ -140,6 +146,15 @@ class TtsuReaderState(
                     ?: BookScreen(bookId = bookId.value, bookSiblingsContext = bookSiblingsContext)
                 nav.replaceAll(MainScreen(screen))
             }
+        }
+    }
+
+    /** fork: the page saves the place after some seconds of rest; a book left sooner opened at the old place again. */
+    private fun savePlaceOnLeaving() {
+        val place = unsavedPlace.getAndUpdate { null } ?: return
+        // this screen, and its scope with it, is gone in a moment
+        coroutineScope.launch(NonCancellable) {
+            notifications.runCatchingToNotifications { putBookmark(place) }
         }
     }
 
@@ -178,20 +193,33 @@ class TtsuReaderState(
 
         webview.bind<Unit, TtsuReaderSettings>("getSettings") {
             val settings = epubSettingsRepository.getTtsuReaderSettings()
-            if (!markReadProgress) settings.copy(autoBookmark = false)
+            // fork: manualBookmark too, or closing the book still recorded the place
+            if (!markReadProgress) settings.copy(autoBookmark = false, manualBookmark = true)
             else settings
         }
         webview.bind<TtsuReaderSettings, Unit>("putSettings") {
-            epubSettingsRepository.putTtsuReaderSettings(it)
+            epubSettingsRepository.putTtsuReaderSettings(
+                if (markReadProgress) it
+                else {
+                    // fork: those two are for this book only; any other change of a setting would have kept them
+                    val stored = epubSettingsRepository.getTtsuReaderSettings()
+                    it.copy(autoBookmark = stored.autoBookmark, manualBookmark = stored.manualBookmark)
+                }
+            )
         }
         webview.bind<Unit, TtuBookmarkData>("getBookmark") { getBookmark() }
 
-        webview.bind<TtuBookmarkData, Unit>("putBookmark") { putBookmark(it) }
+        webview.bind<TtuBookmarkData, Unit>("putBookmark") {
+            unsavedPlace.value = null
+            putBookmark(it)
+        }
+        webview.bind<TtuBookmarkData, Unit>("placeMoved") { if (markReadProgress) unsavedPlace.value = it }
 
         webview.bind<Unit, Unit>("closeBook") { closeWebview() }
 
         webview.bind<Unit, Unit>("completeBook") {
             bookApi.markReadProgress(bookId.value, KomgaBookReadProgressUpdateRequest(completed = true))
+            unsavedPlace.value = null // the book is read: no place in it any more
             closeWebview()
         }
     }

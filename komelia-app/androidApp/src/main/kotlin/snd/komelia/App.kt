@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import snd.komelia.offline.mediacontainer.PdfCheck
 import snd.komelia.offline.sync.DOWNLOAD_CHANNEL_ID
 import snd.komelia.ui.DependencyContainer
 
@@ -18,6 +19,7 @@ val dependencies = MutableStateFlow<DependencyContainer?>(null)
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        if (PdfCheck.isItsProcess()) return
         registerActivityLifecycleCallbacks(AppVisibility)
         GlobalExceptionHandler.initialize(applicationContext)
         setupNotificationChannels()

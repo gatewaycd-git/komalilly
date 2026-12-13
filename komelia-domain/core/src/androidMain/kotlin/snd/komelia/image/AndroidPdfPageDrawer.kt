@@ -17,10 +17,12 @@ private const val JPEG_QUALITY = 90
 
 /**
  * Draws with Android's own PDF support, which reads from a file: each page is put in [directory] for as long as it
- * is being drawn. [screenShortSide] is the screen's, in pixels (see [pdfPageSize]).
+ * is being drawn. [checkFirst] throws what opening it would (on Android 8 that spoils all others).
+ * [screenShortSide] is the screen's, in pixels (see [pdfPageSize]).
  */
 class AndroidPdfPageDrawer(
     private val directory: File,
+    private val checkFirst: (ParcelFileDescriptor) -> Unit,
     private val screenShortSide: () -> Int,
 ) : PdfPageDrawer {
     // Android draws one PDF page at a time anyway, and each takes a bitmap of up to 48 MB
@@ -43,6 +45,7 @@ class AndroidPdfPageDrawer(
 
     private fun drawFirstPage(file: File): ByteArray =
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+            checkFirst(descriptor)
             PdfRenderer(descriptor).use { document ->
                 document.openPage(0).use { page -> page.toJpeg() }
             }

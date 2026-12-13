@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
   import {
     debounceTime,
@@ -480,6 +481,21 @@
     return bookId;
   }
 
+  /** fork: tells the app the place now; it saves it if the book is left before that happens by itself. */
+  function tellPlace() {
+    const bookId = getBookIdSync();
+    if ($manualBookmark$ || !bookId || !bookmarkManager || !$sectionData$?.length) return;
+
+    const reading = $sectionData$.findIndex((section) => section.progress < 100);
+    const index = reading === -1 ? $sectionData$.length - 1 : reading;
+    const reference = $sectionData$[index].reference;
+    externalFunctions.placeMoved(
+      isPaginated
+        ? bookmarkManager.formatBookmarkDataByRange(bookId, index, reference, customReadingPointRange)
+        : bookmarkManager.formatBookmarkData(bookId, index, reference, customReadingPointScrollOffset)
+    );
+  }
+
   async function bookmarkPage() {
     const bookId = getBookIdSync();
     if (!bookId || !bookmarkManager || !$sectionData$?.length) return;
@@ -734,7 +750,7 @@
 {:then _}
   {$collectReaderImageGallerySpoilerToggles$ ?? ''}
   {$handleUpdateImageGalleryPictureSpoilers$ ?? ''}
-  <button class="fixed inset-x-0 top-0 z-10 h-8 w-full" onclick={() => (showHeader = true)}></button>
+  <button aria-label="Show the controls" class="fixed inset-x-0 top-0 z-10 h-8 w-full" onclick={() => (showHeader = true)}></button>
   {#if showHeader}
     <div
         class="elevation-4 writing-horizontal-tb fixed inset-x-0 top-0 z-10 w-full"
@@ -829,6 +845,7 @@
         bind:customReadingPointScrollOffset
         bind:customReadingPointRange
         bind:showCustomReadingPoint
+        on:moved={tellPlace}
         on:bookmark={bookmarkPage}
     />
     {$initBookmarkData$ ?? ''}

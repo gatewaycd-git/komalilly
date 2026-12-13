@@ -1,0 +1,102 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Both readers for EPUB books, their contents, text size, and the place they keep
+values:
+  folder: /sdcard/KomalillyEpub    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/EPUB Books"
+  - push: comics/epubs/Novels
+    to: ${folder}/EPUB Books/
+  - start point
+  - remove local library: EPUB Books    # left by a run that was cut off
+  - add local library: KomalillyEpub/EPUB Books
+  - settings page: Reading
+  - tap: Komga EPUB reader
+  - open series: Novels
+  - read: Novels 01
+  - wait for: ~Novel 1, chapter 1
+    within: 30
+    check: "Komga's reader: a book is shown"
+  - text controls
+  - tap: Table of contents
+    then: Chapter 2
+  - tap: Chapter 2
+  - wait for: ~Novel 1, chapter 2
+    within: 20
+    check: "Komga's reader: its contents lead to a chapter"
+  - picture: komga-contents
+  - text controls
+  - tap: Reader settings
+    then: Larger text
+  - picture: komga-settings
+  - larger text:
+    check: "Komga's reader: the text can be made larger"
+  - tap: Close the settings
+  - leave reader
+  - read again
+  - wait for: ~Novel 1, chapter 2
+    within: 30
+    check: "Komga's reader: the place is kept"
+  - picture: komga-again
+  - leave reader
+  - open series: Novels
+  - read: Novels 03
+  - mostly: "#aa1e1e"
+    within: 30
+    check: "Komga's reader: pages of a fixed size look as they were made"
+  - leave reader
+  - settings page: Reading
+  - tap: ッツ Ebook Reader
+  - open series: Novels
+  - read: Novels 03
+  - mostly: "#aa1e1e"
+    within: 30
+    check: "ッツ chosen: a book of pages of a fixed size opens in Komga's reader all the same"
+  - picture: fixed-pages
+  - leave reader
+  - open series: Novels
+  - read: Novels 02    # its contents are of the old kind
+  - wait for: ~Novel 2, chapter 1
+    within: 30
+    check: "ッツ: a book is shown"
+  - text controls
+  - tap: Open Table of Contents
+    then: Chapter 3
+  - picture: ttsu-contents
+  - tap: Chapter 3
+  - wait for: ~Novel 2, chapter 3
+    within: 20
+    check: "ッツ: its contents lead to a chapter"
+  - wait until gone: Close Table of Contents
+    check: "ッツ: and make room for it"
+  - picture: ttsu-chapter
+  - leave reader
+  - read again
+  - wait for: ~Novel 2, chapter 3
+    within: 30
+    check: "ッツ: the place is kept, also when the book is left at once"
+  - picture: ttsu-again
+  - leave reader
+  - read without recording
+  - wait for: ~Novel 2, chapter 3
+    within: 30
+  - text controls
+  - tap: Open Table of Contents
+    then: Chapter 1
+  - tap: Chapter 1
+  - wait for: ~Novel 2, chapter 1
+    within: 20
+  - wait: 5    # longer than it takes the reader to save a place by itself
+  - leave reader
+  - read again
+  - wait for: ~Novel 2, chapter 3
+    within: 30
+    check: "ッツ: read without recording, the place stays what it was"
+  - text controls
+  - tap: Settings
+  - wait: 2
+  - picture: ttsu-settings
+afterwards:
+  - settings page: Reading
+  - tap: ッツ Ebook Reader    # the one the app comes with
+  - remove local library: EPUB Books
+  - shell: rm -rf ${folder}

@@ -30,6 +30,7 @@ class PdfRendererExtractor(
     private val passwords: ArchivePasswords = ArchivePasswords(),
 ) : PdfExtractor {
     private val lock = Any()
+    private val check = PdfCheck(context)
     private var openKey: String? = null
     private var openFd: ParcelFileDescriptor? = null
     private var openRenderer: PdfRenderer? = null
@@ -86,6 +87,7 @@ class PdfRendererExtractor(
 
         closeCurrent()
         val renderer = try {
+            check.check(fd)
             PdfRenderer(fd)
         } catch (e: SecurityException) {
             runCatching { fd.close() }
@@ -123,8 +125,10 @@ class PdfRendererExtractor(
     }
 
     private fun rendererWith(fd: ParcelFileDescriptor, password: String): PdfRenderer =
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) PdfRenderer(fd)
-        else PdfRenderer(fd, LoadParams.Builder().setPassword(password).build())
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            check.check(fd)
+            PdfRenderer(fd)
+        } else PdfRenderer(fd, LoadParams.Builder().setPassword(password).build())
 
     private fun descriptorOf(file: PlatformFile): ParcelFileDescriptor = when (val it = file.androidFile) {
         is AndroidFile.FileWrapper -> ParcelFileDescriptor.open(it.file, ParcelFileDescriptor.MODE_READ_ONLY)

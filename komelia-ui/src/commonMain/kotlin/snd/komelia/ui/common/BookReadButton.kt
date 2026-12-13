@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_read_button
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_read_button_incognito
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_read_button_more
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.komga.api.model.KomeliaBook
 import androidx.compose.ui.graphics.Color
@@ -153,7 +154,7 @@ private fun IncognitoDropDown(
                 .then(modifier),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.ExpandMore, null)
+            Icon(Icons.Default.ExpandMore, stringResource(Res.string.book_read_button_more))
         }
         ExposedDropdownMenu(
             expanded = isExpanded,
