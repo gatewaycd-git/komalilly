@@ -4,13 +4,15 @@ steps:
   - run: parts/changed-files-library.yaml
   - open series: Beta
   - tap: Beta 03
+    then: More
+  - tap: More
     then: /^Mark as (read|unread)$/
-  - picture: before
+  - picture: menu
   - tap: Mark as read
-    then: Mark as unread
-  - see: Read again
+  - see: ~Read · last
     check: it counts as read
+  - tap: More
+    then: Mark as unread
   - tap: Mark as unread
-    then: Mark as read
-  - do not see: Read again
+  - do not see: ~Read · last
     check: and not any more

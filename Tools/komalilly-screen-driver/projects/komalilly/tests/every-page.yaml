@@ -24,7 +24,7 @@ steps:
     check: a book's page
   - picture: book
   - settings page: Appearance
-  - see: [Mode, Palette, Card layout]
+  - see: [Light, Palette, Card layout]
     check: "Settings: Appearance"
   - do not see: ${raw}
     check: nothing has gone wrong there

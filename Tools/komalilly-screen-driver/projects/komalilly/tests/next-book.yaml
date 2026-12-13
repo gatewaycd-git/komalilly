@@ -21,5 +21,5 @@ steps:
   - open series: Beta
   - tap: Beta 02
     then: /^(Start|Continue|Read|Read again|Start reading)$/
-  - see: Read again
+  - see: ~Read · last
     check: the book before it counts as read

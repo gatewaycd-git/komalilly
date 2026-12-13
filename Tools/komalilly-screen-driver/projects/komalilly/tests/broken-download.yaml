@@ -7,8 +7,8 @@ steps:
     speed: 60
   - tap: Download
     then: Confirm
-  - tap: Confirm
-    then: Large 01
+  - confirm download
+  - wait for: Large 01
   - downloads page
   - wait for: /\d.* / \d/
     check: the download is under way

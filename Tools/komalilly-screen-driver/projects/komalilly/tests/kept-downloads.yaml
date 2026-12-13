@@ -7,7 +7,8 @@ steps:
     then: ~Your downloaded books stay on this device
   - tap: Sign out
     number: -1
-  - wait for: Signed out
+  - wait until gone: ~Your downloaded books stay on this device
+  - see: Signed out    # its card can be further down the page
     within: 30
   - tap: Remove
     below: Signed out
@@ -15,14 +16,17 @@ steps:
   - tap: Keep them as local libraries
   - tap: Remove
     number: -1
-  - wait until gone: Signed out
+  - wait until gone: ~What should happen to the books
+    within: 60
+  - nowhere: Signed out
     within: 60
   - see: ${KOMGA_2_LIBRARY}
     check: its library is a local one now
   - picture: kept
   - open library: ${KOMGA_2_LIBRARY}
   - open series: ${KOMGA_2_SERIES}
-  - read again
+  - read: "${KOMGA_2_SERIES} #"    # the book: the series page has the same words without the number
+  - picture: kept-book
   - page:
     save as: shown
   - leave reader

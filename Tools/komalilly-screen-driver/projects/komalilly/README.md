@@ -80,7 +80,7 @@ The lists say what to run after which change. Each can be given further tests wh
 
 ## Its own steps
 
-They are in `modules`, one file for each part of the app: `accounts`, `libraries`, `downloads`, `reader`, `bud`, and
+They are in `modules`, one file for each part of the app: `accounts`, `libraries`, `downloads`, `downloading`, `reader`, `bud`, and
 `server` for the test server. A mistake in one only costs the tests that use it. `app.py` has what several of them go by.
 
 | Step | What it does |
@@ -89,6 +89,7 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `browse` | that page, from wherever the app is |
 | `add local library: folder/inside` | opens the library of that folder; adds it first when it isn't there |
 | `downloads folder: Folder/Inner` | where downloads are kept; on the `memory card/` too; `app storage` puts it back |
+| `confirm download` | taps Confirm in the question, and answers Android's own about notifications that comes with the first one |
 | `remove downloads` | of the series whose page is shown, from the device only |
 | `send sign-in form: address` with `user:`, `password:` | fills in the form that is shown and sends it, whatever comes of it |
 | `remove local library: name` | from the app only, its files stay; nothing when there is none |

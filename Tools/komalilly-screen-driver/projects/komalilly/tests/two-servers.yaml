@@ -15,7 +15,8 @@ steps:
   - picture: sign-out
   - tap: Sign out
     number: -1
-  - wait for: Signed out
+  - wait until gone: ~Your downloaded books stay on this device
+  - see: Signed out    # its card can be further down the page
     within: 30
     check: its card says that it is signed out
   - picture: signed-out
@@ -31,9 +32,10 @@ steps:
   - tap: Delete them
   - tap: Remove
     number: -1
-  - wait until gone: Signed out
+  - wait until gone: ~What should happen to the books
     within: 60
-  - do not see: ${KOMGA_2_LIBRARY}
+  - nowhere: [Signed out, "${KOMGA_2_LIBRARY}"]
+    within: 60
     check: it is gone from the list
   - open library: ${KOMGA_LIBRARY}
   - open series: ${KOMGA_OTHER_SERIES}

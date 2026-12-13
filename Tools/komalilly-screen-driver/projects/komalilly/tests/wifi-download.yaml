@@ -12,7 +12,7 @@ steps:
   - wifi: off
   - tap: Download
     then: Confirm
-  - tap: Confirm
+  - confirm download
   - wait for: Waiting for Wi-Fi
     check: says that the download waits
   - picture: waiting

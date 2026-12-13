@@ -12,7 +12,7 @@ steps:
   - tap: Choose library
     then: Choose several libraries
   - see: Changed Files
-  - do not see: ${KOMGA_LIBRARY}
+  - nowhere: ${KOMGA_LIBRARY}
     check: it is gone from the library menu
   - picture: menu
   - back

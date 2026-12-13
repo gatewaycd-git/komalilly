@@ -19,7 +19,7 @@ steps:
     number: -1
   - tap: Choose library
     then: Choose several libraries
-  - do not see: Changed Files
+  - nowhere: Changed Files
     check: it is gone from the library menu
   - back
   - output: find "/sdcard/KomalillyChanged/Changed Files" -name "*.cbz" -exec md5sum {} + | sort | cmp - /sdcard/KomalillyChanged/before.txt && echo same

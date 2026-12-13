@@ -1,6 +1,6 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """Signing in to a Komga server, and the pages in Settings."""
-from driver.kit import rx, step
+from driver.kit import do, rx, step
 
 
 def send_form(d, host, user, password):
@@ -31,6 +31,8 @@ def to_home(d, host, user, password):
         ('the welcome page', '^Connect to a server$', lambda: d.tap('^Connect to a server$', expect='^Sign in to Komga$')),
         # in full: "Use another server or account" is on the start-up screen
         ('choosing a look', '^Use “.+”$', lambda: d.tap('^Use “.+”$')),
+        # a question of Android's that the test before left open: behind it is the device's home screen
+        ('outside the app', lambda s: s.pkg != d.pkg, lambda: do(d, 'start app')),
     ])
 
 

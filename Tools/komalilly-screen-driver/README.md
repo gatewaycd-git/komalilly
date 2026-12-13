@@ -406,6 +406,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `home` | | the app's first page, from wherever it is, as `project.yaml` describes it |
 | `fresh start` | | clears the app's data and opens it |
 | `tap: label` | `then: label`, `number: 2`, `below: label`, `within: 10` | taps it; `then` is what has to come; `number` which one, -1 the last; `below` the first one under that label, where every card has the same button |
+| `nowhere: label` ✓, `nowhere: [labels]` ✓ | `within: 10` | none of it on the whole page, scrolled from end to end; `do not see` and `wait until gone` only look at what is shown just now |
 | `switch: label` | `to: true` | turns the switch or box beside that label on or off; nothing when it is that already |
 | `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords |
 | `back` | | the back button |
@@ -736,6 +737,7 @@ after that; it is given up, and the others go on.
 | `driver/steps.py` | the steps |
 | `driver/kit.py` | what modules may use: the one door between them and the driver |
 | `driver/modules.py` | plugs in what lies in `modules`, and keeps what is wrong with it from the rest |
+| `modules/whole_page.py` | the step for a page longer than the screen |
 | `modules/around.py` | the steps for a memory card, the line to a server and Wi-Fi |
 | `driver/ear.py` | follows the device's log during a test |
 | `driver/project.py`, `lists.py`, `valid.py` | read the project, the lists and the tests, and find what is wrong with them |
@@ -752,5 +754,5 @@ doesn't tap on and hope. Recognise screens by words or kinds of elements, never 
 
 - A test names things by the words on the screen, so the app has to be in the language the test was written in, and
   the device in English.
-- Android only.
+- Android only, 7 or newer.
 - Something shown for less than about a second can be missed; `notice` has the app's log for that.

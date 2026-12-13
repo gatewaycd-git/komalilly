@@ -22,8 +22,8 @@ steps:
     then: Download
   - tap: Download
     then: Confirm
-  - tap: Confirm
-    then: Alpha 01
+  - confirm download
+  - wait for: Alpha 01
   - wait until gone: /^Download$/
     within: 60
   - read again
@@ -59,8 +59,8 @@ steps:
     check: not marked as read, though page 3 of the copy is the new file's last one
   - tap: /^Download$/
     then: Confirm
-  - tap: Confirm
-    then: Alpha 01
+  - confirm download
+  - wait for: Alpha 01
   - wait until gone: /^Download$/
     within: 60
   - do not see: Local download outdated
