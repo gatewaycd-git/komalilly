@@ -1,0 +1,28 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A library is switched off in the app, and on again
+steps:
+  - run: parts/changed-files-library.yaml
+  - settings page: Accounts & libraries
+  - switch: Show ${KOMGA_LIBRARY} in the app
+    to: false
+  - picture: switched-off
+  - home
+  - tap: Home
+    number: -1
+  - tap: Choose library
+    then: Choose several libraries
+  - see: Changed Files
+  - do not see: ${KOMGA_LIBRARY}
+    check: it is gone from the library menu
+  - picture: menu
+  - back
+  - settings page: Accounts & libraries
+  - switch: Show ${KOMGA_LIBRARY} in the app
+    to: true
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+    check: switched on it is there again, with its series
+afterwards:
+  - settings page: Accounts & libraries
+  - switch: Show ${KOMGA_LIBRARY} in the app
+    to: true

@@ -9,6 +9,7 @@ steps:
     to: ${card}/
   - shell: mv "${card}/Changed Files" "${library}"
   - run: parts/signed-in.yaml
+  - remove local library: Card Comics    # of an earlier card, which is gone for good
   - add local library: memory card/Card Comics
   - open series: Beta
   - read: Beta 01
@@ -39,3 +40,5 @@ steps:
     within: 20
     check: and the book can be read
   - leave reader
+afterwards:
+  - remove local library: Card Comics

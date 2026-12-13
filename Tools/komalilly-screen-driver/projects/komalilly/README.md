@@ -50,13 +50,33 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `card-downloads` | the memory card with the downloads is taken out and put back, with the app open and started anew |
 | `card-library` | the same with a local library, while one of its books is read |
 | `changed-while-away` | a title is changed on the server while the app is in the background |
+| `every-page` | every main page and every page in Settings opens, without a raw error on it |
+| `kept-settings` | settings, the look and the sign-in are kept after the app was ended |
+| `reader-back` | Back closes the reader's controls first, then leaves the book |
+| `next-book` | reading on past the last page opens the next book, and the one before counts as read |
+| `image-formats` | a comic with a JPEG, PNG, GIF, WebP, BMP and AVIF page: each is shown in its own colour |
+| `marked-read` | a book is marked as read, and as unread again |
+| `hidden-library` | a library is switched off in the app, and on again |
+| `removed-library` | a local library is removed from the app: every file stays, and it can be added again |
+| `broken-file` | a downloaded file that can't be read any more: the page says so in plain words, other books are not touched |
+| `server-gone` | the server goes away while the app is open, and comes back |
+| `wrong-sign-in` | a wrong password, a wrong address, then the right ones |
+| `two-servers` | two servers at once; one is signed out, then removed with its downloads |
+| `kept-downloads` | a server is removed, and its downloads are kept as a local library |
 
-| List | |
+The lists say what to run after which change. Each can be given further tests while it runs.
+
+| List | When |
 | --- | --- |
+| `quick` | after any change: what everybody does every day, and what must never go wrong |
+| `pages` | how things look: every page, upright and sideways |
+| `browsing` | Home, Browse, details or Settings |
+| `reader` | the reader, or how pages are loaded; it has `place` and `reading` in it |
+| `downloads` | downloading, storage or syncing |
+| `servers` | signing in, connections or the bud. It clears the app's data |
 | `reading` | `replaced-file` and `missing-file`: upright, sideways, and in Continuous mode |
 | `place` | `kept-place`: upright, sideways, and in Continuous mode; `turned-device` in Paged and Continuous mode |
-| `server` | the tests that need the server changed |
-| `everything` | all of it. It clears the app's data, so not on a device whose app should keep them |
+| `everything` | before a release: all of it. It clears the app's data, so not on a device whose app should keep them |
 
 ## Its own steps
 
@@ -67,11 +87,13 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `add local library: folder/inside` | opens the library of that folder; adds it first when it isn't there |
 | `downloads folder: Folder/Inner` | where downloads are kept; on the `memory card/` too; `app storage` puts it back |
 | `remove downloads` | of the series whose page is shown, from the device only |
+| `send sign-in form: address` with `user:`, `password:` | fills in the form that is shown and sends it, whatever comes of it |
+| `remove local library: name` | from the app only, its files stay; nothing when there is none |
 | `settings page: name`, `downloads page` | one of the pages in Settings; the list of what is downloaded now |
 | `server book: file` with `server:`, `user:`, `password:`, `library:`, `folder:` | makes or replaces the one book of a series of the device's own on the test server; `save as` keeps the series' name |
 | `forget progress: series` with `server:`, `user:`, `password:` | on the server, as if nobody had read it |
 | `open library: name`, `open series: name`, `read: book` | one after the other |
 | `reading mode: Continuous` | `Paged`, `Panels` or `Continuous`, for the open book |
 | `read again` | from a book's page |
-| `turn to page: 5`, `turn pages: 4`, `page is: 3 / 8` ✓, `page:`, `leave reader` | in the reader; `/ 8` is any page of eight; `page:` is for `save as` |
+| `turn to page: 5`, `turn pages: 4`, `page is: 3 / 8` ✓, `page:`, `reader controls`, `leave reader` | in the reader; `/ 8` is any page of eight; `page:` is for `save as` |
 | `open bud`, `bud says: label` ✓, `bud does not say: label` ✓ | the status button's card; `within: 60` looks again until then |

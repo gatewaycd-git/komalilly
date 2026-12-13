@@ -162,11 +162,11 @@ private fun CompactTabDialog(
         Column(
             Modifier
                 .fillMaxSize()
+                .imePadding() // before the scrolling: the field typed in is then scrolled up above the keyboard
                 .padding(5.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             currentTab.Content()
-            Spacer(Modifier.imePadding())
         }
     }
 

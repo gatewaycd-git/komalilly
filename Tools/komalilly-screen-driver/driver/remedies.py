@@ -10,6 +10,7 @@ GOT_ON = 'could get on with the test'    # the check's name when a test got stuc
 
 # What to do about trouble the driver knows, by what it says. Anything else: look at the check itself.
 KNOWN = [
+    (r'the keyboard covers', 'correct the app: the field has to move up above the keyboard'),
     (r'which is out of order', 'correct the module'),
     (r'the tool itself hung or ended', 'correct the step that never ends, or ends the program'),
     (r'no step is called|it has no "|it needs "|: while (parsing|scanning)', 'correct the test: run.py TEST --check'),

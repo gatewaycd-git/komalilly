@@ -1,0 +1,62 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The server goes away while the app is open, and comes back
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+steps:
+  - run: parts/one-of-two.yaml
+  - line: cut
+    to: ${host}
+  - bud says: ~Can't reach
+    within: 90
+    check: the bud says that the server is gone
+  - picture: gone
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - see: Alpha 01
+    check: the downloaded book is still listed
+  - do not see: [Large 01, "/Exception|ktor|127\\.0\\.0\\.1|ECONN|Socket/"]    # what can't be read here isn't listed
+    check: the other one isn't, and nothing has gone wrong on screen
+  - picture: series
+  - tap: Alpha 01
+    then: Delete downloaded
+  - read again
+  - reading mode: Paged
+  - turn to page: 3    # it may be on page 5 from an earlier run: then there would be nothing new to send
+  - turn to page: 5
+  - page is: 5 / 8
+    check: the downloaded book can be read without the server
+  - leave reader
+  - see: ~Page 5 of 8
+    check: its place is kept on the device
+  - line: open
+    to: ${host}
+  - bud does not say: ~Can't reach
+    within: 90
+    check: the bud notices by itself that the server is back
+  - picture: back
+  - web: ${server}/series/list?size=1
+    method: POST
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {fullTextSearch: "${series}"}
+    pick: content.0.id
+    save as: id
+  - web: ${server}/series/${id}/books
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    pick: content.0.readProgress.page
+    expected: 5
+    within: 90
+    check: the server gets to know the page that was read to
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - wait for: Large 01
+    within: 30
+    check: the other book is listed again
+  - tap: Large 01
+    then: Download
+  - read again
+  - page is: / 4
+    check: and opens
+  - leave reader

@@ -239,8 +239,8 @@ class SeriesBooksState(
     }
 
     /**
-     * Browse > Books lists only books that can be read here: offline that means downloaded ones (series pages
-     * still show the greyed-out rest of the series).
+     * Browse > Books lists only books that can be read here: offline that means downloaded ones, as on series pages
+     * (the user, 10 Nov: no greyed covers).
      */
     private suspend fun fetchBooks(
         filter: BookFilter,

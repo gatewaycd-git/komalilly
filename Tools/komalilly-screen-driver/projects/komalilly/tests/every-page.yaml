@@ -1,0 +1,63 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Every main page and every page in Settings opens
+values:
+  raw: /Exception|ktor|ECONN|Socket|null pointer|Something went wrong/
+steps:
+  - run: parts/changed-files-library.yaml
+  - home
+  - see: Choose library
+    check: Home
+  - do not see: ${raw}
+    check: nothing has gone wrong on Home
+  - picture: home
+  - browse
+  - see: [Alpha, Beta]
+    check: Browse, with its series
+  - picture: browse
+  - open series: Beta
+  - see: [Beta 01, Beta 02, Beta 03]
+    check: a series, with its books
+  - picture: series
+  - tap: Beta 03
+    then: /^(Start|Continue|Read|Read again|Start reading)$/
+  - see: ~8
+    check: a book's page
+  - picture: book
+  - settings page: Appearance
+  - see: [Mode, Palette, Card layout]
+    check: "Settings: Appearance"
+  - do not see: ${raw}
+    check: nothing has gone wrong there
+  - picture: settings-appearance
+  - settings page: Library & browsing
+  - see: [Endless scrolling, Show unavailable books]
+    check: "Settings: Library & browsing"
+  - do not see: ${raw}
+    check: nothing has gone wrong there
+  - picture: settings-library-browsing
+  - settings page: Reading
+  - see: [Volume keys navigation, Clear image cache]
+    check: "Settings: Reading"
+  - do not see: ${raw}
+    check: nothing has gone wrong there
+  - picture: settings-reading
+  - settings page: Downloads & offline
+  - see: [Download over Wi-Fi only, Downloads, Storage]
+    check: "Settings: Downloads & offline"
+  - do not see: ${raw}
+    check: nothing has gone wrong there
+  - picture: settings-downloads-offline
+  - settings page: Accounts & libraries
+  - see: [Add, Account]
+    check: "Settings: Accounts & libraries"
+  - do not see: ${raw}
+    check: nothing has gone wrong there
+  - picture: settings-accounts-libraries
+  - settings page: Advanced
+  - see: [Download and sync logs, About]
+    check: "Settings: Advanced"
+  - do not see: ${raw}
+    check: nothing has gone wrong there
+  - picture: settings-advanced
+  - downloads page
+  - picture: settings-downloads-list

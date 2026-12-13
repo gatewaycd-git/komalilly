@@ -1,0 +1,25 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Reading on from the end of a book into the next one
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Beta
+  - read: Beta 02
+  - reading mode: Paged
+  - turn to page: 8
+  - page is: 8 / 8
+  - turn pages: 1
+  - wait for: Next up
+    check: says what comes next
+  - see: ~Beta 03
+    check: and that is the next book
+  - picture: next-up
+  - turn pages: 1
+  - page is: 1 / 8
+    within: 20
+    check: the next book begins on its first page
+  - leave reader
+  - open series: Beta
+  - tap: Beta 02
+    then: /^(Start|Continue|Read|Read again|Start reading)$/
+  - see: Read again
+    check: the book before it counts as read

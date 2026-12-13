@@ -149,7 +149,7 @@ class Run:
             for new in line.get('add', []): self.tests.setdefault(new['name'], new['title'])
             if line.get('remove'): self.notes.append(f"{line['at']} taken out: {', '.join(line['remove'])}")
             elif line['tests']: self.notes.append(f"{line['at']} a fix came for {', '.join(line['tests'])}: done again")
-            elif line.get('add'): self.notes.append(f"{line['at']} {len(line['add'])} tests were added")
+            elif line.get('add'): self.notes.append(f"{line['at']} added: {', '.join(x['name'] for x in line['add'])}")
         elif line.get('event') == 'ends':
             at = line['test'], line['device']
             if self.second: self.count_again(at, line['result'] == 'passed')
@@ -270,8 +270,8 @@ def meter(share, wide, *parts):
 
 
 HELP = [('1 2 3 4 5', 'show or hide a box: tests, checks, the chosen check, the log, what to do'), ('← →  h l', 'the device: one, or all of them; the log goes with it'),
-        ('↑ ↓  k j', 'the check; the newest is followed again at the bottom'), ('PgUp PgDn', 'ten at a time'),
-        ('Tab', 'the arrows go through the tests, then the to-do list (with why beside it), then the checks again'), ('g G  Home End', 'the first; the newest'), ('f', "only what didn't pass, or everything"), ('[ ]', 'the log, up and down'),
+        ('↑ ↓  k j', 'the check, or what Tab chose; the newest is followed again at the bottom'), ('PgUp PgDn', 'ten at a time'),
+        ('Tab', '↑ ↓ go through the tests, then the to-do list (with why beside it), then the checks again'), ('g G  Home End', 'the first; the newest'), ('f', "only what didn't pass, or everything"), ('[ ]', 'the log, up and down'),
         ('o  Enter', "the chosen check's picture"), ('p  Space', 'hold the screen still; the run goes on'), ('? ', 'this help'), ('q  Esc', 'quit; the run goes on')]
 
 
@@ -286,7 +286,14 @@ class View:
         self.only_bad = self.held = self.helping = False
         self.within = 'checks'    # the box the arrows go through: checks, tests or todo (Tab)
         self.item = self.test = 0    # where it is in the to-do list, and in the tests
+        self.on = None    # the name of that test
         self.said, self.seen = '', 0
+
+    def follow(self):
+        """The test that was chosen stays so when others come or go; when it went itself, the one in its place."""
+        there = list(self.run.tests)
+        self.test = there.index(self.on) if self.on in there else max(0, min(self.test, len(there) - 1))
+        self.on = there[self.test] if there else None
 
     def names(self): return [None, *self.run.devices]
     def chosen(self): return self.names()[min(self.device, len(self.run.devices))]
@@ -296,13 +303,17 @@ class View:
         return [c for c in self.run.checks if self.chosen() in (None, c['device']) and (not self.only_bad or c['result'] != 'PASS')]
 
     def items(self):
-        """The to-do list: what is open first."""
-        return sorted(self.run.items(), key=lambda x: (not x['open'], remedies.through(x)))
+        """The to-do list: what is open first. With a device chosen, what it has on it, as it stands there."""
+        d = self.chosen()
+        them = self.run.items()
+        if d: them = [{**x, 'open': [y for y in x['open'] if y == d], 'done': [y for y in x['done'] if y == d],
+                       'owed': {y: n for y, n in (x.get('owed') or {}).items() if y == d}} for x in them if d in (*x['open'], *x['done'])]
+        return sorted(them, key=lambda x: (not x['open'], remedies.through(x)))
 
     def selected(self):
         if self.within == 'todo' and self.items():
             x = self.items()[min(self.item, len(self.items()) - 1)]
-            last = [c for c in self.run.checks if (c['test'], c['check']) == (x['test'], x['check']) and c['result'] != 'PASS']
+            last = [c for c in self.run.checks if (c['test'], c['check']) == (x['test'], x['check']) and c['result'] != 'PASS' and self.chosen() in (None, c['device'])]
             return last[-1] if last else {**x, 'device': ', '.join(x['open'] or x['done']), 'android': '?', 'screen': '', 'at': 'a run before'}
         rows = self.listed()
         return rows[max(0, len(rows) - 1 - self.back)] if rows else None
@@ -320,12 +331,13 @@ class View:
             there = ['checks'] + ['tests'] * bool(self.run.tests) + ['todo'] * bool(self.run.todo)
             self.within = there[(there.index(self.within) + 1) % len(there)] if self.within in there else 'checks'
             self.boxes |= {self.within}
-        elif self.within == 'tests' and k in (*steps, 'left', 'h', 'right', 'l', 'home', 'g', 'end', 'G'):
+        elif self.within == 'tests' and k in (*steps, 'home', 'g', 'end', 'G'):
             last = len(self.run.tests) - 1
-            on = {'right': 1, 'l': 1, 'left': -1, 'h': -1}.get(k) or -steps.get(k, 0)
+            on = -steps.get(k, 0)
             self.test = 0 if k in ('home', 'g') else last if k in ('end', 'G') else max(0, min(last, self.test + on))
+            self.on = next(iter(list(self.run.tests)[max(0, self.test):]), None)    # all of them can have been taken out
         elif self.within == 'todo' and k in (*steps, 'home', 'g', 'end', 'G'):
-            last = len(self.run.todo) - 1
+            last = len(self.items()) - 1
             self.item = 0 if k in ('home', 'g') else last if k in ('end', 'G') else max(0, min(last, self.item - steps[k]))
         elif k in steps: self.back = max(0, min(len(self.listed()) - 1, self.back + steps[k]))
         elif k in ('home', 'g'): self.back = max(0, len(self.listed()) - 1)
@@ -351,6 +363,7 @@ class View:
     def draw(self, wide, high):
         if wide < 70 or high < 18: return [fit('Make this window larger, or use --plain', wide)]
         if self.seen != self.run.number: self.seen, self.back, self.device = self.run.number, 0, 0
+        self.follow()
         rows = self.summary(wide) + self.devices(wide, high // 2)
         if not self.run.todo and self.within == 'todo': self.within = 'checks'
         todo = self.box_todo(wide, min(len(self.run.todo), max(3, high // 3)) + 2) if 'todo' in self.boxes and self.run.todo else []
@@ -448,7 +461,7 @@ class View:
             row = fit(t, first_wide) + ''.join(fit(cell(run.state(t, d)), each - 1) + ' ' for d in devices)
             rows.append(paint(fit(ANSI.sub('', row), wide - 4), 'chosen') if here and t == list(run.tests)[self.test] else row)
         where = f'{self.test + 1}/{len(run.tests)} · ' if here else f'Tab: {more} more · ' if more else ''
-        return box('¹tests' + (' · ←→' if here else ''), rows, wide, high, where + paint(f'{len(through)}/{len(run.tests)} passed', 'green' if len(through) == len(run.tests) else 'grey'))
+        return box('¹tests' + (' · ↑↓' if here else ''), rows, wide, high, where + paint(f'{len(through)}/{len(run.tests)} passed', 'green' if len(through) == len(run.tests) else 'grey'))
 
     def box_checks(self, wide, high):
         listed, room = self.listed(), high - 3
@@ -477,6 +490,7 @@ class View:
     def box_todo(self, wide, high):
         """One line for each thing to do; run.py ticks them off as their checks pass."""
         items, room = self.items(), high - 2
+        if not items: return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), [paint(f'nothing on {self.chosen()}', 'grey')], wide, high)
         colours = {'PASS': 'green', 'FAIL': 'red', 'STUCK': 'orange', 'next': 'blue', 'later': 'grey'}
         most = max(len(remedies.boxes(x)) for x in items)
         boxes = lambda x: fit(''.join(paint(box, colours[what]) for box, what in remedies.boxes(x)), 3 * most)
@@ -485,7 +499,7 @@ class View:
         first = 0
         if self.within == 'todo':
             rows[self.item] = paint(fit(ANSI.sub('', rows[self.item]), wide - 4), 'chosen')
-            first = max(0, min(self.item - room // 2, len(items) - room))
+            first = max(0, min(self.item - room // 2, max(0, len(items) - room)))
         done = sum(map(remedies.through, items))
         more = f'{self.item + 1}/{len(items)} · ' if self.within == 'todo' else f'Tab: {len(items) - room} more · ' if len(items) > room else ''
         return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{len(items)} done', 'green' if done == len(items) else 'yellow'))
@@ -506,7 +520,7 @@ class View:
         return box(f"⁴log · {device or 'all'}", rows[max(0, end - room):end], wide, high, paint('[ ]', 'bold'))
 
     def foot(self, wide):
-        keys = [('1-5', 'Boxes'), ('←→', 'Test' if self.within == 'tests' else 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),
+        keys = [('1-5', 'Boxes'), ('←→', 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),
                 ('o', 'Picture'), ('p', 'Go on' if self.held else 'Hold'), ('?', 'Help'), ('q', 'Quit')]
         if self.said: return paint(fit(' ' + self.said, wide), 'chosen')
         return fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide)
@@ -579,7 +593,9 @@ def full_screen(run):
             size = wide, high
             before = now
             k = keys.pressed(.3)
-            if k and not view.key(k): return
+            try:
+                if k and not view.key(k): return
+            except Exception as e: view.said = f'that key did nothing: {type(e).__name__}: {e}'
 
 
 def plain(run, once):

@@ -1,0 +1,40 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Two servers at once; one is signed out, then removed with its downloads
+steps:
+  - run: parts/two-servers.yaml
+  - see: ["${KOMGA_LIBRARY}", "${KOMGA_2_LIBRARY}"]
+    check: the libraries of both servers are listed
+  - picture: both
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_OTHER_SERIES}
+    check: the first server's series still open
+  - settings page: Accounts & libraries
+  - tap: Sign out
+    below: ${KOMGA_2_LIBRARY}
+    then: ~Your downloaded books stay on this device
+  - picture: sign-out
+  - tap: Sign out
+    number: -1
+  - wait for: Signed out
+    within: 30
+    check: its card says that it is signed out
+  - picture: signed-out
+  - open library: ${KOMGA_2_LIBRARY}
+  - open series: ${KOMGA_2_SERIES}
+  - see: Downloaded
+    check: its download is still there
+  - settings page: Accounts & libraries
+  - tap: Remove
+    below: Signed out
+    then: ~What should happen to the books
+  - picture: remove
+  - tap: Delete them
+  - tap: Remove
+    number: -1
+  - wait until gone: Signed out
+    within: 60
+  - do not see: ${KOMGA_2_LIBRARY}
+    check: it is gone from the list
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_OTHER_SERIES}
+    check: the first server is as it was

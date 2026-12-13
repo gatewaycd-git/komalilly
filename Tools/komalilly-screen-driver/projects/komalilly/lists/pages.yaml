@@ -1,0 +1,7 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Every page, upright and sideways. After a change to how things look
+options: {autopilot: true}
+tests:
+  - every-page
+  - every-page: {sideways: true}
+  - kept-settings

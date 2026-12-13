@@ -1,0 +1,31 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Signing in with a wrong password, a wrong address, and then the right ones
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+  raw: /Exception|ktor|ECONN|Socket|Unauthorized|credentials|\b40[0-9]\b/
+steps:
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: ${host}
+    user: ${KOMGA_USER}
+    password: not the password
+  - wait for: ~The username or password isn't right
+    check: says that the password or the name is wrong
+  - picture: wrong-password
+  - do not see: ${raw}
+    check: in plain words
+  - send sign-in form: 127.0.0.1:9    # nobody is there
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - wait for: ~Can't reach the server at
+    within: 45
+    check: says which server can't be reached
+  - picture: wrong-address
+  - do not see: ${raw}
+    check: in plain words too
+  - sign in: ${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - see: [Home, Browse, Settings]
+    check: the right ones are taken after that

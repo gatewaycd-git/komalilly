@@ -1,0 +1,36 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A comic with a page of every kind of picture
+steps:
+  - run: parts/changed-files-library.yaml
+  - push: comics/formats/Formats
+    to: ${library}/
+  - end app
+  - start app    # it looks for new books as it starts
+  - open series: Formats
+  - read: Formats 01
+  - reading mode: Paged
+  - turn to page: 1
+  - page is: 1 / 6
+  - mostly: "#aa1e1e"
+    check: JPEG is shown
+  - turn to page: 2
+  - page is: 2 / 6
+  - mostly: "#145a3c"
+    check: PNG is shown
+  - turn to page: 3
+  - page is: 3 / 6
+  - mostly: "#1e3c82"
+    check: GIF is shown
+  - turn to page: 4
+  - page is: 4 / 6
+  - mostly: "#781e82"
+    check: WebP is shown
+  - turn to page: 5
+  - page is: 5 / 6
+  - mostly: "#965a14"
+    check: BMP is shown
+  - turn to page: 6
+  - page is: 6 / 6
+  - mostly: "#147882"
+    check: AVIF is shown
+  - leave reader

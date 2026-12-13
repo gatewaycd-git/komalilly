@@ -1,0 +1,42 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A series of two books that nobody has read, with only the first (Alpha 01, 8 pages) downloaded
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - line: open    # before the app starts: what it has open already goes past it
+    to: ${KOMGA_HOST:-127.0.0.1:25600}
+  - server book: comics/Changed Files/Alpha/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - server book: comics/large/Large 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - run: signed-in.yaml
+  - downloads folder: app storage
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - remove downloads
+  - tap: Alpha 01
+    then: Download
+  - tap: Download
+    then: Confirm
+  - tap: Confirm
+    then: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  - open series: ${series}
+  - see: [Alpha 01, Large 01]
+    check: both books are listed while the server is there
+  - picture: both-books

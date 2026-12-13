@@ -198,12 +198,13 @@ private fun LoginLayout(
     otherServers: (@Composable () -> Unit)? = null,
     form: @Composable ColumnScope.() -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // the keyboard's room comes off what scrolls, not into it: the field typed in is then scrolled up above it
+    BoxWithConstraints(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 840.dp
         val scroll = rememberScrollState()
         if (wide) {
             Row(
-                modifier = Modifier.verticalScroll(scroll).padding(24.dp).imePadding(),
+                modifier = Modifier.verticalScroll(scroll).padding(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -221,8 +222,7 @@ private fun LoginLayout(
                     .widthIn(max = 460.dp)
                     .fillMaxWidth()
                     .verticalScroll(scroll)
-                    .padding(horizontal = 16.dp, vertical = 24.dp)
-                    .imePadding(),
+                    .padding(horizontal = 16.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

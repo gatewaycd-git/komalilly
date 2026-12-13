@@ -8,7 +8,7 @@ from pathlib import Path
 
 from driver import app
 from driver.droid import Stuck
-from driver.steps import rx, step, web
+from driver.steps import STEPS, rx, step, web
 
 COUNT = r'^\d+ / \d+$'
 READ = r'^(Start|Continue|Read|Read again|Start reading|Read #.*)$'
@@ -24,18 +24,30 @@ class App(app.App):
         """A page being read: no words on it, or only the reader's controls or a page's error."""
         return s.pkg == self.pkg and not self.main(s) and (not s.labels() or s.find(COUNT))
 
+    def send_form(self, host, user, password):
+        """Fills in the sign-in form that is shown, and sends it."""
+        insecure = self.reveal('^Allow insecure')[1]
+        if not insecure: self.stop('no switch called Allow insecure connections')
+        if not insecure.target().on('checked'): self.tap('^Allow insecure')
+        self.fill('^Server address$', host)
+        if not self.reveal('^http://$')[1]: self.tap('^https://$'); self.tap('^http://$', must=False)
+        self.fill('^Username$', user); self.fill('^Password$', password, secret=True)
+        for label, value in (('^Server address$', host), ('^Username$', user)):    # they may be scrolled off by now
+            s, field = self.reveal(label, test=lambda s: s.field(label))
+            if not field or field.text != value: self.stop('the form is not as typed', s)
+        self.tap('^Sign in$', expect=None)
+
     def sign_in(self, host, user, password):
+        # whichever part of the form the screen has room for
+        here = lambda s: s.field('^(Password|Username|Server address)$')
+
         def form():
-            if not self.still().find('^Allow insecure').target().on('checked'): self.tap('^Allow insecure')
-            self.fill('^Server address$', host)
-            if not self.still().find('^http://$'): self.tap('^https://$'); self.tap('^http://$', must=False)
-            self.fill('^Username$', user); s = self.fill('^Password$', password, secret=True)
-            if s.field('^Server address$').text != host or s.field('^Username$').text != user: self.stop('the form is not as typed', s)
-            self.tap('^Sign in$')
-            s = self.until(lambda s: not s.field('^Password$') or s.find('Check|wrong|reach|refused|Incorrect|password is'), 30, 'an answer')
-            if s is None or s.field('^Password$'): self.stop('the sign-in was not taken', s)
+            self.send_form(host, user, password)
+            self.until(lambda s: not here(s), 3, 'the form to go')    # what it said about the try before is no answer
+            s = self.until(lambda s: not here(s) or s.find(r"Check|wrong|reach|refused|Incorrect|password (is|isn't)"), 30, 'an answer')
+            if s is None or here(s): self.stop('the sign-in was not taken', s)
         return self.go(self.main, self.anywhere + [
-            ('the sign-in form', lambda s: s.field('^Password$') and s.find('^Sign in$'), form),
+            ('the sign-in form', here, form),
             ('the welcome page', '^Connect to a server$', lambda: self.tap('^Connect to a server$', expect='^Sign in to Komga$')),
             # in full: "Use another server or account" is on the start-up screen
             ('choosing a look', '^Use “.+”$', lambda: self.tap('^Use “.+”$')),
@@ -171,6 +183,13 @@ def sign_in(d, at, user, password):
     d.sign_in(str(at), user, password)
 
 
+@step('send sign-in form')
+def send_form(d, at, user, password):
+    """Fills in the form that is shown, whatever comes of it: for a wrong address or password, or one more server."""
+    d.reach(at)
+    d.send_form(str(at), user, password)
+
+
 @step('browse')
 def browse(d, _): d.browse()
 
@@ -211,6 +230,18 @@ def settings_page(d, name):
     d.home(); d.tap('^Settings$', i=-1)
     d.tap(rx(name), expect=None)
     d.until(lambda s: False, 1, '')
+
+
+@step('remove local library')
+def remove_library(d, name):
+    """From the app only, its files stay. Every one of that name; nothing when there is none."""
+    mine, title = '^' + re.escape(name) + '$', f'^Remove {re.escape(name)}'
+    settings_page(d, 'Accounts & libraries')
+    for _ in range(5):
+        if not d.reveal(mine)[1]: return
+        STEPS['tap'](d, 'Remove', below=name, then=f'~Remove {name}')
+        d.tap('^Remove$', i=-1, expect=lambda s: not s.find(title), secs=60)
+    d.stop(f'{name} is still there')
 
 
 @step('downloads page')
@@ -323,6 +354,15 @@ def reading_mode(d, mode):
         ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
         ('the list in the panel', lambda s: s.find(chosen) and s.find('^Panels$') and s.find('^Continuous$') and s.find('^Paged$'), lambda: d.tap(chosen, i=-1, expect=None)),
         ('the controls', lambda s: s.find(COUNT) or s.find(panel), d.middle)])
+
+
+@step('reader controls')
+def reader_controls(d, _):
+    """Opens them, and leaves them open."""
+    for _ in range(4):
+        if d.until(COUNT, 3, 'the controls'): return
+        d.middle()
+    d.stop('the reader shows no controls')
 
 
 @step('leave reader')

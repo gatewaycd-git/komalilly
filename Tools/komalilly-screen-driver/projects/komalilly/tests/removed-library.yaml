@@ -1,0 +1,31 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A local library is removed from the app, and its files stay
+steps:
+  - run: parts/changed-files-library.yaml
+  - shell: find "/sdcard/KomalillyChanged/Changed Files" -name "*.cbz" -exec md5sum {} + | sort > /sdcard/KomalillyChanged/before.txt
+  - settings page: Accounts & libraries
+  - tap: Remove
+    below: Changed Files
+    then: ~Remove Changed Files?
+  - see: ~Nothing in the folder is deleted
+    check: says that no file is deleted
+  - picture: question
+  - tap: Remove
+    number: -1
+  - wait until gone: ~Remove Changed Files?
+    within: 30
+  - home
+  - tap: Home
+    number: -1
+  - tap: Choose library
+    then: Choose several libraries
+  - do not see: Changed Files
+    check: it is gone from the library menu
+  - back
+  - output: find "/sdcard/KomalillyChanged/Changed Files" -name "*.cbz" -exec md5sum {} + | sort | cmp - /sdcard/KomalillyChanged/before.txt && echo same
+    expected: same
+    check: every file is there, unchanged
+  - add local library: KomalillyChanged/Changed Files
+  - open series: Alpha
+  - see: [Alpha 01, Alpha 02, Alpha 03]
+    check: added again, its books are back

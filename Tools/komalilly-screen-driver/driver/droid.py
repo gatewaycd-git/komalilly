@@ -517,7 +517,9 @@ class Dev:
             self.guard(s); self.touch(f.box[0] + f.w // 2, f.y)
             if not self.until(lambda s: (s.field(label) or f).on('focused'), 6, label): continue
             time.sleep(.5)
-            have = len(self.look().field(label).text)
+            s = self.look(); shown = s.field(label)
+            if not shown: self.stop(f'the keyboard covers the field {label} that is typed in', s)
+            have = len(shown.text)
             if have: self.sh('input keyevent 123; input keyevent ' + ' '.join(['67'] * (have + 2)))
             self.sh("input text '" + value.replace('%', '%%').replace(' ', '%s') + "'"); time.sleep(.5)
             got = (self.still().field(label) or f).text

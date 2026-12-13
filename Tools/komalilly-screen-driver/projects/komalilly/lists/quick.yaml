@@ -1,0 +1,4 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The short round after any change. What every user does every day, and what must never go wrong
+options: {autopilot: true}
+tests: [every-page, reader-back, kept-place, removed-downloads, server-gone, kept-settings]

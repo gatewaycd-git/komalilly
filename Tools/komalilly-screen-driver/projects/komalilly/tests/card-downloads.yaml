@@ -27,7 +27,7 @@ steps:
   - bud does not say: /downloaded books? can't be found/
     check: and still doesn't count the books as lost
   - memory card: in
-  - bud does not say: /Can't find|looking again/
+  - bud does not say: ~download folder
     within: 60
     check: with the card back nothing is missing
   - output: ${files} | wc -l

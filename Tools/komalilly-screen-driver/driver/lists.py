@@ -4,7 +4,7 @@ import glob
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .valid import load, mistakes
+from .valid import load
 
 LIST = ('name', 'tests', 'devices', 'options', 'values', 'sideways')
 ENTRY = ('values', 'sideways')
@@ -91,8 +91,3 @@ class Lists:
             for found in self.files(name):
                 self.one(found, {**own, **values, **(more.get('values') or {})},
                          bool(more.get('sideways', sideways or it.get('sideways'))), (*inside, file))
-
-    def mistakes(self, project, given):
-        """What is wrong with the lists and all their tests. given: the values from the command line."""
-        yield from self.wrong
-        for job in self.jobs: yield from mistakes(job.file, project, {*given, *job.values})

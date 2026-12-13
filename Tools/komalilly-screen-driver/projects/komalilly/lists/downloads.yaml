@@ -1,0 +1,4 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Downloads, and their files. After a change to downloading, storage or syncing
+options: {autopilot: true}
+tests: [removed-downloads, missing-downloads, moved-downloads, updated-download, older-copy, cancelled-download, broken-download, broken-file, wifi-download, card-downloads, card-library]

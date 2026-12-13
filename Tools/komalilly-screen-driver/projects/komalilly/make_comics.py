@@ -24,6 +24,17 @@ def book(path, words, pages, colour, noise=0):
             comic.writestr(f'{n:03}.jpg', data.getvalue() + random.Random(n).randbytes(noise))
 
 
+def formats(path):
+    """A page of every kind of picture that Pillow can write, each in a colour of its own."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    kinds = ('jpg', 'JPEG', (170, 30, 30)), ('png', 'PNG', (20, 90, 60)), ('gif', 'GIF', (30, 60, 130)), ('webp', 'WEBP', (120, 30, 130)), ('bmp', 'BMP', (150, 90, 20)), ('avif', 'AVIF', (20, 120, 130))
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as comic:
+        for n, (ending, kind, colour) in enumerate(kinds, 1):
+            data = io.BytesIO()
+            Image.new('RGB', (800, 1200), colour).save(data, kind)
+            comic.writestr(f'{n:03}.{ending}', data.getvalue())
+
+
 def epub(path, title, words):
     """Three chapters, with the words in every paragraph: a book opens where it was left, which can be anywhere."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -55,6 +66,7 @@ for series, colour in (('Alpha', (20, 90, 60)), ('Beta', (30, 60, 130))):
 book(HERE / 'new' / 'Alpha 01.cbz', 'Alpha 01\nNEW', 3, (170, 30, 30))
 # 3 MB: at 60 KB a second there is time to do something while it comes. The same each time, so as not to be another file
 book(HERE / 'large' / 'Large 01.cbz', 'Large 01', 4, (90, 60, 20), noise=750_000)
+formats(HERE / 'formats' / 'Formats' / 'Formats 01.cbz')
 epub(HERE / 'epub' / 'Gate' / 'Gate 01.epub', 'Gate 01', 'The first version')
 epub(HERE / 'new' / 'Gate 01.epub', 'Gate 01', 'The second version')
 print(f'made in {HERE}')

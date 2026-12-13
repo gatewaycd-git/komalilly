@@ -1,0 +1,29 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: What is changed in Settings stays so after the app was ended
+steps:
+  - run: parts/signed-in.yaml
+  - settings page: Library & browsing
+  - switch: Show unavailable books
+    to: true
+  - settings page: Appearance
+  - tap: Dark
+  - picture: dark
+  - end app
+  - start app
+  - home
+  - tap: Settings
+    number: -1
+  - see: ~unavailable shown
+    check: the switch is as it was left
+  - see: /^Dark ·/
+    check: and so is the look
+  - picture: after
+  - tap: Accounts & libraries
+  - see: ~Connected
+    check: still signed in
+afterwards:
+  - settings page: Library & browsing
+  - switch: Show unavailable books
+    to: false
+  - settings page: Appearance
+  - tap: Light

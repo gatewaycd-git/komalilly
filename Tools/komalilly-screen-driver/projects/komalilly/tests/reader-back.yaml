@@ -1,0 +1,19 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The reader's controls, and Back
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Beta
+  - read: Beta 02
+  - reading mode: Paged
+  - turn to page: 4
+  - reader controls
+  - picture: controls
+  - back
+  - wait: 1
+  - page is: 4 / 8    # only in the reader is there a page
+    check: Back closes the controls and stays in the book
+  - back
+  - wait for: /^(Start|Continue|Read|Read again|Start reading)$/
+    check: Back again leaves the book
+  - see: ~Page 4 of 8
+    check: its page counts what was read

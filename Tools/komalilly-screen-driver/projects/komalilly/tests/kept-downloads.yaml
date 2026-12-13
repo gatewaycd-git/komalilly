@@ -1,0 +1,30 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A server is removed, and its downloads are kept as a local library
+steps:
+  - run: parts/two-servers.yaml
+  - tap: Sign out
+    below: ${KOMGA_2_LIBRARY}
+    then: ~Your downloaded books stay on this device
+  - tap: Sign out
+    number: -1
+  - wait for: Signed out
+    within: 30
+  - tap: Remove
+    below: Signed out
+    then: ~What should happen to the books
+  - tap: Keep them as local libraries
+  - tap: Remove
+    number: -1
+  - wait until gone: Signed out
+    within: 60
+  - see: ${KOMGA_2_LIBRARY}
+    check: its library is a local one now
+  - picture: kept
+  - open library: ${KOMGA_2_LIBRARY}
+  - open series: ${KOMGA_2_SERIES}
+  - read again
+  - page:
+    save as: shown
+  - leave reader
+  - see: /^(Continue|Read again|Read|Start)/
+    check: and its book can be read

@@ -144,7 +144,7 @@ the repository or printed.
 | `--autopilot` | for when nobody is there: frozen real devices are restarted too (below) |
 | `--fixed [TEST ...]` | tells a run that is going on that these tests, or all that failed, have a fix (below) |
 | `--add TEST ...` | the same as starting them while a run is going on (below), but never starts a run of its own |
-| `--remove TEST ...` | takes tests or lists out of the run that is going on, on all devices or those given with `-d`: the ones they haven't begun. What was done stays, with its result |
+| `--remove TEST ...` | takes tests or lists out of the run that is going on, on all devices or those given with `-d`: the ones they haven't begun, and those that wait to be checked again. What was done stays, with its result |
 | `--next` | they come before the tests a device still has, right after the one it is in. One that is waiting already moves to the front |
 | `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
@@ -187,7 +187,9 @@ Each device gets the tests it doesn't have already, and those it can do; free de
 the test they are in (`--next`), or at their end. What a device has had in this run is only done again with `--fixed`.
 What was started by mistake, or isn't wanted any more, is taken out again with `--remove moved-files -d tablet`; a test in the
 middle of its steps goes to its end, and one whose file was deleted is left out when its turn comes. The viewer follows all of
-it: devices and tests appear and go as they do here.
+it: devices and tests appear and go as they do here, within a second or so, without starting it again.
+A run works with the environment it was started in. A test that needs something set since then isn't added, and that is said:
+it comes with the next run.
 Options such as `--autopilot` and `--fast` stay as the run was started with. A value (`-s`) that differs from the run's makes
 it another test, with the value in its name. The command says what it added and ends; the run goes on in its own window. When
 it ended in just that moment, that is noticed, and these tests are a run of their own. Two runs side by side need a folder
@@ -205,6 +207,9 @@ passes now is ticked off on the to-do list. Nothing is done again that nobody sa
 had passed before is checked once more at the end (`↻ recheck` in the viewer); with `--recheck-failed` only what had failed. A run only counts as passed when
 everything passed with the app that is on the devices now. `--install` needs the
 command that installs the app on one device: `install: adb -s {serial} install -r app.apk` in `devices.yaml`.
+No device waits for the others: one that is through with its tests goes straight on to what it has to check again, and one
+that has nothing left takes whatever is added to the run. Tests that only one device may do at a time are left for later while
+another device is at one.
 When the run is over, `--again` does the same.
 
 **Worn-out devices.** After some hours an emulator's own services can take its whole processor: everything takes ten times
@@ -273,7 +278,7 @@ tests:
   - replaced-file
   - missing-file: {values: {READING_MODE: Continuous}}
   - missing-file: {sideways: true}
-  - server                        # another list
+  - downloads                     # another list
 ```
 
 `python run.py reading` runs that, `python run.py reading -d moto -s BOOK="Beta 02"` the same on another device with
@@ -327,9 +332,9 @@ they passed after a fix. `✗` and `?` count what is still open, `✓` every che
 | Key | |
 | --- | --- |
 | `1` to `5` | show or hide a box: tests, checks, the chosen check, the log, the to-do list |
-| `←` `→` or `h` `l` | one device, or all of them. The log goes with it: that device's, or all of them run together as it happens, each line with its device's name |
+| `←` `→` or `h` `l` | one device, or all of them. Every box goes with it, also the to-do list. The log is that device's, or all of them run together as it happens, each line with its device's name |
 | `↑` `↓` or `k` `j`, `PgUp` `PgDn` | choose a check: the box beside it says why, and has its picture |
-| `Tab` | the arrows go through the tests, all of them, also where the box is too small; again: through the to-do list, with why and the picture in the box of the chosen check; again: back to the checks |
+| `Tab` | `↑` `↓` go through the tests, all of them, also where the box is too small; again: through the to-do list, with why and the picture in the box of the chosen check; again: back to the checks |
 | `g`, `G` | the first check; the newest, which is followed from then on |
 | `f` | only what didn't pass |
 | `[` `]` | the log, up and down |
@@ -400,7 +405,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `start app`, `leave app`, `end app` | | opens it; goes to the device's home screen; ends it, with all it had in memory |
 | `home` | | the app's first page, from wherever it is, as `project.yaml` describes it |
 | `fresh start` | | clears the app's data and opens it |
-| `tap: label` | `then: label`, `number: 2`, `within: 10` | taps it; `then` is what has to come; `number` which one, -1 the last |
+| `tap: label` | `then: label`, `number: 2`, `below: label`, `within: 10` | taps it; `then` is what has to come; `number` which one, -1 the last; `below` the first one under that label, where every card has the same button |
 | `switch: label` | `to: true` | turns the switch or box beside that label on or off; nothing when it is that already |
 | `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords |
 | `back` | | the back button |
@@ -418,7 +423,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `pick folder: Folder/Inner` | | in Android's folder picker, from wherever it opened; `memory card/Folder` is on the card (below) |
 | `notice: label` ✓, `no notice: label` ✓ | `within: 15` | a short message at the bottom of the screen, since the last `notice` step |
 | `reach: 127.0.0.1:8080` | | makes this computer's address reachable from the device, under the same address |
-| `web: address` | `method:`, `user:`, `password:`, `send:`, `pick: content.0.id` | asks a server, from this computer |
+| `web: address` | `method:`, `user:`, `password:`, `send:`, `pick: content.0.id`, `expected:`, `within: 0` | asks a server, from this computer; a check ✓ with `expected`, the value `pick` must have |
 | `repeat: 4` | `do: []` | the same steps again |
 | `run: file` | | the steps of another test file |
 | `wait: seconds` | | only when there is nothing to wait for |
@@ -432,7 +437,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `line: open` | `to: 127.0.0.1:8080` | the line to a server on this computer. `open` comes first in the test, before the app is started |
 | `line: slow` | `to:`, `speed: 60` | so many KB a second: time to do something during a download |
 | `line: cut`, `line: silent` | `to:` | nobody is there any more, and what was under way ends; or the server is there but doesn't answer |
-| `wifi: off`, `on` | | only the other network is left, mobile data on an emulator |
+| `wifi: off`, `on` | | only the other network is left, mobile data on an emulator. Android 8 and older allow it on an emulator only |
 
 `memory card` needs `a memory card may be made` under `has`, `wifi` needs `its Wi-Fi may be turned off`; both are meant for
 emulators. A device with a card of somebody's in it is refused, and so is Wi-Fi that `adb` itself comes over.

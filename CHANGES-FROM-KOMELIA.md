@@ -52,10 +52,15 @@ automated tests, they are named. These are the changes made leading up to versio
   leaves a device out of one run.
   Android's "… isn't responding" window is seen to, and an emulator that jammed is started again before anything else is
   tried on it. A run says which of its devices weren't connected. `--report-html` and `--report-json` write a report.
-  With all devices chosen, `watch-out.py` shows their logs run together.
+  `watch-out.py` is a live view of the run: tests and devices that are added or taken out show up in it, and every box,
+  also the to-do list, goes with the chosen device. Lists say what to run after which change (`quick`, `pages`,
+  `browsing`, `reader`, `downloads`, `servers`, `everything`).
   Tests started while a run is going on join it, with devices of their own if need be, and can be taken out again. New
   kinds of steps are plugged in as modules (`modules`); one that is broken only costs the tests that use it. A test can take away and give
   back a memory card, the line to the server (cut, slow or silent) and Wi-Fi.
+- **The keyboard no longer covers the field that is typed in** (`LoginContent`, `TabDialog`). On a small screen the
+  password field of the sign-in page stayed behind the keyboard, and so could a field in the edit dialogs. They are now
+  scrolled up above it.
 - **A download that is broken off isn't called failed** (`DownloadWorker`, `DownloadsTracker`, `DownloadsScreen`,
   `PlainErrors`). When the connection breaks, the book stays under "Downloading and waiting" in Downloads, with
   "Interrupted · tries again by itself"; only one that isn't tried any more is listed as failed. Notices, dialogs and the
@@ -1230,7 +1235,7 @@ automated tests, they are named. These are the changes made leading up to versio
   "Library button on Home and Browse"), with a fixed
   Series | Books switch at the top (Books lists the books of the library, or of all libraries, with a book counter
   like the Series counter, sorted by series and then issue number so each series stays together; offline it lists
-  only downloaded books, while series pages keep showing the greyed-out rest of a series). Long-press a series or
+  only downloaded books, and so do series pages). Long-press a series or
   book to select several and download them (or mark read, etc.) from the bar at the bottom. Browse reopens on
   whichever of Series or Books you chose last. The library's actions (scan, refresh metadata, ...) are only in the
   library menu, not in the Browse toolbars. (The

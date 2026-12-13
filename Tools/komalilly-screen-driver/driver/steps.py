@@ -76,8 +76,19 @@ def leave_app(d, _):
 
 
 @step('tap')
-def tap(d, text, then=None, number=1, within=10):
-    """then: what has to come of it. number: which one, when there are several (-1: the last)."""
+def tap(d, text, then=None, number=1, within=10, below=None):
+    """then: what has to come of it. number: which one, when there are several (-1: the last). below: the first one under
+    that label, on a page with the same button on every card."""
+    if below:
+        def under(s):
+            top = s.find(rx(below))
+            return top and min((n for n in s.nodes if n.y > top.y and re.search(rx(text), n.label or '')), key=lambda n: n.y, default=None)
+        s, n = d.reveal(None, test=under)
+        if not n: d.stop(f'there is no {text} below {below}', s)
+        if n.target().a.get('enabled') != 'true': d.stop(f'{text} below {below} is there but greyed out', s)
+        d.guard(s); d.touch(n.target().x, n.target().y)
+        if then and not d.until(rx(then), within, then): d.stop(f'{text} below {below} did not bring {then}')
+        return
     d.tap(rx(text), i=number - 1 if number > 0 else number, expect=rx(then) if then else None, secs=within)
 
 
@@ -250,8 +261,17 @@ def run(d, file): d.test.include(file)
 
 
 @step('web', needs=lambda line: 'test server' if line.get('method', 'GET') != 'GET' else None)
-def web(d, url, method='GET', user=None, password=None, send=None, pick=None):
-    """Asks a server something, from this computer. pick: the part of its answer to keep, "content.0.id"."""
+def web(d, url, method='GET', user=None, password=None, send=None, pick=None, expected=None, within=0):
+    """Asks a server something, from this computer. pick: the part of its answer to keep, "content.0.id". With expected
+    it is a check, asked again until that part is it."""
+    if expected is not None:
+        end = time.time() + within
+        while True:
+            try: found = web(d, url, method, user, password, send, pick)
+            except (KeyError, IndexError, TypeError): found = None    # the answer has no such part (yet)
+            ok = str(found) == str(expected)
+            if ok or time.time() > end: return ok, f'the server says {found!r}, not {expected!r}'
+            d.pause(2)
     r = urllib.request.Request(url, method=method, data=None if send is None else json.dumps(send).encode())
     r.add_header('Content-Type', 'application/json')
     if user: r.add_header('Authorization', 'Basic ' + base64.b64encode(f'{user}:{password}'.encode()).decode())

@@ -1,0 +1,36 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A fresh start, signed in to two servers, with a book of the second downloaded
+steps:
+  - fresh start
+  - wait for: Welcome to Komalilly
+    within: 45
+  - run: signed-in.yaml
+  - settings page: Accounts & libraries
+  - tap: Add
+    then: Another Komga server
+  - tap: Another Komga server
+    then: Sign in to Komga
+  - send sign-in form: ${KOMGA_2_HOST}
+    user: ${KOMGA_2_USER}
+    password: ${KOMGA_2_PASSWORD}
+  - wait for: Name this server
+    within: 45
+  - tap: /^Use “.+”$/
+  - wait until gone: Name this server
+  - open library: ${KOMGA_2_LIBRARY}
+  - open series: ${KOMGA_2_SERIES}
+  - picture: second-server
+  - go:
+    until: Downloaded
+    when:
+      - see: Confirm
+        do:
+          - tap: Confirm
+          - wait for: Downloaded
+            within: 180
+            optional: true
+      - see: Download series
+        do: [tap: Download series]
+      - see: Download
+        do: [tap: Download]
+  - settings page: Accounts & libraries

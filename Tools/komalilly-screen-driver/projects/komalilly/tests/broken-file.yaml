@@ -1,0 +1,35 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A downloaded file that can't be read any more
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+  place: /sdcard/KomalillyChanged/Kept
+steps:
+  - line: open
+    to: ${host}
+  - run: parts/three-downloads.yaml
+  - shell: f=$(find "${place}" -name "${KOMGA_SERIES} 02.cb?" | head -1); test -n "$f" && head -c 4000 /dev/urandom > "$f"
+  - line: cut    # the server would show the page otherwise
+    to: ${host}
+  - end app
+  - start app
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+  - read: ${KOMGA_SERIES} 02
+  - wait for: This page didn't load
+    within: 60
+    check: says that the page can't be shown
+  - see: ~The downloaded copy of this page couldn't be read
+    check: and that it is the downloaded copy, not the server
+  - do not see: /Exception|ktor|zip|EOCD|stream/
+    check: in plain words
+  - picture: broken-page
+  - leave reader
+  - read: ${KOMGA_SERIES} 01
+  - page:    # the others are not touched by it
+    save as: shown
+  - leave reader
+afterwards:
+  - line: open
+    to: ${host}
+  - shell: rm -rf "${place}"
+  - downloads folder: app storage

@@ -320,10 +320,18 @@ def work(name, start, shared, to_run):
                 holder.value = b''
                 turn.release()
 
+        def its_turn(job):
+            """Whether it can begin now: no other device is at a test that only one may do at a time."""
+            if not job.alone(): return True
+            if not turn.acquire(block=False): return False
+            turn.release()
+            return True
+
         left = list(jobs)
         while left and size(fixes) == known:    # otherwise a fix came: run() starts this again, with that first
             later = put_off(options['out'])
-            job = next((job for job in left if job.name not in later), left[0])
+            order = sorted(left, key=lambda job: job.name in later)
+            job = next((job for job in order if its_turn(job)), order[0])    # it waits for another device only when it has nothing else to do
             left.remove(job)
             # looked at once more: the file of devices, or the test, may be another one since the run was started
             why_not = inventory.allowed(serial, job.file, its) if Path(job.file).exists() else 'its file is not there any more'
@@ -518,6 +526,7 @@ def run(jobs, options):
         tell({'event': 'started', 'owes': True, 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
               'of': {w.name: [job.name for job in w.jobs] for w in workers},
               'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
+              'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()
               'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project')},
                           'given': {k: v for k, v in options['given'].items() if not SECRET.search(k)}}})
         (out / FIXES).unlink(missing_ok=True)
@@ -560,9 +569,9 @@ def run(jobs, options):
                     w.due |= w.named(fix['tests'])
                     w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})
                     if fix['install']: w.new_app(fix['only_failed'])
-                    see_what_is_owed(w)
                     w.more(fix['add'], fix['next'])
                     if not fix['devices'] or w.name in fix['devices']: w.pull(fix.get('remove', []))
+                    see_what_is_owed(w)
                 who_does_what(time.strftime('%H:%M:%S'))
                 see_what_waits()
             for w in workers:    # the others when they leave, after the test they are in
@@ -728,7 +737,9 @@ def fixed(a):
     """Tells the run that is going on that what failed has a fix: in a test, the project, or the app (--install)."""
     points = cases.points(a.out)
     if not cases.running(a.out, points): raise SystemExit('no run is going on: --again does what did not pass')
-    last = {(p['device'], p['test']): p['result'] for p in points if p.get('event') == 'ends'}
+    last = {}    # also of a test that is still going on, when something in it went wrong already
+    for p in points:
+        if p.get('event') == 'ends' or p.get('result') in ('FAIL', 'STUCK'): last[p['device'], p['test']] = p['result']
     failed = {test for (_, test), result in last.items() if result != 'passed'}
     jobs = jobs_of(points)
     chosen_ones = sorted(n for n in failed if not a.fixed or n in a.fixed or Path(jobs[n].file).stem in a.fixed)
@@ -777,12 +788,17 @@ def add(a, asked):
     if not jobs: print('nothing was added; --fixed does again what failed'); return True
     joins = {name: serial for name, serial in use.items() if name not in there and any(name in d for d in gets.values())}
     if joins: print(f"joins the run: {', '.join(joins)}")
+    # the run works with the environment it was started in: what was set since doesn't reach it
+    new = {name: os.environ.pop(name) for name in its.settings if name in os.environ and name not in start.get('settings', its.settings)}
+    lacks = {job.name: wrong for job in jobs if new and (wrong := [m for m in mistakes(job.file, its, {*start['options']['given'], *job.values}) if any(n in m for n in new)])}
+    os.environ.update(new)
+    if lacks: raise SystemExit(f"nothing was added: {', '.join(lacks)} needs {', '.join(sorted(n for n in new if any(n in m for wrong in lacks.values() for m in wrong)))}, set since the run was started. Start it when the run is over")
     what = {'next': a.next, 'joins': joins, 'add': [{**job.told(), 'name': job.name, 'title': job.title(), 'devices': gets[job.name]} for job in jobs]}
     return tell_run(a, 'comes next' if a.next else 'added to the run that is going on', jobs, what)
 
 
 def remove(a):
-    """Takes tests out of the run that is going on, those a device didn't begin yet. Nothing else notices."""
+    """Takes tests out of the run that is going on, those a device didn't begin yet or has to check again. Nothing else notices."""
     points = cases.points(a.out)
     if not cases.running(a.out, points): raise SystemExit('no run is going on')
     has = next((p['of'] for p in reversed(points) if 'of' in p), {})
@@ -799,14 +815,16 @@ def remove(a):
     for name in a.remove:
         if not any(name in (test, test.split(' (')[0]) for test in known): asked |= {job.name for job in lists.add([name]).jobs}
     meant = {test for test in known if test in asked or test.split(' (')[0] in asked}
-    waits = {d: [test for test in has[d] if test in meant and (d, test) not in begun] for d in names}
+    again = {p['device']: p['tests'] for p in points if p.get('event') == 'owes'}    # as it stood last
+    waits = {d: [test for test in has[d] if test in meant and ((d, test) not in begun or test in again.get(d, {}))] for d in names}
     for d in names:
-        if done := [test for test in has[d] if test in meant and (d, test) in begun]: print(f"{d} has begun or done already, which stays: {', '.join(done)}")
+        if done := [test for test in has[d] if test in meant and test not in waits[d]]: print(f"{d} has begun or done already, which stays: {', '.join(done)}")
     if not any(waits.values()): print('nothing was taken out' + ('' if meant else f"; waiting are {', '.join(sorted(t for d in names for t in has[d] if (d, t) not in begun)) or 'none'}")); return
     gone = sorted({test for tests in waits.values() for test in tests})
     if not tell_run(a, '', [], {'remove': gone, 'devices': [d for d in names if waits[d]]}): raise SystemExit('the run ended just then')
     for d, tests in waits.items():
-        if tests: print(f"taken out on {d}: {', '.join(tests)}")
+        if new := [t for t in tests if (d, t) not in begun]: print(f"taken out on {d}: {', '.join(new)}")
+        if old := [t for t in tests if (d, t) in begun]: print(f"not checked again on {d}: {', '.join(old)}")
 
 
 def brief(a):

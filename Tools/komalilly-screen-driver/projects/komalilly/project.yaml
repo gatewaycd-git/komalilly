@@ -10,6 +10,11 @@ settings:
   KOMGA_FOLDER: the folder of that library on this computer (tests make a series of their own in it)
   KOMGA_SERIES: a series in it with exactly three books
   KOMGA_OTHER_SERIES: another series in it
+  KOMGA_2_HOST: the address of a second test server, such as 127.0.0.1:25602
+  KOMGA_2_USER: an account on it
+  KOMGA_2_PASSWORD: its password
+  KOMGA_2_LIBRARY: a library on it
+  KOMGA_2_SERIES: a series in that library with one book
 
 needs:
   test server: the app there is signed in to a Komga with throwaway books, never to one somebody reads with
@@ -25,7 +30,7 @@ screens:
     see: Connect to a server
     start: true
   - name: the sign-in form
-    field: Password
+    field: /^(Password|Username|Server address)$/    # whichever the screen has room for
     start: true
   - name: a book's page
     see: [Home, Browse, Settings, "/^(Start|Continue|Read|Read again|Start reading|Read #.*)$/"]
