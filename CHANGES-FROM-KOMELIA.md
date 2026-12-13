@@ -174,7 +174,9 @@ automated tests, they are named. These are the changes made leading up to versio
   14 dp, so its Solid / See-through / Off buttons stuck out past the edge the other controls end on, and its hint was
   indented 16 dp; both are on the 14 dp line now, with the badge's slot narrower (36 dp) so "Right, 2nd from the top"
   stays on one line. Wrapped chip rows ("System" under the typefaces, "Extra round" under the corners) lost the extra
-  6 dp between rows that made them look like separate settings.
+  6 dp between rows that made them look like separate settings. (13 Dec) On a tablet held upright that band was also
+  drawn over the list of sections beside the page and cut off the right end of its cards; a settings page is now
+  clipped to its own area (`SettingsScreenContainer`).
 - **Home's and Browse's titles are a size up on wide screens** (`HomeContent`, `LibraryScreen`): where the header
   is one row (840 dp and wider: a tablet on its side, a desktop window), the title is 28 sp instead of 24, so it holds
   its own across the width. The row keeps its height, so the bud stays in its place; phones are unchanged.

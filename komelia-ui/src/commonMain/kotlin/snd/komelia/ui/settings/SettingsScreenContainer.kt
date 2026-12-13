@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -101,7 +102,8 @@ private fun PaneContainer(
 ) {
     val navigator = LocalNavigator.currentOrThrow
     val paneScroll = rememberScrollState()
-    Column(Modifier.fillMaxSize()) {
+    // clipped: the band behind Appearance's pinned preview is as wide as the window, and lay over the list beside this
+    Column(Modifier.fillMaxSize().clipToBounds()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -173,7 +175,7 @@ private fun DesktopContainer(
 ) {
     val scrollState = rememberScrollState()
     Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
-        Box(Modifier.weight(1f)) {
+        Box(Modifier.weight(1f).clipToBounds()) { // as in PaneContainer: the list of sections is beside it
             Box(Modifier.fillMaxSize().verticalScroll(scrollState)) {
                 CompositionLocalProvider(LocalSettingsScroll provides scrollState) { DesktopContent(title, content) }
             }
