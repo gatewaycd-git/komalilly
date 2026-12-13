@@ -83,6 +83,7 @@ import snd.komelia.ui.login.offline.OfflineLoginViewModel
 import snd.komelia.ui.oneshot.OneshotViewModel
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.reader.epub.EpubReaderViewModel
+import snd.komelia.ui.reader.UnreadableBookViewModel
 import snd.komelia.ui.reader.image.ReaderViewModel
 import snd.komelia.ui.readlist.ReadListViewModel
 import snd.komelia.ui.search.SearchViewModel
@@ -422,6 +423,9 @@ class ViewModelFactory(
             isLocalLibrary = ::isLocalLibrary,
         )
     }
+
+    fun getUnreadableBookViewModel(bookId: KomgaBookId, book: KomeliaBook?) =
+        UnreadableBookViewModel(bookId, book, komgaApi.bookApi)
 
     fun getLoginViewModel(): LoginViewModel {
         return LoginViewModel(

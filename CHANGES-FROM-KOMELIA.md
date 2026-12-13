@@ -58,6 +58,11 @@ automated tests, they are named. These are the changes made leading up to versio
   must be unpacked from its beginning: that is done once, into the app's cache, with each page there as it comes
   (`SolidRars`: the last three books, at most 500 MB; made again when the system cleared them, and read without the
   cache when there is no room). One that can't be read says why: a password, or one part of several.
+- **A book that can't be read says why, on a page of its own** (`UnreadableBookScreen`; test `UnreadableNeighbourTest`).
+  Opening one ended the app ("Unsupported book format"). The page says in plain words what is the matter (a password, one
+  part of several, no pictures, a file Komga couldn't open or doesn't know), with the technical side under "Details",
+  and opens the book once it can be read. Such a book no longer keeps the ones before and after it from opening: going on
+  to it from the reader leads to that page, and in Continuous mode a card in its place has a button for it.
 - **A folder picked for the downloads is taken also when Settings is left at once** (`OfflineDownloadsState`): the change
   ended with the page, and nothing said so. Changed again during a move, the books go on to the last one
   (`DownloadsMover`); that second move was left out.

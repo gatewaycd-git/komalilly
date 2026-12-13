@@ -6,8 +6,11 @@ import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.context
 import org.apache.commons.compress.archivers.zip.ZipFile
+import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.mediacontainer.SafSeekableReadByteChannel
 import snd.komelia.rar.RarBook
+import snd.komelia.rar.RarTrouble
+import snd.komelia.rar.UnreadableRarException
 import snd.komelia.rar.rarBookOrNull
 import java.io.IOException
 import java.nio.channels.SeekableByteChannel
@@ -17,7 +20,7 @@ import java.nio.file.Files
 actual class LocalArchiveReader actual constructor() {
 
     actual fun entries(file: PlatformFile): List<ArchiveEntry> {
-        rar(file)?.let { rar -> return rar.entries().map { ArchiveEntry(it.name, it.size) } }
+        rar(file)?.let { return entriesOf(it) }
         return zip(file).use { zip ->
             zip.entries.asSequence()
                 .filterNot { it.isDirectory }
@@ -36,6 +39,16 @@ actual class LocalArchiveReader actual constructor() {
         return zip(file).use { zip ->
             entryNames.mapNotNull { name -> zip.read(name)?.let { name to it } }.toMap()
         }
+    }
+
+    private fun entriesOf(rar: RarBook): List<ArchiveEntry> = try {
+        rar.entries().map { ArchiveEntry(it.name, it.size) }
+    } catch (e: UnreadableRarException) {
+        val trouble = when (e.trouble) {
+            RarTrouble.NEEDS_PASSWORD -> LocalBookTrouble.NEEDS_PASSWORD
+            RarTrouble.IS_A_PART -> LocalBookTrouble.IS_A_PART
+        }
+        throw UnreadableArchiveException(trouble, e)
     }
 
     private fun ZipFile.read(name: String): ByteArray? =

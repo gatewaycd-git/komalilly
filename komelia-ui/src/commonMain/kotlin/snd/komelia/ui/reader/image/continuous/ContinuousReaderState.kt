@@ -343,6 +343,13 @@ class ContinuousReaderState(
         }
     }
 
+    /** fork: a book beside the one read that has no pages to scroll on to: it can't be read, or is an EPUB. */
+    fun openWithoutPages(book: KomeliaBook) {
+        stateScope.launch {
+            if (book.id == nextBook.first()?.id) readerState.loadNextBook() else readerState.loadPreviousBook()
+        }
+    }
+
     private suspend fun checkAndLoadMissingIntervalPagesAt(page: PageMetadata) {
         val currentIntervalIndex = currentIntervalIndex.value
         val currentInterval = pageIntervals.value[currentIntervalIndex]

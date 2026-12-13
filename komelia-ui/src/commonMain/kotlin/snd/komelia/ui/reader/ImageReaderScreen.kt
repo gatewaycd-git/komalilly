@@ -45,6 +45,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_outdated_copy_downloading
 import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
+import snd.komelia.komga.api.model.canBeRead
+import snd.komelia.komga.api.model.isReadAsPictures
 import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.LocalWindowState
@@ -60,9 +62,6 @@ import snd.komelia.ui.reader.image.ReaderViewModel
 import snd.komelia.ui.reader.image.fileVersion
 import snd.komelia.ui.reader.image.common.ReaderContent
 import snd.komga.client.book.KomgaBookId
-import snd.komga.client.book.MediaProfile.DIVINA
-import snd.komga.client.book.MediaProfile.EPUB
-import snd.komga.client.book.MediaProfile.PDF
 
 fun readerScreen(
     book: KomeliaBook,
@@ -70,23 +69,29 @@ fun readerScreen(
     bookSiblingsContext: BookSiblingsContext? = null,
 ): Screen {
     val context = bookSiblingsContext ?: BookSiblingsContext.Series
-    val mediaProfile = book.media.mediaProfile
     return when {
-        mediaProfile == DIVINA || mediaProfile == PDF || book.media.epubDivinaCompatible -> {
-            ImageReaderScreen(
-                bookId = book.id,
-                markReadProgress = markReadProgress,
-                bookSiblingsContext = context
-            )
-        }
-        mediaProfile == EPUB -> EpubScreen(
+        // fork: this used to end the app
+        !book.canBeRead -> UnreadableBookScreen(
             bookId = book.id,
             bookSiblingsContext = context,
             markReadProgress = markReadProgress,
             book = book
         )
 
-        else -> error("Unsupported book format")
+        book.isReadAsPictures -> {
+            ImageReaderScreen(
+                bookId = book.id,
+                markReadProgress = markReadProgress,
+                bookSiblingsContext = context
+            )
+        }
+
+        else -> EpubScreen(
+            bookId = book.id,
+            bookSiblingsContext = context,
+            markReadProgress = markReadProgress,
+            book = book
+        )
     }
 }
 
@@ -148,7 +153,7 @@ class ImageReaderScreen(
             vm.initialize(bookId)
             // also when it only loads at a second try
             val book = vm.readerState.booksState.filterNotNull().first().currentBook
-            if (book.media.mediaProfile != DIVINA && book.media.mediaProfile != PDF) {
+            if (!book.isReadAsPictures) {
                 navigator.replace(
                     readerScreen(
                         book = book,

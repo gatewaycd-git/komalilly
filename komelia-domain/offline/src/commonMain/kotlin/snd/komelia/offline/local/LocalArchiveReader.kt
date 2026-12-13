@@ -6,9 +6,18 @@ import io.github.vinceglb.filekit.PlatformFile
 /** A file inside a zip-based book (CBZ, ZIP, EPUB), or one in a RAR file (CBR). */
 data class ArchiveEntry(val name: String, val size: Long)
 
+/**
+ * Nothing is wrong with the file, but it can't be read. [trouble]: one of
+ * [snd.komelia.komga.api.model.LocalBookTrouble].
+ */
+class UnreadableArchiveException(val trouble: String, cause: Throwable) : Exception(cause.message, cause)
+
 /** Lists and reads the files inside such a book. Goes by what is in it: many a CBR is a ZIP, and the reverse. */
 expect class LocalArchiveReader() {
-    /** Every file in the archive (folders left out), in archive order. */
+    /**
+     * Every file in the archive (folders left out), in archive order. An [UnreadableArchiveException] when there is no
+     * way in.
+     */
     fun entries(file: PlatformFile): List<ArchiveEntry>
 
     /** One file's bytes, or null when the archive has no such entry. */

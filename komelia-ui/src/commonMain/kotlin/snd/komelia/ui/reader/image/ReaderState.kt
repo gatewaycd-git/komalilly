@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
+import snd.komelia.ErrorKind
+import snd.komelia.errorKind
+import snd.komelia.komga.api.model.isReadAsPictures
 import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.image.ReaderImage.PageId
 import snd.komelia.image.ReduceKernel
@@ -57,6 +60,7 @@ import snd.komga.client.common.KomgaReadingDirection
 import snd.komga.client.sse.KomgaEvent
 import snd.komelia.ui.reader.OpenBookChange
 import snd.komelia.ui.reader.OpenBookWatch
+import snd.komelia.ui.reader.readerScreen
 
 typealias SpreadIndex = Int
 
@@ -67,6 +71,9 @@ private const val NEXT_LOOKUP_FAILED =
     "The server can't be reached, so the book after this one can't be found yet. This book reads on as normal."
 private const val PREVIOUS_LOOKUP_FAILED =
     "The server can't be reached, so the book before this one can't be found yet. This book reads on as normal."
+
+/** Nothing can be said of the book then. */
+private val SERVER_IS_AWAY = setOf(ErrorKind.NO_ANSWER, ErrorKind.SIGN_IN_REFUSED)
 
 class ReaderState(
     private val bookApi: KomgaBookApi,
@@ -230,14 +237,45 @@ class ReaderState(
      */
     private suspend fun lookUp(bookId: KomgaBookId): OpenedBook = coroutineScope {
         val book = async { bookApi.getOne(bookId) }
-        val pages = async { loadBookPages(bookId) { book.await() } }
-        val previous = async { getPreviousBook(bookId)?.let { it to loadBookPages(it) } }
-        val next = async { getNextBook(bookId)?.let { it to loadBookPages(it) } }
+        val pages = async {
+            try {
+                loadBookPages(bookId) { book.await() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // another page says so in place of the reader
+                if (book.await().isReadAsPictures) throw e
+                emptyList()
+            }
+        }
+        val previous = async { getPreviousBook(bookId)?.let { it to pagesBeside(it) } }
+        val next = async { getNextBook(bookId)?.let { it to pagesBeside(it) } }
         val series = async { seriesApi.getOneSeries(book.await().seriesId) }
         OpenedBook(book.await(), pages.await(), previous.await(), next.await(), series.await())
     }
 
     private suspend fun loadBookPages(book: KomeliaBook) = loadBookPages(book.id) { book }
+
+    /**
+     * fork: of the book before or after the one read. None when that one can't be read: it no longer keeps the one
+     * that can be from opening. Going on to it opens it anew ([openAnew]), and then it says what is wrong.
+     */
+    private suspend fun pagesBeside(book: KomeliaBook): List<PageMetadata> {
+        if (!book.isReadAsPictures) return emptyList()
+        return try {
+            loadBookPages(book)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (errorKind(e) in SERVER_IS_AWAY) throw e
+            logger.warn(e) { "couldn't look up the pages of the neighbouring book" }
+            emptyList()
+        }
+    }
+
+    private fun openAnew(book: KomeliaBook) {
+        navigator.replace(readerScreen(book, markReadProgress, bookSiblingsContext))
+    }
 
     private suspend fun loadBookPages(bookId: KomgaBookId, book: suspend () -> KomeliaBook): List<PageMetadata> {
         val pages = bookApi.getBookPages(bookId)
@@ -266,7 +304,7 @@ class ReaderState(
     ): Pair<KomeliaBook?, List<PageMetadata>> =
         try {
             val book = find()
-            book to (if (book != null) loadBookPages(book) else emptyList())
+            book to (if (book != null) pagesBeside(book) else emptyList())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -316,6 +354,7 @@ class ReaderState(
         if (isPageUnsaved) onProgressChange(readProgressPage.value)
         if (booksState.nextBook != null) {
             if (beforeNextBook?.invoke(booksState.nextBook) == false) return
+            if (booksState.nextBookPages.isEmpty()) return openAnew(booksState.nextBook)
             val (nextBook, nextBookPages) = siblingOrNone(NEXT_LOOKUP_FAILED) { getNextBook(booksState.nextBook.id) }
 
             // fork (upstream #186): the page first, then the book, as loadPreviousBook does. The other way round, the
@@ -342,6 +381,7 @@ class ReaderState(
     suspend fun loadPreviousBook() {
         val booksState = requireNotNull(booksState.value)
         if (booksState.previousBook != null) {
+            if (booksState.previousBookPages.isEmpty()) return openAnew(booksState.previousBook)
             val (previousBook, previousBookPages) = siblingOrNone(PREVIOUS_LOOKUP_FAILED) {
                 getPreviousBook(booksState.previousBook.id)
             }

@@ -3,6 +3,7 @@ package snd.komelia.db.offline
 
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.runBlocking
+import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.book.model.OfflineThumbnailBook
 import snd.komelia.offline.local.LocalArchiveReader
 import snd.komelia.offline.local.LocalCover
@@ -241,8 +242,8 @@ class LocalLibraryScannerTest {
         assertEquals(2, scan().booksFailed)
         assertEquals(
             listOf(
-                "This CBR is protected with a password",
-                "This CBR is only one part of a comic that was split into several files",
+                LocalBookTrouble.NEEDS_PASSWORD,
+                LocalBookTrouble.IS_A_PART,
             ),
             books("Bone").map { runBlocking { repos.mediaRepository.get(it.id) }.comment },
         )

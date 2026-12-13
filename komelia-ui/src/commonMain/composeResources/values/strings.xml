@@ -2193,4 +2193,17 @@
     <string name="data_copy_start_without_note">Starting without it means signing in again and setting the app up anew. The old data isn’t copied later.</string>
     <string name="data_copy_exit">Close</string>
     <string name="no_password_store">This computer has no password store (GNOME Keyring or KWallet), so sign-ins are only kept until Komalilly is closed.</string>
+    <!-- fork: in place of the reader, for a book that can't be read -->
+    <string name="unreadable_book_title">%1$s can’t be opened</string>
+    <string name="unreadable_book_needs_password">This comic is protected with a password.</string>
+    <string name="unreadable_book_is_a_part">This file is only one part of a comic that was split into several files, so it can’t be opened by itself.</string>
+    <string name="unreadable_book_no_pages">There are no pictures in this file.</string>
+    <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged.</string>
+    <string name="unreadable_book_komga_no_file">Komga couldn’t open this book’s file. It may have been moved, or Komga may not be allowed to read it.</string>
+    <string name="unreadable_book_komga_other_kind">Komga can’t read this kind of file.</string>
+    <string name="unreadable_book_komga_password">This comic is protected with a password, and Komga can’t open those.</string>
+    <string name="unreadable_book_komga_solid">This comic is a solid RAR file, and Komga can’t open those.</string>
+    <string name="unreadable_book_komga_not_yet">Komga hasn’t looked through this book’s file yet. Try again in a moment.</string>
+    <string name="reader_opens_alone">This book opens on a page of its own.</string>
+    <string name="reader_opens_alone_open">Open it</string>
 </resources>

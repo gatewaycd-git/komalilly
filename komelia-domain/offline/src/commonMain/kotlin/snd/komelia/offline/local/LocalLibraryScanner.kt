@@ -4,6 +4,7 @@ package snd.komelia.offline.local
 import snd.komelia.db.TransactionTemplate
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
+import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.model.OfflineBookMetadata
 import snd.komelia.offline.book.model.OfflineThumbnailBook
@@ -363,7 +364,8 @@ class LocalLibraryScanner(
         val analysis = runCatching { analyze(bookId, candidate) }.getOrElse { e ->
             if (e is CancellationException) throw e
             logger.warn(e) { "Can't read local book ${file.name}" }
-            Analysis(failedMedia(bookId, candidate.kind, e.message ?: e.toString()), null, null)
+            val reason = (e as? UnreadableArchiveException)?.trouble ?: "${e::class.simpleName}: ${e.message}"
+            Analysis(failedMedia(bookId, candidate.kind, reason), null, null)
         }
 
         val book = OfflineBook(
@@ -499,7 +501,7 @@ class LocalLibraryScanner(
         val entries = archives.entries(platformFile)
         val pages = pagesIn(entries)
         if (pages.isEmpty()) {
-            return Analysis(failedMedia(bookId, kind, "No images in this file"), null, null)
+            return Analysis(failedMedia(bookId, kind, LocalBookTrouble.NO_PAGES), null, null)
         }
 
         val infoName = entries.firstOrNull { it.name.equals("ComicInfo.xml", ignoreCase = true) }?.name
@@ -578,6 +580,7 @@ class LocalLibraryScanner(
             null
         }
 
+    /** [reason]: one of [LocalBookTrouble], or the error as it is, which the app shows only under "Details". */
     private fun failedMedia(bookId: KomgaBookId, kind: LocalBookKind, reason: String) = OfflineMedia(
         bookId = bookId,
         status = KomgaMediaStatus.ERROR,

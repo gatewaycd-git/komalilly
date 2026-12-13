@@ -6,6 +6,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import snd.komelia.ui.LocalTheme
+import snd.komelia.ui.common.components.FilledTonalButton
+import org.jetbrains.compose.resources.stringResource
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_opens_alone
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_opens_alone_open
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -21,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
@@ -56,6 +62,7 @@ import androidx.compose.ui.unit.LayoutDirection.Rtl
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import snd.komelia.image.ReaderImageResult
+import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.model.ContinuousReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.settings.model.ContinuousReadingDirection.RIGHT_TO_LEFT
 import snd.komelia.settings.model.ContinuousReadingDirection.TOP_TO_BOTTOM
@@ -198,7 +205,7 @@ private fun VerticalLayout(
         contentPadding = PaddingValues(start = sidePadding, end = sidePadding),
         userScrollEnabled = false,
     ) {
-        continuousPagesLayout(pageIntervals) { page ->
+        continuousPagesLayout(pageIntervals, state::openWithoutPages) { page ->
             var displaySize by remember { mutableStateOf(state.guessPageDisplaySize(page)) }
             LaunchedEffect(Unit) {
                 state.getPageDisplaySize(page).collect { displaySize = it }
@@ -237,7 +244,7 @@ private fun HorizontalLayout(
         userScrollEnabled = false,
         reverseLayout = reversed
     ) {
-        continuousPagesLayout(pageIntervals) { page ->
+        continuousPagesLayout(pageIntervals, state::openWithoutPages) { page ->
             var displaySize by remember { mutableStateOf(state.guessPageDisplaySize(page)) }
             LaunchedEffect(Unit) {
                 state.getPageDisplaySize(page).collect { displaySize = it }
@@ -265,6 +272,7 @@ private fun HorizontalLayout(
 
 private fun LazyListScope.continuousPagesLayout(
     pageIntervals: List<BookPagesInterval>,
+    onOpenWithoutPages: (KomeliaBook) -> Unit,
     pageContent: @Composable (PageMetadata) -> Unit,
 ) {
     item {
@@ -304,6 +312,7 @@ private fun LazyListScope.continuousPagesLayout(
             }
         }
         items(interval.pages, key = { it }) { page -> pageContent(page) }
+        if (interval.pages.isEmpty()) item { BookWithoutPages(interval.book, onOpenWithoutPages) }
     }
 
     item {
@@ -313,6 +322,20 @@ private fun LazyListScope.continuousPagesLayout(
         ) { Text("Reached the end of the series", style = MaterialTheme.typography.titleLarge) }
     }
 
+}
+
+@Composable
+private fun BookWithoutPages(book: KomeliaBook, onOpen: (KomeliaBook) -> Unit) {
+    Column(
+        modifier = Modifier.sizeIn(minHeight = 300.dp, minWidth = 300.dp).fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(book.metadata.title, style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(Res.string.reader_opens_alone), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.size(16.dp))
+        FilledTonalButton(onClick = { onOpen(book) }) { Text(stringResource(Res.string.reader_opens_alone_open)) }
+    }
 }
 
 private suspend fun handlePageScrollEvents(state: ContinuousReaderState) {
