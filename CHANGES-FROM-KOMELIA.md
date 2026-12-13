@@ -73,7 +73,8 @@ automated tests, they are named. These are the changes made leading up to versio
   the old way or with AES (`ZipLocks`). Before, a protected CBZ was listed as readable and no page of it opened, and one
   packed with Zstandard could end the app. One packed in another way, or really a 7z or TAR, says so.
   A protected PDF asks for its password too (on Android that needs Android 15; before, it says so), and a PDF that was
-  replaced by another file is read anew. An EPUB with copy protection (DRM) says that only its shop's app can open it.
+  replaced by another file is read anew. An EPUB with copy protection (DRM) says that only its shop's app can open it;
+  one whose chapters are noise without the file saying so (`LocalEpubMap`) is no longer shown as a book.
   Tests: `ZipBookTest` (also with each byte of a file wrong in turn), `PdfBoxExtractorTest`, `LocalEpubMapTest`,
   `ProtectedBooksTest`.
 - **A server that doesn't answer keeps its libraries in the library menu** (`RoutingLibraryApi`, `knownLibraries`): when the

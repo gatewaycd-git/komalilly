@@ -112,6 +112,18 @@ class ProtectedBooksTest {
         assertTrue(env.offline.komgaApi.bookApi.getPage(pdf.id, 4).isNotEmpty())
     }
 
+    /** An earlier version took a protected CBZ for readable: looking for books again puts that right. */
+    @Test
+    fun oneThatWasTakenForReadableIsLookedAtAgain() = runBlocking {
+        val file = comics.resolve("Bone/1.cbz")
+        File("../../rar/src/jvmTest/resources/zip/password-aes.cbz").copyTo(file)
+        val book = added().single()
+        repos.mediaRepository.save(media(book).copy(status = KomgaMediaStatus.READY, pageCount = 2, comment = ""))
+        local.rescan(book.libraryId).join()
+        assertEquals(KomgaMediaStatus.ERROR, media(book).status)
+        assertEquals(LocalBookTrouble.NEEDS_PASSWORD, media(book).comment)
+    }
+
     @Test
     fun aFileThatIsGoneIsNoWrongPassword() = runBlocking {
         val file = protected("Bone/1.cbr")

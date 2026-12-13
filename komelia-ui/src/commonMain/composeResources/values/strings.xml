@@ -2195,11 +2195,11 @@
     <string name="no_password_store">This computer has no password store (GNOME Keyring or KWallet), so sign-ins are only kept until Komalilly is closed.</string>
     <!-- fork: in place of the reader, for a book that can't be read -->
     <string name="unreadable_book_title">%1$s can’t be opened</string>
-    <string name="unreadable_book_needs_password">This comic is protected with a password.</string>
+    <string name="unreadable_book_needs_password">This book is protected with a password.</string>
     <string name="unreadable_book_password">Password</string>
     <string name="unreadable_book_open">Open</string>
-    <string name="unreadable_book_wrong_password">That isn’t this comic’s password.</string>
-    <string name="unreadable_book_password_kept">It’s remembered on this device, and tried on other protected comics too.</string>
+    <string name="unreadable_book_wrong_password">That isn’t this book’s password.</string>
+    <string name="unreadable_book_password_kept">It’s remembered on this device, and tried on other protected books too.</string>
     <string name="unreadable_book_is_a_part">This file is only one part of a comic that was split into several files, so it can’t be opened by itself.</string>
     <string name="unreadable_book_no_pages">There are no pictures in this file.</string>
     <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged, or only partly copied.</string>
@@ -2208,7 +2208,7 @@
     <string name="unreadable_book_copy_protected">This book has copy protection (DRM). Only the app of the shop it came from can open it.</string>
     <string name="unreadable_book_komga_no_file">Komga couldn’t open this book’s file. It may have been moved, or Komga may not be allowed to read it.</string>
     <string name="unreadable_book_komga_other_kind">Komga can’t read this kind of file.</string>
-    <string name="unreadable_book_komga_password">This comic is protected with a password, and Komga can’t open those.</string>
+    <string name="unreadable_book_komga_password">This book is protected with a password, and Komga can’t open those.</string>
     <string name="unreadable_book_komga_solid">This comic is a solid RAR file, and Komga can’t open those.</string>
     <string name="unreadable_book_komga_not_yet">Komga hasn’t looked through this book’s file yet. Try again in a moment.</string>
     <string name="reader_opens_alone">This book opens on a page of its own.</string>

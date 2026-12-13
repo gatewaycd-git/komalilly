@@ -4,9 +4,11 @@ package snd.komelia.offline.local
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.WPReadingProgression
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIsNot
 import kotlin.test.assertTrue
 
 /** The reading map built from an EPUB's own files, as Komga would serve it. */
@@ -143,6 +145,25 @@ class LocalEpubMapTest {
         assertEquals(LocalBookTrouble.COPY_PROTECTED, error.trouble)
         // only its fonts are kept from being copied
         assertEquals(2, map(encrypted("http://www.idpf.org/2008/embedding")).manifest.readingOrder.size)
+    }
+
+    /** A shop that doesn't say what it encrypted; the longest file, with the contents, is left open. */
+    @Test
+    fun aChapterThatIsNoiseIsNotShown() {
+        val files = epub3.mapValues { it.value.encodeToByteArray() } +
+            ("OEBPS/text/chapter 1.xhtml" to Random(1).nextBytes(3000)) +
+            ("OEBPS/text/chapter2.xhtml" to "<li>Chapter</li>".repeat(500).encodeToByteArray())
+        fun build(files: Map<String, ByteArray>) =
+            LocalEpubMap.build(id, files.map { ArchiveEntry(it.key, it.value.size.toLong()) }) { files[it] }
+
+        val error = assertFailsWith<IllegalStateException> { build(files) }
+        assertIsNot<UnreadableArchiveException>(error)
+        val bought = assertFailsWith<UnreadableArchiveException> { build(files + ("rights.xml" to ByteArray(1))) }
+        assertEquals(LocalBookTrouble.COPY_PROTECTED, bought.trouble)
+        // text in other encodings isn't noise
+        for (charset in listOf(Charsets.UTF_16, Charsets.UTF_8, charset("windows-1251"), charset("Shift_JIS"))) {
+            build(files + ("OEBPS/text/chapter 1.xhtml" to "<p>Ветер 風</p>\n".repeat(200).toByteArray(charset)))
+        }
     }
 
     @Test

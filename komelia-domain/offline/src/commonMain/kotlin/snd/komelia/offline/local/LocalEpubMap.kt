@@ -37,10 +37,9 @@ object LocalEpubMap {
 
     /** [read] gives an entry's bytes (null when missing); [entries] lists the EPUB's files with their sizes. */
     fun build(bookId: KomgaBookId, entries: List<ArchiveEntry>, read: (String) -> ByteArray?): MediaExtensionEpub {
-        if (isCopyProtected(read)) {
-            throw UnreadableArchiveException(LocalBookTrouble.COPY_PROTECTED, IllegalStateException("It has DRM"))
-        }
+        if (isCopyProtected(read)) throw copyProtected()
         val pkg = readPackage(read)
+        checkReadable(pkg.spineItems, entries, read)
         val readingOrder = pkg.spineItems.map { WPLink(href = resourceUrl(bookId, it.path), type = it.type) }
         val spinePaths = pkg.spineItems.map { it.path }.toSet()
         val resources = pkg.items.values.filter { it.path !in spinePaths }.map { item ->
@@ -76,13 +75,46 @@ object LocalEpubMap {
      * The EPUB says itself which of its files are encrypted, and how. Only the fonts, in one of the two ways that
      * just keep them from being copied out of the book, is no hindrance to reading it.
      */
-    private fun isCopyProtected(read: (String) -> ByteArray?): Boolean {
+    fun isCopyProtected(read: (String) -> ByteArray?): Boolean {
         val said = read("META-INF/encryption.xml")?.decodeToString() ?: return false
         return ENCRYPTION_METHOD.findAll(said).any { it.groupValues[1] !in FOR_FONTS }
     }
 
     private val ENCRYPTION_METHOD = Regex("""EncryptionMethod\b[^>]*\bAlgorithm\s*=\s*["']([^"']*)["']""")
     private val FOR_FONTS = setOf("http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC")
+
+    private fun copyProtected() =
+        UnreadableArchiveException(LocalBookTrouble.COPY_PROTECTED, IllegalStateException("It has DRM"))
+
+    /**
+     * Not every shop says which files are encrypted, so the longest chapters are looked at too: the first ones can be
+     * left open, as a sample, and so is the table of contents, which can be the longest of all. Encrypted text is
+     * noise, whoever encrypted it.
+     */
+    private fun checkReadable(chapters: List<Item>, entries: List<ArchiveEntry>, read: (String) -> ByteArray?) {
+        val sizes = entries.associate { it.name to it.size }
+        val noise = chapters.filter { "html" in it.type && "nav" !in it.properties }
+            .sortedByDescending { sizes[it.path] ?: 0 }
+            .take(CHAPTERS_LOOKED_AT)
+            .firstOrNull { read(it.path)?.let(::isNoise) == true } ?: return
+        if (RIGHTS_FILES.any { read(it) != null }) throw copyProtected()
+        error("The chapter ${noise.path} is not text")
+    }
+
+    /** Text has hardly any control characters; one byte in nine of what is encrypted looks like one. */
+    private fun isNoise(bytes: ByteArray): Boolean {
+        val start = bytes.take(NOISE_SAMPLE)
+        val isUtf16 = start.take(2).toSet() == setOf(0xFE.toByte(), 0xFF.toByte())
+        val controls = start.count { it in 0..0x1F && it.toInt().toChar() !in "\t\n\r\u000C" }
+        return !isUtf16 && controls > start.size / 50
+    }
+
+    private const val NOISE_SAMPLE = 4096
+    private const val CHAPTERS_LOOKED_AT = 3
+
+    /** What Adobe, Kobo, Apple and Readium put beside the book: who may read it. */
+    private val RIGHTS_FILES =
+        listOf("META-INF/rights.xml", "rights.xml", "META-INF/sinf.xml", "META-INF/license.lcpl")
 
     private class Item(val path: String, val type: String, val properties: Set<String>)
 

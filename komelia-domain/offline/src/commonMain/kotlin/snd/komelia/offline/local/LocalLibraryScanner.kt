@@ -462,14 +462,20 @@ class LocalLibraryScanner(
 
     /**
      * An older Komalilly left out pictures of kinds it didn't know yet (BMP, until 13 Dec 2026): the same file has
-     * more pages now. Only the list of what is in the file is read for it. A folder of pictures needs no such look:
-     * its size is that of its pictures, so it isn't unchanged then.
+     * more pages now. It also took protected ones for readable. Only the list of what is in the file is read for it.
+     * A folder of pictures needs no such look: its size is that of its pictures, so it isn't unchanged then.
      */
     private suspend fun hasOtherPages(book: OfflineBook, candidate: Candidate): Boolean {
-        if (candidate.kind != LocalBookKind.ZIP && candidate.kind != LocalBookKind.RAR) return false
         val known = mediaRepository.find(book.id)?.pageCount ?: return false
         return try {
-            pagesIn(archives.entries(access.fileOf(candidate.entry.key))).size != known
+            val file = access.fileOf(candidate.entry.key)
+            when (candidate.kind) {
+                LocalBookKind.ZIP, LocalBookKind.RAR -> pagesIn(archives.entries(file)).size != known
+                LocalBookKind.EPUB -> LocalEpubMap.isCopyProtected { archives.read(file, it) }
+                else -> false
+            }
+        } catch (_: UnreadableArchiveException) {
+            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
