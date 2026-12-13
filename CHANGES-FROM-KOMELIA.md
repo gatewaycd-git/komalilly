@@ -50,6 +50,8 @@ automated tests, they are named. These are the changes made leading up to versio
   what must never run where; `run.py --setup` makes the file and says what is missing. A test says what it needs, and a
   device that doesn't have that leaves it out. A project can put a `devices.yaml` of its own on top; `--exclude-devices`
   leaves a device out of one run.
+- **The log names what keeps the offline database busy** (`KomeliaDatabase`). One connection writes to it; one held for
+  more than 10 seconds is logged with the code that took it.
 - **The bud's ring ripples once a problem is confirmed** (`StatusBud`, `MissedAnswers`, `ServerConnection`,
   `ServerConnections.unsureServers`, `ServerMarks`; tests `StatusBudTimingTest`, `ServerMarksTest`,
   `MissedAnswersTest`). The rule: a problem noticed makes the bud breathe; one confirmed also gives the outline the

@@ -15,6 +15,12 @@ import snd.komelia.db.migrations.OfflineMigrations
 import javax.sql.DataSource
 
 
+/**
+ * fork: the offline database has one connection that writes, and whoever waits for it gives up after 30 s. One held
+ * this long (in ms) is logged with the code that took it, so that the log names what everything else waited for.
+ */
+private const val HELD_TOO_LONG = 10_000L
+
 class KomeliaDatabase(databaseDir: String) {
     val app: Database
     val offline: Database
@@ -49,6 +55,7 @@ class KomeliaDatabase(databaseDir: String) {
                     .apply { url = offlineUrl }
                 poolName = "DB offline pool"
                 maximumPoolSize = 1
+                leakDetectionThreshold = HELD_TOO_LONG
             }
         )
 

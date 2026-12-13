@@ -148,7 +148,10 @@ class LocalSeriesDetailsTest {
         assertContentEquals(jpeg, app.selectedCover())
         assertTrue("Cartoon Books" in meta.resolve("series.json").readText())
         assertTrue(book.readBytes().contentEquals(bookBytes), "the book file is never touched")
-        assertFalse(meta.list()!!.any { it.endsWith(".tmp") }, "no temporary files left behind")
+        // the app's own answer to the change can be writing the same file just now, by way of a temporary one
+        runBlocking {
+            app.env.eventually("no temporary files are left behind") { meta.list()!!.none { it.endsWith(".tmp") } }
+        }
     }
 
     @Test
