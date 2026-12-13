@@ -267,6 +267,7 @@ class Run:
         for r in ('FAIL', 'STUCK'):
             if any(c['result'] == r for c in mine): return paint(MARKS[r][1] + ' ' + r.lower(), MARKS[r][0])
         if how: return paint('– stopped', 'grey')    # cut off before its end: that says nothing
+        if self.running() and device in self.paused: return paint('‖ paused', 'yellow')
         return paint('· waiting' if self.running() else '· no run', 'grey')
 
 
