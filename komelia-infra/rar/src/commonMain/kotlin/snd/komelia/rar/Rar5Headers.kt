@@ -62,36 +62,6 @@ internal class Rar5Headers(private val source: Source) {
         return false
     }
 
-    private class Numbers(private val bytes: ByteArray) {
-        var at = 0
-            private set
-        val isAtEnd get() = at >= bytes.size
-
-        fun next(): Long {
-            var value = 0L
-            for (shift in 0..63 step 7) {
-                if (isAtEnd) break
-                val byte = bytes[at++].toLong()
-                value = value or (byte and 0x7F shl shift)
-                if (byte and 0x80 == 0L) return value
-            }
-            throw IOException("A header in this RAR file is broken")
-        }
-
-        fun skip(count: Long) {
-            if (count !in 0L..bytes.size - at) throw IOException("A header in this RAR file is broken")
-            at += count.toInt()
-        }
-
-        fun text(size: Long): String {
-            val from = at
-            skip(size)
-            return bytes.decodeToString(from, at)
-        }
-
-        fun last(count: Int) = Numbers(bytes.copyOfRange(maxOf(at, bytes.size - count), bytes.size))
-    }
-
     private companion object {
         const val MAX_HEADER = 2L * 1024 * 1024
         const val MAIN = 1L
@@ -99,4 +69,42 @@ internal class Rar5Headers(private val source: Source) {
         const val ENCRYPTION = 4L
         const val END = 5L
     }
+}
+
+/** Reads a header's numbers: 7 bits a byte, the lowest first, and the top bit when there are more. */
+internal class Numbers(private val bytes: ByteArray) {
+    var at = 0
+        private set
+    val isAtEnd get() = at >= bytes.size
+    val left get() = bytes.size - at
+
+    fun next(): Long {
+        var value = 0L
+        for (shift in 0..63 step 7) {
+            if (isAtEnd) break
+            val byte = bytes[at++].toLong()
+            value = value or (byte and 0x7F shl shift)
+            if (byte and 0x80 == 0L) return value
+        }
+        throw IOException("A header in this RAR file is broken")
+    }
+
+    fun skip(count: Long) {
+        if (count !in 0L..bytes.size - at) throw IOException("A header in this RAR file is broken")
+        at += count.toInt()
+    }
+
+    fun text(size: Long): String {
+        val from = at
+        skip(size)
+        return bytes.decodeToString(from, at)
+    }
+
+    fun bytes(count: Int): ByteArray {
+        val from = at
+        skip(count.toLong())
+        return bytes.copyOfRange(from, at)
+    }
+
+    fun last(count: Int) = Numbers(bytes.copyOfRange(maxOf(at, bytes.size - count), bytes.size))
 }

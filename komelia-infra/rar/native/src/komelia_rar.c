@@ -9,7 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unarr-imp.h>
+#include <rar/rar.h> // unarr's, with what it keeps of a RAR file
 
 #define CHUNK (256 * 1024)
 
@@ -152,6 +152,9 @@ JNIEXPORT jboolean JNICALL Java_snd_komelia_rar_RarNative_next(JNIEnv *env, jobj
     Unpacker *u = (Unpacker *) (intptr_t) handle;
     u->env = env;
     if (u->old) {
+        // what it read ahead of one file it takes for the beginning of the next, when that goes on from it (solid). There
+        // is something left where a file was filled up to be encrypted, see UnlockedRar.kt
+        ((ar_archive_rar *) u->old)->uncomp.br.available = 0;
         bool found = ar_parse_entry(u->old);
         u->old_left = found ? ar_entry_get_size(u->old) : 0;
         if ((*env)->ExceptionCheck(env)) return JNI_FALSE;

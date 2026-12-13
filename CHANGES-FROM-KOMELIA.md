@@ -50,6 +50,8 @@ automated tests, they are named. These are the changes made leading up to versio
   several. `RarUnpacker` unpacks RAR 5 to 7 with libarchive (BSD), built with that reader only, and RAR 1.5 to 4 with
   unarr (LGPL), which also knows solid ones and the packing from before RAR 2.9 (2001). Both are in one library of about
   170 KB and read through the app's own file access. Tests with their sample files, and thousands of damaged ones.
+  `unlockRar` opens one that is protected with a password, also with hidden names: it shows the file to both as it would
+  be without, decrypting as it is read (AES from Java itself). Nothing decrypted is written to a file.
 - **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
 - **A screen driver for testing on devices** (`Tools/komalilly-screen-driver`, new). Short YAML files say what to do and what
   to check; a Python program does it over `adb` on any number of devices or emulators at once and writes all results

@@ -32,7 +32,7 @@ else ()
 endif ()
 
 add_library(komelia_rar SHARED src/komelia_rar.c)
-target_include_directories(komelia_rar PRIVATE ${LIBARCHIVE_PATH}/libarchive ${UNARR_PATH}/common ${JNI_INCLUDE_DIRS})
+target_include_directories(komelia_rar PRIVATE ${LIBARCHIVE_PATH}/libarchive ${UNARR_PATH} ${JNI_INCLUDE_DIRS})
 target_compile_definitions(komelia_rar PRIVATE LIBARCHIVE_STATIC)
 target_link_libraries(komelia_rar PRIVATE archive_static unarr)
 # only what is used of it, and Android's 16 KB pages
