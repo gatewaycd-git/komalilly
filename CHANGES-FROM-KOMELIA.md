@@ -42,6 +42,9 @@ automated tests, they are named. These are the changes made leading up to versio
   library's window covered the whole screen, unseen: as long as a message was up, a screen reader found nothing of the
   page behind it, and said only the message. The window is as large as the messages now, and they are read out when
   they come. They stay above the bar with Browse, Home and Settings. Up to three are shown at once; more wait.
+- **The app no longer ends when a page is drawn while its picture is released** (seen on Android 8 as the device was
+  turned). One thread released the pictures of a page that got another size while another drew them; now neither can
+  happen in the middle of the other. The same on desktop.
 - **The reader's Back and settings buttons have names** for screen readers (`BottomSheetSettingsOverlay`).
 - **A screen driver for testing on devices** (`Tools/komalilly-screen-driver`, new). Short YAML files say what to do and what
   to check; a Python program does it over `adb` on any number of devices or emulators at once and writes all results

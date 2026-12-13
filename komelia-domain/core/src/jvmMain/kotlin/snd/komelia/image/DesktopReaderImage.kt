@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image
 
 import androidx.compose.ui.geometry.Size
@@ -56,7 +57,8 @@ class DesktopReaderImage(
     }
 
     override fun closeTileBitmaps(tiles: List<ReaderImageTile>) {
-        tiles.forEach { runCatching { it.renderImage?.close() } }
+        // on another thread than the one that draws them, which ends the app when an image goes meanwhile
+        tiles.forEach { tile -> runCatching { tile.renderImage?.let { synchronized(it) { it.close() } } } }
     }
 
     override fun createTilePainter(
@@ -243,8 +245,11 @@ class DesktopReaderImage(
 
         override fun DrawScope.onDraw() {
             tiles.forEach { tile ->
-                if (tile.renderImage != null && !tile.renderImage.isClosed && tile.isVisible) {
-                    val bitmap = tile.renderImage
+                val bitmap = tile.renderImage
+                if (bitmap == null || !tile.isVisible) return@forEach
+                // not between the check and the drawing: see closeTileBitmaps
+                synchronized(bitmap) {
+                    if (bitmap.isClosed) return@forEach
                     drawContext.canvas.skiaCanvas.drawImageRect(
                         image = bitmap,
                         src = Rect.makeWH(

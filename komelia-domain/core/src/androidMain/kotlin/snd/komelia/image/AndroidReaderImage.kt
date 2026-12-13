@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image
 
 import android.graphics.Bitmap
@@ -39,7 +40,8 @@ class AndroidReaderImage(
 ) {
 
     override fun closeTileBitmaps(tiles: List<ReaderImageTile>) {
-        tiles.forEach { it.renderImage?.recycle() }
+        // on another thread than the one that draws them, which ends the app when a bitmap goes meanwhile
+        tiles.forEach { tile -> tile.renderImage?.let { synchronized(it) { it.recycle() } } }
     }
 
     override fun createTilePainter(
@@ -132,24 +134,18 @@ class AndroidReaderImage(
 
         override fun DrawScope.onDraw() {
             tiles.forEach { tile ->
-                if (tile.renderImage != null && !tile.renderImage.isRecycled && tile.isVisible) {
-                    val bitmap: Bitmap = tile.renderImage
+                val bitmap = tile.renderImage
+                if (bitmap == null || !tile.isVisible) return@forEach
+                // not between the check and the drawing: see closeTileBitmaps
+                synchronized(bitmap) {
+                    if (bitmap.isRecycled) return@forEach
                     drawContext.canvas.nativeCanvas.drawBitmap(
                         bitmap,
                         null,
                         tile.displayRegion.toAndroidRectF(),
                         Paint().apply { flags = paintFlags },
                     )
-
-//                    drawContext.canvas.drawRect(
-//                        tile.displayRegion,
-//                        Paint().apply {
-//                            style = PaintingStyle.Stroke
-//                            color = Color.Green
-//                        }
-//                    )
                 }
-
             }
         }
 
