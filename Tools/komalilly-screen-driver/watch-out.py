@@ -31,10 +31,14 @@ ANSI = re.compile(r'\033\[[0-9;]*m')
 def ink(colour, paper='000000'): return '\033[0;38;2;%d;%d;%d;48;2;%d;%d;%dm' % tuple(bytes.fromhex(colour + paper))
 
 
-def look(plain, **colours): return {OFF: ink(plain), **{COLOURS[name.replace('_', ' ')]: code for name, code in colours.items()}}
+def look(plain, paper='000000', **colours):
+    """What each of COLOURS becomes: a colour on that paper, or a code from ink."""
+    code = lambda c: c if c.startswith('\033') else ink(c, paper)
+    return {OFF: ink(plain, paper), **{COLOURS[name.replace('_', ' ')]: code(c) for name, c in colours.items()}}
 
 
 CYAN, MAGENTA, WHITE = '55ffff', 'ff55ff', 'ffffff'
+EGA, STONE = '0000aa', '2c2824'
 LOOKS = {
     # a PC of 1981 with a CGA card: black, cyan, magenta and white
     'cga': look(WHITE, green=ink(CYAN), grey=ink(CYAN), red=ink(MAGENTA), orange=ink(WHITE), yellow=ink(WHITE), blue=ink(WHITE), bold=ink(WHITE),
@@ -43,7 +47,16 @@ LOOKS = {
     # the BIOS of a PC-98: eight colours, each of red, green and blue on or off, and what is chosen the other way round
     'pc98': look('ffffff', green=ink('00ff00'), grey=ink('00ffff'), red=ink('ff0000'), orange=ink('ff00ff'), yellow=ink('ffff00'), blue=ink('00ffff'),
                  bold=ink('ffff00'), chosen=ink('000000', 'ffffff'), heads=ink('ffffff', '0000ff'),
-                 own_1=ink('00ffff'), own_2=ink('ffff00'), own_3=ink('00ff00'), own_4=ink('ff00ff'), own_5=ink('ffffff'), own_6=ink('00ffff'))}
+                 own_1=ink('00ffff'), own_2=ink('ffff00'), own_3=ink('00ff00'), own_4=ink('ff00ff'), own_5=ink('ffffff'), own_6=ink('00ffff')),
+    # a PC of 1984 with an EGA card: its sixteen colours, on blue
+    'ega': look('ffffff', EGA, green='55ff55', grey='aaaaaa', red='ff5555', orange='ff55ff', yellow='ffff55', blue='55ffff', bold='ffff55',
+                chosen=ink('000000', '00aaaa'), heads=ink('ffff55', 'aa0000'),
+                own_1='55ffff', own_2='ffff55', own_3='55ff55', own_4='ff55ff', own_5='ffffff', own_6='aaaaaa'),
+    # Eye of the Beholder, 1991: a wall of stone, torchlight and old gold
+    'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', bold='f0b848',
+                     chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
+                     own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
+LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega', 'i': 'beholder'}
 
 
 def paint(text, colour): return f'{COLOURS[colour]}{text}{OFF}' if colour else text
@@ -401,8 +414,7 @@ class View:
         elif k == 'f': self.only_bad, self.back = not self.only_bad, 0
         elif k in ('p', ' '): self.held = not self.held
         elif k == '?': self.helping = True
-        elif k == 'a': self.look = None if self.look == 'cga' else 'cga'
-        elif k == 'P': self.look = None if self.look == 'pc98' else 'pc98'
+        elif k in LOOK_KEYS: self.look = None if self.look == LOOK_KEYS[k] else LOOK_KEYS[k]
         elif k in ('o', 'enter'): self.open()
         return True
 
