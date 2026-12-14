@@ -10,10 +10,11 @@ import shutil
 import sys
 import textwrap
 import time
+import unicodedata
 import webbrowser
 from pathlib import Path
 
-from driver import beholder, remedies
+from driver import beholder, party, remedies
 
 HERE = Path(__file__).resolve().parent
 OFF = '\033[0m'
@@ -57,11 +58,29 @@ LOOKS = {
     'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', bold='f0b848',
                      chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
                      own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
+PARTY_HIGH = party.HIGH + 3    # with its border and the names
 LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega', 'i': 'beholder'}
 
 
 def paint(text, colour): return f'{COLOURS[colour]}{text}{OFF}' if colour else text
-def length(text): return len(ANSI.sub('', text))
+def places(c):
+    """How many a character takes: two for a Japanese one, none for an accent of its own."""
+    return 0 if unicodedata.combining(c) or c in '\u200b\u200d\ufe0f' else 2 if unicodedata.east_asian_width(c) in 'WF' else 1
+
+
+def length(text):
+    text = ANSI.sub('', text)
+    return len(text) if text.isascii() else sum(map(places, text))
+
+
+def wrap(text, wide):
+    """As textwrap, by the places that text takes."""
+    return [x.replace('\0', '') for x in textwrap.wrap(''.join(c + '\0' * (places(c) - 1) for c in text.replace('\0', '')), max(2, wide))]
+
+
+def in_blocks(row):
+    """(the colour of the upper block, of the lower one) for each character, as text."""
+    return ''.join(ink(upper or STONE, lower or STONE) + '▀' if upper or lower else OFF + ' ' for upper, lower in row) + OFF
 
 
 def in_look(row, colours): return colours[OFF] + ANSI.sub(lambda m: colours.get(m[0], m[0] if m[0].startswith(INK) else colours[OFF]), row)
@@ -69,12 +88,17 @@ def in_look(row, colours): return colours[OFF] + ANSI.sub(lambda m: colours.get(
 
 def fit(text, wide):
     """text cut or filled up to exactly wide places, its colours kept."""
+    text = re.sub(r'[\x00-\x1a\x1c-\x1f\x7f]', ' ', text)    # a tab or a line's end would move the rest
     if length(text) <= wide: return text + ' ' * (wide - length(text))
+    if wide < 1: return ''
     out, n = '', 0
     for part in re.split(f'({ANSI.pattern})', text):
         if ANSI.fullmatch(part): out += part; continue
-        out += part[:max(0, wide - 1 - n)]
-        n += len(part)
+        for c in part:
+            if n + places(c) > wide - 1: n = wide; break    # nothing more, also not a narrower one
+            out += c
+            n += places(c)
+    out += ' ' * (wide - 1 - length(out))
     return out + '…' + OFF
 
 
@@ -432,12 +456,16 @@ class View:
         self.follow()
         rows = self.summary(wide) + self.devices(wide, high // 2)
         if not self.run.todo and self.within == 'todo': self.within = 'checks'
-        todo = self.box_todo(wide, min(len(self.run.todo), max(3, high // 3)) + 2) if 'todo' in self.boxes and self.run.todo else []
+        self.todo_high = min(len(self.run.todo), max(3, high // 3)) + 2 if 'todo' in self.boxes and self.run.todo else 0
+        beside = self.look == 'beholder' and not self.helping and wide >= 120 and self.boxes & {'tests', 'checks'} and self.boxes & {'check', 'log'}
+        todo = self.box_todo(wide, self.todo_high) if self.todo_high and not beside else []
         left = high - len(rows) - len(todo) - 1
+        if left < 5: todo, left = [], left + len(todo)    # a low window
         if self.helping:
             rows += box('Keys', [f"{paint(f'{k:<16}', 'bold')}{w}" for k, w in HELP], wide, left, paint('any key closes this', 'grey'))
-        else: rows += self.panes(wide, left)
-        return rows + todo + [self.foot(wide)]
+        elif left >= 5: rows += self.panes(wide, left)
+        rows = (rows + todo)[:high - 1]
+        return rows + [' ' * wide] * (high - 1 - len(rows)) + [self.foot(wide)]
 
     def summary(self, wide):
         run = self.run
@@ -495,15 +523,22 @@ class View:
         """The boxes that are on, in two columns where there is room."""
         left = [b for b in ('tests', 'checks') if b in self.boxes]
         right = [b for b in ('check', 'log') if b in self.boxes]
-        if self.look == 'beholder' and right: right = ['beholder']    # it wants the room of both
+        if self.look == 'beholder':    # it and the party in the places of those two
+            right = [{'check': 'beholder', 'log': 'party'}[b] for b in right]
+            if len(right) == 2 and high < PARTY_HIGH + 9: right = ['beholder']
         if not left and not right: return [' ' * wide] * high
         if wide < 120 or not left or not right: return self.column(left + right, wide, high)
         half = wide * 11 // 20
+        if 'party' in right: half = min(half, wide - 4 - party.WIDE * len(party.HEADS))    # nobody stays outside
+        if self.look == 'beholder' and self.todo_high:    # what to do is under the checks, and leaves them some room
+            under = min(self.todo_high, max(0, high - 5 * len(left)))
+            under = under if under >= 3 else 0
+            return [a + b for a, b in zip(self.column(left, half, high - under) + (self.box_todo(half, under) if under else []), self.column(right, wide - half, high))]
         return [a + b for a, b in zip(self.column(left, half, high), self.column(right, wide - half, high))]
 
     def column(self, names, wide, high):
         """Boxes above each other. Tests and the chosen check take what they need, the lists the rest."""
-        need = {'tests': min(len(self.run.tests) + 3, max(12, high - 8)), 'check': 9}
+        need = {'tests': min(len(self.run.tests) + 3, max(12, high - 8)), 'check': 9, 'party': PARTY_HIGH}
         fixed = {n: need[n] for n in names if n in need}
         grows = [n for n in names if n not in need]
         while fixed and high - sum(fixed.values()) < 5 * len(grows): fixed.pop(next(iter(fixed))); names = [n for n in names if n in fixed or n in grows]
@@ -558,16 +593,25 @@ class View:
         c, inner = self.selected(), wide - 4
         if not c: return box('³check', [], wide, high)
         colour, mark = MARKS[c['result']]
-        rows = [paint(x, colour) for x in textwrap.wrap(f"{mark} {c['check']}", inner)]
-        rows += [paint(x, 'grey') for x in textwrap.wrap(f"{c['test']} step {c['step']} · {c['device']}, Android {c['android']}, {c['screen']} · {c['at']}", inner)]
+        rows = [paint(x, colour) for x in wrap(f"{mark} {c['check']}", inner)]
+        rows += [paint(x, 'grey') for x in wrap(f"{c['test']} step {c['step']} · {c['device']}, Android {c['android']}, {c['screen']} · {c['at']}", inner)]
         picture = paint('o', 'bold') + paint(' picture: ' + Path(c['picture'] or 'none').name, 'grey')
-        why = textwrap.wrap(MEANS[c['result']] + c['why'], inner)
+        why = wrap(MEANS[c['result']] + c['why'], inner)
         return box('³check', rows + why[:max(1, high - 3 - len(rows))] + [picture], wide, high, paint(c['result'], colour))
 
     def box_beholder(self, wide, high):
-        rows = beholder.picture(int(time.time() * 5), wide - 4, high - 2)
-        block = lambda upper, lower: ink(upper or STONE, lower or STONE) + '▀' if upper or lower else OFF + ' '
-        return box('³beholder', [''.join(block(*two) for two in row) + OFF for row in rows], wide, high)
+        rows = beholder.picture(int(time.time() * 5), wide - 4, high - 2) if high > 2 else []
+        return box('³beholder', [in_blocks(row) for row in rows], wide, high)
+
+    def box_party(self, wide, high):
+        """The four heads beside each other, with their names; as many as there is room for."""
+        each = (wide - 4) // len(party.HEADS)
+        names = [name for name in party.HEADS][:max(1, (wide - 4) // max(each, party.WIDE))]
+        each, before = max(each, party.WIDE), (max(each, party.WIDE) - party.WIDE) // 2
+        heads = [party.head(name, int(time.time() * 5)) for name in names]
+        blank = lambda n: [(None, None)] * n
+        rows = [in_blocks([x for head in heads for x in (*blank(before), *head[j], *blank(each - before - party.WIDE))]) for j in range(party.HIGH)]
+        return box('⁴party', [''] * ((high - PARTY_HIGH) // 2) + rows + [paint(''.join(f'{name:^{each}}' for name in names), 'bold')], wide, high)
 
     def box_todo(self, wide, high):
         """One line for each thing to do; run.py ticks them off as their checks pass."""
@@ -595,7 +639,7 @@ class View:
             colour = {'PASS': 'green', 'FAIL': 'red', 'STUC': 'yellow'}.get(line[:4]) or ('bold' if line[:2] in ('##', '==') else None)
             # with all of them together each line says whose it is
             mine = '' if device else paint(fit(whose, names - 1), OWN[self.run.devices.index(whose) % len(OWN)]) + ' '
-            rows += [mine + paint(x, colour) for x in textwrap.wrap(line, wide - 4 - length(mine))]
+            rows += [mine + paint(x, colour) for x in wrap(line, wide - 4 - length(mine))]
         room = high - 2
         self.log_back = max(0, min(self.log_back, len(rows) - room))
         end = len(rows) - self.log_back
