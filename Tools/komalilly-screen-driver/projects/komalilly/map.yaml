@@ -1,0 +1,681 @@
+# The map of the app, written by run.py --map and --sanity --update; it can be corrected by hand too.
+# pages: how each is opened, the words that are always on it, and those that were there only sometimes (a book's name).
+# named: names for what has none in the app: where it is in what holds it ("at"), and, as needed, its size in dp and a word
+# that is in there too ("inside"). Tests use such a name like any other label.
+pages:
+  Home:
+    to:
+    - home
+    - tap: Home
+      number: -1
+    words:
+    - Home
+    - Choose library
+    - Changed Files
+    - What's happening
+    - Everything
+    - On device
+    - Customize
+    - Alpha 01
+    - Alpha 02
+    - See all ›
+    - Beta
+    - Beta 01
+    - New
+    - Recently added books
+    - Browse
+    - Settings
+    - Beta 03
+    - Beta 02
+    - Recently added series
+    - '3'
+    - Alpha
+    sometimes:
+    - CONTINUE READING
+    - Reading downloaded copy
+    - On device · Book 1 of Alpha
+    - '0.625'
+    - Page 5 of 8
+    - Continue
+    - UP NEXT IN THIS SERIES
+    - On device · Not started
+    - On deck
+    - Read
+    - '2'
+    - Recently updated series
+    - Recently read books
+    - '0.375'
+    - Page 3 of 8
+    - Alpha 03
+    - On device · Book 1 of Beta
+    - '0.9375'
+    - Page 15 of 16
+    - Keep reading
+  Browse:
+    to:
+    - browse
+    words:
+    - Browse
+    - Choose library
+    - Changed Files
+    - What's happening
+    - Series
+    - Books
+    - Filters
+    - 2 series
+    - Title ascending
+    - Split by letter
+    - '3'
+    - Alpha
+    - Beta
+    - A to Z
+    - '#'
+    - A
+    - B
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - J
+    - K
+    - L
+    - M
+    - N
+    - O
+    - P
+    - Q
+    - R
+    - S
+    - T
+    - U
+    - V
+    - W
+    - X
+    - Y
+    - Z
+    - Home
+    - Settings
+    sometimes:
+    - Search
+    - '2'
+    - Search series
+  Settings:
+    to:
+    - home
+    - tap: Settings
+      number: -1
+    words:
+    - Settings
+    - What's happening
+    - APP
+    - Appearance
+    - Light · Komalilly
+    - Library & browsing
+    - Endless scroll · unavailable hidden
+    - Reading
+    - Comics & images, EPUB
+    - Downloads & offline
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Accounts & libraries
+    - ADVANCED
+    - Advanced
+    - Experimental, logs, about
+    - Browse
+    - Home
+    sometimes:
+    - Iris · 1 local library
+    - Freesia · 1 local library
+    - PREVIEW
+    - Novels 01
+    - 1 book
+    - 'Start #1'
+    - New
+    - 7 covers per row in Browse on this screen
+    - On device
+    - Outdated copy
+    - '4'
+    - '3'
+    - Series
+    - '2'
+    - '0.6'
+    - '12'
+    - Downloading
+    - Waiting
+    - 1 / 9
+    - THEME
+    - Light
+    - Dark
+    - Black
+    - System
+    - Palette
+    - Komalilly
+    - Marigold
+    - Bluebell
+    - Ember
+    - Rose
+    - Plum
+    - Indigo Night
+    - Lagoon
+    - Moss
+    - Sakura
+    - Paper
+    - Storm
+    - Mono
+    - Your own colour
+    - Palette strength
+    - Subtle
+    - Stronger
+    - Strongest
+    - Second accent
+    - Reader follows the theme
+    - STYLE
+    - Text size
+    - Automatic
+    - Small
+    - Medium
+    - Large
+    - Card layout
+    - 7 per row
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+    - '11'
+    - Keep the number of covers per row
+    - 'When the screen turns or you use another device, keep the number of covers per row (fewer only if they don''t fit), so covers grow or shrink.
+      Off: covers stay about the same size and a wider screen shows more.'
+    - Heading typeface
+    - Bricolage
+    - Fraunces
+    - Literata
+    - Corners
+    - Square
+    - Soft
+    - Round
+    - Extra round
+    - Interface corners
+    - Cards, buttons and dialogs get their own corners; the ones above are then only for covers.
+    - Series and book details
+    - Slim
+    - Swipe rows
+    - Badge options
+    - Split
+    - Left
+    - Right
+    - Count shows total books
+    - The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).
+    - 'Drag to reorder. Split: the list alternates left, right, left, right from the top.'
+    - Drag to reorder Downloaded
+    - Downloaded
+    - Left, top
+    - See-through
+    - 'Off'
+    - Solid
+    - Drag to reorder Read
+    - Read
+    - Right, top
+    - Drag to reorder Downloading
+    - Left, 2nd from the top
+    - Drag to reorder Count
+    - Count
+    - Right, 2nd from the top
+    - STATUS COLOURS
+    - Server not responding
+    - Can't reach the server
+    - These stay the same with every palette.
+    - Daffodil · 1 local library
+    - Hyacinth · 1 local library
+    - Foxglove · 1 local library
+  'Settings: Appearance':
+    to:
+    - settings page: Appearance
+    words:
+    - Appearance
+    - What's happening
+    - PREVIEW
+    - THEME
+    - Light
+    - Dark
+    - Black
+    - System
+    - New
+    - On device
+    - Outdated copy
+    - '4'
+    - '3'
+    - Series
+    - '2'
+    - '0.6'
+    - Downloading
+    - Browse
+    - Home
+    - Settings
+    - Palette
+    - Komalilly
+    - Marigold
+    - Bluebell
+    - Ember
+    - Rose
+    - Plum
+    - Indigo Night
+    - Lagoon
+    - Moss
+    - Sakura
+    - Paper
+    - Storm
+    - Mono
+    - Your own colour
+    - Palette strength
+    - Subtle
+    - Stronger
+    - Strongest
+    - Second accent
+    - Reader follows the theme
+    - STYLE
+    - Text size
+    - Automatic
+    - Small
+    - Medium
+    - Large
+    - Card layout
+    - Keep the number of covers per row
+    - 'When the screen turns or you use another device, keep the number of covers per row (fewer only if they don''t fit), so covers grow or shrink.
+      Off: covers stay about the same size and a wider screen shows more.'
+    - Heading typeface
+    - Bricolage
+    - Corners
+    - Square
+    - Soft
+    - Round
+    - Extra round
+    - Interface corners
+    - Cards, buttons and dialogs get their own corners; the ones above are then only for covers.
+    - Series and book details
+    - Slim
+    - Swipe rows
+    - Badge options
+    - Split
+    - Left
+    - Right
+    - Count shows total books
+    - The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).
+    - 'Drag to reorder. Split: the list alternates left, right, left, right from the top.'
+    - Drag to reorder Downloaded
+    - Downloaded
+    - Left, top
+    - See-through
+    - 'Off'
+    - Solid
+    - Drag to reorder Read
+    - Read
+    - Right, top
+    - Drag to reorder Downloading
+    - Left, 2nd from the top
+    - Drag to reorder Count
+    - Count
+    - Right, 2nd from the top
+    - STATUS COLOURS
+    - Server not responding
+    - Can't reach the server
+    - These stay the same with every palette.
+    sometimes:
+    - Back
+    - Screen driver android8
+    - 2 books
+    - 'Continue #1'
+    - Alpha 01
+    - '0.33333334'
+    - Large 01
+    - 3 covers per row in Browse on this screen
+    - 1 / 3
+    - 3 per row
+    - '1'
+    - APP
+    - Light · Komalilly
+    - Library & browsing
+    - Endless scroll · unavailable hidden
+    - Reading
+    - Comics & images, EPUB
+    - Downloads & offline
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Accounts & libraries
+    - Freesia · 1 local library
+    - ADVANCED
+    - Advanced
+    - Experimental, logs, about
+    - Novels 01
+    - 1 book
+    - 'Start #1'
+    - 7 covers per row in Browse on this screen
+    - '12'
+    - Waiting
+    - 1 / 9
+    - 7 per row
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+    - '11'
+    - Fraunces
+    - Literata
+    - Open 04
+    - 4 covers per row in Browse on this screen
+  'Settings: Library & browsing':
+    to:
+    - settings page: Library & browsing
+    words:
+    - Library & browsing
+    - What's happening
+    - Endless scrolling
+    - 'Browse loads more as you scroll. Off: page numbers and a page size choice.'
+    - Hide Komga edit and library tools
+    - Hides the edit buttons, Analyze / Refresh metadata and library actions for Komga libraries. Turn off to manage your Komga server from here
+      (admins).
+    - Hide edit tools for local libraries
+    - Hides the edit buttons on series and books in local libraries.
+    - A–Z strip in Browse
+    - Letters beside Browse's Series and Books lists to jump straight to a letter. Browse then sorts by title (and Books also by number); date
+      orders are on Home.
+    - Strip style
+    - The letters on a rounded track, always shown.
+    - Pill
+    - Letter thumb
+    - Show unavailable books
+    - Books and series whose files are gone from the server. Komga keeps them, marked Unavailable, until its trash is emptied.
+    - Show file details
+    - Size, format and file path on book pages
+    - Browse
+    - Home
+    - Settings
+    sometimes:
+    - Back
+    - APP
+    - Appearance
+    - Light · Komalilly
+    - Endless scroll · unavailable hidden
+    - Reading
+    - Comics & images, EPUB
+    - Downloads & offline
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Accounts & libraries
+    - Freesia · 1 local library
+    - ADVANCED
+    - Advanced
+    - Experimental, logs, about
+  'Settings: Reading':
+    to:
+    - settings page: Reading
+    words:
+    - Reading
+    - What's happening
+    - COMICS & IMAGES
+    - Previews on the page slider
+    - Small pictures of the pages while you drag the slider. Can be slow for very large images.
+    - Swipe to turn pages
+    - 'Comics read page by page or panel by panel: swipe sideways for the next or previous page. A zoomed-in page pans first. The EPUB readers
+      swipe on their own.'
+    - Reader controls by double tap or swipe up
+    - 'Comics: a tap in the middle no longer opens the controls; double-tap anywhere or swipe a long way up instead. Taps on the sides still turn
+      pages.'
+    - Volume keys navigation
+    - Volume down turns to the next page (or scrolls on), volume up to the previous one. While reading comics the buttons then don't change the
+      volume.
+    - Preload more pages for downloaded books
+    - Downloaded books load 4 pages ahead for instant page turns. Streamed books load 2 ahead to go easy on the server.
+    - Clear image cache
+    - Covers and pages kept from the server are fetched again. Downloaded books aren't touched.
+    - Clear
+    - ONNX RUNTIME
+    - Panel detection
+    - Browse
+    - Home
+    - Settings
+    - Download model
+    - ONNX Runtime (reading panel by panel and, on desktop, sharper enlarging of pages) is under review for a future version.
+    - EPUB BOOKS
+    - ッツ Ebook Reader
+    - Loads the whole book at once, so big books can take a while to open. Adapted for this app without its storage and statistics features. Books
+      whose pages have a fixed layout, like picture books, open in the Komga EPUB reader, if this device can run it.
+    - Komga EPUB reader
+    - The EPUB reader from Komga's web interface, adapted for this app.
+    - Project on GitHub
+    - The original reader's source code and documentation.
+    sometimes:
+    - Back
+    - APP
+    - Appearance
+    - Light · Komalilly
+    - Library & browsing
+    - Endless scroll · unavailable hidden
+    - Comics & images, EPUB
+    - Downloads & offline
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Accounts & libraries
+    - Freesia · 1 local library
+    - ADVANCED
+    - Advanced
+    - Experimental, logs, about
+  'Settings: Downloads & offline':
+    to:
+    - settings page: Downloads & offline
+    words:
+    - Downloads & offline
+    - What's happening
+    - DOWNLOADS AND SPACE
+    - Downloads
+    - Storage
+    - OPTIONS
+    - Prefer downloaded files when online
+    - Read downloaded books from local storage instead of streaming from the server
+    - Check downloaded books for newer versions
+    - When a downloaded book is opened and the server has a newer version, offer to download the update or open the downloaded copy
+    - Download over Wi-Fi only
+    - Downloads wait for Wi-Fi instead of using mobile data
+    - Go offline automatically when the server is unreachable
+    - When the server stops responding (after the retry phase, or at startup), the app switches to your downloaded books by itself. When off,
+      it asks whether to go offline instead.
+    - Switch to downloads after the server is unreachable for
+    - 15 s
+    - Storage locations
+    - 'This app''s own storage: deleted with the app'
+    - Browse
+    - Home
+    - Settings
+    - Android doesn't let apps use the top level of storage, Download or Android. Pick or create a folder inside Documents, for example Documents/Komalilly.
+    - Change location
+    - Use app storage
+    - Move downloads when the location changes
+    - 'Your downloaded books move to the new folder so they stay readable offline. Off: they stay where they are and only new downloads go to
+      the new folder.'
+    - Keep a copy of the Komga library list
+    - Keeps the details of every Komga series and book on this device (no covers or pages), so All libraries can show Komga and local libraries
+      together, and offline you can see everything, with books you haven't downloaded greyed out. Turning it off removes the copy; your downloads
+      stay.
+    - Keep more covers
+    - Keeps up to 256 MB of covers on this device instead of 64 MB, so big libraries don't download covers again and more of them still show when
+      the server is down. Takes effect the next time the app starts.
+    sometimes:
+    - Back
+    - APP
+    - Appearance
+    - Light · Komalilly
+    - Library & browsing
+    - Endless scroll · unavailable hidden
+    - Reading
+    - Comics & images, EPUB
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Accounts & libraries
+    - Freesia · 1 local library
+    - ADVANCED
+    - Advanced
+    - Experimental, logs, about
+  'Settings: Accounts & libraries':
+    to:
+    - settings page: Accounts & libraries
+    words:
+    - Accounts & libraries
+    - What's happening
+    - Your Komga servers and the folders on this device. Everything here shows up in the library menu.
+    - What's Komga?
+    - How local libraries work
+    - 127.0.0.1:25601 · tester@example.org · Admin
+    - Connected
+    - Show Pressed Flowers in the app
+    - Pressed Flowers
+    - 13 series, 24 books
+    - Show Shorts in the app
+    - Shorts
+    - 2 series, 2 books
+    - 'Switched off: hidden in this app only, and downloads from it stay. Nothing changes on the server.'
+    - Server settings
+    - Name & colour
+    - Account
+    - Sign out
+    - Changed Files
+    - Internal storage › KomalillyChanged › Changed Files
+    - This device
+    - Add
+    - 'Folders you add are read where they are: never copied, moved or deleted. Downloads you kept move with your downloads.'
+    - Browse
+    - Home
+    - Settings
+    - Show Changed Files in the app
+    - Rescan
+    - Remove
+    - Passwords of protected books
+    - Forget
+    sometimes:
+    - Back
+    - Iris
+    - 2 series · 6 books · scanned 28 minutes ago
+    - 7 are remembered on this device
+    - APP
+    - Appearance
+    - Light · Komalilly
+    - Library & browsing
+    - Endless scroll · unavailable hidden
+    - Reading
+    - Comics & images, EPUB
+    - Downloads & offline
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Freesia · 1 local library
+    - ADVANCED
+    - Advanced
+    - Experimental, logs, about
+    - Freesia
+    - 2 series · 6 books · scanned 38 minutes ago
+    - 5 are remembered on this device
+    - Daffodil
+    - 2 series · 6 books · scanned 39 minutes ago
+    - 4 are remembered on this device
+    - Hyacinth
+    - 2 series · 6 books · scanned 34 minutes ago
+    - Foxglove
+    - 10 are remembered on this device
+  'Settings: Advanced':
+    to:
+    - settings page: Advanced
+    words:
+    - Advanced
+    - What's happening
+    - EXPERIMENTAL
+    - Features that are still being tried out. They're off by default and may change or be removed.
+    - Enable experimental features
+    - Shows their switches. Turning this off turns all of them off.
+    - ABOUT
+    - Download and sync logs
+    - Problems
+    - What went wrong in the app lately, to copy when you report it
+    - About
+    - Komalilly 0.20.0, a fork of Komelia
+    - License
+    - Apache License 2.0
+    - Open-source licenses
+    - The libraries, readers and typefaces the app includes
+    - Based on Komelia by Snd-R
+    - Version 0.20.0 · commit 9216fd18 · github.com/Snd-R/Komelia
+    - Reset all to system defaults
+    - Browse
+    - Home
+    - Settings
+    sometimes:
+    - Back
+    - APP
+    - Appearance
+    - Light · Komalilly
+    - Library & browsing
+    - Endless scroll · unavailable hidden
+    - Reading
+    - Comics & images, EPUB
+    - Downloads & offline
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Accounts & libraries
+    - Freesia · 1 local library
+    - ADVANCED
+    - Experimental, logs, about
+  Problems:
+    to:
+    - open page: 'Settings: Advanced'
+    - tap: Problems
+    words:
+    - Back
+    - Problems
+    - What's happening
+    - 'When something goes wrong that Komalilly didn’t expect, it’s noted here. The last 20 are kept, only on this device: nothing is sent. If
+      you report a problem, copy its details along. They can contain names of files or the address of your server, so look through them first.'
+    - Browse
+    - Home
+    - Settings
+    sometimes:
+    - Clear the list
+    - Something failed in the background, and Komalilly went on
+    - 2026-12-13 18:40 · Komalilly 0.20.0
+    - Details
+    - Copy details
+    - Something failed, and Komalilly started again
+    - 2026-12-13 18:38 · Komalilly 0.20.0
+    - APP
+    - Appearance
+    - Light · Komalilly
+    - Library & browsing
+    - Endless scroll · unavailable hidden
+    - Reading
+    - Comics & images, EPUB
+    - Downloads & offline
+    - Wi-Fi only · prefer downloads
+    - CONTENT
+    - Accounts & libraries
+    - Freesia · 1 local library
+    - ADVANCED
+    - Advanced
+    - Experimental, logs, about
+    - Nothing has gone wrong.
+  The status card:
+    to:
+    - open page: Home
+    - open bud
+    words: []
+    sometimes:
+    - Everything's running smoothly
+    - 1 downloaded book can't be found on this device
+    - Show
+    - Everything's in order
+    - All quiet here
+named:
+  read badge:
+    at: top right
+    size: 48 x 48

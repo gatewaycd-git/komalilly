@@ -217,7 +217,7 @@ def turn_device(d, way):
 def go(d, _, until, when):
     """Finds the way to a screen: until it is there, does the steps of whichever known screen is shown."""
     ways = [(str(w['see']), rx(d.test.value(w['see'])), lambda w=w: d.test.run(w['do'])) for w in when]
-    d.go(rx(until), d.anywhere + ways)
+    d.go(rx(until), ways + d.anywhere)    # its own answer to a question of Android's comes first
 
 
 # --- files and commands on the device

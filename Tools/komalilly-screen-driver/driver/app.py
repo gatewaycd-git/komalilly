@@ -27,6 +27,18 @@ class App(Dev):
         super().begin()
         self.notices_seen = 0
 
+    def read_screen(self):
+        """With the names that the project's map gives to what has none."""
+        s = super().read_screen()
+        if self.project.map.named: self.project.map.give_names(s, self.dp())
+        return s
+
+    def dp(self):
+        """Pixels of the screen to one of Android's own."""
+        if not self.density: self.density = float(re.findall(r'\d+', self.sh('wm density'))[-1]) / 160
+        return self.density
+    density = None
+
     # --- its screens
     def described(self, anywhere=False):
         """The screens in project.yaml, in their order."""
@@ -156,6 +168,14 @@ def fresh_start(d, _):
     """Clears the app's data and opens it, as after installing it."""
     d.sh(f'pm clear {d.pkg}')
     d.start()
+
+
+@step('open page')
+def page(d, name):
+    """Opens a page as the project's map says (map.yaml, made with run.py --map)."""
+    to = d.project.map.pages.get(name, {}).get('to')
+    if not to: raise Stuck(f'the map has no page "{name}"; there are {", ".join(d.project.map.pages) or "none"}')
+    d.test.run(to)
 
 
 @step('home')

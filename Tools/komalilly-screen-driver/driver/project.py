@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from . import modules, steps
+from .atlas import Atlas
 from .app import App
 from .droid import Stuck
 from .valid import NAME, File, load, text_of
@@ -15,7 +16,8 @@ from .valid import NAME, File, load, text_of
 # what the driver's own steps need, see steps.step()
 NEEDS = {'an app that may be cleared': "the app there may lose its data: nobody's account, books or settings are in it",
          'test server': 'the app there uses a server on which things may be changed and deleted'}
-KEYS = {'name': str, 'app': str, 'home': list, 'screens': list, 'notices': dict, 'steps': dict, 'settings': dict, 'needs': dict, 'advice': dict}
+KEYS = {'name': str, 'app': str, 'home': list, 'screens': list, 'notices': dict, 'steps': dict, 'settings': dict, 'needs': dict, 'advice': dict,
+        'texts': list, 'other words': dict}
 SCREEN = ('name', 'see', 'field', 'do', 'anywhere', 'start')
 
 
@@ -37,6 +39,7 @@ class Project:
         self.out_of_order = ''    # why its app.py can't be used: only the tests that need something of it fail
         if (self.folder / 'app.py').exists(): self.app = self.python()
         self.macros = self.part('steps')
+        self.map = Atlas(self.folder / 'map.yaml')
         for name, it in self.macros.items():
             if isinstance(it, dict) and isinstance(it.get('do'), list): steps.STEPS[name] = macro(name, it)
 

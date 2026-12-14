@@ -16,7 +16,9 @@ import traceback
 from dataclasses import replace
 from pathlib import Path
 
-from driver import cases, health, inventory, modules, project, report, steps
+import yaml
+
+from driver import cases, health, inventory, modules, project, report, sanity, steps
 from driver.cases import SECRET
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.history import History, usual
@@ -918,6 +920,31 @@ def setup(a):
     print(inventory.report(project.Project(a.project)))
 
 
+def check_sanity(a):
+    its = project.Project(a.project)
+    to = None
+    if a.map:
+        to = [load_step(x) for x in a.to or []] or its.map.pages.get(a.map, {}).get('to')
+        if not to: raise SystemExit(f'"{a.map}" is not in the map yet: say how it is opened, such as --to "start point" "tap: Settings"')
+        its.map.pages.setdefault(a.map, {})['to'] = to
+    wrong = [*its.mistakes(), *sanity.mistakes(its)]
+    if wrong: raise SystemExit('nothing was looked at:\n' + '\n'.join(wrong))
+    devices = chosen(a.device, its.folder, excluded(a.exclude, its.folder)) if a.device or a.exclude or a.map else {}
+    if devices and cases.running(a.out, cases.points(a.out)): raise SystemExit('a run is going on, and this would open pages in the middle of its tests: wait for its end' + ('' if a.map else ', or leave out -d'))
+    app = a.app or its.app_id()
+    if a.map: raise SystemExit(sanity.add_page(its, a.map, to, devices, a.out, app))
+    if devices and not its.map.pages: raise SystemExit('there is no map yet: begin with run.py --map "First page" --to "start point"')
+    raise SystemExit(sanity.run(its, devices, a.out, app, a.update))
+
+
+def load_step(written):
+    """A step as it is written in a test, from the command line."""
+    try: step = yaml.safe_load(written)
+    except yaml.YAMLError as e: raise SystemExit(f'--to: {written} is no step: {" ".join(str(e).split())}')
+    if not isinstance(step, (str, dict)) or not step: raise SystemExit(f'--to: {written} is no step')
+    return step
+
+
 def look(its, serial):
     """Prints what is on the screen, as a test can name it."""
     with tempfile.TemporaryDirectory() as out:
@@ -983,6 +1010,11 @@ def main():
     p.add_argument('--autopilot', action='store_true', help='nobody is there: also restart real devices that are frozen, and go on with a run that was cut off')
     p.add_argument('--no-restart', dest='restart', action='store_false', help='never restart a frozen or slow device')
     p.add_argument('--check', action='store_true', help='only check the test files, without a device')
+    p.add_argument('--sanity', action='store_true', help='can the driver find its way around the app, and where can\'t it? The words the tests look for are compared '
+                   'with the app\'s own, without a device; with -d the pages of the map are opened and compared with it, too')
+    p.add_argument('--update', action='store_true', help='with --sanity: what is there now becomes the map. The map takes what it sees for right, so read what --sanity says first: a page that is broken now would count as it should be')
+    p.add_argument('--map', metavar='PAGE', help='open a page, write what is on it into the project\'s map.yaml, and say what can be tapped there')
+    p.add_argument('--to', nargs='+', metavar='STEP', help='with --map: the steps that open the page, such as --to "open page: Home" "tap: Settings"; not needed for one that is in the map')
     p.add_argument('--app', help='the app ID to test')
     p.add_argument('--out', default=str(HERE / 'out'), help='the folder for results and pictures, instead of out')
     a = p.parse_args()
@@ -1028,6 +1060,8 @@ def main():
     a.project = None if a.again and not started_with else project.find(started_with, HERE).resolve()
     if a.brief: brief(a); return
     if a.setup: setup(a); return
+    if a.update and not (a.sanity and (a.device or a.exclude)): raise SystemExit('--update goes with --sanity and -d: the map is made from what is on a device')
+    if a.sanity or a.map: check_sanity(a); return
     if not (a.check or a.look) and cases.running(a.out, cases.points(a.out)):    # one run in a folder: what comes meanwhile joins it
         if a.again: raise SystemExit('a run is going on: --fixed does again what failed in it, --add gives it more')
         if a.tests and add(a, a.tests):

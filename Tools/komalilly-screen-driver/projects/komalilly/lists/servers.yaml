@@ -1,4 +1,4 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: Servers and accounts. After a change to signing in, connections or the bud. It clears the app's data
 options: {autopilot: true}
-tests: [wrong-sign-in, two-servers, kept-downloads, fresh-start, server-gone, changed-while-away]
+tests: [wrong-sign-in, kept-sign-in, home-network, two-servers, kept-downloads, fresh-start, server-gone, changed-while-away]

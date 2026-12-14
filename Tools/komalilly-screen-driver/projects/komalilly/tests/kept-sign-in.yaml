@@ -1,0 +1,34 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A sign-in is kept for the next start only when that is agreed to
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+steps:
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - see: Keep me signed in on this device
+    check: the form asks
+  - picture: the-box
+  - sign in: ${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    keep: false
+  - see: [Home, Browse, Settings]
+    check: without it, signing in works
+  - end app
+  - start app
+  - wait for: ~you weren’t kept signed in on this device
+    within: 45
+    check: and the next start asks to sign in again, and says why
+  - picture: not-kept
+  - sign in: ${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - end app
+  - start app
+  - home
+  - see: [Home, Browse, Settings]
+    check: agreed to, the next start opens the library
+  - settings page: Accounts & libraries
+  - see: ~Connected
+    check: signed in

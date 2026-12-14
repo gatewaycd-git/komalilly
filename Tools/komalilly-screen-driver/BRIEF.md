@@ -30,6 +30,9 @@ RULES
 A REPORT, when somebody wants one
   python run.py --report-html --report-json     of the last run, or given with the start of one; see README, "Reports"
 
+AFTER A CHANGE TO THE APP
+  python run.py --sanity -d DEVICE               which words the tests look for are gone from the app; README, "The map"
+
 A NEW TEST
 - python run.py --look -d DEVICE prints what is on the screen, in the words a test can use.
 - Put the file in the project's tests, then: python run.py NAME --check, and run it on one device before all.

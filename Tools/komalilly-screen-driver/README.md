@@ -162,6 +162,8 @@ the repository or printed.
 | `--stay` | don't restart the app for each test (below) |
 | `--sideways` | with the devices turned on their side; they are turned back after |
 | `--app ID` | another app ID than the project's |
+| `--map PAGE` | open a page, with `--to` and the steps that lead there, and write what is on it into the project's map; see [The map](#the-map) |
+| `--sanity` | can the driver still find its way around the app? See [The map](#the-map) |
 | `--look` | print what is on the screen now, as a test can name it; for writing tests |
 | `--new FOLDER` | make a new project to start from |
 | `--out FOLDER` | where results, logs and pictures go, instead of the folder `out` here |
@@ -549,6 +551,37 @@ class App(kit.App):
         return [*super().own_screens(), ('a full screen photo', lambda s: s.pkg == self.pkg and not s.labels(), self.back)]
 ```
 
+## The map
+
+`map.yaml` in the project says which pages the app has, how each is opened and what is on it. It is made from the app as it
+runs, one page at a time. You, or a model, say what to open next, as only a reader knows which button had better be left alone:
+
+```sh
+python run.py --map Home --to "start point" -d phone
+python run.py --map Settings --to "open page: Home" "tap: Settings" -d phone tablet
+```
+
+Each call scrolls through the page on every device given, writes its words down, and prints what can be tapped there and
+what can be tapped but has no name, with a picture. Words that weren't there each time (the name of a book) are kept apart. A
+test opens a page of the map with `open page: Settings`.
+
+**What has no name in the app gets one in the map**, under `named`, by where it is; the app isn't changed for it. Tests use
+that name like any other label. A screen reader still has none for it, so it stays listed.
+
+```yaml
+named:
+  read badge: {at: top right, size: 48 x 48}    # in what holds it; "inside: a word" when that isn't enough
+```
+
+**`run.py --sanity`** compares, in a second and without a device, every label the tests look for with the words of the map. When
+the app's source is at hand it takes those too, from the files under `texts` in `project.yaml`; `other words` there are
+those that belong to somebody else, each with whose they are. With `-d` it opens each page of the map as well and
+says what is gone or new there, what it may be called now, and which tests look for it.
+
+`--sanity --update` takes over what is there now. The map takes what it sees for right, so read first what `--sanity` says:
+a page that is broken at that moment would count as it should be. It is no test: it tells whether tests can find
+their way, not whether the app does what it should.
+
 ## Modules
 
 What the driver can't do yet can be plugged in, for every project or for one: a Python file in the folder `modules` here, or
@@ -775,6 +808,7 @@ after that; it is given up, and the others go on.
 | `sender/` | a small app that sends a file to the app under test in the ways other apps do: as a stream, slowly, without a name, or not at all. `make.py` builds it when a test first needs it (a JDK and the Android SDK), and it is taken off the device after the test |
 | `driver/ear.py` | follows the device's log during a test |
 | `driver/project.py`, `lists.py`, `valid.py` | read the project, the lists and the tests, and find what is wrong with them |
+| `driver/atlas.py`, `labels.py`, `sanity.py` | the map; the words the tests look for; `--map` and `--sanity` |
 | `driver/health.py`, `remedies.py`, `cases.py` | look after the devices; keep the to-do list; tell all about what didn't pass |
 | `driver/inventory.py` | reads `devices.yaml`: which devices there are, and which tests may run there |
 | `driver/history.py` | how long each step mostly takes, and what came of each check before |

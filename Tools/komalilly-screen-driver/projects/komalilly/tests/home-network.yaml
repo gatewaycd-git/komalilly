@@ -1,0 +1,34 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A server on the home network that can't be reached, or that Android 17 doesn't let the app reach
+# Android 17 asks first. Older ones don't: there it is only about the words.
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+steps:
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: 192.168.255.254:9    # nobody is there
+    user: somebody
+    password: nothing
+  - wait for: /^(Reaching your home network|Can't reach the server at)/    # the try itself takes a while
+    within: 60
+  - go:
+    until: /^(Can't reach the server at|Android doesn’t let Komalilly reach)/
+    when:
+      - see: Reaching your home network
+        do:
+          - picture: why
+          - tap: Continue
+      - see: /^Don.t allow$/
+        do:
+          - picture: android-asks
+          - tap: /^Don.t allow$/
+  - picture: refused
+  - do not see: /Exception|ktor|ECONN|EPERM|Socket|not permitted/
+    check: says what is in the way, in plain words
+  - back
+  - wait for: Connect to a server
+    check: and the app is not held up by it
+  - sign in: ${host}    # the tests after this one start signed in
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}

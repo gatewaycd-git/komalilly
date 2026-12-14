@@ -45,3 +45,19 @@ advice:
   HTTP Error 40[13]: correct KOMGA_USER and KOMGA_PASSWORD
   HTTP Error 404: correct KOMGA_LIBRARY and KOMGA_SERIES
   there is no file comics: run make_comics.py
+
+texts:    # where the app's words are, for --sanity
+  - ../../../../komelia-ui/src/commonMain/composeResources/values/strings.xml
+  - ../../../../komelia-epub-reader/*/src/**/*.vue
+  - ../../../../komelia-epub-reader/*/src/**/*.svelte
+  - ../../../../komelia-epub-reader/*/src/**/*.ts
+  - ../../../../komelia-epub-reader/*/src/**/*.json
+
+other words:    # that tests look for, and whose they are
+  "/^(Novel|Chapter) [0-9]/": in the EPUBs the tests make
+  "/^The (first|second) version/": in the EPUBs the tests make
+  "/^(EOCD|Opened files)$/": never to be seen, so that it isn't there is what is checked
+  "/^(EPERM|not permitted)$/": never to be seen, as EOCD
+  "/^Don.t allow$/": the button of Android's question, for which permission ever
+  "https://": the button beside the server's address
+  This is the app that sent it: the driver's own helper app
