@@ -1,0 +1,17 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: After a fault in a file opened from another app, that file is there again, and never the rest of the app
+steps:
+  - start point
+  - end app
+  - send to app: comics/sent/Sent 01.cbz
+    way: stream
+  - reading mode: Paged
+  - turn to page: 3
+  - page is: 3 / 4
+  - crash app
+  - page is: 3 / 4
+    within: 30
+    check: the app starts again with the same file, on the same page
+  - back
+  - see: This is the app that sent it
+    check: Back still returns to the app that sent it

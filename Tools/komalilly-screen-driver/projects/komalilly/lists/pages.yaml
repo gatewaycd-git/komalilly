@@ -6,3 +6,4 @@ tests:
   - every-page: {sideways: true}
   - kept-settings
   - crash-page
+  - crash-in-file
