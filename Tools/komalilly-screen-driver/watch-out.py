@@ -28,7 +28,8 @@ ENDS = {'PASSED': ('green', 'everything passed'), 'FAILED': ('red', 'something f
 ANSI = re.compile(r'\033\[[0-9;]*m')
 
 # other looks, on a key: the colours that the computer had, and no others
-def ink(colour, paper='000000'): return '\033[0;38;2;%d;%d;%d;48;2;%d;%d;%dm' % tuple(bytes.fromhex(colour + paper))
+INK = '\033[0;38;2;'
+def ink(colour, paper='000000'): return INK + '%d;%d;%d;48;2;%d;%d;%dm' % tuple(bytes.fromhex(colour + paper))
 
 
 def look(plain, paper='000000', **colours):
@@ -63,7 +64,7 @@ def paint(text, colour): return f'{COLOURS[colour]}{text}{OFF}' if colour else t
 def length(text): return len(ANSI.sub('', text))
 
 
-def in_look(row, colours): return colours[OFF] + ANSI.sub(lambda m: colours.get(m[0], colours[OFF]), row)
+def in_look(row, colours): return colours[OFF] + ANSI.sub(lambda m: colours.get(m[0], m[0] if m[0].startswith(INK) else colours[OFF]), row)
 
 
 def fit(text, wide):
@@ -494,6 +495,7 @@ class View:
         """The boxes that are on, in two columns where there is room."""
         left = [b for b in ('tests', 'checks') if b in self.boxes]
         right = [b for b in ('check', 'log') if b in self.boxes]
+        if self.look == 'beholder' and right: right = ['beholder']    # it wants the room of both
         if not left and not right: return [' ' * wide] * high
         if wide < 120 or not left or not right: return self.column(left + right, wide, high)
         half = wide * 11 // 20
@@ -502,8 +504,6 @@ class View:
     def column(self, names, wide, high):
         """Boxes above each other. Tests and the chosen check take what they need, the lists the rest."""
         need = {'tests': min(len(self.run.tests) + 3, max(12, high - 8)), 'check': 9}
-        if self.look == 'beholder' and high - sum(need[n] for n in names if n in need and n != 'check') >= beholder.TALL + 2 + 5 * len([n for n in names if n not in need]):
-            need['check'] = beholder.TALL + 2
         fixed = {n: need[n] for n in names if n in need}
         grows = [n for n in names if n not in need]
         while fixed and high - sum(fixed.values()) < 5 * len(grows): fixed.pop(next(iter(fixed))); names = [n for n in names if n in fixed or n in grows]
@@ -555,7 +555,6 @@ class View:
         return box('²checks' + (' · not passed' if self.only_bad else '') + (f' · {self.chosen()}' if self.chosen() else ''), rows, wide, high, paint(where, 'grey'))
 
     def box_check(self, wide, high):
-        if self.look == 'beholder': return self.box_beholder(wide, high)
         c, inner = self.selected(), wide - 4
         if not c: return box('³check', [], wide, high)
         colour, mark = MARKS[c['result']]
@@ -566,9 +565,9 @@ class View:
         return box('³check', rows + why[:max(1, high - 3 - len(rows))] + [picture], wide, high, paint(c['result'], colour))
 
     def box_beholder(self, wide, high):
-        rows = beholder.picture(int(time.time() * 5), high - 2)
-        left = ' ' * max(0, (wide - 4 - len(rows[0])) // 2)
-        return box('³beholder', [left + ''.join(paint(c, colour) for c, colour in row) for row in rows], wide, high)
+        rows = beholder.picture(int(time.time() * 5), wide - 4, high - 2)
+        block = lambda upper, lower: ink(upper or STONE, lower or STONE) + '▀' if upper or lower else OFF + ' '
+        return box('³beholder', [''.join(block(*two) for two in row) + OFF for row in rows], wide, high)
 
     def box_todo(self, wide, high):
         """One line for each thing to do; run.py ticks them off as their checks pass."""
