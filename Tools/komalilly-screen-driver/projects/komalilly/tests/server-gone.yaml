@@ -51,7 +51,7 @@ steps:
     check: the server gets to know the page that was read to
   - open library: ${KOMGA_LIBRARY}
   - open series: ${series}
-  - wait for: Large 01
+  - see: Large 01
     within: 30
     check: the other book is listed again
   - tap: Large 01

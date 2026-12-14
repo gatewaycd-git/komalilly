@@ -8,7 +8,7 @@ steps:
   - tap: Download
     then: Confirm
   - confirm download
-  - wait for: Large 01
+  - see: Large 01
   - downloads page
   - wait for: /\d.* / \d/
     check: the download is under way

@@ -15,10 +15,15 @@ def show(d, name):
     d.tap('^' + re.escape(name) + '$', expect=lambda s: not s.find('^Show .* too$')); return d.still()
 
 
+def opened(d, s):
+    """A series' page is shown. Browse has a "Books" too, so it must not be that one."""
+    return not s.find('^Choose library$') and (s.find(d.READ) or s.find('^(Books|Download series|Download)$'))
+
+
 def find_series(d, name):
     for k in range(3):
         d.browse(); s, n = d.reveal('^' + re.escape(name) + '$')
-        if n: return d.tap('^' + re.escape(name) + '$', expect=lambda s: s.find(d.READ) or s.find('^(Books|Download series|Download)$')) and d.still()
+        if n: return d.tap('^' + re.escape(name) + '$', expect=lambda s: opened(d, s)) and d.still()
         time.sleep(4)    # a scan may not have finished
     return None
 

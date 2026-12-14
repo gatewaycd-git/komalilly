@@ -122,13 +122,16 @@ def becomes(d, test, within):
     """Looks until test(screen) says (True, ...). What is wrong is only believed when a later look says the same.
 
     Passing needs no second look, as long as test only says True to something it has seen."""
-    end = time.time() + within
+    first = time.time(); end = first + within
     confirmed, slowest = False, 0
     while True:
         began = time.time()
         screen = d.look()
         slowest = max(slowest, time.time() - began)
-        ok, why = test(screen)
+        try: ok, why = test(screen)
+        except Stuck:    # another app in front, or nothing yet: that can be for a moment only (the status bar, on Android 8)
+            if time.time() > first + 3: raise
+            d.pause(.5); continue
         if ok: return True, ''
         if time.time() > end:
             if confirmed and slowest > TOO_SLOW:

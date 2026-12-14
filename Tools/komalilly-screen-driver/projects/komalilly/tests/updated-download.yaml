@@ -23,7 +23,7 @@ steps:
   - tap: Download
     then: Confirm
   - confirm download
-  - wait for: Alpha 01
+  - see: Alpha 01
   - wait until gone: /^Download$/
     within: 60
   - read again
@@ -60,7 +60,7 @@ steps:
   - tap: /^Download$/
     then: Confirm
   - confirm download
-  - wait for: Alpha 01
+  - see: Alpha 01
   - wait until gone: /^Download$/
     within: 60
   - do not see: Local download outdated
