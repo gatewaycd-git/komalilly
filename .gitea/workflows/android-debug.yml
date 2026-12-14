@@ -34,7 +34,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git submodule update --init --depth 1 \
-            third_party/secret-service third_party/ChipTextField
+            third_party/secret-service third_party/ChipTextField third_party/libarchive third_party/unarr
 
       - name: Native libraries
         run: |
@@ -43,6 +43,29 @@ jobs:
             "${{ gitea.server_url }}/api/packages/${{ gitea.repository_owner }}/generic/komelia-jnilibs/${JNILIBS_VERSION}/jniLibs.tar.gz" \
             | tar xz -C komelia-infra/jni/src/androidMain
           ls komelia-infra/jni/src/androidMain/jniLibs
+
+      # The one for CBR books is small and built here; kept until its sources change. With it the CBR tests run, too.
+      - name: What the CBR library is built from
+        id: rar
+        run: echo "sources=$(git rev-parse HEAD:komelia-infra/rar/native HEAD:third_party/libarchive HEAD:third_party/unarr HEAD:.gitea/ci/build-rar.sh | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: rar-kept
+        with:
+          path: build/rar
+          key: rar-${{ steps.rar.outputs.sources }}
+
+      - name: Native library for CBR books
+        if: steps.rar-kept.outputs.cache-hit != 'true'
+        run: bash .gitea/ci/build-rar.sh build/rar
+
+      - name: The CBR library in its places
+        run: |
+          for abi in arm64-v8a x86_64; do
+            cp build/rar/$abi/libkomelia_rar.so komelia-infra/jni/src/androidMain/jniLibs/$abi/
+          done
+          mkdir -p komelia-infra/rar/build/native
+          cp build/rar/host/libkomelia_rar.so komelia-infra/rar/build/native/
 
       # 48 GB, 12 core runner: 12 GB for Gradle (the Kotlin compiler runs inside it), the rest is headroom for test JVMs
       # and, later, an emulator.
@@ -107,7 +130,7 @@ jobs:
         run: >-
           ./gradlew --no-configuration-cache
           :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-domain:finder:jvmTest :komelia-ui:jvmTest
-          :komelia-infra:database:sqlite:jvmTest
+          :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest
 
       - name: Keep the test reports when a test fails
         if: failure()

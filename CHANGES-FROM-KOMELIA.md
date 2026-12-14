@@ -5,6 +5,9 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The automatic build makes the CBR library itself** (`.gitea/ci/build-rar.sh`), from the sources in the repository, and
+  keeps it until they change. The other native libraries still come ready-made. The tests with CBR books run there now, too;
+  without the library they were left out.
 - **The sign-in button says "Signing in…" while there is no answer** (`LoginViewModel.isSigningIn`). With a server that
   doesn't answer, nothing showed for a quarter of a minute. The page of a book that can't be opened also moves up for
   the keyboard, which lay over the password field.
