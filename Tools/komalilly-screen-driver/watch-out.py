@@ -60,6 +60,9 @@ LOOKS = {
                      own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
 JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'pc98': 'MEMORY 640KB + 14336KB OK', 'ega': 'Insert disk 2 of 5 into drive A: and press any key',
          'beholder': "You can't rest here, there are monsters nearby!"}
+# the bar with them: its colour, the text, Esc, the shadow, and what is around it
+BARS = {'cga': (CYAN, '000000', '000000', '3c3c3c', '000000'), 'pc98': ('ffffff', '000000', '0000ff', '2c2c54', '000000'),
+        'ega': ('aaaaaa', '000000', 'aa0000', '000000', EGA), 'beholder': ('5c5046', 'e8dcc0', 'f0b848', '12100e', STONE)}
 PARTY_HIGH = party.HIGH + 3    # with its border and the names
 LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the beholder
 
@@ -464,13 +467,14 @@ class View:
         self.todo_high = min(len(self.run.todo), max(3, high // 3)) + 2 if 'todo' in self.boxes and self.run.todo else 0
         beside = self.look == 'beholder' and not self.helping and wide >= 120 and self.boxes & {'tests', 'checks'} and self.boxes & {'check', 'log'}
         todo = self.box_todo(wide, self.todo_high) if self.todo_high and not beside else []
-        left = high - len(rows) - len(todo) - 1
+        foot = self.bar(wide) if self.look else self.foot(wide)
+        left = high - len(rows) - len(todo) - len(foot)
         if left < 5: todo, left = [], left + len(todo)    # a low window
         if self.helping:
             rows += box('Keys', [f"{paint(f'{k:<16}', 'bold')}{w}" for k, w in HELP], wide, left, paint('any key closes this', 'grey'))
         elif left >= 5: rows += self.panes(wide, left)
-        rows = (rows + todo)[:high - 1]
-        return rows + [' ' * wide] * (high - 1 - len(rows)) + [self.foot(wide)]
+        rows = (rows + todo)[:high - len(foot)]
+        return rows + [' ' * wide] * (high - len(foot) - len(rows)) + foot
 
     def summary(self, wide):
         run = self.run
@@ -653,12 +657,18 @@ class View:
     def foot(self, wide):
         keys = [('1-5', 'Boxes'), ('←→', 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),
                 ('o', 'Picture'), ('p', 'Go on' if self.held else 'Hold'), ('?', 'Help'), ('q', 'Quit')]
-        if self.look:    # Esc leaves the look, not the viewer; the other keys work too
-            out = paint(' ESC to exit ', 'bold')
-            said = fit(f' {self.said or JOKES[self.look]} ', min(wide - length(out), length(self.said or JOKES[self.look]) + 2))
-            return out + ' ' * (wide - length(out) - length(said)) + (paint(said, 'chosen') if self.said else said)
-        if self.said: return paint(fit(' ' + self.said, wide), 'chosen')
-        return fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide)
+        if self.said: return [paint(fit(' ' + self.said, wide), 'chosen')]
+        return [fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide)]
+
+    def bar(self, wide):
+        """The foot in one of the other looks, with its shadow below. Esc leaves the look, not the viewer; the other keys work too."""
+        paper, text, bold, shadow, around = BARS[self.look]
+        out, said = ' ESC to exit ', self.said or JOKES[self.look]
+        if not self.said:
+            if self.look == 'pc98' and time.time() % 1.6 < .5: text = '505050'    # it flickers a little
+            if self.look == 'ega': said += ' ' + '_ '[int(time.time() * 2) % 2]    # the cursor waits
+        return [ink(text, paper) + fit(' ' + said, wide - 1 - len(out)) + ink(text, paper) + ink(bold, paper) + out + ink(shadow, around) + '▄',
+                ink(shadow, around) + ' ' + '▀' * (wide - 1) + OFF]
 
 
 # --- the terminal
