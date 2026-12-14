@@ -564,6 +564,8 @@ class ViewModelFactory(
 
     fun getKeepNextDownloader(): KeepNextDownloader? = sharedKeepNextDownloader
 
+    fun getFaultLog() = dependencies.faultLog
+
     fun getStorageViewModel(): StorageViewModel {
         val offline = checkNotNull(dependencies.offlineDependencies)
         return StorageViewModel(

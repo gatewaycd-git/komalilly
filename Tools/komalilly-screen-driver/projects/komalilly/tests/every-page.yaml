@@ -54,7 +54,7 @@ steps:
     check: nothing has gone wrong there
   - picture: settings-accounts-libraries
   - settings page: Advanced
-  - see: [Download and sync logs, About]
+  - see: [Download and sync logs, Problems, About]
     check: "Settings: Advanced"
   - do not see: ${raw}
     check: nothing has gone wrong there

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.faults.FaultLog
 import snd.komelia.http.ServerAnswering
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.shareIn
@@ -590,6 +591,7 @@ abstract class AppModule {
             apiOfServer = { url -> others?.onlineApiOf(url, shownToo = !isOffline.value) },
             listOwners = listOwners,
             rememberedStart = rememberedStart,
+            faultLog = faultLog,
         )
         afterInit(dependencies)
         return dependencies
@@ -602,6 +604,9 @@ abstract class AppModule {
 
     /** fork: the file the app keeps what it opens with in ([RememberedStart]); null keeps nothing (the web app). */
     protected open val rememberedStartFile: kotlinx.io.files.Path? = null
+
+    /** fork: the faults no code caught; nothing is kept on the web app. */
+    protected open val faultLog: FaultLog = FaultLog(null)
 
     /**
      * fork: closes the HTTP client's idle kept-alive connections (ones in use, like live events, stay). Called when a

@@ -81,7 +81,7 @@ fun ErrorView(
 }
 
 @Composable
-private fun CopyButton(text: String) {
+internal fun CopyButton(text: String) {
     val clipboard = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
     TextButton(

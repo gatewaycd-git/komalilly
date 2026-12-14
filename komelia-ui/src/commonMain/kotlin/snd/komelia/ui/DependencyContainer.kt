@@ -10,6 +10,7 @@ import snd.komelia.AppRepositories
 import snd.komelia.AppWindowState
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.ManagedKomgaEvents
+import snd.komelia.faults.FaultLog
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaImageDecoder
@@ -70,5 +71,7 @@ data class DependencyContainer(
     val listOwners: ListOwners = ListOwners(),
     /** fork: the account, libraries and Home kept from the last time, to open with before the server answers */
     val rememberedStart: snd.komelia.remembered.RememberedStart? = null,
+    /** fork: the faults no code caught, for Settings > Advanced > Problems */
+    val faultLog: FaultLog = FaultLog(null),
 )
 

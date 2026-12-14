@@ -323,7 +323,7 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.experimental_separate_library_selectors),
             stringResource(Res.string.experimental_add_local_library_in_menu),
             stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about),
-            stringResource(Res.string.oss_title)))
+            stringResource(Res.string.faults_title), stringResource(Res.string.oss_title)))
     }
 }
 

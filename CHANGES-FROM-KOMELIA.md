@@ -84,7 +84,9 @@ automated tests, they are named. These are the changes made leading up to versio
   `ErrorView`). Any of them ended the app and showed a page of technical text. One in the background is now noted and the
   app goes on, saying so. When the screen itself fails the app starts again by itself on the page that was open; failing
   again within two minutes, on Home; and only then it shows a page, which says in plain words what happened, with the
-  technical text under "Details". Tests: `RecoveryTest`, and on devices `crash-page`.
+  technical text under "Details". Settings › Advanced › Problems (`FaultLog`, `FaultsScreen`) lists the last 20 of them
+  with the time, the app's version and a button to copy one; they stay on the device, nothing is sent.
+  Tests: `RecoveryTest`, `FaultLogTest`, and on devices `crash-page`.
 - **"Open with": comics, PDFs and EPUBs of other apps open in Komalilly** (Android: `OpenFileActivity`, `IncomingFiles`,
   `OpenedFiles`, `OpenFileScreen`). Files, a browser or a mail app can have a CBZ, CBR, PDF or EPUB opened here, with no
   server, sign-in or library needed, and also when the app isn't running. Back returns to the other app. The place in it

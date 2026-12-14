@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-name: After a fault the app starts itself again where it was, and says so in plain words when that doesn't help
+name: After a fault the app starts itself again where it was, says so in plain words when that doesn't help, and lists it
 steps:
   - start point
   - settings page: Appearance
@@ -30,3 +30,23 @@ steps:
   - start point
   - see: Home
     check: the app opens again
+  - settings page: Advanced
+  - tap: Problems
+    then: ~nothing is sent
+  - see: ["Something failed, and Komalilly closed", ~3 times in a row]
+    check: the faults are in the list of problems
+  - do not see: ~Exception
+    check: in plain words there, too
+  - picture: problems
+  - tap: Copy details
+    then: Copied
+    check: one can be copied
+  - tap: Details
+  - see: ~Exception
+    check: its technical text is under Details
+  - tap: Clear the list
+    then: ~Nothing else changes
+  - tap: Clear the list
+    number: -1
+  - see: Nothing has gone wrong.
+    check: the list can be cleared

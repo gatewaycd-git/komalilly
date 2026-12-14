@@ -57,8 +57,11 @@ import kotlinx.coroutines.launch
 import org.slf4j.Logger.ROOT_LOGGER_NAME
 import org.slf4j.LoggerFactory
 import snd.jni.DesktopFolders
+import kotlinx.io.files.Path
 import snd.komelia.DesktopPlatform.Linux
 import snd.komelia.db.DataCopyException
+import snd.komelia.faults.Fault
+import snd.komelia.faults.FaultLog
 import snd.komelia.image.VipsSharedLibraries
 import snd.komelia.db.KomeliaDataCopy
 import snd.komelia.secrets.AppKeyring
@@ -94,6 +97,12 @@ private val initScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 private val keyEvents = MutableSharedFlow<KeyEvent>(extraBufferCapacity = Int.MAX_VALUE)
 
 
+/** fork: the faults no code caught, for Settings > Advanced > Problems. */
+internal val faults = FaultLog(
+    file = Path(AppDirectories.databaseDirectory.resolve("faults.json").toString()),
+    system = System.getProperty("os.name") + " " + System.getProperty("os.version"),
+)
+
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     configureLogging()
@@ -122,6 +131,8 @@ fun main() {
             dependencies.value = module.initDependencies()
         } catch (e: Throwable) {
             ensureActive()
+            // the data folder isn't touched while the old one's data isn't in it yet
+            if (e !is DataCopyException) faults.add(e, Fault.Outcome.CLOSED)
             initError.value = e
         }
     }
@@ -142,6 +153,7 @@ fun main() {
                 LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory { window ->
                     WindowExceptionHandler {
                         logger.error(it) { it.message }
+                        faults.add(it, Fault.Outcome.CLOSED)
                         lastError.value = it
                         window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
                     }

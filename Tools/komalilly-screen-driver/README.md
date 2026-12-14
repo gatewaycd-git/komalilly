@@ -426,6 +426,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `see: [labels]` ✓, `do not see: [labels]` ✓ | | all there (scrolling to look); none there |
 | `count: label` ✓ | `expected: 2` | how many there are |
 | `picture: name` | | keeps a picture of the screen |
+| `crash app` | | Android makes the app crash, as a fault in it would; this one isn't held against the app, any other is |
 | `turn device: sideways` | | or `upright`, or `by itself` |
 | `go:` | `until: label`, `when: [{see:, do: []}]` | does the steps of whichever screen is shown, until it is there |
 | `push: file` | `to: path` | copies a file or folder from here to the device |
@@ -769,6 +770,7 @@ after that; it is given up, and the others go on.
 | `driver/modules.py` | plugs in what lies in `modules`, and keeps what is wrong with it from the rest |
 | `modules/whole_page.py` | the step for a page longer than the screen |
 | `modules/around.py` | the steps for a memory card, the line to a server and Wi-Fi |
+| `modules/crash.py` | the step that makes the app crash, to see how it gets over it |
 | `modules/open_with.py` | the steps for files opened from another app: Android's Files app, or `sender/` |
 | `sender/` | a small app that sends a file to the app under test in the ways other apps do: as a stream, slowly, without a name, or not at all. `make.py` builds it when a test first needs it (a JDK and the Android SDK), and it is taken off the device after the test |
 | `driver/ear.py` | follows the device's log during a test |

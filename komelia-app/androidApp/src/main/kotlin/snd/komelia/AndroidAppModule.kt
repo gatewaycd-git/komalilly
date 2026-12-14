@@ -114,6 +114,8 @@ class AndroidAppModule(
     override val rememberedStartFile =
         kotlinx.io.files.Path(context.filesDir.resolve("remembered-start.json").absolutePath)
 
+    override val faultLog = faults
+
     private val databases = KomeliaDatabase(context.filesDir.absolutePath.toString())
 
     // fork: PDF books' pages are drawn here, not by Komga

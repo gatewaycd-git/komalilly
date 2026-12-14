@@ -5,3 +5,4 @@ tests:
   - every-page
   - every-page: {sideways: true}
   - kept-settings
+  - crash-page

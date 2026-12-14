@@ -2,6 +2,8 @@
 package snd.komelia
 
 import android.app.Application
+import android.content.Context
+import android.os.Build
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.NotificationManagerCompat.IMPORTANCE_LOW
@@ -11,16 +13,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.io.files.Path
+import snd.komelia.faults.FaultLog
 import snd.komelia.offline.mediacontainer.PdfCheck
 import snd.komelia.offline.sync.DOWNLOAD_CHANNEL_ID
 import snd.komelia.ui.DependencyContainer
 
 val dependencies = MutableStateFlow<DependencyContainer?>(null)
+
+/** fork: the faults no code caught; there is one, as they are noted from any thread. */
+lateinit var faults: FaultLog
+    private set
+
+fun faultLog(context: Context) = FaultLog(
+    file = Path(context.filesDir.resolve("faults.json").absolutePath),
+    system = "Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}",
+)
+
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
         if (PdfCheck.isItsProcess() || GlobalExceptionHandler.isItsProcess()) return
         registerActivityLifecycleCallbacks(AppVisibility)
+        faults = faultLog(this)
         GlobalExceptionHandler.initialize(applicationContext)
         setupNotificationChannels()
         initWorkManager()

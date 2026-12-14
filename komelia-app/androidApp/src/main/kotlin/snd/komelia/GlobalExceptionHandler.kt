@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import snd.komelia.faults.Fault
 import snd.komelia.ui.error.sayWentOn
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -68,6 +69,7 @@ class GlobalExceptionHandler private constructor(
     private fun screenIsDead(): Boolean = Recomposer.runningRecomposers.value.size < KomalillyActivity.withContent
 
     private fun goOn(exception: Throwable) {
+        faults.add(exception, Fault.Outcome.WENT_ON)
         // for whoever reads the device's log (Tools/komalilly-screen-driver does): a fault, though the app goes on
         Log.e(TAG, "Went on after ${exception::class.java.name}. Process: ${applicationContext.packageName}", exception)
         val notifications = dependencies.value?.appNotifications ?: return
@@ -86,7 +88,9 @@ class GlobalExceptionHandler private constructor(
     private fun startAgain(exception: Throwable, isMain: Boolean) {
         if (!startsAgain.compareAndSet(false, true)) return    // it is at it already
         // out of sight it only ends: Android keeps its place, and the page that failed isn't put before another app
-        if (AppVisibility.isVisibleNow || dependencies.value == null) {
+        val opensAgain = AppVisibility.isVisibleNow || dependencies.value == null
+        faults.add(exception, if (opensAgain) Fault.Outcome.STARTED_AGAIN else Fault.Outcome.CLOSED)
+        if (opensAgain) {
             val data = ExceptionData(
                 exceptionName = exception::class.simpleName ?: "Unknown Error",
                 message = exception.message,

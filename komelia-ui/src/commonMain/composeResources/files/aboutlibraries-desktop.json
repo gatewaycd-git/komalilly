@@ -274,7 +274,7 @@
         },
         {
             "uniqueId": "com.fasterxml.jackson.core:jackson-annotations",
-            "artifactVersion": "2.15.2",
+            "artifactVersion": "2.21",
             "name": "Jackson-annotations",
             "website": "https://github.com/FasterXML/jackson",
             "licenses": [
@@ -283,7 +283,7 @@
         },
         {
             "uniqueId": "com.fasterxml.jackson.core:jackson-core",
-            "artifactVersion": "2.15.2",
+            "artifactVersion": "2.21.8",
             "name": "Jackson-core",
             "website": "https://github.com/FasterXML/jackson-core",
             "licenses": [
@@ -292,7 +292,7 @@
         },
         {
             "uniqueId": "com.fasterxml.jackson.core:jackson-databind",
-            "artifactVersion": "2.15.2",
+            "artifactVersion": "2.21.8",
             "name": "jackson-databind",
             "website": "https://github.com/FasterXML/jackson",
             "licenses": [
@@ -301,7 +301,7 @@
         },
         {
             "uniqueId": "com.fasterxml.jackson.dataformat:jackson-dataformat-toml",
-            "artifactVersion": "2.15.2",
+            "artifactVersion": "2.21.8",
             "name": "Jackson-dataformat-TOML",
             "website": "https://github.com/FasterXML/jackson-dataformats-text",
             "licenses": [
@@ -310,7 +310,7 @@
         },
         {
             "uniqueId": "com.fasterxml.jackson:jackson-bom",
-            "artifactVersion": "2.15.2",
+            "artifactVersion": "2.21.8",
             "name": "Jackson BOM",
             "website": "https://github.com/FasterXML/jackson-bom",
             "licenses": [

@@ -226,15 +226,6 @@
    "website": "https://github.com/Snd-R/ChipTextField",
    "source": "7c575c550c83e95fb2c9eb44ffa35264becd8739",
    "note": "Built from source with the app (third_party/ChipTextField)."
-  },
-  {
-   "name": "compose-sonner",
-   "version": null,
-   "license": "Apache-2.0",
-   "file": "apache-2.0.txt",
-   "website": "https://github.com/Snd-R/compose-sonner",
-   "source": "92c5c82d175a106f9779c8fad886679bf430d484",
-   "note": "Built from source with the app (third_party/compose-sonner)."
   }
  ],
  "epubReaders": [

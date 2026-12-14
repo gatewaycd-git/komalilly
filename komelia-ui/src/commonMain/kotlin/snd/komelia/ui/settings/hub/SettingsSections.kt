@@ -9,12 +9,15 @@ import snd.komelia.settings.model.AlphabetStripStyle
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_alphabet_strip
 import snd.komelia.ui.settings.offline.OfflineSettingsViewModel
+import snd.komelia.ui.settings.about.FaultsScreen
 import snd.komelia.ui.settings.about.OpenSourceLicensesScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.faults_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.faults_row_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_row_desc
 import androidx.compose.foundation.layout.size
 import snd.komelia.ui.common.cards.BookImageCard
@@ -56,10 +59,12 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.settings.model.SettingsLayout
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalOfflineAvailable
+import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.settings.SettingsScreenContainer
 import snd.komelia.ui.settings.account.AccountSettingsScreen
@@ -468,6 +473,7 @@ class AdvancedSettingsScreen : Screen {
         val vm = rememberSettingsVm()
         val keepNext = LocalViewModelFactory.current.getKeepNextDownloader()
         val offlineAvailable = LocalOfflineAvailable.current
+        val platform = LocalPlatform.current
 
         SettingsScreenContainer(stringResource(Res.string.settings_section_advanced)) {
             GroupLabel(stringResource(Res.string.experimental_title))
@@ -484,6 +490,14 @@ class AdvancedSettingsScreen : Screen {
                     HubRow(
                         stringResource(Res.string.settings_advanced_logs),
                         onClick = { navigator.push(OfflineLogsScreen()) }
+                    )
+                    RowDivider()
+                }
+                if (platform != PlatformType.WEB_KOMF) {
+                    HubRow(
+                        title = stringResource(Res.string.faults_title),
+                        description = stringResource(Res.string.faults_row_desc),
+                        onClick = { navigator.push(FaultsScreen()) },
                     )
                     RowDivider()
                 }

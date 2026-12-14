@@ -28,6 +28,8 @@ class CrashActivity : AppCompatActivity() {
             finish()
             return
         }
+        // the app's own process, which noted the fault, has ended: nobody else writes the list now
+        if (!pageIsShown) faultLog(applicationContext).lastOneClosedIt()
         showPage()
     }
 
