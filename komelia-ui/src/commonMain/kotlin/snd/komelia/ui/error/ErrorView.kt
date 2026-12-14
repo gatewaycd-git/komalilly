@@ -1,42 +1,37 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.error
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import snd.komelia.ui.common.components.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider
-import androidx.compose.material3.TooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_close
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_copied
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_copy
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_message
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_message_part_missing
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_open_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_title
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.crash_title_part_missing
+import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.Theme
-import snd.komelia.ui.platform.HorizontalScrollbar
-import snd.komelia.ui.platform.VerticalScrollbar
+import snd.komelia.ui.common.components.FilledTonalButton
+import snd.komelia.ui.common.components.MessagePage
+import snd.komelia.ui.common.components.OutlinedButton
+import snd.komelia.ui.common.components.TextButton
 
 @Composable
 fun ErrorView(
@@ -44,110 +39,57 @@ fun ErrorView(
     onRestart: () -> Unit,
     onExit: () -> Unit
 ) {
-    val stacktrace = exception.stackTraceToString().replace("\t", "    ")
-    val errorText =
-        "encountered unrecoverable error" + "\"${exception::class.simpleName} ${exception.message}\""
-//        stringResource(Res.string.error_unrecoverable, "\"${exception::class.simpleName} ${exception.message}\"")
     ErrorView(
-        exceptionMessage = errorText,
-        stacktrace = stacktrace,
+        stacktrace = exception.stackTraceToString(),
         isRestartable = exception !is NonRestartableException,
         onRestart = onRestart,
         onExit = onExit
     )
 }
 
+/**
+ * Shown instead of the app when it had to stop: what happened and what to do in plain words, the [stacktrace] only
+ * under "Details". Not [isRestartable]: a part of the app is missing, so opening it again wouldn't help.
+ */
 @Composable
 fun ErrorView(
-    exceptionMessage: String,
     stacktrace: String?,
     isRestartable: Boolean,
     onRestart: () -> Unit,
     onExit: () -> Unit
 ) {
+    val title = if (isRestartable) Res.string.crash_title else Res.string.crash_title_part_missing
+    val message = if (isRestartable) Res.string.crash_message else Res.string.crash_message_part_missing
     MaterialTheme(colorScheme = Theme.DARK.colorScheme) {
-        val clipboardManager = LocalClipboardManager.current
-        Surface {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.safeDrawingPadding().padding(10.dp).fillMaxSize()
-            ) {
-                val scope = rememberCoroutineScope()
-                val tooltipState = remember { TooltipState() }
-
-                Text(exceptionMessage)
-                if (stacktrace != null) {
-                    StackTrace(stacktrace)
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(40.dp),
+        Surface(Modifier.fillMaxSize()) {
+            Box(Modifier.safeDrawingPadding()) {
+                MessagePage(
+                    icon = Icons.Default.ErrorOutline,
+                    title = stringResource(title),
+                    message = stringResource(message),
+                    details = stacktrace?.replace("\t", "    "),
+                    underDetails = { stacktrace?.let { CopyButton(it) } },
                 ) {
-                    TooltipBox(
-                        positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                        tooltip = { Text("copied to clipboard") },
-                        state = tooltipState,
-                        enableUserInput = false
-                    ) {
-                        Button(
-                            onClick = {
-                                stacktrace?.let { clipboardManager.setText(AnnotatedString(stacktrace)) }
-                                scope.launch { tooltipState.show() }
-                            },
-                        ) {
-                            Text("copy stacktrace to clipboard")
-                        }
+                    if (isRestartable) FilledTonalButton(onClick = onRestart) {
+                        Text(stringResource(Res.string.crash_open_again))
                     }
-                    if (isRestartable) {
-                        Button(
-                            onClick = onRestart,
-                        ) {
-                            Text("restart")
-                        }
-
-                    }
-                    Button(
-                        onClick = onExit,
-                    ) {
-                        Text("exit")
-                    }
+                    OutlinedButton(onClick = onExit) { Text(stringResource(Res.string.crash_close)) }
                 }
             }
         }
     }
 }
 
-
 @Composable
-private fun ColumnScope.StackTrace(
-    stacktrace: String,
-) {
-    val clipboardManager = LocalClipboardManager.current
-
-    Row(
-        Modifier.padding(vertical = 10.dp)
-            .weight(1f)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable { clipboardManager.setText(AnnotatedString(stacktrace)) }
-
-    ) {
-        val verticalScroll = rememberScrollState()
-        val horizontalScroll = rememberScrollState()
-        Box {
-            Column(
-                Modifier.padding(10.dp)
-                    .verticalScroll(verticalScroll)
-                    .horizontalScroll(horizontalScroll)
-            ) {
-                Text(
-                    text = stacktrace,
-                    style = TextStyle(fontSize = 14.sp)
-                )
-            }
-
-            HorizontalScrollbar(horizontalScroll, Modifier.align(Alignment.BottomEnd))
-            VerticalScrollbar(verticalScroll, Modifier.align(Alignment.TopEnd))
+private fun CopyButton(text: String) {
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
+    TextButton(
+        onClick = {
+            clipboard.setText(AnnotatedString(text))
+            copied = true
         }
+    ) {
+        Text(stringResource(if (copied) Res.string.crash_copied else Res.string.crash_copy))
     }
-
 }

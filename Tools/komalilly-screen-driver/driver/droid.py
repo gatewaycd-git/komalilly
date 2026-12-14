@@ -280,6 +280,15 @@ class Dev:
         try: yield
         finally: self.halt = halt
 
+    @contextlib.contextmanager
+    def crash_wanted(self):
+        """A crash in here is what the test asked for: it doesn't end the step, and is forgotten afterwards."""
+        was, self.in_steps = self.in_steps, False
+        try:
+            yield
+            self.from_now()
+        finally: self.in_steps = was
+
     def pause(self, secs):
         """Waits, unless the run is stopped."""
         self.alive()

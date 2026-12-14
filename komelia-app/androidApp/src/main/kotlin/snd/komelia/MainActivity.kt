@@ -5,6 +5,7 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.Parcel
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import androidx.window.layout.WindowMetricsCalculator
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.init
 import kotlinx.coroutines.CoroutineScope
@@ -29,10 +31,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import snd.komelia.offline.opened.FileToOpen
 import snd.komelia.ui.MainView
+import snd.komelia.ui.error.Recovery
 import snd.komelia.ui.platform.StartupThemeCache
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.WindowSizeClass
+import java.io.File
 
+private val logger = KotlinLogging.logger("snd.komelia.KomalillyActivity")
 private val initScope = CoroutineScope(Dispatchers.Default)
 private val initMutex = Mutex()
 
@@ -46,18 +51,62 @@ abstract class KomalillyActivity : AppCompatActivity() {
     /** Shown in place of the app. */
     protected open val fileToOpen: FileToOpen? = null
 
+    /**
+     * Keeps what Android is given when it ends an app out of sight, to open it on the same page again. In a file of the
+     * app's own: what comes with an intent can be from any other app.
+     */
+    fun keepPlace() {
+        val parcel = Parcel.obtain()
+        try {
+            val state = Bundle()
+            onSaveInstanceState(state)
+            parcel.writeBundle(state)
+            placeFile().writeBytes(parcel.marshall())
+        } catch (e: Exception) {
+            logger.warn(e) { "The page that was open can't be kept" }
+            placeFile().delete()
+        } finally {
+            parcel.recycle()
+        }
+    }
+
+    /** The place of [keepPlace], when the app just started itself again. Only once. */
+    private fun placeLeft(isWanted: Boolean): Bundle? {
+        val parcel = Parcel.obtain()
+        return try {
+            val bytes = if (isWanted && placeFile().exists()) placeFile().readBytes() else return null
+            parcel.unmarshall(bytes, 0, bytes.size)
+            parcel.setDataPosition(0)
+            parcel.readBundle(classLoader)?.also { it.keySet() }    // reads it: what can't be read shows here
+        } catch (e: Exception) {
+            logger.warn(e) { "The page that was open can't be opened again" }
+            null
+        } finally {
+            parcel.recycle()
+            placeFile().delete()
+        }
+    }
+
+    private fun placeFile() = File(noBackupFilesDir, "place-before-restart")
+
     override fun onResume() {
         super.onResume()
         activityInFront.value = this
     }
 
     override fun onDestroy() {
+        if (hasContent) withContent--
         activityInFront.compareAndSet(this, null)
         super.onDestroy()
     }
 
+    private var hasContent = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        val startedAgain = intent.getStringExtra(STARTED_AGAIN)
+            ?.let { name -> Recovery.entries.firstOrNull { it.name == name } }
+        val placeLeft = placeLeft(isWanted = startedAgain == Recovery.WHERE_IT_WAS)
+        super.onCreate(savedInstanceState ?: placeLeft)
         // fork: the splash's icon, kept as it closes, so the app's bud carries on in its very place
         keepSplashIcon(this)
         FileKit.init(this)
@@ -87,6 +136,8 @@ abstract class KomalillyActivity : AppCompatActivity() {
         val themeCache = StartupThemeCache(applicationContext)
         val startupTheme = themeCache.read()
 
+        hasContent = true
+        withContent++
         setContent {
             val windowSize = rememberWindowSize()
             MainView(
@@ -98,8 +149,19 @@ abstract class KomalillyActivity : AppCompatActivity() {
                 startupTheme = startupTheme,
                 onThemeSettings = themeCache::write,
                 fileToOpen = fileToOpen,
+                startedAgain = startedAgain.takeIf { savedInstanceState == null },    // not again when the device turns
             )
         }
+    }
+
+    companion object {
+        const val STARTED_AGAIN = "StartedAgain"
+
+        /** How many are there with something to show. Only used on the main thread. */
+        var withContent = 0
+            private set
+
+        val inFront: KomalillyActivity? get() = activityInFront.value as? KomalillyActivity
     }
 }
 

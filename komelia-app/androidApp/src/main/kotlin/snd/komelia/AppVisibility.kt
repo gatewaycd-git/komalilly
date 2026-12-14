@@ -28,6 +28,9 @@ object AppVisibility : Application.ActivityLifecycleCallbacks {
         }
         .distinctUntilChanged()
 
+    /** At this moment, without waiting whether it comes back. */
+    val isVisibleNow: Boolean get() = startedActivities.value > 0
+
     override fun onActivityStarted(activity: Activity) = startedActivities.update { it + 1 }
     override fun onActivityStopped(activity: Activity) = startedActivities.update { it - 1 }
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit

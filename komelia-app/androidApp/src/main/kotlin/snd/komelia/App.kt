@@ -19,7 +19,7 @@ val dependencies = MutableStateFlow<DependencyContainer?>(null)
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
-        if (PdfCheck.isItsProcess()) return
+        if (PdfCheck.isItsProcess() || GlobalExceptionHandler.isItsProcess()) return
         registerActivityLifecycleCallbacks(AppVisibility)
         GlobalExceptionHandler.initialize(applicationContext)
         setupNotificationChannels()

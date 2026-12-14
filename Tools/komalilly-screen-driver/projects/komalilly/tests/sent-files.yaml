@@ -44,6 +44,7 @@ steps:
     check: also when tried again
   - tap: Close
     then: This is the app that sent it
+  - see: This is the app that sent it
     check: and Close returns to the other app
   - send to app: comics/sent/Sent 01.cbz
     way: refused

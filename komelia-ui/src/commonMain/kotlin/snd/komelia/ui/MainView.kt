@@ -72,7 +72,9 @@ import snd.komelia.ui.theme.ThemeBuilder
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.mutableIntStateOf
 import snd.komelia.ui.common.components.StartupMark
+import snd.komelia.ui.error.Recovery
 import snd.komelia.ui.error.plainErrorText
+import snd.komelia.ui.error.sayStartedAgain
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.heartbeat.ServerAvailabilityDialog
 import snd.komelia.ui.heartbeat.ServerHeartbeatDialogs
@@ -102,6 +104,8 @@ fun MainView(
     onThemeSettings: (ThemeSettings) -> Unit = {},
     /** fork: shown in place of the app: a file another app asked to have opened */
     fileToOpen: FileToOpen? = null,
+    /** fork: the app just started itself again after a fault */
+    startedAgain: Recovery? = null,
 ) {
     // the fork's themes are generated from the theme settings (mode, palette, accents); System follows the device
     var themeSettings by remember { mutableStateOf(startupTheme) }
@@ -270,6 +274,7 @@ fun MainView(
                     dependencies.appNotifications.also { it.plainText = { error -> plainErrorText(error) } }
                 }
                 AppNotices(notifications)
+                LaunchedEffect(startedAgain) { startedAgain?.let { notifications.sayStartedAgain(it) } }
                 // fork: back in front (woken up, unlocked, switched back to): check the server right away
                 val windowFocused = LocalWindowInfo.current.isWindowFocused
                 LaunchedEffect(windowFocused) {

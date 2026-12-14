@@ -1,0 +1,32 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: After a fault the app starts itself again where it was, and says so in plain words when that doesn't help
+steps:
+  - start point
+  - settings page: Appearance
+  - see: Text size
+  - crash app
+  - see: ~You’re back where you were
+    within: 30
+    check: it starts again by itself and says so
+  - see: Text size
+    check: on the page that was open
+  - crash app
+  - see: ~Komalilly started on Home
+    within: 30
+    check: failing again at once, it starts on Home
+  - crash app
+  - see: Komalilly had to stop
+    check: and then says that it had to stop
+  - do not see: ~Exception
+    check: with nothing technical
+  - tap: Details
+  - see: ~Exception
+    check: which is under Details
+  - tap: Copy details
+    then: Copied
+  - see: Copied
+    check: and can be copied
+  - tap: Open again
+  - start point
+  - see: Home
+    check: the app opens again

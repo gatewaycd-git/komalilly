@@ -2232,4 +2232,17 @@
     <string name="open_file_not_a_book">Komalilly opens comics (CBZ and CBR), PDFs and EPUBs. This file is none of these.</string>
     <string name="open_file_cant_read">The file couldn’t be read. Try again, or go back to the app it’s in and open it from there again.</string>
     <string name="open_file_close">Close</string>
+    <!-- fork: shown instead of the app when it had to stop -->
+    <string name="crash_title">Komalilly had to stop</string>
+    <string name="crash_message">Something went wrong that it couldn’t get over by itself. Your books and libraries are still there. Try opening it again. If it keeps happening, the details help to find out why.</string>
+    <string name="crash_title_part_missing">Komalilly can’t start</string>
+    <string name="crash_message_part_missing">A part it needs is missing or can’t be used on this computer. Installing Komalilly again may help. The details say which part it is.</string>
+    <string name="crash_open_again">Open again</string>
+    <string name="crash_close">Close</string>
+    <string name="crash_copy">Copy details</string>
+    <string name="crash_copied">Copied</string>
+    <!-- fork: said after the app got over a fault by itself -->
+    <string name="recovery_where_it_was">Something went wrong, so Komalilly started again. You’re back where you were.</string>
+    <string name="recovery_at_home">Something went wrong again, so Komalilly started on Home.</string>
+    <string name="recovery_went_on">Something went wrong in the background. If this page doesn’t go on, open it again.</string>
 </resources>

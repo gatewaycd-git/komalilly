@@ -184,6 +184,7 @@ fun MessagePage(
     title: String,
     message: String,
     details: String? = null,
+    underDetails: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit = {},
     buttons: @Composable RowScope.() -> Unit,
 ) {
@@ -220,13 +221,17 @@ fun MessagePage(
                 TextButton(onClick = { showDetails = !showDetails }) {
                     Text(stringResource(Res.string.error_page_details))
                 }
-                if (showDetails) SelectionContainer {
-                    Text(
-                        details,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
+                if (showDetails) {
+                    underDetails()
+                    SelectionContainer {
+                        Text(
+                            details,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            // several lines are a list of what was called, not a sentence
+                            textAlign = if ('\n' in details) TextAlign.Start else TextAlign.Center,
+                        )
+                    }
                 }
             }
         }
