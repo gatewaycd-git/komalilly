@@ -2,9 +2,12 @@
 package snd.komelia.ui.common.components
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.Choreographer
 import android.view.View
@@ -22,6 +25,15 @@ private const val LIGHT_CUT = 0.1f
 /** Longest the splash stays after Android hands it over, if its icon is never laid out. */
 private const val MOST_WAIT_MILLIS = 500L
 
+/** Half of it is there, of 255. */
+private const val HALF_SEEN = 128
+
+/** The launcher icon on the splash. */
+private const val SPLASH_ICON_DP = 160
+
+/** The same for an icon on one plain colour, like the app's own-site build has: Android leaves out the colour. */
+private const val SPLASH_ICON_ALONE_DP = 192
+
 /** Less difference than this between darkest and lightest: the picture is one colour. */
 private const val LEAST_CONTRAST = 32
 
@@ -33,7 +45,28 @@ private const val LEAST_CONTRAST = 32
  */
 fun keepSplashIcon(activity: Activity) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    drawSplashIcon(activity)
     keepSplashIconFrom(activity)
+}
+
+/**
+ * fork: the app's launcher icon as the splash draws it, for the starts without one to keep: a file opened from another
+ * app, the app starting itself again after a fault. Without it the waiting bud there was another, with a longer stem.
+ */
+private fun drawSplashIcon(context: Context) {
+    if (SplashIconHolder.icon != null) return
+    try {
+        val icon = context.applicationInfo.loadIcon(context.packageManager)
+        val isAlone = (icon as? AdaptiveIconDrawable)?.background is ColorDrawable
+        val sizeDp = if (isAlone) SPLASH_ICON_ALONE_DP else SPLASH_ICON_DP
+        val size = (sizeDp * context.resources.displayMetrics.density).toInt()
+        val bitmap = createBitmap(size, size)
+        icon.setBounds(0, 0, size, size)
+        icon.draw(Canvas(bitmap))
+        SplashIconHolder.icon = mask(bitmap, 0, 0)
+    } catch (e: Exception) {
+        logger.warn(e) { "The launcher icon couldn't be drawn; the app draws its own bud" }
+    }
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
@@ -121,7 +154,8 @@ private fun mask(bitmap: Bitmap, fromCentreX: Int, fromCentreY: Int): SplashIcon
 
     fun lightness(pixel: Int) =
         ((pixel shr 16 and 0xFF) * 299 + (pixel shr 8 and 0xFF) * 587 + (pixel and 0xFF) * 114) / 1000
-    val seen = pixels.filter { (it ushr 24) > 0 }.map { lightness(it) }
+    // not the edge of a round icon: what little there is of those pixels can be black, which made the bud paler
+    val seen = pixels.filter { (it ushr 24) >= HALF_SEEN }.map { lightness(it) }
     val darkest = seen.minOrNull() ?: return null
     val lightest = seen.max()
     // one colour (the bud alone on a clear ground, as Android hands it over): its own transparency is the mask.

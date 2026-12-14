@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
 import kotlinx.serialization.InternalSerializationApi
@@ -10,10 +11,12 @@ import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.batchInsert
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
 import org.jetbrains.exposed.v1.jdbc.upsert
 import snd.komelia.db.ExposedRepository
 import snd.komelia.db.offline.tables.OfflineMediaPageTable
 import snd.komelia.db.offline.tables.OfflineMediaTable
+import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.media.model.OfflineBookPage
 import snd.komelia.offline.media.model.OfflineMedia
 import snd.komelia.offline.media.repository.OfflineMediaRepository
@@ -93,6 +96,13 @@ class ExposedMediaRepository(database: Database) : ExposedRepository(database), 
             val ids = bookIds.map { it.value }
             pagesTable.deleteWhere { pagesTable.bookId.inList(ids) }
             mediaTable.deleteWhere { mediaTable.bookId.inList(ids) }
+        }
+    }
+
+    override suspend fun lockAgain(): Int = transaction {
+        mediaTable.update({ mediaTable.comment.eq(LocalBookTrouble.OPEN_FOR_NOW) }) {
+            it[mediaTable.status] = KomgaMediaStatus.ERROR.name
+            it[mediaTable.comment] = LocalBookTrouble.NEEDS_PASSWORD
         }
     }
 

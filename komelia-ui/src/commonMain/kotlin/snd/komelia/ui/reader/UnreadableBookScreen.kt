@@ -45,6 +45,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_other_packing
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_password_kept
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_password_until_closed
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_remember
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_pdf_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_wrong_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_title
@@ -62,6 +64,7 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.MainScreen
 import snd.komelia.ui.book.BookScreen
+import snd.komelia.ui.common.components.AgreeRow
 import snd.komelia.ui.common.components.Button
 import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.FilledTonalButton
@@ -141,9 +144,10 @@ private fun UnreadableBookContent(book: KomeliaBook, onTryAgain: () -> Unit, onE
 @Composable
 private fun ProtectedBookContent(book: KomeliaBook, vm: UnreadableBookViewModel, onExit: () -> Unit) {
     var password by rememberSaveable { mutableStateOf("") }
+    var keep by rememberSaveable { mutableStateOf(false) }
     val state = vm.unlocking.collectAsState().value
     val isBusy = state == Unlocking.Busy
-    val onOpen = { if (password.isNotEmpty() && !isBusy) vm.unlock(password) }
+    val onOpen = { if (password.isNotEmpty() && !isBusy) vm.unlock(password, keep) }
     MessagePage(
         icon = Icons.Default.Lock,
         title = stringResource(Res.string.unreadable_book_title, book.metadata.title),
@@ -158,11 +162,18 @@ private fun ProtectedBookContent(book: KomeliaBook, vm: UnreadableBookViewModel,
                     vm.forgetTrouble()
                 },
                 label = { Text(stringResource(Res.string.unreadable_book_password)) },
-                supportingText = { Text(wordsFor(state)) },
+                supportingText = { Text(wordsFor(state, keep)) },
                 isError = state == Unlocking.WrongPassword || state is Unlocking.Failed,
                 enabled = !isBusy,
                 onDone = onOpen,
                 modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+            )
+            if (vm.canRemember) AgreeRow(
+                text = stringResource(Res.string.unreadable_book_remember),
+                checked = keep,
+                onCheckedChange = { keep = it },
+                modifier = Modifier.widthIn(max = 360.dp),
+                enabled = !isBusy,
             )
         },
     ) {
@@ -175,10 +186,12 @@ private fun ProtectedBookContent(book: KomeliaBook, vm: UnreadableBookViewModel,
 }
 
 @Composable
-private fun wordsFor(state: Unlocking): String = when (state) {
+private fun wordsFor(state: Unlocking, keep: Boolean): String = when (state) {
     Unlocking.WrongPassword -> stringResource(Res.string.unreadable_book_wrong_password)
     is Unlocking.Failed -> stringResource(Res.string.unreadable_book_damaged)
-    else -> stringResource(Res.string.unreadable_book_password_kept)
+    else -> stringResource(
+        if (keep) Res.string.unreadable_book_password_kept else Res.string.unreadable_book_password_until_closed
+    )
 }
 
 private fun wordsFor(reason: UnreadableReason) = when (reason) {
@@ -212,7 +225,9 @@ class UnreadableBookViewModel(
     known: KomeliaBook?,
     private val bookApi: KomgaBookApi,
     /** Whether the password opens it; null when the app has no way to try one. */
-    private val unlock: (suspend (String) -> Boolean)?,
+    private val unlock: (suspend (password: String, keep: Boolean) -> Boolean)?,
+    /** False: there is nowhere to keep a password for the next start. */
+    val canRemember: Boolean = true,
 ) : StateScreenModel<LoadState<KomeliaBook>>(
     if (known == null) LoadState.Uninitialized else LoadState.Success(known)
 ) {
@@ -231,12 +246,13 @@ class UnreadableBookViewModel(
         if (mutableUnlocking.value != Unlocking.Busy) mutableUnlocking.value = Unlocking.None
     }
 
-    fun unlock(password: String) {
+    /** [keep]: remembers it for the next start, too. */
+    fun unlock(password: String, keep: Boolean) {
         val tryPassword = unlock ?: return
         mutableUnlocking.value = Unlocking.Busy
         screenModelScope.launch {
             try {
-                val isOpen = tryPassword(password)
+                val isOpen = tryPassword(password, keep)
                 if (isOpen) mutableState.value = LoadState.Success(bookApi.getOne(bookId))
                 mutableUnlocking.value = if (isOpen) Unlocking.None else Unlocking.WrongPassword
             } catch (e: CancellationException) {

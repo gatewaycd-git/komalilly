@@ -82,7 +82,10 @@ class ServerSessions(private val secrets: SecretsRepository) {
     }
 }
 
-/** One server's sign-in: its cookies and API key. Its remember-me cookie is kept in the [SecretsRepository]. */
+/**
+ * One server's sign-in: its cookies and API key. They are kept in the [SecretsRepository] only when that was agreed
+ * to, see [keep]; otherwise they last until the app is closed.
+ */
 class ServerSession(private val url: String, private val secrets: SecretsRepository) {
     private val cookies = AcceptAllCookiesStorage()
     private val loading = Mutex()
@@ -90,6 +93,10 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
 
     @kotlin.concurrent.Volatile
     private var ended = false
+
+    /** One that is kept already was agreed to. */
+    @kotlin.concurrent.Volatile
+    private var isKept = false
 
     @kotlin.concurrent.Volatile
     var apiKey: String? = null
@@ -102,13 +109,21 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
         // one that can't be read is no sign-in, not an error in every request
         kept?.let { runCatching { parseServerSetCookieHeader(it) }.getOrNull() }
             ?.let { cookies.addCookie(Url(url), it) }
-        if (apiKey == null) apiKey = secrets.getApiKey(url)
+        val keptKey = secrets.getApiKey(url)
+        if (apiKey == null) apiKey = keptKey
+        isKept = kept != null || keptKey != null
         loaded = true
+    }
+
+    /** Whether the next sign-in by hand is kept for the next start. Until it works, one kept before stays. */
+    suspend fun keep(agreed: Boolean) {
+        load()
+        isKept = agreed
     }
 
     suspend fun setApiKey(key: String) {
         apiKey = key
-        secrets.setApiKey(url, key)
+        if (isKept) secrets.setApiKey(url, key) else secrets.deleteApiKey(url)
     }
 
     internal fun end() {
@@ -139,7 +154,11 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
 
         cookies.addCookie(requestUrl, cookie)
         if (cookie.name == REMEMBER_ME_COOKIE && cookie.value.isNotBlank()) {
-            secrets.setCookie(url, renderSetCookieHeader(cookie))
+            if (isKept) secrets.setCookie(url, renderSetCookieHeader(cookie))
+            else for (address in setOf(url, Url(url).toString())) {
+                // nothing kept there is no error (the desktop keyring throws then)
+                runCatching { secrets.deleteCookie(address) }
+            }
         }
     }
 }

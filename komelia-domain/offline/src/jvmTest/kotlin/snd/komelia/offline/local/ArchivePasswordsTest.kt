@@ -14,7 +14,7 @@ class ArchivePasswordsTest {
     @Test
     fun theyAreThereAfterTheNextStartTheLastOneFirst() = runBlocking {
         val before = passwords()
-        for (word in listOf("lily", "rose \"1\"", "lily")) before.remember(word)
+        for (word in listOf("lily", "rose \"1\"", "lily")) before.remember(word, keep = true)
         val after = passwords().apply { load() }
         assertEquals(listOf("lily", "rose \"1\""), after.known)
     }
@@ -22,14 +22,25 @@ class ArchivePasswordsTest {
     /** The second is remembered though nothing was loaded before: what was kept mustn't get lost by it. */
     @Test
     fun rememberingOneKeepsTheOthers() = runBlocking {
-        passwords().remember("lily")
-        passwords().remember("rose")
+        passwords().remember("lily", keep = true)
+        passwords().remember("rose", keep = true)
         assertEquals(listOf("rose", "lily"), passwords().apply { load() }.known)
     }
 
     @Test
+    fun oneThatIsNotToBeKeptLastsUntilTheAppIsClosed() = runBlocking {
+        val now = passwords()
+        now.remember("rose", keep = true)
+        now.remember("lily", keep = false)
+        now.remember("rose", keep = false) // typed again without the tick: it was agreed to before
+        assertEquals(listOf("rose", "lily"), now.known)
+        assertEquals(listOf("rose"), now.kept)
+        assertEquals(listOf("rose"), passwords().apply { load() }.known)
+    }
+
+    @Test
     fun forgottenTheyStayForgotten() = runBlocking {
-        passwords().remember("lily")
+        passwords().remember("lily", keep = true)
         val now = passwords().apply { forgetAll() } // not loaded before: what was kept mustn't come back
         now.load()
         assertEquals(emptyList(), now.known)
@@ -44,7 +55,7 @@ class ArchivePasswordsTest {
     fun withNowhereToKeepThemTheyLastUntilTheAppIsClosed() = runBlocking {
         val broken = ArchivePasswords(read = { throw IOException() }, write = { throw IOException() })
         broken.load()
-        broken.remember("lily")
+        broken.remember("lily", keep = true)
         assertEquals(listOf("lily"), broken.known)
         kept = "not a list"
         assertEquals(emptyList(), passwords().apply { load() }.known)

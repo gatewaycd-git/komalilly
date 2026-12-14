@@ -262,6 +262,8 @@ abstract class AppModule {
             .stateIn(initScope, SharingStarted.Eagerly, isOffline.value)
 
         val androidContext = createCoilContext()
+        val secrets = appRepositories.secretsRepository
+        if (secrets.getSecret(UNASKED_PASSWORDS) != null) secrets.deleteSecret(UNASKED_PASSWORDS)
         val archivePasswords = ArchivePasswords(
             read = { appRepositories.secretsRepository.getSecret(ARCHIVE_PASSWORDS) },
             write = { passwords -> appRepositories.secretsRepository.setSecret(ARCHIVE_PASSWORDS, passwords) },
@@ -833,7 +835,10 @@ abstract class AppModule {
 }
 
 /** Under this name among the app's secrets. */
-private const val ARCHIVE_PASSWORDS = "cbr-passwords"
+private const val ARCHIVE_PASSWORDS = "book-passwords"
+
+/** Where they were before it was asked whether to remember them: nobody agreed to those, so they are forgotten. */
+private const val UNASKED_PASSWORDS = "cbr-passwords"
 
 /** Where an item's server is, once the offline side is there to tell. */
 private class OwnerUrls {

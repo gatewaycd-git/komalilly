@@ -105,6 +105,8 @@ class NoopOfflineMediaServerRepository : OfflineMediaServerRepository {
 }
 
 class NoopOfflineMediaRepository : OfflineMediaRepository {
+    override suspend fun lockAgain(): Int = 0
+
     override suspend fun save(media: OfflineMedia) {
         TODO("Not yet implemented")
     }

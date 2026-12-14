@@ -38,11 +38,15 @@ class OpenedFiles(
     val seriesApi: KomgaSeriesApi,
 ) {
     private val lock = Mutex()
+    private var isLocked = false
 
     /** Makes a book of it, or finds the one it was the last time. What can't be read is a book that says why. */
     suspend fun open(incoming: IncomingFile): KomgaBookId = lock.withLock {
         val id = KomgaBookId(ID_START + incoming.fingerprint)
         passwords.load()
+        // those of an earlier start whose password was only to last until the app was closed
+        if (!isLocked) repositories.mediaRepository.lockAgain()
+        isLocked = true
         withContext(localIoDispatcher) {
             scanner.readSingle(library(), id, incoming.file, incoming.kind)
         }
@@ -51,11 +55,11 @@ class OpenedFiles(
     }
 
     /** As [snd.komelia.offline.local.LocalLibraries.unlock]. */
-    suspend fun unlock(bookId: KomgaBookId, password: String): Boolean = lock.withLock {
+    suspend fun unlock(bookId: KomgaBookId, password: String, kept: Boolean): Boolean = lock.withLock {
         val book = repositories.bookRepository.get(bookId)
         val kind = checkNotNull(kindOf(bookId)) { "Nothing is known of this file" }
         if (!withContext(localIoDispatcher) { scanner.opensWith(book.url, kind, password) }) return@withLock false
-        passwords.remember(password)
+        passwords.remember(password, kept)
         val modified = book.localFileLastModified.toEpochMilliseconds()
         // its title is taken from the file's name, less what is behind the last dot
         val name = "${book.name}.${kind.name.lowercase()}"

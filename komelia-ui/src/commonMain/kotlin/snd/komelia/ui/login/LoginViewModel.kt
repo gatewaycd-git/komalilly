@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import snd.komga.client.user.KomgaUser
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_not_kept
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -128,6 +129,9 @@ class LoginViewModel(
     /** fork: false: there is nowhere to keep sign-ins; the form says so. */
     val keepsSignIns: Boolean get() = secretsRepository.keepsSignIns
 
+    /** fork: agreed to on the form: the sign-in is kept for the next start. Never without being asked for. */
+    val keepSignedIn = MutableStateFlow(false)
+
     /** fork (several servers, step 6): the server signed in to as someone else, while it's asked whether to switch. */
     val switchingAccount = MutableStateFlow<OfflineMediaServer?>(null)
 
@@ -150,6 +154,12 @@ class LoginViewModel(
 
     /** The startup login failed because the server didn't answer (not e.g. a wrong password). */
     val autoLoginUnreachable = MutableStateFlow(false)
+
+    /** The same of the last sign-in by hand. */
+    val userLoginUnreachable = MutableStateFlow(false)
+
+    /** fork: the form was sent and there is no answer yet (a server that can't be reached takes its time). */
+    val isSigningIn = MutableStateFlow(false)
     val canGoOfflineAsCurrentUser = offlineUser.map { it != null }
 
     private val hasLanPermission = MutableStateFlow(false)
@@ -291,9 +301,21 @@ class LoginViewModel(
             mutableState.value = LoadState.Loading
             startAutoLogin()
         } else {
+            // the form says so, rather than the welcome page, as if nothing had ever been set up
+            if (wasNotToBeKept()) userLoginError.value = getString(Res.string.login_not_kept, serverName(url.value))
             startupWait.value = false
             mutableState.value = LoadState.Error(RuntimeException("Not logged in"))
         }
+    }
+
+    /** Signed in to the server used last, and never signed out of it, but the sign-in was not to be kept. */
+    private suspend fun wasNotToBeKept(): Boolean = try {
+        savedServers?.refresh()
+        savedServers?.all?.value.orEmpty().any { it.signedIn && it.url == url.value }
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        logger.warn(e) { "Couldn't read which servers were signed in to" }
+        false
     }
 
     /**
@@ -404,6 +426,7 @@ class LoginViewModel(
      */
     fun fieldChanged() {
         userLoginError.value = null
+        userLoginUnreachable.value = false
     }
 
     fun loginWithCredentials() {
@@ -417,6 +440,7 @@ class LoginViewModel(
     private suspend fun signInWithCredentials() {
         settingsRepository.putServerUrl(url.value)
         settingsRepository.putCurrentUser(user.value)
+        apiKeyStore.keepSignIn(url.value, keepSignedIn.value)
         tryUserLogin(user.value, password.value)
     }
 
@@ -456,6 +480,7 @@ class LoginViewModel(
             userLoginError.value = null
             if (refusePlainHttp()) return@launch
             settingsRepository.putServerUrl(url.value)
+            apiKeyStore.keepSignIn(url.value, keepSignedIn.value)
             apiKeyStore.setApiKey(url.value, apiKey.value)
             tryUserLogin(null, null)
         }
@@ -521,13 +546,15 @@ class LoginViewModel(
             // a sign-in that ran out, too: the bar then asks to sign in to that one again
             val notThisServer = isServerUnreachable(e) || isSignInRefused(e)
             if (notThisServer && openOnAnotherServer()) return
-            if (isServerUnreachable(e) && tryAutoOffline()) return
+            // Android 17 keeps the app away from the home network: the page says so, rather than quietly being offline
+            if (isServerUnreachable(e) && !isKeptFromServer() && tryAutoOffline()) return
             // fork: a sign-in that ran out: the form, filled in, says so (it was the first-run welcome page, as if
             // everything on the device was gone)
             if (isSignInRefused(e)) {
                 autoLoginUnreachable.value = false
                 autoLoginError.value = null
-                userLoginError.value = getString(Res.string.login_sign_in_ran_out, serverName(url.value))
+                val why = if (hasSignIn(url.value)) Res.string.login_sign_in_ran_out else Res.string.login_not_kept
+                userLoginError.value = getString(why, serverName(url.value))
                 mutableState.value = LoadState.Error(e)
                 return
             }
@@ -552,6 +579,8 @@ class LoginViewModel(
             mutableState.value = LoadState.Error(e)
         }
     }
+
+    private fun isKeptFromServer() = !hasLanPermission.value && isOnHomeNetwork(url.value)
 
     /** fork: the server's name, as the app lists it; its address without the scheme when it has none. */
     private fun serverName(address: String): String =
@@ -628,6 +657,7 @@ class LoginViewModel(
     }
 
     private suspend fun tryUserLogin(username: String?, password: String?) {
+        isSigningIn.value = true
         try {
             tryLogin(username, password, byHand = true)
         } catch (e: Throwable) {
@@ -635,6 +665,7 @@ class LoginViewModel(
             // fork: the reason, for the logs (the message on screen is a summary)
             logger.warn(e) { "Sign-in failed" }
             mutableState.value = LoadState.Error(e)
+            userLoginUnreachable.value = isServerUnreachable(e)
             userLoginError.value = when (e) {
                 is AlreadyAddedException ->
                     getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
@@ -654,6 +685,8 @@ class LoginViewModel(
                     else -> plainErrorText(e)
                 }
             }
+        } finally {
+            isSigningIn.value = false
         }
     }
 

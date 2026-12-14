@@ -29,12 +29,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_apikey
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_api_key
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_komf_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_komf_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_login
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_url
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.OutlinedHttpTextField
+import snd.komelia.ui.common.components.AgreeRow
 import snd.komelia.ui.common.components.withTextFieldNavigation
 import snd.komelia.ui.platform.cursorForHand
 
@@ -48,6 +50,8 @@ fun KomfLoginContent(
     autoLoginError: String?,
     onAutoLoginRetry: () -> Unit,
     onLogin: () -> Unit,
+    keepKey: Boolean,
+    onKeepKeyChange: (Boolean) -> Unit,
 ) {
     var showAutoLoginError by remember { mutableStateOf(true) }
     if (autoLoginError != null && showAutoLoginError) {
@@ -85,6 +89,8 @@ fun KomfLoginContent(
                     onApiKeyChange = onApiKeyChange,
                     errorMessage = userLoginError,
                     onLogin = onLogin,
+                    keepKey = keepKey,
+                    onKeepKeyChange = onKeepKeyChange,
                 )
             }
         }
@@ -100,6 +106,8 @@ fun ColumnScope.KomfLoginForm(
     onApiKeyChange: (String) -> Unit,
     errorMessage: String?,
     onLogin: () -> Unit,
+    keepKey: Boolean,
+    onKeepKeyChange: (Boolean) -> Unit,
 ) {
     val (first, second, third) = remember { FocusRequester.createRefs() }
 
@@ -124,6 +132,8 @@ fun ColumnScope.KomfLoginForm(
             .focusRequester(second)
             .focusProperties { next = third }
     )
+
+    AgreeRow(stringResource(Res.string.login_keep_api_key), keepKey, onKeepKeyChange)
 
     if (errorMessage != null) {
         Text(errorMessage, style = TextStyle(color = MaterialTheme.colorScheme.error))

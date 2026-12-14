@@ -218,6 +218,8 @@ class LoginScreen(
                         autoLoginError = viewModel.autoLoginError.collectAsState().value,
                         onAutoLoginRetry = viewModel::retryAutoLogin,
                         keepsSignIns = viewModel.keepsSignIns,
+                        keepSignedIn = viewModel.keepSignedIn.collectAsState().value,
+                        onKeepSignedInChange = { viewModel.keepSignedIn.value = it },
                         onLogin = viewModel::loginWithCredentials,
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                         onOfflineSelect = {
@@ -226,6 +228,8 @@ class LoginScreen(
                         canGoOfflineAsCurrentUser = viewModel.canGoOfflineAsCurrentUser.collectAsState(false).value,
                         goOfflineAsCurrentUser = viewModel::offlineLogin,
                         autoLoginUnreachable = viewModel.autoLoginUnreachable.collectAsState().value,
+                        isSigningIn = viewModel.isSigningIn.collectAsState().value,
+                        userLoginUnreachable = viewModel.userLoginUnreachable.collectAsState().value,
                         allowPlainHttp = viewModel.allowPlainHttp.collectAsState().value,
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
                         onBack = if (platform != WEB_KOMF) backToWelcome else null,
@@ -244,6 +248,8 @@ class LoginScreen(
                         autoLoginError = viewModel.autoLoginError.collectAsState().value,
                         onAutoLoginRetry = viewModel::retryAutoLogin,
                         onLogin = viewModel::loginWithApiKey,
+                        keepKey = viewModel.keepSignedIn.collectAsState().value,
+                        onKeepKeyChange = { viewModel.keepSignedIn.value = it },
                     )
                 }
             }

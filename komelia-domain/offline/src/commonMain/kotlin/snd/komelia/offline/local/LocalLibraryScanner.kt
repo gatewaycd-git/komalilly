@@ -76,6 +76,8 @@ class LocalLibraryScanner(
     seriesThumbnails: OfflineThumbnailSeriesRepository? = null,
     /** Lists a folder; a test can make storage fail here. */
     private val listFolder: suspend (String) -> List<LocalEntry> = { access.list(it) },
+    /** The passwords typed in that are only to last until the app is closed. */
+    private val passwordsForNow: () -> List<String> = { emptyList() },
 ) {
     private val savedDetails = LocalSidecarReader(
         access = access,
@@ -437,7 +439,7 @@ class LocalLibraryScanner(
         }
 
         val bookId = existing?.id ?: candidate.idWhenNew
-        val analysis = runCatching { analyze(bookId, candidate) }.getOrElse { e ->
+        val analysis = runCatching { noteOpenForNow(analyze(bookId, candidate), candidate) }.getOrElse { e ->
             if (e is CancellationException) throw e
             logger.warn(e) { "Can't read local book ${file.name}" }
             val reason = (e as? UnreadableArchiveException)?.trouble ?: "${e::class.simpleName}: ${e.message}"
@@ -476,6 +478,16 @@ class LocalLibraryScanner(
         return resultOf(analysis.media, isNew = existing == null)
             // a new book is told of with its series
             .copy(changedBooks = setOfNotNull(existing?.id))
+    }
+
+    /** A book that only opens with a password that isn't kept is noted, so that the next start can lock it again. */
+    private fun noteOpenForNow(analysis: Analysis, candidate: Candidate): Analysis {
+        val typedIn = passwordsForNow()
+        if (typedIn.isEmpty() || candidate.kind == LocalBookKind.IMAGE_FOLDER) return analysis
+        val key = candidate.entry.key
+        val isForNow = typedIn.any { opensWith(key, candidate.kind, it) } && !opensWith(key, candidate.kind, "")
+        return if (!isForNow) analysis
+        else analysis.copy(media = analysis.media.copy(comment = LocalBookTrouble.OPEN_FOR_NOW))
     }
 
     /** Whether a book is read again though its file looks the same. */
@@ -556,7 +568,7 @@ class LocalLibraryScanner(
         )
     }
 
-    private class Analysis(val media: OfflineMedia, val comicInfo: ComicInfo?, val cover: LocalCover?)
+    private data class Analysis(val media: OfflineMedia, val comicInfo: ComicInfo?, val cover: LocalCover?)
 
     private suspend fun analyze(bookId: KomgaBookId, candidate: Candidate): Analysis =
         when (candidate.kind) {

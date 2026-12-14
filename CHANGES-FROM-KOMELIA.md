@@ -5,6 +5,28 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The sign-in button says "Signing in…" while there is no answer** (`LoginViewModel.isSigningIn`). With a server that
+  doesn't answer, nothing showed for a quarter of a minute. The page of a book that can't be opened also moves up for
+  the keyboard, which lay over the password field.
+- **The waiting bud is the launcher icon's after every kind of start** (`SplashIconCapture`). It takes over the icon
+  Android shows while the app starts. Where Android shows none, as when the app starts itself again after a fault, the app
+  drew a bud of its own with a longer stem; now it draws its launcher icon there the same way, each build its own. The
+  transparent edge of a round icon no longer makes the bud paler.
+- **Nothing like a password is kept unless you agree to it, and what is kept is encrypted** (`AgreeRow`, `ServerSession.keep`,
+  `ArchivePasswords`, `SealedSecrets`, `KeystoreBox`; tests `ServerSessionsTest`, `ArchivePasswordsTest`,
+  `SealedSecretsTest`, `LoginViewModelTest`, on the device `kept-sign-in`, `forget-passwords`). The sign-in page has a box
+  "Keep me signed in on this device" and the page of a protected book "Remember this password"; neither is ticked in
+  advance. Without the first you are signed out when the app is closed, and the next start says why it asks again; without
+  the second the password is used until then, and the books it opened ask for it again at the next start. Both were kept without asking. The passwords of books remembered that way
+  are forgotten once; sign-ins stay. On Android all of it, the ComicVine key too, was readable text in the app's own
+  storage. It is encrypted now with a key in the Android Keystore, what was there before as well. When that key is lost
+  the app asks again, and what can't be encrypted isn't written down. The privacy policy says all this.
+- **Android 17 asks before an app may reach your home network, and the app deals with every answer** (`HomeNetwork.kt`;
+  tests `HomeNetworkTest`, `LoginViewModelTest`, on the device `home-network`). It explains why, with "Not now" beside
+  "Continue" (there was only "Confirm"), and asks only for a server that is on the home network by its address, or that
+  couldn't be reached. Refused, it said that the server didn't answer; now it says that Android is in the way, with a
+  button to Android's settings. The start-up page asked again after every try, in a dialog without a way out that lay
+  over "Read my downloads"; there it is now one of the buttons.
 - **The app keeps up with files that change** (`LocalFolderWatch`, `LocalLibraryScanner`, `MovedBooks`,
   `OpenBookWatch`, `MissingDownloads`, `MissedChanges`, `LocalFirstBookApi`; tests `LocalFolderWatchTest`,
   `MovedBooksTest`, `OpenBookWatchTest`, `ReplacedFileTest`, `ReplacedBookPagesTest`, `MissingDownloadsTest`,

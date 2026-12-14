@@ -12,8 +12,8 @@ private val logger = KotlinLogging.logger { }
 
 /**
  * The passwords that opened a protected book (CBR, CBZ or PDF) so far, the last one first: each is tried on the next
- * such book. They are kept where the sign-ins are ([read] and [write]), which can be nowhere; then they last until
- * the app is closed.
+ * such book. One that is to be remembered is kept where the sign-ins are ([read] and [write]), which can be nowhere; it
+ * and the others last until the app is closed.
  */
 class ArchivePasswords(
     private val read: suspend () -> String? = { null },
@@ -26,14 +26,25 @@ class ArchivePasswords(
     var known: List<String> = emptyList()
         private set
 
+    /** Those that are there again at the next start. */
+    @Volatile
+    var kept: List<String> = emptyList()
+        private set
+
+    /** Those that are gone when the app is closed. */
+    val forNow: List<String> get() = known - kept.toSet()
+
     /** Once, before the first look at the libraries. What can't be read is asked for again. */
     suspend fun load() = lock.withLock { loadOnce() }
 
-    suspend fun remember(password: String) = lock.withLock {
+    /** [keep]: also after the app is closed. One that is kept already stays so. */
+    suspend fun remember(password: String, keep: Boolean) = lock.withLock {
         loadOnce()
         known = (listOf(password) + known).distinct().take(MOST)
+        if (!keep && password !in kept) return@withLock
+        kept = (listOf(password) + kept).distinct().take(MOST)
         try {
-            write(Json.encodeToString(known))
+            write(Json.encodeToString(kept))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -45,13 +56,14 @@ class ArchivePasswords(
     suspend fun forgetAll() = lock.withLock {
         write(Json.encodeToString(emptyList<String>()))
         known = emptyList()
+        kept = emptyList()
         isLoaded = true
     }
 
     private suspend fun loadOnce() {
         if (isLoaded) return
         try {
-            val kept = read()?.let { Json.decodeFromString<List<String>>(it) }.orEmpty()
+            kept = read()?.let { Json.decodeFromString<List<String>>(it) }.orEmpty()
             known = (known + kept).distinct()
             isLoaded = true
         } catch (e: CancellationException) {

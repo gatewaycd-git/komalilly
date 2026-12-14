@@ -14,10 +14,10 @@
 <main><div class="wrap">
 <article class="doc">
 <h1>Komalilly privacy policy</h1>
-<p>Last updated: 2 December 2026</p>
+<p>Last updated: 13 December 2026</p>
 <p>Komalilly is a free, open-source reader for comics, manga and books, made by justatheory.me llc ("we"). This policy covers the Komalilly apps for Android, Windows and Linux, from any source: Google Play, F-Droid, or a download from the project's own pages.</p>
 <h2>In short</h2>
-<p><b>We receive nothing from you.</b> There is no Komalilly account, no analytics, no advertising, no tracking and no crash reporting. The app never sends anything to us. Everything it knows stays on your device, or goes only to the servers and services you choose to use, as described below.</p>
+<p><b>We receive nothing from you.</b> There is no Komalilly account, no analytics, no advertising, no tracking and no crash reporting. The app never sends anything to us. Everything it knows stays on your device, or goes only to the servers and services you choose to use, as described below. <b>Sign-ins and the passwords of protected books are kept only if you agree to it.</b></p>
 <h2>What the app connects to</h2>
 <h3>Your Komga servers</h3>
 <p>Komalilly reads from <a href="https://komga.org">Komga</a> servers that you add yourself, usually your own or a friend's. To each server you add, the app sends your username and password to sign in, and from then on what reading needs: which books you open, your reading progress, the details you edit and the covers you upload. Nothing from one server is sent to another. Whoever runs a server can see what is sent to it; their own privacy practices apply there.</p>
@@ -33,12 +33,17 @@
 <h3>What books cannot do</h3>
 <p>The pages of an EPUB book cannot reach the internet or run their own code: the reader blocks both.</p>
 <h2>What stays on your device</h2>
-<ul><li>Server addresses, the sign-ins the servers give back (cookies and API keys) and your ComicVine key</li><li>Settings, reading progress, downloaded books, and saved copies of covers and pages</li><li>For local libraries: the books stay where they are; the app reads them and keeps its own index on the device</li></ul>
-<p>This stays until you log out, remove a server or library, delete downloads, or uninstall the app. On a computer, sign-ins are kept in the system's password store, and the app keeps a log of its last run in its own folder, for you to look at if something goes wrong; the log is replaced at every start and never sent anywhere.</p>
+<ul><li>Server addresses and usernames, and your ComicVine key if you enter one</li><li>Settings, reading progress, downloaded books, and saved copies of covers and pages</li><li>For files you open from another app: the title, the cover and your place in the book</li><li>A list of the last 20 faults of the app, in Settings › Advanced › Problems, with their technical text. It is there for you to read, copy or clear; the app sends it nowhere</li><li>For local libraries: the books stay where they are; the app reads them and keeps its own index on the device</li></ul>
+<h3>Passwords and sign-ins</h3>
+<p><b>Nothing here is kept unless you agree to it.</b> The boxes for it are never ticked in advance.</p>
+<ul><li><b>The password of a Komga server is never saved.</b> It is sent to that server once, when you sign in. If you tick "Keep me signed in on this device", the app keeps the sign-in the server gives back (a cookie). If you don't, you are signed out when the app is closed.</li><li><b>The password of a protected book</b> (CBR, CBZ or PDF) is used until the app is closed. If you tick "Remember this password", it is kept on the device and tried on your other protected books too. You can have all of them forgotten in Settings › Accounts &amp; libraries.</li><li><b>Your ComicVine key</b> is kept when you save it in Settings, and removed when you remove it there.</li></ul>
+<p>On Android these are encrypted (AES-256) with a key in the Android Keystore, which belongs to Komalilly on that device and can't be copied from it. On a computer they are in the system's own password store: Windows Credential Manager, GNOME Keyring or KWallet. A computer without one keeps them only until the app is closed.</p>
+<h3>How long</h3>
+<p>What stays on your device stays until you sign out, remove a server or library, delete downloads, or uninstall the app. On a computer the app also keeps a log of its last run in its own folder, for you to look at if something goes wrong; the log is replaced at every start and never sent anywhere.</p>
 <p><b>Nothing is backed up by the app.</b> On Android, cloud backup and phone-to-phone transfer take nothing from Komalilly.</p>
-<p>If the app crashes, the error is shown on your screen and nowhere else.</p>
+<p>If the app crashes, the error is shown on your screen and added to the list of problems on your device. It goes nowhere else.</p>
 <h2>Android permissions</h2>
-<ul><li><b>Internet and local network:</b> to reach the servers and services above, including servers on your home network</li><li><b>Notifications:</b> to show the progress of downloads; you can refuse them and downloads still work</li></ul>
+<ul><li><b>Internet:</b> to reach the servers and services above</li><li><b>Local network ("Nearby devices", Android 17 and newer):</b> to reach a server on your home network. You are asked when you connect to one; everything else works without it</li><li><b>Notifications:</b> to show the progress of downloads; you can refuse them and downloads still work</li></ul>
 <p>Folders and files are reached only through the ones you pick in Android's file picker.</p>
 <h2>App stores and download pages</h2>
 <p>Google Play, F-Droid and the sites the app is downloaded from may record installs and downloads under their own privacy policies. We receive no personal information from them.</p>

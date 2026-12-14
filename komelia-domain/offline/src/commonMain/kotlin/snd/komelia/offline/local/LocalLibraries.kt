@@ -24,6 +24,7 @@ import snd.komelia.offline.local.model.LocalLibrary
 import snd.komelia.offline.local.model.LocalLibraryGroup
 import snd.komelia.offline.local.model.LocalLibraryStatus
 import snd.komelia.offline.local.repository.LocalLibraryRepository
+import snd.komelia.offline.media.repository.OfflineMediaRepository
 import snd.komelia.offline.series.repository.OfflineSeriesRepository
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.library.KomgaLibraryId
@@ -49,6 +50,7 @@ class LocalLibraries(
     private val scanner: LocalLibraryScanner,
     private val libraryDelete: LibraryDeleteAction,
     private val passwords: ArchivePasswords,
+    private val media: OfflineMediaRepository,
     private val downloadsDirectory: Flow<PlatformFile>,
     private val events: MutableSharedFlow<KomgaEvent>,
     private val scope: CoroutineScope,
@@ -660,23 +662,24 @@ class LocalLibraries(
     )
 
     /**
-     * Opens a protected book with [password] and reads it. False: that isn't its password. One that fits is remembered
-     * and tried on the other protected books too, in the background. Throws when the file can't be read.
+     * Opens a protected book with [password] and reads it. False: that isn't its password. One that fits is tried on
+     * the other protected books too, in the background, and forgotten when the app is closed, unless it is to be [kept].
+     * Throws when the file can't be read.
      */
-    suspend fun unlock(bookId: KomgaBookId, password: String): Boolean {
+    suspend fun unlock(bookId: KomgaBookId, password: String, kept: Boolean): Boolean {
         val book = books.get(bookId)
         val library = checkNotNull(localLibraries.find(book.libraryId)) { "Not a book of this device's libraries" }
         if (!withContext(localIoDispatcher) { scanner.opensWith(book, password) }) return false
-        passwords.remember(password)
+        passwords.remember(password, kept)
         announce(book.libraryId, withContext(localIoDispatcher) { scanner.readAnew(library, book) })
         scope.launch { scanAll(ScanKind.UNLOCKED) }
         return true
     }
 
-    /** How many passwords of protected books are remembered. */
+    /** How many passwords of protected books are remembered for the next start. */
     suspend fun rememberedPasswords(): Int {
         passwords.load()
-        return passwords.known.size
+        return passwords.kept.size
     }
 
     /** Protected books ask for their password again: the libraries are looked through for them. */
@@ -707,8 +710,22 @@ class LocalLibraries(
     fun rescan(libraryId: KomgaLibraryId): Job = scope.launch { scanLocked(libraryId, ScanKind.ASKED) }
 
     /** Checks every library (reachable or not) and scans the reachable ones; [atStart]: as the app starts. */
-    fun rescanAll(atStart: Boolean = false): Job =
-        scope.launch { scanAll(if (atStart) ScanKind.START else ScanKind.ASKED) }
+    fun rescanAll(atStart: Boolean = false): Job = scope.launch {
+        val locked = if (atStart) lockAgain() else 0
+        scanAll(if (atStart) ScanKind.START else ScanKind.ASKED)
+        // their password may have been agreed to since
+        if (locked > 0 && passwords.kept.isNotEmpty()) scanAll(ScanKind.UNLOCKED)
+    }
+
+    /** Books whose password was only to last until the app was closed ask for it again. */
+    private suspend fun lockAgain(): Int = try {
+        media.lockAgain()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logger.warn(e) { "Protected books couldn't be locked again" }
+        0
+    }
 
     /**
      * fork (11 Dec): looks for files added, changed, renamed or gone since the last look, without showing that it

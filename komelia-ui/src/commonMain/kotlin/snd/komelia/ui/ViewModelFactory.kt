@@ -430,14 +430,20 @@ class ViewModelFactory(
     }
 
     fun getUnreadableBookViewModel(bookId: KomgaBookId, book: KomeliaBook?) =
-        UnreadableBookViewModel(bookId, book, komgaApi.bookApi, unlock = unlockingOf(bookId))
+        UnreadableBookViewModel(
+            bookId = bookId,
+            known = book,
+            bookApi = komgaApi.bookApi,
+            unlock = unlockingOf(bookId),
+            canRemember = dependencies.appRepositories.secretsRepository.keepsSignIns,
+        )
 
-    private fun unlockingOf(bookId: KomgaBookId): (suspend (String) -> Boolean)? {
+    private fun unlockingOf(bookId: KomgaBookId): (suspend (String, Boolean) -> Boolean)? {
         val offline = dependencies.offlineDependencies ?: return null
         return if (OpenedFiles.isOne(bookId))
-            offline.openedFiles?.let { files -> { password -> files.get().unlock(bookId, password) } }
+            offline.openedFiles?.let { files -> { password, keep -> files.get().unlock(bookId, password, keep) } }
         else
-            offline.localLibraries?.let { libraries -> { password -> libraries.unlock(bookId, password) } }
+            offline.localLibraries?.let { libraries -> { password, keep -> libraries.unlock(bookId, password, keep) } }
     }
 
     /** fork: a file from another app, as a book the readers can open. */

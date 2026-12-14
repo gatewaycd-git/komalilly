@@ -44,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -189,7 +190,8 @@ fun MessagePage(
     buttons: @Composable RowScope.() -> Unit,
 ) {
     var showDetails by remember { mutableStateOf(false) }
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // less the keyboard, which would lie over a field on the page
+    Box(modifier = Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
         Column(
             modifier = Modifier.widthIn(max = 600.dp)
                 .verticalScroll(rememberScrollState())

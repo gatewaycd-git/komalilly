@@ -19,6 +19,9 @@ val KomeliaBook.canBeRead: Boolean
 object LocalBookTrouble {
     const val NEEDS_PASSWORD = "LOCAL_NEEDS_PASSWORD"
     const val IS_A_PART = "LOCAL_IS_A_PART"
+
+    /** No trouble yet: it is open, with a password that is forgotten when the app is closed. */
+    const val OPEN_FOR_NOW = "LOCAL_OPEN_FOR_NOW"
     const val NO_PAGES = "LOCAL_NO_PAGES"
     const val OTHER_PACKING = "LOCAL_OTHER_PACKING"
 

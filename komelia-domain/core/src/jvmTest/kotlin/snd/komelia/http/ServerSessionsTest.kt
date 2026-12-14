@@ -19,8 +19,10 @@ class ServerSessionsTest {
     private fun rememberMe(value: String, path: String = "/", domain: String = "nas.example") =
         Cookie("komga-remember-me", value, path = path, domain = domain)
 
-    private suspend fun signIn(url: String, value: String) =
+    private suspend fun signIn(url: String, value: String, keep: Boolean = true) {
+        sessions.session(url).keep(keep)
         sessions.cookiesOf(url).addCookie(Url("$url/api/v2/users/me"), rememberMe(value))
+    }
 
     @Test
     fun serversOnOneMachineNeverGetEachOthersCookies() = runBlocking {
@@ -63,6 +65,7 @@ class ServerSessionsTest {
         val secure = "https://nas.example:25600"
         sessions.load(secure)
 
+        sessions.session(home).keep(true)
         sessions.cookiesByAddress { home }.addCookie(Url("$home/api/v2/users/me"), rememberMe("home-cookie"))
 
         assertEquals(setOf(home), secrets.cookies.keys)
@@ -77,6 +80,7 @@ class ServerSessionsTest {
     @Test
     fun theKeptSignInIsLoadedAfterARestart() = runBlocking {
         signIn(home, "home-cookie")
+        sessions.session(other).keep(true)
         sessions.session(other).setApiKey("other-key")
 
         val restarted = ServerSessions(secrets)
@@ -84,6 +88,24 @@ class ServerSessionsTest {
         assertEquals(listOf("home-cookie"), restarted.cookiesOf(home).get(Url("$home/api")).map { it.value })
         assertEquals("other-key", restarted.load(other).apiKey)
         assertNull(restarted.load(home).apiKey)
+    }
+
+    @Test
+    fun aSignInNobodyAgreedToKeepLastsUntilTheAppIsClosed() = runBlocking {
+        signIn(home, "kept before")
+        // one that fails takes nothing away: no cookie comes back
+        sessions.session(home).keep(false)
+        assertEquals(setOf(home), secrets.cookies.keys)
+
+        signIn(home, "now", keep = false)
+        sessions.session(other).setApiKey("other-key")
+
+        assertEquals("now", sessions.cookiesOf(home).get(Url("$home/api")).last().value)
+        assertEquals("other-key", sessions.session(other).apiKey)
+        assertEquals(emptyMap<String, String>(), secrets.cookies + secrets.keys)
+        // and the next one can be agreed to again
+        signIn(home, "new")
+        assertEquals(setOf(home), secrets.cookies.keys)
     }
 
     @Test

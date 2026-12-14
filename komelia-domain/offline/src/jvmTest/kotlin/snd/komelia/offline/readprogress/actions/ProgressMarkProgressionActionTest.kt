@@ -36,6 +36,7 @@ class ProgressMarkProgressionActionTest {
     private val userId = KomgaUserId("u1")
 
     private class Media(var media: OfflineMedia) : OfflineMediaRepository {
+        override suspend fun lockAgain() = error("unused")
         override suspend fun save(media: OfflineMedia) = error("unused")
         override suspend fun find(id: KomgaBookId) = media
         override suspend fun findAll(ids: List<KomgaBookId>) = listOf(media)

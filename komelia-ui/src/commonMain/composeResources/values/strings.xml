@@ -1412,6 +1412,7 @@
     <string name="login_apikey">API key</string>
     <string name="login_offline_mode">Offline mode</string>
     <string name="login_login">Sign in</string>
+    <string name="login_signing_in">Signing in…</string>
     <string name="login_cancel">Cancel signing in</string>
     <string name="startup_waiting">Waiting for the server</string>
     <string name="startup_hold_on">Hold on…</string>
@@ -1424,8 +1425,19 @@
     <string name="startup_details_text">No answer from %1$s after %2$d seconds. The app keeps asking until you leave this screen.</string>
     <string name="login_komf_title">Full-featured web client for Komga</string>
     <string name="login_komf_desc">Requires adding this host and port to Komga CORS configuration</string>
-    <string name="login_android_lan_access_dialog">In order to connect to local addresses "nearby devices" permission is required.\nPlease allow this via the following dialog box or change it via system setting</string>
+    <string name="home_network_title">Reaching your home network</string>
+    <string name="home_network_body">Your server seems to be on your home network. Android lets Komalilly reach it only if you allow it to find and connect to nearby devices. Komalilly uses this for nothing but your servers.</string>
+    <string name="home_network_continue">Continue</string>
+    <string name="home_network_not_now">Not now</string>
+    <string name="home_network_refused">Android doesn’t let Komalilly reach your home network. To use a server there, allow “Nearby devices” under Permissions in Android’s settings for Komalilly.</string>
+    <string name="home_network_settings">Open Android’s settings</string>
+    <string name="home_network_allow">Allow home network</string>
+    <string name="home_network_startup">%1$s didn’t answer. If it’s on your home network, Android doesn’t let Komalilly reach it yet.</string>
     <string name="login_unexpected_response">There doesn't seem to be a Komga server at %1$s. Check the address.</string>
+    <string name="login_keep_signed_in">Keep me signed in on this device</string>
+    <string name="login_keep_signed_in_desc">Your password is never saved, only the sign-in your server gives back. Without this, you sign in again each time Komalilly is opened.</string>
+    <string name="login_keep_api_key">Keep this key in this browser</string>
+    <string name="login_not_kept">Sign in to %1$s again: you weren’t kept signed in on this device.</string>
     <string name="login_invalid_credentials">The username or password isn't right.</string>
     <string name="login_cancel_error">Signing in was cancelled</string>
     <string name="login_error">Couldn't sign in: %1$s</string>
@@ -2209,6 +2221,8 @@
     <string name="unreadable_book_password">Password</string>
     <string name="unreadable_book_open">Open</string>
     <string name="unreadable_book_wrong_password">That isn’t this book’s password.</string>
+    <string name="unreadable_book_remember">Remember this password</string>
+    <string name="unreadable_book_password_until_closed">It’s used until Komalilly is closed, and tried on other protected books too.</string>
     <string name="unreadable_book_password_kept">It’s remembered on this device, and tried on other protected books too.</string>
     <string name="unreadable_book_is_a_part">This file is only one part of a comic that was split into several files, so it can’t be opened by itself.</string>
     <string name="unreadable_book_no_pages">There are no pictures in this file.</string>

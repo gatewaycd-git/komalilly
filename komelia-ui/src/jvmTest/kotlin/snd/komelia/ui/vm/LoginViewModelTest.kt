@@ -6,6 +6,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_start
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_not_kept
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -420,6 +421,24 @@ class LoginViewModelTest {
     }
 
     @Test
+    fun `the form says that it is signing in until there is an answer, a bad one too`() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        login.url.value = "https://nobody.there"
+        login.user.value = "ann@example.org"
+        login.password.value = "secret"
+        holdAnswers = gate
+
+        login.loginWithCredentials()
+        assertTrue(login.isSigningIn.value)
+
+        gate.complete(Unit)
+        assertTrue(login.userLoginUnreachable.value)
+        assertFalse(login.isSigningIn.value)
+    }
+
+    @Test
     fun `signing in to a new server asks for its name first, then opens`() = runTest {
         answers["https://komga.home"] = user("ann", "ann@example.org")
         val login = login()
@@ -488,6 +507,20 @@ class LoginViewModelTest {
         assertNull(login.autoLoginError.value, "the form, not the could-not-sign-in page")
         assertEquals("https://komga.home", login.url.value)
         assertEquals("ann@example.org", login.user.value)
+    }
+
+    @Test
+    fun `a sign-in that was not to be kept is asked for again, saying why`() = runTest {
+        usedLast("https://komga.home", "ann@example.org")
+        cookies.clear()
+        refusing += "https://komga.home"
+        val login = login()
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Error>(login.settled())
+        assertEquals(getString(Res.string.login_not_kept, "Cornflower"), login.userLoginError.value)
+        assertFalse(login.keepSignedIn.value, "nothing is agreed to in advance")
     }
 
     @Test

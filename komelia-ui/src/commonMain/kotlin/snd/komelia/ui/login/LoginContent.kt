@@ -80,10 +80,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.no_password_store
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_android_lan_access_dialog
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_network_allow
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_network_startup
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_signed_in
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_signed_in_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_login
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_signing_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_offline_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_hide
@@ -108,7 +112,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_local_lib
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_open_local_libraries
 import snd.komelia.ui.common.components.withTextFieldNavigation
 import snd.komelia.ui.dialogs.ConfirmationDialog
-import snd.komelia.ui.dialogs.permissions.AccessLocalNetworkRequestDialog
+import snd.komelia.ui.common.components.AgreeRow
 import snd.komelia.ui.platform.hasLanPermission
 import kotlin.time.Duration.Companion.seconds
 
@@ -130,6 +134,8 @@ fun LoginContent(
     canGoOfflineAsCurrentUser: Boolean,
     goOfflineAsCurrentUser: () -> Unit,
     autoLoginUnreachable: Boolean = false,
+    userLoginUnreachable: Boolean = false,
+    isSigningIn: Boolean = false,
     allowPlainHttp: Boolean = false,
     onAllowPlainHttpChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
@@ -141,6 +147,8 @@ fun LoginContent(
     otherServers: (@Composable () -> Unit)? = null,
     /** fork: false: a sign-in lasts until the app is closed */
     keepsSignIns: Boolean = true,
+    keepSignedIn: Boolean = false,
+    onKeepSignedInChange: (Boolean) -> Unit = {},
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -173,7 +181,11 @@ fun LoginContent(
                 errorMessage = userLoginError,
                 onLogin = onLogin,
                 allowPlainHttp = allowPlainHttp,
+                serverUnreachable = userLoginUnreachable,
+                isSigningIn = isSigningIn,
                 onAllowPlainHttpChange = onAllowPlainHttpChange,
+                keepSignedIn = keepSignedIn.takeIf { keepsSignIns },
+                onKeepSignedInChange = onKeepSignedInChange,
             )
             if (!keepsSignIns) Text(
                 stringResource(Res.string.no_password_store),
@@ -333,13 +345,22 @@ fun ColumnScope.LoginForm(
     onLogin: () -> Unit,
     allowPlainHttp: Boolean = false,
     onAllowPlainHttpChange: (Boolean) -> Unit = {},
+    serverUnreachable: Boolean = false,
+    isSigningIn: Boolean = false,
+    /** fork: null: there is nowhere to keep it */
+    keepSignedIn: Boolean? = null,
+    onKeepSignedInChange: (Boolean) -> Unit = {},
 ) {
     val hasLanPermission = hasLanPermission()
     var showLanPermissionRequest by remember { mutableStateOf(false) }
+    var lanRefused by remember { mutableStateOf(false) }
     val (first, second, third) = remember { FocusRequester.createRefs() }
     val fieldShape = MaterialTheme.shapes.large
     val login = {
-        if (hasLanPermission) onLogin()
+        // fork: asked only for a server on the home network, as one on the internet doesn't need it; a name that leads
+        // there without looking like it is asked about at the next try, once it couldn't be reached
+        lanRefused = false
+        if (hasLanPermission || !(isOnHomeNetwork(url) || serverUnreachable)) onLogin()
         else showLanPermissionRequest = true
     }
 
@@ -406,7 +427,15 @@ fun ColumnScope.LoginForm(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
     )
 
-    if (errorMessage != null) {
+    if (keepSignedIn != null) AgreeRow(
+        text = stringResource(Res.string.login_keep_signed_in),
+        checked = keepSignedIn,
+        onCheckedChange = onKeepSignedInChange,
+        description = stringResource(Res.string.login_keep_signed_in_desc),
+    )
+
+    if (lanRefused && !hasLanPermission) HomeNetworkRefused()
+    else if (errorMessage != null) {
         Text(
             errorMessage,
             style = MaterialTheme.typography.bodyMedium,
@@ -414,15 +443,25 @@ fun ColumnScope.LoginForm(
         )
     }
 
-    Button(onClick = login, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        Text(stringResource(Res.string.login_login))
+    // fork: says that it is trying: a server that doesn't answer took a quarter of a minute in which nothing showed
+    Button(
+        onClick = login,
+        enabled = !isSigningIn,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) {
+        Text(stringResource(if (isSigningIn) Res.string.login_signing_in else Res.string.login_login))
     }
 
     if (showLanPermissionRequest) {
-        LanAccessRequestDialog {
-            showLanPermissionRequest = false
-            onLogin()
-        }
+        HomeNetworkRequest(
+            onAnswer = { granted ->
+                showLanPermissionRequest = false
+                lanRefused = !granted
+                // one that only may be on the home network is tried all the same
+                if (granted || !isOnHomeNetwork(url)) onLogin()
+            },
+            onDismiss = { showLanPermissionRequest = false },
+        )
     }
 }
 
@@ -440,9 +479,19 @@ fun AutoLoginError(
     serverUnreachable: Boolean = false,
     serverUrl: String = "",
 ) {
-    if (!hasLanPermission()) {
-        LanAccessRequestDialog { onAutoLoginRetry() }
-    }
+    // fork: Android 17 can be what keeps the server away. It was asked at each try, in a dialog without a way out, so
+    // whoever had refused couldn't get to their downloads; now it's one of the things to do on this page
+    val blocked = serverUnreachable && !hasLanPermission()
+    var askingForLan by remember { mutableStateOf(false) }
+    var lanRefused by remember { mutableStateOf(false) }
+    if (askingForLan) HomeNetworkRequest(
+        onAnswer = { granted ->
+            askingForLan = false
+            lanRefused = !granted
+            if (granted) onAutoLoginRetry()
+        },
+        onDismiss = { askingForLan = false },
+    )
     Column(
         modifier = Modifier.widthIn(max = 520.dp).padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -467,6 +516,7 @@ fun AutoLoginError(
         Text(
             when {
                 !serverUnreachable -> autoLoginError
+                blocked -> stringResource(Res.string.home_network_startup, host)
                 canGoOfflineAsCurrentUser -> stringResource(Res.string.login_startup_unreachable_body, host)
                 else -> stringResource(Res.string.login_startup_unreachable_body_no_downloads, host)
             },
@@ -475,6 +525,15 @@ fun AutoLoginError(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
+        if (blocked && lanRefused) {
+            HomeNetworkRefused()
+            Spacer(Modifier.height(10.dp))
+        } else if (blocked) {
+            Button(onClick = { askingForLan = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.home_network_allow))
+            }
+            Spacer(Modifier.height(10.dp))
+        }
 
         // the main action: reading what's on the device; otherwise trying again is the main action
         if (canGoOfflineAsCurrentUser) {
@@ -547,26 +606,5 @@ fun LoginLoadingContent(onCancel: () -> Unit) {
             Spacer(Modifier.height(100.dp))
             Button(onClick = onCancel) { Text(stringResource(Res.string.login_cancel)) }
         }
-    }
-}
-
-@Composable
-private fun LanAccessRequestDialog(onComplete: () -> Unit) {
-    var showLanAccessExplanation by remember { mutableStateOf(true) }
-    var showLanAccessRequest by remember { mutableStateOf(false) }
-    if (showLanAccessExplanation) {
-        ConfirmationDialog(
-            body = stringResource(Res.string.login_android_lan_access_dialog),
-            onDialogConfirm = {
-                showLanAccessExplanation = false
-                showLanAccessRequest = true
-            },
-            buttonCancel = null,
-            onDialogDismiss = {}
-
-        )
-    }
-    if (showLanAccessRequest) {
-        AccessLocalNetworkRequestDialog { onComplete() }
     }
 }

@@ -1,6 +1,6 @@
 # Komalilly privacy policy
 
-Last updated: 2 December 2026
+Last updated: 13 December 2026
 
 Komalilly is a free, open-source reader for comics, manga and books, made by justatheory.me llc ("we"). This policy
 covers the Komalilly apps for Android, Windows and Linux, from any source: Google Play, F-Droid, or a download from
@@ -10,7 +10,8 @@ the project's own pages.
 
 **We receive nothing from you.** There is no Komalilly account, no analytics, no advertising, no tracking and no crash
 reporting. The app never sends anything to us. Everything it knows stays on your device, or goes only to the
-servers and services you choose to use, as described below.
+servers and services you choose to use, as described below. **Sign-ins and the passwords of protected books are kept only if
+you agree to it.**
 
 ## What the app connects to
 
@@ -56,21 +57,45 @@ The pages of an EPUB book cannot reach the internet or run their own code: the r
 
 ## What stays on your device
 
-- Server addresses, the sign-ins the servers give back (cookies and API keys) and your ComicVine key
+- Server addresses and usernames, and your ComicVine key if you enter one
 - Settings, reading progress, downloaded books, and saved copies of covers and pages
+- For files you open from another app: the title, the cover and your place in the book
+- A list of the last 20 faults of the app, in Settings › Advanced › Problems, with their technical text. It is there for
+  you to read, copy or clear; the app sends it nowhere
 - For local libraries: the books stay where they are; the app reads them and keeps its own index on the device
 
-This stays until you log out, remove a server or library, delete downloads, or uninstall the app. On a computer,
-sign-ins are kept in the system's password store, and the app keeps a log of its last run in its own folder, for
-you to look at if something goes wrong; the log is replaced at every start and never sent anywhere.
+### Passwords and sign-ins
+
+**Nothing here is kept unless you agree to it.** The boxes for it are never ticked in advance.
+
+- **The password of a Komga server is never saved.** It is sent to that server once, when you sign in. If you tick
+  "Keep me signed in on this device", the app keeps the sign-in the server gives back (a cookie). If you don't, you are
+  signed out when the app is closed.
+- **The password of a protected book** (CBR, CBZ or PDF) is used until the app is closed. If you tick "Remember this
+  password", it is kept on the device and tried on your other protected books too. You can have all of them forgotten in
+  Settings › Accounts & libraries.
+- **Your ComicVine key** is kept when you save it in Settings, and removed when you remove it there.
+
+On Android these are encrypted (AES-256) with a key in the Android Keystore, which belongs to Komalilly on that device
+and can't be copied from it. On a computer they are in the system's own password store: Windows Credential Manager,
+GNOME Keyring or KWallet. A computer without one keeps them only until the app is closed.
+
+### How long
+
+What stays on your device stays until you sign out, remove a server or library, delete downloads, or uninstall the app. On a computer
+the app also keeps a log of its last run in its own folder, for you to look at if something goes wrong; the log is
+replaced at every start and never sent anywhere.
 
 **Nothing is backed up by the app.** On Android, cloud backup and phone-to-phone transfer take nothing from Komalilly.
 
-If the app crashes, the error is shown on your screen and nowhere else.
+If the app crashes, the error is shown on your screen and added to the list of problems on your device. It goes nowhere
+else.
 
 ## Android permissions
 
-- **Internet and local network:** to reach the servers and services above, including servers on your home network
+- **Internet:** to reach the servers and services above
+- **Local network ("Nearby devices", Android 17 and newer):** to reach a server on your home network. You are asked when
+  you connect to one; everything else works without it
 - **Notifications:** to show the progress of downloads; you can refuse them and downloads still work
 
 Folders and files are reached only through the ones you pick in Android's file picker.

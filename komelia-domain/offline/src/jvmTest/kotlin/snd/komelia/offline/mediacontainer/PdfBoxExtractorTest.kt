@@ -68,8 +68,8 @@ class PdfBoxExtractorTest {
         assertFalse(extractor.opensWith(file, "rose"))
         assertTrue(extractor.opensWith(file, "lily"))
 
-        passwords.remember("lily")
-        passwords.remember("rose")
+        passwords.remember("lily", keep = true)
+        passwords.remember("rose", keep = true)
         assertEquals(2, extractor.pageCount(file))
         assertTrue(extractor.renderPage(file, 1).isNotEmpty())
     }

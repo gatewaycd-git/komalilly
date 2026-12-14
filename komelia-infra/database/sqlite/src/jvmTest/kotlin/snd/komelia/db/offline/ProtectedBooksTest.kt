@@ -70,10 +70,10 @@ class ProtectedBooksTest {
         val (first, second) = added()
         assertEquals(LocalBookTrouble.NEEDS_PASSWORD, media(first).comment)
 
-        assertFalse(local.unlock(first.id, "rose"))
+        assertFalse(local.unlock(first.id, "rose", kept = true))
         assertEquals(KomgaMediaStatus.ERROR, media(first).status)
 
-        assertTrue(local.unlock(first.id, "lily"))
+        assertTrue(local.unlock(first.id, "lily", kept = true))
         assertEquals(KomgaMediaStatus.READY, media(first).status)
         assertEquals(3, media(first).pageCount)
         assertContentEquals("image 10".toByteArray(), env.offline.komgaApi.bookApi.getPage(first.id, 3))
@@ -84,7 +84,7 @@ class ProtectedBooksTest {
     @Test
     fun aBookThatComesLaterOpensByItself() = runBlocking {
         protected("Bone/1.cbr")
-        assertTrue(local.unlock(added().single().id, "lily"))
+        assertTrue(local.unlock(added().single().id, "lily", kept = true))
         protected("Bone/2.cbr")
         local.checkQuietly()
         assertEquals(listOf(KomgaMediaStatus.READY, KomgaMediaStatus.READY), books().map { media(it).status })
@@ -104,12 +104,38 @@ class ProtectedBooksTest {
         val (comic, pdf) = added()
         assertEquals(List(2) { LocalBookTrouble.NEEDS_PASSWORD }, listOf(comic, pdf).map { media(it).comment })
 
-        assertFalse(local.unlock(pdf.id, "rose"))
-        assertTrue(local.unlock(pdf.id, "lily"))
+        assertFalse(local.unlock(pdf.id, "rose", kept = true))
+        assertTrue(local.unlock(pdf.id, "lily", kept = true))
         assertEquals(4, media(pdf).pageCount)
         env.eventually("the CBZ is read too") { media(comic).status == KomgaMediaStatus.READY }
         assertContentEquals("page 2 ".repeat(60).toByteArray(), env.offline.komgaApi.bookApi.getPage(comic.id, 2))
         assertTrue(env.offline.komgaApi.bookApi.getPage(pdf.id, 4).isNotEmpty())
+    }
+
+    /** Each book that opened with it asks again after the next start, also one that was only read along. */
+    @Test
+    fun aPasswordThatIsNotToBeKeptIsAskedForAtTheNextStart() = runBlocking {
+        protected("Bone/1.cbr")
+        protected("Saga/1.cbr")
+        val (first, second) = added()
+        assertTrue(local.unlock(first.id, "lily", kept = false))
+        env.eventually("the other one is read too") { media(second).status == KomgaMediaStatus.READY }
+
+        env.close(keepFiles = true)
+        val restarted = OfflineTestEnvironment(folder = env.folder, komga = env.komga)
+        val now = { book: OfflineBook -> runBlocking { restarted.repositories.mediaRepository.get(book.id) } }
+        try {
+            restarted.eventually("both ask again") {
+                listOf(first, second).all {
+                    now(it).status == KomgaMediaStatus.ERROR && now(it).comment == LocalBookTrouble.NEEDS_PASSWORD
+                }
+            }
+            assertTrue(restarted.offline.localLibraries!!.unlock(first.id, "lily", kept = true))
+            restarted.eventually("both are open") { now(second).status == KomgaMediaStatus.READY }
+            assertEquals(listOf(null, null), listOf(first, second).map { now(it).comment?.ifEmpty { null } })
+        } finally {
+            restarted.close(keepFiles = true)
+        }
     }
 
     @Test
@@ -125,7 +151,7 @@ class ProtectedBooksTest {
             document.save(comics.resolve("Bone/3.pdf"))
         }
         val (comic, plain, pdf) = added()
-        assertTrue(local.unlock(comic.id, "lily"))
+        assertTrue(local.unlock(comic.id, "lily", kept = true))
         env.eventually("the PDF is read too") { media(pdf).status == KomgaMediaStatus.READY }
         assertEquals(1, local.rememberedPasswords())
 
@@ -136,7 +162,7 @@ class ProtectedBooksTest {
         }
         assertEquals(KomgaMediaStatus.READY, media(plain).status)
         assertEquals(listOf(comic.id, plain.id, pdf.id), books().map { it.id })
-        assertTrue(local.unlock(pdf.id, "lily"))
+        assertTrue(local.unlock(pdf.id, "lily", kept = true))
     }
 
     /** An earlier version took a protected CBZ for readable: looking for books again puts that right. */
@@ -156,7 +182,7 @@ class ProtectedBooksTest {
         val file = protected("Bone/1.cbr")
         val book = added().single()
         assertTrue(file.delete())
-        assertFailsWith<IOException> { local.unlock(book.id, "lily") }
+        assertFailsWith<IOException> { local.unlock(book.id, "lily", kept = true) }
         Unit
     }
 }
