@@ -59,7 +59,7 @@ LOOKS = {
                      chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
                      own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
 PARTY_HIGH = party.HIGH + 3    # with its border and the names
-LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega', 'i': 'beholder'}
+LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the beholder
 
 
 def paint(text, colour): return f'{COLOURS[colour]}{text}{OFF}' if colour else text
@@ -372,6 +372,7 @@ class View:
         self.back = self.log_back = 0    # how far up from the newest
         self.only_bad = self.held = self.helping = False
         self.look = None    # one of LOOKS
+        self.called = 0    # how many times i was pressed, with nothing between
         self.within = 'checks'    # the box the arrows go through: checks, tests or todo (Tab)
         self.item = self.test = 0    # where it is in the to-do list, and in the tests
         self.on = None    # the name of that test
@@ -409,6 +410,8 @@ class View:
     def key(self, k):
         """Whether to go on."""
         self.said = ''
+        self.called = self.called + 1 if k == 'i' else 0
+        if self.called == 7: self.look, self.helping = 'beholder', False; return True
         if self.helping: self.helping = False; return k != 'q'
         steps = {'up': 1, 'k': 1, 'down': -1, 'j': -1, 'pageup': 10, 'pagedown': -10}
         if k == 'esc' and self.look: self.look = None; return True
