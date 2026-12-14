@@ -353,6 +353,8 @@ they passed after a fix. `✗` and `?` count what is still open, `✓` every che
 | `[` `]` | the log, up and down |
 | `o` | open the chosen check's picture |
 | `p` | hold the screen still; the run goes on |
+| `a` | CGA mode: black, cyan, magenta and white, as on a PC of 1981; again: back |
+| `P` (capital) | PC-98 BIOS mode: its eight colours; again: back |
 | `?`, `q` | help; quit, the run goes on |
 
 The viewer only reads, so it can be closed and started again at any time and shows the whole run again. When the run

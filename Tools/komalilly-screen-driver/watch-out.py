@@ -27,9 +27,30 @@ MEANS = {'PASS': 'As it should be.', 'FAIL': 'The app did wrong: ', 'STUCK': "Th
 ENDS = {'PASSED': ('green', 'everything passed'), 'FAILED': ('red', 'something failed'), 'STUCK': ('orange', "didn't get to the end")}
 ANSI = re.compile(r'\033\[[0-9;]*m')
 
+# other looks, on a key: the colours that the computer had, and no others
+def ink(colour, paper='000000'): return '\033[0;38;2;%d;%d;%d;48;2;%d;%d;%dm' % tuple(bytes.fromhex(colour + paper))
+
+
+def look(plain, **colours): return {OFF: ink(plain), **{COLOURS[name.replace('_', ' ')]: code for name, code in colours.items()}}
+
+
+CYAN, MAGENTA, WHITE = '55ffff', 'ff55ff', 'ffffff'
+LOOKS = {
+    # a PC of 1981 with a CGA card: black, cyan, magenta and white
+    'cga': look(WHITE, green=ink(CYAN), grey=ink(CYAN), red=ink(MAGENTA), orange=ink(WHITE), yellow=ink(WHITE), blue=ink(WHITE), bold=ink(WHITE),
+                chosen=ink('000000', CYAN), heads=ink('000000', MAGENTA),
+                own_1=ink(CYAN), own_2=ink(MAGENTA), own_3=ink(WHITE), own_4=ink(CYAN), own_5=ink(MAGENTA), own_6=ink(WHITE)),
+    # the BIOS of a PC-98: eight colours, each of red, green and blue on or off, and what is chosen the other way round
+    'pc98': look('ffffff', green=ink('00ff00'), grey=ink('00ffff'), red=ink('ff0000'), orange=ink('ff00ff'), yellow=ink('ffff00'), blue=ink('00ffff'),
+                 bold=ink('ffff00'), chosen=ink('000000', 'ffffff'), heads=ink('ffffff', '0000ff'),
+                 own_1=ink('00ffff'), own_2=ink('ffff00'), own_3=ink('00ff00'), own_4=ink('ff00ff'), own_5=ink('ffffff'), own_6=ink('00ffff'))}
+
 
 def paint(text, colour): return f'{COLOURS[colour]}{text}{OFF}' if colour else text
 def length(text): return len(ANSI.sub('', text))
+
+
+def in_look(row, colours): return colours[OFF] + ANSI.sub(lambda m: colours.get(m[0], colours[OFF]), row)
 
 
 def fit(text, wide):
@@ -300,7 +321,7 @@ def meter(share, wide, *parts, again=0):
 HELP = [('1 2 3 4 5', 'show or hide a box: tests, checks, the chosen check, the log, what to do'), ('← →  h l', 'the device: one, or all of them; the log goes with it'),
         ('↑ ↓  k j', 'the check, or what Tab chose; the newest is followed again at the bottom'), ('PgUp PgDn', 'ten at a time'),
         ('Tab', '↑ ↓ go through the tests, then the to-do list (with why beside it), then the checks again'), ('g G  Home End', 'the first; the newest'), ('f', "only what didn't pass, or everything"), ('[ ]', 'the log, up and down'),
-        ('o  Enter', "the chosen check's picture"), ('p  Space', 'hold the screen still; the run goes on'), ('? ', 'this help'), ('q  Esc', 'quit; the run goes on')]
+        ('o  Enter', "the chosen check's picture"), ('p  Space', 'hold the screen still; the run goes on'), ('a  P', 'CGA mode; PC-98 BIOS mode; again: back'), ('? ', 'this help'), ('q  Esc', 'quit; the run goes on')]
 
 
 class View:
@@ -312,6 +333,7 @@ class View:
         self.device = 0    # 0: all of them
         self.back = self.log_back = 0    # how far up from the newest
         self.only_bad = self.held = self.helping = False
+        self.look = None    # one of LOOKS
         self.within = 'checks'    # the box the arrows go through: checks, tests or todo (Tab)
         self.item = self.test = 0    # where it is in the to-do list, and in the tests
         self.on = None    # the name of that test
@@ -378,6 +400,10 @@ class View:
         elif k == 'f': self.only_bad, self.back = not self.only_bad, 0
         elif k in ('p', ' '): self.held = not self.held
         elif k == '?': self.helping = True
+        elif k == 'a': self.look = None if self.look == 'cga' else 'cga'
+        elif k == 'P':
+            self.look = None if self.look == 'pc98' else 'pc98'
+            if self.look: self.said = 'MEMORY 640KB + 14336KB OK'
         elif k in ('o', 'enter'): self.open()
         return True
 
@@ -588,7 +614,7 @@ class Keys:
         return self
 
     def __exit__(self, *_):
-        print('\033[?7h\033[?25h\033[?1049l', end='', flush=True)
+        print(OFF + '\033[?7h\033[?25h\033[?1049l', end='', flush=True)
         if os.name == 'nt':
             import ctypes
             if self.before.value: ctypes.windll.kernel32.SetConsoleMode(self.console, self.before.value | 0x80)
@@ -612,11 +638,11 @@ class Keys:
             k = os.read(sys.stdin.fileno(), 8).decode('utf8', 'ignore')
             if k.startswith('\033') and len(k) > 1:
                 return {'A': 'up', 'B': 'down', 'C': 'right', 'D': 'left', 'H': 'home', 'F': 'end', '5~': 'pageup', '6~': 'pagedown'}.get(k[2:])
-        return {'\r': 'enter', '\n': 'enter', '\t': 'tab', '\033': 'esc', '\x03': 'q'}.get(k, k if k == 'G' else k.lower())
+        return {'\r': 'enter', '\n': 'enter', '\t': 'tab', '\033': 'esc', '\x03': 'q'}.get(k, k if k in ('G', 'P') else k.lower())
 
 
 def full_screen(run):
-    view, before, size = View(run), None, None
+    view, before, size, look_before = View(run), None, None, None
     with Keys() as keys:
         while True:
             wide, high = shutil.get_terminal_size()
@@ -625,7 +651,9 @@ def full_screen(run):
                 now = view.draw(wide, high)
             except Exception as e:    # files change while they are read: the next look is as good as new
                 now = [fit(f' {type(e).__name__}: {e}; trying again', wide)]
-            if before is None or size != (wide, high): print('\033[2J', end='')
+            if view.look: now = [in_look(row, LOOKS[view.look]) for row in now]
+            if before is None or size != (wide, high) or look_before != view.look: print(LOOKS.get(view.look, {}).get(OFF, OFF) + '\033[2J', end='')
+            look_before = view.look
             # every row fills its line: clearing the rest of it after the last column would take the border with it
             if now != before: print(''.join(f'\033[{i};1H{x}' for i, x in enumerate(now, 1)), end='', flush=True)
             size = wide, high
