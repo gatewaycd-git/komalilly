@@ -321,7 +321,7 @@ def meter(share, wide, *parts, again=0):
 HELP = [('1 2 3 4 5', 'show or hide a box: tests, checks, the chosen check, the log, what to do'), ('← →  h l', 'the device: one, or all of them; the log goes with it'),
         ('↑ ↓  k j', 'the check, or what Tab chose; the newest is followed again at the bottom'), ('PgUp PgDn', 'ten at a time'),
         ('Tab', '↑ ↓ go through the tests, then the to-do list (with why beside it), then the checks again'), ('g G  Home End', 'the first; the newest'), ('f', "only what didn't pass, or everything"), ('[ ]', 'the log, up and down'),
-        ('o  Enter', "the chosen check's picture"), ('p  Space', 'hold the screen still; the run goes on'), ('a  P', 'CGA mode; PC-98 BIOS mode; again: back'), ('? ', 'this help'), ('q  Esc', 'quit; the run goes on')]
+        ('o  Enter', "the chosen check's picture"), ('p  Space', 'hold the screen still; the run goes on'), ('? ', 'this help'), ('q  Esc', 'quit; the run goes on')]
 
 
 class View:
@@ -373,6 +373,7 @@ class View:
         self.said = ''
         if self.helping: self.helping = False; return k != 'q'
         steps = {'up': 1, 'k': 1, 'down': -1, 'j': -1, 'pageup': 10, 'pagedown': -10}
+        if k == 'esc' and self.look: self.look = None; return True
         if k in ('q', 'esc'): return False
         if k in self.BOXES:
             self.boxes ^= {self.BOXES[k]}
@@ -586,8 +587,10 @@ class View:
     def foot(self, wide):
         keys = [('1-5', 'Boxes'), ('←→', 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),
                 ('o', 'Picture'), ('p', 'Go on' if self.held else 'Hold'), ('?', 'Help'), ('q', 'Quit')]
-        if self.said: return paint(fit(' ' + self.said, wide), 'chosen')
-        return fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide)
+        out = paint(' ESC to exit ', 'bold') if self.look else ''    # the look, not the viewer
+        wide -= length(out)
+        if self.said: return paint(fit(' ' + self.said, wide), 'chosen') + out
+        return fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide) + out
 
 
 # --- the terminal
