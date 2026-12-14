@@ -13,7 +13,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-from driver import remedies
+from driver import beholder, remedies
 
 HERE = Path(__file__).resolve().parent
 OFF = '\033[0m'
@@ -502,6 +502,8 @@ class View:
     def column(self, names, wide, high):
         """Boxes above each other. Tests and the chosen check take what they need, the lists the rest."""
         need = {'tests': min(len(self.run.tests) + 3, max(12, high - 8)), 'check': 9}
+        if self.look == 'beholder' and high - sum(need[n] for n in names if n in need and n != 'check') >= beholder.TALL + 2 + 5 * len([n for n in names if n not in need]):
+            need['check'] = beholder.TALL + 2
         fixed = {n: need[n] for n in names if n in need}
         grows = [n for n in names if n not in need]
         while fixed and high - sum(fixed.values()) < 5 * len(grows): fixed.pop(next(iter(fixed))); names = [n for n in names if n in fixed or n in grows]
@@ -553,6 +555,7 @@ class View:
         return box('²checks' + (' · not passed' if self.only_bad else '') + (f' · {self.chosen()}' if self.chosen() else ''), rows, wide, high, paint(where, 'grey'))
 
     def box_check(self, wide, high):
+        if self.look == 'beholder': return self.box_beholder(wide, high)
         c, inner = self.selected(), wide - 4
         if not c: return box('³check', [], wide, high)
         colour, mark = MARKS[c['result']]
@@ -561,6 +564,11 @@ class View:
         picture = paint('o', 'bold') + paint(' picture: ' + Path(c['picture'] or 'none').name, 'grey')
         why = textwrap.wrap(MEANS[c['result']] + c['why'], inner)
         return box('³check', rows + why[:max(1, high - 3 - len(rows))] + [picture], wide, high, paint(c['result'], colour))
+
+    def box_beholder(self, wide, high):
+        rows = beholder.picture(int(time.time() * 5), high - 2)
+        left = ' ' * max(0, (wide - 4 - len(rows[0])) // 2)
+        return box('³beholder', [left + ''.join(paint(c, colour) for c, colour in row) for row in rows], wide, high)
 
     def box_todo(self, wide, high):
         """One line for each thing to do; run.py ticks them off as their checks pass."""
@@ -664,13 +672,16 @@ def full_screen(run):
             except Exception as e:    # files change while they are read: the next look is as good as new
                 now = [fit(f' {type(e).__name__}: {e}; trying again', wide)]
             if view.look: now = [in_look(row, LOOKS[view.look]) for row in now]
-            if before is None or size != (wide, high) or look_before != view.look: print(LOOKS.get(view.look, {}).get(OFF, OFF) + '\033[2J', end='')
+            if before is None or len(now) != len(before) or size != (wide, high) or look_before != view.look:
+                before = None
+                print(LOOKS.get(view.look, {}).get(OFF, OFF) + '\033[2J', end='')
             look_before = view.look
             # every row fills its line: clearing the rest of it after the last column would take the border with it
-            if now != before: print(''.join(f'\033[{i};1H{x}' for i, x in enumerate(now, 1)), end='', flush=True)
+            # only the rows that are new: otherwise the whole screen is written each time something in it moves
+            if now != before: print(''.join(f'\033[{i};1H{x}' for i, x in enumerate(now, 1) if not before or i > len(before) or x != before[i - 1]), end='', flush=True)
             size = wide, high
             before = now
-            k = keys.pressed(.3)
+            k = keys.pressed(.15 if view.look == 'beholder' else .3)
             try:
                 if k and not view.key(k): return
             except Exception as e: view.said = f'that key did nothing: {type(e).__name__}: {e}'
