@@ -58,6 +58,8 @@ LOOKS = {
     'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', bold='f0b848',
                      chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
                      own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
+JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'pc98': 'MEMORY 640KB + 14336KB OK', 'ega': 'Insert disk 2 of 5 into drive A: and press any key',
+         'beholder': "You can't rest here, there are monsters nearby!"}
 PARTY_HIGH = party.HIGH + 3    # with its border and the names
 LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the beholder
 
@@ -651,8 +653,11 @@ class View:
     def foot(self, wide):
         keys = [('1-5', 'Boxes'), ('←→', 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),
                 ('o', 'Picture'), ('p', 'Go on' if self.held else 'Hold'), ('?', 'Help'), ('q', 'Quit')]
+        if self.look:    # Esc leaves the look, not the viewer; the other keys work too
+            out = paint(' ESC to exit ', 'bold')
+            said = fit(f' {self.said or JOKES[self.look]} ', min(wide - length(out), length(self.said or JOKES[self.look]) + 2))
+            return out + ' ' * (wide - length(out) - length(said)) + (paint(said, 'chosen') if self.said else said)
         if self.said: return paint(fit(' ' + self.said, wide), 'chosen')
-        if self.look: return fit(paint(' ESC to exit', 'bold'), wide)    # the look, not the viewer; the other keys work too
         return fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide)
 
 
