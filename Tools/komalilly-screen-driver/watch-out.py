@@ -663,7 +663,7 @@ class View:
     def bar(self, wide):
         """The foot in one of the other looks, with its shadow below. Esc leaves the look, not the viewer; the other keys work too."""
         paper, text, bold, shadow, around = BARS[self.look]
-        out, said = ' ESC to RUN! ' if self.look == 'beholder' else ' ESC to exit ', self.said or JOKES[self.look]
+        out, said = ' ESC to FLEE! ' if self.look == 'beholder' else ' ESC to exit ', self.said or JOKES[self.look]
         if not self.said:
             if self.look == 'pc98' and time.time() % 1.6 < .5: text = '505050'    # it flickers a little
             if self.look == 'ega': said += ' ' + '_ '[int(time.time() * 2) % 2]    # the cursor waits
