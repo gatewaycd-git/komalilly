@@ -402,9 +402,7 @@ class View:
         elif k in ('p', ' '): self.held = not self.held
         elif k == '?': self.helping = True
         elif k == 'a': self.look = None if self.look == 'cga' else 'cga'
-        elif k == 'P':
-            self.look = None if self.look == 'pc98' else 'pc98'
-            if self.look: self.said = 'MEMORY 640KB + 14336KB OK'
+        elif k == 'P': self.look = None if self.look == 'pc98' else 'pc98'
         elif k in ('o', 'enter'): self.open()
         return True
 
@@ -587,10 +585,9 @@ class View:
     def foot(self, wide):
         keys = [('1-5', 'Boxes'), ('←→', 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),
                 ('o', 'Picture'), ('p', 'Go on' if self.held else 'Hold'), ('?', 'Help'), ('q', 'Quit')]
-        out = paint(' ESC to exit ', 'bold') if self.look else ''    # the look, not the viewer
-        wide -= length(out)
-        if self.said: return paint(fit(' ' + self.said, wide), 'chosen') + out
-        return fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide) + out
+        if self.said: return paint(fit(' ' + self.said, wide), 'chosen')
+        if self.look: return fit(paint(' ESC to exit', 'bold'), wide)    # the look, not the viewer; the other keys work too
+        return fit(''.join(f"{paint(k, 'bold')}{paint(f' {w} ', 'chosen')} " for k, w in keys), wide)
 
 
 # --- the terminal
