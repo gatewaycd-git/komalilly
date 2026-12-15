@@ -88,9 +88,12 @@ def wrap(text, wide):
     return [x.replace('\0', '') for x in textwrap.wrap(''.join(c + '\0' * (places(c) - 1) for c in text.replace('\0', '')), max(2, wide))]
 
 
-def in_blocks(row):
-    """(the colour of the upper block, of the lower one) for each character, as text."""
-    return ''.join(ink(upper or STONE, lower or STONE) + '▀' if upper or lower else OFF + ' ' for upper, lower in row) + OFF
+def in_blocks(row, over=None):
+    """(the colour of the upper block, of the lower one) for each character, as text. over: {column: a character} written
+    over it, in green: the -1s of a fight."""
+    over = over or {}
+    return ''.join(ink('8cf06c', lower or upper or STONE) + over[i] if i in over else ink(upper or STONE, lower or STONE) + '▀' if upper or lower
+                   else OFF + ' ' for i, (upper, lower) in enumerate(row)) + OFF
 
 
 def in_look(row, colours): return colours[OFF] + ANSI.sub(lambda m: colours.get(m[0], m[0] if m[0].startswith(INK) else colours[OFF]), row)
@@ -391,6 +394,7 @@ class View:
         self.item = self.test = 0    # where it is in the to-do list, and in the tests
         self.on = None    # the name of that test
         self.said, self.seen = '', 0
+        self.fight = beholder.Fight()    # Space in the beholder's look
 
     def follow(self):
         """The test that was chosen stays so when others come or go; when it went itself, the one in its place."""
@@ -454,6 +458,7 @@ class View:
         elif k == '[': self.log_back += 5
         elif k == ']': self.log_back = max(0, self.log_back - 5)
         elif k == 'f': self.only_bad, self.back = not self.only_bad, 0
+        elif k == ' ' and self.look == 'beholder': self.fight.hit()    # p still holds the screen
         elif k in ('p', ' '): self.held = not self.held
         elif k == '?': self.helping = True
         elif k == 'W' and self.look in ('cga', 'cga2'): self.look = 'cga2' if self.look == 'cga' else 'cga'    # the card's other palette
@@ -619,18 +624,30 @@ class View:
         return box('³check', rows + why[:max(1, high - 3 - len(rows))] + [picture], wide, high, paint(c['result'], colour))
 
     def box_beholder(self, wide, high):
-        rows = beholder.picture(int(time.time() * 5), wide - 4, high - 2) if high > 2 else []
-        return box('³beholder', [in_blocks(row) for row in rows], wide, high)
+        now, fight = time.time(), self.fight
+        fight.update(now)
+        rows = beholder.picture(int(now * 5), wide - 4, high - 2, fight.dying(now), fight.scale(now)) if high > 2 else []
+        over = {}    # each -1 where it fell, rising a little as it fades
+        for across, down, when in fight.marks:
+            j = int(down * len(rows) - (now - when) / beholder.MARK * 2)
+            i = int(across * (wide - 6))
+            if 0 <= j < len(rows): over.setdefault(j, {}).update({i: '-', i + 1: '1'})
+        return box('³beholder', [in_blocks(row, over.get(j)) for j, row in enumerate(rows)], wide, high)
 
     def box_party(self, wide, high):
         """The four heads beside each other, with their names; as many as there is room for."""
         each = (wide - 4) // len(party.HEADS)
         names = [name for name in party.HEADS][:max(1, (wide - 4) // max(each, party.WIDE))]
         each, before = max(each, party.WIDE), (max(each, party.WIDE) - party.WIDE) // 2
-        heads = [party.head(name, int(time.time() * 5)) for name in names]
+        glad = self.fight.cheering(time.time())
+        heads = [party.head(name, int(time.time() * 5), glad is not None) for name in names]
         blank = lambda n: [(None, None)] * n
         rows = [in_blocks([x for head in heads for x in (*blank(before), *head[j], *blank(each - before - party.WIDE))]) for j in range(party.HIGH)]
-        return box('⁴party', [''] * ((high - PARTY_HIGH) // 2) + rows + [paint(''.join(f'{name:^{each}}' for name in names), 'bold')], wide, high)
+        gained = paint(''.join(f"{'+10 EXP':^{each}}" for _ in names), 'green') if glad is not None and glad < 2.5 else ''
+        room = (high - PARTY_HIGH) // 2    # the lines above the heads
+        rises = 1 if glad is not None and glad > 1.2 and room > 1 else 0    # it floats up a line
+        lines = [''] * (room - 1 - rises) + [gained] + [''] * rises if room else []
+        return box('⁴party', lines + rows + [paint(''.join(f'{name:^{each}}' for name in names), 'bold')], wide, high)
 
     def box_todo(self, wide, high):
         """One line for each thing to do; run.py ticks them off as their checks pass."""

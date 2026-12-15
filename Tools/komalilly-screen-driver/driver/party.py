@@ -117,9 +117,14 @@ def mood(name, tick):
         at -= long
 
 
-def head(name, tick):
-    """Its rows of characters at a moment, each (colour of its upper block, of its lower block); None where there is nothing."""
-    face, move, since = mood(name, tick)
+# How each looks when a beholder is beaten
+HAPPY = {'Paladin': 'firm', 'Cleric': 'kind', 'Mage': 'knows', 'Rogue': 'soft'}
+
+
+def head(name, tick, happy=False):
+    """Its rows of characters at a moment, each (colour of its upper block, of its lower block); None where there is nothing.
+    happy: a beholder was just beaten, and everyone hops."""
+    face, move, since = (HAPPY[name], 'hops', tick + list(HEADS).index(name)) if happy else mood(name, tick)
     number = list(HEADS).index(name)
     changed = (FLUTTERS.get(name, {}) if (tick + number) // 3 % 2 else {}) | FACES[name].get(face, {})
     if face == 'mumbles' and since % 4 < 2: changed = {j: row for j, row in changed.items() if j < 2}    # its mouth goes

@@ -2,6 +2,8 @@
 """The beholder that idles in watch-out.py, in blocks: it hovers, looks around, blinks, and moves its eyestalks and its
 little tentacles, which have eyes too. Each character is two blocks above each other."""
 import math
+import random
+import time
 
 TALL, WIDE = 35, 46    # all of it, in the measures that are used here: its body is 24 wide and 18 high
 SKIN = ('f0b890', 'd89070', 'b86c50', '904838', '642c28')    # from the light to the shadow
@@ -24,13 +26,18 @@ def lids(tick):
     return {0: .5, 1: 0, 2: .5}.get(k, 1)
 
 
-def picture(tick, wide, high):
+def picture(tick, wide, high, dying=0.0, scale=1.0):
     """Rows of characters at a moment, as large as fits into wide x high, each (colour of its upper block, of its lower
-    block); None where there is nothing. tick goes up by one about five times a second."""
+    block); None where there is nothing. tick goes up by one about five times a second. dying: how far it is through
+    its death, 0 to 1; scale: how large it is while it boops in."""
     rows = high * 2
-    size = min(rows / TALL, wide / WIDE)    # blocks for each of the measures below
+    size = min(rows / TALL, wide / WIDE) * scale    # blocks for each of the measures below
     blocks = [[None] * wide for _ in range(rows)]
+    if size <= .02: return [list(zip(blocks[j], blocks[j + 1])) for j in range(0, rows - 1, 2)]
     middle, centre = wide / 2, rows / 2 + (1.9 + .8 * math.sin(tick * .2)) * size    # it hovers
+    if dying:
+        middle += math.sin(dying * 90) * size * (1 - dying)    # it shudders
+        centre += max(0, dying - .35) / .65 * rows * .3    # and sinks
 
     def dot(x, y, across, colour):
         """A round spot, one block at least."""
@@ -67,7 +74,7 @@ def picture(tick, wide, high):
         root = x * .5
         limb([(root + (x - root) * (i / 39) ** (1 + bend), -7 + (y + 7) * i / 39) for i in range(40)], n, 2.2)
 
-    opened, at, chew = lids(tick), gaze(tick), 2 + .35 * math.sin(tick * .11)
+    opened, at, chew = (0 if dying else lids(tick)), gaze(tick), (.6 if dying else 2 + .35 * math.sin(tick * .11))
     for j in range(rows):
         for i in range(wide):
             x, y = (i + .5 - middle) / size, (j + .5 - centre) / size
@@ -89,4 +96,59 @@ def picture(tick, wide, high):
                     upper, lower = y - line + half, line + half - y
                     colour = TOOTH if upper < 2 * abs(x % 2 - 1) or lower < 1.7 * (1 - abs(x % 2 - 1)) else MOUTH
             blocks[j][i] = colour
-    return [list(zip(blocks[j], blocks[j + 1])) for j in range(0, rows, 2)]
+    if dying: blocks = dies(blocks, dying)
+    return [list(zip(blocks[j], blocks[j + 1])) for j in range(0, rows - 1, 2)]
+
+
+def mix(colour, other, part):
+    a, b = bytes.fromhex(colour), bytes.fromhex(other)
+    return bytes(round(x + (y - x) * part) for x, y in zip(a, b)).hex()
+
+
+def dies(blocks, dying):
+    """First it flashes red with each blow it took, then it greys and crumbles away, block by block."""
+    crumbled = max(0, dying - .35) / .65
+    flash = dying < .35 and int(dying * 24) % 2
+    out = []
+    for j, row in enumerate(blocks):
+        out.append([None if c is None or (j * 7919 + i * 104729) % 997 / 997 < crumbled
+                    else mix(c, 'ff3020', .55) if flash else mix(c, '4a4038', crumbled * .8) for i, c in enumerate(row)])
+    return out
+
+
+LIFE = 25    # blows it takes
+DIES, CHEERS, BOOPS, MARK = 2.4, 4.0, .8, 1.2    # seconds: its death, the party's joy, the next one booping in, a -1
+
+
+class Fight:
+    """Space in the beholder's look: each blow a -1 somewhere around it; after LIFE of them it dies, the party gets
+    10 EXP each and is glad for a while, and the next one boops in."""
+
+    def __init__(self):
+        self.hits, self.marks, self.died, self.born = 0, [], None, None
+
+    def hit(self, now=None):
+        now = now or time.time()
+        if self.died is not None: return    # it is dying, or already gone
+        self.hits += 1
+        self.marks.append((random.uniform(.1, .82), random.uniform(.15, .8), now))    # across, down, when
+        if self.hits >= LIFE: self.died = now
+
+    def update(self, now):
+        self.marks = [m for m in self.marks if now - m[2] < MARK]
+        if self.died is not None and now - self.died > DIES + CHEERS: self.hits, self.died, self.born = 0, None, now
+
+    def dying(self, now):
+        """0 while it lives; then up to 1 as it dies, and 1 while it is gone."""
+        return 0.0 if self.died is None else min(1.0, (now - self.died) / DIES)
+
+    def cheering(self, now):
+        """How long the party has been glad, in seconds; None while it isn't."""
+        return None if self.died is None or now - self.died < DIES * .6 else now - self.died - DIES * .6
+
+    def scale(self, now):
+        """How large it is: from nothing, a little too large, then as it is."""
+        if self.died is not None and now - self.died >= DIES: return 0.0
+        if self.born is None or now - self.born >= BOOPS: return 1.0
+        t = (now - self.born) / BOOPS - 1
+        return 1 + 2.7 * t ** 3 + 1.7 * t ** 2    # an ease that overshoots, then settles
