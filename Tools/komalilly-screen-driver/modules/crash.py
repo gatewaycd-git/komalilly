@@ -13,13 +13,22 @@ def crash_app(d, _=True):
     any other after it is."""
     d.meant_to_run = False
     with d.crash_wanted():
+        pid = d.sh(f'pidof {d.pkg}').strip()
         d.sh(f'am crash {d.pkg}')
         came = False
         for _ in range(20):
             came = bool(d.crashes())
             if came: break
             time.sleep(0.5)
-        time.sleep(1)    # what else the log has to say of it
+        # what else the log has to say of it, until it says nothing new for 1 s (longer and a notice after the restart is gone before it is looked for). A slow device writes it later than it is
+        # first found, and the log listened to as it comes hears it later still: heard after it was forgotten, it
+        # would count as a crash of its own (Android 10)
+        said, quiet_since, end = len(d.crashes()), time.time(), time.time() + 15
+        while came and time.time() < end and (time.time() - quiet_since < 1 or (d.ear and not d.ear.crashed)):
+            time.sleep(0.5)
+            now = len(d.crashes())
+            if now != said: said, quiet_since = now, time.time()
+        print(f'    · crashed: process {pid or "?"}; the log said so {said} times', flush=True)
     if not came: d.stop('the app could not be made to crash')
     d.meant_to_run = True
     # kept in a file: the device's object is made anew after a stuck test or a restart, and this module is reloaded
