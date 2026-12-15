@@ -32,3 +32,5 @@ steps:
   - settings page: Accounts & libraries
   - see: ~Connected
     check: signed in
+afterwards:
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

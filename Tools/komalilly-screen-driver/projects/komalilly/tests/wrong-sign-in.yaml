@@ -29,3 +29,5 @@ steps:
     password: ${KOMGA_PASSWORD}
   - see: [Home, Browse, Settings]
     check: the right ones are taken after that
+afterwards:
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

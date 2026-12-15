@@ -7,3 +7,5 @@ steps:
   - run: parts/signed-in.yaml
   - see: [Home, Browse, Settings]
     check: signs in and opens Home
+afterwards:
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early
