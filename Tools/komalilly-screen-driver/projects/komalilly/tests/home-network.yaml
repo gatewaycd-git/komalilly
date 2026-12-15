@@ -5,6 +5,8 @@ values:
   host: ${KOMGA_HOST:-127.0.0.1:25600}
 steps:
   - fresh start
+  - wait for: Connect to a server    # the app shows "Waiting for the server" a moment first
+    within: 30
   - tap: Connect to a server
     then: Sign in to Komga
   - send sign-in form: 192.168.255.254:9    # nobody is there
@@ -29,6 +31,7 @@ steps:
   - back
   - wait for: Connect to a server
     check: and the app is not held up by it
-  - sign in: ${host}    # the tests after this one start signed in
+afterwards:
+  - sign in: ${host}    # the tests after this one start signed in, also when this one stopped early
     user: ${KOMGA_USER}
     password: ${KOMGA_PASSWORD}
