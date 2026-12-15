@@ -1,0 +1,95 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A book only opened comes first in Keep reading, in every reader
+values:
+  folder: /sdcard/KomalillyOpened    # the test's own: no server, and nothing else on the device is touched
+  library: ${folder}/Opened Books
+steps:
+  # series of their own names: those of the other tests' libraries could be on the device too
+  - shell: rm -rf ${folder}; mkdir -p "${library}"
+  - push: comics/Changed Files/Beta
+    to: ${library}/
+  - push: comics/pdfs/Papers
+    to: ${library}/
+  - push: comics/epubs/Novels
+    to: ${library}/
+  - shell: cd "${library}" && mv Beta "Opened Comics" && mv Papers "Opened Papers" && mv Novels "Opened Novels"
+  - start point
+  - remove local library: Opened Books    # left by a run that was cut off: with it, the places it kept
+  - add local library: KomalillyOpened/Opened Books
+
+  # a comic not begun: opened and left at once, no page turned
+  - open series: Opened Comics
+  - read: Beta 01
+  - page:
+  - leave reader
+  - first in row: Beta 01
+    check: a comic only opened comes first
+  - picture: comic-first
+
+  - open series: Opened Papers
+  - read: Papers 01
+  - page is: 1 / 4
+  - leave reader
+  - first in row: Papers 01
+    check: a PDF only opened comes first
+
+  - settings page: Reading
+  - tap: Komga EPUB reader
+  - open series: Opened Novels
+  - read: Novels 01
+  - wait for: ~Novel 1, chapter 1
+    within: 30
+  - leave reader
+  - first in row: Novels 01
+    check: "an EPUB only opened in Komga's reader comes first"
+
+  - settings page: Reading
+  - tap: ッツ Ebook Reader
+  - open series: Opened Novels
+  - read: Novels 02
+  - wait for: ~Novel 2, chapter 1
+    within: 30
+  - leave reader
+  - first in row: Novels 02
+    check: "an EPUB only opened in the ッツ reader comes first"
+
+  # a book being read, opened again: first again, at the time of opening
+  - open series: Opened Comics
+  - read: Beta 01
+  - page is: 1 / 16
+    check: it opens where it was
+  - leave reader
+  - first in row: Beta 01
+    check: a book being read comes first again when only opened
+
+  # a finished book stays finished
+  - open series: Opened Comics
+  - tap: Beta 03
+    then: More
+  - tap: More
+    then: Mark as read
+  - tap: Mark as read
+  - see: ~Read · last
+  - read again
+  - page:
+  - leave reader
+  - see: ~Read · last
+    check: a finished book only opened still counts as read
+  - not first in row: Beta 03
+    check: and doesn't come back into Keep reading
+
+  # read incognito: nothing is saved
+  - open series: Opened Comics
+  - tap: Beta 02
+    then: More ways to read
+  - read without recording
+  - page:
+  - leave reader
+  - not first in row: Beta 02
+    check: a book opened with Read incognito doesn't come first
+  - picture: incognito
+afterwards:
+  - settings page: Reading
+  - tap: ッツ Ebook Reader    # the one the app comes with
+  - remove local library: Opened Books
+  - shell: rm -rf ${folder}

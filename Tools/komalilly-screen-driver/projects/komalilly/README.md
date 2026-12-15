@@ -53,6 +53,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `every-page` | every main page and every page in Settings opens, without a raw error on it |
 | `kept-settings` | settings, the look and the sign-in are kept after the app was ended |
 | `reader-back` | Back closes the reader's controls first, then leaves the book |
+| `opened-first` | a book only opened, in each reader (comic, PDF, both for EPUB), comes first in Keep reading; a finished one stays finished, one read incognito doesn't come first |
 | `next-book` | reading on past the last page opens the next book, and the one before counts as read |
 | `image-formats` | a comic with a JPEG, PNG, GIF, WebP, BMP and AVIF page: each is shown in its own colour |
 | `marked-read` | a book is marked as read, and as unread again |
@@ -80,7 +81,7 @@ The lists say what to run after which change. Each can be given further tests wh
 
 ## Its own steps
 
-They are in `modules`, one file for each part of the app: `accounts`, `libraries`, `downloads`, `downloading`, `reader`, `bud`, and
+They are in `modules`, one file for each part of the app: `accounts`, `libraries`, `downloads`, `downloading`, `reader`, `bud`, `home`, and
 `server` for the test server. A mistake in one only costs the tests that use it. `app.py` has what several of them go by.
 
 | Step | What it does |
@@ -100,4 +101,5 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `reading mode: Continuous` | `Paged`, `Panels` or `Continuous`, for the open book |
 | `read again` | from a book's page |
 | `turn to page: 5`, `turn pages: 4`, `page is: 3 / 8` ✓, `page:`, `reader controls`, `leave reader` | in the reader; `/ 8` is any page of eight; `page:` is for `save as` |
+| `first in row: book` ✓, `not first in row: book` ✓ | the first card of a row of Home, `Keep reading` unless `row:` says another; `within: 15` looks again until then |
 | `open bud`, `bud says: label` ✓, `bud does not say: label` ✓ | the status button's card; `within: 60` looks again until then |
