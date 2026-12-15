@@ -311,7 +311,13 @@ class Dev:
         self.sh(f"am start -f 0x10200000 {which} -n '{said[-1]}'")
         s = self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
         if s and self.on_side is not None and s.wide != self.on_side and not self.until(lambda s: s.wide == self.on_side, 10, ''):
-            self.stop('the screen did not stay turned, so this would be tested upright')
+            # Android 10 keeps the home screen's upright after a start; the turn, set once more, is taken
+            wanted = self.sh('settings get system user_rotation').strip()
+            self.sh(f"settings put system user_rotation {'1' if wanted == '0' else '0'}")
+            time.sleep(.5)
+            self.sh(f'settings put system user_rotation {wanted}')
+            if not self.until(lambda s: s.wide == self.on_side, 10, ''):
+                self.stop('the screen did not stay turned, so this would be tested upright')
         self.meant_to_run = True
 
     def turn_back(self):
