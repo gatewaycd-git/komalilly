@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-name: A book only opened comes first in Keep reading, in every reader
+name: A book only opened is offered under Continue reading, in every reader
 values:
   folder: /sdcard/KomalillyOpened    # the test's own: no server, and nothing else on the device is touched
   library: ${folder}/Opened Books
@@ -22,16 +22,16 @@ steps:
   - read: Beta 01
   - page:
   - leave reader
-  - first in row: Beta 01
-    check: a comic only opened comes first
-  - picture: comic-first
+  - continue reading is: Beta 01
+    check: a comic only opened is offered to continue
+  - picture: comic-offered
 
   - open series: Opened Papers
   - read: Papers 01
   - page is: 1 / 4
   - leave reader
-  - first in row: Papers 01
-    check: a PDF only opened comes first
+  - continue reading is: Papers 01
+    check: a PDF only opened is offered to continue
 
   - settings page: Reading
   - tap: Komga EPUB reader
@@ -40,8 +40,8 @@ steps:
   - wait for: ~Novel 1, chapter 1
     within: 30
   - leave reader
-  - first in row: Novels 01
-    check: "an EPUB only opened in Komga's reader comes first"
+  - continue reading is: Novels 01
+    check: "an EPUB only opened in Komga's reader is offered to continue"
 
   - settings page: Reading
   - tap: ッツ Ebook Reader
@@ -50,8 +50,8 @@ steps:
   - wait for: ~Novel 2, chapter 1
     within: 30
   - leave reader
-  - first in row: Novels 02
-    check: "an EPUB only opened in the ッツ reader comes first"
+  - continue reading is: Novels 02
+    check: "an EPUB only opened in the ッツ reader is offered to continue"
 
   # a book being read, opened again: first again, at the time of opening
   - open series: Opened Comics
@@ -59,8 +59,8 @@ steps:
   - page is: 1 / 16
     check: it opens where it was
   - leave reader
-  - first in row: Beta 01
-    check: a book being read comes first again when only opened
+  - continue reading is: Beta 01
+    check: a book being read is offered again when only opened
 
   # a finished book stays finished
   - open series: Opened Comics
@@ -75,8 +75,8 @@ steps:
   - leave reader
   - see: ~Read · last
     check: a finished book only opened still counts as read
-  - not first in row: Beta 03
-    check: and doesn't come back into Keep reading
+  - continue reading is not: Beta 03
+    check: and isn't offered to continue
 
   # read incognito: nothing is saved
   - open series: Opened Comics
@@ -85,8 +85,8 @@ steps:
   - read without recording
   - page:
   - leave reader
-  - not first in row: Beta 02
-    check: a book opened with Read incognito doesn't come first
+  - continue reading is not: Beta 02
+    check: a book opened with Read incognito isn't offered to continue
   - picture: incognito
 afterwards:
   - settings page: Reading
