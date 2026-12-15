@@ -209,6 +209,12 @@ class ReaderState(
                 else -> opened.book.pageReached ?: 1
             }
             currentBookId.value = bookId
+            // fork (14 Dec): opening a book is reading it: saved now, so it comes first in Keep reading at once, not
+            // after a page turn. Not a finished book (that would unmark it), and not on its last page (that would mark
+            // it read just by opening it)
+            if (bookProgress?.completed != true && readProgressPage.value < opened.pages.size) {
+                onProgressChange(readProgressPage.value)
+            }
 
             val currentSeries = opened.series
             series.value = currentSeries

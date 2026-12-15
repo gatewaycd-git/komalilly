@@ -29,6 +29,11 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.platform.PlatformType
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.MediaProfile
+import snd.komga.client.book.R2Device
+import snd.komga.client.book.R2Progression
+import kotlin.time.Clock
+import kotlin.time.Instant
 import snd.komga.client.sse.KomgaEvent
 import snd.komelia.AppNotification
 import snd.komelia.ui.reader.OpenBookWatch
@@ -128,9 +133,23 @@ class EpubReaderViewModel(
         }
         try {
             checkEpubBrowser(readerType, browser)
+            recordOpening()
             openWith(readerType, navigator)
         } catch (e: EpubBrowserException) {
             mutableState.value = LoadState.Error(e)
+        }
+    }
+
+    /**
+     * fork (14 Dec): opening a book is reading it ([saveOpeningPlace]). Done before the reader page opens, so it can't
+     * come after a place the page saves. When it can't be saved, that is said, as for a page turn, and the book opens
+     * all the same.
+     */
+    private suspend fun recordOpening() {
+        if (!markReadProgress) return
+        notifications.runCatchingToNotifications {
+            val opened = book ?: bookApi.getOne(bookId).also { book = it }
+            saveOpeningPlace(bookApi, opened)
         }
     }
 
@@ -186,6 +205,28 @@ class EpubReaderViewModel(
             }
         }
     }
+}
+
+/** The device a place saved on opening a book is told as; the same as the TTSU reader's. */
+private val OPENED_HERE = R2Device("unused", "Komelia")
+
+/**
+ * fork (14 Dec): the place of an EPUB [book] being opened, saved now, so it comes first in Keep reading at once, not
+ * only after the place moves: the place it had, with the time of [now], or the start of a book not begun. A finished
+ * book is left as it is (saving a place in it would unmark it), and so is a place kept only as a page number.
+ */
+internal suspend fun saveOpeningPlace(bookApi: KomgaBookApi, book: KomeliaBook, now: Instant = Clock.System.now()) {
+    if (book.media.mediaProfile != MediaProfile.EPUB) return
+    if (book.readProgress?.completed == true) return
+    val saved = bookApi.getReadiumProgression(book.id)
+    val progression = when {
+        saved == null -> bookApi.getReadiumPositions(book.id).positions.firstOrNull()
+            ?.let { start -> R2Progression(modified = now, device = OPENED_HERE, locator = start) }
+        // sent back as it is, a place without a chapter would put the reader at the start
+        saved.locator.href.isEmpty() -> null
+        else -> saved.copy(modified = now)
+    }
+    if (progression != null) bookApi.updateReadiumProgression(book.id, progression)
 }
 
 interface EpubReaderState {

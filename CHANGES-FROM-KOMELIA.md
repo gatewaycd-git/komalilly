@@ -5,6 +5,12 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Opening a book puts it first in Keep reading** (`ReaderState.initialize`, `saveOpeningPlace`; tests
+  `OpenedBookSavedTest`, `OpeningPlaceTest`). Every reader saved the place only when it moved, so a book only opened
+  stayed where it was on Home until a page was turned. Now the picture reader (comics, PDFs) and both EPUB readers save
+  the place on opening: a book being read at the page it is on, with the time of now, and a book not begun at its start. A
+  finished book stays finished, opening a book of one page doesn't mark it read, and a book opened with "Read
+  incognito" is saved no more than before.
 - **The automatic build makes the CBR library itself** (`.gitea/ci/build-rar.sh`), from the sources in the repository, and
   keeps it until they change. The other native libraries still come ready-made. The tests with CBR books run there now, too;
   without the library they were left out.
