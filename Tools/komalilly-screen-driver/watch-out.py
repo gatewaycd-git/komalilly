@@ -562,7 +562,7 @@ class View:
 
     def column(self, names, wide, high):
         """Boxes above each other. Tests and the chosen check take what they need, the lists the rest."""
-        need = {'tests': min(len(self.run.tests) + 3, max(12, high - 8)), 'check': 9, 'party': PARTY_HIGH}
+        need = {'tests': min(len(self.run.tests) + 3, max(6, high - 8)), 'check': 9, 'party': PARTY_HIGH}    # tests: smaller before it goes
         fixed = {n: need[n] for n in names if n in need}
         grows = [n for n in names if n not in need]
         while fixed and high - sum(fixed.values()) < 5 * len(grows): fixed.pop(next(iter(fixed))); names = [n for n in names if n in fixed or n in grows]
