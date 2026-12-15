@@ -68,6 +68,7 @@ JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'cga2': 'Palette 2 of
 # the bar with them: its colour, the text, Esc, the shadow, and what is around it
 BARS = {'cga': (CYAN, '000000', '000000', '3c3c3c', '000000'), 'cga2': (GREEN, '000000', '000000', '3c3c3c', '000000'), 'pc98': ('ffffff', '000000', '0000ff', '2c2c54', '000000'),
         'ega': ('aaaaaa', '000000', 'aa0000', '000000', EGA), 'beholder': ('5c5046', 'e8dcc0', 'f0b848', '12100e', STONE)}
+TODO_MOST = 8    # rows of the to-do list at most: a longer one scrolls, and leaves the tests their room
 PARTY_HIGH = party.HIGH + 3    # with its border and the names
 LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the beholder; W in cga: its other palette
 
@@ -479,7 +480,7 @@ class View:
         self.follow()
         rows = self.summary(wide) + self.devices(wide, high // 2)
         if not self.run.todo and self.within == 'todo': self.within = 'checks'
-        self.todo_high = min(len(self.run.todo), max(3, high // 3)) + 2 if 'todo' in self.boxes and self.run.todo else 0
+        self.todo_high = min(len(self.run.todo), max(3, high // 3), TODO_MOST) + 2 if 'todo' in self.boxes and self.run.todo else 0
         beside = self.look == 'beholder' and not self.helping and wide >= 120 and self.boxes & {'tests', 'checks'} and self.boxes & {'check', 'log'}
         todo = self.box_todo(wide, self.todo_high) if self.todo_high and not beside else []
         foot = self.bar(wide) if self.look else self.foot(wide)
