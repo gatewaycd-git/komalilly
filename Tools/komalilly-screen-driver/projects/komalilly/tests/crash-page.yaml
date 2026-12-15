@@ -1,6 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: After a fault the app starts itself again where it was, says so in plain words when that doesn't help, and lists it
 steps:
+  - no fault shortly before    # a test just before may have crashed it on purpose: then it would start on Home
   - start point
   - settings page: Appearance
   - see: Text size

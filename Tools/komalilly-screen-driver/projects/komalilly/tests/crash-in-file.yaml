@@ -1,6 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: After a fault in a file opened from another app, that file is there again, and never the rest of the app
 steps:
+  - no fault shortly before    # after another test's crash it would open on Home, not in the file
   - start point
   - end app
   - send to app: comics/sent/Sent 01.cbz

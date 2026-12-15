@@ -17,6 +17,15 @@ steps:
   - remove local library: Opened Books    # left by a run that was cut off: with it, the places it kept
   - add local library: KomalillyOpened/Opened Books
 
+  # Paged: the app keeps the mode of an earlier test, and Continuous shows several pages at once. Chosen in a book
+  # read without recording, so that nothing here is saved
+  - open series: Opened Comics
+  - tap: Beta 02
+    then: More ways to read
+  - read without recording
+  - reading mode: Paged
+  - leave reader
+
   # a comic not begun: opened and left at once, no page turned
   - open series: Opened Comics
   - read: Beta 01

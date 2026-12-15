@@ -542,8 +542,14 @@ class Dev:
             time.sleep(.5)
             s = self.look(); shown = s.field(label)
             if not shown: self.stop(f'the keyboard covers the field {label} that is typed in', s)
-            have = len(shown.text)
-            if have: self.sh('input keyevent 123; input keyevent ' + ' '.join(['67'] * (have + 2)))
+            # a busy device loses key presses: what was in the field is deleted until it is empty, and read back. Text
+            # that deleting doesn't change is a hint shown in an empty field
+            for _ in range(4):
+                was = shown.text
+                if not was: break
+                self.sh('input keyevent 123; input keyevent ' + ' '.join(['67'] * (len(was) + 2))); time.sleep(.3)
+                shown = self.still().field(label) or shown
+                if shown.text == was: break
             self.sh("input text '" + value.replace('%', '%%').replace(' ', '%s') + "'"); time.sleep(.5)
             got = (self.still().field(label) or f).text
             if (len(got) == len(value)) if secret else (got == value): return self.hide_keyboard()

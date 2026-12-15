@@ -166,6 +166,8 @@ class App(Dev):
 @step('fresh start', needs='an app that may be cleared')
 def fresh_start(d, _):
     """Clears the app's data and opens it, as after installing it."""
+    # clearing ends the app: what the log says of that isn't the app failing. start() says it runs again
+    d.meant_to_run = False
     d.sh(f'pm clear {d.pkg}')
     d.start()
 

@@ -7,7 +7,7 @@ FIRST TIME HERE, OR A NEW DEVICE
                                                "has: [an app that may be cleared]" only when the person whose it is said so: ask
 
 THE ROUND OF WORK
-1. python run.py TESTS -d all --autopilot      start it in the background; it needs nobody (-x DEVICE leaves one out)
+1. python run.py TESTS -d all --autopilot      start it in the background; it drives itself, but is watched (RULES)
 2. python run.py --wait                        also in the background. It ends when something needs you, and says all
                                                about it: what was done, the screen, the app's log, the picture
 3. decide: is the app wrong, or the test?      look at the picture before you decide
@@ -20,6 +20,9 @@ THE ROUND OF WORK
 5. --wait again, until "the run is over: PASSED"
 
 RULES
+- A run is watched from start to end, never left to itself: each FAIL or STUCK is looked into the moment it comes, and
+  corrected while the run goes on (--fixed). Tests, steps and modules can be changed during a run; the devices take the
+  new ones from their next test. Waiting for the end to look wastes the hours the run takes.
 - FAIL: the app did wrong. STUCK: the test could not get on, and that says nothing about the app.
 - Never loosen a check to make it pass. Change a test only when the picture shows that the app is right.
 - Don't read logs or results of what passed; --wait and --why have what is needed.
