@@ -40,6 +40,7 @@ steps:
     check: one that is gone says so
   - picture: gone
   - tap: Try again
+  - wait: 3    # the old page stays a moment while it tries; a Close tapped meanwhile is lost (Android 10)
   - see: ~The file isn’t there any more
     check: also when tried again
   - tap: Close
