@@ -43,7 +43,9 @@ def no_fault_shortly_before(d, seconds=125):
     """Waits until the app's last crash is so many seconds ago: the app counts one shortly before another as failing
     again at once, and then starts on Home (Recovery.SHORTLY, 2 minutes). A test that crashes it on purpose just
     before would change what this one sees."""
+    # written without a value, the step is given None, True or ''; float(True) would be one second
+    seconds = 125.0 if seconds is None or isinstance(seconds, bool) or str(seconds).strip() == '' else float(seconds)
     age = last_crash_age(d)
-    if age is not None and age < float(seconds):
-        print(f'    · the app crashed {int(age)} s ago: waiting {int(float(seconds) - age)} s', flush=True)
-        d.pause(float(seconds) - age)
+    if age is not None and age < seconds:
+        print(f'    · the app crashed {int(age)} s ago: waiting {int(seconds - age)} s', flush=True)
+        d.pause(seconds - age)
