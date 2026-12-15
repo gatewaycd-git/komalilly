@@ -81,7 +81,7 @@ The lists say what to run after which change. Each can be given further tests wh
 
 ## Its own steps
 
-They are in `modules`, one file for each part of the app: `accounts`, `libraries`, `downloads`, `downloading`, `reader`, `bud`, `home`, and
+They are in `modules`, one file for each part of the app: `accounts`, `libraries`, `downloads`, `downloading`, `reader`, `bud`, `home`, `problems`, and
 `server` for the test server. A mistake in one only costs the tests that use it. `app.py` has what several of them go by.
 
 | Step | What it does |
@@ -102,4 +102,6 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `read again` | from a book's page |
 | `turn to page: 5`, `turn pages: 4`, `page is: 3 / 8` ✓, `page:`, `reader controls`, `leave reader` | in the reader; `/ 8` is any page of eight; `page:` is for `save as` |
 | `continue reading is: book` ✓, `continue reading is not: book` ✓ | the book Home's Continue reading card offers; `within: 15` looks again until then |
+| `clear problems` | empties Settings > Advanced > Problems, so a test counts only its own faults |
+| `no fault shortly before` | (the driver's `crash` module) waits until the app's last crash is over 2 minutes old: the app counts one shortly before another as failing again at once |
 | `open bud`, `bud says: label` ✓, `bud does not say: label` ✓ | the status button's card; `within: 60` looks again until then |

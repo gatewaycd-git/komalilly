@@ -3,6 +3,7 @@ name: After a fault the app starts itself again where it was, says so in plain w
 steps:
   - no fault shortly before    # a test just before may have crashed it on purpose: then it would start on Home
   - start point
+  - clear problems    # faults of tests before, or of a try that stopped before it cleared them, would be counted too
   - settings page: Appearance
   - see: Text size
   - crash app
