@@ -91,9 +91,9 @@ def wrap(text, wide):
 
 def in_blocks(row, over=None):
     """(the colour of the upper block, of the lower one) for each character, as text. over: {column: a character} written
-    over it, in green: the -1s of a fight."""
+    over it, in red: the -1s of a fight, which are damage."""
     over = over or {}
-    return ''.join(ink('8cf06c', lower or upper or STONE) + over[i] if i in over else ink(upper or STONE, lower or STONE) + '▀' if upper or lower
+    return ''.join(ink('ff4030', lower or upper or STONE) + over[i] if i in over else ink(upper or STONE, lower or STONE) + '▀' if upper or lower
                    else OFF + ' ' for i, (upper, lower) in enumerate(row)) + OFF
 
 

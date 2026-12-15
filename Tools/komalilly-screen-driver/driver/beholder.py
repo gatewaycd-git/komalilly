@@ -121,7 +121,7 @@ DIES, CHEERS, BOOPS, MARK = 2.4, 4.0, .8, 1.2    # seconds: its death, the party
 
 
 class Fight:
-    """Space in the beholder's look: each blow a -1 somewhere around it; after LIFE of them it dies, the party gets
+    """Space in the beholder's look: each blow a red -1 (damage) somewhere around it; after LIFE of them it dies, the party gets
     10 EXP each and is glad for a while, and the next one boops in."""
 
     def __init__(self):
