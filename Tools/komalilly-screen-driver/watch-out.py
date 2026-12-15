@@ -729,7 +729,7 @@ class Keys:
             k = os.read(sys.stdin.fileno(), 8).decode('utf8', 'ignore')
             if k.startswith('\033') and len(k) > 1:
                 return {'A': 'up', 'B': 'down', 'C': 'right', 'D': 'left', 'H': 'home', 'F': 'end', '5~': 'pageup', '6~': 'pagedown'}.get(k[2:])
-        return {'\r': 'enter', '\n': 'enter', '\t': 'tab', '\033': 'esc', '\x03': 'q'}.get(k, k if k in ('G', 'P') else k.lower())
+        return {'\r': 'enter', '\n': 'enter', '\t': 'tab', '\033': 'esc', '\x03': 'q'}.get(k, k if k in ('G', 'P', 'W') else k.lower())
 
 
 def full_screen(run):
