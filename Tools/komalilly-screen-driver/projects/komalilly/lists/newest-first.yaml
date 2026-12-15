@@ -1,0 +1,58 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Every test, as everything has them, the newest first (13 and 14 Dec), then the others A to Z
+options: {autopilot: true}
+tests:
+  - opened-first
+  - home-network
+  - kept-sign-in
+  - crash-in-file
+  - crash-page
+  - open-with
+  - sent-files
+  - forget-passwords
+  - cbz-books
+  - epub-books
+  - epub-pages
+  - epub-readers
+  - pdf-books
+  - cbr-books
+  - broken-download
+  - broken-file
+  - cancelled-download
+  - card-downloads
+  - card-library
+  - changed-while-away
+  - every-page
+  - every-page: {sideways: true}
+  - fresh-start
+  - hidden-library
+  - image-formats
+  - kept-downloads
+  - kept-place
+  - kept-place: {sideways: true}
+  - kept-place: {values: {READING_MODE: Continuous}}
+  - kept-settings
+  - marked-read
+  - missing-downloads
+  - missing-file
+  - missing-file: {sideways: true}
+  - missing-file: {values: {READING_MODE: Continuous}}
+  - missing-folder
+  - moved-downloads
+  - moved-files
+  - next-book
+  - older-copy
+  - reader-back
+  - removed-downloads
+  - removed-library
+  - replaced-epub
+  - replaced-file
+  - replaced-file: {sideways: true}
+  - replaced-file: {values: {READING_MODE: Continuous}}
+  - server-gone
+  - turned-device
+  - turned-device: {values: {READING_MODE: Continuous}}
+  - two-servers
+  - updated-download
+  - wifi-download
+  - wrong-sign-in
