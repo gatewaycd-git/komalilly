@@ -245,8 +245,9 @@ class Run:
         return (of(self.ended or time.strftime('%H:%M:%S')) - of(self.began)) % 86400 if self.began else 0
 
     def count(self, result, device=None):
-        """The checks that passed; or those that didn't and are still open: not those that passed after a fix."""
-        them = self.checks if result == 'PASS' else [c for cs in self.open.values() for c in cs]
+        """The checks that passed; or those that didn't and are still open: not those that passed after a fix, nor those
+        of a test with a fix that is being tried (the to-do list has them as done again, not as open)."""
+        them = self.checks if result == 'PASS' else [c for at, cs in self.open.items() if not self.fix_waits(*at) for c in cs]
         return sum(c['result'] == result and device in (None, c['device']) for c in them)
 
     def colour(self, device=None):
@@ -263,7 +264,7 @@ class Run:
         bad = {r: 0 for r in ('FAIL', 'STUCK')}
         through = 0    # the others wait to be done again
         for at in every:
-            kinds = [c['result'] for c in self.open.get(at, [])]
+            kinds = [] if self.fix_waits(*at) else [c['result'] for c in self.open.get(at, [])]
             for r in bad: bad[r] += kinds.count(r) / len(kinds) if kinds else 0    # a test can have some of both
             through += bool(kinds) and self.through(*at)
         of = lambda n: n / max(1, len(every))
@@ -287,8 +288,11 @@ class Run:
     def through(self, test, device):
         how = self.ends.get((test, device))
         if self.again(test, device): return True    # it passed; what is left of it is counted by itself
-        waits = any(x['test'] == test and device in x['open'] and device in x.get('fixed', []) for x in self.todo)
-        return how not in (None, 'running', 'outdated') and not waits
+        return how not in (None, 'running', 'outdated') and not self.fix_waits(test, device)
+
+    def fix_waits(self, test, device):
+        """A fix came for what didn't pass of this test on this device, and is being tried or waits its turn."""
+        return any(x['test'] == test and device in x['open'] and device in x.get('fixed', []) for x in self.todo)
 
     def log(self, device):
         try: return Path(self.out, device, 'log.txt').read_text(encoding='utf8', errors='replace').splitlines()
