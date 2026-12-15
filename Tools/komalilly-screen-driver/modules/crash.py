@@ -1,6 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """The app is made to crash, to see what it shows then."""
 import re
+from pathlib import Path
 import time
 
 from driver.kit import Stuck, step
@@ -21,14 +22,17 @@ def crash_app(d, _=True):
         time.sleep(1)    # what else the log has to say of it
     if not came: d.stop('the app could not be made to crash')
     d.meant_to_run = True
-    d.last_crash = time.time()
+    # kept in a file: the device's object is made anew after a stuck test or a restart, and this module is reloaded
+    try: (Path(d.out) / 'last-crash').write_text(str(time.time()), encoding='utf8')
+    except OSError as e: print(f'    · when the app crashed is not kept: {e}', flush=True)
 
 
 def last_crash_age(d):
     """Seconds since the app last crashed, by the device's own log (which a busy device pushes out after a while) and
     by what this run made it do; None when neither knows of one."""
     ages = []
-    if getattr(d, 'last_crash', None): ages.append(time.time() - d.last_crash)
+    try: ages.append(time.time() - float((Path(d.out) / 'last-crash').read_text(encoding='utf8')))
+    except (OSError, ValueError): pass    # none yet, or unreadable: the device's log may know
     try:
         now = float(d.sh('date +%s').strip())
         said = d.adb('logcat', '-d', '-b', 'crash', '-v', 'epoch')

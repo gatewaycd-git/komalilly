@@ -47,13 +47,32 @@ def chosen(d, app):
     return 'which app', lambda s: s.pkg in CHOOSERS and s.find(f'({app}|{ONCE})'), choose
 
 
+SELECTED = r'^\d+ selected$'
+
+
+def open_file(d, name):
+    """Opens a file shown in the Files app. On Android 10 a tap on the middle of its card or row selects it instead
+    ("1 selected"); its name itself opens it. Where that selected it all the same, another part of the name is tried,
+    then the list view."""
+    label = '^' + re.escape(name) + '$'
+    for attempt in range(4):
+        if attempt == 3 and d.look().find('^List view$'): d.tap('^List view$', expect=None); d.pause(1)
+        s, n = d.reveal(label)
+        if not n: d.stop(f'the Files app shows no file {name}', s)
+        d.touch(n.box[0] + int(n.w * (.5 if attempt % 2 == 0 else .8)), n.y)
+        came = d.until(lambda s: not files(s) or s.find(SELECTED), 20, 'the file opened')
+        if came and not files(came): return
+        if came and came.find(SELECTED): d.back(); d.until(lambda s: not s.find(SELECTED), 5, 'the selection gone')
+    d.stop(f'a tap on {name} in the Files app selects it, but does not open it')
+
+
 @step('open with app')
 def open_with_app(d, file, named='Komalilly'):
     """Taps a file in Android's Files app (its path in the device's storage) and opens it with the app under test, which
     is called this (named) where Android asks which app it is to be."""
     folder, _, name = str(file).rpartition('/')
     show_folder(d, folder)
-    d.tap('^' + re.escape(name) + '$', expect=lambda s: not files(s), secs=20)
+    open_file(d, name)
     d.go(lambda s: s.pkg == d.pkg, [chosen(d, named), ('not there yet', files, lambda: d.pause(1))])
 
 
