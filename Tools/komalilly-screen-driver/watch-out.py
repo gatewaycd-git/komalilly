@@ -40,12 +40,17 @@ def look(plain, paper='000000', **colours):
 
 
 CYAN, MAGENTA, WHITE = '55ffff', 'ff55ff', 'ffffff'
+GREEN, RED, BROWN = '00aa00', 'aa0000', 'aa5500'    # CGA's palette 0
 EGA, STONE = '0000aa', '2c2824'
 LOOKS = {
     # a PC of 1981 with a CGA card: black, cyan, magenta and white
     'cga': look(WHITE, green=ink(CYAN), grey=ink(CYAN), red=ink(MAGENTA), orange=ink(WHITE), yellow=ink(WHITE), blue=ink(WHITE), bold=ink(WHITE),
                 chosen=ink('000000', CYAN), heads=ink('000000', MAGENTA),
                 own_1=ink(CYAN), own_2=ink(MAGENTA), own_3=ink(WHITE), own_4=ink(CYAN), own_5=ink(MAGENTA), own_6=ink(WHITE)),
+    # the same card's other palette: green, red and brown, the one nobody chose
+    'cga2': look(BROWN, green=ink(GREEN), grey=ink(GREEN), red=ink(RED), orange=ink(BROWN), yellow=ink(BROWN), blue=ink(GREEN), bold=ink(BROWN),
+                 chosen=ink('000000', GREEN), heads=ink('000000', RED),
+                 own_1=ink(GREEN), own_2=ink(RED), own_3=ink(BROWN), own_4=ink(GREEN), own_5=ink(RED), own_6=ink(BROWN)),
     # the BIOS of a PC-98: eight colours, each of red, green and blue on or off, and what is chosen the other way round
     'pc98': look('ffffff', green=ink('00ff00'), grey=ink('00ffff'), red=ink('ff0000'), orange=ink('ff00ff'), yellow=ink('ffff00'), blue=ink('00ffff'),
                  bold=ink('ffff00'), chosen=ink('000000', 'ffffff'), heads=ink('ffffff', '0000ff'),
@@ -58,13 +63,13 @@ LOOKS = {
     'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', bold='f0b848',
                      chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
                      own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
-JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'pc98': 'MEMORY 640KB + 14336KB OK', 'ega': 'Insert disk 2 of 5 into drive A: and press any key',
+JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'cga2': 'Palette 2 of 2. The other one is better.', 'pc98': 'MEMORY 640KB + 14336KB OK', 'ega': 'Insert disk 2 of 5 into drive A: and press any key',
          'beholder': "You can't rest here, there are monsters nearby!"}
 # the bar with them: its colour, the text, Esc, the shadow, and what is around it
-BARS = {'cga': (CYAN, '000000', '000000', '3c3c3c', '000000'), 'pc98': ('ffffff', '000000', '0000ff', '2c2c54', '000000'),
+BARS = {'cga': (CYAN, '000000', '000000', '3c3c3c', '000000'), 'cga2': (GREEN, '000000', '000000', '3c3c3c', '000000'), 'pc98': ('ffffff', '000000', '0000ff', '2c2c54', '000000'),
         'ega': ('aaaaaa', '000000', 'aa0000', '000000', EGA), 'beholder': ('5c5046', 'e8dcc0', 'f0b848', '12100e', STONE)}
 PARTY_HIGH = party.HIGH + 3    # with its border and the names
-LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the beholder
+LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the beholder; W in cga: its other palette
 
 
 def paint(text, colour): return f'{COLOURS[colour]}{text}{OFF}' if colour else text
@@ -451,6 +456,7 @@ class View:
         elif k == 'f': self.only_bad, self.back = not self.only_bad, 0
         elif k in ('p', ' '): self.held = not self.held
         elif k == '?': self.helping = True
+        elif k == 'W' and self.look in ('cga', 'cga2'): self.look = 'cga2' if self.look == 'cga' else 'cga'    # the card's other palette
         elif k in LOOK_KEYS: self.look = None if self.look == LOOK_KEYS[k] else LOOK_KEYS[k]
         elif k in ('o', 'enter'): self.open()
         return True
