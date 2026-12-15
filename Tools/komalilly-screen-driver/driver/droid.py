@@ -60,6 +60,14 @@ def fast_reader(serial):
         return None
 
 
+def attributes(said):
+    """The attributes of one node. A value with a " in it comes in single quotes (Android 10's 'ALLOW ACCESS TO "X"')."""
+    return {m[1]: m[2] if m[2] is not None else m[3] for m in ATTRIBUTE.finditer(said)}
+
+
+ATTRIBUTE = re.compile(r"""([\w-]+)=(?:"([^"]*)"|'([^']*)')""")
+
+
 class Node:
     def __init__(self, a, parent):
         self.a, self.parent, self.kids = a, parent, []
@@ -121,7 +129,7 @@ class Screen:
         everything, stack, windows = [], [], []
         for m in re.finditer(r'<(/?)node([^>]*?)(/?)>', xml):
             if m[1]: stack.pop(); continue
-            n = Node(dict(re.findall(r'([\w-]+)="([^"]*)"', m[2])), stack[-1] if stack else None)
+            n = Node(attributes(m[2]), stack[-1] if stack else None)
             if n.parent: n.parent.kids.append(n)
             else: windows.append(n)
             everything.append(n)

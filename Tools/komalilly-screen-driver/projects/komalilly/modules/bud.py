@@ -8,6 +8,8 @@ from driver.kit import Stuck, rx, step
 
 def card_of(d):
     """The labels on the bud's card."""
+    # just after a start the app can still say "Waiting for the server", where there is no bud yet
+    d.until("^What.s happening", 30, 'the bud')
     d.tap("^What.s happening", expect=None)
     d.until(lambda s: s.labels(), 5, 'the card')
     return d.still().labels()

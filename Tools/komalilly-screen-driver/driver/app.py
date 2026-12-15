@@ -111,7 +111,7 @@ class App(Dev):
         if path[0] == 'memory card': path, names = path[1:], {'SD card', 'Virtual SD card', self.card[2] if self.card else ''}
         picker = lambda s: 'documentsui' in s.pkg
         top = lambda s: [n for n in s.nodes if n.label and n.y < s.H * .22 and n.cls != 'EditText']
-        use = '^(USE THIS FOLDER|Use this folder|SELECT|Select)$'
+        use = '^(USE THIS FOLDER|Use this folder|SELECT|Select|ALLOW ACCESS TO ".*"|Allow access to ".*")$'    # the last: Android 10
 
         def deepest(s):
             """How far down path the folder shown is (0: somewhere else, or at the top)."""
@@ -144,10 +144,25 @@ class App(Dev):
         def choose_root():
             s = self.still(); n = roots(s); self.touch(n.x, n.y); time.sleep(1.5)
 
+        def hidden(s):
+            """Android 10 and older hide the device's own storage among the places until it is asked for (it is then
+            shown from there on)."""
+            return picker(s) and s.find('^Open from$') and not roots(s) and s.find('^More options$')
+
+        def show_internal():
+            self.tap('^More options$', expect=None); time.sleep(1)
+            s = self.still()
+            if not s.find('^Show internal storage$'):
+                self.back()
+                why = 'it is shown, yet not among the places' if s.find('^Hide internal storage$') else 'nor has a way to show it'
+                self.stop(f"the picker doesn't list the device's own storage: {why}", s)
+            self.tap('^Show internal storage$', expect=None); time.sleep(1.5)
+
         self.go(lambda s: not picker(s) and s.pkg == self.pkg, self.anywhere + [
             ('that folder', lambda s: picker(s) and deepest(s) == len(path), lambda: (self.tap(use), time.sleep(1.5))),
             ('access is asked', lambda s: s.find('^(ALLOW|Allow)$'), lambda: self.tap('^(ALLOW|Allow)$')),
             ('the list of places', lambda s: picker(s) and (s.find('^Open from$') or not s.find('^(List view|Grid view)$')) and roots(s), choose_root),
+            ("the device's own storage hidden", hidden, show_internal),
             ('a folder on the way', lambda s: picker(s) and (deepest(s) or at_top(s)), down),
             ('another folder', picker, to_top),
         ])

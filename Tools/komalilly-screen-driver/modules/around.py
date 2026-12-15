@@ -46,7 +46,9 @@ def memory_card(d, state):
     on it stays. in: puts it back. lost: it is gone for good. A path that begins with "memory card/" is on it."""
     if state == 'new':
         no_card(d)
-        d.pause(2)
+        # the virtual card of a test before is taken out in the background: on a busy device that takes a while
+        end = time.time() + 20
+        while cards(d) and time.time() < end: d.pause(1)
         if cards(d): raise Stuck('there is a card in the device already: take it out, nothing of it is to be touched')
         d.at_end['memory card'] = lambda: no_card(d)
         d.sh('sm set-virtual-disk true')
