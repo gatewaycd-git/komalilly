@@ -148,6 +148,9 @@ formats(HERE / 'formats' / 'Formats' / 'Formats 01.cbz')
 heic(HERE / 'formats' / 'Heic' / 'Heic 01.cbz')
 # our own pages, named after a well-known manga so that Find details has something to find online
 book(HERE / 'finder' / 'Akira' / 'Akira 01.cbz', 'Not Akira', 3, (90, 90, 100))
+# a Western comic for ComicVine's books one by one (our own pages under its name)
+for n in (1, 2):
+    book(HERE / 'finder' / 'Saga' / f'Saga {n:03}.cbz', f'Not Saga #{n}', 2, (100, 90, 90))
 # a library of its own for looking up many series at once: two that can be found, one that can't
 for name in ('Akira', 'Yotsuba', 'Lilies of Nowhere Qx'):
     book(HERE / 'finder' / 'Finder Shelf' / name / f'{name} 01.cbz', f'Not {name}', 2, (90, 100, 90))

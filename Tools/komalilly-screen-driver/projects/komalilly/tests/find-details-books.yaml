@@ -1,0 +1,63 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Only in the Play build (and the standalone one): list play-build. Needs a ComicVine key in COMICVINE_KEY (never
+# written down: it is typed in, with dots). ComicVine is only asked, never written to: what is saved goes into the
+# test's own local library, and is undone. Uses a few of the key's lookups (200 an hour).
+name: Find details matches a series' books one by one on ComicVine, saves them, and one Undo puts them back
+steps:
+  - run: parts/changed-files-library.yaml
+  - push: comics/finder/Saga
+    to: ${library}/
+  - settings page: Find details
+  - switch: Find details online
+    to: true
+  - switch: AniList
+    to: false
+  - switch: MangaUpdates
+    to: false
+  - switch: ComicVine
+    to: true
+  - fill: ComicVine key
+    value: ${COMICVINE_KEY}
+    secret: true
+  - tap: Save and check
+  - wait for: Saved. ComicVine accepts this key.
+    within: 30
+    check: ComicVine takes the key
+  - end app
+  - start app    # it looks for new books as it starts
+  - open series: Saga
+  - tap: More
+  - tap: Find details…
+  - wait for: ~Open on ComicVine
+    within: 40
+    check: ComicVine finds the series
+  - picture: results
+  - tap: ~2012 ·
+  - wait for: ~Books · 2
+    within: 30
+    check: the series found has a Books tab for the two books
+  - tap: ~Books · 2
+  - wait for: ~#2 Chapter Two
+    within: 60
+    check: each book is matched to its issue
+  - see: ~#1 Chapter One
+    check: the first one too
+  - picture: books
+  - switch: Saga 001    # "Maybe, same number": a file that says nothing but its number is left for a look
+    to: true
+  - switch: Saga 002
+    to: true
+  - tap: ~Save books (2)
+  - wait for: ~Saved 2 books from ComicVine
+    within: 60
+    check: they are saved
+  - tap: Undo
+  - wait for: The books are back as they were.
+    within: 30
+    check: and one Undo puts both back
+  - picture: undone
+afterwards:
+  - settings page: Find details
+  - tap: Remove key
+  - switch: Find details online
+    to: false
