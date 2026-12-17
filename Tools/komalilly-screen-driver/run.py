@@ -212,9 +212,14 @@ def get_ready(its, serial, out, stop, options, restart=False):
 
 def install(serial, alive):
     """Puts the newest version of the app on the device, with the command under "install" in devices.yaml."""
-    done = health.within(os.environ['SCREEN_DRIVER_INSTALL'].replace('{serial}', serial), 200, alive)
+    done = health.within(os.environ['SCREEN_DRIVER_INSTALL'].replace('{serial}', quoted(serial)), 200, alive)
     if not done: raise Stuck('the device was too slow to tell: the app was not installed after 200 s')
     if done[0]: raise Stuck(f'the app could not be installed: {done[1].strip()[-300:]}')
+
+
+def quoted(serial):
+    """A serial for a command line: in quotes when it has a space in it, as a phone on Wi-Fi can."""
+    return f'"{serial}"' if re.search(r'[\s()&|<>^]', serial) else serial
 
 
 def put_off(out):
@@ -521,6 +526,10 @@ def run(jobs, options):
     """Starts all devices together; tells each check as it comes, and writes the results. jobs: (serial, name, tests)."""
     out = Path(options['out'])
     out.mkdir(parents=True, exist_ok=True)
+    starting = options.pop('starting', {})    # name: (serial, tests), of devices that were started and aren't up yet
+    up = {}    # name: whether it came up
+    for name, (serial, _) in starting.items():
+        threading.Thread(target=lambda n=name, s=serial: up.__setitem__(n, health.comes_up(s, 360)), daemon=True).start()
     shared = multiprocessing.Semaphore(1), multiprocessing.Array('c', 200), multiprocessing.Event()
     workers = [Worker(serial, name, tests, options, shared) for serial, name, tests in jobs]
     with open(out / 'points.jsonl', 'w', encoding='utf8') as told:
@@ -615,7 +624,21 @@ def run(jobs, options):
                 see_what_waits()
             for w in workers:    # the others when they leave, after the test they are in
                 if w.goes_on(): w.double_back()
+            for name in [n for n in starting if n in up]:
+                serial, tests = starting.pop(name)
+                if not up[name]:
+                    print(f'{name} was started but did not come up in 6 minutes: look at its window. The run goes on without it', flush=True)
+                    continue
+                workers.append(Worker(serial, name, tests, {**options, 'cut_off': False}, shared))
+                workers[-1].read = fixes    # what --fixed said so far was about tests it hasn't done
+                workers[-1].paused = bool(workers[:-1]) and all(w.paused for w in workers[:-1])
+                options['absent'] = [d for d in options['absent'] if d != name]
+                print(f'{name} is up and joins the run', flush=True)
+                tell({'event': 'joined', 'at': time.strftime('%H:%M:%S'), 'device': name, 'serial': serial})
+                who_does_what(time.strftime('%H:%M:%S'))
+                workers[-1].start()
             busy = [w for w in workers if not w.over]
+            if not busy and starting: time.sleep(1); continue    # one is still starting
             if not busy:
                 if not any(w.rests() for w in workers): break    # after looking for news once more: tests can be added until the end
                 if not told_rest: told_rest = True; tell({'event': 'rests', 'at': time.strftime('%H:%M:%S')})    # for --wait
@@ -679,8 +702,9 @@ def absent(asked, folder, without=()):
     """The devices meant by a group or by "all" that aren't connected. They don't stop the others, but a run that passed
     without them must say so."""
     here, devices = health.connected(), inventory.Devices(folder)
-    names = [name for d in asked or [] for name in (devices.part('devices') if d == 'all' else devices.inside(d))]
-    return [name for name in dict.fromkeys(names) if not {*devices.serials(name)} & {*here, *without}]
+    known = devices.part('devices')
+    names = [name for d in asked or [] for name in (known if d == 'all' else devices.inside(d) or ([d] if d in known else []))]
+    return [name for name in dict.fromkeys(names) if not devices.is_here(name, [*here, *without])]
 
 
 def chosen(asked, folder, without=()):
@@ -697,6 +721,7 @@ def chosen(asked, folder, without=()):
     for d in asked:
         if d in devices.part('groups'): found.update({name: there[name] for name in devices.inside(d) if name in there}); continue
         serial, _, name = d.partition('=')
+        if serial in devices.part('devices') and not devices.is_here(serial, here): continue
         serial = there.get(serial, serial)
         if serial not in here: raise SystemExit(f'{d} is not connected; connected: ' + ', '.join(there))
         found[name or devices.name(serial)] = serial
@@ -1125,30 +1150,49 @@ def plan(a):
     if a.check: print(f'{its.said.get("name") or its.folder.name}: {len(asked)} tests are in order'); return None
     asked.sort(key=Job.alone)    # those that wait for each other: last
 
-    without = excluded(a.exclude, its.folder)
-    use, devices = chosen(a.device, its.folder, without), inventory.Devices(its.folder)
-    missing = absent(a.device, its.folder, without)
-    if missing: print(f"not connected, so not tested: {', '.join(missing)}", flush=True)
-
     def on(device, job):
         was = before.get((device, job.name), {})
         first = int(was.get('step') or 1) if a.first == 'failed' else int(a.first)
         return replace(job, first=first, kept=was.get('kept', {}) if first > 1 else {})
 
-    def to_do(device):
+    def to_do(device, serial):
         """With --again what didn't pass; with --install too, first that and then the rest: it passed with another app."""
         passed = lambda job: bool(before[device, job.name].get('passed'))
-        may = [job for job in asked if job.name not in left_out.get(device, {})]
+        may = [job for job in asked if not devices.why_not(serial, job.file, its)]
         if not a.again: return [on(device, job) for job in may]
         there = [job for job in may if (device, job.name) in before]
         return [on(device, job) for job in (sorted(there, key=passed) if a.install else [job for job in there if not passed(job)])]
+
+    without = excluded(a.exclude, its.folder)
+    devices = inventory.Devices(its.folder)
+    starting = {}    # name: serial, of those started now
+    for name in absent(a.device, its.folder, without):
+        if not (command := devices.starter(name)) or not devices.serials(name): continue
+        serial = devices.serials(name)[0]
+        if not to_do(name, serial): continue    # nothing to do there: left as it is
+        if why := health.launch(command): print(f'{name} is not running and could not be started: {why}', flush=True); continue
+        starting[name] = serial
+        print(f'{name} is not running: it is started, and joins the run once it is up', flush=True)
+    try: use = chosen(a.device, its.folder, without)
+    except SystemExit:
+        if not starting: raise
+        print(f"none of the devices is there yet: waiting for {', '.join(starting)} to come up (6 minutes at most)", flush=True)
+        end_at = time.time() + 360
+        while time.time() < end_at and not any(health.comes_up(serial, 4) for serial in starting.values()): pass
+        try: use = chosen(a.device, its.folder, without)
+        except SystemExit: raise SystemExit(f"nothing was run: {', '.join(starting)} did not come up in 6 minutes; look at their windows") from None
+    starting = {name: serial for name, serial in starting.items() if serial not in use.values()}
+    missing = absent(a.device, its.folder, without)
+    if gone := [d for d in missing if d not in starting]: print(f"not connected, so not tested: {', '.join(gone)}", flush=True)
+
     left_out = {name: {job.name: why for job in asked if (why := devices.why_not(serial, job.file, its))} for name, serial in use.items()}
     for name, tests in left_out.items():    # said, or somebody looks for them in the results
         for why in dict.fromkeys(tests.values()): print(f"{name} leaves out {', '.join(t for t, w in tests.items() if w == why)}: {why}")
-    jobs = [(serial, name, to_do(name)) for name, serial in use.items()]
+    jobs = [(serial, name, to_do(name, serial)) for name, serial in use.items()]
     jobs = [j for j in jobs if j[2]]
-    if not jobs: print('everything passed the last time' if a.again else 'none of these can run on these devices: see devices.yaml, or run.py --setup'); return None
-    return jobs, {'out': a.out, 'absent': missing, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
+    later = {name: (serial, to_do(name, serial)) for name, serial in starting.items()}
+    if not jobs and not later: print('everything passed the last time' if a.again else 'none of these can run on these devices: see devices.yaml, or run.py --setup'); return None
+    return jobs, {'out': a.out, 'absent': missing, 'starting': later, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
                   'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'verbose': a.verbose, 'project': str(a.project)}
 
 

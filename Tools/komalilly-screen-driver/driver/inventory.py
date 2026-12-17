@@ -11,7 +11,8 @@ from .valid import load, needs, read
 
 FILE = Path(os.environ.get('SCREEN_DRIVER_FILE') or Path(__file__).resolve().parent.parent / 'devices.yaml')
 TOP = {'build': str, 'install': str, 'values': dict, 'groups': dict, 'devices': dict}
-DEVICE = ('serial', 'groups', 'has', 'never', 'note')
+DEVICE = ('serial', 'groups', 'has', 'never', 'note', 'start', 'may be started')
+OWN = ('serial', 'groups', 'start', 'may be started')    # a device's own, not a group's
 
 START = '''# This computer's devices, for the screen driver. It stays here: serial numbers don't belong in a repository.
 # "python run.py --setup" adds what is connected and says what is missing. README.md has it all, under "Your devices".
@@ -34,6 +35,13 @@ devices:
 
 def several(x): return x if isinstance(x, list) else [x] if x else []
 
+
+
+def same(listed, serial):
+    """Whether a serial in devices.yaml is this one. A phone on Wi-Fi is named by its service, and adb adds " (2)" to
+    the name when it found it twice (after the phone came back, say): that is still the same phone."""
+    plain = lambda s: re.sub(r' \(\d+\)(?=\._adb)', '', s)
+    return listed == serial or plain(listed) == plain(serial)
 
 class Devices:
     """The file as it is now, with the project's own on top: read again each time it counts, so that what is added during a
@@ -79,7 +87,9 @@ class Devices:
                 if it is not None and not isinstance(it, dict): yield f'{where}: it has {", ".join(DEVICE)}'; continue
                 it = it or {}
                 for key in it:
-                    if key not in DEVICE or key in ('serial', 'groups') and kind == 'groups': yield f'{where}: "{key}" means nothing here'
+                    if key not in DEVICE or key in OWN and kind == 'groups': yield f'{where}: "{key}" means nothing here'
+                if 'may be started' in it and not isinstance(it['may be started'], bool): yield f'{where}: "may be started" is yes or no'
+                if it.get('may be started') is True and not it.get('start'): yield f'{where}: "may be started" needs "start", the command that starts it'
                 for group in several(it.get('groups')):
                     if group not in groups: yield f'{where}: there is no group "{group}"'
                 if kind == 'groups': continue
@@ -96,7 +106,18 @@ class Devices:
 
     def name(self, serial):
         """What it is called here; its serial when it isn't in the file."""
-        return next((name for name, it in self.part('devices').items() if serial in map(str, several(it.get('serial')))), serial)
+        return next((name for name, it in self.part('devices').items() if any(same(s, serial) for s in map(str, several(it.get('serial'))))), serial)
+
+    def starter(self, name):
+        """The command that starts it, when devices.yaml has one AND says "may be started: yes"; else None. Without
+        the switch a device is only named as missing: nothing is ever started by mistake."""
+        it = self.part('devices').get(name) or {}
+        command = it.get('start')
+        return str(command) if command and it.get('may be started') is True else None
+
+    def is_here(self, name, here):
+        """Whether one of the serials it goes by is among these."""
+        return any(same(s, h) for s in self.serials(name) for h in here)
 
     def serials(self, name): return [str(s) for s in several((self.part('devices').get(name) or {}).get('serial'))]
 

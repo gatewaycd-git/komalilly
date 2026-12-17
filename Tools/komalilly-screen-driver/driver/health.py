@@ -121,6 +121,30 @@ def restart(serial, alive, command_in=None):
     alive()
 
 
+def launch(command):
+    """Starts a device's program (an emulator) by its command in devices.yaml, apart from this run: it goes on when the
+    run ends. What went wrong, or ''."""
+    own = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS} if os.name == 'nt' else {'start_new_session': True}
+    try:
+        # not in this folder, which could then not be moved or renamed as long as the emulator runs
+        subprocess.Popen(command, shell=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=os.path.expanduser('~'), **own)
+        return ''
+    except OSError as e: return f'its command could not be run: {e}'
+
+
+def comes_up(serial, secs):
+    """Waits until a device that was started is there and done starting. True, or False after secs."""
+    end_at = time.time() + secs
+    while time.time() < end_at:
+        try:
+            if serial in connected() and (ask(serial, 'shell', 'getprop sys.boot_completed') or '').strip() == '1':
+                time.sleep(15)    # the rest of its start, which would slow the first test down
+                return True
+        except SystemExit: pass    # adb hangs: tried again
+        time.sleep(3)
+    return False
+
+
 def wait_for(serial, alive, secs):
     end_at = time.time() + secs
     while time.time() < end_at:
@@ -171,4 +195,4 @@ def connected():
                 try: subprocess.run([ADB, how], capture_output=True, timeout=20)
                 except subprocess.TimeoutExpired: pass
             said = ''
-    return re.findall(r'^(\S+)\tdevice$', said, re.M)
+    return re.findall(r'^([^\t\n]+)\tdevice\r?$', said, re.M)    # a name can have spaces in it

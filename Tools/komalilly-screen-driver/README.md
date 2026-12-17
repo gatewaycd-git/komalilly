@@ -96,6 +96,25 @@ devices:
     never: [replaced-file]       # a test or a step that must not run there, whatever the device has
 ```
 
+**A device that isn't running can be started by the run.** Give it the command that starts it, and the switch that allows it:
+
+```yaml
+  phone:
+    serial: emulator-5554
+    start: X:/Android/Sdk/emulator/emulator.exe -avd phone_api35 -port 5554
+    may be started: yes          # without it the command is never used: the device is only named as missing
+```
+
+When a run begins and such a device isn't there, it is started, apart from the run (it goes on when the run ends), and the
+others begin meanwhile. Once it is done starting it joins the run with its tests. One that isn't up after 6 minutes is
+named, and the run goes on without it. When none of the devices is there, the run waits for the first one. An emulator's
+command needs its `-port`, so that it comes up with the serial written here. A device asked for by its name (`-d phone
+tablet`) that isn't there doesn't stop the others either: it is named as not tested.
+
+**A name with spaces.** A phone on Wi-Fi is named by adb after its service, and when adb found it twice it adds " (2)":
+`adb-R52N-x (2)._adb-tls-connect._tcp` is still the device written down as `adb-R52N-x._adb-tls-connect._tcp`. In the
+`install` command `{serial}` comes in quotes when it has a space in it.
+
 **A test only runs where it has what it needs.** What that is the driver finds in its steps: `fresh start` needs `an app that
 may be cleared`, a `web` step that changes something needs a `test server`, `memory card` needs `a memory card may be made`. A test can add to it with `needs: [a pen]`, a
 project's own step with `@step('empty the bin', needs='test server')`, and `project.yaml` explains the words under `needs`.
