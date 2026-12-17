@@ -1,0 +1,39 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Only in the Play build (and the standalone one): list play-build. Changes a series on the test Komga (as its admin)
+# and undoes it; AniList is only asked. The undo is kept in the app, on the device.
+name: Find details on a Komga series saves to the server, and Undo puts it back
+needs: [test server]
+steps:
+  - run: parts/signed-in.yaml
+  - settings page: Find details
+  - switch: Find details online
+    to: true
+  - switch: AniList
+    to: true
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_OTHER_SERIES}
+  - tap: More
+  - tap: Find details…
+  - fill: /^Series name, or a link/    # the test series' made-up name finds nothing: looked for by hand
+    value: Akira
+  - tap: Search
+  - wait for: ~1982 · Manga
+    within: 40
+    check: AniList finds what was typed
+  - tap: ~1982 · Manga
+  - wait for: Save
+    within: 30
+    check: the details found are shown beside the series' own
+  - tap: Save
+  - wait for: ~Saved from AniList
+    within: 30
+    check: they are saved to the server
+  - picture: saved
+  - tap: Undo
+  - wait for: ~Put back as it was
+    within: 30
+    check: and Undo puts the series on the server back
+afterwards:
+  - settings page: Find details
+  - switch: Find details online
+    to: false

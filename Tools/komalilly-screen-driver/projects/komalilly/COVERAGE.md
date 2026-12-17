@@ -17,6 +17,6 @@ first what could cost somebody their books, their place in one, or a connection.
 | Details | a title changed on the server | editing a book and a series, on a server and on the device; covers |
 | Browse | opening a library and a series | sorting, filters, the A–Z strip, selecting several, search |
 | Settings | reading mode, download location, `kept-settings` (kept after a restart) | what each one changes |
-| Find details | `find-details` (Play build only, list `play-build`): a series of a local library looked up on AniList, one picked, saved and undone; `find-details-library`: a whole local library on AniList and MangaUpdates, Good and Maybe, saved and undone at once; `find-details-books`: ComicVine with a key, each book matched to its issue, saved and undone | a Komga series, series chosen by long-press, a book's own menu, covers |
+| Find details | `find-details` (Play build only, list `play-build`): a series of a local library looked up on AniList, one picked, saved and undone; `find-details-library`: a whole local library on AniList and MangaUpdates, Good and Maybe, saved and undone at once; `find-details-books`: ComicVine with a key, each book matched to its issue, saved and undone; `find-details-komga`: a Komga series, saved to the server and undone | series chosen by long-press, a book's own menu, covers, a Komga library run |
 
 A line is done when its last column is empty.
