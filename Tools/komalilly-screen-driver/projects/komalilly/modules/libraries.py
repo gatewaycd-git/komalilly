@@ -82,3 +82,11 @@ def remove_library(d, name):
         do(d, 'tap', 'Remove', below=name, then='/^Remove ./')
         d.tap('^Remove$', i=-1, expect=lambda s: not s.find(title), secs=60)
     d.stop(f'{name} is still there')
+
+
+
+@step('tap if there')
+def tap_if_there(d, label):
+    """Taps it when it is on the screen, and goes on either way: for what is only there sometimes (an old run's
+    "Start over")."""
+    if d.look().find('^' + re.escape(label) + '$'): d.tap('^' + re.escape(label) + '$')

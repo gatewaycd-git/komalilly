@@ -148,6 +148,9 @@ formats(HERE / 'formats' / 'Formats' / 'Formats 01.cbz')
 heic(HERE / 'formats' / 'Heic' / 'Heic 01.cbz')
 # our own pages, named after a well-known manga so that Find details has something to find online
 book(HERE / 'finder' / 'Akira' / 'Akira 01.cbz', 'Not Akira', 3, (90, 90, 100))
+# a library of its own for looking up many series at once: two that can be found, one that can't
+for name in ('Akira', 'Yotsuba', 'Lilies of Nowhere Qx'):
+    book(HERE / 'finder' / 'Finder Shelf' / name / f'{name} 01.cbz', f'Not {name}', 2, (90, 100, 90))
 rars(HERE / 'rars' / 'Rars')
 zips(HERE / 'zips' / 'Zips')
 book(HERE / 'sent' / 'Sent 01.cbz', 'Sent 01', 4, (60, 30, 120))

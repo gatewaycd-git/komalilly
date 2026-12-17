@@ -1,0 +1,55 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Only in the Play build (and the standalone one): list play-build. AniList and MangaUpdates are only asked, never
+# written to; what is saved goes into the test's own local library, and is undone.
+name: Find details for a whole library looks up each series, saves the matches at once, and one Undo puts them back
+values:
+  folder: /sdcard/KomalillyFinder
+steps:
+  - shell: rm -rf ${folder}; mkdir -p ${folder}
+  - push: comics/finder/Finder Shelf
+    to: ${folder}/
+  - run: parts/signed-in.yaml
+  - remove local library: Finder Shelf    # left by a run that was cut off
+  - add local library: KomalillyFinder/Finder Shelf
+  - settings page: Find details
+  - switch: Find details online
+    to: true
+  - switch: AniList
+    to: true
+  - switch: MangaUpdates
+    to: true
+  - settings page: Accounts & libraries
+  - tap: Find details    # a local library's, on its card; a Komga library's is under Library actions…
+    below: Finder Shelf
+  - wait for: ~Find details for Finder Shelf
+    within: 10
+    check: the library's own Find details opens
+  - tap if there: Start over    # a run is kept, also when its library was removed and added again
+  - see: ~All series in the library (3)
+    check: it counts the library's three series
+  - tap: ~All series in the library
+  - picture: run-start
+  - tap: Start
+  - wait for: ~Looked up 3 of 3
+    within: 90
+    check: each series is looked up
+  - see: ~Good · 1
+    check: the one clear match is Good (Yotsuba)
+  - picture: run-done
+  - tap: ~Maybe ·
+  - picture: maybes    # Akira (two series of that name), and what the made-up name came close to
+  - tap: ~Good ·
+  - tap: ~Save series
+  - wait for: ~Saved 1 series
+    within: 30
+    check: only what was ticked is saved, a Maybe waits for a look
+  - picture: saved
+  - tap: Undo
+  - wait for: ~Put back 1 series
+    within: 30
+    check: and Undo puts it back
+afterwards:
+  - remove local library: Finder Shelf
+  - settings page: Find details
+  - switch: Find details online
+    to: false
