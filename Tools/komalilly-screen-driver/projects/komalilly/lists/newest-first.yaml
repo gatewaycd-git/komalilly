@@ -1,7 +1,8 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-name: Every test, as everything has them, the newest first (13 and 14 Dec), then the others A to Z
+name: Every test, as everything has them, the newest first (16, 13 and 14 Dec), then the others A to Z
 options: {autopilot: true}
 tests:
+  - heic-page
   - opened-first
   - home-network
   - kept-sign-in

@@ -1,0 +1,4 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: What only the Play build has (Find details). The Play build (app.komalilly.garden) must be on the device
+options: {autopilot: true, app: app.komalilly.garden}
+tests: [find-details]

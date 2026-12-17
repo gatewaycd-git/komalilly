@@ -44,6 +44,20 @@ def formats(path):
             comic.writestr(f'{n:03}.{ending}', data.getvalue())
 
 
+def heic(path):
+    """A HEIC page (as iPhones take pictures) between two JPEG ones, in a comic of its own: Android reads HEIC only
+    from 9 on and only with a video decoder, so it may fail where the other kinds don't. Needs pillow-heif."""
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pages = ('jpg', 'JPEG', (170, 30, 30)), ('heic', 'HEIF', (40, 130, 60)), ('jpg', 'JPEG', (30, 60, 130))
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as comic:
+        for n, (ending, kind, colour) in enumerate(pages, 1):
+            data = io.BytesIO()
+            Image.new('RGB', (800, 1200), colour).save(data, kind)
+            comic.writestr(f'{n:03}.{ending}', data.getvalue())
+
+
 def rars(folder):
     """One of each kind, in colours of their own. The fourth is a ZIP in spite of its name. The fifth is to have a password:
     its test makes it anew each time (the step "protected comic"), from the plain one beside the folder."""
@@ -131,6 +145,9 @@ book(HERE / 'new' / 'Alpha 01.cbz', 'Alpha 01\nNEW', 3, (170, 30, 30))
 # 3 MB: at 60 KB a second there is time to do something while it comes. The same each time, so as not to be another file
 book(HERE / 'large' / 'Large 01.cbz', 'Large 01', 4, (90, 60, 20), noise=750_000)
 formats(HERE / 'formats' / 'Formats' / 'Formats 01.cbz')
+heic(HERE / 'formats' / 'Heic' / 'Heic 01.cbz')
+# our own pages, named after a well-known manga so that Find details has something to find online
+book(HERE / 'finder' / 'Akira' / 'Akira 01.cbz', 'Not Akira', 3, (90, 90, 100))
 rars(HERE / 'rars' / 'Rars')
 zips(HERE / 'zips' / 'Zips')
 book(HERE / 'sent' / 'Sent 01.cbz', 'Sent 01', 4, (60, 30, 120))

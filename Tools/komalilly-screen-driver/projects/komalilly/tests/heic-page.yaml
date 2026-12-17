@@ -1,0 +1,23 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A comic with a HEIC page, as iPhones take pictures
+steps:
+  - run: parts/changed-files-library.yaml
+  - push: comics/formats/Heic
+    to: ${library}/
+  - end app
+  - start app    # it looks for new books as it starts
+  - open series: Heic
+  - read: Heic 01
+  - reading mode: Paged
+  - turn to page: 1
+  - mostly: "#aa1e1e"
+    check: the JPEG before it is shown
+  - page is: 1 / 3
+    check: the HEIC picture is a page too
+  - turn to page: 2
+  - mostly: "#28823c"
+    check: HEIC is shown
+  - turn to page: 3
+  - mostly: "#1e3c82"
+    check: and the page after it
+  - leave reader

@@ -1,0 +1,42 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Only in the Play build (and the standalone one): run with --app app.komalilly.garden. AniList is only asked, never
+# written to; what is saved goes into the test's own local library, and is undone.
+name: Find details looks a series up online, saves what was ticked, and undoes it
+steps:
+  - run: parts/changed-files-library.yaml
+  - push: comics/finder/Akira
+    to: ${library}/
+  - settings page: Find details
+  - switch: Find details online
+    to: true
+  - switch: AniList
+    to: true
+  - end app
+  - start app    # it looks for new books as it starts
+  - open series: Akira
+  - tap: More
+  - tap: Find details…
+  - wait for: ~Open on AniList
+    within: 40
+    check: AniList finds the series
+  - see: ~1982 · Manga
+    check: the 1982 manga is among them    # "Maybe", not "Good match": two series are called Akira, and one book says little
+  - picture: results
+  - tap: ~1982 · Manga
+  - wait for: Save
+    within: 30
+    check: the details found are shown beside what the series has
+  - picture: compare
+  - tap: Save
+  - wait for: ~Saved from AniList
+    within: 20
+    check: they are saved
+  - tap: Undo
+  - wait for: ~Put back as it was
+    within: 20
+    check: and put back as they were
+  - picture: undone
+afterwards:
+  - settings page: Find details
+  - switch: Find details online
+    to: false

@@ -1,3 +1,4 @@
 pyyaml
 pillow
+pillow-heif    # only for making the HEIC test comic (make_comics.py)
 uiautomator2
