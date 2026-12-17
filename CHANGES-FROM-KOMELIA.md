@@ -661,6 +661,11 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The shrunk Android release build** is made for arm64-v8a and x86_64 only (a few 32-bit libraries would have let it be
   installed where it can't run; `-Psnd.android.abi=arm64-v8a` for one), without SQLite for other systems, and keeps the
   classes the log's setup names.
+- **A baseline profile makes the app quicker from its first start** (`baseline-prof.txt`, put in place by
+  `profileinstaller` where the app store doesn't): the code of Home, Browse, a series and the image, PDF and EPUB
+  readers is compiled ahead instead of interpreted at first. Recorded by `komelia-app/baselineprofile` (Android's
+  profile recorder walks the app on a device signed in to the test server; `record.sh` takes the profile only when every
+  part was reached) from the `benchmark` build type: a release build that isn't shrunk, signed with the debug key.
 - **A sign-in with http after a failed try with https was lost** at the next start, and the copy of the library list
   wasn't made: the cookie was kept with the https address (`ServerSessionsTest`).
 - **Sort & filter on a series page asked the wrong place** for its tags and authors when the series is on another server

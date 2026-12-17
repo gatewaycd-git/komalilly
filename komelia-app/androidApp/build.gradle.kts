@@ -11,7 +11,7 @@ plugins {
 }
 
 // fork: the libraries the Android app ships, with their licences, for Settings > Advanced > Open-source licences.
-// Re-run after changing dependencies: ./gradlew :komelia-app:androidApp:exportLibraryDefinitions
+// Re-run after changing dependencies: ./gradlew :komelia-app:androidApp:exportLibraryDefinitionsRelease
 aboutLibraries {
     export {
         outputFile = rootProject.file("komelia-ui/src/commonMain/composeResources/files/aboutlibraries.json")
@@ -43,6 +43,8 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.window)
+    // fork: puts the baseline profile (src/main/baseline-prof.txt) in place where the app store does not
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.workManager)
     implementation(libs.androidx.workManager.ktx)
     implementation(libs.kotlin.logging)
@@ -174,6 +176,15 @@ android {
                     "android.pro",
                 )
             )
+        }
+        // fork: a release build that isn't shrunk or obfuscated, signed with the debug key, for recording the baseline
+        // profile (komelia-app/baselineprofile). R8 renames the profile's rules itself when it shrinks the real one.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+            isShrinkResources = false
+            matchingFallbacks += "release"
         }
     }
     compileOptions {

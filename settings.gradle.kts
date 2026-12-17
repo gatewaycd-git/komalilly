@@ -20,6 +20,7 @@ dependencyResolutionManagement {
 }
 
 include(":komelia-app:androidApp")
+include(":komelia-app:baselineprofile")
 include(":komelia-app:desktopApp")
 include(":komelia-app:webApp")
 include(":komelia-app:shared")
