@@ -20,3 +20,5 @@ actual fun Url.resolve(childUrl: String): Url {
 
     return Url(relative)
 }
+
+actual inline fun <T> lockedOn(lock: Any, block: () -> T): T = synchronized(lock, block)

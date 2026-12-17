@@ -9,8 +9,8 @@ import kotlinx.io.readString
 import kotlinx.io.writeString
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import snd.komelia.lockedOn
 import snd.komelia.updates.AppVersion
-import kotlin.jvm.Synchronized
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -52,9 +52,8 @@ class FaultLog(
         coerceInputValues = true    // an outcome only a later version of the app knows
     }
 
-    @Synchronized
-    fun add(exception: Throwable, outcome: Fault.Outcome) {
-        if (file == null) return
+    fun add(exception: Throwable, outcome: Fault.Outcome): Unit = lockedOn(this) {
+        if (file == null) return@lockedOn
         try {
             val fault = Fault(
                 at = now(),
@@ -77,24 +76,23 @@ class FaultLog(
     }
 
     /** The app was to start again after the last one, but that didn't help any more. */
-    @Synchronized
-    fun lastOneClosedIt() {
-        if (file == null) return
+    fun lastOneClosedIt(): Unit = lockedOn(this) {
+        if (file == null) return@lockedOn
         try {
             val faults = read(file)
-            val last = faults.firstOrNull() ?: return
+            val last = faults.firstOrNull() ?: return@lockedOn
             write(file, listOf(last.copy(outcome = Fault.Outcome.CLOSED)) + faults.drop(1))
         } catch (e: Exception) {
             logger.warn(e) { "The last fault can't be changed in the list" }
         }
     }
 
-    @Synchronized
-    fun all(): List<Fault> = file?.let { read(it) }.orEmpty()
+    fun all(): List<Fault> = lockedOn(this) { file?.let { read(it) }.orEmpty() }
 
     /** Empties the list; false when the file can't be removed. */
-    @Synchronized
-    fun clear(): Boolean = try {
+    fun clear(): Boolean = lockedOn(this) { clearNow() }
+
+    private fun clearNow(): Boolean = try {
         file?.let { SystemFileSystem.delete(it, mustExist = false) }
         true
     } catch (e: Exception) {

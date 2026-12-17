@@ -116,7 +116,8 @@ automated tests, they are named. These are the changes made leading up to versio
   app goes on, saying so. When the screen itself fails the app starts again by itself on the page that was open; failing
   again within two minutes, on Home; and only then it shows a page, which says in plain words what happened, with the
   technical text under "Details". Settings › Advanced › Problems (`FaultLog`, `FaultsScreen`) lists the last 20 of them
-  with the time, the app's version and a button to copy one; they stay on the device, nothing is sent.
+  with the time, the app's version and a button to copy one; they stay on the device, nothing is sent. Two threads
+  don't write the list at once (`lockedOn`, a lock on desktop and Android; the web build, with one thread, has none).
   Tests: `RecoveryTest`, `FaultLogTest`, and on devices `crash-page`.
 - **"Open with": comics, PDFs and EPUBs of other apps open in Komalilly** (Android: `OpenFileActivity`, `IncomingFiles`,
   `OpenedFiles`, `OpenFileScreen`). Files, a browser or a mail app can have a CBZ, CBR, PDF or EPUB opened here, with no
