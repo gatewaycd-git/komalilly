@@ -5,6 +5,9 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A title row without the bud no longer stops the app** (`BudTitleRow`; test `BudTitleRowTest`). Before the app knows
+  of any server, and with nothing under way, the bud draws nothing; the title row took it as always there and the
+  Windows app stopped on it. The bud now has a place of its own in the row, empty or not.
 - **Opening a book puts it first in Keep reading** (`ReaderState.initialize`, `saveOpeningPlace`; tests
   `OpenedBookSavedTest`, `OpeningPlaceTest`). Every reader saved the place only when it moved, so a book only opened
   stayed where it was on Home until a page was turned. Now the picture reader (comics, PDFs) and both EPUB readers save

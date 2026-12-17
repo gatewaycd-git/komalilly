@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
@@ -49,7 +50,9 @@ fun BudTitleRow(
     Layout(
         contents = listOf(
             row(start),
-            { StatusBud(refreshing = refreshing, refreshingDescription = refreshingDescription, atEnd = true) },
+            // in a Box: without an app status (first start, sign-in) and nothing under way the bud draws nothing,
+            // and every part has to be there to be measured (the desktop app stopped on it, 16 Dec)
+            { Box { StatusBud(refreshing = refreshing, refreshingDescription = refreshingDescription, atEnd = true) } },
             row(end),
             row(secondStart ?: {}),
             row(secondEnd ?: {}),

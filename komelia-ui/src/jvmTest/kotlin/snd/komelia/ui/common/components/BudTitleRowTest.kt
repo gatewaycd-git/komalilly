@@ -58,6 +58,18 @@ class BudTitleRowTest {
     private fun ComposeUiTest.bounds(tag: String) = onNodeWithTag(tag).getBoundsInRoot()
 
     @Test
+    fun `without an app status and with nothing under way the row still shows, without a bud`() = runComposeUiTest {
+        // the bud draws nothing then; the row took it as always there and stopped the desktop app (16 Dec)
+        setContent {
+            BudTitleRow(Modifier.width(400.dp), endInset = 16.dp, end = { Text("Menu", Modifier.testTag("end")) }) {
+                Text("Sign in", modifier = Modifier.testTag("title"))
+            }
+        }
+        onNodeWithTag("title").assertExists()
+        assertEquals(384f, bounds("end").right.value, 0.5f)
+    }
+
+    @Test
     fun `the bud is at the right end, the same with or without a menu`() = runComposeUiTest {
         row("Home", withEnd = false)
         assertEquals(384f, bud().right.value, 0.5f)
