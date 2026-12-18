@@ -8,7 +8,7 @@ from pathlib import Path
 from . import disk
 from .home import HOME
 from .cases import SECRET
-from .health import ask, connected
+from .health import ask, connected, phone_of
 from .valid import load, needs, read
 
 FILE = Path(os.environ.get('SCREEN_DRIVER_FILE') or HOME / 'devices.yaml')
@@ -41,9 +41,9 @@ def several(x): return x if isinstance(x, list) else [x] if x else []
 
 def same(listed, serial):
     """Whether a serial in devices.yaml is this one. A phone on Wi-Fi is named by its service, and adb adds " (2)" to
-    the name when it found it twice (after the phone came back, say): that is still the same phone."""
-    plain = lambda s: re.sub(r' \(\d+\)(?=\._adb)', '', s)
-    return listed == serial or plain(listed) == plain(serial)
+    the name when it found it twice (after the phone came back, say), or by its address, with a port that is another
+    one each time: that is still the same phone (see health.phone_of)."""
+    return listed == serial or phone_of(listed) == phone_of(serial)
 
 class Devices:
     """The file as it is now, with the project's own on top: read again each time it counts, so that what is added during a

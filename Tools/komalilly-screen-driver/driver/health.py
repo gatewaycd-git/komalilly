@@ -14,6 +14,48 @@ from . import disk
 from .droid import ADB, ASK_ANDROID, Stuck, hangs
 
 
+class Moved(Exception):
+    """A phone on Wi-Fi answers by another name now: serial."""
+    def __init__(self, serial): super().__init__(serial); self.serial = serial
+
+
+def wireless(serial): return '_adb-tls-connect.' in serial or bool(re.fullmatch(r'\d+\.\d+\.\d+\.\d+:\d+', serial))
+
+
+def phone_of(serial):
+    """What stays the same of a phone on Wi-Fi when adb finds it again: its service's name without the " (2)" adb adds
+    when it found it twice, or its address without the port, which is another one each time. Loopback addresses are
+    emulators and others on this computer: they keep their port."""
+    named = re.sub(r' \(\d+\)(?=\._adb)', '', serial)
+    return named if named.startswith('127.') else re.sub(r'^(\d+\.\d+\.\d+\.\d+):\d+$', r'\1', named)
+
+
+def found_again(serial, alive=lambda: None):
+    """The name a phone on Wi-Fi answers by now, when it no longer does by this one ('' when it is nowhere): adb gives it
+    another name, or another port, each time Wi-Fi debugging starts again. Asks adb's own search (mDNS) too, and
+    connects to what it finds of this phone."""
+    if not wireless(serial): return ''
+    me, tried = phone_of(serial), set()
+    for last in (False, True):
+        listed = re.findall(r'^(.+?)\tdevice\s*$', adb_says('devices'), re.M)
+        for other in listed:
+            alive()
+            if other != serial and (phone_of(other) == me or other in tried) and answers(other): return other
+        if last: return ''
+        services = re.findall(r'^(.+?)\t(_adb-tls-connect\._tcp)\t(\S+)\s*$', adb_says('mdns', 'services'), re.M)
+        for name, kind, address in services:
+            if me in (phone_of(f'{name}.{kind}'), phone_of(address)) and address not in listed:
+                tried.add(address)
+                adb_says('connect', address)
+        time.sleep(3)
+    return ''
+
+
+def adb_says(*command):
+    try: return subprocess.run([ADB, *command], capture_output=True, text=True, timeout=20, encoding='utf8', errors='replace').stdout
+    except (OSError, subprocess.TimeoutExpired): return ''
+
+
 def ask(serial, *command, secs=10):
     """What adb answers; None when it doesn't in time."""
     try: return subprocess.run([ADB, '-s', serial, *command], capture_output=True, text=True, timeout=secs, encoding='utf8', errors='replace').stdout
@@ -57,12 +99,20 @@ def ready(serial, alive, may_restart=True, autopilot=False, command_in=None):
     print('    the device does not answer; it is connected again')
     alive()
     ask(serial, 'reconnect')
-    end_at = time.time() + 60    # it may only just be starting
+    began = time.time()
+    end_at = began + 60    # it may only just be starting
+    searched = False
     while time.time() < end_at:
         alive()
         if answers(serial): remember(serial, command_in); return
+        if wireless(serial) and not searched and time.time() - began > 10:    # adb may have named it anew meanwhile
+            searched = True
+            moved = found_again(serial, alive)
+            if moved: raise Moved(moved)
         time.sleep(2)
     if not serial.startswith('emulator-'):
+        moved = found_again(serial, alive)
+        if moved: raise Moved(moved)
         if autopilot and may_restart: restart_real(serial, alive)
         else: raise Stuck('the device does not answer: unlock it and check its cable or its Wi-Fi')
         return

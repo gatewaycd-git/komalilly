@@ -231,6 +231,8 @@ class Run:
         elif line.get('event') in ('left', 'rests'): pass
         elif line.get('event') == 'paused': self.paused = line['devices']
         elif line.get('event') == 'module': self.say(line, 'WARN', 'a module', line['why'], about='module')
+        elif line.get('event') == 'asks': self.say(line, 'ERROR', 'somebody has to answer the device', line['why'], about='device')
+        elif line.get('event') == 'moved': self.say(line, 'NOTE', 'found again under another name', f"{line['was']} is {line['serial']} now: adb named it anew", about='device')
         elif line.get('event') == 'slow': self.say(line, 'NOTE', 'slower than usual', line['why'], about=line.get('test') or 'run')
         # run.py --core: "core" when the run hands over, then "carried on" from the core that took it, or "core failed"
         # (from the launcher) when the new one couldn't, and the run goes back to the one it had
@@ -251,7 +253,7 @@ class Run:
             else: self.say(line, 'NOTE', f"driver code {line['core']} has taken over", (f'done again: {again}' if again else 'nothing to do again'), about='driver')
         elif line.get('event') == 'core refused':    # run.py --core tried it and it could not run: the run never had it
             self.trouble = 'new driver code refused'
-            self.say(line, 'ERROR', 'new driver code refused', f"the run goes on as it was. {line['why']}", about='driver')
+            self.say(line, 'ERROR', 'new driver code refused', f"{line['why']}. The run goes on as it was", about='driver')
         elif line.get('event') == 'core failed':
             self.switch = None
             self.trouble = 'new driver code failed' + ('' if line.get('back_to') else ', run stopped')
@@ -273,6 +275,7 @@ class Run:
             if self.second: self.count_again(at, line['result'] == 'passed')
             self.ends[at] = line['result']
             self.open[at] = [] if line['result'] == 'passed' else self.round.get(at, [])
+        elif 'event' in line: pass    # a kind of line this viewer doesn't know yet: never a check. Keep this last
         else:
             if line['device'] not in self.devices: self.devices.append(line['device'])
             self.about[line['device']] = line

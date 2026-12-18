@@ -184,16 +184,21 @@ def left_alone(out):
         time.sleep(1)
 
 
-def get_ready(its, serial, out, stop, options, restart=False):
-    """The device, once it answers, has the app, and is quick enough to be tested."""
+def get_ready(its, serial, out, stop, options, restart=False, say=print):
+    """The device, once it answers, has the app, and is quick enough to be tested. say: what somebody has to do, now."""
     alive = (out / 'alive').touch
-    if health.ready(serial, alive, options['restart'], options['autopilot'], out / 'emulator.json'): restart = False    # it was just now
+    try: restarted = health.ready(serial, alive, options['restart'], options['autopilot'], out / 'emulator.json')
+    except health.Moved as moved:    # a phone on Wi-Fi that adb found again by another name: it is the same phone
+        print(f'    the device answers as {moved.serial} now', flush=True)
+        serial = moved.serial
+        restarted = health.ready(serial, alive, options['restart'], options['autopilot'], out / 'emulator.json')
+    if restarted: restart = False    # it was just now
     may_restart = options['restart'] and serial.startswith('emulator-')
     for once_more in (True, False):
         # before anything else: on a device that jammed nothing else comes to an end
         if restart and may_restart: health.restart(serial, alive, out / 'emulator.json')
         try:
-            if options['install']: install(serial, alive)
+            if options['install']: install(serial, alive, say)
             options['install'] = False    # not again after a later restart
             device = its.app(serial, options['app'] or its.app_id(), str(out), stop, its)
             device.stay = options['stay']
@@ -212,11 +217,38 @@ def get_ready(its, serial, out, stop, options, restart=False):
     return device
 
 
-def install(serial, alive):
-    """Puts the newest version of the app on the device, with the command under "install" in devices.yaml."""
-    done = health.within(os.environ['SCREEN_DRIVER_INSTALL'].replace('{serial}', quoted(serial)), 200, alive)
-    if not done: raise Stuck('the device was too slow to tell: the app was not installed after 200 s')
-    if done[0]: raise Stuck(f'the app could not be installed: {done[1].strip()[-300:]}')
+# what a device puts in front while an app is installed, and waits for an answer to: Android's installer, Play Protect
+ASKS = re.compile(r'packageinstaller|com\.android\.vending|PlayProtect|\.gms/.*[Vv]erif')
+
+
+def install(serial, alive, say=print):
+    """Puts the newest version of the app on the device, with the command under "install" in devices.yaml. When the
+    device asks somebody about it meanwhile (Play Protect: "Send app for a security check?"), say() says so, once: the
+    install waits for that answer, and nothing here may give it."""
+    asked, looked = [], [0.0]
+
+    def watching():
+        alive()
+        if asked or time.monotonic() - looked[0] < 4: return
+        looked[0] = time.monotonic()
+        front = asking(serial)
+        if front:
+            asked.append(front)
+            say(f'the device asks about the install ({front}): answer it on the device. The install waits for it, 200 s at most')
+    done = health.within(os.environ['SCREEN_DRIVER_INSTALL'].replace('{serial}', quoted(serial)), 200, watching)
+    if not done:
+        if asked: raise Stuck(f'the app was not installed: the device asked about it ({asked[0]}), and in 200 s nobody answered')
+        raise Stuck('the device was too slow to tell: the app was not installed after 200 s')
+    if done[0]: raise Stuck(f'the app could not be installed: {done[1].strip()[-300:]}' + (f' (the device had asked about it: {asked[0]})' if asked else ''))
+
+
+def asking(serial):
+    """What the device has in front that asks about an install, as its window's name; '' when nothing does, or it can't tell."""
+    try: said = subprocess.run([health.ADB, '-s', serial, 'shell', 'dumpsys window | grep -E "mCurrentFocus|mFocusedWindow"'],
+                               capture_output=True, text=True, encoding='utf8', errors='replace', timeout=8).stdout
+    except (OSError, subprocess.TimeoutExpired): return ''    # busy installing: the next look
+    found = next((w for w in re.findall(r'\{[^}]*\s(\S+/\S+|\S+)\}', said) if ASKS.search(w)), '')
+    return found
 
 
 def quoted(serial):
@@ -264,6 +296,18 @@ def work(name, start, shared, to_run):
         except OSError: stop.set()    # the run is gone: nobody listens
 
     def tell(event, **more): send({'event': event, 'at': time.strftime('%H:%M:%S'), **about, **more})
+
+    def now_at(d):
+        """The device as get_ready() gave it; when it answers by another name now, that is its name from here on."""
+        nonlocal serial
+        if d.serial != serial:
+            tell('moved', serial=d.serial, was=serial)
+            serial = about['serial'] = d.serial
+        return d
+
+    def asks_somebody(why):    # in the device's log, and the run's record: the run prints it, watch-out has it in red
+        print(f'    {why}', flush=True)
+        tell('asks', why=why)
     # counted from what the run had read as it started this: what came in between is news here, too
     news = lambda: len(fixes_in(options['out'])) > options['read']
     finished, why = False, ''
@@ -271,7 +315,7 @@ def work(name, start, shared, to_run):
     rested = -REST    # when its emulator was last restarted for being worn out
     try:
         its = project.Project(options['project'])
-        device = get_ready(its, serial, out, stop, options, restart=options['jammed'])
+        device = now_at(get_ready(its, serial, out, stop, options, restart=options['jammed'], say=asks_somebody))
         for said in modules.join(device): tell('module', why=said)    # each module's joins(): a Stuck there and the device can't be in the run
         shown = device.look()
         about.update(android=device.sh('getprop ro.build.version.release').strip(), screen=f'{shown.W} x {shown.H}',
@@ -299,7 +343,7 @@ def work(name, start, shared, to_run):
             worn = device.unfit() if options['restart'] and serial.startswith('emulator-') and time.monotonic() - rested > REST else ''
             if worn:
                 tell('again', why=worn, gave_up=False)
-                device = get_ready(its, serial, out, stop, options, restart=True)
+                device = now_at(get_ready(its, serial, out, stop, options, restart=True))
                 for said in modules.join(device): tell('module', why=said)    # started again: what a module set may be gone
                 device.on_check = point
                 rested = time.monotonic()
@@ -313,7 +357,7 @@ def work(name, start, shared, to_run):
             trouble = None if wrong or result['passed'] or result['stopped'] else trouble_of(device, result)
             if trouble:    # it says nothing of the app: once more, on a device that is well
                 tell('again', why=trouble, gave_up=False)
-                device = get_ready(its, serial, out, stop, options, restart='slow' in trouble)
+                device = now_at(get_ready(its, serial, out, stop, options, restart='slow' in trouble))
                 for said in modules.join(device): tell('module', why=said)
                 device.on_check = point
                 job.first, job.kept = 1, {}
@@ -622,6 +666,10 @@ def run(jobs, options, carried=None):
                     print(f"{line(todo.find(*what))}\n    {point['picture']}", flush=True)
             elif point.get('result') == 'passed': todo.passed(point['test'], point['device'])
             if point.get('event') == 'module' and point['why'] not in said: said.add(point['why']); print(point['why'], flush=True)
+            if point.get('event') == 'asks': print(f"{point['device']}: {point['why']}", flush=True)
+            if point.get('event') == 'moved':    # a phone on Wi-Fi under another name: started again, it is that one
+                worker.serial = worker.result['serial'] = point['serial']
+                print(f"{point['device']} answers as {point['serial']} now", flush=True)
             for slow in past.take(point, took):
                 print(slow, flush=True)
                 tell({'event': 'slow', 'at': point['at'], 'device': point['device'], 'why': slow})
@@ -831,6 +879,7 @@ def carry_on(a):
             elif event == 'ends' and 'whole' not in p: w.at = None    # written by an older driver: counts as not done
             elif event in ('begins', 'ends', 'left'): w.take(dict(p))
             elif event == 'owes': w.owed = dict(p['tests']); w.told_owed = dict(p['tests'])
+            elif event == 'moved': w.serial = w.result['serial'] = p['serial']
             elif event == 'again':
                 if w.at: w.ended_in[w.at] = w.ended_in.get(w.at, 0) + 1
                 if w.at and w.ended_in[w.at] > 1: w.given_up[w.at] = p['why']

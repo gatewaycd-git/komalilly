@@ -140,6 +140,10 @@ class Screen:
         self.W, self.H = size[::-1] if self.turned % 2 else size
         if not self.W: self.W, self.H = (max((n.box[k] for n in everything), default=0) for k in (2, 3))
         self.wide = self.W > self.H
+        # the system's own windows that come down from the top over the app: a notification's banner, or the shade
+        # pulled down. Not its bars: the one at the top is low, those at the bottom and the sides are elsewhere
+        self.covers = [w.box for w in windows if w.pkg == 'com.android.systemui' and w.box[1] <= self.H * .05
+                       and w.h >= self.H * .08 and w.w >= self.W * .3]
         apps = [w for w in windows if w.pkg != 'com.android.systemui' and 'inputmethod' not in w.pkg] or windows
         # Android's own window over everything: an app "isn't responding", or "keeps stopping". Known by the names of its
         # buttons, which are the same in every language
@@ -408,11 +412,32 @@ class Dev:
         while shown.hung:
             self.not_responding(shown)
             shown = self.read_screen()
+        if shown.covers: shown = self.uncovered(shown)
         self.slow = self.slow + 1 if time.time() - began > TOO_SLOW else 0
         if self.slow >= SLOW_LOOKS:
             self.slow = 0
             raise Over(f'the device was too slow to tell: {SLOW_LOOKS} looks at the screen in a row took over {TOO_SLOW} s each')
         return shown
+
+    def uncovered(self, shown):
+        """The screen once nothing of the system's lies over the app: the shade is closed at once, a notification's
+        banner has 8 s to go by itself and is then pushed up, as a person would. What is done is said in the log."""
+        shade = any(b[3] - b[1] > shown.H / 2 for b in shown.covers)
+        end = time.time() + (0 if shade else 8)
+        while shown.covers and time.time() < end:
+            time.sleep(1)
+            shown = self.read_screen()
+        if not shown.covers: return shown
+        if shade:
+            self.sh('cmd statusbar collapse')
+            print('    the notification shade was down over the app: closed')
+        else:
+            for box in shown.covers:
+                x = (box[0] + box[2]) // 2
+                self.sh(f'input swipe {x} {box[3] - 8} {x} {max(0, box[1] - 40)} 250')
+            print('    a notification lay over the app for 8 s: pushed away')
+        time.sleep(1)
+        return self.read_screen()
 
     slow = 0    # how many looks in a row took long
     closed = 0    # how many windows of other apps that hang were closed since the test began
