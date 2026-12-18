@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-# Builds the Linux app and packs it as .deb, .rpm and AppImage, and lays out what flatpak-builder needs.
+# Builds the Linux app and packs it as .deb, .rpm, AppImage and .tar.gz, and lays out what flatpak-builder needs.
 # Run in the repository, on Linux, with the native libraries in komelia-infra/jni/src/jvmMain/resources (GCC 14's
 # libstdc++.so too, for systems with an older one) and the EPUB readers built. Needs JDK 21 (JAVA_HOME), rpmbuild, dpkg-deb and appimagetool (APPIMAGETOOL).
 # The .deb and .rpm are put together here rather than by jpackage: no install scripts, which fail on systems without
@@ -92,6 +92,25 @@ cp "$here/komalilly.desktop" "$dir/$id.desktop"
 printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/Komalilly" "$@"\n' > "$dir/AppRun"
 chmod +x "$dir/AppRun"
 ARCH=x86_64 "${APPIMAGETOOL:-appimagetool}" --no-appstream "$dir" "$out/Komalilly-$version-x86_64.AppImage"
+
+# a plain .tar.gz: unpack anywhere and run Komalilly-<version>/bin/Komalilly; nothing is installed
+tgz="$work/Komalilly-$version"
+cp -r "$app" "$tgz"
+cp "$here/komalilly.desktop" "$tgz/$id.desktop" && cp "$icon" "$tgz/$id.png"
+cp "$root/LICENSE" "$tgz/LICENSE"
+cat > "$tgz/README.txt" <<README
+Komalilly $version for Linux (x86_64)
+
+Start it with bin/Komalilly in this folder; it can live anywhere and needs no installing.
+For a menu entry: copy $id.desktop to ~/.local/share/applications/, change its Exec= line to
+the full path of bin/Komalilly, and copy $id.png to ~/.local/share/icons/hicolor/512x512/apps/.
+To remove it, delete this folder (and those two files if you made the menu entry).
+
+The system needs glibc 2.36 or newer, and for the EPUB reader WebKitGTK 4.1 (Debian and Ubuntu:
+libwebkit2gtk-4.1-0; Fedora: webkit2gtk4.1).
+README
+chmod -R u+rwX,go+rX,go-w "$tgz"
+tar -C "$work" --owner=0 --group=0 -czf "$out/Komalilly-$version-linux-x86_64.tar.gz" "Komalilly-$version"
 
 flat="$out/flatpak"
 rm -rf "$flat" && mkdir "$flat" && cp -r "$app" "$flat/Komalilly"

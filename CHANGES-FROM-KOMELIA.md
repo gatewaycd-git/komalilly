@@ -723,7 +723,8 @@ automated tests, they are named. These are the changes made leading up to versio
   had `/tmp/komelia` built in). Without a password store (GNOME Keyring, KWallet) the app didn't start: it does now,
   keeps
   sign-ins until it is closed and says so on the sign-in form; the same when the store refuses (`AppKeyring`).
-  `packaging/linux/package.sh` builds .deb, .rpm, AppImage and what flatpak-builder needs.
+  `packaging/linux/package.sh` builds .deb, .rpm, AppImage, a plain .tar.gz (unpack and run, with a README.txt) and
+  what flatpak-builder needs.
   Tests: `LinuxLibraryTest`, `AppKeyringTest`.
 - **Desktop: the sidebar lists libraries under their server or folder**, in the library menu's order; a click on a
   server or folder folds it. A label beside a server's name says when it isn't answering (a click asks again) or needs
