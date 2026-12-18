@@ -189,7 +189,7 @@ class Dev:
         self.reader = fast_reader(serial)
         self.ear = Ear(serial, pkg)
         self.ear.pids.update(self.sh(f'pidof {pkg}').split())    # it may be running already
-        self.sh('input keyevent KEYCODE_WAKEUP'); self.sh('wm dismiss-keyguard')
+        self.wake()
 
     # --- the device
     step_ends = None    # when the step it is in has to be done
@@ -303,11 +303,18 @@ class Dev:
         if self.halt and self.halt.wait(secs): raise Halted()
         if not self.halt: time.sleep(secs)
 
+    def wake(self):
+        """Screen on, lock screen away, notification shade closed: a just-started Android 12 can leave the shade pulled
+        down over everything when its lock screen goes, and nothing of the app is seen then (17 Dec, three minutes lost).
+        "collapse" is said even when nothing is open; a device without the command says so, and that is all."""
+        self.sh('input keyevent KEYCODE_WAKEUP'); self.sh('wm dismiss-keyguard'); self.sh('cmd statusbar collapse')
+
     def start(self):
         """Opens it as its icon does. Not with "monkey": that turns the screen upright again when it ends."""
         which = '-a android.intent.action.MAIN -c android.intent.category.LAUNCHER'
         said = self.sh(f'cmd package resolve-activity --brief {which} {self.pkg}').split()
         if not said or not said[-1].startswith(f'{self.pkg}/'): self.stop(f'{self.pkg} has no page that its icon opens: {" ".join(said)[:200]}')
+        self.wake()
         self.sh(f"am start -f 0x10200000 {which} -n '{said[-1]}'")
         s = self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
         if s and self.on_side is not None and s.wide != self.on_side and not self.until(lambda s: s.wide == self.on_side, 10, ''):

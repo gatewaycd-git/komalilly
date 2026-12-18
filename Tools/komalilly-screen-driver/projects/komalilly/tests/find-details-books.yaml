@@ -16,7 +16,7 @@ steps:
     to: false
   - switch: ComicVine
     to: true
-  - fill: ComicVine key
+  - fill: ~ComicVine key    # "New ComicVine key" once one is saved: a try before this one may have
     value: ${COMICVINE_KEY}
     secret: true
   - tap: Save and check

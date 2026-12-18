@@ -78,11 +78,22 @@ def leave_app(d, _):
 @step('tap')
 def tap(d, text, then=None, number=1, within=10, below=None):
     """then: what has to come of it. number: which one, when there are several (-1: the last). below: the first one under
-    that label, on a page with the same button on every card."""
+    that label, on a page with the same button on every card. Of those under it, the one in the label's own card comes
+    first, then one in its pane, and only then one elsewhere: on a wide screen the list beside the page can have an
+    entry of the same name lower down (17 Dec: Settings' own "Find details", not the one on a library's card)."""
     if below:
+        def kin(a, b):
+            """How many elements around a are around b too: more = closer together in the page."""
+            around = set()
+            while a: around.add(id(a)); a = a.parent
+            shared = 0
+            while b: shared += id(b) in around; b = b.parent
+            return shared
+
         def under(s):
             top = s.find(rx(below))
-            return top and min((n for n in s.nodes if n.y > top.y and re.search(rx(text), n.label or '')), key=lambda n: n.y, default=None)
+            found = [n for n in s.nodes if n.y > top.y and re.search(rx(text), n.label or '')] if top else []
+            return top and min(found, key=lambda n: (-kin(top, n), n.y), default=None)
         s, n = d.reveal(None, test=under)
         if not n: d.stop(f'there is no {text} below {below}', s)
         if n.target().a.get('enabled') != 'true': d.stop(f'{text} below {below} is there but greyed out', s)
