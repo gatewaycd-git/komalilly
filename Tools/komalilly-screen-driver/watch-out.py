@@ -1,7 +1,8 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """Shows a run while it goes, for people: python watch-out.py. Start it before, during or after the run, in a window of
 its own; it goes on with the next run too. It reads the folder out beside this file, where run.py writes, and needs no
-packages. The keys are at the bottom of the screen; --plain writes lines instead, for a log or a small window."""
+packages. The keys are at the bottom of the screen; --plain writes lines instead, for a log or a small window.
+It only looks: nothing on disk is written or changed by it, so it can never get in a run's way."""
 import argparse
 import json
 import os
@@ -14,7 +15,8 @@ import unicodedata
 import webbrowser
 from pathlib import Path
 
-from driver import beholder, party, remedies
+sys.dont_write_bytecode = True    # not even Python's own copies of what it imports, beside the driver's files
+from driver import beholder, party, remedies    # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OFF = '\033[0m'

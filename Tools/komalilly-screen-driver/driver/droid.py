@@ -9,7 +9,6 @@
 """
 import html
 import contextlib
-import json
 import os
 import re
 import shutil
@@ -17,6 +16,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from . import disk
 from .ear import SYSTEM, Ear
 
 
@@ -278,7 +278,7 @@ class Dev:
 
     def shot(self, name):
         p = f'{self.out}/{name}.png'
-        with open(p, 'wb') as f: f.write(self.picture())
+        disk.write(p, self.picture())    # whole: a report or watch-out.py may open it the moment it is there
         return p
 
     @contextlib.contextmanager
@@ -331,8 +331,13 @@ class Dev:
         """Puts right what a run left that was cut off while the device was turned on its side."""
         kept = Path(self.out, 'turned.json')
         if not kept.exists(): return
-        for name, was in json.loads(kept.read_text()).items(): self.sh(f'settings put system {name} {was}')
+        was = disk.read_json(kept)
+        if not isinstance(was, dict):
+            print(f'    {kept} can not be read: how the screen turns is left as it is now')
+            was = {}
+        for name, value in was.items(): self.sh(f'settings put system {name} {value}')
         kept.unlink()
+        Path(str(kept) + '.bak').unlink(missing_ok=True)
         time.sleep(2)
 
     def size(self):
@@ -349,7 +354,7 @@ class Dev:
         names = 'accelerometer_rotation', 'user_rotation'
         before = ['0' if x == 'null' else x for x in (self.sh(f'settings get system {n}').strip() for n in names)]
         kept = Path(self.out, 'turned.json')
-        kept.write_text(json.dumps(dict(zip(names, before))))
+        disk.write_json(kept, dict(zip(names, before)), backup=True)
         if self.look().pkg != self.pkg: self.start()    # a phone's own home screen doesn't turn
         tall = self.look()
         # from how it is turned now: one that turns by itself and lies on its side still has 0 in its settings

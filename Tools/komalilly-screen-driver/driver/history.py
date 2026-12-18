@@ -7,6 +7,7 @@ import statistics
 import time
 from pathlib import Path
 
+from driver import disk
 from driver.remedies import GOT_ON
 
 FILE = 'history.jsonl'
@@ -14,14 +15,8 @@ MOST = 20000    # lines kept
 
 
 def rows(out):
-    """The checks so far, the oldest first."""
-    try: lines = Path(out, FILE).read_text(encoding='utf8').splitlines()
-    except OSError: return []
-    found = []
-    for line in lines:
-        try: found.append(json.loads(line))
-        except ValueError: continue    # half written as a run was cut off
-    return found
+    """The checks so far, the oldest first. A line half written as a run was cut off is left out."""
+    return disk.json_lines(Path(out, FILE))
 
 
 def mark_of(files):
@@ -46,7 +41,9 @@ class History:
     def __init__(self, out, project):
         self.path, self.project, self.marks = Path(out, FILE), Path(project), {}
         old = rows(out)
-        if len(old) > MOST: self.path.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in old[-MOST // 2:]), encoding='utf8')
+        if len(old) > MOST:
+            try: disk.write(self.path, ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in old[-MOST // 2:]))
+            except OSError as e: print(f'the history was not shortened: {e}')
 
     def take(self, point, took=None):
         """Keeps it. took: the seconds of each step, at a test's end. Gives what went unusually slow, in words."""
@@ -62,8 +59,7 @@ class History:
         if check == GOT_ON:
             row['took'] = took or {}
             slow = slower(rows(self.path.parent), row)
-        try:
-            with open(self.path, 'a', encoding='utf8') as f: f.write(json.dumps(row, ensure_ascii=False) + '\n')
+        try: disk.append_json(self.path, row)
         except OSError as e: print(f'the history was not kept: {e}')    # the run matters more
         return slow
 

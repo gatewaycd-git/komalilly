@@ -9,7 +9,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from driver import cases
+from driver import cases, disk
 
 FORMAT = 1    # of the JSON: a higher one when something in it is called differently or is gone
 FOLDER = 'reports'
@@ -96,7 +96,7 @@ def write(out, name, kinds):
     made = []
     for kind in kinds:
         path = folder / f"{told['began'][:19].replace('T', ' ').replace(':', '-').replace(' ', '_')}.{kind}"
-        path.write_text(page(told) if kind == 'html' else json.dumps(told, indent=2, ensure_ascii=False), encoding='utf8')
+        disk.write(path, page(told) if kind == 'html' else json.dumps(told, indent=2, ensure_ascii=False))
         made.append(path)
     return made
 

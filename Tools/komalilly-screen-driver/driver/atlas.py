@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 
+from . import disk
 from .steps import rx
 
 ABOUT = '''# The map of the app, written by run.py --map and --sanity --update; it can be corrected by hand too.
@@ -55,9 +56,7 @@ class Atlas:
 
     def write(self):
         said = {'pages': self.pages, 'named': self.named}
-        half = self.file.with_suffix('.part')
-        half.write_text(ABOUT + yaml.safe_dump(said, allow_unicode=True, sort_keys=False, width=140), encoding='utf8')
-        half.replace(self.file)
+        disk.write(self.file, ABOUT + yaml.safe_dump(said, allow_unicode=True, sort_keys=False, width=140), backup=True)
 
     def give_names(self, s, dp):
         for n in nameless(s):

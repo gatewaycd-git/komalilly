@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import modules, steps
+from . import disk, modules, steps
 from .atlas import Atlas
 from .app import App
 from .droid import Stuck
@@ -202,5 +202,5 @@ def make(folder):
     if (folder / 'project.yaml').exists(): raise SystemExit(f'{folder} has a project.yaml already')
     for name, text in NEW.items():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
-        (folder / name).write_text(text, encoding='utf8')
+        disk.write(folder / name, text)
     print(f'made {folder / "project.yaml"} and {folder / "tests" / "first.yaml"}: put the ID of your app in the first')

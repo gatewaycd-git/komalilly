@@ -5,6 +5,7 @@ import os
 import re
 from pathlib import Path
 
+from . import disk
 from .cases import SECRET
 from .health import ask, connected
 from .valid import load, needs, read
@@ -177,7 +178,7 @@ def add_connected():
     if entries and last != ['devices']:    # nothing is put in the wrong place
         raise SystemExit(f'{devices.file}: devices has to be the last part. To add there:\n' + ''.join(entries))
     if entries: text = re.sub(r'^devices:\s*\{\s*\}\s*$', 'devices:', text, flags=re.M).rstrip('\n') + '\n' + ''.join(entries)
-    if entries or not devices.file.exists(): devices.file.write_text(text, encoding='utf8')
+    if entries or not devices.file.exists(): disk.write(devices.file, text, backup=True)    # a run going on reads it meanwhile
     return [devices.name(s) for s in new] and [Devices().name(s) for s in new]
 
 

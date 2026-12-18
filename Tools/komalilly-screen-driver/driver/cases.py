@@ -1,26 +1,22 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """All there is to know of a check that didn't pass, in one place: what was done before it, what the screen and the app's
 log said, and how the other devices did. And a way to sleep until there is one (--wait), for whoever sees to the fixes."""
-import json
 import os
 import re
 import time
 from pathlib import Path
 
-from driver import history, remedies
+from driver import disk, history, remedies
 
 SECRET = re.compile('PASSWORD|SECRET|TOKEN|KEY', re.I)    # values that are never written down
 CUT_OFF = 60    # seconds without a sign from the run: run.py gives one every other second
 
 
 def points(out):
-    """All a run has told; None when there was none."""
-    try: lines = Path(out, 'points.jsonl').read_text(encoding='utf8').splitlines()
-    except OSError: return None
-    found = []
-    for line in lines:
-        try: found.append(json.loads(line))
-        except ValueError: continue    # half written yet, or as the run was cut off
+    """All a run has told; None when there was none. A line that is half written yet, or was as the run was cut off,
+    is left out."""
+    if not Path(out, 'points.jsonl').exists(): return None
+    found = disk.json_lines(Path(out, 'points.jsonl'))
     if found and 'jobs' in found[0]:    # devices that joined it later count as those it began with
         for p in found:
             if p.get('event') != 'joined' or p['device'] in found[0]['jobs']: continue
@@ -73,7 +69,7 @@ def keep(device, check):
     hidden = {str(v) for k, v in (*os.environ.items(), *(test.values if test else {}).items()) if SECRET.search(k) and len(str(v)) > 3}
     text = '\n'.join(lines)
     for value in hidden: text = text.replace(value, '***')
-    try: beside(check['picture']).write_text(text, encoding='utf8')
+    try: disk.write(beside(check['picture']), text)
     except OSError as e: print(f'    the case was not kept: {e}')
 
 
@@ -150,8 +146,7 @@ def wait(out, for_start=600):
     """Says nothing until there is news, then tells it and ends: 1 when something needs a fix, 0 when the run passed."""
     path, began = Path(out, 'told.json'), time.time()
     while True:
-        try: known = set(json.loads(path.read_text(encoding='utf8')))
-        except (OSError, ValueError): known = set()
+        known = set(disk.read_json(path, []))
         told = points(out) or []
         new = news(told, known)
         if new: break
@@ -160,7 +155,8 @@ def wait(out, for_start=600):
             if time.time() - began > CUT_OFF: print('the run was cut off: --resume goes on with it'); return 1
         elif not running(out, told) and time.time() - began > for_start: print('no run was started'); return 1
         time.sleep(2)
-    path.write_text(json.dumps(sorted(known | set(new))[-2000:], ensure_ascii=False), encoding='utf8')
+    try: disk.write_json(path, sorted(known | set(new))[-2000:])
+    except OSError as e: print(f'(what was told is not remembered, so it may be told once more: {e})')
     end = None
     for p in new.values():
         if p.get('event') == 'done': end = p['result']

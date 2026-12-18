@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from driver import cases, health, inventory, modules, project, report, sanity, steps
+from driver import cases, disk, health, inventory, modules, project, report, sanity, steps
 from driver.cases import SECRET
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.history import History, usual
@@ -224,8 +224,7 @@ def quoted(serial):
 
 def put_off(out):
     """The tests that failed on two devices and have no fix: the others do them last, and what may pass first."""
-    try: return json.loads(Path(out, LATER).read_text(encoding='utf8'))
-    except (OSError, ValueError): return []    # none, or being written just now: their turn is only a little sooner
+    return disk.read_json(Path(out, LATER), [])    # none yet: their turn is only a little sooner
 
 
 def build(device):
@@ -532,8 +531,10 @@ def run(jobs, options):
         threading.Thread(target=lambda n=name, s=serial: up.__setitem__(n, health.comes_up(s, 360)), daemon=True).start()
     shared = multiprocessing.Semaphore(1), multiprocessing.Array('c', 200), multiprocessing.Event()
     workers = [Worker(serial, name, tests, options, shared) for serial, name, tests in jobs]
+    # one writer: the devices send what they have to this process, which writes it down line by line, each on the disk
+    # before the next. Readers take only whole lines (see disk.json_lines)
     with open(out / 'points.jsonl', 'w', encoding='utf8') as told:
-        def tell(line): told.write(json.dumps(line, ensure_ascii=False) + '\n'); told.flush()
+        def tell(line): told.write(json.dumps(line, ensure_ascii=False) + '\n'); told.flush(); os.fsync(told.fileno())
 
         def came(worker):
             """Takes what a device sent."""
@@ -588,7 +589,7 @@ def run(jobs, options):
         def see_what_waits():
             failed = [t['name'] for w in workers for t in w.result['tests'] if not t['passed'] and not t['stopped'] and t['name'] not in w.due]
             later = sorted({name for name in failed if failed.count(name) > 1})
-            if later != put_off(out): (out / LATER).write_text(json.dumps(later), encoding='utf8')
+            if later != put_off(out): disk.write_json(out / LATER, later)
         see_what_waits()
         fixes, told_rest = 0, False    # how many were taken; whether it was said that everything waits
         for w in workers: w.start()
@@ -667,8 +668,10 @@ def finish(out, devices, todo, options):
     whole = bool(checks) and not stuck and all(d['finished'] and not d['rechecks'] for d in devices)
     verdict = 'FAILED' if failed else 'PASSED' if whole else 'STUCK'
     path = out / 'results.json'
-    path.write_text(json.dumps({'result': verdict, 'checks': len(checks), 'failed': failed, 'stuck': stuck, 'not_connected': options['absent'], 'to_do': todo.items,
-                                'devices': devices}, indent=2, ensure_ascii=False), encoding='utf8')
+    try:
+        disk.write_json(path, {'result': verdict, 'checks': len(checks), 'failed': failed, 'stuck': stuck, 'not_connected': options['absent'], 'to_do': todo.items,
+                               'devices': devices}, backup=True, indent=2)
+    except OSError as e: print(f'the results could not be written to {path}: {e}; what the run came to is in points.jsonl', flush=True)
     for d in devices:
         if not options['verbose'] and not d['why']: continue
         tests = ', '.join(f"{t['name']} {'passed' if t['passed'] else 'stopped' if t['stopped'] else 'did not pass'} "
@@ -764,9 +767,7 @@ def last_run(a):
 
 def fixes_in(out):
     """What --fixed told the run. A line that is only half there yet is left for the next look."""
-    try: lines = Path(out, FIXES).read_text(encoding='utf8').splitlines(keepends=True)
-    except OSError: return []
-    return [json.loads(line) for line in lines if line.endswith('\n')]
+    return disk.json_lines(Path(out, FIXES))
 
 
 def tell_run(a, what, jobs, more):
@@ -777,8 +778,8 @@ def tell_run(a, what, jobs, more):
     wrong = [*its.mistakes()]
     for job in jobs: wrong += mistakes(job.file, its, {*points[0]['options']['given'], *a.given, *job.values})
     if wrong: raise SystemExit('the run was told nothing:\n' + '\n'.join(dict.fromkeys(wrong)))
-    with open(Path(a.out, FIXES), 'a', encoding='utf8') as told:
-        told.write(json.dumps({'tests': [], 'install': a.install, 'recheck': a.recheck, 'only_failed': a.recheck_failed, 'add': [], 'next': False, 'devices': [], **more}, ensure_ascii=False) + '\n')
+    # several of these can be given at the same moment: each line goes in whole, one after the other
+    disk.append_json(Path(a.out, FIXES), {'tests': [], 'install': a.install, 'recheck': a.recheck, 'only_failed': a.recheck_failed, 'add': [], 'next': False, 'devices': [], **more})
     if not taken(a.out): return False
     if jobs: print(f'{what}: ' + ', '.join(job.name for job in jobs))
     waits = cases.paused(points)

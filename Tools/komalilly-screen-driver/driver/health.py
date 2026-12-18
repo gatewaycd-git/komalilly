@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 
+from . import disk
 from .droid import ADB, ASK_ANDROID, Stuck, hangs
 
 
@@ -75,16 +76,14 @@ def remember(serial, command_in):
     if not command_in or not serial.startswith('emulator-'): return
     try:
         mine = processes(serial)
-        if mine: command_in.write_text(json.dumps(command_of(mine)), encoding='utf8')
+        if mine: disk.write_json(command_in, command_of(mine))
     except (OSError, ValueError, subprocess.SubprocessError) as e: print(f'    how {serial} was started is not known: {e}')
 
 
 def command_of(mine): return next((c for _, c in mine if 'qemu' not in os.path.basename(c[0])), mine[0][1])
 
 
-def remembered(command_in):
-    try: return json.loads(command_in.read_text(encoding='utf8')) if command_in else None
-    except (OSError, ValueError): return None
+def remembered(command_in): return disk.read_json(command_in) if command_in else None
 
 
 def restart_real(serial, alive):

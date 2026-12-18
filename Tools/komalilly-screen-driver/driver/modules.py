@@ -6,8 +6,6 @@ taken anew between two tests. See README.md, "Modules"."""
 import ast
 import contextlib
 import hashlib
-import json
-import os
 import re
 import subprocess
 import sys
@@ -17,7 +15,7 @@ import traceback
 import types
 from pathlib import Path
 
-from . import steps
+from . import disk, steps
 
 OWN = Path(__file__).resolve().parent.parent / 'modules'
 TRIED = Path(__file__).resolve().parent / '__pycache__' / 'modules-tried.json'    # what came of each, as long as it is the same file
@@ -68,23 +66,13 @@ def only_the_kit(file, source):
 
 @contextlib.contextmanager
 def one_at_a_time():
-    """The devices' processes try modules one after the other: the first does it, and the others find what came of it."""
-    lock, end = TRIED.with_suffix('.lock'), time.monotonic() + 2 * TRY
-    held = False
-    while not held and time.monotonic() < end:    # then without: trying it twice does no harm
-        try:
-            lock.parent.mkdir(exist_ok=True)
-            os.close(os.open(lock, os.O_CREAT | os.O_EXCL))
-            held = True
-        except FileExistsError:
-            with contextlib.suppress(OSError):    # left by one that was ended meanwhile
-                if time.time() - lock.stat().st_mtime > 2 * TRY: lock.unlink()
-            time.sleep(.1)
-        except OSError: break    # a folder that can't be written to, or Windows is just deleting the file
-    try: yield
-    finally:
-        if held:
-            with contextlib.suppress(OSError): lock.unlink()
+    """The devices' processes try modules one after the other: the first does it, and the others find what came of it.
+    The lock is free the moment its holder ends, also when it is killed. One that is held longer than two trials take
+    is gone without: trying a module twice does no harm."""
+    held = contextlib.ExitStack()
+    try: held.enter_context(disk.lock(TRIED, patience=2 * TRY))
+    except OSError: pass    # held too long (disk.Busy), or a folder that can't be written to
+    with held: yield
 
 
 def trial(file, may_replace=False):
@@ -92,8 +80,8 @@ def trial(file, may_replace=False):
     try: key = hashlib.sha256(file.read_bytes() + b''.join(p.read_bytes() for p in (Path(steps.__file__), Path(__file__), Path(__file__).with_name('kit.py')))).hexdigest()
     except OSError as e: return tell_of(e)
     with one_at_a_time():
-        try: known = json.loads(TRIED.read_text(encoding='utf8'))
-        except (OSError, ValueError): known = {}
+        known = disk.read_json(TRIED, {})
+        if not isinstance(known, dict): known = {}
         if known.get(str(file)) == key: return ''
         bad = known.get(f'out of order: {file}') or {}
         # another device found that a moment ago. Not for long: what it misses on this computer may be there by then
@@ -101,10 +89,7 @@ def trial(file, may_replace=False):
         why = tried(file, may_replace)
         known[f'out of order: {file}' if why else str(file)] = {'key': key, 'at': time.time(), 'why': why} if why else key
         with contextlib.suppress(OSError):    # then it is tried again the next time
-            TRIED.parent.mkdir(exist_ok=True)
-            half = TRIED.with_suffix(f'.{os.getpid()}')
-            half.write_text(json.dumps(known), encoding='utf8')
-            half.replace(TRIED)
+            disk.write_json(TRIED, known)
         return why
 
 

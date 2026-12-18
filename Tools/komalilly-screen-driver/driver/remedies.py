@@ -1,10 +1,10 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """The to-do list of a run: one short line for each check that didn't pass, ticked off by itself once the check passes
 on the devices it didn't pass on, in this run or a later one. Kept in todo.json in the output folder."""
-import json
-import os
 import re
 from pathlib import Path
+
+from . import disk
 
 GOT_ON = 'could get on with the test'    # the check's name when a test got stuck: done once the whole test passes
 
@@ -101,15 +101,12 @@ class ToDo:
                 self.write()
 
     def write(self):
-        new = self.path.with_suffix('.new')
-        new.write_text(json.dumps(self.items, indent=2, ensure_ascii=False), encoding='utf8')
-        try: os.replace(new, self.path)
-        except PermissionError: self.path.write_text(new.read_text(encoding='utf8'), encoding='utf8')    # Windows: someone reads it now
+        # whole or not at all; a reader that has it open just then is waited for, never written over (see disk.py)
+        try: disk.write_json(self.path, self.items, backup=True, indent=2)
+        except OSError as e: print(f'the to-do list could not be written: {e}; the next change writes it again', flush=True)
 
 
-def read(out):
-    try: return json.loads(Path(out, 'todo.json').read_text(encoding='utf8'))
-    except (OSError, ValueError): return []
+def read(out): return disk.read_json(Path(out, 'todo.json'), [])
 
 
 def waits(item):
