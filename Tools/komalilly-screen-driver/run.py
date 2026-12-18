@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import traceback
+import types
 from dataclasses import replace
 from pathlib import Path
 
@@ -271,6 +272,7 @@ def work(name, start, shared, to_run):
     try:
         its = project.Project(options['project'])
         device = get_ready(its, serial, out, stop, options, restart=options['jammed'])
+        for said in modules.join(device): tell('module', why=said)    # each module's joins(): a Stuck there and the device can't be in the run
         shown = device.look()
         about.update(android=device.sh('getprop ro.build.version.release').strip(), screen=f'{shown.W} x {shown.H}',
                      app=' '.join(re.findall(r'(?:versionName|lastUpdateTime)=(\S+(?: \S+)?)', device.sh(f'dumpsys package {device.pkg}'))[:2] + build(device)))
@@ -298,6 +300,7 @@ def work(name, start, shared, to_run):
             if worn:
                 tell('again', why=worn, gave_up=False)
                 device = get_ready(its, serial, out, stop, options, restart=True)
+                for said in modules.join(device): tell('module', why=said)    # started again: what a module set may be gone
                 device.on_check = point
                 rested = time.monotonic()
             tell('begins', test=job.name, steps=len(job.test()['steps']), core=CORE, modules={file.stem: version for file, version in modules.ids.items()})
@@ -311,6 +314,7 @@ def work(name, start, shared, to_run):
             if trouble:    # it says nothing of the app: once more, on a device that is well
                 tell('again', why=trouble, gave_up=False)
                 device = get_ready(its, serial, out, stop, options, restart='slow' in trouble)
+                for said in modules.join(device): tell('module', why=said)
                 device.on_check = point
                 job.first, job.kept = 1, {}
                 device.patient = True
@@ -366,10 +370,16 @@ def work(name, start, shared, to_run):
             else: when_free(job)
         finished = not stop.is_set()
     except Halted: pass
+    except Stuck as e:    # said in plain words where it was raised: no traceback
+        print(f'\nthe device leaves the run: {e}')
+        why = str(e)
     except Exception as e:
         traceback.print_exc(file=sys.stdout)
         why = f'{type(e).__name__}: {e}'
         if options['fast']: stop.set()
+    try:    # what each module did to the device is put back, also when the run was stopped
+        for said in modules.leave(): print(f'    {said}'); tell('module', why=said)
+    except Exception as e: print(f'    putting back what modules did went wrong: {type(e).__name__}: {e}')
     tell('left', finished=finished, why=why)
 
 
@@ -537,6 +547,32 @@ class Worker:
         return point
 
 
+MANIFEST = 'manifest.json'
+
+
+def manifest_takes(m, point):
+    """Takes one line of points.jsonl into the run's manifest: which driver code it ran in from when, and which version of
+    each module each device used from when. Whether that changed anything."""
+    e, at = point.get('event'), point.get('at', '')
+    if e == 'started':
+        m.clear()
+        m.update(run=f"{point.get('run', '')} {at}", cores=[{'core': point.get('core', ''), 'from': at, 'how': 'started'}], refused=[], devices={})
+    elif e == 'carried on':
+        m['cores'].append({'core': point['core'], 'from': at, 'how': 'back, the new code failed' if point.get('back') else point.get('kind', '')})
+    elif e == 'core refused': m['refused'].append({'at': at, 'why': point['why']})
+    elif e == 'core failed': m['refused'].append({'at': at, 'core': point.get('to', ''), 'why': point['why']})
+    elif e == 'begins' and 'devices' in m:
+        mine = m['devices'].setdefault(point['device'], {'modules': {}, 'changes': []})
+        now = point.get('modules') or {}
+        for name in sorted({*mine['modules'], *now}):
+            was, then = mine['modules'].get(name), now.get(name)
+            if was and was != then: mine['changes'].append({'at': at, 'module': name, 'from': was, 'to': then or 'gone'})
+        if mine['modules'] == now: return False
+        mine['modules'] = dict(now)
+    else: return False
+    return True
+
+
 def run(jobs, options, carried=None):
     """Starts all devices together; tells each check as it comes, and writes the results. jobs: (serial, name, tests).
     carried: a run that goes on in this core (see carry_on()), with what it knows already; its devices start from there.
@@ -548,13 +584,22 @@ def run(jobs, options, carried=None):
     up = {}    # name: whether it came up
     for name, (serial, _) in starting.items():
         threading.Thread(target=lambda n=name, s=serial: up.__setitem__(n, health.comes_up(s, 360)), daemon=True).start()
+    if not carried: before_run(jobs, options, starting)    # each module's before_run(): a Stuck there and nothing is run
     shared = multiprocessing.Semaphore(1), multiprocessing.Array('c', 200), multiprocessing.Event()
     workers = carried['workers'](shared) if carried else [Worker(serial, name, tests, options, shared) for serial, name, tests in jobs]
     swap = None    # a core that was asked for (run.py --core): {'core': its ID, 'now': whether the devices stop where they are}
     # one writer: the devices send what they have to this process, which writes it down line by line, each on the disk
     # before the next. Readers take only whole lines (see disk.json_lines)
     with open(out / 'points.jsonl', 'a' if carried else 'w', encoding='utf8') as told:
-        def tell(line): told.write(json.dumps(line, ensure_ascii=False) + '\n'); told.flush(); os.fsync(told.fileno())
+        manifest = {}
+        if carried:
+            for p in cases.points(out) or []: manifest_takes(manifest, p)
+
+        def tell(line):
+            told.write(json.dumps(line, ensure_ascii=False) + '\n'); told.flush(); os.fsync(told.fileno())
+            if manifest_takes(manifest, line):    # for the report, --resume and anybody who asks what ran where
+                try: disk.write_json(out / MANIFEST, manifest, backup=True)
+                except OSError as e: print(f'(the run manifest could not be written: {e}; the run goes on)', flush=True)
 
         def came(worker):
             """Takes what a device sent."""
@@ -687,6 +732,24 @@ def run(jobs, options, carried=None):
         result, code = finish(out, [{**w.result, 'rechecks': w.owed} for w in workers], todo, options)
         tell({'event': 'done', 'at': time.strftime('%H:%M:%S'), 'result': result})
     return code
+
+
+def before_run(jobs, options, starting):
+    """Each module's before_run(run), once, before any device begins: run.values (what was given), run.devices {name:
+    serial}, run.tests {device: [test names]}, run.needs (what any of the tests needs of a device), run.project, run.out.
+    A module that finds the run can't go on raises Stuck, and nothing is run."""
+    its = project.Project(options['project'])
+    every = [*jobs, *((serial, name, tests) for name, (serial, tests) in starting.items())]
+    found = set()
+    for *_, tests in every:
+        for job in tests:
+            try: found |= needs(job.file, its).needs
+            except Exception: pass    # what is wrong with a test the run says where it comes to it
+    run = types.SimpleNamespace(values=dict(options['given']), devices={name: serial for serial, name, _ in every},
+                                tests={name: [job.name for job in tests] for _, name, tests in every}, needs=found,
+                                project=its.folder, out=Path(options['out']))
+    try: modules.before_run(run)
+    except Stuck as e: raise SystemExit(f'nothing was run: {e}') from None
 
 
 def take_fix(fix, workers, options, todo, fixes, tell=None):
@@ -1364,12 +1427,29 @@ def its_folder(a):
     except SystemExit: return None
 
 
+def changed_since(out):
+    """What is another version now than at the end of the last run (its manifest): for a run that goes on from it."""
+    m = disk.read_json(Path(out, MANIFEST), {})
+    if not isinstance(m, dict) or not m.get('cores'): return []
+    said, was = [], m['cores'][-1]['core']
+    if CORE and was and was != CORE: said.append(f'the driver code is another one than at the end of the last run: {CORE}, then {was}')
+    now = {file.stem: version for file, version in modules.ids.items()}
+    then = {}
+    for mine in m.get('devices', {}).values(): then.update(mine.get('modules') or {})
+    for name in sorted({*now, *then}):
+        if now.get(name) != then.get(name):
+            said.append(f"the module {name} is another version than at the end of the last run: {now.get(name) or 'gone'}, then {then.get(name) or 'not there'}")
+    return said
+
+
 def plan(a):
     """What to run where: ([(serial, device, [(test, first step, kept)])], the options). None when there is nothing to do."""
     a.cut_off = False
     before = {}    # (device, test) -> its last result
     if a.again or a.first != '1': before = last_run(a)
     its = project.Project(a.project)
+    if a.again:
+        for said in changed_since(a.out): print(said, flush=True)
     lists = Lists(its.folder).add(a.tests)
     for k, v in lists.options.items():    # what the command line says counts more
         if k == 'restart': a.restart = a.restart and v

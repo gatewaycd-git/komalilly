@@ -634,6 +634,34 @@ def before(d): d.sh('dumpsys battery reset')    # before each test; there is aft
 A step gives back nothing, something for `save as`, or `(ok, why not)`, which makes it a check. `raise Stuck(why)` when it
 can't do its work. `python run.py --brief` lists the modules there are, with their steps.
 
+**Hooks** are functions the driver calls by themselves; a module has those it needs, and steps or not:
+
+| Hook | When | A `Stuck` from it |
+| --- | --- | --- |
+| `before(d)`, `after(d)` | before and after every test, on its device | makes that test `STUCK` |
+| `joins(d)` | when a device is ready for the run, and again each time it was started again: do what it does so that twice is as good as once | the device leaves the run, with why |
+| `leaves(d)` | when the device leaves the run, however it ends; and before a new version of the module takes its place, or when it is taken away | is said, and the rest is put back all the same |
+| `before_run(run)` | once, in the run's own program, before any device begins: `run.values`, `run.devices` (name: serial), `run.tests` (device: test names), `run.needs` (what any of its tests needs of a device), `run.project`, `run.out` | nothing is run, and that says why |
+
+What `joins` gives back, a line of text, is what is worth knowing: it goes in the run's record, and `watch-out.py` has
+it in its checks list. Anything else a hook does wrong leaves that module's hooks out from then on (its steps stay), and
+says so. What a hook needs to put back after a run that was cut off it writes down in `d.out`, and the next run finds it.
+
+What a run depends on that isn't the driver's (a server, an account, a file) is the project's business: it goes in a
+module of the project's, never in the driver. `projects/komalilly/modules/server.py` is one: its `before_run` asks the
+test server, when a test needs one, and with it down nothing is run.
+
+**`ABOUT`** says what a module goes by; it can be left out, and is best written:
+
+```python
+ABOUT = {'kit': 1, 'uses': ['settings page'], 'hooks': ['joins', 'leaves']}
+```
+
+`kit` is the version of `driver.kit` it was written for (`kit.VERSION`): another one and the module is out of order,
+and says so. `uses`: the steps of other modules it calls with `do()`. A new version whose `uses` aren't there yet waits,
+and the version before stays in use, until a module that has them comes; so two modules changed together are taken
+together, never one without the other. `hooks`: the hooks it has; when the file has others, it is out of order.
+
 **What a module may use** is the same for all of them, and stays as it is when the driver changes inside:
 
 | | |
@@ -656,7 +684,9 @@ raise.
 | while a test uses the module | that test goes on with the version it began with, to its last step: a device has it in its memory, and swaps nothing while a test runs |
 | that test doesn't pass | it is done again at once, with the new version: that it failed says nothing of that one. Once for each new version, and only tests that used the module. What passed isn't repeated |
 | the new version is out of order, or is only half saved yet | the one before stays in use, and the run says so. A device whose process was started again meanwhile doesn't have that one any more: there the tests that use it are `STUCK` |
-| the file is deleted | its steps are gone from the next test on |
+| the file is deleted | its steps are gone from the next test on; what its `joins` did is put back with its `leaves` |
+| it has hooks | the old version's `leaves` comes first, then the new one's `joins`, between two tests |
+| its `ABOUT` says it uses steps that aren't there yet | it waits, the version before stays in use, and the run says so once; it is taken as soon as they are there |
 | a device has no test left | it is through, and looks no more: `--fixed TEST` brings it back |
 
 The devices try a new version one after the other, behind a lock: the first does it, the others wait that second and go
@@ -674,7 +704,7 @@ This is for modules only. A changed test, `project.yaml` or `app.py` counts from
 | it can't say what a step needs of a device | tests with that step run on no device |
 | a step goes wrong | the test is `STUCK`, and says why |
 | a step hangs, or ends the program | the device's process is started again and does the test once more; the second time that test is `STUCK` and the device goes on with the next |
-| its `before` or `after` goes wrong | that is said in the device's log and not done any more; the tests go on |
+| one of its hooks goes wrong | that is said, in the device's log and the run's record, and none of its hooks is done any more; the tests go on |
 
 The same holds for a project's `app.py`: what its modules miss of it says so, and the rest goes on. Its steps may take the
 place of the driver's. And it holds for a test file that is in no
@@ -811,6 +841,10 @@ always whole. Code that fails that is refused, with where and why, and the run g
 goes back to the code it had, which goes on from where the run is. Only when that fails too does the run stop; then
 `--resume` goes on with it.
 
+**What ran where** is in `out/manifest.json` while the run goes on: the driver code it ran in, from when and how it
+came, what was refused or failed, and each device's module versions with each change. `--again` and `--resume` say what
+is another version now than at the end of the run they go on from.
+
 **Everything is written down** in `points.jsonl`, for `watch-out.py` and anything else that reads it:
 
 | Line | Says |
@@ -877,6 +911,7 @@ after that; it is given up, and the others go on.
 | `modules/whole_page.py` | the step for a page longer than the screen |
 | `modules/around.py` | the steps for a memory card, the line to a server and Wi-Fi |
 | `modules/crash.py` | the step that makes the app crash, to see how it gets over it |
+| `modules/guards.py` | no steps, only hooks: the screen stays on during a run (its owner's setting is put back after it, also after a run that was cut off), and a device with too little room, a battery about to go off or a clock that is wrong is stopped or said |
 | `modules/open_with.py` | the steps for files opened from another app: Android's Files app, or `sender/` |
 | `sender/` | a small app that sends a file to the app under test in the ways other apps do: as a stream, slowly, without a name, or not at all. `make.py` builds it when a test first needs it (a JDK and the Android SDK), and it is taken off the device after the test |
 | `driver/ear.py` | follows the device's log during a test |

@@ -6,7 +6,8 @@ from .app import App
 from .droid import Stuck
 from .steps import rx, step, web
 
-__all__ = ['App', 'Stuck', 'do', 'rx', 'step', 'web']
+__all__ = ['App', 'Stuck', 'VERSION', 'do', 'rx', 'step', 'web']
+VERSION = modules.KIT    # what a module says it was written for: ABOUT = {'kit': 1, ...}
 
 
 def do(d, name, value=None, **options):
