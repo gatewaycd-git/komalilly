@@ -3,6 +3,7 @@
 # and undoes it; AniList is only asked. The undo is kept in the app, on the device.
 name: Find details on a Komga series saves to the server, and Undo puts it back
 needs: [test server]
+one device at a time: true    # the series is on the shared test server: another device's save would be in its way
 steps:
   - run: parts/signed-in.yaml
   - settings page: Find details
