@@ -57,7 +57,8 @@ def keep_awake(d):
         was = {'timeout': d.sh('settings get system screen_off_timeout').strip(),
                'stay_on': d.sh('settings get global stay_on_while_plugged_in').strip()}
         write(kept, was)
-    d.sh(f'settings put system screen_off_timeout {AWAKE}')
+    now = d.sh('settings get system screen_off_timeout').strip()
+    if not now.isdigit() or int(now) < AWAKE: d.sh(f'settings put system screen_off_timeout {AWAKE}')    # never shorter than it is
     d.sh('settings put global stay_on_while_plugged_in 7')    # on a charger, a cable or wireless
 
 
