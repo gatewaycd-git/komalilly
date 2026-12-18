@@ -166,6 +166,7 @@ the repository or printed.
 | `--remove TEST ...` | takes tests or lists out of the run that is going on, on all devices or those given with `-d`: the ones they haven't begun, and those that wait to be checked again. What was done stays, with its result |
 | `--pause` | each device ends the test it is in, then waits; with `-d` only these devices (below) |
 | `--resume` | goes on after that with what is left, also when the run was ended meanwhile |
+| `--core [now]` | gives a run that is going on the driver's code as it is now, see [Changing the driver during a run](#changing-the-driver-during-a-run) |
 | `--next` | they come before the tests a device still has, right after the one it is in. One that is waiting already moves to the front |
 | `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
@@ -356,6 +357,13 @@ It works like `top` and its relatives: one screen with everything, and every key
 ╰────────────────────────────────────────────────────────────────────────────────────────────╯
 1-5 Boxes  ←→ Device  ↑↓ Check  Tab Next box  G Newest  f Not passed  o Picture  p Hold  ? Help  q Quit
 ```
+
+**What the run itself says** is in the checks list too, between the checks, as it happened: in red with `!` when the
+driver had trouble (new driver code refused or failed, a device given up), in yellow with `!` what is worth knowing (a
+device started again, a module that was left out, the run back on its old driver code), and in grey with `·` the news
+(a fix came, tests added, a device joined, new driver code taken over). Choose one and the box beside it says all of it.
+`f` leaves the news out and keeps the rest. While the run switches to new driver code the top says so, and while it is
+on its old code because the new one was refused or failed the top is yellow, until new code takes over.
 
 The bar at the top shows how much of all tests passed (green), failed (red) and is stuck (orange); whatever there is of one
 gets a bar at least. A device's bar is red while something that failed is open on it, orange while only stuck tests are, and green again once
@@ -780,6 +788,49 @@ handing one on. In the JSON `format` is 1; it goes up when something in it is re
 
 `result` is `PASSED`, `FAILED`, `STUCK`, `CUT OFF` or `RUNNING`.
 
+## Changing the driver during a run
+
+A run takes the driver's own code (`run.py` and `driver/`) as it is when it starts, and keeps it: it runs from a
+snapshot in `out/core/`, and the files can be changed meanwhile without any device getting half of it. To give the
+run that is going on the code as it is now:
+
+```sh
+python run.py --core        # each device ends the test it is in; then the run goes on in the new code
+python run.py --core now    # each device stops where it is, does what its test has under afterwards, and
+                            # does that test again from its first step in the new code
+```
+
+What passed is never done again; what a device was in the middle of is. Modules are not part of the snapshot: they
+are taken between tests by themselves (see [Modules](#modules)), and `watch-out.py` always runs as it is.
+
+Code that can't run never reaches the run. Each snapshot is copied into a folder of its own, every part of it is
+loaded in a program of its own, and only then does the folder get its name, in one step: a folder in `out/core/` is
+always whole. Code that fails that is refused, with where and why, and the run goes on as it was.
+
+**New code that fails anyway** (it loads, but breaks while it takes the run over, or later in it) ends, and the run
+goes back to the code it had, which goes on from where the run is. Only when that fails too does the run stop; then
+`--resume` goes on with it.
+
+**Everything is written down** in `points.jsonl`, for `watch-out.py` and anything else that reads it:
+
+| Line | Says |
+| --- | --- |
+| `core refused` | new code was tried and could not run (`why`); the run never had it |
+| `core` | the run hands over: `from`, `to`, `kind` (`between tests` or `now`), `cut`: the test each device was stopped in |
+| `carried on` | the code `core` has taken over, `from` which; `again`: what each device does again from its start; `left`: what each still has to do; `back`: true when it is the run's old code, because the new one failed |
+| `core failed` | the new code `to` couldn't take over or broke later (`why`); `back_to` the code the run goes on in, or empty when the run stopped |
+
+`started` and each `begins` carry the `core` they ran in.
+
+A run is started by a small program that stays (the *launcher*: `run.py` in the driver's folder). It starts the run
+from its snapshot, and from the next one when the run hands over. If the launcher is closed, the run cuts itself off
+as any other run would, and `--resume` goes on.
+
+**Every file is written whole or not at all** (`driver/disk.py`): a file is written beside its place and then swapped
+in, in one step, keeping the last version as `NAME.bak` where it matters; a line is added in one write; and what more
+than one program writes to is locked by the system, so that a lock a crashed program held is free again at once. A
+reader never sees half a file, and takes the `.bak` if it finds one damaged.
+
 ## When something hangs or ends
 
 The tool looks after its devices before and during a run (`driver/health.py`):
@@ -814,7 +865,10 @@ after that; it is given up, and the others go on.
 | | |
 | --- | --- |
 | `run.py` | reads the tests, runs the devices side by side, writes the results. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
-| `watch-out.py` | shows a run to people, from what `run.py` writes |
+| `watch-out.py` | shows a run to people, from what `run.py` writes. It only reads: it writes nothing anywhere |
+| `driver/core.py` | the snapshot a run runs from, and handing a run over to new code (`--core`) |
+| `driver/home.py` | where the driver's folder is, also for a run that runs from a snapshot |
+| `driver/disk.py` | every file written whole or not at all, lines added in one write, locks |
 | `driver/droid.py` | the device. `Screen` is what is shown now, read with `uiautomator2`, which puts a small helper on the device (in `/data/local/tmp`) and answers in a fraction of a second; without it the device's own `uiautomator` is used, several times slower. `Dev` finds something by its words, scrolls it into view, keeps clear of the keyboard, acts, and checks. `go` recognises which screen is shown, does that screen's step, and repeats until the goal is there |
 | `driver/app.py` | an app as `project.yaml` describes it |
 | `driver/steps.py` | the steps |

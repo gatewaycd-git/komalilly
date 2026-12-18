@@ -16,8 +16,9 @@ import types
 from pathlib import Path
 
 from . import disk, steps
+from .home import HOME
 
-OWN = Path(__file__).resolve().parent.parent / 'modules'
+OWN = HOME / 'modules'    # the driver's own folder's, also when this code runs from a snapshot
 TRIED = Path(__file__).resolve().parent / '__pycache__' / 'modules-tried.json'    # what came of each, as long as it is the same file
 TRY = 20    # seconds one may take to be loaded
 

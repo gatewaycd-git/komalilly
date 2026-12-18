@@ -6,11 +6,12 @@ import re
 from pathlib import Path
 
 from . import disk
+from .home import HOME
 from .cases import SECRET
 from .health import ask, connected
 from .valid import load, needs, read
 
-FILE = Path(os.environ.get('SCREEN_DRIVER_FILE') or Path(__file__).resolve().parent.parent / 'devices.yaml')
+FILE = Path(os.environ.get('SCREEN_DRIVER_FILE') or HOME / 'devices.yaml')
 TOP = {'build': str, 'install': str, 'values': dict, 'groups': dict, 'devices': dict}
 DEVICE = ('serial', 'groups', 'has', 'never', 'note', 'start', 'may be started')
 OWN = ('serial', 'groups', 'start', 'may be started')    # a device's own, not a group's

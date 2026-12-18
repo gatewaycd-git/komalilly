@@ -43,11 +43,13 @@ def remedy(check, advice):
 class ToDo:
     """The list, kept in step with the checks as they come."""
 
-    def __init__(self, out, advice, again=0):
+    def __init__(self, out, advice, again=0, carried=False):
+        """carried: the run goes on in another core (run.py --core): the list is taken as that one left it."""
         self.again = again    # how many times what is ticked off has to pass again
         self.advice = advice    # the project's own, {pattern: what to do}
         self.path = Path(out, 'todo.json')
-        self.items = [{**x, 'done': [], 'owed': {}, 'again': again} for x in read(out) if x['open']]    # what was done before this run is off the list
+        if carried: self.items = read(out)
+        else: self.items = [{**x, 'done': [], 'owed': {}, 'again': again} for x in read(out) if x['open']]    # what was done before this run is off the list
 
     def find(self, test, check): return next((x for x in self.items if (x['test'], x['check']) == (test, check)), None)
 

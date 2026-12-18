@@ -1,0 +1,144 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""The driver's own code (run.py and driver/) for one run: a snapshot of it in out/core/ID, which the run and all its
+devices' processes run from. On Windows each device's process reads the code anew whenever it starts, and they start
+again during a run: without a snapshot a change saved meanwhile would reach some devices and not others. With it, the
+files can be changed at any time; a run takes them when it is told so (run.py --core), or the next run does.
+
+A snapshot is made in one go or not at all: copied into a folder of its own, checked in a program of its own (every
+part of it is loaded there), and only then given its name, in one rename. A folder with that name is always whole."""
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from . import disk
+from .home import HOME
+
+HANDOVER = 86    # how a run ends that goes on with another core: its launcher starts that one (see run.py)
+WHOLE = '.whole'    # in a snapshot, with its ID: put there last, before the folder gets its name
+KEEP = 3    # older snapshots kept besides those in use, for a look at what an older run ran with
+
+
+class CoreError(Exception):
+    """No snapshot could be made of the code as it is now; says why, for people."""
+
+
+def files(root=HOME):
+    """The files that make up the core: run.py and driver/*.py, as {their path inside it: their content}."""
+    found = {'run.py': root / 'run.py', **{f'driver/{p.name}': p for p in sorted((root / 'driver').glob('*.py'))}}
+    return {name: path.read_bytes() for name, path in found.items()}
+
+
+def id_of(content):
+    whole = hashlib.sha256()
+    for name in sorted(content):
+        whole.update(name.encode() + b'\0' + hashlib.sha256(content[name]).digest())
+    return whole.hexdigest()[:12]
+
+
+def steady(root=HOME, tries=4):
+    """The core's files once they stay the same for a moment: one being saved just now would be copied half."""
+    try: before = files(root)
+    except OSError as e: raise CoreError(f"the driver's files can't be read: {e}") from e
+    for _ in range(tries):
+        time.sleep(.4)
+        try: now = files(root)
+        except OSError as e: raise CoreError(f"the driver's files can't be read: {e}") from e
+        if now == before: return now
+        before = now
+    raise CoreError("the driver's files are being changed just now: try again once they are saved")
+
+
+def folder(out, core): return Path(out, 'core', core)
+
+
+def is_whole(place, core): return disk.read_text(place / WHOLE) == core
+
+
+def snapshot(out, root=HOME):
+    """The ID of a snapshot of the core as it is now, made if there is none yet. Raises CoreError when the code can't
+    be run: then nothing changes, and what runs goes on with what it has."""
+    content = steady(root)
+    core = id_of(content)
+    final = folder(out, core)
+    if is_whole(final, core): return core
+    part = final.with_name(f'.{core}.{os.getpid()}.{time.monotonic_ns()}')
+    try:
+        for name, raw in content.items(): disk.write(part / name, raw)
+        why = trial(part, core, root)
+        if why: raise CoreError(f'the driver as it is now can not run: {why}')
+        disk.write(part / WHOLE, core)
+        try: os.rename(part, final)
+        except OSError:
+            if not is_whole(final, core): raise    # another program made the same one meanwhile: that one is used
+    except OSError as e: raise CoreError(f'no snapshot of the driver could be made in {final.parent}: {e}') from e
+    finally: shutil.rmtree(part, ignore_errors=True)
+    return core
+
+
+def trial(place, core, root=HOME):
+    """Loads every part of a snapshot in a program of its own, as a run would; why it can't, or ''."""
+    env = {**os.environ, 'SCREEN_DRIVER_HOME': str(HOME), 'SCREEN_DRIVER_CORE': core, 'PYTHONDONTWRITEBYTECODE': '1'}
+    try:
+        done = subprocess.run([sys.executable, str(place / 'run.py'), '--core-check'], env=env, cwd=str(HOME), capture_output=True,
+                              text=True, encoding='utf8', errors='replace', timeout=120, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired: return 'loading it took over two minutes'
+    except OSError as e: return str(e)
+    if done.returncode == 0 and f'core in order: {core}' in done.stdout: return ''
+    # where the copy is says nothing to a person: the file is named as it is in the driver's folder
+    said = [x.replace(str(place), str(root)) for x in (done.stdout + done.stderr).splitlines() if x.strip()]
+    return ' | '.join(said[-4:])[:600] or f'it ended with {done.returncode}'
+
+
+def check():
+    """For --core-check, in the snapshot: every part loads, and it is what its name says. Exits with 0 only then."""
+    import importlib
+    root = Path(__file__).resolve().parent.parent
+    for name in sorted(p.stem for p in (root / 'driver').glob('*.py')):
+        if name != '__init__': importlib.import_module(f'driver.{name}')
+    loaded_from = Path(sys.modules['driver'].__file__).resolve().parent.parent
+    if loaded_from != root: raise SystemExit(f'it loaded the driver from {loaded_from}, not from {root}')
+    core = id_of(files(root))
+    if os.environ.get('SCREEN_DRIVER_CORE') not in ('', None, core): raise SystemExit(f'its files are {core}, not {os.environ["SCREEN_DRIVER_CORE"]}')
+    print(f'core in order: {core}')
+
+
+def tidy(out, keep):
+    """Takes away older snapshots: never those in keep, nor the newest few. One still in use stays where Windows says so."""
+    there = sorted((p for p in Path(out, 'core').glob('*') if p.is_dir() and not p.name.startswith('.')), key=lambda p: p.stat().st_mtime)
+    for place in there[:-KEEP]:
+        if place.name not in keep: shutil.rmtree(place, ignore_errors=True)
+    for part in Path(out, 'core').glob('.*'):    # left by a program that was killed while making one
+        if part.is_dir() and time.time() - part.stat().st_mtime > 3600: shutil.rmtree(part, ignore_errors=True)
+
+
+def watch_launcher():
+    """In the run's own program: when the program that started it (the launcher, run.py in the driver's folder) is
+    gone, the run is cut off, as it would be if it ran in that program itself. Its devices then stop and put back what
+    their tests took away, and --resume goes on from there."""
+    import threading
+    pid = int(os.environ.get('SCREEN_DRIVER_LAUNCHER') or 0)
+    if not pid: return
+
+    def wait():
+        if os.name == 'nt':
+            import ctypes
+            kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+            handle = kernel.OpenProcess(0x00100000, False, pid)    # SYNCHRONIZE: only to wait for its end
+            if not handle:
+                # 87: there is no such program any more. Anything else (no right to look): it is not watched, rather
+                # than taken for gone
+                if ctypes.get_last_error() != 87:
+                    print(f'(the launcher, program {pid}, can not be watched: if it is closed, end this run by hand)', flush=True)
+                    return
+            else: kernel.WaitForSingleObject(handle, 0xFFFFFFFF)
+        else:
+            while os.getppid() == pid: time.sleep(2)
+        try: print('the program that started this run is gone: the run is cut off (--resume goes on with it)', flush=True)
+        except (OSError, ValueError): pass    # its window may have gone with it: the run ends all the same
+        finally: os._exit(3)
+
+    threading.Thread(target=wait, daemon=True).start()

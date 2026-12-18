@@ -25,8 +25,11 @@ COLOURS = {'green': '\033[32m', 'red': '\033[31m', 'yellow': '\033[33m', 'orange
 # for the devices' names where their logs run together; not those that mean something: red, orange, yellow, green
 OWN = ('own 1', 'own 2', 'own 3', 'own 4', 'own 5', 'own 6')
 COLOURS |= dict(zip(OWN, (f'\033[38;5;{n}m' for n in (75, 176, 80, 180, 141, 109))))
-MARKS = {'PASS': ('green', '✓'), 'FAIL': ('red', '✗'), 'STUCK': ('orange', '?')}
-MEANS = {'PASS': 'As it should be.', 'FAIL': 'The app did wrong: ', 'STUCK': "The test couldn't get on: "}
+MARKS = {'PASS': ('green', '✓'), 'FAIL': ('red', '✗'), 'STUCK': ('orange', '?'),
+         # what the run itself says, beside the checks (see Run.say): the driver's trouble, what is worth knowing, news
+         'ERROR': ('red', '!'), 'WARN': ('yellow', '!'), 'NOTE': ('grey', '·')}
+MEANS = {'PASS': 'As it should be.', 'FAIL': 'The app did wrong: ', 'STUCK': "The test couldn't get on: ",
+         'ERROR': 'The driver had trouble: ', 'WARN': 'Worth knowing: ', 'NOTE': ''}
 ENDS = {'PASSED': ('green', 'everything passed'), 'FAILED': ('red', 'something failed'), 'STUCK': ('orange', "didn't get to the end")}
 ANSI = re.compile(r'\033\[[0-9;]*m')
 
@@ -148,6 +151,9 @@ class Run:
         self.tells = True    # whether the run says itself what has to pass again; one begun with an older version doesn't
         self.second = False    # whether such a run checks everything again, with another app
         self.owed = {}    # device: {test: how many times it has to pass again}
+        self.core = ''    # the driver's code the run is in now (run.py --core changes it)
+        self.switch = None    # while one core hands the run over to another: the "core" line that said so
+        self.trouble = ''    # why the newest driver code isn't the one the run is in, when it was refused or failed
         self.open = {}    # (test, device): what didn't pass the last time it was done, until it passes
         self.round = {}    # the same of the time it is being done now
         self.paused = []    # devices that rest after the test they are in
@@ -178,6 +184,13 @@ class Run:
         left = lambda x: {d: n for d in x['open'] + x['done'] if (n := of(x['test'], d))}
         return [{**x, 'again': 1, 'owed': left(x)} for x in self.todo]
 
+    def say(self, line, kind, what, why='', device='', about='run'):
+        """Something the run itself says: in the checks list beside the checks (² and ³), and newest in the summary.
+        kind: ERROR, WARN or NOTE. what: the line in the list; why: the rest, in the check window."""
+        self.notes.append(f"{line['at']} {what}" + (f': {why}' if why else ''))
+        self.checks.append({'at': line['at'], 'device': device or line.get('device') or 'run', 'test': about, 'check': what, 'why': why,
+                            'result': kind, 'said': True, 'picture': None, 'step': '', 'android': '', 'screen': ''})
+
     def count_again(self, at, passed):
         """The same as run.py's Worker.count(), for a run that doesn't tell it."""
         (test, device), mine = at, self.owed.setdefault(at[1], {})
@@ -192,6 +205,7 @@ class Run:
             self.began, self.devices, self.tests = line['at'], list(line['devices']), line['tests']
             self.its = line.get('of') or {}
             self.tells = line.get('owes', False)
+            self.core = line.get('core', '')
         elif line.get('event') == 'done':
             self.ended, self.result = line['at'], line['result']
             if self.result == 'PASSED':    # what a device never did was left out there on purpose: it isn't waited for
@@ -202,11 +216,12 @@ class Run:
             self.steps[line['test']] = line['steps']
             self.round[line['test'], line['device']] = []
             self.about[line['device']] = line
-        elif line.get('event') == 'again': self.notes.append(f"{line['at']} {line['device']}: {line['why']}; {'given up' if line['gave_up'] else 'started again'}")
+        elif line.get('event') == 'again':
+            self.say(line, 'ERROR' if line['gave_up'] else 'WARN', 'given up on' if line['gave_up'] else 'started again', line['why'])
         elif line.get('event') == 'joined':
             if line['device'] not in self.devices: self.devices.append(line['device'])
             self.its.setdefault(line['device'], [])
-            self.notes.append(f"{line['at']} {line['device']} joined the run")
+            self.say(line, 'NOTE', 'joined the run')
         elif line.get('event') == 'of':
             self.its = line['of']
             # those taken out again before any device began them
@@ -215,8 +230,33 @@ class Run:
         elif line.get('event') == 'owes': self.owed[line['device']] = line['tests']
         elif line.get('event') in ('left', 'rests'): pass
         elif line.get('event') == 'paused': self.paused = line['devices']
-        elif line.get('event') == 'module': self.notes.append(f"{line['at']} {line['device']}: {line['why']}")
-        elif line.get('event') == 'slow': self.notes.append(f"{line['at']} {line['why']}")
+        elif line.get('event') == 'module': self.say(line, 'WARN', 'a module', line['why'], about='module')
+        elif line.get('event') == 'slow': self.say(line, 'NOTE', 'slower than usual', line['why'], about=line.get('test') or 'run')
+        # run.py --core: "core" when the run hands over, then "carried on" from the core that took it, or "core failed"
+        # (from the launcher) when the new one couldn't, and the run goes back to the one it had
+        elif line.get('event') == 'core':
+            self.switch = line
+            if line.get('now'):
+                cut = ', '.join(f'{t} on {d}' for d, t in (line.get('cut') or {}).items())
+                how = 'every device was stopped where it was' + (f' ({cut} to be done again from the start)' if cut else '')
+            else: how = 'each device ended the test it was in first'
+            self.say(line, 'NOTE', f"new driver code {line['to']} asked for", f"{how}; handing over from {line['from']}", about='driver')
+        elif line.get('event') == 'carried on':
+            self.switch, self.core = None, line['core']
+            if not line.get('back'): self.trouble = ''
+            for d, tests in (line.get('again') or {}).items():
+                for t in tests: self.ends.pop((t, d), None)    # cut off by the switch: to do again, not a result
+            again = '; '.join(f"{', '.join(t)} on {d} from the start" for d, t in (line.get('again') or {}).items())
+            if line.get('back'): self.say(line, 'WARN', f"back on the driver code it had ({line['core']})", 'the new code could not go on with the run', about='driver')
+            else: self.say(line, 'NOTE', f"driver code {line['core']} has taken over", (f'done again: {again}' if again else 'nothing to do again'), about='driver')
+        elif line.get('event') == 'core refused':    # run.py --core tried it and it could not run: the run never had it
+            self.trouble = 'new driver code refused'
+            self.say(line, 'ERROR', 'new driver code refused', f"the run goes on as it was. {line['why']}", about='driver')
+        elif line.get('event') == 'core failed':
+            self.switch = None
+            self.trouble = 'new driver code failed' + ('' if line.get('back_to') else ', run stopped')
+            back = f"going back to {line['back_to']}" if line.get('back_to') else 'the run stops here (--resume goes on with it)'
+            self.say(line, 'ERROR', f"new driver code {line['to']} failed", f"{line['why']}; {back}", about='driver')
         elif line.get('event') == 'outdated':    # they passed with the app before this one
             for at, how in self.ends.items():
                 if how != 'passed': continue
@@ -225,9 +265,9 @@ class Run:
             self.second = not self.tells
         elif line.get('event') == 'fixed':
             for new in line.get('add', []): self.tests.setdefault(new['name'], new['title'])
-            if line.get('remove'): self.notes.append(f"{line['at']} taken out: {', '.join(line['remove'])}")
-            elif line['tests']: self.notes.append(f"{line['at']} a fix came for {', '.join(line['tests'])}: done again")
-            elif line.get('add'): self.notes.append(f"{line['at']} added: {', '.join(x['name'] for x in line['add'])}")
+            if line.get('remove'): self.say(line, 'NOTE', 'taken out', ', '.join(line['remove']))
+            elif line['tests']: self.say(line, 'NOTE', 'a fix came: done again', ', '.join(line['tests']))
+            elif line.get('add'): self.say(line, 'NOTE', 'added', ', '.join(x['name'] for x in line['add']))
         elif line.get('event') == 'ends':
             at = line['test'], line['device']
             if self.second: self.count_again(at, line['result'] == 'passed')
@@ -410,7 +450,7 @@ class View:
 
     def listed(self):
         """The checks shown, the newest last."""
-        return [c for c in self.run.checks if self.chosen() in (None, c['device']) and (not self.only_bad or c['result'] != 'PASS')]
+        return [c for c in self.run.checks if self.chosen() in (None, c['device'], 'run') and (not self.only_bad or c['result'] not in ('PASS', 'NOTE'))]
 
     def items(self):
         """The to-do list: what is open first. With a device chosen, what it has on it, as it stands there."""
@@ -501,6 +541,8 @@ class View:
         if run.paused and run.running():
             rest = [d for d in run.paused if not run.doing(d)[0]]
             if len(rest) == len(run.devices): colour, state = 'yellow', 'paused'
+        if run.trouble and not run.result: colour, state = 'yellow', f'{state} · {run.trouble} (see the notes)'
+        if run.switch and not run.result: colour, state = 'blue', 'switching driver code' + (', devices stopped' if run.switch.get('now') else '')
         if run.cut_off(): colour, state = 'red', f'cut off {lasted(run.silent())} ago'
         share = sum(run.doing(d)[3] for d in run.devices) / max(1, len(run.devices))
         counts = '  '.join(paint(f'{mark} {run.count(r)} {w}', c if run.count(r) else 'grey')
@@ -534,8 +576,8 @@ class View:
                 test, now, since, share = run.doing(name)
                 since = '' if since is None else lasted(since).replace(' min ', ':').replace(' s', '')
                 row = f'{name:<12}' + ('' if small else f"{a.get('android', ''):<9}{a.get('screen', ''):<13}") + f'{run.tests_done(name)}/{len(run.of(name))}'.ljust(7) + self.bar_of(name, share) + ' '
-            for r, (colour, _) in MARKS.items():
-                n = run.count(r, name)
+            for r in ('PASS', 'FAIL', 'STUCK'):    # the checks' own counts; what the run said is in the list
+                colour, n = MARKS[r][0], run.count(r, name)
                 row += paint(f'{n:>4}', colour if n else 'grey')
             row += f"{since:>7}  {paint(f'{test:<20}', 'blue')} {now}"
             rows.append(paint(fit(ANSI.sub('', row), wide - 4), 'chosen') if i == self.device else row)
@@ -621,6 +663,11 @@ class View:
         if not c: return box('³check', [], wide, high)
         colour, mark = MARKS[c['result']]
         rows = [paint(x, colour) for x in wrap(f"{mark} {c['check']}", inner)]
+        if c.get('said'):    # the run itself said it
+            who = f"about {c['test']}" + (f" on {c['device']}" if c['device'] != 'run' else '')
+            rows += [paint(x, 'grey') for x in wrap(f"said by the run, {who} · {c['at']}", inner)]
+            why = wrap(MEANS[c['result']] + c['why'], inner)
+            return box('³message', rows + why[:max(1, high - 2 - len(rows))], wide, high, paint(c['result'], colour))
         rows += [paint(x, 'grey') for x in wrap(f"{c['test']} step {c['step']} · {c['device']}, Android {c['android']}, {c['screen']} · {c['at']}", inner)]
         picture = paint('o', 'bold') + paint(' picture: ' + Path(c['picture'] or 'none').name, 'grey')
         why = wrap(MEANS[c['result']] + c['why'], inner)
@@ -789,8 +836,8 @@ def plain(run, once):
             print(f"\n{run.began}  {', '.join(run.tests)} on {', '.join(run.devices)}", flush=True)
         for c in run.checks[told:]:
             print(f"{c['at']}  {c['device']:<11}{MARKS[c['result']][1]} {c['check']}  ({c['test']})", flush=True)
-            if c['result'] == 'PASS': continue
-            for row in (MEANS[c['result']] + c['why'][:800], f"picture: {c['picture']}"): print(' ' * 12 + row, flush=True)
+            if c['result'] == 'PASS' or (c.get('said') and not c['why']): continue
+            for row in (MEANS[c['result']] + c['why'][:800], *([] if c.get('said') else [f"picture: {c['picture']}"])): print(' ' * 12 + row, flush=True)
         if run.result and (told < len(run.checks) or once): print(f'{run.ended}  {ENDS[run.result][1]}', flush=True)
         told = len(run.checks)
         if once and run.result: return

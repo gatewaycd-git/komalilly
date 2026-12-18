@@ -18,15 +18,16 @@ from pathlib import Path
 
 import yaml
 
-from driver import cases, disk, health, inventory, modules, project, report, sanity, steps
+from driver import cases, core, disk, health, inventory, modules, project, report, sanity, steps
 from driver.cases import SECRET
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.history import History, usual
+from driver.home import CORE, HOME
 from driver.lists import Job, Lists
 from driver.remedies import ToDo, line
 from driver.valid import WORDS, load, mistakes, needs
 
-HERE = Path(__file__).resolve().parent
+HERE = HOME    # the driver's own folder, also when this runs from a snapshot of its code (driver/core.py)
 LATER = 'later.json'    # in out: tests put off, see put_off()
 FIXES = 'fixed.jsonl'    # in out: what --fixed told a run that is going on
 
@@ -299,7 +300,7 @@ def work(name, start, shared, to_run):
                 device = get_ready(its, serial, out, stop, options, restart=True)
                 device.on_check = point
                 rested = time.monotonic()
-            tell('begins', test=job.name, steps=len(job.test()['steps']), modules={file.stem: version for file, version in modules.ids.items()})
+            tell('begins', test=job.name, steps=len(job.test()['steps']), core=CORE, modules={file.stem: version for file, version in modules.ids.items()})
             given_up = options.get('given_up', {})    # see Worker.again()
             if job.name in given_up: wrong = [f'the tool itself hung or ended twice in this test: {given_up[job.name]}']
             else: wrong = mistakes(job.file, its, {*options['given'], *job.values, *job.kept})
@@ -445,6 +446,16 @@ class Worker:
         else: self.start(jobs, jammed=jammed)
         return {'event': 'again', 'at': time.strftime('%H:%M:%S'), 'device': self.name, 'why': why, 'gave_up': self.over}
 
+    def halted(self, why):
+        """While the run waits to go on in a new core: a device that hangs, or whose process ended, isn't started again
+        here. It leaves; the new core starts it with what it has left, the test it was in from its first step."""
+        self.process.kill()
+        self.process.join(10)
+        turn, holder, _ = self.shared
+        if holder.value == self.serial.encode(): holder.value = b''; turn.release()    # the others wait for it
+        self.over = True
+        return {'event': 'left', 'at': time.strftime('%H:%M:%S'), 'device': self.name, 'finished': False, 'why': f'{why}; it goes on in the new core'}
+
     def more(self, told, next_one):
         """Tests were added (see --add): after those it has, or before them; then one that waits already moves up too."""
         known, its = {job.name for job in self.jobs}, project.Project(self.options['project'])
@@ -491,8 +502,8 @@ class Worker:
 
     def named(self, tests): return {job.name for job in self.jobs if job.name in tests or Path(job.file).stem in tests}
 
-    def double_back(self):
-        """A fix came (see --fixed): goes on in a new process, which reads the tests and the project afresh."""
+    def counted(self):
+        """Takes what --fixed said since it was started last: each test named is done again, as one more try."""
         fixed, installs = {name for fix in self.fixes for name in fix['tests']}, [fix for fix in self.fixes if fix['install']]
         self.fixes = []
         for name in fixed:
@@ -500,6 +511,11 @@ class Worker:
             for of in (self.ended_in, self.given_up): of.pop(name, None)    # another try
         if installs: self.new_app(all(fix['only_failed'] for fix in installs))    # with the test it was in as that came
         self.due |= self.named(fixed)    # with those of earlier fixes it didn't come to yet
+        return installs
+
+    def double_back(self):
+        """A fix came (see --fixed): goes on in a new process, which reads the tests and the project afresh."""
+        installs = self.counted()
         jobs = self.left_to_do()
         if not jobs: self.result['finished'] = self.through; return    # the news was for others: it stays as it left
         if self.starts: self.process.join(30)
@@ -513,7 +529,7 @@ class Worker:
         if point.get('event') == 'begins': self.at = point['test']
         if point.get('event') == 'ends': self.at = None
         if point.get('event') == 'ends':    # a test done once more counts as it went then
-            whole = point.pop('whole')
+            whole = point['whole']    # kept in points.jsonl too: a run that goes on in another core reads it back
             self.due.discard(whole['name'])
             self.count(whole)
             self.result['tests'] = [t for t in self.result['tests'] if t['name'] != whole['name']] + [whole]
@@ -521,19 +537,23 @@ class Worker:
         return point
 
 
-def run(jobs, options):
-    """Starts all devices together; tells each check as it comes, and writes the results. jobs: (serial, name, tests)."""
+def run(jobs, options, carried=None):
+    """Starts all devices together; tells each check as it comes, and writes the results. jobs: (serial, name, tests).
+    carried: a run that goes on in this core (see carry_on()), with what it knows already; its devices start from there.
+    Ends with the run's result code, or core.HANDOVER when it goes on in another core (the launcher starts that one)."""
     out = Path(options['out'])
     out.mkdir(parents=True, exist_ok=True)
+    core.watch_launcher()
     starting = options.pop('starting', {})    # name: (serial, tests), of devices that were started and aren't up yet
     up = {}    # name: whether it came up
     for name, (serial, _) in starting.items():
         threading.Thread(target=lambda n=name, s=serial: up.__setitem__(n, health.comes_up(s, 360)), daemon=True).start()
     shared = multiprocessing.Semaphore(1), multiprocessing.Array('c', 200), multiprocessing.Event()
-    workers = [Worker(serial, name, tests, options, shared) for serial, name, tests in jobs]
+    workers = carried['workers'](shared) if carried else [Worker(serial, name, tests, options, shared) for serial, name, tests in jobs]
+    swap = None    # a core that was asked for (run.py --core): {'core': its ID, 'now': whether the devices stop where they are}
     # one writer: the devices send what they have to this process, which writes it down line by line, each on the disk
     # before the next. Readers take only whole lines (see disk.json_lines)
-    with open(out / 'points.jsonl', 'w', encoding='utf8') as told:
+    with open(out / 'points.jsonl', 'a' if carried else 'w', encoding='utf8') as told:
         def tell(line): told.write(json.dumps(line, ensure_ascii=False) + '\n'); told.flush(); os.fsync(told.fileno())
 
         def came(worker):
@@ -542,7 +562,9 @@ def run(jobs, options):
                 point = worker.pipe.recv()
                 took = (point.get('whole') or {}).get('took') or {}
                 point = worker.take(point)
-            except (EOFError, OSError): tell(worker.again('its process ended by itself')); return
+            except (EOFError, OSError):
+                tell(worker.halted('its process ended by itself') if swap else worker.again('its process ended by itself'))
+                return
             if point.get('event') == 'skips':
                 worker.jobs = [job for job in worker.jobs if job.name != point['test']]
                 who_does_what(point['at'])
@@ -561,20 +583,27 @@ def run(jobs, options):
             tell(point)
             if point.get('event') == 'ends': see_what_waits()
             if point.get('event') == 'ends': see_what_is_owed(worker)
-            if worker.goes_on(): worker.double_back()
+            if worker.goes_on() and not swap: worker.double_back()
             if options['verbose'] and 'event' not in point: print(in_words(point), flush=True)
-        titles = {job.name: job.title() for *_, tests in jobs for job in tests}
-        todo = ToDo(out, project.Project(options['project']).advice, options['recheck'])
+        todo = ToDo(out, project.Project(options['project']).advice, options['recheck'], carried=bool(carried))
         past = History(out, options['project'])
-        todo.write()
-        said = set()
-        tell({'event': 'started', 'owes': True, 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
-              'of': {w.name: [job.name for job in w.jobs] for w in workers},
-              'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
-              'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()
-              'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project')},
-                          'given': {k: v for k, v in options['given'].items() if not SECRET.search(k)}}})
-        (out / FIXES).unlink(missing_ok=True)
+        said = carried['said'] if carried else set()
+        if carried:
+            tell({'event': 'carried on', 'at': time.strftime('%H:%M:%S'), 'core': CORE, 'from': carried['from'], 'kind': carried['kind'],
+                  'back': carried.get('back', False),    # True: the new core could not take over, and this older one goes on
+                  'again': {w.name: [t for t in carried['cut'].get(w.name, []) if t] for w in workers if carried['cut'].get(w.name)},
+                  'left': {w.name: [job.name for job in w.left_to_do()] for w in workers if not w.over}})
+            print(f"the run goes on with core {CORE}" + (' (the one it had before)' if carried.get('back') else ''), flush=True)
+        else:
+            todo.write()
+            titles = {job.name: job.title() for *_, tests in jobs for job in tests}
+            tell({'event': 'started', 'owes': True, 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
+                  'of': {w.name: [job.name for job in w.jobs] for w in workers}, 'core': CORE,
+                  'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
+                  'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()
+                  'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project', 'fast', 'recheck', 'only_failed', 'restart', 'verbose')},
+                              'given': {k: v for k, v in options['given'].items() if not SECRET.search(k)}}})
+            (out / FIXES).unlink(missing_ok=True)
 
         def who_does_what(at): tell({'event': 'of', 'at': at, 'of': {w.name: [job.name for job in w.jobs] for w in workers}})
 
@@ -590,41 +619,45 @@ def run(jobs, options):
             failed = [t['name'] for w in workers for t in w.result['tests'] if not t['passed'] and not t['stopped'] and t['name'] not in w.due]
             later = sorted({name for name in failed if failed.count(name) > 1})
             if later != put_off(out): disk.write_json(out / LATER, later)
+
+        def hand_over():
+            """Every device has left: what the run still has to do goes on in the new core, started by the launcher."""
+            later = {name: [serial, [job.told() for job in tests]] for name, (serial, tests) in starting.items()}
+            disk.write_json(out / 'core' / 'next.json', {'core': swap['core'], 'now': swap['now'], 'at': time.strftime('%H:%M:%S'), 'starting': later})
+            # for watch-out.py and any other reader: what kind of switch, from what to what, and what it cost
+            tell({'event': 'core', 'at': time.strftime('%H:%M:%S'), 'from': CORE, 'to': swap['core'], 'now': swap['now'],
+                  'kind': 'now' if swap['now'] else 'between tests', 'cut': swap['cut'],
+                  'waiting': sorted(starting)})
+            print(f"every device has left: the run goes on with the new core {swap['core']}", flush=True)
+            return core.HANDOVER
         see_what_waits()
-        fixes, told_rest = 0, False    # how many were taken; whether it was said that everything waits
-        for w in workers: w.start()
+        fixes = carried['fixes'] if carried else 0    # how many were taken
+        told_rest = False    # whether it was said that everything waits
+        refusals = carried['refusals'] if carried else 0    # how many it told; one that came during a hand-over is told now
+        if not carried: (out / 'core' / 'refused.jsonl').unlink(missing_ok=True)
+        for w in workers:
+            if carried: w.read = fixes
+            if not w.over: w.start(w.left_to_do() if carried else None)
         while True:
             (out / 'alive').touch()    # for watch-out.py: without it this run was cut off
+            for refused in disk.json_lines(out / 'core' / 'refused.jsonl')[refusals:]:
+                refusals += 1
+                tell({'event': 'core refused', 'at': refused['at'], 'why': refused['why'], 'core': CORE})
             for fix in fixes_in(out)[fixes:]:
                 fixes += 1
-                fix['only_failed'] = fix['only_failed'] or options['only_failed']
-                # with another app everything is checked again: then what had not passed yet has to pass twice too
-                again = max(fix['recheck'] or 0, 1 if fix['install'] else 0)
-                todo.from_now(again)
-                todo.fixed(fix['tests'], fix['devices'])
-                tell({'event': 'fixed', 'at': time.strftime('%H:%M:%S'), **fix})
-                for name, serial in fix.get('joins', {}).items():
-                    if any(w.serial == serial for w in workers): continue
-                    workers.append(Worker(serial, name, [], {**options, 'cut_off': False}, shared))
-                    workers[-1].over = workers[-1].through = True    # it has had nothing to do so far
-                    workers[-1].paused = all(w.paused for w in workers[:-1])
-                    options['absent'] = [d for d in options['absent'] if d != name]
-                    tell({'event': 'joined', 'at': time.strftime('%H:%M:%S'), 'device': name, 'serial': serial})
-                for w in workers:
-                    w.read = fixes
-                    if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']): w.paused = fix['pause']
-                    w.fixes.append(fix)
-                    w.due |= w.named(fix['tests'])
-                    w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})
-                    if fix['install']: w.new_app(fix['only_failed'])
-                    w.more(fix['add'], fix['next'])
-                    if not fix['devices'] or w.name in fix['devices']: w.pull(fix.get('remove', []))
-                    see_what_is_owed(w)
-                if 'pause' in fix or fix.get('joins'): told_rest = False; tell({'event': 'paused', 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers if w.paused]})
-                who_does_what(time.strftime('%H:%M:%S'))
+                if fix.get('core'):
+                    if fix['core'] == CORE: print('the core that was asked for is the one this run has already', flush=True)
+                    else:
+                        swap = {'core': fix['core'], 'now': bool(fix.get('now')) or bool(swap and swap['now']),
+                                'cut': {w.name: w.at for w in workers if not w.over and w.at} if fix.get('now') else {}}
+                        print(f"core {swap['core']} from now on: " + ('every device stops where it is; what it was in is done again from its start' if swap['now']
+                              else 'each device ends the test it is in first'), flush=True)
+                        if swap['now']: shared[2].set()    # each device stops at its next move, and puts back what its test took away
+                take_fix(fix, workers, options, todo, fixes, tell=tell)
+                if 'pause' in fix or fix.get('joins'): told_rest = False
                 see_what_waits()
             for w in workers:    # the others when they leave, after the test they are in
-                if w.goes_on(): w.double_back()
+                if w.goes_on() and not swap: w.double_back()
             for name in [n for n in starting if n in up]:
                 serial, tests = starting.pop(name)
                 if not up[name]:
@@ -637,8 +670,10 @@ def run(jobs, options):
                 print(f'{name} is up and joins the run', flush=True)
                 tell({'event': 'joined', 'at': time.strftime('%H:%M:%S'), 'device': name, 'serial': serial})
                 who_does_what(time.strftime('%H:%M:%S'))
-                workers[-1].start()
+                if swap: workers[-1].over = True    # it begins in the new core
+                else: workers[-1].start()
             busy = [w for w in workers if not w.over]
+            if swap and not busy: return hand_over()    # a device still starting is watched for by the new core
             if not busy and starting: time.sleep(1); continue    # one is still starting
             if not busy:
                 if not any(w.rests() for w in workers): break    # after looking for news once more: tests can be added until the end
@@ -648,10 +683,202 @@ def run(jobs, options):
             ready = multiprocessing.connection.wait([w.pipe for w in busy], timeout=2)
             for w in busy:
                 if w.pipe in ready: came(w)
-                elif w.hangs(): tell(w.again(f'it gave no sign for {QUIET // 60} minutes', jammed=True))
+                elif w.hangs(): tell(w.halted(f'it gave no sign for {QUIET // 60} minutes') if swap else w.again(f'it gave no sign for {QUIET // 60} minutes', jammed=True))
         result, code = finish(out, [{**w.result, 'rechecks': w.owed} for w in workers], todo, options)
         tell({'event': 'done', 'at': time.strftime('%H:%M:%S'), 'result': result})
     return code
+
+
+def take_fix(fix, workers, options, todo, fixes, tell=None):
+    """What run.py --fixed, --add, --remove, --pause, --resume or --core told the run: each device takes its part. tell:
+    None while a run that goes on in a new core reads back what it was told before (see carry_on()): then nothing is
+    told again, the to-do list is as it was written, and no device is started or joins."""
+    now = time.strftime('%H:%M:%S')
+    fix['only_failed'] = fix['only_failed'] or options['only_failed']
+    # with another app everything is checked again: then what had not passed yet has to pass twice too
+    again = max(fix['recheck'] or 0, 1 if fix['install'] else 0)
+    if tell:
+        todo.from_now(again)
+        todo.fixed(fix['tests'], fix['devices'])
+        tell({'event': 'fixed', 'at': now, **fix})
+        for name, serial in fix.get('joins', {}).items():
+            if any(w.serial == serial for w in workers): continue
+            workers.append(Worker(serial, name, [], {**options, 'cut_off': False}, workers[0].shared if workers else None))
+            workers[-1].over = workers[-1].through = True    # it has had nothing to do so far
+            workers[-1].paused = all(w.paused for w in workers[:-1])
+            options['absent'] = [d for d in options['absent'] if d != name]
+            tell({'event': 'joined', 'at': now, 'device': name, 'serial': serial})
+    for w in workers:
+        w.read = fixes
+        if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']): w.paused = fix['pause']
+        w.fixes.append(fix)
+        w.due |= w.named(fix['tests'])
+        w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})
+        if fix['install']: w.new_app(fix['only_failed'])
+        w.more(fix['add'], fix['next'])
+        if not fix['devices'] or w.name in fix['devices']: w.pull(fix.get('remove', []))
+        if not tell: w.counted()    # as if it had gone on with it: what --fixed said counts once
+    if not tell: return
+    for w in workers:
+        failed = {t['name']: w.recheck for t in w.result['tests'] if not t['passed']}
+        todo.owe(w.name, {**failed, **w.owed})
+        if w.owed != w.told_owed:
+            w.told_owed = dict(w.owed)
+            tell({'event': 'owes', 'at': now, 'device': w.name, 'tests': w.owed})
+    if 'pause' in fix or fix.get('joins'): tell({'event': 'paused', 'at': now, 'devices': [w.name for w in workers if w.paused]})
+    tell({'event': 'of', 'at': now, 'of': {w.name: [job.name for job in w.jobs] for w in workers}})
+
+
+def carry_on(a):
+    """--carry-on (the launcher gives it, never a person): the run that is going on, in this core from here on. All it
+    knows is read back from what it wrote down, in order; then each device goes on with what it has left. A test that
+    was cut off in the middle by --core now is done again from its first step: what a device is like halfway through a
+    test is anybody's guess. What passed is never done again."""
+    out = Path(a.out)
+    points = cases.points(out)
+    if not points or points[0].get('event') != 'started': raise SystemExit('there is no run to go on with in ' + str(out))
+    start = points[0]
+    was = start['options']
+    options = {'out': str(out), 'absent': start.get('absent', []), 'app': was.get('app') or a.app, 'stay': was.get('stay', a.stay),
+               'autopilot': was.get('autopilot', a.autopilot), 'project': was['project'], 'fast': was.get('fast', a.fast),
+               'recheck': was.get('recheck', a.recheck or 0), 'only_failed': was.get('only_failed', a.recheck_failed),
+               'restart': was.get('restart', a.restart), 'verbose': was.get('verbose', a.verbose), 'install': False, 'cut_off': True,
+               # what is secret was never written down: it comes from the command line it was started with, as before
+               'given': {**was.get('given', {}), **a.given}}
+    nxt = disk.read_json(out / 'core' / 'next.json', {})
+    options['starting'] = {name: (serial, [Job(**{k: t[k] for k in ('file', 'values', 'sideways')}) for t in tests])
+                           for name, (serial, tests) in (nxt.get('starting') or {}).items()}
+    still_starting = set(options['starting'])    # run() takes them out of options: they are watched for there
+    handed = next((p for p in reversed(points) if p.get('event') == 'core'), {})
+    known = jobs_of(points)
+    has = next((p['of'] for p in reversed(points) if 'of' in p), {})
+    told_fixes = [p for p in points if p.get('event') == 'fixed']
+    said = {(p['test'], p['check']) for p in points if 'event' not in p and p.get('result') in ('FAIL', 'STUCK')}
+    todo = ToDo(out, {}, options['recheck'], carried=True)
+
+    def workers(shared):
+        made = {name: Worker(job['serial'], name, [known[n] for n in has.get(name, []) if n in known], options, shared)
+                for name, job in start['jobs'].items() if name not in still_starting}
+        for w in made.values(): w.starts = 1    # its log and pictures so far are kept
+        for p in points[1:]:
+            w = made.get(p.get('device'))
+            event = p.get('event')
+            if event == 'fixed': take_fix(dict(p), list(made.values()), options, todo, 0)
+            elif not w: continue
+            elif event == 'ends' and 'whole' not in p: w.at = None    # written by an older driver: counts as not done
+            elif event in ('begins', 'ends', 'left'): w.take(dict(p))
+            elif event == 'owes': w.owed = dict(p['tests']); w.told_owed = dict(p['tests'])
+            elif event == 'again':
+                if w.at: w.ended_in[w.at] = w.ended_in.get(w.at, 0) + 1
+                if w.at and w.ended_in[w.at] > 1: w.given_up[w.at] = p['why']
+                if p.get('gave_up'): w.hung = 2    # given up: it stays out, as it was
+            if event == 'paused':
+                for x in made.values(): x.paused = x.name in p['devices']
+        for w in made.values():
+            # cut off by the core change: done again from its first step. A test the device was in when its process was
+            # ended has no end in what was written down, and comes again by itself
+            w.result['tests'] = [t for t in w.result['tests'] if not t['stopped']]
+            w.at, w.over = None, True
+            jobs = w.left_to_do()
+            if w.hung > 1: continue    # given up before
+            if not jobs: w.through = True; w.result['finished'] = True; continue
+            w.through = False
+            if not w.paused: w.over = False
+        return list(made.values())
+
+    cut = {name: [test] for name, test in (handed.get('cut') or {}).items()}
+    return run(None, options, {'workers': workers, 'fixes': len(told_fixes), 'said': said, 'from': handed.get('from', ''),
+                               'kind': handed.get('kind', 'between tests'), 'cut': cut, 'back': a.carry_back,
+                               'refusals': sum(p.get('event') == 'core refused' for p in points)})
+
+
+def swap_core(a):
+    """--core: the run that is going on takes the driver's code as it is now. Each device ends the test it is in first;
+    with "now" they stop where they are and do that test again from its start. A snapshot that can't run is refused,
+    and the run goes on as it is."""
+    if a.core not in ('', 'now'): raise SystemExit(f'--core takes nothing, or "now"; not {a.core}')
+    points = cases.points(a.out)
+    if not cases.running(a.out, points): raise SystemExit('no run is going on: the next run takes the driver as it is then, by itself')
+    if 'core' not in points[0]: raise SystemExit('this run was started before a run could change its core: it goes on as it is, and the next run takes the new one')
+    now_in = next((p.get('core') or p.get('to') for p in reversed(points) if p.get('event') in ('started', 'carried on', 'core')), '')
+    try: new = core.snapshot(a.out)
+    except core.CoreError as e:
+        # for the run's record, so that watch-out.py and others can say so. Not in fixed.jsonl: every device leaves its
+        # test when something comes in there
+        try: disk.append_json(Path(a.out, 'core', 'refused.jsonl'), {'at': time.strftime('%H:%M:%S'), 'why': str(e)})
+        except OSError: pass    # the run then doesn't hear of it; it goes on as it is all the same
+        raise SystemExit(f'the run goes on as it is: {e}') from None
+    if new == now_in: print(f'the run has this core already ({new})'); return
+    if not tell_run(a, '', [], {'core': new, 'now': a.core == 'now'}): raise SystemExit('the run ended just then: the next run takes the new core by itself')
+    print(f'core {new} is taken: ' + ('every device stops where it is, puts back what its test took away, and does that test again from its start in the new core'
+                                     if a.core == 'now' else 'each device ends the test it is in, then the run goes on in the new core'))
+
+
+def from_snapshot(a):
+    """Starts the run from a snapshot of the driver's code (see core.py), and stays to start it again from another one
+    when the run hands over (run.py --core). Gives the run's exit code.
+
+    A new core that can not take the run over (it ends before it says "carried on") gets one more chance in no way:
+    the run goes back to the core it had, which says so in points.jsonl ("core failed", then "carried on" with back).
+    Only when that fails too does the run stop, as if cut off: --resume goes on with it."""
+    try: now = core.snapshot(a.out)
+    except core.CoreError as e: raise SystemExit(f'nothing was run: {e}') from None
+    core.tidy(a.out, {now})
+    argv, back = sys.argv[1:], None    # back: the core to go back to when the one starting now can't take over
+    while True:
+        env = {**os.environ, 'SCREEN_DRIVER_HOME': str(HOME), 'SCREEN_DRIVER_CORE': now, 'SCREEN_DRIVER_LAUNCHER': str(os.getpid()),
+               'SCREEN_DRIVER_BUILT': '1'}    # built already, if it had to be: not once more in there
+        told_before = len(cases.points(a.out) or [])
+        program = subprocess.Popen([sys.executable, str(core.folder(a.out, now) / 'run.py'), *argv], env=env)
+        keep_alive = threading.Event() if back else None
+        if keep_alive: threading.Thread(target=still_alive, args=(a.out, keep_alive), daemon=True).start()
+        stopped_by_hand = False
+        while True:
+            try: code = program.wait(); break
+            except KeyboardInterrupt: stopped_by_hand = True    # it has the Ctrl+C too, and ends as it does without a snapshot
+        if keep_alive: keep_alive.set()
+        if back and not took_over(a.out, told_before, now):
+            why = f'the new core {now} ended (code {code}) before it took the run over'
+            if back == now:
+                print(f'{why}, and so did the one before it: the run stops here. --resume goes on with it', flush=True)
+                disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': now, 'back_to': '', 'why': why}, locked=False)
+                return 2
+            print(f'{why}: the run goes back to core {back}, which it had', flush=True)
+            # the run's own program is gone: the launcher is the only writer now
+            disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': now, 'back_to': back, 'why': why}, locked=False)
+            now, argv = back, ['--carry-on', '--carry-back', *sys.argv[1:]]
+            back = now    # a second failure ends it
+            continue
+        told = cases.points(a.out) or []
+        if code != core.HANDOVER and back and back != now and not stopped_by_hand and told and told[-1].get('event') not in ('done', 'core'):
+            # a new core that took the run over and broke later in it: once more in the one it had before
+            why = f'the new core {now} ended (code {code}) in the middle of the run'
+            print(f'{why}: the run goes back to core {back}, which it had', flush=True)
+            disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': now, 'back_to': back, 'why': why}, locked=False)
+            now, argv = back, ['--carry-on', '--carry-back', *sys.argv[1:]]
+            back = now
+            continue
+        if code != core.HANDOVER: return code
+        nxt = disk.read_json(Path(a.out, 'core', 'next.json'), {})
+        then = nxt.get('core', '')
+        if not then or not core.is_whole(core.folder(a.out, then), then):
+            print(f'the run was to go on in core {then or "?"}, which is not there whole: it goes on in core {now}, which it had', flush=True)
+            disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': then, 'back_to': now,
+                                                           'why': 'the new core is not there whole'}, locked=False)
+            then = now
+        back, now, argv = now, then, ['--carry-on', *sys.argv[1:]]
+
+
+def took_over(out, told_before, now):
+    """Whether the core started last said, in what it wrote after told_before lines, that it carried the run on."""
+    return any(p.get('event') == 'carried on' and p.get('core') == now for p in (cases.points(out) or [])[told_before:])
+
+
+def still_alive(out, done):
+    """While one core hands over to another, the run still counts as going on: for --fixed, --add, --wait, watch-out."""
+    while not done.wait(2):
+        try: Path(out, 'alive').touch()
+        except OSError: pass
 
 
 def in_words(p):
@@ -1041,16 +1268,27 @@ def main():
     p.add_argument('--update', action='store_true', help='with --sanity: what is there now becomes the map. The map takes what it sees for right, so read what --sanity says first: a page that is broken now would count as it should be')
     p.add_argument('--map', metavar='PAGE', help='open a page, write what is on it into the project\'s map.yaml, and say what can be tapped there')
     p.add_argument('--to', nargs='+', metavar='STEP', help='with --map: the steps that open the page, such as --to "open page: Home" "tap: Settings"; not needed for one that is in the map')
+    p.add_argument('--core', nargs='?', const='', metavar='now', help='the run that is going on takes the driver\'s code as it is now: each device ends the test it is in first. '
+                   '"--core now": they stop where they are, and do that test again from its start. Code that can not run is refused')
+    p.add_argument('--core-check', action='store_true', help=argparse.SUPPRESS)    # see core.trial()
+    p.add_argument('--carry-on', action='store_true', help=argparse.SUPPRESS)    # see carry_on(): given by the launcher only
+    p.add_argument('--carry-back', action='store_true', help=argparse.SUPPRESS)    # with it: the new core failed, the old one goes on
     p.add_argument('--app', help='the app ID to test')
     p.add_argument('--out', default=str(HERE / 'out'), help='the folder for results and pictures, instead of out')
     a = p.parse_args()
     sys.stdout.reconfigure(encoding='utf8')
+    if a.core_check: core.check(); return
     a.given = {}
     for pair in a.set:
         name, is_, value = pair.partition('=')
         if not is_: raise SystemExit(f'--set takes NAME=value, not {pair}')
         a.given[name] = value
     a.last = {}
+    if a.carry_on:    # before all else: what the command line says beside it was done when the run began
+        a.reports = [kind for kind, wanted in (('html', a.report_html), ('json', a.report_json)) if wanted]
+        code = carry_on(a)
+        if code != core.HANDOVER: write_reports(a)
+        raise SystemExit(code)
     if a.pause and a.resume: raise SystemExit('--pause or --resume, not both')
     if (a.pause or a.resume) and (a.tests or a.again or a.fixed is not None or a.add or a.remove or a.exclude):
         raise SystemExit('--pause and --resume are given by themselves, or with -d for some of the devices')
@@ -1066,7 +1304,8 @@ def main():
     if a.recheck is not None and not 0 <= a.recheck <= MOST_RECHECKS: raise SystemExit(f'--recheck takes how many times, {MOST_RECHECKS} at most; for more, start it again')
     a.install = a.install or a.build
     if a.install and not os.environ.get('SCREEN_DRIVER_INSTALL'): raise SystemExit('--install needs a command with {serial} in it: "install" in devices.yaml')
-    if a.build: make_app()
+    if a.build and not os.environ.get('SCREEN_DRIVER_BUILT'): make_app()
+    if a.core is not None: swap_core(a); return
     if a.exclude and (a.fixed is not None or a.wait or a.why is not None or a.new or a.brief or a.setup):
         raise SystemExit('--exclude-devices goes with the start of a run, --look, --add or --remove')
     a.reports = [kind for kind, wanted in (('html', a.report_html), ('json', a.report_json)) if wanted]
@@ -1093,9 +1332,12 @@ def main():
         if a.tests and add(a, a.tests):
             if a.reports: print('a report of the whole run, when it is over: run.py ' + ' '.join(f'--report-{kind}' for kind in a.reports))
             return
+    # a new run: from a snapshot of the driver's code, which stays the same for the run however the files are changed
+    if not CORE and not (a.check or a.look): raise SystemExit(from_snapshot(a))
     planned = plan(a)
     if not planned: return
     code = run(*planned)
+    if code == core.HANDOVER: raise SystemExit(code)    # it goes on in another core: the launcher starts that one
     write_reports(a)
     raise SystemExit(code)
 
