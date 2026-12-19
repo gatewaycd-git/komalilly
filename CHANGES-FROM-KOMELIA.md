@@ -8,7 +8,8 @@ automated tests, they are named. These are the changes made leading up to versio
 - **Every package can be built from a clone** (`packaging/build-linux.sh`, `packaging/build-rar-windows.sh`,
   `packaging/docker/`, README "Building"). The Linux packages (.deb, .rpm, AppImage, .tar.gz, Flatpak) are built in
   Docker on Debian 12 with every download pinned to a checksum; the Windows CBR library has a script of its own; the
-  README says step by step how to build each package, sign the APK without the key ever entering the repository, and
+  README says step by step how to build each package, sign the APK without the key ever entering the repository (and the Google Play bundle with an
+  upload key of its own), and
   check what was built. Shell scripts and Dockerfiles keep LF line endings on Windows checkouts too
   (`.gitattributes`). Until now the packages were made with scripts that lived only on the developer's computer.
 - **A kept API key is kept on computers too** (`KeyringSecretsRepository`; test `KeyringApiKeyTest`, on Ubuntu 24.04).

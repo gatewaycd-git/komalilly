@@ -88,6 +88,9 @@ For Android, replace `<arch>` with `aarch64`, `armv7a`, `x86_64` or `x86`:
 `-Pkomalilly.signing=<file>` (or `komalilly.signing=<file>` in your own `~/.gradle/gradle.properties`, or the
 environment variable `KOMALILLY_SIGNING`). The file holds `storeFile`, `storePassword`, `keyAlias` and `keyPassword`;
 keep it, and the key, outside the repository. Without it the release APK is left unsigned.
+The Google Play build is an app bundle, signed with a separate upload key in the same way: `./gradlew buildEpubReaders
+:komelia-app:androidApp:bundleRelease -Psnd.android.variant=play -Pkomalilly.signing=<upload key settings>`. Google
+signs what it delivers with its own key; a lost upload key can be reset by Google, the release key cannot be replaced.
 
 **5. Checking what you built.** `sha256sum -c SHA256SUMS-linux` in the output folder. Komalilly's own APKs are signed
 with the certificate whose SHA-256 fingerprint is
