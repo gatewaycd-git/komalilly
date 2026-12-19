@@ -4,12 +4,14 @@ package snd.komelia.db
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import org.flywaydb.core.Flyway
+import org.flywaydb.core.api.callback.Callback
 import org.jetbrains.exposed.v1.core.DatabaseConfig
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.sqlite.SQLiteConfig
 import org.sqlite.SQLiteDataSource
 import snd.komelia.db.migrations.AppMigrations
+import snd.komelia.db.migrations.OldKomgaCache
 import snd.komelia.db.migrations.MigrationResourcesProvider
 import snd.komelia.db.migrations.OfflineMigrations
 import javax.sql.DataSource
@@ -114,6 +116,12 @@ class KomeliaDatabase(private val databaseDir: String) {
                 .dataSource(datasource)
                 .resourceProvider(resourcesProvider)
                 .javaMigrationClassProvider(resourcesProvider)
+                // fork (19 Dec): an old database's Komga cache emptied before V12 drops it (see OldKomgaCache)
+                .callbacks(*migrationCallbacks(resourcesProvider))
         ).migrate()
     }
 }
+
+/** fork (19 Dec): what runs around the migrations: for the app's database, [OldKomgaCache]. */
+internal fun migrationCallbacks(provider: MigrationResourcesProvider): Array<Callback> =
+    if (provider is AppMigrations) arrayOf(OldKomgaCache) else emptyArray()

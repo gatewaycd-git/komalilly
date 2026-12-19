@@ -5,6 +5,15 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Upgrading an old database is tested from every earlier version, and one that couldn't be opened can** (`OldKomgaCache`;
+  tests `DatabaseUpgradeTest`, `RealDatabasesTest`). For each version, a database is made as it was then, a few rows go in
+  every table, and it is opened the way the app opens it on start: every later migration runs on real rows, and none may
+  fail or lose them. Databases the app really wrote on the test devices are kept too (`db-fixtures`, covers made one
+  byte) and opened the same way; one is added at each release. This found that a database from before offline mode
+  (version 11 or older) with rows in upstream's old Komga cache could never be opened again: V12 drops those tables, and
+  a parent table with rows still pointing at it can't be dropped. Their rows are now deleted just before V12 runs (it
+  drops them the moment after); V12 itself is unchanged, as an applied migration must stay as it was (the user asked
+  for upgrades to come first).
 - **A title row without the bud no longer stops the app** (`BudTitleRow`; test `BudTitleRowTest`). Before the app knows
   of any server, and with nothing under way, the bud draws nothing; the title row took it as always there and the
   Windows app stopped on it. The bud now has a place of its own in the row, empty or not.
