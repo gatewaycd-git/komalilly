@@ -6,7 +6,9 @@
 # The checkout is mounted read-only; cmake builds in the container.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash: leave the container paths below as they are
-root=$(cd "$(dirname "$0")/.." && pwd)
+# Git Bash: paths as X:/... (Docker takes them; /x/... means nothing to Windows programs)
+winpath() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
+root=$(winpath "$(cd "$(dirname "$0")/.." && pwd)")
 dest="$root/komelia-app/desktopApp/desktopUnpackedResources/windows"
 [ -n "$(ls -A "$root/third_party/libarchive" 2>/dev/null)" ] \
   || { echo "third_party/libarchive is empty: run git submodule update --init --recursive" >&2; exit 1; }

@@ -10,7 +10,9 @@
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash: leave the container paths below as they are
 
-root=$(cd "$(dirname "$0")/.." && pwd)
+# Git Bash: paths as X:/... (git, Docker and bash all take them; /x/... means nothing to Windows programs)
+winpath() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
+root=$(winpath "$(cd "$(dirname "$0")/.." && pwd)")
 cd "$root"
 fail() { echo "build-linux: $*" >&2; exit 1; }
 step() { echo "== $(date +%H:%M) $*"; }
@@ -27,9 +29,9 @@ for sub in third_party/ChipTextField third_party/secret-service third_party/liba
   [ -n "$(ls -A "$sub" 2>/dev/null)" ] || fail "$sub is empty: run git submodule update --init --recursive"
 done
 
-out=$(mkdir -p "${1:-build/packages}" && cd "${1:-build/packages}" && pwd)
+out=$(winpath "$(mkdir -p "${1:-build/packages}" && cd "${1:-build/packages}" && pwd)")
 mkdir -p build
-work=$(mktemp -d "$root/build/packaging-XXXXXX")
+work=$(winpath "$(mktemp -d "$root/build/packaging-XXXXXX")")
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/libs" "$work/linux"
 
