@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * The rules from the matching deep dive of 19 December (series whose right ComicVine entry was known, in the forms
@@ -46,6 +47,45 @@ class DynamicSearchRulesTest {
         val onlyReprint = listOf(cv("reprint", "Owl & Lantern", 2013, 19, "Titan Comics"))
         val alone = MatchScorer.rank(SeriesClues(listOf("Owl & Lantern")), onlyReprint)
         assertEquals("reprint", alone.single().series.id)
+    }
+
+    @Test
+    fun aNameThatSaysCollectedEditionFindsTheCollectedEdition() {
+        // the owner's rule (19 Dec): the single issues ranked first, the collected edition second
+        val found = listOf(
+            cv("issues", "Amber Keys: The Lost Door", 2011, 8, "Skyline"),
+            cv("collected", "Amber Keys: The Lost Door - The Collected Edition", null, 1, "Skyline"),
+        )
+        val ranked = MatchScorer.rank(
+            SeriesClues(listOf("Amber Keys: The Lost Door - The Collected Edition"), bookCount = 1),
+            found,
+        )
+        assertEquals("collected", ranked.first().series.id)
+        assertTrue(MatchReason.SameTitle in ranked.first().reasons)
+        assertTrue(MatchReason.CollectedEdition in ranked.first().reasons)
+        // other edition words do the same: "Omnibus" in the name, "Omnibus" in the entry's
+        val omnibus = MatchScorer.rank(
+            SeriesClues(listOf("Copper Hollow Omnibus"), bookCount = 2),
+            listOf(
+                cv("issues", "Copper Hollow", 2015, 24, "Skyline"),
+                cv("omnibus", "Copper Hollow Omnibus", 2018, 3, "Skyline"),
+            ),
+        )
+        assertEquals("omnibus", omnibus.first().series.id)
+    }
+
+    @Test
+    fun aNameThatDoesntSaySoKeepsTheSingleIssuesFirst() {
+        // nothing in the name to go by: the collected edition is only a similar title, as before
+        val ranked = MatchScorer.rank(
+            SeriesClues(listOf("Amber Keys: The Lost Door"), bookCount = 6),
+            listOf(
+                cv("collected", "Amber Keys: The Lost Door - The Collected Edition", null, 1, "Skyline"),
+                cv("issues", "Amber Keys: The Lost Door", 2011, 8, "Skyline"),
+            ),
+        )
+        assertEquals("issues", ranked.first().series.id)
+        assertTrue(ranked.none { MatchReason.CollectedEdition in it.reasons })
     }
 
     @Test

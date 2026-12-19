@@ -1818,6 +1818,7 @@
     <string name="find_details_reason_publisher">same publisher</string>
     <string name="find_details_reason_writer">same writer</string>
     <string name="find_details_reason_edition">probably another edition</string>
+    <string name="find_details_reason_collected">collected edition, as named</string>
     <string name="find_details_compare_from">Details from %1$s</string>
     <string name="find_details_compare_loading">Getting the details…</string>
     <string name="find_details_compare_failed">Couldn’t get the details: %1$s</string>

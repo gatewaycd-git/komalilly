@@ -759,6 +759,7 @@ private fun reasonsText(match: Match): String {
             MatchReason.SameWriter -> stringResource(Res.string.find_details_reason_writer)
             MatchReason.LikelyTranslation -> stringResource(Res.string.find_details_reason_edition)
             is MatchReason.Format -> formatName(r.format).lowercase()
+            MatchReason.CollectedEdition -> stringResource(Res.string.find_details_reason_collected)
         }
     }.joinToString(" · ")
 }

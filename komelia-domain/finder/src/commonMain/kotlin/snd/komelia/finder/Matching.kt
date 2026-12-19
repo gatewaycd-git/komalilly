@@ -42,6 +42,8 @@ sealed interface MatchReason {
     data object SameWriter : MatchReason
     data object LikelyTranslation : MatchReason
     data class Format(val format: String, val fits: Boolean) : MatchReason
+    /** fork (19 Dec): the name says it's a collected edition ("… - The Collected Edition", "Omnibus"), so does this. */
+    data object CollectedEdition : MatchReason
 }
 
 enum class Confidence { LINKED, GOOD, MAYBE }
@@ -63,6 +65,7 @@ object MatchScorer {
     private const val GOOD_MARGIN = 12
     private const val EXACT_COUNT_POINTS = 10
     private const val MAIN_TITLE_SHARE = 0.8
+    private const val COLLECTED_POINTS = 10
 
     fun rank(clues: SeriesClues, found: List<SourceSeries>): List<Match> {
         val cleaned = clues.names.map { SeriesNames.clean(it) }
@@ -73,6 +76,7 @@ object MatchScorer {
         val mains = cleaned.mapNotNull { SeriesNames.mainTitle(it.text) }
             .map { SeriesNames.normalize(it) }.filter { it.isNotEmpty() && it !in names }.distinct()
         val year = clues.year ?: clues.names.firstNotNullOfOrNull { SeriesNames.clean(it).year }
+        val collected = cleaned.any { it.collected }
         val manga = mangaConsensus(names, found)
         // fork (19 Dec): each result's place among its OWN source's answers: counted in the list of all sources,
         // ComicVine's first answer (after AniList's and MangaUpdates') lost its tie-break points and with them a
@@ -81,7 +85,7 @@ object MatchScorer {
         val scored = found.map { s ->
             val place = placeInSource[s.source] ?: 0
             placeInSource[s.source] = place + 1
-            score(s, place, names, mains, year, clues, manga)
+            score(s, place, Wanted(names, mains, year, collected), clues, manga)
         }.sortedByDescending { it.score }
         return scored.mapIndexed { i, m ->
             // the same series on another source (same name and year) isn't a rival
@@ -114,19 +118,21 @@ object MatchScorer {
     /** An entry named by a link: no guessing, shown first. */
     fun linked(series: SourceSeries) = Match(series, Int.MAX_VALUE, Confidence.LINKED, listOf(MatchReason.Linked))
 
+    /** What the series' names ask for, cleaned: its names, their main titles, the year, a collected edition or not. */
+    private class Wanted(val names: List<String>, val mains: List<String>, val year: Int?, val collected: Boolean)
+
     /** One result's points: each clue adds or takes away, and says why (see [MatchReason]). */
     private fun score(
         s: SourceSeries,
         position: Int,
-        names: List<String>,
-        mains: List<String>,
-        year: Int?,
+        wanted: Wanted,
         clues: SeriesClues,
         mangaKnown: Boolean,
     ): Match {
         val reasons = mutableListOf<MatchReason>()
-        val points = titlePoints(s, names, mains, reasons) +
-            yearPoints(s, year, reasons) +
+        val points = titlePoints(s, wanted, reasons) +
+            collectedPoints(s, wanted.collected, reasons) +
+            yearPoints(s, wanted.year, reasons) +
             countPoints(s, clues.bookCount, reasons) +
             publisherPoints(s, clues.publisher, mangaKnown, reasons) +
             writerPoints(s, clues.writers, reasons) +
@@ -138,13 +144,14 @@ object MatchScorer {
         return Match(s, points.roundToInt(), Confidence.MAYBE, reasons)
     }
 
-    private fun titlePoints(
-        s: SourceSeries,
-        names: List<String>,
-        mains: List<String>,
-        reasons: MutableList<MatchReason>,
-    ): Double {
-        val theirNames = listOf(s.title) + s.alternativeTitles
+    private fun titlePoints(s: SourceSeries, wanted: Wanted, reasons: MutableList<MatchReason>): Double {
+        val names = wanted.names
+        val mains = wanted.mains
+        // fork (19 Dec): a collected edition is looked for when the name says so ("… - The Collected Edition"):
+        // the edition words came off the name, so they come off this result's name too, else it's only "similar"
+        val theirNames = (listOf(s.title) + s.alternativeTitles).let { all ->
+            if (wanted.collected) all + collectedNames(s) else all
+        }
         val theirs = theirNames.map { SeriesNames.normalize(it) }.filter { it.isNotEmpty() }
         // their names without a subtitle count a little less: "Frieren" is close to "Frieren: Beyond Journey's End"
         val theirMain = theirNames.mapNotNull { SeriesNames.mainTitle(it) }.map { SeriesNames.normalize(it) }
@@ -164,6 +171,20 @@ object MatchScorer {
             title >= 0.6 -> reasons += MatchReason.SimilarTitle
         }
         return title * 60
+    }
+
+    /** [s]'s names that say it's a collected edition, without the words that say so. */
+    private fun collectedNames(s: SourceSeries): List<String> =
+        (listOf(s.title) + s.alternativeTitles).map { SeriesNames.clean(it) }.filter { it.collected }.map { it.text }
+
+    /**
+     * fork (19 Dec, the owner: "if it's explicitly called a collected edition in the title it should look for
+     * that"): the name says collected edition and so does this result. A name that doesn't say so changes nothing.
+     */
+    private fun collectedPoints(s: SourceSeries, wanted: Boolean, reasons: MutableList<MatchReason>): Double {
+        if (!wanted || collectedNames(s).isEmpty()) return 0.0
+        reasons += MatchReason.CollectedEdition
+        return COLLECTED_POINTS.toDouble()
     }
 
     private fun yearPoints(s: SourceSeries, year: Int?, reasons: MutableList<MatchReason>): Double {
