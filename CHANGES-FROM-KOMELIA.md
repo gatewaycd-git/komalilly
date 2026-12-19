@@ -5,6 +5,9 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The sign-in page's local-libraries strip stays readable in a narrow window** (`LoginContent.kt`, test
+  `NoServerStripTest`): where there isn't room beside the text, its button goes under it, instead of squeezing the
+  text into a column a few words wide (seen on Ubuntu at the default window size).
 - **Every package can be built from a clone** (`packaging/build-linux.sh`, `packaging/build-rar-windows.sh`,
   `packaging/docker/`, README "Building"). The Linux packages (.deb, .rpm, AppImage, .tar.gz, Flatpak) are built in
   Docker on Debian 12 with every download pinned to a checksum; the Windows CBR library has a script of its own; the

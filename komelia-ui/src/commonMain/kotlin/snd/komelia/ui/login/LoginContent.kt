@@ -265,30 +265,54 @@ private fun LoginLayout(
  * there are ([onOpen]).
  */
 @Composable
-private fun NoServerStrip(onAddLocalLibrary: () -> Unit, onOpen: (() -> Unit)?) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth()
+internal fun NoServerStrip(onAddLocalLibrary: () -> Unit, onOpen: (() -> Unit)?) {
+    val button = @Composable {
+        if (onOpen != null) TextButton(onClick = onOpen) { Text(stringResource(Res.string.login_open_local_libraries)) }
+        else TextButton(onClick = onAddLocalLibrary) { Text(stringResource(Res.string.welcome_add_local_library)) }
+    }
+    // fork (19 Dec, seen on Ubuntu at the default window size): beside the text only where there is room; a narrow
+    // strip squeezed the text into a column a few words wide, so there the button goes under it
+    BoxWithConstraints(
+        Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.secondaryContainer, cornerShape(16.dp))
             .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
     ) {
-        Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(if (onOpen != null) Res.string.login_local_libraries else Res.string.login_no_server),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                stringResource(
-                    if (onOpen != null) Res.string.login_local_libraries_desc else Res.string.login_no_server_desc
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (maxWidth >= 440.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary)
+                NoServerStripText(onOpen != null, Modifier.weight(1f))
+                button()
+            }
+        } else {
+            Column(horizontalAlignment = Alignment.End) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(end = 12.dp, top = 6.dp),
+                ) {
+                    Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary)
+                    NoServerStripText(onOpen != null, Modifier.weight(1f))
+                }
+                button()
+            }
         }
-        if (onOpen != null) TextButton(onClick = onOpen) { Text(stringResource(Res.string.login_open_local_libraries)) }
-        else TextButton(onClick = onAddLocalLibrary) { Text(stringResource(Res.string.welcome_add_local_library)) }
+    }
+}
+
+@Composable
+private fun NoServerStripText(hasLibraries: Boolean, modifier: Modifier) {
+    Column(modifier) {
+        Text(
+            stringResource(if (hasLibraries) Res.string.login_local_libraries else Res.string.login_no_server),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            stringResource(
+                if (hasLibraries) Res.string.login_local_libraries_desc else Res.string.login_no_server_desc
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
