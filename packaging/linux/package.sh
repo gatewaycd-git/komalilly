@@ -106,7 +106,8 @@ For a menu entry: copy $id.desktop to ~/.local/share/applications/, change its E
 the full path of bin/Komalilly, and copy $id.png to ~/.local/share/icons/hicolor/512x512/apps/.
 To remove it, delete this folder (and those two files if you made the menu entry).
 
-The system needs glibc 2.36 or newer, and for the EPUB reader WebKitGTK 4.1 (Debian and Ubuntu:
+The system needs glibc 2.36 or newer and the OpenGL library libGL (any desktop has it; if not: Debian and
+Ubuntu: libgl1; Fedora: mesa-libGL), and for the EPUB reader WebKitGTK 4.1 (Debian and Ubuntu:
 libwebkit2gtk-4.1-0; Fedora: webkit2gtk4.1).
 README
 chmod -R u+rwX,go+rX,go-w "$tgz"

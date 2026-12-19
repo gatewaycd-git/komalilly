@@ -726,6 +726,11 @@ automated tests, they are named. These are the changes made leading up to versio
   `packaging/linux/package.sh` builds .deb, .rpm, AppImage, a plain .tar.gz (unpack and run, with a README.txt) and
   what flatpak-builder needs.
   Tests: `LinuxLibraryTest`, `AppKeyringTest`.
+- **Desktop: without its drawing library the app says why instead of ending silently.** On a Linux system without
+  the OpenGL library (libGL; the .tar.gz and AppImage don't install it, the .deb and .rpm do) the app ended before any
+  window, with nothing said. The drawing library is now loaded first; when it can't be, a small system dialog (and the
+  terminal) says in plain words what is missing and what to install, with the technical text under Details, and it
+  goes on the Problems list. The .tar.gz README names libGL. (`DrawingLibraryCheck`; test `DrawingLibraryCheckTest`.)
 - **Desktop: the sidebar lists libraries under their server or folder**, in the library menu's order; a click on a
   server or folder folds it. A label beside a server's name says when it isn't answering (a click asks again) or needs
   a sign-in (a click opens it), for every server, also one without libraries here. The menu button is the square

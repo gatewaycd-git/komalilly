@@ -53,6 +53,9 @@ dependencies {
 
     implementation(libs.jbr.api)
     implementation(libs.filekit.core)
+
+    // fork: DrawingLibraryCheckTest
+    testImplementation(libs.kotlin.test)
 }
 
 compose.desktop {

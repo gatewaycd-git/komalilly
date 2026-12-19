@@ -120,6 +120,12 @@ fun main() {
         System.setProperty("sun.awt.xembedserver", "true")
     }
 
+    // fork: without its drawing library (libGL on Linux) the app ended saying nothing; now it says what is missing
+    DrawingLibraryCheck.loadOrExplain()?.let {
+        faults.add(it, Fault.Outcome.CLOSED)
+        exitProcess(1)
+    }
+
     val lastError = MutableStateFlow<Throwable?>(null)
     val dependencies = MutableStateFlow<DependencyContainer?>(null)
     val initError = MutableStateFlow<Throwable?>(null)
