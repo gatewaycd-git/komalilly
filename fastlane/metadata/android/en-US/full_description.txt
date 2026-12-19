@@ -2,10 +2,12 @@ Komalilly reads the comics, manga and books on your Komga servers, and in folder
 
 <b>Reading</b>
 <ul>
-<li>Comics, manga and PDF: page by page, two pages side by side, or one continuous strip.</li>
+<li>Comics and manga (CBZ, CBR of every version, folders of pictures) and PDF: page by page, two pages side by side, or one continuous strip.</li>
 <li>EPUB books, in two readers to choose from.</li>
 <li>Tap, swipe or use the volume keys to turn pages. Color correction, border cropping and e-ink flashing per book.</li>
 <li>At the end of a book, the next one is a tap away.</li>
+<li>Protected CBR, CBZ and PDF files ask for their password. Tick "Remember this password" and it is kept encrypted on the device.</li>
+<li>Open with Komalilly: a comic, PDF or EPUB from another app opens straight away, without being added to a library, and your place in it is kept.</li>
 </ul>
 
 <b>Several servers, one library</b>
@@ -24,7 +26,7 @@ Komalilly reads the comics, manga and books on your Komga servers, and in folder
 
 <b>Folders on your device</b>
 <ul>
-<li>Add a folder of comics and books (CBZ, PDF, EPUB or folders of pictures) as a library. No server needed.</li>
+<li>Add a folder of comics and books (CBZ, CBR, PDF, EPUB or folders of pictures, HEIC and JPEG XL included) as a library. No server needed.</li>
 <li>Your files are read where they are: never copied, moved or deleted.</li>
 </ul>
 

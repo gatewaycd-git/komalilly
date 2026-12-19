@@ -641,6 +641,10 @@ automated tests, they are named. These are the changes made leading up to versio
   description written for the F-Droid build (no Find details), its stained-glass icon, and 8 phone and 8 tablet
   screenshots in place of Komelia's. The screenshots show public-domain comics on a demo server. The home page has
   a "A look inside" section with four of them (reader on tablet and phone, Home, library menu).
+  The F-Droid texts name CBR, protected books and Open with Komalilly. **The Play listing** is in `packaging/play/`:
+  its texts (plain text with bullets, as Play shows no HTML lists, and Find details, which only the Play build has),
+  a 512 px icon (the middle of the watercolor launcher picture, as a launcher shows it), a 1024 × 500 feature graphic,
+  and `console-answers.md`, a draft of the answers to Play's Data safety and App content forms.
 - **A home page for komalilly.app** (`website/`): static, no scripts, in the dashboard's colours, light or dark; its
   privacy page is made from `PRIVACY_POLICY.MD` by `website/build.py`, so the two can't differ.
 - **A privacy policy of Komalilly's own** (`PRIVACY_POLICY.MD`, replacing Komelia's): what goes to your Komga servers,
