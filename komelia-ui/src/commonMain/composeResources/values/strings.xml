@@ -1439,6 +1439,12 @@
     <string name="login_keep_api_key">Keep this key in this browser</string>
     <string name="login_not_kept">Sign in to %1$s again: you weren’t kept signed in on this device.</string>
     <string name="login_invalid_credentials">The username or password isn't right.</string>
+    <string name="login_way_password">Password</string>
+    <string name="login_way_api_key">API key</string>
+    <string name="login_api_key_hint">Komga makes keys in its web page: your account menu, then API Keys. The key alone is enough: it says which user you are.</string>
+    <string name="login_keep_signed_in_key_desc">The key is kept on this device, encrypted. Without this, you enter it again each time Komalilly is opened.</string>
+    <string name="login_api_key_missing">Paste or type the API key first.</string>
+    <string name="login_api_key_refused">Komga didn’t accept this API key. It may have been typed wrong or deleted; you can make a new one in Komga under your account menu, API Keys.</string>
     <string name="login_cancel_error">Signing in was cancelled</string>
     <string name="login_error">Couldn't sign in: %1$s</string>
 

@@ -1,6 +1,6 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """Signing in to a Komga server, and the pages in Settings."""
-from driver.kit import do, rx, step
+from driver.kit import do, rx, step, web
 
 
 def send_form(d, host, user, password, keep):
@@ -10,6 +10,8 @@ def send_form(d, host, user, password, keep):
     if not insecure.target().on('checked'): d.tap('^Allow insecure')
     d.fill('^Server address$', host)
     if not d.reveal('^http://$')[1]: d.tap('^https://$'); d.tap('^http://$', must=False)
+    # the "Password" tab, while the form is on the API key one (a server signed in to with a key)
+    if d.reveal('^API key$', test=lambda s: s.field('^API key$'))[1]: d.tap('^Password$')
     d.fill('^Username$', user); d.fill('^Password$', password, secret=True)
     box = '^Keep me signed in on this device$'
     if not d.reveal(box)[1]: d.stop('no box to agree to being kept signed in')
@@ -20,14 +22,16 @@ def send_form(d, host, user, password, keep):
     d.tap('^Sign in$', expect=None)
 
 
-def to_home(d, host, user, password, keep):
+def to_home(d, host, user, password, keep, send=None):
+    """send: fills in and sends the form itself (signing in with a key); by default the username and password."""
     # whichever part of the form the screen has room for
-    here = lambda s: s.field('^(Password|Username|Server address)$')
+    here = lambda s: s.field('^(Password|Username|Server address|API key)$')
 
     def form():
-        send_form(d, host, user, password, keep)
+        if send: send()
+        else: send_form(d, host, user, password, keep)
         d.until(lambda s: not here(s), 3, 'the form to go')    # what it said about the try before is no answer
-        s = d.until(lambda s: not here(s) or s.find(r"Check|wrong|reach|refused|password (is|isn't)"), 30, 'an answer')
+        s = d.until(lambda s: not here(s) or s.find(r"Check|wrong|reach|refused|password (is|isn't)|accept this API key"), 30, 'an answer')
         if s is None or here(s): d.stop('the sign-in was not taken', s)
     return d.go(d.main, d.anywhere + [
         ('the sign-in form', here, form),
@@ -51,6 +55,58 @@ def send(d, at, user, password, keep=True):
     """Fills in the form that is shown, whatever comes of it: for a wrong address or password, or one more server."""
     d.reach(at)
     send_form(d, str(at), user, password, keep)
+
+
+# API keys this run made, by key: their ids on the server, to delete them again
+made_keys = {}
+
+
+@step('api key', needs='test server')
+def api_key(d, server, user, password):
+    """Makes a new API key on the test server, as Komga's web page does, for the account given. Keep it with "save as";
+    "delete api key" takes it away again."""
+    made = web(d, f'{server}/api/v2/users/me/api-keys', method='POST', user=user, password=password,
+               send={'comment': f'Screen driver {d.out.name if hasattr(d.out, "name") else d.out}'})
+    made_keys[made['key']] = made['id']
+    return made['key']
+
+
+@step('delete api key', needs='test server')
+def delete_api_key(d, key, server, user, password):
+    """Deletes on the test server an API key "api key" made, as if its owner had in Komga's web page."""
+    if key not in made_keys: return    # none was made: the test stopped before that
+    web(d, f'{server}/api/v2/users/me/api-keys/{made_keys.pop(key)}', method='DELETE', user=user, password=password)
+
+
+@step('sign in with key')
+def sign_in_with_key(d, at, key, keep=True):
+    """Signs in to a Komga server with an API key; nothing to do when the app is past that already."""
+    d.reach(at)
+    to_home(d, str(at), None, None, keep, send=lambda: key_form(d, str(at), key, keep))
+
+
+@step('send key form')
+def send_key_form(d, at, key, keep=True):
+    """Fills in the sign-in form with an API key instead of a username and password, and sends it, whatever comes of it."""
+    d.reach(at)
+    key_form(d, str(at), key, keep)
+
+
+def key_form(d, host, key, keep):
+    insecure = d.reveal('^Allow insecure')[1]
+    if not insecure: d.stop('no switch called Allow insecure connections')
+    if not insecure.target().on('checked'): d.tap('^Allow insecure')
+    d.fill('^Server address$', host)
+    # the "API key" tab, while the form is on the other one (its fields have a username)
+    if d.reveal('^Username$', test=lambda s: s.field('^Username$'))[1]: d.tap('^API key$')
+    if not d.reveal('^API key$', test=lambda s: s.field('^API key$'))[1]: d.stop('no field for an API key on the form')
+    d.fill('^API key$', key, secret=True)
+    box = '^Keep me signed in on this device$'
+    if not d.reveal(box)[1]: d.stop('no box to agree to being kept signed in')
+    if bool(d.look().find(box).target().on('checked')) != keep: d.tap(box)
+    s, field = d.reveal('^Server address$', test=lambda s: s.field('^Server address$'))
+    if not field or field.text != host: d.stop('the form is not as typed', s)
+    d.tap('^Sign in$', expect=None)
 
 
 @step('settings page')

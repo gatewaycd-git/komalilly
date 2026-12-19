@@ -1,0 +1,66 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Signing in with an API key, a wrong one first, and a key deleted in Komga signs the app out
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+  raw: /Exception|ktor|ECONN|Socket|Unauthorized|credentials|\b40[0-9]\b/
+steps:
+  - api key: http://${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    save as: key
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - see: [Password, API key]
+    check: the form has a tab for each way to sign in
+  - send key form: ${host}
+    key: not-a-key-komga-made
+  - wait for: ~Komga didn’t accept this API key
+    check: a wrong key is refused, in plain words
+  - picture: wrong-key
+  - do not see: ${raw}
+    check: no technical text
+  - sign in with key: ${host}
+    key: ${key}
+  - see: [Home, Browse, Settings]
+    check: the key alone signs in, no username or password
+  - end app
+  - start app
+  - home
+  - see: [Home, Browse, Settings]
+    check: kept for the next start
+  - delete api key: ${key}
+    server: http://${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - end app
+  - start app
+  - wait for: ~Not available right now
+    within: 60
+    check: a key deleted in Komga signs the app out, as a sign-in that ran out does
+  - settings page: Accounts & libraries
+  - see: Its sign-in has run out
+    check: Accounts & libraries says why
+  - tap: /^Sign in$/
+  - see: API key
+    check: signing in again asks for a key, not a password
+  - picture: key-deleted
+  - do not see: ${raw}
+  - api key: http://${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    save as: key2
+  - sign in with key: ${host}
+    key: ${key2}
+  - see: [Home, Browse, Settings]
+    check: a new key signs in again
+afterwards:
+  - delete api key: ${key}
+    server: http://${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - delete api key: ${key2}
+    server: http://${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

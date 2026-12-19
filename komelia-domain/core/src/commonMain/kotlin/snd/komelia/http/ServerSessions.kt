@@ -126,6 +126,17 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
         if (isKept) secrets.setApiKey(url, key) else secrets.deleteApiKey(url)
     }
 
+    /**
+     * fork (19 Dec): no API key for this server any more, here and where it was kept: a sign-in with a password
+     * after one with a key would otherwise still be sent the key (and be the key's user), and a key Komga refused
+     * isn't tried again at the next start.
+     */
+    suspend fun clearApiKey() {
+        apiKey = null
+        // nothing kept is no error (the desktop keyring throws then)
+        runCatching { secrets.deleteApiKey(url) }
+    }
+
     internal fun end() {
         ended = true
         apiKey = null
@@ -135,6 +146,9 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
     internal suspend fun get(requestUrl: Url): List<Cookie> {
         if (ended) return emptyList()
         load()
+        // fork (19 Dec): signed in with a key, the key alone is sent: Komga would otherwise go on answering to the
+        // session cookie it gave the key's sign-in, also once the key is deleted there
+        if (apiKey != null) return emptyList()
         return cookies.get(requestUrl)
     }
 
@@ -148,6 +162,8 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
      */
     internal suspend fun addCookie(requestUrl: Url, cookie: Cookie) {
         if (ended || !belongsTo(requestUrl, url)) return
+        // fork (19 Dec): nor is one taken from a key's sign-in (see [get])
+        if (apiKey != null) return
         val isLoginCookie = cookie.name == REMEMBER_ME_COOKIE || cookie.name == SESSION_COOKIE
         val komgaPath = Url(url).encodedPath.ifBlank { "/" }
         if (isLoginCookie && cookie.path != komgaPath) return

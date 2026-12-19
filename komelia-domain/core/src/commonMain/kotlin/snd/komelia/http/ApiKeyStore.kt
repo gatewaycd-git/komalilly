@@ -12,6 +12,14 @@ class ApiKeyStore(
 
     suspend fun setApiKey(url: String, apiKey: String) = sessions.load(url).setApiKey(apiKey)
 
+    /** fork (19 Dec): as [ServerSession.clearApiKey]. */
+    suspend fun clearApiKey(url: String) = sessions.load(url).clearApiKey()
+
+    /** fork (19 Dec): whether [url] is signed in to (or was, and ran out) with an API key kept on this device. */
+    suspend fun hasKey(url: String): Boolean =
+        // a half-typed address or an unreadable keyring is no key, never an error on the form
+        url.isNotBlank() && runCatching { sessions.load(url).apiKey != null }.getOrDefault(false)
+
     /** As [ServerSession.keep]. */
     suspend fun keepSignIn(url: String, agreed: Boolean) = sessions.session(url).keep(agreed)
 }

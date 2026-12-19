@@ -93,6 +93,10 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `confirm download` | taps Confirm in the question, and answers Android's own about notifications that comes with the first one |
 | `remove downloads` | of the series whose page is shown, from the device only |
 | `send sign-in form: address` with `user:`, `password:` | fills in the form that is shown and sends it, whatever comes of it |
+| `sign in with key: address` with `key:` | the same as `sign in`, with an API key instead of a username and password |
+| `send key form: address` with `key:` | fills in the form with an API key and sends it, whatever comes of it |
+| `api key: http://address` with `user:`, `password:` | makes a new API key on the test server for that account; keep it with `save as` |
+| `delete api key: key` with `server:`, `user:`, `password:` | deletes a key `api key` made, as its owner could in Komga's web page |
 | `remove local library: name` | from the app only, its files stay; nothing when there is none |
 | `settings page: name`, `downloads page` | one of the pages in Settings; the list of what is downloaded now |
 | `server book: file` with `server:`, `user:`, `password:`, `library:`, `folder:` | makes or replaces the one book of a series of the device's own on the test server; `save as` keeps the series' name |

@@ -126,6 +126,22 @@ class ServerSessionsTest {
     }
 
     @Test
+    fun aClearedKeyIsGoneHereAndWhereItWasKept() = runBlocking {
+        sessions.session(home).keep(true)
+        sessions.session(home).setApiKey("home-key")
+        sessions.session(other).keep(true)
+        sessions.session(other).setApiKey("other-key")
+
+        sessions.session(home).clearApiKey()
+
+        assertNull(sessions.session(home).apiKey)
+        assertNull(ServerSessions(secrets).load(home).apiKey, "not back after a restart")
+        assertEquals("other-key", sessions.session(other).apiKey, "the other server keeps its own")
+        // clearing where there is none is no error
+        sessions.session(home).clearApiKey()
+    }
+
+    @Test
     fun aKeptCookieThatCantBeReadIsNoSignIn() = runBlocking {
         secrets.cookies[home] = ";;;"
 

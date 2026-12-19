@@ -8,6 +8,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_htt
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_not_kept
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_missing
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_refused
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +107,15 @@ class LoginViewModelTest {
     // the servers that refuse the kept sign-in (it has run out)
     private val refusing = mutableSetOf<String>()
 
+    // fork (19 Dec): API keys Komga takes, and whose they are; what the keyring keeps; the app's sessions
+    private val validKeys = mutableMapOf<String, KomgaUser>()
+    private val keptKeys = mutableMapOf<String, String>()
+    private lateinit var sessions: ServerSessions
+
     private fun answer(): KomgaUser {
+        // a key sent is all Komga goes by: its user, or refused
+        val key = if (::sessions.isInitialized) sessions.session(url).apiKey else null
+        if (key != null) return validKeys[key] ?: throw refused
         if (url in refusing) throw refused
         return answers[url] ?: throw ConnectException("no answer from $url")
     }
@@ -134,7 +144,10 @@ class LoginViewModelTest {
             "getKeepsSignIns" -> true
             "getCookie" -> suspending(args) { cookies[args[0] as String] }
             "deleteCookie" -> suspending(args) { cookies.remove(args[0] as String); Unit }
-            "getApiKey", "getSecret" -> suspending(args) { null }
+            "getApiKey" -> suspending(args) { keptKeys[args[0] as String] }
+            "setApiKey" -> suspending(args) { keptKeys[args[0] as String] = args[1] as String; Unit }
+            "deleteApiKey" -> suspending(args) { keptKeys.remove(args[0] as String); Unit }
+            "getSecret" -> suspending(args) { null }
             else -> error("unexpected ${method.name}")
         }
     }
@@ -157,7 +170,7 @@ class LoginViewModelTest {
             LoginViewModel(
                 settingsRepository = settings.repo,
                 secretsRepository = secrets,
-                apiKeyStore = ApiKeyStore(serverUrl, ServerSessions(secrets)),
+                apiKeyStore = ApiKeyStore(serverUrl, ServerSessions(secrets).also { sessions = it }),
                 komgaUserApi = MutableStateFlow(userApi),
                 komgaLibraryApi = MutableStateFlow(libraryApi),
                 komgaAuthState = KomgaAuthenticationState(
@@ -559,6 +572,122 @@ class LoginViewModelTest {
         sharedAllLibraries = true, sharedLibrariesIds = emptySet(), labelsAllow = emptySet(),
         labelsExclude = emptySet(), ageRestriction = null,
     )
+
+    // --- fork (19 Dec): signing in with an API key
+
+    /** A fresh form for [address], set to sign in with a key, kept for the next start. */
+    private suspend fun TestScope.keyForm(address: String): LoginViewModel {
+        settings.repo.putServerUrl(address)
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        login.url.value = address
+        login.keepSignedIn.value = true
+        login.setUseApiKey(true)
+        return login
+    }
+
+    @Test
+    fun `an API key alone signs in, as the user Komga says it is`() = runTest {
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        validKeys["key-ann"] = user("ann", "ann@example.org")
+        servers.add(OfflineMediaServer(url = "https://komga.home", name = "Cornflower"))
+        val login = keyForm("https://komga.home")
+
+        login.apiKey.value = "  key-ann\n"
+        login.loginWithApiKey()
+
+        assertIs<LoadState.Success<Unit>>(login.settled())
+        assertEquals(emptyList(), passwordsTried, "no username or password was sent")
+        assertEquals("key-ann", sessions.session("https://komga.home").apiKey, "the key as pasted, without the spaces")
+        assertEquals("key-ann", keptKeys["https://komga.home"], "kept for the next start")
+        assertEquals("ann@example.org", settings.value<String>("CurrentUser"))
+    }
+
+    @Test
+    fun `a key Komga refuses says so in plain words, and is not kept`() = runTest {
+        answers["https://komga.home"] = user("ann")
+        val login = keyForm("https://komga.home")
+
+        login.apiKey.value = "deleted-key"
+        login.loginWithApiKey()
+
+        assertIs<LoadState.Error>(login.settled())
+        assertEquals(getString(Res.string.login_api_key_refused), login.userLoginError.value)
+        assertNull(keptKeys["https://komga.home"], "not tried again at the next start")
+        assertNull(sessions.session("https://komga.home").apiKey)
+    }
+
+    @Test
+    fun `an empty key is asked for, and nothing is sent`() = runTest {
+        answers["https://komga.home"] = user("ann")
+        val login = keyForm("https://komga.home")
+
+        login.apiKey.value = "   "
+        login.loginWithApiKey()
+
+        assertEquals(getString(Res.string.login_api_key_missing), login.userLoginError.value)
+        assertNull(sessions.session("https://komga.home").apiKey)
+        assertNull(keptKeys["https://komga.home"])
+    }
+
+    @Test
+    fun `a password sign-in after a key drops the key, so it is the user typed in`() = runTest {
+        answers["https://komga.home"] = user("bob", "bob@example.org")
+        validKeys["key-ann"] = user("ann", "ann@example.org")
+        settings.repo.putServerUrl("https://komga.home")
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        login.url.value = "https://komga.home"
+        // a key left from an earlier sign-in, kept
+        login.keepSignedIn.value = true
+        sessions.session("https://komga.home").keep(true)
+        sessions.session("https://komga.home").setApiKey("key-ann")
+
+        login.user.value = "bob@example.org"
+        login.password.value = "secret"
+        login.loginWithCredentials()
+
+        assertNull(login.userLoginError.value)
+        assertEquals(listOf("secret"), passwordsTried)
+        assertNull(sessions.session("https://komga.home").apiKey)
+        assertNull(keptKeys["https://komga.home"])
+        assertEquals("bob@example.org", settings.value<String>("CurrentUser"))
+    }
+
+    @Test
+    fun `a server whose key ran out opens the form on the key, saying so`() = runTest {
+        settings.repo.putServerUrl("https://komga.home")
+        settings.repo.putCurrentUser("ann@example.org")
+        servers.add(
+            OfflineMediaServer(
+                url = "https://komga.home", name = "Cornflower", username = "ann@example.org", signedIn = true
+            )
+        )
+        keptKeys["https://komga.home"] = "revoked-key"
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        val login = login()
+        // as the app does at start: each server's kept key is read before its first request
+        sessions.load("https://komga.home")
+
+        login.initialize(hasLanPermission = true)
+
+        assertIs<LoadState.Error>(login.settled())
+        assertTrue(login.useApiKey.value, "the key field, not username and password")
+        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.userLoginError.value)
+    }
+
+    @Test
+    fun `switching between key and password takes away the last attempt's message`() = runTest {
+        val login = keyForm("https://komga.home")
+        login.loginWithApiKey()
+        assertEquals(getString(Res.string.login_api_key_missing), login.userLoginError.value)
+
+        login.setUseApiKey(false)
+
+        assertFalse(login.useApiKey.value)
+        assertNull(login.userLoginError.value)
+    }
+
 }
 
 private val refused: Throwable get() = refusedSignIn

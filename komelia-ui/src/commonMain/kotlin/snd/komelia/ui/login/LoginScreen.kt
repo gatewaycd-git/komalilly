@@ -220,7 +220,17 @@ class LoginScreen(
                         keepsSignIns = viewModel.keepsSignIns,
                         keepSignedIn = viewModel.keepSignedIn.collectAsState().value,
                         onKeepSignedInChange = { viewModel.keepSignedIn.value = it },
-                        onLogin = viewModel::loginWithCredentials,
+                        // fork (19 Dec): signing in with an API key instead, from the same form
+                        onLogin = {
+                            if (viewModel.useApiKey.value) viewModel.loginWithApiKey()
+                            else viewModel.loginWithCredentials()
+                        },
+                        apiKeySignIn = ApiKeySignIn(
+                            use = viewModel.useApiKey.collectAsState().value,
+                            onUseChange = viewModel::setUseApiKey,
+                            key = viewModel.apiKey.collectAsState().value,
+                            onKeyChange = { viewModel.apiKey.value = it; viewModel.fieldChanged() },
+                        ),
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                         onOfflineSelect = {
                             viewModel.readDownloads { rootNavigator.replaceAll(OfflineLoginScreen()) }

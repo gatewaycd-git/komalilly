@@ -17,6 +17,14 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The automatic build makes the CBR library itself** (`.gitea/ci/build-rar.sh`), from the sources in the repository, and
   keeps it until they change. The other native libraries still come ready-made. The tests with CBR books run there now, too;
   without the library they were left out.
+- **Signing in with an API key, on phones and computers** (`LoginContent.ApiKeySignIn`, `LoginViewModel.loginWithApiKey`,
+  `ServerSession.clearApiKey`; tests `LoginViewModelTest`, `ServerSessionsTest`, `ApiKeySignInLiveTest` against a real
+  Komga, on the device `api-key-sign-in`). The sign-in page has two tabs, Password and API key (the user): the key alone is
+  enough, Komga says whose it is, and "Keep me signed in" then says that the key is what is kept. A key Komga refuses is said so in plain words and isn't kept; a pasted key loses
+  its spaces. Signed in with a key, the app sends only the key: Komga also gives a key's sign-in a session cookie and goes
+  on answering to it after the key is deleted, so deleting a key in Komga now signs the device out at once, and the form
+  then asks for a key again. A password sign-in drops a key kept from before. Upstream had the key only in Komf's browser
+  page.
 - **The sign-in button says "Signing in…" while there is no answer** (`LoginViewModel.isSigningIn`). With a server that
   doesn't answer, nothing showed for a quarter of a minute. The page of a book that can't be opened also moves up for
   the keyboard, which lay over the password field.

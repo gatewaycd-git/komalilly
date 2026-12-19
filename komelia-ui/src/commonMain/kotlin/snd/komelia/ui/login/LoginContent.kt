@@ -84,6 +84,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_network_al
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_network_startup
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_signed_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_signed_in_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_signed_in_key_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_login
@@ -97,6 +98,14 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_url
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_username
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_with_another_account
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_apikey
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_hint
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_way_api_key
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_way_password
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import snd.komelia.ui.platform.cursorForHand
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.OutlinedHttpTextField
@@ -149,6 +158,8 @@ fun LoginContent(
     keepsSignIns: Boolean = true,
     keepSignedIn: Boolean = false,
     onKeepSignedInChange: (Boolean) -> Unit = {},
+    /** fork (19 Dec): an API key instead of a username and password; null: the form offers no key */
+    apiKeySignIn: ApiKeySignIn? = null,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -186,6 +197,7 @@ fun LoginContent(
                 onAllowPlainHttpChange = onAllowPlainHttpChange,
                 keepSignedIn = keepSignedIn.takeIf { keepsSignIns },
                 onKeepSignedInChange = onKeepSignedInChange,
+                apiKeySignIn = apiKeySignIn,
             )
             if (!keepsSignIns) Text(
                 stringResource(Res.string.no_password_store),
@@ -350,6 +362,7 @@ fun ColumnScope.LoginForm(
     /** fork: null: there is nowhere to keep it */
     keepSignedIn: Boolean? = null,
     onKeepSignedInChange: (Boolean) -> Unit = {},
+    apiKeySignIn: ApiKeySignIn? = null,
 ) {
     val hasLanPermission = hasLanPermission()
     var showLanPermissionRequest by remember { mutableStateOf(false) }
@@ -389,49 +402,59 @@ fun ColumnScope.LoginForm(
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-    OutlinedTextField(
-        value = user,
-        onValueChange = onUserChange,
-        label = { Text(stringResource(Res.string.login_username)) },
-        shape = fieldShape,
-        singleLine = true,
-        modifier = Modifier
-            .fillMaxWidth()
-            .withTextFieldNavigation()
-            .focusRequester(second)
-            .focusProperties { next = third }
-    )
+    // fork (19 Dec, the user): two tabs, a username and password or an API key
+    if (apiKeySignIn != null) SignInWayTabs(apiKeySignIn)
+    if (apiKeySignIn?.use == true) {
+        ApiKeyField(apiKeySignIn, onEnter = login, modifier = Modifier.focusRequester(second))
+    } else {
+        OutlinedTextField(
+            value = user,
+            onValueChange = onUserChange,
+            label = { Text(stringResource(Res.string.login_username)) },
+            shape = fieldShape,
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .withTextFieldNavigation()
+                .focusRequester(second)
+                .focusProperties { next = third }
+        )
 
-    var passwordVisible by remember { mutableStateOf(false) }
-    OutlinedTextField(
-        value = password,
-        onValueChange = onPasswordChange,
-        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-        label = { Text(stringResource(Res.string.login_password)) },
-        shape = fieldShape,
-        singleLine = true,
-        trailingIcon = {
-            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                Icon(
-                    imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                    contentDescription = stringResource(
-                        if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show
+        var passwordVisible by remember { mutableStateOf(false) }
+        OutlinedTextField(
+            value = password,
+            onValueChange = onPasswordChange,
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            label = { Text(stringResource(Res.string.login_password)) },
+            shape = fieldShape,
+            singleLine = true,
+            trailingIcon = {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(
+                        imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        contentDescription = stringResource(
+                            if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show
+                        )
                     )
-                )
-            }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .withTextFieldNavigation(onEnterPress = login)
-            .focusRequester(third),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-    )
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .withTextFieldNavigation(onEnterPress = login)
+                .focusRequester(third),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+        )
+    }
 
     if (keepSignedIn != null) AgreeRow(
         text = stringResource(Res.string.login_keep_signed_in),
         checked = keepSignedIn,
         onCheckedChange = onKeepSignedInChange,
-        description = stringResource(Res.string.login_keep_signed_in_desc),
+        // fork (19 Dec): with a key, the key is what is kept, not a sign-in the server gave back
+        description = stringResource(
+            if (apiKeySignIn?.use == true) Res.string.login_keep_signed_in_key_desc
+            else Res.string.login_keep_signed_in_desc
+        ),
     )
 
     if (lanRefused && !hasLanPermission) HomeNetworkRefused()
@@ -463,6 +486,57 @@ fun ColumnScope.LoginForm(
             onDismiss = { showLanPermissionRequest = false },
         )
     }
+}
+
+/** fork (19 Dec): what the form needs to offer signing in with an API key. */
+class ApiKeySignIn(
+    val use: Boolean,
+    val onUseChange: (Boolean) -> Unit,
+    val key: String,
+    val onKeyChange: (String) -> Unit,
+)
+
+/** fork (19 Dec): which way to sign in: "Password" or "API key", the whole width of the form. */
+@Composable
+private fun SignInWayTabs(signIn: ApiKeySignIn) {
+    val ways = listOf(false to Res.string.login_way_password, true to Res.string.login_way_api_key)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        ways.forEachIndexed { index, (useKey, label) ->
+            SegmentedButton(
+                selected = signIn.use == useKey,
+                onClick = { if (signIn.use != useKey) signIn.onUseChange(useKey) },
+                shape = SegmentedButtonDefaults.itemShape(index, ways.size),
+                modifier = Modifier.cursorForHand(),
+            ) { Text(stringResource(label)) }
+        }
+    }
+}
+
+/** fork (19 Dec): the API key, hidden like a password unless shown, with where Komga makes keys under it. */
+@Composable
+private fun ApiKeyField(signIn: ApiKeySignIn, onEnter: () -> Unit, modifier: Modifier) {
+    var visible by remember { mutableStateOf(false) }
+    OutlinedTextField(
+        value = signIn.key,
+        onValueChange = signIn.onKeyChange,
+        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        label = { Text(stringResource(Res.string.login_apikey)) },
+        supportingText = { Text(stringResource(Res.string.login_api_key_hint)) },
+        shape = MaterialTheme.shapes.large,
+        singleLine = true,
+        trailingIcon = {
+            IconButton(onClick = { visible = !visible }) {
+                Icon(
+                    imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = stringResource(
+                        if (visible) Res.string.login_password_hide else Res.string.login_password_show
+                    )
+                )
+            }
+        },
+        modifier = modifier.fillMaxWidth().withTextFieldNavigation(onEnterPress = onEnter),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+    )
 }
 
 /**

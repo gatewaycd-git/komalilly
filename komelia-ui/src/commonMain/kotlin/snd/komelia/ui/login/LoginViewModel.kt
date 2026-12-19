@@ -12,6 +12,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_startup_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_missing
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_not_secure
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
@@ -142,6 +144,12 @@ class LoginViewModel(
     var user = MutableStateFlow("")
     var password = MutableStateFlow("")
     var apiKey = MutableStateFlow("")
+
+    /**
+     * fork (19 Dec): the form asks for an API key instead of a username and password. It opens that way for a server
+     * that was signed in to with a key (one that ran out, say).
+     */
+    val useApiKey = MutableStateFlow(false)
     var userLoginError = MutableStateFlow<String?>(null)
     var autoLoginError = MutableStateFlow<String?>(null)
     val offlineIsAvailable = MutableStateFlow(false)
@@ -287,6 +295,7 @@ class LoginViewModel(
         url.value = signInTo?.url.orEmpty()
         user.value = signInTo?.username.orEmpty()
         signInTo?.plainHttpAllowed?.let { allowPlainHttp.value = it }
+        useApiKey.value = apiKeyStore.hasKey(url.value)
         mutableState.value = LoadState.Error(RuntimeException("Adding a server"))
     }
 
@@ -441,6 +450,8 @@ class LoginViewModel(
         settingsRepository.putServerUrl(url.value)
         settingsRepository.putCurrentUser(user.value)
         apiKeyStore.keepSignIn(url.value, keepSignedIn.value)
+        // fork (19 Dec): a key left from before would still be sent, and Komga would answer as the key's user
+        apiKeyStore.clearApiKey(url.value)
         tryUserLogin(user.value, password.value)
     }
 
@@ -479,11 +490,26 @@ class LoginViewModel(
         screenModelScope.launch {
             userLoginError.value = null
             if (refusePlainHttp()) return@launch
+            // fork (19 Dec): pasted keys come with spaces and line ends around them
+            val key = apiKey.value.trim()
+            if (key.isEmpty()) {
+                userLoginError.value = getString(Res.string.login_api_key_missing)
+                return@launch
+            }
             settingsRepository.putServerUrl(url.value)
             apiKeyStore.keepSignIn(url.value, keepSignedIn.value)
-            apiKeyStore.setApiKey(url.value, apiKey.value)
+            apiKeyStore.setApiKey(url.value, key)
             tryUserLogin(null, null)
+            // fork (19 Dec): one Komga didn't take isn't kept, or tried again at the next start
+            if (userLoginError.value != null) runCatching { apiKeyStore.clearApiKey(url.value) }
+                .onFailure { logger.warn(it) { "Couldn't drop the refused API key" } }
         }
+    }
+
+    /** fork (19 Dec): the form's "Sign in with an API key instead" and back. */
+    fun setUseApiKey(use: Boolean) {
+        useApiKey.value = use
+        userLoginError.value = null
     }
 
     fun offlineLogin() {
@@ -553,6 +579,7 @@ class LoginViewModel(
             if (isSignInRefused(e)) {
                 autoLoginUnreachable.value = false
                 autoLoginError.value = null
+                useApiKey.value = apiKeyStore.hasKey(url.value)
                 val why = if (hasSignIn(url.value)) Res.string.login_sign_in_ran_out else Res.string.login_not_kept
                 userLoginError.value = getString(why, serverName(url.value))
                 mutableState.value = LoadState.Error(e)
@@ -672,7 +699,10 @@ class LoginViewModel(
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> when (e.response.status) {
-                    Unauthorized -> getString(Res.string.login_invalid_credentials)
+                    Unauthorized -> getString(
+                        // fork (19 Dec): no username was given: it was the key Komga refused
+                        if (username == null) Res.string.login_api_key_refused else Res.string.login_invalid_credentials
+                    )
                     // fork (12 Dec): something answers there, but not a Komga: the address is wrong
                     NotFound -> getString(Res.string.login_unexpected_response, url.value)
                     else -> plainErrorText(e)
@@ -702,6 +732,11 @@ class LoginViewModel(
             else userApi.getMe()
 
         if (byHand) refuseSecondAddress(user)
+        // fork (19 Dec): with a key, who it is comes from Komga's answer
+        if (byHand && username == null) {
+            settingsRepository.putCurrentUser(user.email)
+            this.user.value = user.email
+        }
         val libraries = libraryApi.getLibraries()
         komgaAuthState.setStateValues(user, libraries)
         // fork: what the next start opens with; not offline (that's the device's account, not the server's answer)
