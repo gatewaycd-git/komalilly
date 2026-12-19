@@ -34,13 +34,25 @@ nothing sent); **device or other IDs**: none sent.
 Open question for you: whether to count the person's own server as "collection" at all. Some self-hosted clients say
 "No data collected". The answer above is the careful one, which no review can call untrue.
 
+The form has only two top-level answers, **Yes** (then declare the types) or **No** ("No data collected"); there is
+no "self-hosted" choice, and Google's help page says nothing about servers the person runs. The ways it can be
+filled in, from most to least careful:
+
+1. **Yes, as above** (four types, all collected, optional, App functionality). Safe; the listing shows data types.
+2. **Yes, but mark the Komga types "processed ephemerally"**: not honest here, because Komga keeps the progress and edits.
+3. **Yes, only the Find details search words** (as ephemeral, so they don't show on the listing), Komga left out on
+   the grounds that the person's own server is not "the app" collecting. Arguable; Google's definition ("transmitting
+   data from your app off a user's device") doesn't make that exception.
+4. **No**: also arguable on the same grounds, and Find details sends search words to outside services, so it is the
+   weakest.
+
 ## App content
 
 | Section | Proposed answer |
 |---|---|
 | Privacy policy | https://komalilly.app/privacy/ |
 | Ads | No ads |
-| App access | Some features need a sign-in: a reviewer account on a Komga server that can be reached from the internet. **Not ready**: the demo server (public-domain comics) runs on this PC only. Needs a decision: put it on the internet for the review, or say the app works without a server (local folders) and give no account |
+| App access | **All functionality is available without special access** (decided 18 Dec): the reviewer can add a local folder of books, no server needed. If Google sends it back, set up a reviewer account on a Komga server reachable from the internet (the demo server with public-domain comics) and answer again |
 | Content rating (IARC) | Category "Reference, News, or Educational". No violence, sex, language, drugs, gambling of its own; no user interaction between people; no location sharing; no digital purchases. The app shows whatever the person's own server or folders hold, like a file viewer |
 | Target audience | 13 and over (not under 13, which would bring in the Families policy) |
 | News app | No |
