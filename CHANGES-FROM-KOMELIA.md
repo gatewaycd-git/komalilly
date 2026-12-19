@@ -638,12 +638,15 @@ automated tests, they are named. These are the changes made leading up to versio
 - **Komf not answering no longer turns a series page into an error page** (`SeriesViewModel`): MangaBaka's tags are
   extras; when they can't be loaded the notice says so and the page stays. Test: `SeriesViewModelTest`.
 - **Store listing of Komalilly's own** (`fastlane/metadata/android/en-US`, which F-Droid reads): title, short and full
-  description written for the F-Droid build (no Find details), its stained-glass icon, and 8 phone and 8 tablet
-  screenshots in place of Komelia's. The screenshots show public-domain comics on a demo server. The home page has
-  a "A look inside" section with four of them (reader on tablet and phone, Home, library menu).
+  description written for the F-Droid build (no Find details), its stained-glass icon, and 8 phone, 8 seven-inch and
+  8 ten-inch screenshots in place of Komelia's. The screenshots show public-domain comics on a demo server, and only
+  series whose names no company owns today (no Blue Beetle, G.I. Joe, The Spirit and the like, though those issues are
+  public domain). The home page has a "A look inside" section with four of them (reader on tablet and phone, Home,
+  Accounts & libraries).
   The F-Droid texts name CBR, protected books and Open with Komalilly. **The Play listing** is in `packaging/play/`:
   its texts (plain text with bullets, as Play shows no HTML lists, and Find details, which only the Play build has),
   a 512 px icon (the middle of the watercolor launcher picture, as a launcher shows it), a 1024 × 500 feature graphic,
+  8 screenshots each for phone, 7-inch and 10-inch (`graphics/screenshots`, Find details among them),
   and `console-answers.md`, a draft of the answers to Play's Data safety and App content forms.
 - **A home page for komalilly.app** (`website/`): static, no scripts, in the dashboard's colours, light or dark; its
   privacy page is made from `PRIVACY_POLICY.MD` by `website/build.py`, so the two can't differ.
