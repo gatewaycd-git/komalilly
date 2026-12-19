@@ -148,6 +148,7 @@ fun BookSimpleImageCard(
             ) {
                 BookThumbnail(
                     book.id,
+                    drawnTitle = book.metadata.title,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )

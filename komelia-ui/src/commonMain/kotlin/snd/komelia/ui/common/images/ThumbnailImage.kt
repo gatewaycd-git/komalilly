@@ -1,6 +1,10 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.images
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -21,6 +25,9 @@ fun ThumbnailImage(
     contentScale: ContentScale = ContentScale.Fit,
     placeholder: Painter? = NoopPainter,
     modifier: Modifier = Modifier,
+    // fork (19 Dec): no picture to show: a drawn cover ([DrawnCover]) with this title, where [drawWhenMissing]
+    drawnTitle: String? = null,
+    drawWhenMissing: Boolean = false,
 ) {
     val context = LocalPlatformContext.current
     val request = remember(data, cacheKey) {
@@ -41,7 +48,13 @@ fun ThumbnailImage(
             .build()
     }
 
+    var missing by remember(data, cacheKey) { mutableStateOf(false) }
+    if (drawWhenMissing && missing) {
+        DrawnCover(drawnTitle, modifier)
+        return
+    }
     AsyncImage(
+        onError = { missing = true },
         model = request,
         contentDescription = null,
         modifier = modifier,

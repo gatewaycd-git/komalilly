@@ -21,6 +21,8 @@ fun BookThumbnail(
     bookId: KomgaBookId,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
+    // fork (19 Dec): written on the drawn cover shown when there is no picture; null where the title is on the card
+    drawnTitle: String? = null,
 ) {
     val komgaEvents = LocalKomgaEvents.current
     // fork: a cover changed on the server is shown at once. Asking again with the same request did nothing (an equal
@@ -40,7 +42,9 @@ fun BookThumbnail(
             data = BookDefaultThumbnailRequest(bookId),
             cacheKey = bookId.value,
             contentScale = contentScale,
-            modifier = modifier
+            modifier = modifier,
+            drawnTitle = drawnTitle,
+            drawWhenMissing = true,
         )
     }
 }

@@ -218,7 +218,12 @@ internal fun BookPageTop(
             Modifier.width(coverWidth).aspectRatio(0.703f)
                 .shadow(CoverElevation * 2, CoverShape).clip(CoverShape)
         ) {
-            BookThumbnail(book.id, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            BookThumbnail(
+                book.id,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+                drawnTitle = book.metadata.title,
+            )
         }
     }
     val title: @Composable () -> Unit = {

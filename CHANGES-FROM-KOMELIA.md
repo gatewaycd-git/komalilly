@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A book or series with no picture gets a drawn cover** (`DrawnCover.kt`, `ThumbnailImage.kt`, test
+  `DrawnCoverTest`): the Komalilly bud on the accent's soft colour, with the title under it where the cover is
+  big enough and the title isn't already written on the card. An EPUB with text only, or a cover that couldn't be
+  had (offline, server down), showed an empty grey or white card.
 - **The sign-in page's local-libraries strip stays readable in a narrow window** (`LoginContent.kt`, test
   `NoServerStripTest`): where there isn't room beside the text, its button goes under it, instead of squeezing the
   text into a column a few words wide (seen on Ubuntu at the default window size).

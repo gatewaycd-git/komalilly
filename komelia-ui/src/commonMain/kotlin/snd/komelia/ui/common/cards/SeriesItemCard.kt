@@ -115,6 +115,7 @@ fun SeriesSimpleImageCard(
             ) {
                 SeriesThumbnail(
                     series.id,
+                    drawnTitle = series.metadata.title,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )

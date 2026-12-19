@@ -580,7 +580,8 @@ fun Series(
             SeriesThumbnail(
                 seriesId = series.id,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize()
+                modifier = Modifier.matchParentSize(),
+                drawnTitle = series.metadata.title,
             )
         }
     }
