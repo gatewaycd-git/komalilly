@@ -1,0 +1,43 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A secure connection refused for the server's certificate says why, in a few words
+values:
+  raw: /Exception|ktor|ECONN|Socket|SSL|PKIX|Trust anchor|handshake|\b40[0-9]\b/
+steps:
+  - bad certificate server: expired
+    save as: expired
+  - bad certificate server: wrong name
+    save as: wrong
+  - bad certificate server: self-signed
+    save as: self
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: ${expired}
+    user: nobody@example.org
+    password: not sent
+    secure: true
+  - wait for: ~The server’s certificate expired on 2026-03-14
+    within: 30
+    check: an expired certificate says the day it expired
+  - picture: expired
+  - do not see: ${raw}
+    check: no technical text
+  - send sign-in form: ${wrong}
+    user: nobody@example.org
+    password: not sent
+    secure: true
+  - wait for: ~The server’s certificate is for nas.example, komga.example, not 127.0.0.1
+    within: 30
+    check: one for another name says the names it is for
+  - picture: wrong-name
+  - send sign-in form: ${self}
+    user: nobody@example.org
+    password: not sent
+    secure: true
+  - wait for: ~self-signed, and this device doesn’t trust it
+    within: 30
+    check: a self-signed one is said so
+  - picture: self-signed
+  - do not see: ${raw}
+afterwards:
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

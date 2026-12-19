@@ -57,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_title_certificate
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_server_unreachable
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -155,6 +156,8 @@ private fun ErrorBody(
         title = stringResource(
             when {
                 serverUnreachable -> Res.string.error_page_title_unreachable
+                // fork (19 Dec): the certificate's problem is the page's message
+                kind == ErrorKind.CERTIFICATE -> Res.string.error_page_title_certificate
                 kind == ErrorKind.SIGN_IN_REFUSED -> Res.string.error_page_title_sign_in
                 else -> Res.string.error_page_title
             }

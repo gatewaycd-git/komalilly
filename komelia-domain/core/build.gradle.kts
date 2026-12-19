@@ -43,6 +43,9 @@ kotlin {
         }
         commonMain { kotlin.srcDir(if (hasFindDetails) "src/findDetails/kotlin" else "src/noFindDetails/kotlin") }
         if (hasFindDetails) jvmTest { kotlin.srcDir("src/jvmTest/findDetails") }
+        // fork (19 Dec): Java code that the desktop and Android builds share (reading a server's certificate)
+        jvmMain { kotlin.srcDir("src/jvmAndAndroid/kotlin") }
+        androidMain { kotlin.srcDir("src/jvmAndAndroid/kotlin") }
         commonMain.dependencies {
             api(projects.komeliaDomain.komgaApi)
             if (hasFindDetails) api(projects.komeliaDomain.finder)

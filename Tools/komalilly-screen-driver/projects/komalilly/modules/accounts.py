@@ -3,13 +3,13 @@
 from driver.kit import do, rx, step, web
 
 
-def send_form(d, host, user, password, keep):
-    """Fills in the sign-in form that is shown, and sends it."""
+def send_form(d, host, user, password, keep, secure=False):
+    """Fills in the sign-in form that is shown, and sends it. secure: to https://, with insecure connections off."""
     insecure = d.reveal('^Allow insecure')[1]
     if not insecure: d.stop('no switch called Allow insecure connections')
-    if not insecure.target().on('checked'): d.tap('^Allow insecure')
+    if bool(insecure.target().on('checked')) == secure: d.tap('^Allow insecure')
     d.fill('^Server address$', host)
-    if not d.reveal('^http://$')[1]: d.tap('^https://$'); d.tap('^http://$', must=False)
+    if not secure and not d.reveal('^http://$')[1]: d.tap('^https://$'); d.tap('^http://$', must=False)
     # the "Password" tab, while the form is on the API key one (a server signed in to with a key)
     if d.reveal('^API key$', test=lambda s: s.field('^API key$'))[1]: d.tap('^Password$')
     d.fill('^Username$', user); d.fill('^Password$', password, secret=True)
@@ -51,10 +51,11 @@ def sign_in(d, at, user, password, keep=True):
 
 
 @step('send sign-in form')
-def send(d, at, user, password, keep=True):
-    """Fills in the form that is shown, whatever comes of it: for a wrong address or password, or one more server."""
+def send(d, at, user, password, keep=True, secure=False):
+    """Fills in the form that is shown, whatever comes of it: for a wrong address or password, or one more server.
+    secure: to https:// (insecure connections off)."""
     d.reach(at)
-    send_form(d, str(at), user, password, keep)
+    send_form(d, str(at), user, password, keep, secure)
 
 
 # API keys this run made, by key: their ids on the server, to delete them again

@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_certificate
+import snd.komelia.ui.error.certificateWords
+import snd.komelia.http.CertificateChecks
 import androidx.compose.animation.AnimatedVisibility
 import snd.komelia.ui.platform.reducedMotion
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -714,9 +717,18 @@ private fun rowText(mark: ServerMark, downloadsStandIn: Boolean): String = when 
     ServerIssue.FOLDER_MISSING -> folderMissingText(mark)
     ServerIssue.SIGN_IN -> stringResource(Res.string.status_sign_in, mark.name)
     ServerIssue.SLOW -> stringResource(Res.string.status_slow, mark.name)
-    ServerIssue.UNREACHABLE ->
-        if (downloadsStandIn) stringResource(Res.string.status_unreachable_downloads, mark.name)
-        else stringResource(Res.string.status_unreachable, mark.name)
+    ServerIssue.UNREACHABLE -> {
+        // fork (19 Dec, the user): a refused certificate says why: "Marigold: The server's certificate expired on …"
+        // read from the flow, so the row changes once the certificate has been read
+        CertificateChecks.problems.collectAsState().value
+        val certificate = CertificateChecks.of(mark.url)
+        when {
+            certificate != null ->
+                stringResource(Res.string.status_certificate, mark.name, certificateWords(certificate))
+            downloadsStandIn -> stringResource(Res.string.status_unreachable_downloads, mark.name)
+            else -> stringResource(Res.string.status_unreachable, mark.name)
+        }
+    }
 }
 
 @Composable

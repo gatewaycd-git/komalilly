@@ -17,6 +17,15 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The automatic build makes the CBR library itself** (`.gitea/ci/build-rar.sh`), from the sources in the repository, and
   keeps it until they change. The other native libraries still come ready-made. The tests with CBR books run there now, too;
   without the library they were left out.
+- **A refused secure connection says why, in a few words** (`CertificateChecks`, `readServerCertificate`,
+  `ErrorKind.CERTIFICATE`; tests `CertificateProblemTest`, `CertificateServersTest` with real HTTPS servers made for the
+  test, on the device `certificate-errors`). "The server's certificate expired on 2026-03-14", "…is for nas.example, not
+  komga.home", "…is self-signed, and this device doesn't trust it", "…is from Home CA, which this device doesn't
+  trust", "…is valid only from …. Is this device's date right?". The certificate is read once to say so (a handshake
+  only, nothing sent). On the sign-in page, the start page, error pages ("Not a safe connection") and the bud's row
+  for the server. A refused certificate was taken for a server that doesn't answer: the start went offline by itself
+  and said the server couldn't be reached. "Allow insecure connections" stays what it was: plain http only, never a bad
+  certificate (the user).
 - **Signing in with an API key, on phones and computers** (`LoginContent.ApiKeySignIn`, `LoginViewModel.loginWithApiKey`,
   `ServerSession.clearApiKey`; tests `LoginViewModelTest`, `ServerSessionsTest`, `ApiKeySignInLiveTest` against a real
   Komga, on the device `api-key-sign-in`). The sign-in page has two tabs, Password and API key (the user): the key alone is

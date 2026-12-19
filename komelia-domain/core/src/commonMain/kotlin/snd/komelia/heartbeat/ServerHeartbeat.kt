@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.heartbeat
 
+import snd.komelia.http.isCertificateFailure
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
@@ -163,6 +164,7 @@ class ServerHeartbeat(
             serverReachable = reachable,
             signInNeeded = signInRefused && !offline,
             slow = slow && reachable && !offline,
+            certificateRefused = certificateRefused && !reachable && !offline,
         )
         return reachable
     }
@@ -190,7 +192,11 @@ class ServerHeartbeat(
                 nowMs = nowMs(),
                 isOffline = offline,
                 timeoutMs = timeout.inWholeMilliseconds,
-            ).copy(signInNeeded = signInRefused && !offline, slow = slow && reachable && !offline)
+            ).copy(
+                signInNeeded = signInRefused && !offline,
+                slow = slow && reachable && !offline,
+                certificateRefused = certificateRefused && !reachable && !offline,
+            )
             val interval = when {
                 nowMs() < fastUntilMs -> FAST_INTERVAL
                 offline -> OFFLINE_INTERVAL
@@ -214,6 +220,9 @@ class ServerHeartbeat(
     /** The latest answer refused the sign-in. */
     private var signInRefused = false
 
+    // fork (19 Dec): the last check failed on the server's certificate
+    private var certificateRefused = false
+
     /** fork: why the latest ping failed, for the log. */
     private var lastFailure: String? = null
 
@@ -229,6 +238,7 @@ class ServerHeartbeat(
      */
     private suspend fun probe(): Boolean {
         signInRefused = false
+        certificateRefused = false
         lastFailure = null
         val started = TimeSource.Monotonic.markNow()
         val startedMs = nowMs()
@@ -258,6 +268,7 @@ class ServerHeartbeat(
         throw e
     } catch (e: Throwable) {
         signInRefused = isSignInRefused(e)
+        certificateRefused = isCertificateFailure(e)
         val unreachable = isServerUnreachable(e)
         if (!unreachable && !signInRefused) {
             logger.warn(e) { "Unexpected heartbeat error, treating server as up" }

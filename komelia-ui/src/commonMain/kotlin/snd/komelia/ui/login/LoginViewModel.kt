@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import snd.komelia.ui.error.certificateWordsText
+import snd.komelia.http.isCertificateFailure
+import snd.komelia.http.CertificateChecks
 import snd.komelia.heartbeat.isSignInRefused
 import snd.komelia.ui.error.plainErrorText
 import snd.komelia.offline.local.LocalDevice
@@ -572,8 +575,12 @@ class LoginViewModel(
             // a sign-in that ran out, too: the bar then asks to sign in to that one again
             val notThisServer = isServerUnreachable(e) || isSignInRefused(e)
             if (notThisServer && openOnAnotherServer()) return
+            // fork (19 Dec): a refused certificate is no server out of reach: the start page says why, and offers the
+            // downloads itself, rather than the app quietly going offline
+            val certificate = isCertificateFailure(e)
+            val outOfReach = isServerUnreachable(e) && !certificate
             // Android 17 keeps the app away from the home network: the page says so, rather than quietly being offline
-            if (isServerUnreachable(e) && !isKeptFromServer() && tryAutoOffline()) return
+            if (outOfReach && !isKeptFromServer() && tryAutoOffline()) return
             // fork: a sign-in that ran out: the form, filled in, says so (it was the first-run welcome page, as if
             // everything on the device was gone)
             if (isSignInRefused(e)) {
@@ -585,25 +592,30 @@ class LoginViewModel(
                 mutableState.value = LoadState.Error(e)
                 return
             }
-            autoLoginUnreachable.value = isServerUnreachable(e)
+            autoLoginUnreachable.value = outOfReach
             // fork: the message first, then the error: the other way round the welcome page showed for a moment
             // (no message yet), and a test reading the outcome could catch it without one
-            autoLoginError.value = when (e) {
-                is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
-                is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
-                is ClientRequestException -> {
-                    if (e.response.status == Unauthorized) null
-                    else plainErrorText(e)
-                }
-
-                else -> when {
-                    // fork: the address is https:// but the server only does http://
-                    isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
-                    isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
-                    else -> plainErrorText(e)
-                }
-            }
+            autoLoginError.value = startupErrorText(e, certificate)
             mutableState.value = LoadState.Error(e)
+        }
+    }
+
+    /** What the start page says when the kept sign-in couldn't be used; null for a 401 (the form says that). */
+    private suspend fun startupErrorText(e: Throwable, certificate: Boolean): String? = when (e) {
+        is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
+        is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
+        is ClientRequestException -> {
+            if (e.response.status == Unauthorized) null
+            else plainErrorText(e)
+        }
+
+        else -> when {
+            // fork (19 Dec, the user): why the secure connection failed, not "can't reach"
+            certificate -> certificateWordsText(CertificateChecks.check(url.value))
+            // fork: the address is https:// but the server only does http://
+            isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
+            isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
+            else -> plainErrorText(e)
         }
     }
 
@@ -692,7 +704,9 @@ class LoginViewModel(
             // fork: the reason, for the logs (the message on screen is a summary)
             logger.warn(e) { "Sign-in failed" }
             mutableState.value = LoadState.Error(e)
-            userLoginUnreachable.value = isServerUnreachable(e)
+            // fork (19 Dec): a refused certificate is no server out of reach (nothing about the home network helps)
+            val certificate = isCertificateFailure(e)
+            userLoginUnreachable.value = isServerUnreachable(e) && !certificate
             userLoginError.value = when (e) {
                 is AlreadyAddedException ->
                     getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
@@ -709,6 +723,8 @@ class LoginViewModel(
                 }
 
                 else -> when {
+                    // fork (19 Dec, the user): why, in a few words: "The server's certificate expired on …"
+                    certificate -> certificateWordsText(CertificateChecks.check(url.value))
                     // fork: the address is https:// but the server only does http://
                     isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
                     isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
@@ -738,6 +754,8 @@ class LoginViewModel(
             this.user.value = user.email
         }
         val libraries = libraryApi.getLibraries()
+        // fork (19 Dec): it answers securely: a certificate problem found before is gone
+        CertificateChecks.clear(url.value)
         komgaAuthState.setStateValues(user, libraries)
         // fork: what the next start opens with; not offline (that's the device's account, not the server's answer)
         if (offlineSettingsRepository?.getOfflineMode()?.first() != true) {

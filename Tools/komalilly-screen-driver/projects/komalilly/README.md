@@ -92,7 +92,8 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `downloads folder: Folder/Inner` | where downloads are kept; on the `memory card/` too; `app storage` puts it back |
 | `confirm download` | taps Confirm in the question, and answers Android's own about notifications that comes with the first one |
 | `remove downloads` | of the series whose page is shown, from the device only |
-| `send sign-in form: address` with `user:`, `password:` | fills in the form that is shown and sends it, whatever comes of it |
+| `send sign-in form: address` with `user:`, `password:` | fills in the form that is shown and sends it, whatever comes of it; `secure: true` for https:// (insecure connections off) |
+| `bad certificate server: kind` | an HTTPS server on this computer whose certificate is `expired` (on 2026-03-14), for a `wrong name` or `self-signed`; gives its address for `save as` |
 | `sign in with key: address` with `key:` | the same as `sign in`, with an API key instead of a username and password |
 | `send key form: address` with `key:` | fills in the form with an API key and sends it, whatever comes of it |
 | `api key: http://address` with `user:`, `password:` | makes a new API key on the test server for that account; keep it with `save as` |

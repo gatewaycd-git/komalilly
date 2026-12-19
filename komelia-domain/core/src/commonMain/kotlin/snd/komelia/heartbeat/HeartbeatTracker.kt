@@ -27,6 +27,8 @@ data class HeartbeatState(
      * longer; nothing is wrong enough to do anything.
      */
     val slow: Boolean = false,
+    /** fork (19 Dec): the last check was refused for the server's certificate (expired, another name, not trusted). */
+    val certificateRefused: Boolean = false,
 )
 
 /**

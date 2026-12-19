@@ -1443,6 +1443,15 @@
     <string name="login_way_api_key">API key</string>
     <string name="login_api_key_hint">Komga makes keys in its web page: your account menu, then API Keys. The key alone is enough: it says which user you are.</string>
     <string name="login_keep_signed_in_key_desc">The key is kept on this device, encrypted. Without this, you enter it again each time Komalilly is opened.</string>
+    <string name="status_certificate">%1$s: %2$s</string>
+    <string name="certificate_expired">The server’s certificate expired on %1$s.</string>
+    <string name="certificate_not_yet_valid">The server’s certificate is valid only from %1$s. Is this device’s date right?</string>
+    <string name="certificate_wrong_name">The server’s certificate is for %1$s, not %2$s.</string>
+    <string name="certificate_self_signed">The server’s certificate is self-signed, and this device doesn’t trust it.</string>
+    <string name="certificate_untrusted">The server’s certificate is from %1$s, which this device doesn’t trust.</string>
+    <string name="certificate_untrusted_unnamed">The server’s certificate is from an authority this device doesn’t trust.</string>
+    <string name="certificate_refused">The server’s certificate isn’t valid, so a secure connection wasn’t made.</string>
+    <string name="error_page_title_certificate">Not a safe connection</string>
     <string name="login_api_key_missing">Paste or type the API key first.</string>
     <string name="login_api_key_refused">Komga didn’t accept this API key. It may have been typed wrong or deleted; you can make a new one in Komga under your account menu, API Keys.</string>
     <string name="login_cancel_error">Signing in was cancelled</string>

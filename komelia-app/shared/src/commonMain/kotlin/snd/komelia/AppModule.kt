@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.heartbeat.readRefusedCertificates
 import snd.komelia.faults.FaultLog
 import snd.komelia.http.ServerAnswering
 import kotlinx.coroutines.flow.update
@@ -462,6 +463,8 @@ abstract class AppModule {
                     ServerAnswering.set(url, answers)
                 }
                 .launchIn(initScope)
+            // fork (19 Dec): a refused certificate is read once, for the words on screen
+            heartbeat.readRefusedCertificates(baseUrl, initScope)
             appNotifications.serverTroubleShown = {
                 val state = heartbeat.state.value
                 !isOffline.value && (state.serverDown || state.reconnecting || state.signInNeeded)

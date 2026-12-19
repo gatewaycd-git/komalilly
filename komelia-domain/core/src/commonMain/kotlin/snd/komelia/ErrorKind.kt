@@ -5,6 +5,8 @@ import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.http.URLParserException
 import snd.komelia.heartbeat.isServerUnreachable
+import snd.komelia.http.isCertificateFailure
+import snd.komelia.http.isCertificateFailureText
 import snd.komelia.heartbeat.isSignInRefused
 import snd.komelia.offline.isUnreadableAnswer
 
@@ -14,6 +16,9 @@ import snd.komelia.offline.isUnreadableAnswer
  */
 enum class ErrorKind {
     NO_ANSWER,
+
+    /** fork (19 Dec): the server's certificate was refused: expired, for another name, or not trusted here. */
+    CERTIFICATE,
 
     /** Komga answers, but its Java ran out of memory doing what was asked (a page of a big PDF, say). */
     SERVER_OUT_OF_MEMORY,
@@ -37,6 +42,8 @@ enum class ErrorKind {
 
 fun errorKind(e: Throwable): ErrorKind = when {
     isOutOfMemory(e) -> ErrorKind.SERVER_OUT_OF_MEMORY
+    // before "no answer": the platforms' certificate errors are network errors too
+    isCertificateFailure(e) -> ErrorKind.CERTIFICATE
     isServerUnreachable(e) -> ErrorKind.NO_ANSWER
     isSignInRefused(e) -> ErrorKind.SIGN_IN_REFUSED
     e is ResponseException -> kindOfStatus(e.response.status.value)
@@ -76,6 +83,7 @@ fun errorKindOfText(text: String): ErrorKind {
             ErrorKind.SERVER_OUT_OF_MEMORY
 
         className == "ServerResponseException" -> ErrorKind.NO_ANSWER
+        isCertificateFailureText(text) -> ErrorKind.CERTIFICATE
         className in NO_ANSWER_CLASSES -> ErrorKind.NO_ANSWER
         className in RESPONSE_CLASSES && status == 401 -> ErrorKind.SIGN_IN_REFUSED
         className in RESPONSE_CLASSES && status != null -> kindOfStatus(status)
