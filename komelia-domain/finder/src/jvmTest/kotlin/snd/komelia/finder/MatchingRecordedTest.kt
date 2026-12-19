@@ -267,7 +267,7 @@ class MatchingRecordedTest {
         assertFalse(finder.knowsBooks(FinderSource.MANGAUPDATES))
     }
 
-    private fun brief(m: Match) = "${m.series.title}/${m.series.source}/${m.score}"
+    private fun brief(m: Match) = "${m.series.title}/${m.series.source}/${m.score}/n=${m.series.count}/${m.reasons}"
 
     // ---- the fake source: the recorded answer for each request, or an empty one
 

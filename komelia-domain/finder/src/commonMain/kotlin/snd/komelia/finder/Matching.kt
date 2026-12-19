@@ -61,11 +61,17 @@ data class Match(
  */
 object MatchScorer {
     private const val GOOD_MARGIN = 12
-    private const val EXACT_COUNT_POINTS = 4
+    private const val EXACT_COUNT_POINTS = 10
+    private const val MAIN_TITLE_SHARE = 0.8
 
     fun rank(clues: SeriesClues, found: List<SourceSeries>): List<Match> {
-        val names = clues.names.flatMap { listOfNotNull(SeriesNames.clean(it).text, SeriesNames.mainTitle(it)) }
+        val cleaned = clues.names.map { SeriesNames.clean(it) }
+        val names = cleaned.flatMap { listOfNotNull(it.text, it.withoutYear) }
             .map { SeriesNames.normalize(it) }.filter { it.isNotEmpty() }.distinct()
+        // fork (19 Dec): the names without their subtitle only come close, never the same title: "Batman" isn't
+        // "Batman - The Long Halloween" (a "Good match" to another Batman was seen)
+        val mains = cleaned.mapNotNull { SeriesNames.mainTitle(it.text) }
+            .map { SeriesNames.normalize(it) }.filter { it.isNotEmpty() && it !in names }.distinct()
         val year = clues.year ?: clues.names.firstNotNullOfOrNull { SeriesNames.clean(it).year }
         val manga = mangaConsensus(names, found)
         // fork (19 Dec): each result's place among its OWN source's answers: counted in the list of all sources,
@@ -75,7 +81,7 @@ object MatchScorer {
         val scored = found.map { s ->
             val place = placeInSource[s.source] ?: 0
             placeInSource[s.source] = place + 1
-            score(s, place, names, year, clues, manga)
+            score(s, place, names, mains, year, clues, manga)
         }.sortedByDescending { it.score }
         return scored.mapIndexed { i, m ->
             // the same series on another source (same name and year) isn't a rival
@@ -113,12 +119,13 @@ object MatchScorer {
         s: SourceSeries,
         position: Int,
         names: List<String>,
+        mains: List<String>,
         year: Int?,
         clues: SeriesClues,
         mangaKnown: Boolean,
     ): Match {
         val reasons = mutableListOf<MatchReason>()
-        val points = titlePoints(s, names, reasons) +
+        val points = titlePoints(s, names, mains, reasons) +
             yearPoints(s, year, reasons) +
             countPoints(s, clues.bookCount, reasons) +
             publisherPoints(s, clues.publisher, mangaKnown, reasons) +
@@ -126,11 +133,17 @@ object MatchScorer {
             formatPoints(s, clues, reasons) +
             kindPoints(s, clues) +
             // the source's own order breaks ties
-            maxOf(0, 5 - position)
+            maxOf(0, 5 - position) -
+            translationCountTakenBack(reasons)
         return Match(s, points.roundToInt(), Confidence.MAYBE, reasons)
     }
 
-    private fun titlePoints(s: SourceSeries, names: List<String>, reasons: MutableList<MatchReason>): Double {
+    private fun titlePoints(
+        s: SourceSeries,
+        names: List<String>,
+        mains: List<String>,
+        reasons: MutableList<MatchReason>,
+    ): Double {
         val theirNames = listOf(s.title) + s.alternativeTitles
         val theirs = theirNames.map { SeriesNames.normalize(it) }.filter { it.isNotEmpty() }
         // their names without a subtitle count a little less: "Frieren" is close to "Frieren: Beyond Journey's End"
@@ -141,6 +154,11 @@ object MatchScorer {
                 (theirMain.maxOfOrNull { titleSimilarity(mine, it) } ?: 0.0) * 0.9,
             )
         } ?: 0.0
+        val byMain = mains.maxOfOrNull { mine -> theirs.maxOfOrNull { titleSimilarity(mine, it) } ?: 0.0 } ?: 0.0
+        if (byMain * MAIN_TITLE_SHARE > title) {
+            if (byMain >= 0.6) reasons += MatchReason.SimilarTitle
+            return byMain * MAIN_TITLE_SHARE * 60
+        }
         when {
             title >= 0.999 -> reasons += MatchReason.SameTitle
             title >= 0.6 -> reasons += MatchReason.SimilarTitle
@@ -170,7 +188,18 @@ object MatchScorer {
         val fuller = 5 + minOf(total, 100) / 25.0
         // fork (10 Dec): unless one has exactly as many issues as the books you have: that's most likely it (a
         // one-issue entry was the user's book while a five-issue one of the year before ranked first)
+        // fork (19 Dec): worth more than the source's own order and the fuller run: of several series of one name
+        // (Batman 1940, 2011, 2016) the one with exactly as many issues as your books is most likely yours
         return if (have == total) fuller + EXACT_COUNT_POINTS else fuller
+    }
+
+    /**
+     * fork (19 Dec): a translation has as many volumes as the original: the exact count says nothing there, and its
+     * points are taken back.
+     */
+    private fun translationCountTakenBack(reasons: List<MatchReason>): Double {
+        val exact = reasons.any { it is MatchReason.Count && it.have == it.total }
+        return if (exact && MatchReason.LikelyTranslation in reasons) EXACT_COUNT_POINTS.toDouble() else 0.0
     }
 
     private fun publisherPoints(

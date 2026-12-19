@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.finder
 
+import kotlin.time.Clock
+
 /**
  * A series name made ready for searching, with what was taken out kept as clues: "Batman v3 (2016-2021) [Digital]"
  * searches "Batman", with 2016 as the year.
@@ -12,6 +14,11 @@ data class CleanName(
     val year: Int? = null,
     /** "Omnibus", "TPB", "Deluxe Edition" and the like were in the name: a collected edition. */
     val collected: Boolean = false,
+    /**
+     * fork (19 Dec): the name without a year written at its end without brackets ("Batman 2016" -> "Batman"), for
+     * comparing; [text] keeps it, as a search finds the series best with it. Null when there was none.
+     */
+    val withoutYear: String? = null,
 )
 
 object SeriesNames {
@@ -29,7 +36,10 @@ object SeriesNames {
         """(?i)\s+(?:vol(?:ume)?\.?\s*\d+(?:\s*-\s*\d+)?|v\d+(?:\s*-\s*v?\d+)?""" +
             """|#\s*\d+(?:\s*-\s*\d+)?|\d{1,4}\s*-\s*\d{1,4})\s*$"""
     )
-    private val trailingNumber = Regex("""\s+\d{1,4}$""")
+    // fork (19 Dec): not a four-digit number that doesn't start with 0: part of the name ("Spider-Man 2099",
+    // "Marvel 1602") or a year ("Batman 2016"), never an issue number (those are written "001", "12")
+    private val trailingNumber = Regex("""\s+(?:0\d{3}|\d{1,3})$""")
+    private val trailingFourDigits = Regex("""^(.+?)\s+([1-9]\d{3})$""")
     private val editions = Regex(
         """(?i)\s*[-:]?\s*\b(?:tpb|hc|gn|omnibus|compendium|deluxe(?:\s+edition)?|master\s+edition""" +
             """|complete(?:\s+edition)?|collected(?:\s+edition)?)\s*$"""
@@ -61,7 +71,16 @@ object SeriesNames {
         text = trailingNumber.replace(text, "").trim().trimEnd('-', ':', ',').trim()
         articleAtEnd.matchEntire(text)?.let { text = "${it.groupValues[2]} ${it.groupValues[1]}" }
         if (text.isEmpty()) text = raw.trim()
-        return CleanName(text, year, collected)
+        // "Batman 2016": a plausible year, a clue as much as part of the name
+        var withoutYear: String? = null
+        trailingFourDigits.matchEntire(text)?.let { m ->
+            val n = m.groupValues[2].toInt()
+            if (n in FIRST_COMIC_YEAR..thisYear() + 1) {
+                withoutYear = m.groupValues[1]
+                if (year == null) year = n
+            }
+        }
+        return CleanName(text, year, collected, withoutYear)
     }
 
     /** "Volume 01", "Vol. 3", "Book 2", "Tome 1", "#4", "01": a name that says which volume, not which series. */
@@ -109,6 +128,22 @@ object SeriesNames {
         }
         return bytes.toByteArray().decodeToString()
     }
+
+    /**
+     * fork (19 Dec): the name as it was before a folder name had to do without ":" (Windows doesn't allow it):
+     * "Y - The Last Man" -> "Y: The Last Man". ComicVine's search finds "Y: The Last Man" but not the other. Null
+     * when [name] has no " - " or already has a colon.
+     */
+    fun colonForm(name: String): String? {
+        if (':' in name) return null
+        val dash = Regex("""\s+[-–]\s+""")
+        return if (dash.containsMatchIn(name)) dash.replaceFirst(name, ": ") else null
+    }
+
+    private const val FIRST_COMIC_YEAR = 1930
+    private fun thisYear(): Int = (Clock.System.now().epochSeconds / SECONDS_PER_YEAR).toInt() + EPOCH_YEAR
+    private const val SECONDS_PER_YEAR = 31_556_952L
+    private const val EPOCH_YEAR = 1970
 
     /** The name before a subtitle ("Locke & Key: Head Games" -> "Locke & Key"), or null when there's none. */
     fun mainTitle(name: String): String? {
