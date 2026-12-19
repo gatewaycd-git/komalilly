@@ -29,14 +29,17 @@ class KeyringSecretsRepository(private val keyring: AppKeyring) : SecretsReposit
         keyring.deletePassword(KEYRING_SERVICE_NAME, url)
     }
 
-    override suspend fun getApiKey(url: String): String? {
-        return null
-    }
+    // fork (19 Dec): kept in the password store like a sign-in, under a name of its own. Komelia kept no key on the
+    // desktop, though the sign-in form says it's kept: it had to be typed in again at every start
+    override suspend fun getApiKey(url: String): String? =
+        keyring.getPassword(KEYRING_SERVICE_NAME, API_KEY_PREFIX + url)
 
     override suspend fun setApiKey(url: String, apiKey: String) {
+        keyring.setPassword(KEYRING_SERVICE_NAME, API_KEY_PREFIX + url, apiKey)
     }
 
     override suspend fun deleteApiKey(url: String) {
+        keyring.deletePassword(KEYRING_SERVICE_NAME, API_KEY_PREFIX + url)
     }
 
     override suspend fun getSecret(name: String): String? {
@@ -61,6 +64,9 @@ class KeyringSecretsRepository(private val keyring: AppKeyring) : SecretsReposit
 }
 
 private const val SECRET_PREFIX = "secret:"
+
+/** As Android names them (AndroidSecretsRepository). */
+private const val API_KEY_PREFIX = "apiKey:"
 
 /**
  * Copies the sign-ins to [serverUrls], and the keys typed into Settings, from the name the app used before. The old

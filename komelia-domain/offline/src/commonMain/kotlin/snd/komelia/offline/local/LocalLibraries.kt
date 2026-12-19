@@ -83,10 +83,6 @@ class LocalLibraries(
     /** Which libraries are local (the library menu groups them under "Local"). */
     val libraryIds: StateFlow<Set<KomgaLibraryId>> = mutableIds.asStateFlow()
 
-    init {
-        scope.launch { refreshIds() }
-    }
-
     /**
      * How a local library is marked (several servers, step 1): by its own name and colour when it was added on its
      * own, by its folder of libraries' when it's part of one ([inFolder]). A null colour: none chosen yet.
@@ -821,6 +817,13 @@ class LocalLibraries(
 
     private suspend fun lockFor(libraryId: KomgaLibraryId): Mutex =
         locksGuard.withLock { scanLocks.getOrPut(libraryId) { Mutex() } }
+
+    // Last of all: the first look runs on another thread, and may start before the constructor has finished. Placed
+    // further up, it could find the flows below it not made yet and stop: local libraries' names and colours were
+    // then missing until one of them changed (seen 19 Dec, on Linux)
+    init {
+        scope.launch { refreshIds() }
+    }
 
     private companion object {
         /** Folders looked into when guessing a picked folder's layout. */

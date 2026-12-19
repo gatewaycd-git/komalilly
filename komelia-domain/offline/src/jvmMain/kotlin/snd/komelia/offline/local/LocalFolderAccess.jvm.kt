@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -48,6 +49,24 @@ actual class LocalFolderAccess actual constructor() {
         val target = File(folderKey, name)
         val temp = File(folderKey, "$name.tmp")
         temp.writeBytes(bytes)
+        // Windows refuses to replace a file someone has open for that moment (the app reading it, a virus scan, the
+        // search indexer): try again for a little while before giving up, and leave no half-written copy behind
+        var tries = 0
+        while (true) {
+            try {
+                moveInPlace(temp, target)
+                return
+            } catch (e: FileSystemException) {
+                if (++tries >= REPLACE_TRIES) {
+                    temp.delete()
+                    throw e
+                }
+                Thread.sleep(REPLACE_WAIT_MS * tries)
+            }
+        }
+    }
+
+    private fun moveInPlace(temp: File, target: File) {
         try {
             Files.move(
                 temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING,
@@ -117,3 +136,7 @@ private fun sha256Of(stream: java.io.InputStream): String {
     }
     return digest.digest().joinToString("") { b -> (b.toInt() and 0xFF).toString(16).padStart(2, '0') }
 }
+
+/** Replacing a file Windows has busy: tries, and the wait after the first (longer each time, 0.75 s in all). */
+private const val REPLACE_TRIES = 6
+private const val REPLACE_WAIT_MS = 50L

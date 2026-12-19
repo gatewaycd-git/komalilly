@@ -5,6 +5,18 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A kept API key is kept on computers too** (`KeyringSecretsRepository`; test `KeyringApiKeyTest`, on Ubuntu 24.04).
+  On Linux and Windows the key was never put in the password store, though the form said it was kept: Komelia left the
+  desktop's key methods empty, so the key had to be typed in again at every start. It is now kept there like a password
+  sign-in, under a name of its own, and signing out removes it.
+- **Local libraries' names and colours are there from the start** (`LocalLibraries`; test `LocalLibrariesStartTest`).
+  The first look at them could start before the app had finished making them and stop there (seen in the AppImage on
+  Ubuntu): the library menu then lacked their names and colours until one of them changed.
+- **Files next to the books are replaced even when Windows has them busy for a moment** (`LocalFolderAccess`, desktop;
+  test `LocalBookDetailsTest`). Windows refuses to replace a file that the app, a virus scan or the search indexer has
+  open at that instant; such a write (the Find details undo copy, a book's metadata file) failed with "Can't write in
+  the series folder". It is now tried again for up to three quarters of a second, and a failed one leaves no half-written
+  copy behind.
 - **Find details picks the right ComicVine series far more often** (`DetailsSearch`, `Matching`, `SeriesNames`; tests
   `DynamicSearchRulesTest`, `MatchingRecordedTest`). Measured on 224 series whose right ComicVine entry is known, under
   715 names real libraries give them: right first went from 91.3% to 99.1%, with no wrong "Good match". The search now
