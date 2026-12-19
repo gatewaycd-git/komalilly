@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Two real Komgas on one machine keep their own sign-ins, tested** (test `TwoKomgasLiveTest`). Cookies ignore the
+  port and both Komgas name theirs alike, so on a NAS with two Komgas one sign-in could take the other's place. Signed in
+  to both by password with "keep me signed in", each stays its own in use, after a restart, and when the other is signed
+  out. Runs with two test servers given (`KOMGA_LIVE_HOST`, `KOMGA_LIVE2_HOST` and their accounts); nothing needed
+  changing.
 - **Tests against a real Komga, through a go-between that fails the way networks do** (`FaultProxy`; tests
   `LiveKomgaTest`, `HeartbeatLiveTest`, `HeartbeatCertificateTest`). The offline side's tests talk to a fake Komga that
   answers as their authors think Komga does; these talk to a real one. A real book downloads whole and reads offline; a
