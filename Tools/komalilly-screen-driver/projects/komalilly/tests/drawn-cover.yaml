@@ -1,0 +1,27 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A book or series with no picture gets a drawn cover
+values:
+  folder: /sdcard/KomalillyCover    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/Drawn Covers"
+  - push: comics/epubs/Novels
+    to: ${folder}/Drawn Covers/
+  - start point
+  - go:    # a device signed in to no server opens on the welcome page: its local libraries are behind this button
+    until: Settings
+    when:
+      - see: Open local libraries
+        do: [tap: Open local libraries]
+  - remove local library: Drawn Covers    # left by a run that was cut off
+  - add local library: KomalillyCover/Drawn Covers
+  - open series: Novels
+  - wait for: Novels 01
+    check: the series opens, with its books (EPUBs with text only, no picture)
+  - picture: series
+  - tap: Novels 01
+    then: /^(Start|Read|Start reading)$/
+    check: the book's page opens
+  - picture: book
+afterwards:
+  - remove local library: Drawn Covers
+  - shell: rm -rf ${folder}
