@@ -46,57 +46,55 @@ Komalilly's own texts are English only for now. Texts inherited from Komelia kee
 [Weblate](https://hosted.weblate.org/engage/komelia/).
 
 ## Building
-For a complete, working Android debug build, see the CI workflow in `.gitea/workflows/android-debug.yml` and its
-image `.gitea/ci/Dockerfile`. The steps below are inherited from Komelia and still apply (the Gradle tasks and Docker
-files keep their Komelia names).
+Everything below works from a fresh clone; nothing outside the repository is needed but the tools named. The CI
+workflow (`.gitea/workflows/android-debug.yml`, image `.gitea/ci/Dockerfile`) builds the Android debug app the same way.
+Signing keys never go in the repository: Gradle is only told where they are (step 4).
 
-Clone with all git submodules (`git clone --recurse-submodules <this repository>`), or after a plain clone run
+**You need:** git, Docker, bash (on Windows: Git Bash with Docker Desktop), and JDK 21 for building outside Docker.
+The native libraries take an hour or more to build the first time.
+
+**1. Clone with the submodules:** `git clone --recurse-submodules <this repository>`, or after a plain clone
 `git submodule update --init --recursive`.
 
-Requires jdk 17 or higher\
-Android and JVM targets require C and C++ compiler for native libraries and Node.js for epub readers build.\
-Recommended way to build is by using docker images that contain all required build dependencies.\
-If you want to build with system toolchain and dependencies try running:\
-`./gradlew komeliaBuildNonJvmDependencies` (Linux Only)
+**2. Native libraries** (C and C++: image decoding, the EPUB reader's web view, ONNX). Built in Docker with Komelia's
+build images. Replace `<platform>` with `linux-x86_64` or `windows-x86_64`:
 
-### Desktop app
-Replace <*platform*> placeholder with your target platform. \
-Available platforms include: `linux-x86_64`, `windows-x86_64`
-
-- `docker build -t komelia-build-<platform> . -f ./cmake/<platform>.Dockerfile `
+- `docker build -t komelia-build-<platform> . -f ./cmake/<platform>.Dockerfile`
 - `docker run -v .:/build komelia-build-<platform>`
 - `./gradlew <platform>_copyJniLibs`
-- `./gradlew buildEpubReaders`
 
-Then choose your packaging option:
-- `./gradlew :desktopRun` to launch desktop app
-- `./gradlew :desktopJar` output in `./komelia-app/desktopApp/build/compose/jars`
-- `./gradlew :desktopDeb` output in `./komelia-app/desktopApp/build/compose/binaries`
-- `./gradlew :desktopMsi` output in `./komelia-app/desktopApp/build/compose/binaries`
+For Android, replace `<arch>` with `aarch64`, `armv7a`, `x86_64` or `x86`:
 
-### Android app
-Replace <*arch*> placeholder with your target architecture.\
-Available architectures include:  `aarch64`, `armv7a`, `x86_64`, `x86`
-
-- `docker build -t komelia-build-android . -f ./cmake/android.Dockerfile `
+- `docker build -t komelia-build-android . -f ./cmake/android.Dockerfile`
 - `docker run -v .:/build komelia-build-android <arch>`
 - `./gradlew <arch>_copyJniLibs`
-- `./gradlew buildEpubReaders`
 
-Then choose app build option:
+**3. Packages**
 
-- `./gradlew :androidDebug` output in `./komelia-app/androidApp/build/outputs/apk/debug`
-- `./gradlew :androidRelease` output in `./komelia-app/androidApp/build/outputs/apk/release`
+- **Linux** (.deb, .rpm, AppImage, .tar.gz and Flatpak): `packaging/build-linux.sh [output folder]`. Everything is
+  built in Docker on Debian 12 (`packaging/docker/linux.Dockerfile`; every download in it is pinned to a checksum), so
+  the packages run on systems with glibc 2.36 or newer. It also builds the CBR library and the EPUB readers, and
+  writes `SHA256SUMS-linux`. The Flatpak needs a privileged container; `NO_FLATPAK=1` leaves it out. The native
+  libraries are taken from `komelia-infra/jni/src/jvmMain/resources` (step 2), or from `NATIVE_LIBS`.
+- **Windows** (.msi), on Windows: `packaging/build-rar-windows.sh` (the CBR library, built in Komelia's Windows image
+  from step 2), then `./gradlew buildEpubReaders :komelia-app:desktopApp:packageReleaseMsi`. The .msi is in
+  `komelia-app/desktopApp/build/compose/binaries/main-release/msi`.
+- **Android** (APK): `bash .gitea/ci/build-rar.sh build/rar` (the CBR library; it needs the Android SDK in
+  `ANDROID_HOME`), copy each `build/rar/<abi>/libkomelia_rar.so` to `komelia-infra/jni/src/androidMain/jniLibs/<abi>/`,
+  then `./gradlew buildEpubReaders :komelia-app:androidApp:assembleRelease`. The APK is in
+  `komelia-app/androidApp/build/outputs/apk/release`. `./gradlew :androidDebug` makes a debug build instead.
 
-A release build is signed only when Gradle is told where the signing settings are: `-Pkomalilly.signing=<file>` (or
-`komalilly.signing=<file>` in your own `~/.gradle/gradle.properties`, or the environment variable `KOMALILLY_SIGNING`).
-The file holds `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; keep it, and the key, outside the repo.
-Without it the release APK is left unsigned.
+**4. Signing the APK.** A release build is signed only when Gradle is told where the signing settings are:
+`-Pkomalilly.signing=<file>` (or `komalilly.signing=<file>` in your own `~/.gradle/gradle.properties`, or the
+environment variable `KOMALILLY_SIGNING`). The file holds `storeFile`, `storePassword`, `keyAlias` and `keyPassword`;
+keep it, and the key, outside the repository. Without it the release APK is left unsigned.
 
-Komalilly's own APKs are signed with the certificate whose SHA-256 fingerprint is
+**5. Checking what you built.** `sha256sum -c SHA256SUMS-linux` in the output folder. Komalilly's own APKs are signed
+with the certificate whose SHA-256 fingerprint is
 `F8:A7:20:87:E2:CA:5E:05:E4:D4:05:AB:FB:9C:7D:AE:F5:42:07:88:72:27:1C:90:65:BC:33:B5:F8:84:15:8A`
 (`apksigner verify --print-certs <apk>` shows it). F-Droid and Google Play sign with keys of their own.
 
+To run the desktop app while working on it: `./gradlew :desktopRun` (after steps 1 and 2).
 
 ### Testing on devices
 

@@ -1,0 +1,6 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Shell scripts and Dockerfiles keep LF line endings on every checkout, Windows too: bash and Docker need them.
+*.sh text eol=lf
+gradlew text eol=lf
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf
