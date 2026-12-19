@@ -86,6 +86,6 @@ fi
 
 cd "$out"
 shopt -s nullglob
-sha256sum ./*.deb ./*.rpm ./*.AppImage ./*.tar.gz ./*.flatpak | sed 's| \./| |' > SHA256SUMS-linux
+sha256sum ./*.deb ./*.rpm ./*.AppImage ./*.tar.gz ./*.flatpak | sed 's|\( \*\{0,1\}\)\./|\1|' > SHA256SUMS-linux
 cat SHA256SUMS-linux
 echo "build-linux: done, in $out"
