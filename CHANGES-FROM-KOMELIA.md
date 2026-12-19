@@ -13,7 +13,10 @@ automated tests, they are named. These are the changes made leading up to versio
   is part of the name stays ("Spider-Man 2099"); when a year is known and nothing found has both the name and that
   year, it searches again with the year, as a name shared by many series crowds the newer ones out. A name without its
   subtitle only comes close, never counts as the same title; and having exactly as many books as a run has issues
-  settles between runs of one name, except for translations (the user asked for a deep dive, ComicVine first, with
+  settles between runs of one name, except for translations. Later the same day: English-language reprint houses
+  (Titan, Gemstone, Russ Cochran) count like the publishers of translations, a little lower beside an original of the
+  same name; an edition with "The" before it ("… - The Collected Edition") is cut whole. Right first 99.7% (713 of
+  715); on 28 series of the user's own library with ComicVine links, 28 of 33 real names (the user asked for a deep dive, ComicVine first, with
   ComicVine's limits spared: every answer cached, at most 60 requests an hour).
 - **Two real Komgas on one machine keep their own sign-ins, tested** (test `TwoKomgasLiveTest`). Cookies ignore the
   port and both Komgas name theirs alike, so on a NAS with two Komgas one sign-in could take the other's place. Signed in

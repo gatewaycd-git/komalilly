@@ -32,6 +32,36 @@ class DynamicSearchRulesTest {
         DetailsSearch(Finder(listOf(fake), isEnabled = { true }, enabledSources = { FinderSource.entries.toSet() }))
 
     @Test
+    fun aReprintOfTheSameNameAndYearComesAfterTheOriginal() {
+        // Titan's UK reprint first in the source's list, same title and year, neither count exact
+        val ranked = MatchScorer.rank(
+            SeriesClues(listOf("Owl & Lantern (2013)"), bookCount = 11),
+            listOf(
+                cv("reprint", "Owl & Lantern", 2013, 19, "Titan Comics"),
+                cv("original", "Owl & Lantern", 2013, 32, "Skyline"),
+            ),
+        )
+        assertEquals("original", ranked.first().series.id)
+        // with nothing else of that name, the reprint is still found
+        val onlyReprint = listOf(cv("reprint", "Owl & Lantern", 2013, 19, "Titan Comics"))
+        val alone = MatchScorer.rank(SeriesClues(listOf("Owl & Lantern")), onlyReprint)
+        assertEquals("reprint", alone.single().series.id)
+    }
+
+    @Test
+    fun anEditionWithTheBeforeItIsCutWhole() {
+        // it left "Amber Keys: The Lost Door - The" to search for
+        assertEquals(
+            CleanName("Amber Keys: The Lost Door", null, collected = true),
+            SeriesNames.clean("Amber Keys: The Lost Door - The Collected Edition"),
+        )
+        val complete = SeriesNames.clean("Amber Keys The Complete Edition")
+        assertEquals(CleanName("Amber Keys", null, collected = true), complete)
+        // "the" inside a name stays
+        assertEquals("The Amber Keys", SeriesNames.clean("The Amber Keys").text)
+    }
+
+    @Test
     fun aFolderNameWithADashForAColonIsSearchedWithTheColon() {
         assertEquals("Amber Keys: The Lost Door", SeriesNames.colonForm("Amber Keys - The Lost Door"))
         assertNull(SeriesNames.colonForm("Amber Keys: The Lost Door"))

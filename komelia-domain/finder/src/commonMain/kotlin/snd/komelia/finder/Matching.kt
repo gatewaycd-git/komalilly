@@ -285,9 +285,9 @@ object MatchScorer {
 }
 
 /**
- * Publishers that bring out translations of English-language comics (and their own). Their editions carry the same
- * title and year as the original, so without other clues they're ranked a little lower. Not applied when the
- * series' own publisher is known.
+ * Publishers that bring out translations or reprints of English-language comics (and their own). Their editions
+ * carry the same title and year as the original, so without other clues they're ranked a little lower. Not applied
+ * when the series' own publisher is known.
  */
 object Translations {
     private val translators = listOf(
@@ -296,6 +296,9 @@ object Translations {
         "apart forlag", "interpresse", "epucol", "editorial vid", "elvifrance", "europe comics", "dargaud", "dupuis",
         "egmont", "carlsen", "norma editorial", "rw edizioni", "bao publishing", "mondadori", "semic", "kana",
         "pika", "kurokawa", "ki oon", "egmont ehapa", "splitter", "salvat", "levoir", "eaglemoss", "hachette",
+        // fork (19 Dec, the deep dive): reprints in English, as like the original as a translation (Titan's UK
+        // Batman/Superman, Gemstone's and Russ Cochran's EC books), and Garbo's Spanish Vampirella
+        "titan", "gemstone", "russ cochran", "garbo",
     )
 
     fun isTranslator(normalizedPublisher: String): Boolean = translators.any { it in normalizedPublisher }
