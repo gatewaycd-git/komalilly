@@ -98,4 +98,16 @@ class CertificateProblemTest {
         assertFalse(isCertificateFailure(ConnectException("Connection refused")))
         assertTrue(isCertificateFailureText("SSLHandshakeException: PKIX path building failed"))
     }
+
+    @Test
+    fun aCertificateRefusalKeptBehindAnotherAddressesRefusalIsFound() {
+        // as OkHttp reports a name with two addresses: the first one's refusal, with the second one's kept suppressed
+        val second = SSLHandshakeException("(certificate_expired) PKIX path validation failed")
+        val first = ConnectException("Connection refused").apply { addSuppressed(second) }
+        val reported = ConnectException("Failed to connect to localhost/[::1]:443").apply { initCause(first) }
+        assertTrue(isCertificateFailure(reported))
+        // only refusals: still no certificate failure
+        val both = ConnectException("Failed to connect").apply { addSuppressed(ConnectException("Connection refused")) }
+        assertFalse(isCertificateFailure(both))
+    }
 }

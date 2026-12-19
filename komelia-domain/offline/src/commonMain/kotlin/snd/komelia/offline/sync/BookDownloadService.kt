@@ -65,16 +65,10 @@ class BookDownloadService(
     fun downloadBook(bookId: KomgaBookId): Flow<DownloadEvent> {
         return flow {
             var downloaded: DownloadedFile? = null
-            // fork (several servers): everything from the book's own server, whichever the app shows meanwhile
-            val connection = connectionOf(bookId)
+            val (connection, signedInAtStart, book) = start(bookId) ?: return@flow
             val clients = connection.clients
             val seriesImportAction = connection.sync.seriesImport
             val bookImportAction = connection.sync.bookImport
-            // fork: before anything is asked of the server, so a sign-out during the download is seen at its end. Only
-            // a server signed in to has a connection while it isn't shown: when it's signed out by now, that happened
-            // a moment ago (CI run 242: asking only whether it IS signed in left the series' other books for good)
-            val signedInAtStart = !connection.isShown || isSignedIn(connection.url)
-            val book = clients.bookClient().getOne(bookId)
             try {
                 val user = clients.userClient().getMe()
                 val serverUrl = connection.url
@@ -135,6 +129,28 @@ class BookDownloadService(
                 )
             }
         }
+    }
+
+    private data class Start(val connection: ServerConnection, val signedInAtStart: Boolean, val book: KomgaBook)
+
+    /**
+     * The book's server and the book. fork (19 Dec, LiveKomgaTest): a server that can't be reached for this very first
+     * question ends the download in an error like any other (it escaped the download, and the desktop's Problems list
+     * never heard of it); null then, the error said.
+     */
+    private suspend fun FlowCollector<DownloadEvent>.start(bookId: KomgaBookId): Start? = try {
+        // fork (several servers): everything from the book's own server, whichever the app shows meanwhile
+        val connection = connectionOf(bookId)
+        // fork: before anything is asked of the server, so a sign-out during the download is seen at its end. Only a
+        // server signed in to has a connection while it isn't shown: when it's signed out by now, that happened a
+        // moment ago (CI run 242: asking only whether it IS signed in left the series' other books for good)
+        val signedInAtStart = !connection.isShown || isSignedIn(connection.url)
+        Start(connection, signedInAtStart, connection.clients.bookClient().getOne(bookId))
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        logger.catching(e)
+        emit(DownloadEvent.BookDownloadError(bookId = bookId, error = e, book = null))
+        null
     }
 
     /** fork: signed out while this was downloading: the finished book stays, the series' other books go. */

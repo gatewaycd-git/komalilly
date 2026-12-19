@@ -30,6 +30,10 @@ import snd.komelia.offline.OfflineRepositories
 import snd.komelia.offline.opened.OpenedFiles
 import org.jetbrains.exposed.v1.jdbc.Database
 import snd.komga.client.KomgaClientFactory
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.HttpTimeoutConfig
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.http.HttpHeaders
 import snd.komga.client.user.KomgaUser
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -49,6 +53,11 @@ class OfflineTestEnvironment(
     folder: File? = null,
     val komga: FakeKomga = FakeKomga(),
     timings: ConnectionTimings = ConnectionTimings(),
+    /** fork (19 Dec): a real server's address in place of [komga]'s (LiveKomgaTest), with [authorization] sent. */
+    address: String? = null,
+    authorization: String? = null,
+    /** The app's own timeouts (30 s without an answer, see the app modules); none unless given. */
+    socketTimeoutMillis: Long? = null,
 ) : AutoCloseable {
     val folder: File = folder ?: createTempDirectory("komalilly-offline-test").toFile()
     private val temp: File = this.folder
@@ -56,10 +65,20 @@ class OfflineTestEnvironment(
 
     val onlineUser = MutableStateFlow<KomgaUser?>(null)
     val isOffline = MutableStateFlow(false)
-    val serverUrl = MutableStateFlow(komga.url)
+    val serverUrl = MutableStateFlow(address ?: komga.url)
 
     private val database = KomeliaDatabase(temp.resolve("db").apply { mkdirs() }.path)
-    private val httpClient = HttpClient(OkHttp) { expectSuccess = true }
+    private val httpClient = HttpClient(OkHttp) {
+        expectSuccess = true
+        if (authorization != null) defaultRequest { headers.append(HttpHeaders.Authorization, authorization) }
+        if (socketTimeoutMillis != null) {
+            install(HttpTimeout) {
+                requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                connectTimeoutMillis = socketTimeoutMillis
+                this.socketTimeoutMillis = socketTimeoutMillis
+            }
+        }
+    }
     val clients: KomgaClientFactory = KomgaClientFactory.Builder()
         .ktor(httpClient)
         .baseUrl { serverUrl.value }

@@ -86,17 +86,34 @@ expect suspend fun readServerCertificate(host: String, port: Int): ServerCertifi
  * Told by the classes and words of the platforms' own errors, anywhere in its causes.
  */
 fun isCertificateFailure(e: Throwable): Boolean =
-    generateSequence(e) { it.cause }.take(MAX_CAUSES).any { cause ->
-        val name = cause::class.simpleName.orEmpty()
-        val message = cause.message.orEmpty()
+    errorsIn(e).any { error ->
+        val name = error::class.simpleName.orEmpty()
+        val message = error.message.orEmpty()
         name in CERTIFICATE_CLASSES || CERTIFICATE_WORDS.any { it in message }
     }
+
+/**
+ * [e], its causes, and the errors kept with them as suppressed, with theirs. fork (19 Dec, HeartbeatCertificateTest):
+ * a server name with two addresses (IPv6 and IPv4) where the first refuses: the client reports that refusal, and the
+ * second address's certificate refusal, the one that says why, is only kept as suppressed.
+ */
+private fun errorsIn(e: Throwable): Sequence<Throwable> = sequence {
+    val waiting = ArrayDeque(listOf(e))
+    val seen = mutableSetOf<Throwable>()
+    while (waiting.isNotEmpty() && seen.size < MAX_CAUSES) {
+        val error = waiting.removeFirst()
+        if (!seen.add(error)) continue
+        yield(error)
+        error.cause?.let { waiting.addLast(it) }
+        error.suppressedExceptions.forEach { waiting.addLast(it) }
+    }
+}
 
 /** [isCertificateFailure] for an error kept only as its text, "Class: message". */
 fun isCertificateFailureText(text: String): Boolean =
     CERTIFICATE_CLASSES.any { it in text } || CERTIFICATE_WORDS.any { it in text }
 
-private const val MAX_CAUSES = 10
+private const val MAX_CAUSES = 20
 private val CERTIFICATE_CLASSES = setOf(
     "SSLPeerUnverifiedException", "CertificateExpiredException", "CertificateNotYetValidException",
     "CertPathValidatorException", "SunCertPathBuilderException", "CertPathBuilderException",

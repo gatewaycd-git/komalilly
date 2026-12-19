@@ -5,6 +5,22 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Tests against a real Komga, through a go-between that fails the way networks do** (`FaultProxy`; tests
+  `LiveKomgaTest`, `HeartbeatLiveTest`, `HeartbeatCertificateTest`). The offline side's tests talk to a fake Komga that
+  answers as their authors think Komga does; these talk to a real one. A real book downloads whole and reads offline; a
+  file cut halfway, or one that stops coming, ends in an error and leaves nothing on disk; pages read offline reach the
+  server. The status check, with the app's own client, sees a stopped server and a frozen one (connections open, nothing
+  answered) as down in time and as up once back, and a certificate that expires while the app runs as the
+  certificate. They run only with a test server given (`KOMGA_LIVE_HOST`, `_USER`, `_PASSWORD`); the download and API
+  key tests passed on Komga 1.21.3, 1.26.0 and 1.30.3 (the user asked for integration tests where they'd fortify the app).
+- **A download that can't reach the server at all ends in a download error** (`BookDownloadService.start`; test
+  `LiveKomgaTest`). Its very first question to the server was outside the download's error handling: the failure
+  escaped, and on the desktop it never reached the Problems list.
+- **A refused certificate is told as such when the server's name has two addresses** (`isCertificateFailure`; tests
+  `CertificateProblemTest`, `HeartbeatCertificateTest`). With a name that has an IPv6 and an IPv4 address and a server
+  on only one (common with Docker and reverse proxies), the client reports the first address's refusal and keeps the
+  second's certificate refusal as "suppressed": the app said the server couldn't be reached, not that its certificate
+  had expired. The suppressed errors are now looked at too.
 - **Upgrading an old database is tested from every earlier version, and one that couldn't be opened can** (`OldKomgaCache`;
   tests `DatabaseUpgradeTest`, `RealDatabasesTest`). For each version, a database is made as it was then, a few rows go in
   every table, and it is opened the way the app opens it on start: every later migration runs on real rows, and none may
