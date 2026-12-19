@@ -31,20 +31,9 @@ Not declared, and why: **passwords** aren't a Play data type and the server pass
 **files and docs** (books in local folders) never leave the device; **crash logs** stay on the device (Problems list,
 nothing sent); **device or other IDs**: none sent.
 
-Open question for you: whether to count the person's own server as "collection" at all. Some self-hosted clients say
-"No data collected". The answer above is the careful one, which no review can call untrue.
-
-The form has only two top-level answers, **Yes** (then declare the types) or **No** ("No data collected"); there is
-no "self-hosted" choice, and Google's help page says nothing about servers the person runs. The ways it can be
-filled in, from most to least careful:
-
-1. **Yes, as above** (four types, all collected, optional, App functionality). Safe; the listing shows data types.
-2. **Yes, but mark the Komga types "processed ephemerally"**: not honest here, because Komga keeps the progress and edits.
-3. **Yes, only the Find details search words** (as ephemeral, so they don't show on the listing), Komga left out on
-   the grounds that the person's own server is not "the app" collecting. Arguable; Google's definition ("transmitting
-   data from your app off a user's device") doesn't make that exception.
-4. **No**: also arguable on the same grounds, and Find details sends search words to outside services, so it is the
-   weakest.
+Decided 18 Dec (owner): **Yes, all four types as above.** The form has only Yes or No at the top and no
+"self-hosted server" choice; Google counts anything the app sends off the device as collected, so this is the
+answer no review can call untrue.
 
 ## App content
 
