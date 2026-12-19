@@ -5,6 +5,13 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Reading progress goes up in the right order even when the device's clock is wrong** (`ServerClocks.kt`,
+  `SyncReadProgressAction.kt`; tests `ServerClocksTest`, and three in `LiveKomgaTest` against a real Komga). Progress
+  read offline was compared with Komga's by the device's own time: a phone a few hours ahead overwrote progress made
+  later on another device, one behind threw away what was read offline, and a clock put back after a sync kept what
+  was read since from ever being sent. Each server's time is now learnt from its answers and the device's times are
+  set right by it; a last sync later than now means everything is looked at. The three tests fail without the fix.
+  Also: `LocalLibrariesTest` waits for the start-up scan before renaming a folder (Windows refused it once).
 - **A book or series with no picture gets a drawn cover** (`DrawnCover.kt`, `ThumbnailImage.kt`, test
   `DrawnCoverTest`): the Komalilly bud on the accent's soft colour, with the title under it where the cover is
   big enough and the title isn't already written on the card. An EPUB with text only, or a cover that couldn't be

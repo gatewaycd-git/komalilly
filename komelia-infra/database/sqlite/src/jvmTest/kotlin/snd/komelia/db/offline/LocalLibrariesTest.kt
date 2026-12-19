@@ -171,6 +171,9 @@ class LocalLibrariesTest {
     }
 
     private fun addShelf() = runBlocking {
+        // the app's start-up scan, if still running, would scan the new libraries too: a folder it has open can't be
+        // renamed on Windows (a rename in a test failed so, 19 Dec)
+        env.offline.startupScan?.join()
         val id = assertIs<AddResult.GroupAdded>(local.addGroup(PlatformFile(shelf))).groupId
         local.rescanGroup(id).join() // waits for the first scan, which started on adding
         id

@@ -18,6 +18,7 @@ import snd.komelia.api.OfflineTogetherLookup
 import snd.komelia.api.OtherServers
 import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.server.ServerSignIn
+import snd.komelia.offline.sync.ServerClockWatch
 import snd.komelia.http.ServerSessions
 import snd.komelia.api.ProgressMirror
 import coil3.ImageLoader
@@ -153,8 +154,11 @@ abstract class AppModule {
         val coverCacheBytes =
             if (appRepositories.settingsRepository.getLargeCoverCache().first()) LARGE_COVER_CACHE_BYTES
             else COVER_CACHE_BYTES
-        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp()
-        val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp()
+        // fork (19 Dec): each server's clock noted from its answers, so progress read offline goes up in the right
+        // order even when this device's clock is wrong (ServerClocks)
+        val watchClocks: HttpClient.() -> HttpClient = { config { install(ServerClockWatch) } }
+        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks()
+        val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp().watchClocks()
 
         val updateClient = UpdateClient(
             ktor = ktor.config {

@@ -10,7 +10,10 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import snd.komelia.offline.readprogress.OfflineReadProgress
+import snd.komelia.offline.sync.ServerClocks
 import snd.komelia.offline.sync.model.DownloadEvent
+import snd.komga.client.user.KomgaUser
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import java.net.URI
@@ -22,8 +25,13 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -171,6 +179,116 @@ class LiveKomgaTest {
             val progress = json("/api/v1/books/${book.id}")["readProgress"]
             progress != null && progress.toString() != "null" && progress.jsonObject["page"]?.jsonPrimitive?.int == page
         }
+    }
+
+    /** The server's page of [book] for the test user, or null when it has no progress. */
+    private fun serverPage(book: Book): Int? {
+        val progress = json("/api/v1/books/${book.id}")["readProgress"]
+        if (progress == null || progress.toString() == "null") return null
+        return progress.jsonObject["page"]!!.jsonPrimitive.int
+    }
+
+    /** Another device reads [book] to [page]: Komga stamps it with its own time. */
+    private fun readElsewhere(book: Book, page: Int) {
+        ask("/api/v1/books/${book.id}/read-progress", "PATCH", """{"page":$page}""")
+    }
+
+    /** Puts the server's progress of [book] back as it was, after the test. */
+    private fun keepServerProgress(book: Book) {
+        val before = serverPage(book)
+        restore += {
+            if (before == null) ask("/api/v1/books/${book.id}/read-progress", "DELETE")
+            else readElsewhere(book, before)
+        }
+    }
+
+    /** This device's clock is [skew] off from now on (until the test ends). */
+    private fun deviceClockOff(skew: Duration) {
+        ServerClocks.shared.deviceNow = { Clock.System.now() + skew }
+        restore += { ServerClocks.shared.deviceNow = { Clock.System.now() } }
+    }
+
+    /** [book] downloaded and the app offline, signed in as the test user. */
+    private suspend fun downloadedAndOffline(book: Book): KomgaUser {
+        val env = env!!
+        assertIs<DownloadEvent.BookDownloadCompleted>(download(book))
+        val me = env.clients.userClient().getMe()
+        env.repositories.offlineSettingsRepository.putUserId(me.id)
+        env.isOffline.value = true
+        return me
+    }
+
+    /** Read to [page] offline, stamped with the device's own (maybe wrong) time, as the reader does. */
+    private suspend fun readOffline(book: Book, me: KomgaUser, page: Int) {
+        val now = ServerClocks.shared.deviceNow()
+        env!!.repositories.readProgressRepository.save(
+            OfflineReadProgress(
+                KomgaBookId(book.id), me.id, page, completed = false,
+                readDate = now, createdDate = now, lastModifiedDate = now,
+            )
+        )
+    }
+
+    /** Back online; returns once the progress sync has run (the server's sync date changed). */
+    private suspend fun onlineAndSynced(me: KomgaUser) {
+        val env = env!!
+        val server = env.repositories.mediaServerRepository
+        val before = server.findByUserId(me.id)?.readProgressSyncDate
+        env.isOffline.value = false
+        env.onlineUser.value = me
+        env.eventually("the progress sync ran", timeout = 60.seconds) {
+            server.findByUserId(me.id)?.readProgressSyncDate.let { it != null && it != before }
+        }
+    }
+
+    @Test
+    fun aDeviceClockAheadDoesNotOverwriteProgressMadeLaterElsewhere() = runBlocking {
+        if (!given) return@runBlocking
+        val book = aBook()
+        keepServerProgress(book)
+        deviceClockOff(3.hours)
+        val me = downloadedAndOffline(book)
+        readOffline(book, me, 2)
+        Thread.sleep(1_500)    // then, later, another device reads further
+        readElsewhere(book, 3)
+
+        onlineAndSynced(me)
+
+        assertEquals(3, serverPage(book), "the later reading elsewhere is kept")
+    }
+
+    @Test
+    fun aDeviceClockBehindStillSendsWhatWasReadOfflineLater() = runBlocking {
+        if (!given) return@runBlocking
+        val book = aBook()
+        keepServerProgress(book)
+        deviceClockOff(-3.hours)
+        readElsewhere(book, 3)
+        Thread.sleep(1_500)    // then, later, this device reads offline
+        val me = downloadedAndOffline(book)
+        readOffline(book, me, 2)
+
+        onlineAndSynced(me)
+
+        assertEquals(2, serverPage(book), "the later reading on this device goes up")
+    }
+
+    @Test
+    fun readingAfterTheClockWasPutBackIsStillSent() = runBlocking {
+        if (!given) return@runBlocking
+        val book = aBook()
+        keepServerProgress(book)
+        readElsewhere(book, 1)
+        val me = downloadedAndOffline(book)
+        // the last sync happened while the clock was a day ahead; it has been put right since
+        val server = assertNotNull(env!!.repositories.mediaServerRepository.findByUserId(me.id))
+        env!!.repositories.mediaServerRepository.setReadProgressSyncDate(server.id, Clock.System.now() + 1.days)
+        Thread.sleep(1_500)
+        readOffline(book, me, 2)
+
+        onlineAndSynced(me)
+
+        assertEquals(2, serverPage(book), "what was read after the clock was put back goes up")
     }
 
     private companion object {

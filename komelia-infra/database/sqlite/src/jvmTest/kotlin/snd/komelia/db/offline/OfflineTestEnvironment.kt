@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import io.github.vinceglb.filekit.PlatformFile
 import io.ktor.client.HttpClient
+import snd.komelia.offline.sync.ServerClockWatch
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,6 +71,7 @@ class OfflineTestEnvironment(
     private val database = KomeliaDatabase(temp.resolve("db").apply { mkdirs() }.path)
     private val httpClient = HttpClient(OkHttp) {
         expectSuccess = true
+        install(ServerClockWatch)    // as the app: into ServerClocks.shared, which the sync reads
         if (authorization != null) defaultRequest { headers.append(HttpHeaders.Authorization, authorization) }
         if (socketTimeoutMillis != null) {
             install(HttpTimeout) {

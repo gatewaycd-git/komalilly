@@ -23,7 +23,9 @@ import snd.komga.client.book.MediaProfile.PDF
 import snd.komga.client.book.R2Device
 import snd.komga.client.book.R2Progression
 import snd.komga.client.user.KomgaUser
-import kotlin.time.Clock
+import snd.komelia.offline.sync.ServerClocks
+import kotlin.time.Duration
+import kotlin.time.Instant
 
 class SyncReadProgressAction(
     private val bookClient: KomgaBookClient,
@@ -33,11 +35,12 @@ class SyncReadProgressAction(
     private val userRepository: OfflineUserRepository,
     private val logJournalRepository: LogJournalRepository,
     private val transactionTemplate: TransactionTemplate,
+    private val clocks: ServerClocks = ServerClocks.shared,
 ) : OfflineAction {
 
     /** Whether everything there was to send went up. */
     suspend fun execute(komgaUser: KomgaUser): Boolean {
-        val newSyncDate = Clock.System.now()
+        val newSyncDate = clocks.deviceNow()
         var allSent = true
 
         // fork: only the reading happens in a transaction. The network calls used to run inside it too, holding the
@@ -48,14 +51,19 @@ class SyncReadProgressAction(
             val server = mediaServerRepository.findByUserId(komgaUser.id) ?: return@execute null
             // fork: since this server's own last sync. With one date for every server, syncing one of them made
             // progress made offline on another before that never be sent
+            // fork (19 Dec): a last sync later than now: the device's clock was put back since (it had been ahead), and
+            // what was read after that would look older than the sync and never be sent; everything is looked at then
             val changed = server.readProgressSyncDate
+                ?.takeIf { it <= newSyncDate }
                 ?.let { readProgressRepository.findAllModifiedAfter(it, offlineUser.id, server.id) }
                 ?: readProgressRepository.findAllByServer(offlineUser.id, server.id)
             server to changed
         } ?: return true
 
+        // fork (19 Dec): the device's times as the server's clock has them, to compare with Komga's own
+        val offset = clocks.offset(server.url)
         for (localProgress in readProgresses) {
-            if (!syncReadProgress(localProgress)) allSent = false
+            if (!syncReadProgress(localProgress, offset)) allSent = false
         }
 
         // fork: progress that couldn't go up (server error, connection lost) used to be skipped for good, because
@@ -66,18 +74,19 @@ class SyncReadProgressAction(
     }
 
     /** Sends one book's progress if it's newer than the server's; false when that failed. */
-    private suspend fun syncReadProgress(localProgress: OfflineReadProgress): Boolean {
+    private suspend fun syncReadProgress(localProgress: OfflineReadProgress, offset: Duration): Boolean {
         try {
             val remoteBook = bookClient.getOne(localProgress.bookId)
             val remoteProgress = remoteBook.readProgress
 
-            if (remoteProgress == null || localProgress.lastModifiedDate > remoteProgress.lastModified) {
+            val modified = localProgress.lastModifiedDate + offset
+            if (remoteProgress == null || modified > remoteProgress.lastModified) {
                 val mediaProfile = remoteBook.media.mediaProfile
                 when {
                     mediaProfile == DIVINA || mediaProfile == PDF || remoteBook.media.epubDivinaCompatible ->
                         updateDivinaProgress(remoteBook.id, localProgress, remoteBook.media.pagesCount)
 
-                    mediaProfile == EPUB -> updateEpubProgress(remoteBook.id, localProgress)
+                    mediaProfile == EPUB -> updateEpubProgress(remoteBook.id, localProgress, modified)
                 }
 
                 logJournalRepository.save(
@@ -103,14 +112,14 @@ class SyncReadProgressAction(
         bookClient.markReadProgress(bookId, request)
     }
 
-    private suspend fun updateEpubProgress(bookId: KomgaBookId, progress: OfflineReadProgress) {
+    private suspend fun updateEpubProgress(bookId: KomgaBookId, progress: OfflineReadProgress, modified: Instant) {
         if (progress.completed || progress.locator == null) {
             bookClient.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(completed = true))
         } else {
             bookClient.updateReadiumProgression(
                 bookId,
                 R2Progression(
-                    modified = progress.lastModifiedDate,
+                    modified = modified,
                     device = R2Device(progress.deviceId, progress.deviceName),
                     locator = progress.locator
                 )
