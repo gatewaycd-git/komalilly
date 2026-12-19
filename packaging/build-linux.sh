@@ -41,7 +41,7 @@ docker build -q -t komalilly-pkg-linux -f packaging/docker/linux.Dockerfile pack
 
 step "Sources of $(git rev-parse --short=8 HEAD)"
 git -c core.autocrlf=false archive -o "$work/src.tar" HEAD
-tar --exclude=.git -cf "$work/third_party.tar" \
+tar --force-local --exclude=.git -cf "$work/third_party.tar" \
   third_party/ChipTextField third_party/secret-service third_party/libarchive third_party/unarr
 cp "$natives"/lib*.so "$work/libs/"
 if [ ! -f "$work/libs/libstdc++.so" ]; then
