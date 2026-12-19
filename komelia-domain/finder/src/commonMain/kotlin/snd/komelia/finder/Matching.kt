@@ -68,8 +68,15 @@ object MatchScorer {
             .map { SeriesNames.normalize(it) }.filter { it.isNotEmpty() }.distinct()
         val year = clues.year ?: clues.names.firstNotNullOfOrNull { SeriesNames.clean(it).year }
         val manga = mangaConsensus(names, found)
-        val scored = found.mapIndexed { i, s -> score(s, i, names, year, clues, manga) }
-            .sortedByDescending { it.score }
+        // fork (19 Dec): each result's place among its OWN source's answers: counted in the list of all sources,
+        // ComicVine's first answer (after AniList's and MangaUpdates') lost its tie-break points and with them a
+        // clear "Good match" that ComicVine alone gave
+        val placeInSource = mutableMapOf<FinderSource, Int>()
+        val scored = found.map { s ->
+            val place = placeInSource[s.source] ?: 0
+            placeInSource[s.source] = place + 1
+            score(s, place, names, year, clues, manga)
+        }.sortedByDescending { it.score }
         return scored.mapIndexed { i, m ->
             // the same series on another source (same name and year) isn't a rival
             val next = scored.drop(i + 1).firstOrNull { !sameSeries(it.series, m.series) }?.score ?: Int.MIN_VALUE

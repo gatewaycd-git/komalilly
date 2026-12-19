@@ -738,6 +738,11 @@ automated tests, they are named. These are the changes made leading up to versio
   window, with nothing said. The drawing library is now loaded first; when it can't be, a small system dialog (and the
   terminal) says in plain words what is missing and what to install, with the technical text under Details, and it
   goes on the Problems list. The .tar.gz README names libGL. (`DrawingLibraryCheck`; test `DrawingLibraryCheckTest`.)
+- **Find details: a "Good match" on ComicVine stays one with AniList and MangaUpdates switched on.** A source's own
+  order breaks ties between close results (a few points for its first answers). It was counted in the list of all
+  sources, where ComicVine's answers come last, so its first answer lost those points and with them its clear lead:
+  a series ComicVine alone called a "Good match" was only "Maybe" with all three on. Each source's answers are now
+  counted on their own. (`MatchScorer.rank`; test `SourceOrderTest`, fails without it.)
 - **Desktop: the sidebar lists libraries under their server or folder**, in the library menu's order; a click on a
   server or folder folds it. A label beside a server's name says when it isn't answering (a click asks again) or needs
   a sign-in (a click opens it), for every server, also one without libraries here. The menu button is the square
