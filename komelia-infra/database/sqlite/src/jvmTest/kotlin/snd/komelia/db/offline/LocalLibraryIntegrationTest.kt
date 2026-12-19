@@ -31,6 +31,8 @@ class LocalLibraryIntegrationTest {
     }
 
     private suspend fun addLocalLibrary(name: String, folder: File): LocalLibrary {
+        // the app's start-up scan, if still running, would scan these too and change them under the test (CI 275)
+        env.offline.startupScan?.join()
         val library = LocalDevice.newLibrary(name, folder.path)
         repos.libraryRepository.save(library)
         val local = LocalLibrary(library.id, folder.path, Instant.fromEpochMilliseconds(1_000))
