@@ -123,6 +123,11 @@ class LoginScreen(
         // fork: back from the sign-in form to the welcome page, also with the phone's Back. A failed sign-in's
         // message kept the form up (the welcome page shows only without one), so Back did nothing after an error
         val returnTo = viewModel.addingFrom.collectAsState().value
+        // fork (19 Dec, the user): opened from inside the app (adding a server, signing in again, signed out in
+        // Settings), the form is about Komga only: local libraries are offered where it was opened from
+        val fromInsideApp = addingServer || returnTo != null || reopenAccounts
+        val formAddLocal = addLocal.takeUnless { fromInsideApp }
+        val formOpenLocal = openLocal.takeUnless { fromInsideApp }
         val backToWelcome = {
             viewModel.userLoginError.value = null
             // fork (several servers): adding a server, Back returns to the one used before
@@ -243,8 +248,8 @@ class LoginScreen(
                         allowPlainHttp = viewModel.allowPlainHttp.collectAsState().value,
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
                         onBack = if (platform != WEB_KOMF) backToWelcome else null,
-                        onAddLocalLibrary = addLocal,
-                        onOpenLocalLibraries = openLocal,
+                        onAddLocalLibrary = formAddLocal,
+                        onOpenLocalLibraries = formOpenLocal,
                         otherServers = otherServers,
                         )
                     }

@@ -1,0 +1,27 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The sign-in page offers local libraries only at the first start, not when opened from Settings
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+steps:
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - see: No server?
+    check: at the first start, the page offers a local library instead
+  - sign in: ${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - settings page: Accounts & libraries
+  - tap: /^Add$/
+  - see: [/^(Komga account|Another Komga server)$/, Local library]
+    check: the Add menu has both
+  - tap: /^(Komga account|Another Komga server)$/
+  - see: Sign in to Komga
+  - picture: from-settings
+  - do not see: No server?
+    check: opened from Settings, the page is about Komga only
+  - back
+  - see: Accounts & libraries
+    check: Back returns to where it was opened from
+afterwards:
+  - run: parts/signed-in.yaml

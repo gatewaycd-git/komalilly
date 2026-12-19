@@ -17,6 +17,10 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The automatic build makes the CBR library itself** (`.gitea/ci/build-rar.sh`), from the sources in the repository, and
   keeps it until they change. The other native libraries still come ready-made. The tests with CBR books run there now, too;
   without the library they were left out.
+- **The sign-in page offers local libraries only at the first start** (`LoginScreen`, device test
+  `sign-in-from-settings`). Opened from inside the app (Add in Accounts & libraries, Sign in again, signed out there) it
+  is about Komga only: the Add menu already offers a local library, and the strip under the form made it look like the
+  Komga choice could be a folder (the user).
 - **A refused secure connection says why, in a few words** (`CertificateChecks`, `readServerCertificate`,
   `ErrorKind.CERTIFICATE`; tests `CertificateProblemTest`, `CertificateServersTest` with real HTTPS servers made for the
   test, on the device `certificate-errors`). "The server's certificate expired on 2026-03-14", "…is for nas.example, not
