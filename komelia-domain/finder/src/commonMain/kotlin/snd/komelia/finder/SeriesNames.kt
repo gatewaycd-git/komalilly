@@ -41,7 +41,7 @@ object SeriesNames {
     private val trailingNumber = Regex("""\s+(?:0\d{3}|\d{1,3})$""")
     private val trailingFourDigits = Regex("""^(.+?)\s+([1-9]\d{3})$""")
     private val editions = Regex(
-        // fork (19 Dec, Cornflower's "… - The Collected Edition"): with "The" before it, which was left behind
+        // fork (19 Dec, a real folder named "… - The Collected Edition"): with "The" before it, which was left behind
         """(?i)\s*[-:]?\s*\b(?:the\s+)?(?:tpb|hc|gn|omnibus|compendium|deluxe(?:\s+edition)?|master\s+edition""" +
             """|complete(?:\s+edition)?|collected(?:\s+edition)?)\s*$"""
     )
