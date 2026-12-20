@@ -185,4 +185,19 @@ class ProgressMarkProgressionActionTest {
             save(media(MediaProfile.EPUB, 3, epub), at("c1.xhtml", progression = (last + 1f) / 2))
         }
     }
+
+    @Test
+    fun anEpubOnlyInTheKomgaCopyKeepsTheReadersOwnPoint() {
+        // 20 Dec: no positions without a download; it failed at every change ("Epub extension not found")
+        val point = R2Locator(
+            href = "c1.xhtml",
+            type = "application/xhtml+xml",
+            locations = R2Location(progression = 0.5f, totalProgression = 0.4f),
+        )
+        val saved = save(media(MediaProfile.EPUB, 100), point).progress.single()
+
+        assertEquals(point, saved.locator)
+        assertEquals(40, saved.page)
+        assertFalse(saved.completed)
+    }
 }

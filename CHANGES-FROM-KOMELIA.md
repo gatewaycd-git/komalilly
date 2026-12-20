@@ -5,6 +5,12 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **An EPUB read online keeps its reading place on the device, downloaded or not** (`ProgressMarkAction.kt`,
+  `ProgressMarkProgressionAction.kt`; tests `ProgressMarkActionTest`, `ProgressMarkProgressionActionTest`). The
+  device's own copy of a reading place (for reading offline later) failed at every page turn for an EPUB that isn't
+  downloaded: only a download brings the book's list of positions. A comic EPUB now keeps its page, a text EPUB the
+  reader's own point; to Komga a comic EPUB's place goes as a page only, so nothing less than before is sent. Found by
+  the Windows installer's once-over (20 Dec).
 - **Awkward file names in local libraries** (`LocalLibraryScanner.kt`, `UnreadableBook.kt`, `UnreadableBookScreen.kt`,
   `ReaderPageError.kt`, `FileNameEncoding.kt`; tests `AwkwardNamesTest` on Windows and on Linux in Docker
   (`packaging/test-linux.sh`, as an ordinary user), `PageErrorKindTest`, screen driver test `awkward-names`). Names

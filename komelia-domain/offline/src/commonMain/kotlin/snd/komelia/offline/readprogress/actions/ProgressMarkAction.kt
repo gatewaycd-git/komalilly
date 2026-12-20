@@ -34,10 +34,9 @@ class ProgressMarkAction(
             val locator =
                 if (media.mediaProfile == MediaProfile.EPUB) {
                     require(media.epubDivinaCompatible) { "epub book is not Divina compatible" }
-
-                    val extension = media.extension
-                    check(extension is MediaExtensionEpub)
-                    extension.positions[page - 1]
+                    // fork (20 Dec): a book only in the Komga copy has no positions (a download brings them): its page
+                    // is kept without one, which is all that goes to Komga for such a book. It failed at every page.
+                    (media.extension as? MediaExtensionEpub)?.positions?.getOrNull(page - 1)
                 } else {
                     null
                 }

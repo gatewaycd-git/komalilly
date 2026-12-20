@@ -80,8 +80,10 @@ class ProgressMarkProgressionAction(
         media: OfflineMedia,
         newProgression: R2Progression,
     ): OfflineReadProgress {
-        val extension = media.extension
-        check(extension is MediaExtensionEpub) { "Epub extension not found" }
+        // fork (20 Dec): a book only in the Komga copy has no positions (a download brings them): the reading point
+        // is kept as the reader gave it, the one Komga took. It failed at every change.
+        val extension = media.extension as? MediaExtensionEpub
+            ?: return unmatchedEpubProgress(bookId, userId, media, newProgression)
         val matchedPosition = matchPosition(extension, newProgression.locator)
 
         val totalProgression = matchedPosition.locations?.totalProgression
@@ -101,6 +103,26 @@ class ProgressMarkProgressionAction(
                 // don't trust the provided total progression, the one from Kobo can be wrong
                 locations = newProgression.locator.locations?.copy(totalProgression = totalProgression),
             ),
+        )
+    }
+
+    /** An EPUB with no positions known here: the reader's own point and total progress. */
+    private fun unmatchedEpubProgress(
+        bookId: KomgaBookId,
+        userId: KomgaUserId,
+        media: OfflineMedia,
+        newProgression: R2Progression,
+    ): OfflineReadProgress {
+        val totalProgression = newProgression.locator.locations?.totalProgression
+        return OfflineReadProgress(
+            bookId = bookId,
+            userId = userId,
+            page = totalProgression?.let { (media.pageCount * it).roundToInt() } ?: 0,
+            completed = totalProgression?.let { it >= 0.99F } ?: false,
+            readDate = newProgression.modified,
+            deviceId = newProgression.device.id,
+            deviceName = newProgression.device.name,
+            locator = newProgression.locator,
         )
     }
 
