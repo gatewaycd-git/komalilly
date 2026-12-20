@@ -130,14 +130,16 @@ jobs:
         run: >-
           ./gradlew --no-configuration-cache
           :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-domain:finder:jvmTest :komelia-ui:jvmTest
-          :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest
+          :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest :komelia-app:desktopApp:test
 
       - name: Keep the test reports when a test fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: "**/build/reports/tests/jvmTest"
+          path: |
+            **/build/reports/tests/jvmTest
+            **/build/reports/tests/test
           retention-days: 14
 
       # Compiled only: running or packaging it needs native libraries the CI image doesn't have.

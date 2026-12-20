@@ -85,6 +85,11 @@ compose.desktop {
                 menu = true
                 upgradeUuid = "8F6C2A1E-3B7D-4E59-9A0C-5D1B7E2F4C83" // fork: own installer identity, so it never replaces upstream Komelia
                 iconFile.set(project.file("src/main/resources/ic_launcher.ico"))
+                // fork (20 Dec, owner's choice): comics and EPUBs open in Komalilly from the file manager; not PDF.
+                // Windows keeps a default app the user chose; Komalilly is added to "Open with"
+                fileAssociation("application/vnd.comicbook+zip", "cbz", "Comic book (CBZ)")
+                fileAssociation("application/vnd.comicbook-rar", "cbr", "Comic book (CBR)")
+                fileAssociation("application/epub+zip", "epub", "EPUB book")
             }
 
             linux {

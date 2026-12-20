@@ -31,7 +31,7 @@ tree="$work/tree"
 mkdir -p "$tree/opt" "$tree/usr/bin"
 cp -r "$app" "$tree/opt/komalilly"
 ln -s ../../opt/komalilly/bin/Komalilly "$tree/usr/bin/komalilly"
-sed "s|^Exec=.*|Exec=/opt/komalilly/bin/Komalilly|" "$here/komalilly.desktop" > "$work/$id.desktop"
+sed "s|^Exec=.*|Exec=/opt/komalilly/bin/Komalilly %F|" "$here/komalilly.desktop" > "$work/$id.desktop"
 install -Dm644 "$work/$id.desktop" -t "$tree/usr/share/applications"
 install -Dm644 "$icon" "$tree/usr/share/icons/hicolor/512x512/apps/$id.png"
 install -Dm644 "$work/$id.metainfo.xml" -t "$tree/usr/share/metainfo"
@@ -103,7 +103,8 @@ Komalilly $version for Linux (x86_64)
 
 Start it with bin/Komalilly in this folder; it can live anywhere and needs no installing.
 For a menu entry: copy $id.desktop to ~/.local/share/applications/, change its Exec= line to
-the full path of bin/Komalilly, and copy $id.png to ~/.local/share/icons/hicolor/512x512/apps/.
+the full path of bin/Komalilly followed by %F (so comics and EPUBs open in it from the file manager),
+and copy $id.png to ~/.local/share/icons/hicolor/512x512/apps/.
 To remove it, delete this folder (and those two files if you made the menu entry).
 
 The system needs glibc 2.36 or newer and the OpenGL library libGL (any desktop has it; if not: Debian and
@@ -116,7 +117,7 @@ tar -C "$work" --owner=0 --group=0 -czf "$out/Komalilly-$version-linux-x86_64.ta
 flat="$out/flatpak"
 rm -rf "$flat" && mkdir "$flat" && cp -r "$app" "$flat/Komalilly"
 cp "$here/$id.yml" "$work/$id.metainfo.xml" "$flat/" && cp "$icon" "$flat/$id.png"
-sed "s|^Exec=.*|Exec=komalilly|" "$here/komalilly.desktop" > "$flat/$id.desktop"
+sed "s|^Exec=.*|Exec=komalilly %F|" "$here/komalilly.desktop" > "$flat/$id.desktop"
 printf '#!/bin/sh\nexec /app/Komalilly/bin/Komalilly "$@"\n' > "$flat/komalilly.sh"
 chmod +x "$flat/komalilly.sh"
 ls -la "$out"

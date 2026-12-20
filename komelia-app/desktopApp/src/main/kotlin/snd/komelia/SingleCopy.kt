@@ -1,0 +1,149 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.channels.FileChannel
+import java.nio.channels.FileLock
+import java.nio.channels.OverlappingFileLockException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption.CREATE
+import java.nio.file.StandardOpenOption.WRITE
+import java.nio.file.attribute.PosixFilePermissions
+import java.security.SecureRandom
+import kotlin.concurrent.thread
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
+
+private val logger = KotlinLogging.logger { }
+
+/**
+ * fork (20 Dec): one copy of the app at a time on a computer, as two on the same databases would get in each other's
+ * way (integration-test review item 5). The copy that runs holds a lock for as long as it does; a later start (a book
+ * double-clicked in the file manager, or the app's icon) hands what it was started for to that copy, and ends.
+ * The hand-over goes through a port on this computer only, with a secret the running copy wrote to a file of the
+ * user's own.
+ */
+internal class SingleCopy(folder: Path) {
+    private val lockFile = folder.resolve("running.lock")
+    private val addressFile = folder.resolve("running.txt")
+    private var lock: FileLock? = null
+
+    /** What a later start asks of the running copy. */
+    sealed interface Ask {
+        data object ShowMainWindow : Ask
+        data class OpenBooks(val paths: List<String>) : Ask
+    }
+
+    /** True when this is the copy that runs; false when another one already does. */
+    fun takeTheLead(): Boolean {
+        Files.createDirectories(lockFile.parent)
+        val channel = FileChannel.open(lockFile, CREATE, WRITE)
+        val taken = try {
+            channel.tryLock()
+        } catch (_: OverlappingFileLockException) {
+            null
+        }
+        if (taken == null) {
+            channel.close()
+            return false
+        }
+        lock = taken
+        return true
+    }
+
+    /**
+     * Hands [ask] to the copy that runs. False when it doesn't answer: it may still be starting, so it is tried for a
+     * while first.
+     */
+    fun handOver(ask: Ask): Boolean {
+        repeat(HAND_OVER_TRIES) { attempt ->
+            try {
+                val (port, secret) = addressFile.readText().trim().split(' ', limit = 2)
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), port.toInt()), TIMEOUT_MS)
+                    socket.soTimeout = TIMEOUT_MS
+                    val words = when (ask) {
+                        Ask.ShowMainWindow -> listOf(secret, SHOW)
+                        is Ask.OpenBooks -> listOf(secret, OPEN) + ask.paths
+                    }
+                    socket.getOutputStream().write((words.joinToString("\n") + "\n\n").toByteArray(Charsets.UTF_8))
+                    socket.getOutputStream().flush()
+                    val answer = socket.getInputStream().bufferedReader(Charsets.UTF_8).readLine()
+                    if (answer == TAKEN) return true
+                }
+            } catch (e: IOException) {
+                logger.info { "The running copy didn't answer yet (${attempt + 1}): ${e.message}" }
+            } catch (e: RuntimeException) {
+                // a half-written or old address file: it is written again once that copy listens
+                logger.info { "No address of the running copy yet (${attempt + 1}): ${e.message}" }
+            }
+            Thread.sleep(HAND_OVER_PAUSE_MS)
+        }
+        return false
+    }
+
+    /** Only for the copy that runs: takes what later starts ask, for as long as the app runs. */
+    fun listen(onAsk: (Ask) -> Unit) {
+        val server = ServerSocket(0, BACKLOG, InetAddress.getLoopbackAddress())
+        val secret = ByteArray(SECRET_BYTES).also { SecureRandom().nextBytes(it) }
+            .joinToString("") { "%02x".format(it) }
+        writeOwnFile(addressFile, "${server.localPort} $secret")
+        thread(name = "Hand-over from later starts", isDaemon = true) {
+            while (true) {
+                try {
+                    server.accept().use { socket -> answer(socket, secret, onAsk) }
+                } catch (e: IOException) {
+                    logger.warn(e) { "A later start's hand-over failed" }
+                } catch (e: RuntimeException) {
+                    logger.warn(e) { "A later start's hand-over failed" }
+                }
+            }
+        }
+    }
+
+    private fun answer(socket: Socket, secret: String, onAsk: (Ask) -> Unit) {
+        socket.soTimeout = TIMEOUT_MS
+        val lines = socket.getInputStream().bufferedReader(Charsets.UTF_8).lineSequence()
+            .takeWhile { it.isNotEmpty() }.take(MOST_LINES).toList()
+        // anything else on this computer that finds the port gets nothing without the secret
+        if (lines.firstOrNull() != secret) return
+        val ask = when (lines.getOrNull(1)) {
+            SHOW -> Ask.ShowMainWindow
+            OPEN -> Ask.OpenBooks(lines.drop(2))
+            else -> return
+        }
+        onAsk(ask)
+        socket.getOutputStream().write("$TAKEN\n".toByteArray(Charsets.UTF_8))
+        socket.getOutputStream().flush()
+    }
+
+    /** Readable by the user only, where the system allows saying so. */
+    private fun writeOwnFile(file: Path, text: String) {
+        Files.deleteIfExists(file)
+        try {
+            Files.createFile(file, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
+        } catch (_: UnsupportedOperationException) {
+            // Windows: a file in the user's own AppData is the user's already
+            Files.createFile(file)
+        }
+        file.writeText(text)
+    }
+
+    private companion object {
+        const val SHOW = "show"
+        const val OPEN = "open"
+        const val TAKEN = "taken"
+        const val TIMEOUT_MS = 3_000
+        const val HAND_OVER_TRIES = 20
+        const val HAND_OVER_PAUSE_MS = 500L
+        const val BACKLOG = 8
+        const val SECRET_BYTES = 24
+        const val MOST_LINES = 200
+    }
+}

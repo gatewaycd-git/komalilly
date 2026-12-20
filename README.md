@@ -17,7 +17,8 @@ server at all. It runs on Android; desktop (Windows, Linux) and web builds are i
   sends reading progress back when the server is reachable again.
 - **Local libraries:** pick a folder on the device and its series and books show up next to Komga's, read in place,
   never copied, moved or deleted.
-- **Open with:** open a CBZ, CBR, PDF or EPUB from another app, such as Files, and go back to it when you are done
+- **Open with:** open a CBZ, CBR, PDF or EPUB from another app, such as Files, and go back to it when you are done;
+  on a computer, double-click a CBZ, CBR or EPUB and it opens in a window of its own
   (Android).
 - **Your look:** light, dark and black themes, palettes, typefaces, cover sizes and badges.
 

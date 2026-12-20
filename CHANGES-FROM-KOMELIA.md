@@ -5,6 +5,17 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **"Open with" on the computer: a CBZ, CBR or EPUB opens in a window of its own; one copy of the app runs**
+  (`main.kt`, `BookWindowContent.kt`, `SingleCopy.kt`, `DesktopIncomingFiles.kt`, `DesktopAppModule.kt`,
+  `build.gradle.kts` file associations, `packaging/linux/komalilly.desktop` and `package.sh`; tests
+  `DesktopIncomingFilesTest`, `SingleCopyTest`, now in CI with the desktop app's other tests; `work/openwith-check.py`
+  on Windows). Double-clicked in the file manager (or "Open with"), a book opens in its own window, only that book,
+  as on Android: its place is kept, the file is only read, and it is in no library. The main window stays as it was;
+  started for a book, the app shows only the book's window and ends with it. The .msi and the Linux packages register
+  CBZ, CBR and EPUB (not PDF, the owner's choice; a default app the user chose stays). A second start hands its book
+  to the copy that runs (a start without one brings the main window forward), so two copies never share the
+  databases; one that doesn't answer is said plainly. The hand-over comes before the log is set up, which a later
+  start would otherwise have emptied.
 - **Turning the device doesn't tell the reading mode again; the damaged-data page's status bar is readable**
   (`ReaderContent.kt`, `ReaderState.kt`, `DamagedDataView.kt`; screen driver tests `turned-device`, `damaged-data`).
   The short message with the reading mode ("Paged, left to right") showed as a book opened and again at every turn of

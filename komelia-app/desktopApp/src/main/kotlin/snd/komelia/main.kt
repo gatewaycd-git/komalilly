@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -82,7 +83,10 @@ import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.windowBorder
 import java.awt.Dimension
 import java.awt.event.WindowEvent
+import java.util.concurrent.atomic.AtomicInteger
+import javax.swing.JOptionPane
 import kotlin.system.exitProcess
+import kotlinx.coroutines.flow.update
 
 
 private val logger = KotlinLogging.logger("snd.komelia.main")
@@ -97,6 +101,16 @@ private val windowState = AwtWindowState(appWindow.filterNotNull())
 private val initScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 private val keyEvents = MutableSharedFlow<KeyEvent>(extraBufferCapacity = Int.MAX_VALUE)
 
+/** fork (20 Dec): a book opened from the file manager, shown in a window of its own. */
+private class BookWindow(val path: String) {
+    val id = nextBookWindow.incrementAndGet()
+}
+
+private val nextBookWindow = AtomicInteger()
+private val bookWindows = MutableStateFlow<List<BookWindow>>(emptyList())
+private val mainWindowShown = MutableStateFlow(true)
+private val mainWindowToFront = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
 
 /** fork: the faults no code caught, for Settings > Advanced > Problems. */
 internal val faults = FaultLog(
@@ -105,14 +119,21 @@ internal val faults = FaultLog(
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
-fun main() {
+fun main(args: Array<String>) {
+    // fork (19 Dec): with a language setting that isn't UTF-8, names like "Café" can't be read: started again
+    // with one that is, or said in the Problems list
+    val notUtf8 = if (DesktopPlatform.Current == Linux) FileNameEncoding.startAgainIfNeeded() else null
+
+    // fork (20 Dec): books the file manager asked to have opened ("Open with", a double click), each in its own
+    // window; a copy already running takes them, and a start without any brings its main window forward. Before
+    // the log is set up, which starts its file afresh: a later start leaves the running copy's log alone
+    openBooksOrHandOver(args)
+
     configureLogging()
     FileKit.init(appId = "komalilly")
+    notUtf8?.let { faults.add(it, Fault.Outcome.WENT_ON) }
 
     if (DesktopPlatform.Current == Linux) {
-        // fork (19 Dec): with a language setting that isn't UTF-8, names like "Café" can't be read: started again
-        // with one that is, or said in the Problems list
-        FileNameEncoding.startAgainIfNeeded()?.let { faults.add(it, Fault.Outcome.WENT_ON) }
         // fork: the bundled glib2 and libstdc++ go first when they are newer than the system's
         VipsSharedLibraries.loadNewerThanTheSystems()
         // try to load system glib2 and gtk libraries by loading webkit2gtk first
@@ -171,11 +192,7 @@ fun main() {
                 },
             ) {
 
-                MainAppContent(
-                    windowState = windowState,
-                    dependencies = dependencies.collectAsState().value,
-                    onCloseRequest = { shouldRestart = false }
-                )
+                AppWindows(dependencies.collectAsState().value)
             }
         }
 
@@ -198,6 +215,30 @@ fun main() {
     exitProcess(0)
 }
 
+/** fork (20 Dec): the main window and the books' windows; the app ends with the last of them. */
+@Composable
+private fun ApplicationScope.AppWindows(loaded: DependencyContainer?) {
+    val shown by mainWindowShown.collectAsState()
+    val openBooks by bookWindows.collectAsState()
+    val end = {
+        shouldRestart = false
+        exitApplication()
+    }
+    LaunchedEffect(shown, openBooks.isEmpty()) { if (!shown && openBooks.isEmpty()) end() }
+    if (shown) {
+        MainAppContent(
+            windowState = windowState,
+            dependencies = loaded,
+            onCloseRequest = { if (bookWindows.value.isEmpty()) end() else mainWindowShown.value = false }
+        )
+    }
+    for (book in openBooks) {
+        key(book.id) {
+            BookWindowContent(book.path, loaded, onClose = { bookWindows.update { it - book } })
+        }
+    }
+}
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ApplicationScope.MainAppContent(
@@ -210,10 +251,7 @@ private fun ApplicationScope.MainAppContent(
 
     Window(
         title = "Komalilly",
-        onCloseRequest = {
-            onCloseRequest()
-            exitApplication()
-        },
+        onCloseRequest = onCloseRequest,
         state = windowState,
         icon = BitmapPainter(useResource("ic_launcher.png", ::loadImageBitmap)),
         decoration = if (undecorated) Undecorated() else SystemDefault,
@@ -226,6 +264,14 @@ private fun ApplicationScope.MainAppContent(
             false
         }
     ) {
+        // fork (20 Dec): a later start of the app brings this window forward
+        LaunchedEffect(Unit) {
+            mainWindowToFront.collect {
+                windowState.isMinimized = false
+                window.toFront()
+                window.requestFocus()
+            }
+        }
         LaunchedEffect(Unit) {
             window.minimumSize = Dimension(800, 540)
             appWindow.value = window
@@ -407,4 +453,56 @@ private fun configureLogging() {
     fileAppender.start()
 
     rootLogger.addAppender(fileAppender)
+}
+
+/** fork (20 Dec): [args] are the books to open; ends here when the app runs already and took them. */
+private fun openBooksOrHandOver(args: Array<String>) {
+    val books = args.filter { it.isNotBlank() && !it.startsWith("-") }
+    if (!leadOrHandOver(books)) exitProcess(0)
+    bookWindows.value = books.map(::BookWindow)
+    mainWindowShown.value = books.isEmpty()
+}
+
+/**
+ * fork (20 Dec): true when this is the copy of the app that runs; false when one already did and took [books] (or was
+ * asked to bring its window forward), so this one ends. A running copy that doesn't answer is said plainly.
+ */
+private fun leadOrHandOver(books: List<String>): Boolean {
+    val single = SingleCopy(AppDirectories.databaseDirectory)
+    val isLead = try {
+        single.takeTheLead()
+    } catch (e: Exception) {
+        // without the lock, this copy runs as it did before there was one
+        logger.warn(e) { "Couldn't tell whether the app runs already" }
+        return true
+    }
+    if (isLead) {
+        try {
+            single.listen { ask ->
+                when (ask) {
+                    SingleCopy.Ask.ShowMainWindow -> {
+                        mainWindowShown.value = true
+                        mainWindowToFront.tryEmit(Unit)
+                    }
+
+                    is SingleCopy.Ask.OpenBooks -> bookWindows.update { it + ask.paths.map(::BookWindow) }
+                }
+            }
+        } catch (e: Exception) {
+            // later starts can't hand over then, and say so; this one runs as ever
+            logger.warn(e) { "Later starts can't hand their books to this one" }
+            faults.add(e, Fault.Outcome.WENT_ON)
+        }
+        return true
+    }
+    val ask = if (books.isEmpty()) SingleCopy.Ask.ShowMainWindow else SingleCopy.Ask.OpenBooks(books)
+    if (single.handOver(ask)) return false
+    JOptionPane.showMessageDialog(
+        null,
+        "Komalilly is running already, but it doesn't answer.\n" +
+            "Close it, or end it in the Task Manager (on Linux: the System Monitor), and start Komalilly again.",
+        "Komalilly",
+        JOptionPane.WARNING_MESSAGE,
+    )
+    exitProcess(1)
 }
