@@ -5,6 +5,7 @@ import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileSystemException
 import java.nio.file.Files
@@ -48,7 +49,14 @@ actual class LocalFolderAccess actual constructor() {
     actual fun writeFile(folderKey: String, name: String, bytes: ByteArray) {
         val target = File(folderKey, name)
         val temp = File(folderKey, "$name.tmp")
-        temp.writeBytes(bytes)
+        // fork (19 Dec): a disk that fills up halfway leaves a part of it: removed, so nothing half-written stays
+        // beside the books (the file it was to replace is untouched)
+        try {
+            temp.writeBytes(bytes)
+        } catch (e: IOException) {
+            temp.delete()
+            throw e
+        }
         // Windows refuses to replace a file someone has open for that moment (the app reading it, a virus scan, the
         // search indexer): try again for a little while before giving up, and leave no half-written copy behind
         var tries = 0

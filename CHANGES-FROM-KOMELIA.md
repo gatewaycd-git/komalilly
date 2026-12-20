@@ -5,6 +5,16 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A full disk is said as such, leaves no half-written files, and the app writes again once there is room**
+  (`ErrorKind.kt`, `PlainErrors.kt`, `LocalFolderAccess` on Android and desktop, `SturdyDataSource.kt`,
+  `KomeliaDatabase.kt`; tests `DiskFullTest`, run by `packaging/test-small-disk.sh` in Docker on a 16 MB RAM disk,
+  and `SturdyConnectionTest`). A download that filled the device was said as "can't reach the server", and the
+  database's own "disk is full" as an unknown error; now both say the device's storage is full. A details file
+  written beside the books on a full disk no longer leaves a half-written copy behind. And after SQLite's "disk is
+  full" the app's database refused every write, even after room was made, until the app was started again: SQLite
+  ends the transaction itself on that error, sqlite-jdbc didn't notice and from then on wrote each statement outside
+  a transaction (so a retried write broke the table's unique key). Its connections now begin the next transaction
+  themselves.
 - **Reading progress goes up in the right order even when the device's clock is wrong** (`ServerClocks.kt`,
   `SyncReadProgressAction.kt`; tests `ServerClocksTest`, and three in `LiveKomgaTest` against a real Komga). Progress
   read offline was compared with Komga's by the device's own time: a phone a few hours ahead overwrote progress made

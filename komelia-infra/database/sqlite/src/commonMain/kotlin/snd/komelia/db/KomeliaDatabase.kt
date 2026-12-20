@@ -38,7 +38,10 @@ class KomeliaDatabase(private val databaseDir: String) {
         }
         val datasource = HikariDataSource(
             HikariConfig().apply {
-                dataSource = SQLiteDataSource(config).apply { url = "jdbc:sqlite:${databaseDir}/opened-files.sqlite" }
+                // fork (19 Dec): Sturdy*: writes go on working after a full disk (see SturdyDataSource)
+                dataSource = SturdyDataSource(
+                    SQLiteDataSource(config).apply { url = "jdbc:sqlite:${databaseDir}/opened-files.sqlite" }
+                )
                 poolName = "DB opened files pool"
                 maximumPoolSize = 1
             }
@@ -57,7 +60,7 @@ class KomeliaDatabase(private val databaseDir: String) {
         appConfig.newConnectionConfig()
         val appDatasource = HikariDataSource(
             HikariConfig().apply {
-                dataSource = SQLiteDataSource(appConfig).apply { url = appUrl }
+                dataSource = SturdyDataSource(SQLiteDataSource(appConfig).apply { url = appUrl })
                 poolName = "DB app pool"
                 maximumPoolSize = 1
             }
@@ -72,8 +75,7 @@ class KomeliaDatabase(private val databaseDir: String) {
         }
         val offlineWriteDatasource = HikariDataSource(
             HikariConfig().apply {
-                dataSource = SQLiteDataSource(offlineWriteConfig)
-                    .apply { url = offlineUrl }
+                dataSource = SturdyDataSource(SQLiteDataSource(offlineWriteConfig).apply { url = offlineUrl })
                 poolName = "DB offline pool"
                 maximumPoolSize = 1
                 leakDetectionThreshold = HELD_TOO_LONG

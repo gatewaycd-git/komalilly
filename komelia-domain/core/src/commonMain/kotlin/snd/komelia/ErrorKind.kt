@@ -35,12 +35,17 @@ enum class ErrorKind {
     UNREADABLE_ANSWER,
     BAD_ADDRESS,
 
+    /** fork (19 Dec): this device's storage is full (a download, the app's database, a file beside the books). */
+    DEVICE_FULL,
+
     /** One of the app's own errors, whose message is written to be read. */
     OWN_WORDS,
     UNKNOWN,
 }
 
 fun errorKind(e: Throwable): ErrorKind = when {
+    // fork (19 Dec): before "no answer", which took a download's full disk (an IOException) for the network
+    isDeviceFull(e) -> ErrorKind.DEVICE_FULL
     isOutOfMemory(e) -> ErrorKind.SERVER_OUT_OF_MEMORY
     // before "no answer": the platforms' certificate errors are network errors too
     isCertificateFailure(e) -> ErrorKind.CERTIFICATE
@@ -52,6 +57,21 @@ fun errorKind(e: Throwable): ErrorKind = when {
     e.message.isNullOrBlank() || e::class.simpleName in TECHNICAL -> ErrorKind.UNKNOWN
     else -> ErrorKind.OWN_WORDS
 }
+
+/**
+ * fork (19 Dec): this device's storage is full, in the words each system says it with: Linux and Android ("No space
+ * left on device", ENOSPC), Windows ("There is not enough space on the disk") and SQLite ("database or disk is full").
+ */
+fun isDeviceFull(e: Throwable): Boolean =
+    generateSequence(e) { it.cause }.take(MAX_CAUSES).any { cause ->
+        val words = cause.message ?: return@any false
+        DEVICE_FULL.any { it in words }
+    }
+
+private val DEVICE_FULL = listOf(
+    "No space left on device", "ENOSPC", "not enough space on the disk", "database or disk is full", "SQLITE_FULL",
+)
+private const val MAX_CAUSES = 10
 
 /** Komga passes Java's own words on in its answer. */
 private fun isOutOfMemory(e: Throwable): Boolean {

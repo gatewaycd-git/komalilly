@@ -2029,6 +2029,7 @@
     <string name="error_out_of_memory_on">%1$s ran out of memory making this. Try again. If it keeps happening, Komga needs more Java memory. That's changed on the %1$s server (%2$s), not in this app: set JAVA_TOOL_OPTIONS=-Xmx2g there and restart Komga.</string>
     <string name="error_not_allowed">Your account on this server isn't allowed to do that.</string>
     <string name="error_not_found">This isn't on the server any more.</string>
+    <string name="error_device_full">This device is full. Make some room (delete downloads or other files), then try again.</string>
     <string name="error_too_large">The server refused this because it's too large.</string>
     <string name="error_too_many_requests">The server is being asked too much at once. Wait a moment and try again.</string>
     <string name="error_refused">The server didn't accept this.</string>

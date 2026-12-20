@@ -14,6 +14,7 @@ import io.github.vinceglb.filekit.context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 
 /**
  * Picked folders are tree URIs (content://…/tree/<id>); everything inside is addressed as a document of that tree
@@ -88,7 +89,13 @@ actual class LocalFolderAccess actual constructor() {
         if (!isContent(folderKey)) {
             val target = File(folderKey, name)
             val temp = File(folderKey, "$name.tmp")
-            temp.writeBytes(bytes)
+            // fork (19 Dec): a disk that fills up halfway leaves a part of it: removed, nothing half-written stays
+            try {
+                temp.writeBytes(bytes)
+            } catch (e: IOException) {
+                temp.delete()
+                throw e
+            }
             if (!temp.renameTo(target)) {
                 target.delete()
                 check(temp.renameTo(target)) { "Can't replace $target" }
@@ -102,7 +109,13 @@ actual class LocalFolderAccess actual constructor() {
         // a neutral type, so the provider doesn't add an extension to the name
         val temp = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", tempName)
             ?: error("Can't create $tempName")
-        checkNotNull(resolver.openOutputStream(temp, "wt")) { "Can't write $tempName" }.use { it.write(bytes) }
+        try {
+            checkNotNull(resolver.openOutputStream(temp, "wt")) { "Can't write $tempName" }.use { it.write(bytes) }
+        } catch (e: IOException) {
+            // fork (19 Dec): as above, for a folder picked in Android's picker
+            runCatching { DocumentsContract.deleteDocument(resolver, temp) }
+            throw e
+        }
         children.filter { it.name == name }.forEach { delete(it) }
         checkNotNull(DocumentsContract.renameDocument(resolver, temp, name)) { "Can't rename $tempName" }
     }
