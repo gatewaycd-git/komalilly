@@ -114,14 +114,9 @@ fun pageErrorKind(
     isLocalLibrary: Boolean = false,
     noLeave: Boolean = false,
 ): PageErrorKind {
+    val noLeaveKind = if (isLocalLibrary) noLeaveKind(error, noLeave) else null
+    if (noLeaveKind != null) return noLeaveKind
     val causes = generateSequence(error) { it.cause }.take(10)
-    if (isLocalLibrary && (noLeave || causes.any { it::class.simpleName == "SecurityException" })) {
-        return PageErrorKind.FOLDER_NO_LEAVE
-    }
-    val shutOut = causes.any {
-        it::class.simpleName == "AccessDeniedException" || it.message?.contains("Permission denied", true) == true
-    }
-    if (isLocalLibrary && shutOut) return PageErrorKind.FILE_NO_LEAVE
     if (causes.any { it is UnsupportedPictureException }) return PageErrorKind.UNSUPPORTED
     if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {
@@ -136,6 +131,16 @@ fun pageErrorKind(
     if (isLocalCopy == true) return PageErrorKind.LOCAL_FILE
     if (error is IOException) return PageErrorKind.NETWORK
     return PageErrorKind.UNKNOWN
+}
+
+/** A local library's folder or file the system no longer lets the app read; null when that isn't it. */
+private fun noLeaveKind(error: Throwable, noLeave: Boolean): PageErrorKind? {
+    val causes = generateSequence(error) { it.cause }.take(10)
+    if (noLeave || causes.any { it::class.simpleName == "SecurityException" }) return PageErrorKind.FOLDER_NO_LEAVE
+    val shutOut = causes.any {
+        it::class.simpleName == "AccessDeniedException" || it.message?.contains("Permission denied", true) == true
+    }
+    return if (shutOut) PageErrorKind.FILE_NO_LEAVE else null
 }
 
 /**

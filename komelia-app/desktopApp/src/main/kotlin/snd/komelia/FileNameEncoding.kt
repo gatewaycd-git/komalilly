@@ -37,7 +37,8 @@ internal object FileNameEncoding {
             builder.environment()["LC_ALL"] = UTF8_LOCALE
             builder.environment()["LANG"] = UTF8_LOCALE
             builder.environment()[TRIED] = "1"
-            logger.info { "file names are in ${System.getProperty("sun.jnu.encoding")}: started again with $UTF8_LOCALE" }
+            val encoding = System.getProperty("sun.jnu.encoding")
+            logger.info { "file names are in $encoding: started again with $UTF8_LOCALE" }
             builder.start().waitFor()
         } catch (e: Exception) {
             // it couldn't be started again: this run goes on, and says what that means

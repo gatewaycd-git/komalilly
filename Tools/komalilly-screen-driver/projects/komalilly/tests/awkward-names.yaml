@@ -57,7 +57,7 @@ steps:
   - leave reader
   # a series whose folder name has both: an accent the Mac way and Japanese
   - open library: Awkward Names
-  - tap: /ワン$/    # the series "Café ワン", not the book "03 ワンピース"
+  - tap: /^Caf.* ワン$/    # the series "Café ワン", not the book "03 ワンピース"
   - read: 01 Inside
   - page is: / 8
     within: 20
