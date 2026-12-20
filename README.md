@@ -9,6 +9,10 @@ Komalilly is a reader for comics, manga and books. It connects to a [Komga](http
 read your library, downloads books to read offline, and can also read folders of files on the device itself, with no
 server at all. It runs on Android; desktop (Windows, Linux) and web builds are in the repository too.
 
+Most of the code Komalilly added to Komelia, with its tests and documents, was written with an AI coding assistant,
+directed and checked by the maintainer and tested on real devices. Nearly every commit since the fork names it as
+co-author.
+
 - **Read:** comics and manga page by page or as a continuous strip; EPUB books in two readers; PDF
   and folders of images.
 - **Komga:** Home shelves, Browse with filters and an A–Z strip, series and book pages, collections and read lists,
@@ -37,7 +41,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 
 | Version | What it brings | State |
 | --- | --- | --- |
-| **1.0** | The first release, on Google Play, F-Droid and here: everything listed above. | 1.0.637, being released |
+| **1.0** | The first release, on Google Play, F-Droid and here: everything listed above. | 1.0.638, being released |
 | **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
 | **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
 

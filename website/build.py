@@ -119,7 +119,7 @@ alt="Accounts and libraries on a phone: a Komga server and a folder on the devic
 name and colour.</figcaption></figure>
 <p class="small">The comics shown are in the public domain.</p>
 
-<div class="card note"><h2>Coming soon</h2><p>Komalilly's first version, 1.0.637, is on its way to Google Play and
+<div class="card note"><h2>Coming soon</h2><p>Komalilly's first version, 1.0.638, is on its way to Google Play and
 F-Droid, with downloads for Android, Windows and Linux. This page will say when it is out.</p></div>
 
 <div class="card"><h2>Free, and nothing collected</h2><p>No account, no ads, no tracking, no analytics. The app talks

@@ -2,6 +2,10 @@
 
 What is new in each version, the newest at the top.
 
+## 1.0.638 (20 December 2026)
+
+- The README says near the top that most of the code added to Komelia was written with an AI coding assistant.
+
 ## 1.0.637 (20 December 2026)
 
 - Settings › Advanced, and every entry in the fault log, showed the version as 0.20.0, Komelia's number, which was
