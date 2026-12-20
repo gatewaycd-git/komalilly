@@ -16,6 +16,8 @@ private val logger = KotlinLogging.logger { }
 internal object FileNameEncoding {
     private const val TRIED = "KOMALILLY_UTF8_TRIED"
     private const val UTF8_LOCALE = "C.UTF-8"
+    private const val NANOS_PER_SECOND = 1_000_000_000.0
+    private const val QUICK_END_SECONDS = 15
 
     private fun isUtf8(): Boolean {
         val encoding = System.getProperty("sun.jnu.encoding") ?: return true
@@ -32,23 +34,37 @@ internal object FileNameEncoding {
         if (System.getenv(TRIED) != null) return notUtf8()
         val command = ProcessHandle.current().info().command().orElse(null) ?: return notUtf8()
         val arguments = ProcessHandle.current().info().arguments().orElse(emptyArray())
+        val startedAt = System.nanoTime()
         val exitCode = try {
-            val builder = ProcessBuilder(listOf(command, *arguments)).inheritIO()
-            builder.environment()["LC_ALL"] = UTF8_LOCALE
-            builder.environment()["LANG"] = UTF8_LOCALE
-            builder.environment()[TRIED] = "1"
-            val encoding = System.getProperty("sun.jnu.encoding")
-            logger.info { "file names are in $encoding: started again with $UTF8_LOCALE" }
-            val again = builder.start()
-            // stopped from outside (a service manager, kill): the run started again stops with it, never left behind
-            Runtime.getRuntime().addShutdownHook(Thread { if (again.isAlive) again.destroy() })
-            again.waitFor()
+            runAgain(command, arguments)
         } catch (e: Exception) {
             // it couldn't be started again: this run goes on, and says what that means
             logger.warn(e) { "Couldn't start again with $UTF8_LOCALE" }
             return notUtf8()
         }
+        val seconds = (System.nanoTime() - startedAt) / NANOS_PER_SECOND
+        if (exitCode != 0 && seconds < QUICK_END_SECONDS) {
+            // it ended with an error at once, so it never really ran: this run goes on, and says what that means
+            logger.warn { "The run started again with $UTF8_LOCALE ended at once (exit code $exitCode): going on here" }
+            return notUtf8()
+        }
         exitProcess(exitCode)
+    }
+
+    private fun runAgain(command: String, arguments: Array<String>): Int {
+        val builder = ProcessBuilder(listOf(command, *arguments)).inheritIO()
+        builder.environment()["LC_ALL"] = UTF8_LOCALE
+        builder.environment()["LANG"] = UTF8_LOCALE
+        builder.environment()[TRIED] = "1"
+        // the packaged launcher marks its run with _JPACKAGE_LAUNCHER; started with the mark it acts as plain java
+        // and only prints how java is used (found 20 Dec in the real Linux package)
+        builder.environment().keys.removeAll { it.startsWith("_JPACKAGE") }
+        val encoding = System.getProperty("sun.jnu.encoding")
+        logger.info { "file names are in $encoding: started again with $UTF8_LOCALE" }
+        val again = builder.start()
+        // stopped from outside (a service manager, kill): the run started again stops with it, never left behind
+        Runtime.getRuntime().addShutdownHook(Thread { if (again.isAlive) again.destroy() })
+        return again.waitFor()
     }
 
     private fun notUtf8(): Throwable = IllegalStateException(
