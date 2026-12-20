@@ -63,4 +63,7 @@ afterwards:
     server: http://${host}
     user: ${KOMGA_USER}
     password: ${KOMGA_PASSWORD}
+  # the app is still signed in with a key just deleted: everything after this would find the server "not available".
+  # Cleared, as at this test's start, then signed in with the password (20 Dec, the release run)
+  - fresh start
   - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

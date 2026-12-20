@@ -11,6 +11,8 @@ steps:
     to: true
   - switch: AniList
     to: true
+  - switch: ComicVine    # off: a key left by find-details-books puts its matches first (the tablet, 20 Dec)
+    to: false
   - end app
   - start app    # it looks for new books as it starts
   - open series: Akira

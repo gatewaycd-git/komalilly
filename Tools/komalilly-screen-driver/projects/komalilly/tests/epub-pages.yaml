@@ -21,9 +21,11 @@ steps:
     check: the book is shown page by page
   - leave reader    # a Motorola is told of nothing more in the page after the change, until the book is opened again
   - read again
+  # a change in the page first: a book opened again in the web view isn't told to Android until something in it
+  # changes (the tablet, 20 Dec, as a Motorola before); the bar is wanted next anyway
+  - text controls
   - wait for: ~Novel 1, chapter 1
     within: 30
-  - text controls
   - tap: Open Table of Contents
     then: Chapter 3
   - tap: Chapter 3

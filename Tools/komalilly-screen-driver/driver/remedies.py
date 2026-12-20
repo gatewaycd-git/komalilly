@@ -32,8 +32,21 @@ KNOWN = [
 ]
 
 
+# Trouble the driver deals with itself on an emulator (it restarts one that is slow, gone or hangs, and does the test
+# again): said as such, so nobody steps in before it is clear that this failed too (owner, 20 Dec)
+ITSELF = [
+    (r'too slow to tell', 'nothing to do yet: the driver restarts the emulator itself and does the test again'),
+    (r'restarted during the test', 'nothing to do yet: the emulator was started again, the test is done again'),
+    (r'the device does not answer|TimeoutExpired', 'nothing to do yet: the driver gives the emulator a minute, then '
+                                                   'starts it again itself and does the test again'),
+]
+
+
 def remedy(check, advice):
     """What to do about a check that didn't pass, in a few words."""
+    if str(check.get('serial', '')).startswith('emulator-'):
+        itself = next((what for pattern, what in ITSELF if re.search(pattern, check['why'])), None)
+        if itself: return itself
     known = next((what for pattern, what in (*advice.items(), *KNOWN) if re.search(pattern, check['why'])), None)
     if known: return known
     if check['result'] == 'STUCK': return 'get past this step'

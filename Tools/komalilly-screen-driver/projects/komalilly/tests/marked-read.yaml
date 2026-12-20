@@ -5,6 +5,7 @@ steps:
   - open series: Beta
   - tap: Beta 03
     then: More
+  - as unread    # another test may have read it to its end, on a device whose app is never cleared
   - tap: More
     then: /^Mark as (read|unread)$/
   - picture: menu

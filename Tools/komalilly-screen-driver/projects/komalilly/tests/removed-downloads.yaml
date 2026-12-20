@@ -19,4 +19,9 @@ steps:
   - leave reader
 afterwards:
   - downloads folder: app storage    # first: books of other tests move there and back, and would be deleted with the folder
-  - shell: rm -rf /sdcard/KomalillyChanged/Kept
+  # the app moves them in the background: deleted only once it is done (20 Dec, Android 12: the two crossed, and the
+  # delete could have taken books half moved)
+  - shell: >-
+      for i in $(seq 1 60); do
+      [ "$(find /sdcard/KomalillyChanged/Kept -type f ! -name somebody-elses.txt 2>/dev/null | wc -l)" = 0 ] && break;
+      sleep 1; done; rm -rf /sdcard/KomalillyChanged/Kept

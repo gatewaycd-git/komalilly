@@ -66,4 +66,7 @@ steps:
   - bud does not say: ~can't be found
     check: nothing is missing
 afterwards:
+  # as the other library tests: left behind, its folder would lose its permission in folder-access and keep a mark there
+  - remove local library: Awkward Names
+  - shell: rm -rf ${folder}
   - run: parts/signed-in.yaml

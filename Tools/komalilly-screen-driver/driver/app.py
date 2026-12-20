@@ -185,6 +185,12 @@ def fresh_start(d, _):
     d.meant_to_run = False
     d.sh(f'pm clear {d.pkg}')
     d.start()
+    # a cleared app begins at its first page; until then the screen can still show the old one, or the app's own
+    # "Waiting for the server" while it starts (a Motorola, 20 Dec): what came before is not the first page
+    first = lambda s: d.first(s) or s.pkg in PICKERS
+    d.until(first, 30, 'the first page of a cleared app')
+    # a look taken while the app starts can still hold what came before (Android 12, 20 Dec): once it is still, again
+    if not first(d.still()): d.until(first, 30, 'the first page of a cleared app')
 
 
 @step('open page')

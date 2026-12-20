@@ -90,3 +90,12 @@ def tap_if_there(d, label):
     """Taps it when it is on the screen, and goes on either way: for what is only there sometimes (an old run's
     "Start over")."""
     if d.look().find('^' + re.escape(label) + '$'): d.tap('^' + re.escape(label) + '$')
+
+
+@step('as unread')
+def as_unread(d, _):
+    """On a book's page: marks it unread when it is read, so a test can begin from an unread book. A device whose app is
+    never cleared keeps what earlier tests read to its end (20 Dec, the TCL)."""
+    d.tap('^More$', expect='^Mark as (read|unread)$')
+    if d.look().find('^Mark as unread$'): d.tap('^Mark as unread$', expect=lambda s: not s.find('^Mark as unread$'))
+    else: d.back()

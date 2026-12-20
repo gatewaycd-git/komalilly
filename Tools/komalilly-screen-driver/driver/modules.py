@@ -25,7 +25,7 @@ import types
 from pathlib import Path
 
 from . import disk, steps
-from .droid import Stuck
+from .droid import Halted, Stuck
 from .home import HOME
 
 OWN = HOME / 'modules'    # the driver's own folder's, also when this code runs from a snapshot
@@ -285,6 +285,8 @@ def hook(file, module, what, *args):
     except Stuck as e:
         if what == 'leaves': return f'the module {file.stem} could not put back what it did: {e}'    # it is leaving anyway
         raise
+    except Halted:
+        raise    # the run told the device to stop (a core swap, --fast): not the module going wrong
     except Exception as e:
         print(f'    the module {file.stem} does none of its hooks from now on: its "{what}" went wrong: {tell_of(e)}')
         for name in HOOKS:
