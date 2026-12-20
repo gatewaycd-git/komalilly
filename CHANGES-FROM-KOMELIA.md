@@ -5,6 +5,15 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A sign-in page in front of the server is said as such** (`UnreadableAnswer.kt`, `ErrorKind.kt`,
+  `ServerHeartbeat.kt`, `ServerConnection.kt`, `LoginViewModel.kt`, `PlainErrors.kt`; tests `ErrorKindTest`,
+  `SignInPageInFrontLiveTest` against a real Komga behind Caddy (`work/komga-proxy`), screen driver test
+  `sign-in-page`). A sign-in service in front of Komga (Authelia, Authentik and the like) that answers with a 401 page
+  of its own was taken for Komga refusing the sign-in: "The username or password isn't right", or "Your sign-in ran
+  out", which signing in again could never mend. One that sends to its own sign-in page was "not a Komga server". Both
+  now say a sign-in page stands in front and the app can't sign in there; the server check counts it as a server out of
+  reach (the downloads read on), not as one that answers. Komga on a sub-path behind a reverse proxy was tested too, its
+  sign-in, downloads and progress: it works as it is.
 - **A damaged saved-data file is said plainly at start and repaired** (`DamagedData.kt`, `DatabaseRepair.kt`,
   `KomeliaDatabase.kt`, `ExposedRepository.kt`, `DamagedDataView.kt`, `DamagedDataStart.kt` on Android and desktop,
   `MainActivity.kt`, desktop `main.kt`; tests `DatabaseRepairTest`, `DamagedDataViewTest`, `ErrorKindTest`, screen

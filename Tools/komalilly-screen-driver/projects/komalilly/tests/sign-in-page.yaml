@@ -1,0 +1,34 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A sign-in page in front of the server (Authelia, Authentik) is said as such, not as a wrong password
+values:
+  raw: /Exception|ktor|Unauthorized|\b40[0-9]\b|DOCTYPE|html/
+  words: ~A sign-in page stands in front of the server at
+steps:
+  - sign-in page server: sends to its page
+    save as: sends
+  - sign-in page server: answers 401 with a page
+    save as: refuses
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: ${sends}
+    user: nobody@example.org
+    password: not sent
+  - wait for: ${words}
+    within: 30
+    check: one that sends to its own page is said as a sign-in page in front
+  - see: ~can't sign in there
+  - picture: sends-to-its-page
+  - do not see: ${raw}
+    check: no technical text
+  - send sign-in form: ${refuses}
+    user: nobody@example.org
+    password: not sent
+  - wait for: ${words}
+    within: 30
+    check: one that answers 401 is no wrong password
+  - do not see: /username or password|isn't right|ran out/
+  - picture: answers-401
+  - do not see: ${raw}
+afterwards:
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

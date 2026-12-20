@@ -5,6 +5,7 @@ import snd.komelia.ui.error.certificateWordsText
 import snd.komelia.http.isCertificateFailure
 import snd.komelia.http.CertificateChecks
 import snd.komelia.heartbeat.isSignInRefused
+import snd.komelia.offline.isSignInPageInFront
 import snd.komelia.ui.error.plainErrorText
 import snd.komelia.offline.local.LocalDevice
 import cafe.adriel.voyager.core.model.StateScreenModel
@@ -19,6 +20,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_m
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_not_secure
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
 import io.ktor.client.call.NoTransformationFoundException
@@ -601,7 +603,12 @@ class LoginViewModel(
     }
 
     /** What the start page says when the kept sign-in couldn't be used; null for a 401 (the form says that). */
-    private suspend fun startupErrorText(e: Throwable, certificate: Boolean): String? = when (e) {
+    private suspend fun startupErrorText(e: Throwable, certificate: Boolean): String? =
+        // fork (19 Dec): before the rest: it answers a 401, or a page that isn't Komga's
+        if (isSignInPageInFront(e)) getString(Res.string.login_sign_in_page, url.value)
+        else startupErrorWords(e, certificate)
+
+    private suspend fun startupErrorWords(e: Throwable, certificate: Boolean): String? = when (e) {
         is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
         is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
         is ClientRequestException -> {
@@ -707,7 +714,10 @@ class LoginViewModel(
             // fork (19 Dec): a refused certificate is no server out of reach (nothing about the home network helps)
             val certificate = isCertificateFailure(e)
             userLoginUnreachable.value = isServerUnreachable(e) && !certificate
-            userLoginError.value = when (e) {
+            // fork (19 Dec): a sign-in page in front, before the rest: it answers a 401 (read as "wrong password"), or
+            // a page that isn't Komga's
+            userLoginError.value = if (isSignInPageInFront(e)) getString(Res.string.login_sign_in_page, url.value)
+            else when (e) {
                 is AlreadyAddedException ->
                     getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)

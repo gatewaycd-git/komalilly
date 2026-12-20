@@ -14,10 +14,11 @@ import kotlin.test.assertEquals
 
 /** What an error is said to be: never a request, a server's raw reply or a class name on screen. */
 class ErrorKindTest {
-    private fun kindOf(status: Int, answer: String = ""): ErrorKind {
+    private fun kindOf(status: Int, answer: String = "", contentType: String? = null): ErrorKind {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
             val body = answer.encodeToByteArray()
+            contentType?.let { exchange.responseHeaders.add("Content-Type", it) }
             exchange.sendResponseHeaders(status, if (body.isEmpty()) -1 else body.size.toLong())
             if (body.isNotEmpty()) exchange.responseBody.write(body)
             exchange.close()
@@ -82,6 +83,26 @@ class ErrorKindTest {
             "malformed"
         assertEquals(ErrorKind.DAMAGED_DATA, errorKindOfText(stored))
         assertEquals(ErrorKind.DEVICE_FULL, errorKindOfText("IOException: No space left on device"))
+    }
+
+    @Test
+    fun aSignInPageInFrontIsNoRefusedSignIn() {
+        val page = "<!DOCTYPE html><html><head><title>Sign in</title></head><body>Sign in first</body></html>"
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOf(401, page, "text/html; charset=utf-8"))
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOf(403, page, "text/html"))
+        // Komga's own refusal is JSON: still a refused sign-in
+        val komga = """{"status":401,"error":"Unauthorized","message":"Unauthorized","path":"/api/v2/users/me"}"""
+        assertEquals(ErrorKind.SIGN_IN_REFUSED, kindOf(401, komga, "application/json"))
+        assertEquals(ErrorKind.NOT_ALLOWED, kindOf(403, komga, "application/json"))
+
+        // sent away from the API to a sign-in page, as kept in the log
+        val sentAway = "NoTransformationFoundException: Expected response body of the type 'class KomgaUser' but was " +
+            "'class SourceByteReadChannel'\nIn response from `https://books.example/sso/login?rd=/api/v2/users/me`" +
+            "\nResponse status `200 OK`\nResponse header `ContentType: text/html; charset=utf-8`"
+        assertEquals(ErrorKind.SIGN_IN_PAGE, errorKindOfText(sentAway))
+        // a page at the API's own address isn't one: something else answers there (a wrong address)
+        val notKomga = sentAway.replace("/sso/login?rd=/api/v2/users/me", "/komga/api/v2/users/me")
+        assertEquals(ErrorKind.UNREADABLE_ANSWER, errorKindOfText(notKomga))
     }
 
     @Test

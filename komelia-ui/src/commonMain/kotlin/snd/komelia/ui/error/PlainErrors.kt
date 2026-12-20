@@ -24,6 +24,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_not_found
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_plain_unknown
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_server_unreachable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_sign_in_page
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_sign_in_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_too_large
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_too_many_requests
@@ -42,6 +43,7 @@ private fun wordsFor(kind: ErrorKind): StringResource? = when (kind) {
     // the server isn't known here: said without its name ([plainError] on pages names it)
     ErrorKind.SERVER_OUT_OF_MEMORY -> Res.string.error_out_of_memory
     ErrorKind.SIGN_IN_REFUSED -> Res.string.error_sign_in_refused
+    ErrorKind.SIGN_IN_PAGE -> Res.string.error_sign_in_page
     ErrorKind.NOT_ALLOWED -> Res.string.error_not_allowed
     ErrorKind.NOT_FOUND -> Res.string.error_not_found
     ErrorKind.TOO_LARGE -> Res.string.error_too_large

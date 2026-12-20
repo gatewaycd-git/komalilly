@@ -46,6 +46,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.timeout
 import snd.komelia.offline.komgacopy.KomgaCopySync
+import snd.komelia.offline.isSignInPageInFront
 import snd.komga.client.KomgaClientFactory
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.sse.KomgaSSESession
@@ -345,8 +346,9 @@ class ServerConnection(
     } catch (e: CancellationException) {
         throw e
     } catch (e: ClientRequestException) {
-        val refused = e.response.status == HttpStatusCode.Unauthorized ||
-            e.response.status == HttpStatusCode.Forbidden
+        // fork (19 Dec): a sign-in page in front isn't Komga refusing the sign-in: the server is out of reach
+        val refused = (e.response.status == HttpStatusCode.Unauthorized ||
+            e.response.status == HttpStatusCode.Forbidden) && !isSignInPageInFront(e)
         if (refused) Answer.Refused else Answer.None
     } catch (e: Exception) {
         logger.info { "$url doesn't answer: ${e::class.simpleName}: ${e.message}" }

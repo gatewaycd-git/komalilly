@@ -2022,6 +2022,8 @@
     <string name="local_libraries_hidden_note">Switched off: hidden everywhere in this app. The folder, its files and your reading progress stay.</string>
     <string name="accounts_show_library">Show %1$s in the app</string>
     <string name="accounts_library_more">More for %1$s</string>
+    <string name="error_sign_in_page">A sign-in page stands in front of this server (such as Authelia or Authentik, or the Wi-Fi's own), and Komalilly can't sign in there. Ask whoever runs the server to let apps through to Komga without it.</string>
+    <string name="login_sign_in_page">A sign-in page stands in front of the server at %1$s (such as Authelia or Authentik, or the Wi-Fi's own), and Komalilly can't sign in there. Ask whoever runs the server to let apps through to Komga without it.</string>
     <string name="error_sign_in_refused">Your sign-in to this server has run out. Sign in again to go on.</string>
     <string name="error_page_details">Details</string>
     <string name="error_page_title_sign_in">Sign in again</string>

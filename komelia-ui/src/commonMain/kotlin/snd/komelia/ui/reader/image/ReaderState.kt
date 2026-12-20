@@ -74,7 +74,8 @@ private const val PREVIOUS_LOOKUP_FAILED =
     "The server can't be reached, so the book before this one can't be found yet. This book reads on as normal."
 
 /** Nothing can be said of the book then. */
-private val SERVER_IS_AWAY = setOf(ErrorKind.NO_ANSWER, ErrorKind.CERTIFICATE, ErrorKind.SIGN_IN_REFUSED)
+private val SERVER_IS_AWAY =
+    setOf(ErrorKind.NO_ANSWER, ErrorKind.CERTIFICATE, ErrorKind.SIGN_IN_REFUSED, ErrorKind.SIGN_IN_PAGE)
 
 class ReaderState(
     private val bookApi: KomgaBookApi,

@@ -56,6 +56,14 @@ class DatabaseRepairTest {
         return folder
     }
 
+    /** The pages LOG_JOURNAL's rows are on, in order (SQLite's dbstat; pages count from 1). */
+    private fun logRowPages(file: File): List<Int> = sql(file) { c ->
+        c.createStatement().use { s ->
+            s.executeQuery("SELECT pageno FROM dbstat WHERE name = 'LOG_JOURNAL' AND pagetype = 'leaf' ORDER BY pageno")
+                .use { r -> buildList { while (r.next()) add(r.getInt(1)) } }
+        }
+    }
+
     private fun scribble(file: File, at: Long, bytes: Int) =
         RandomAccessFile(file, "rw").use { it.seek(at); it.write(ByteArray(bytes) { 0x5A }) }
 
@@ -110,7 +118,10 @@ class DatabaseRepairTest {
     fun damageInTheMiddleIsNotedWhileInUseAndTheRepairSavesTheRest() {
         val folder = folderWithData()
         val offline = File(folder, "offline.sqlite")
-        scribble(offline, offline.length() / 2 / PAGE * PAGE, PAGE * 2)    // two whole pages of the log's rows
+        // two whole pages of the log's own rows, halfway (by the file's middle it was at times an index's page: no
+        // row was lost then, and the repair rightly said all were saved)
+        logRowPages(offline).let { it.subList(it.size / 2, it.size / 2 + 2) }
+            .forEach { page -> scribble(offline, (page - 1L) * PAGE, PAGE) }
 
         // it opens; reading the damaged part fails, as a damaged database, and is noted for the next start
         val running = open(folder)

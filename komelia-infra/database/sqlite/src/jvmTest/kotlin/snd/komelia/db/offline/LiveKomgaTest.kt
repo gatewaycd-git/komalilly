@@ -51,7 +51,12 @@ class LiveKomgaTest {
     private val basic = "Basic " + Base64.getEncoder().encodeToString("$user:$password".toByteArray())
     private val proxy: FaultProxy? = if (given) URI(host!!).let { FaultProxy(it.host, it.port) } else null
     private val env: OfflineTestEnvironment? = proxy?.let {
-        OfflineTestEnvironment(address = it.url, authorization = basic, socketTimeoutMillis = SOCKET_TIMEOUT)
+        // the server's path too: a Komga on a sub-path behind a reverse proxy (work/komga-proxy)
+        OfflineTestEnvironment(
+            address = it.url + URI(host!!).path,
+            authorization = basic,
+            socketTimeoutMillis = SOCKET_TIMEOUT,
+        )
     }
     private val restore = mutableListOf<() -> Unit>()
 

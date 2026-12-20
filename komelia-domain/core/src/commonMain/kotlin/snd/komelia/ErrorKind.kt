@@ -8,6 +8,8 @@ import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.isCertificateFailure
 import snd.komelia.http.isCertificateFailureText
 import snd.komelia.heartbeat.isSignInRefused
+import snd.komelia.offline.isSignInPageInFront
+import snd.komelia.offline.isSignInPageInFrontText
 import snd.komelia.offline.isUnreadableAnswer
 
 /**
@@ -23,6 +25,9 @@ enum class ErrorKind {
     /** Komga answers, but its Java ran out of memory doing what was asked (a page of a big PDF, say). */
     SERVER_OUT_OF_MEMORY,
     SIGN_IN_REFUSED,
+
+    /** fork (19 Dec): a sign-in page in front of the server (Authelia, Authentik, a Wi-Fi's): the app can't pass it. */
+    SIGN_IN_PAGE,
     NOT_ALLOWED,
     NOT_FOUND,
     TOO_LARGE,
@@ -54,6 +59,7 @@ fun errorKind(e: Throwable): ErrorKind = when {
     // before "no answer": the platforms' certificate errors are network errors too
     isCertificateFailure(e) -> ErrorKind.CERTIFICATE
     isServerUnreachable(e) -> ErrorKind.NO_ANSWER
+    isSignInPageInFront(e) -> ErrorKind.SIGN_IN_PAGE
     isSignInRefused(e) -> ErrorKind.SIGN_IN_REFUSED
     e is ResponseException -> kindOfStatus(e.response.status.value)
     isUnreadableAnswer(e) -> ErrorKind.UNREADABLE_ANSWER
@@ -125,6 +131,8 @@ fun errorKindOfText(text: String): ErrorKind {
         DAMAGED_DATA.any { it in text } -> ErrorKind.DAMAGED_DATA
         isCertificateFailureText(text) -> ErrorKind.CERTIFICATE
         className in NO_ANSWER_CLASSES -> ErrorKind.NO_ANSWER
+        isSignInPageInFrontText(text) -> ErrorKind.SIGN_IN_PAGE
+        className == "NoTransformationFoundException" -> ErrorKind.UNREADABLE_ANSWER
         className in RESPONSE_CLASSES && status == 401 -> ErrorKind.SIGN_IN_REFUSED
         className in RESPONSE_CLASSES && status != null -> kindOfStatus(status)
         message.isBlank() || className in TECHNICAL -> ErrorKind.UNKNOWN

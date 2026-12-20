@@ -73,7 +73,8 @@ class HeartbeatLiveTest {
     }
 
     private fun heartbeat(): ServerHeartbeat {
-        val clients = KomgaClientFactory.Builder().ktor(httpClient).baseUrl { proxy!!.url }.build()
+        // with the server's path too: a Komga on a sub-path behind a reverse proxy (work/komga-proxy)
+        val clients = KomgaClientFactory.Builder().ktor(httpClient).baseUrl { proxy!!.url + URI(host!!).path }.build()
         return ServerHeartbeat(
             ping = { clients.userClient().getMe() },
             isLoggedIn = MutableStateFlow(true),

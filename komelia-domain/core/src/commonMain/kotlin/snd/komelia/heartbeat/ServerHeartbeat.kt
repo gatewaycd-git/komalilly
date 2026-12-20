@@ -27,6 +27,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.time.Clock
 import kotlin.time.Duration
+import snd.komelia.offline.isSignInPageInFront
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
@@ -269,7 +270,9 @@ class ServerHeartbeat(
     } catch (e: Throwable) {
         signInRefused = isSignInRefused(e)
         certificateRefused = isCertificateFailure(e)
-        val unreachable = isServerUnreachable(e)
+        // fork (19 Dec): a sign-in page in front keeps the app from Komga as surely as a server that's away: offline,
+        // the downloads read on (it was "server up", and every request then failed)
+        val unreachable = isServerUnreachable(e) || isSignInPageInFront(e)
         if (!unreachable && !signInRefused) {
             logger.warn(e) { "Unexpected heartbeat error, treating server as up" }
         }
@@ -293,7 +296,8 @@ fun isServerUnreachable(e: Throwable): Boolean = when (e) {
 
 /** fork: whether [e] is a server's "not signed in" (401). */
 fun isSignInRefused(e: Throwable): Boolean =
-    e is ResponseException && e.response.status == HttpStatusCode.Unauthorized
+    // fork (19 Dec): a sign-in page in front answers 401 too, but it isn't Komga's sign-in that ran out
+    e is ResponseException && e.response.status == HttpStatusCode.Unauthorized && !isSignInPageInFront(e)
 
 /**
  * fork: an https:// address answered by a server that only speaks plain http: the secure handshake gets a plain
