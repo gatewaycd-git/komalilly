@@ -74,7 +74,8 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Komalilly"
             packageVersion = libs.versions.app.version.get()
-            description = "Komga media client"
+            // fork (20 Dec): Windows shows this as the app's name (Open with, Task Manager)
+            description = "Komalilly"
             vendor = "Komalilly"
             appResourcesRootDir.set(
                 project.projectDir.resolve("desktopUnpackedResources")

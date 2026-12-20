@@ -5,6 +5,9 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Windows calls the app Komalilly** (`build.gradle.kts`, `description`): the program's description, which Windows
+  shows as its name in "Open with" and Task Manager, was still Komelia's "Komga media client". The Linux packages have
+  their own text.
 - **"Open with" on the computer: a CBZ, CBR or EPUB opens in a window of its own; one copy of the app runs**
   (`main.kt`, `BookWindowContent.kt`, `SingleCopy.kt`, `DesktopIncomingFiles.kt`, `DesktopAppModule.kt`,
   `build.gradle.kts` file associations, `packaging/linux/komalilly.desktop` and `package.sh`; tests
