@@ -17,10 +17,19 @@ server at all. It runs on Android; desktop (Windows, Linux) and web builds are i
   sends reading progress back when the server is reachable again.
 - **Local libraries:** pick a folder on the device and its series and books show up next to Komga's, read in place,
   never copied, moved or deleted.
-- **Open with:** open a CBZ, CBR, PDF or EPUB from another app, such as Files, and go back to it when you are done;
-  on a computer, double-click a CBZ, CBR or EPUB and it opens in a window of its own
-  (Android).
+- **Open with:** on Android, open a CBZ, CBR, PDF or EPUB from another app, such as Files, and go back to it when you
+  are done; on a computer, double-click a CBZ, CBR or EPUB and it opens in a window of its own.
 - **Your look:** light, dark and black themes, palettes, typefaces, cover sizes and badges.
+
+## What it runs on
+
+- **Android 8.0 or newer**, phones and tablets.
+- **Windows 10 or 11**, 64-bit (the .msi installer; tested on Windows 11).
+- **Linux**, 64-bit Intel or AMD (no ARM build), with glibc 2.36 or newer: Debian 12 or newer, Ubuntu 23.04 or newer
+  (24.04 LTS included), Fedora 37 or newer, Linux Mint 22, and current rolling releases such as Arch. Ubuntu 22.04,
+  Mint 21 and RHEL, Rocky or Alma 9 are too old for the .deb, .rpm, AppImage and .tar.gz; the Flatpak brings its
+  own libraries and should run there, but hasn't been tried. The computer needs OpenGL (libGL); the app says so in
+  plain words if it's missing. Tested on Debian 12 and Ubuntu 24.04.
 
 ## Roadmap
 
