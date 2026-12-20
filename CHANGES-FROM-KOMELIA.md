@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The computer's app icon is in Komalilly's colours** (`desktopApp/src/main/resources/ic_launcher.png` and `.ico`,
+  drawn by `work/icons/desktop_icon.py` from `komalilly_mark.xml`): the lily bud cut out of a Komalilly-green disc, as
+  on the Welcome screen, for the Windows installer, taskbar and windows and every Linux package (the owner: the black
+  and white bud was no good there).
 - **Windows calls the app Komalilly** (`build.gradle.kts`, `description`): the program's description, which Windows
   shows as its name in "Open with" and Task Manager, was still Komelia's "Komga media client". The Linux packages have
   their own text.
