@@ -37,7 +37,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 
 | Version | What it brings | State |
 | --- | --- | --- |
-| **1.0** | The first release, on Google Play, F-Droid and here: everything listed above. | Final checks |
+| **1.0** | The first release, on Google Play, F-Droid and here: everything listed above. | 1.0.636, being released |
 | **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
 | **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
 
@@ -59,7 +59,7 @@ tagged `komelia-0.20.0` in this repository. Everything after it is this fork's o
 been merged since. No effort is made to keep the code mergeable with Komelia. The app shows the same point of
 departure in Settings > Advanced > "Based on Komelia by Snd-R".
 
-Every change made since, up to version 1.0.0, is listed in [CHANGES-FROM-KOMELIA.md](CHANGES-FROM-KOMELIA.md); what is
+Every change made since, up to version 1.0.636, is listed in [CHANGES-FROM-KOMELIA.md](CHANGES-FROM-KOMELIA.md); what is
 new in each version from there on is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Translations

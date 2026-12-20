@@ -1,6 +1,6 @@
 # Komalilly privacy policy
 
-Last updated: 13 December 2026
+Last updated: 20 December 2026
 
 Komalilly is a free, open-source reader for comics, manga and books, made by justatheory.me llc ("we"). This policy
 covers the Komalilly apps for Android, Windows and Linux, from any source: Google Play, F-Droid, or a download from
@@ -22,9 +22,9 @@ each server you add, the app sends your username and password to sign in, and fr
 books you open, your reading progress, the details you edit and the covers you upload. Nothing from one server is sent
 to another. Whoever runs a server can see what is sent to it; their own privacy practices apply there.
 
-**Plain http is off by default.** An address starting with `http://` is refused unless you switch on "Allow plain
-HTTP". If you do, everything sent to that server, your password included, travels unencrypted and can be read by
-anyone on the network between you and it.
+**Plain http is off by default.** An address starting with `http://` is refused unless you switch on "Allow
+insecure connections" for that server. If you do, everything sent to that server, your password included, travels
+unencrypted and can be read by anyone on the network between you and it.
 
 ### Find details (Google Play and download builds only; not in the F-Droid build)
 
