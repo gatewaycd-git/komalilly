@@ -1,0 +1,54 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Leave to read a library's folder is gone (as after a restore onto a new phone), and given back by choosing it again
+values:
+  raw: /Exception|Permission Denial|content:\/\/|ExternalStorageProvider/
+steps:
+  - run: parts/changed-files-library.yaml
+  - home
+  - take folder access away
+  - start app
+  - bud says: ~Komalilly may no longer read the folder of Changed Files
+    within: 130
+    check: the bud's card says the app may no longer read it, not that it's missing
+  - picture: bud-card
+  - do not see: ${raw}
+    check: no technical text
+  # the book's own page says it beside Read (reached through its series: on a phone Home's row hides it to the side)
+  - open series: Alpha
+  - tap: Alpha 01
+  - see: ~Android has forgotten that Komalilly may read this book's folder
+    check: the book's page says it too
+  - picture: book-page
+  # the reader says it in place of "the file may have been moved"
+  - tap: Read
+  - wait for: ~Android has forgotten that Komalilly may read it
+    within: 20
+    check: the reader says it, with Choose it again
+  - see: Choose it again
+  - do not see: ~may have been moved
+  - picture: reader
+  - leave reader
+  # another folder first: nothing changes, and it says which one it needs
+  - tap: Choose it again
+  - pick folder: KomalillyChanged/Changed Files/Alpha    # a folder inside it is another folder too
+  - wait for: That's another folder
+    within: 20
+    check: another folder is turned down, with where the right one is
+  - see: ~choose the folder it had before
+    check: it names the folder it needs
+  - picture: another-folder
+  - tap: Choose again
+  - pick folder: KomalillyChanged/Changed Files
+  - bud does not say: ~may no longer read
+    within: 40
+    check: chosen again, the mark goes
+  - do not see: ~Android has forgotten
+    check: the book's page reads normally again
+  - read again
+  - page is: / 8
+    within: 20
+    check: the book opens again
+  - picture: reading-again
+  - leave reader
+afterwards:
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

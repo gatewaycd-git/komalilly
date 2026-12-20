@@ -4,6 +4,7 @@ package snd.komelia.ui.reader
 import snd.komelia.ui.settings.offline.downloads.rememberMeteredNetworkCheck
 import snd.komelia.ui.reader.image.common.LocalReaderIsLocalCopy
 import snd.komelia.ui.reader.image.common.LocalReaderIsLocalLibrary
+import snd.komelia.ui.reader.image.common.LocalReaderLibraryId
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.heartbeat.LocalServerAvailability
@@ -217,6 +218,7 @@ class ImageReaderScreen(
                     LocalReaderIsLocalCopy provides vm.readerState.isLocalCopy.collectAsState().value
                         .takeIf { vm.readerState.isLocalCopyKnown.collectAsState().value },
                     LocalReaderIsLocalLibrary provides isLocalLibrary,
+                    LocalReaderLibraryId provides currentBook?.libraryId?.value,
                 ) { ReaderScreenContent(vm) }
             }
         }

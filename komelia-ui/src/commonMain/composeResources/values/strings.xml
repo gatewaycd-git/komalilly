@@ -133,6 +133,16 @@
     <string name="status_check_again">Check again</string>
     <string name="status_folder_looking">%1$s isn't where it was · looking again</string>
     <string name="status_downloads_looking">The download folder isn't where it was · looking again</string>
+    <string name="status_folder_no_leave">Komalilly may no longer read the folder of %1$s</string>
+    <string name="status_downloads_no_leave">Komalilly may no longer use the download folder</string>
+    <string name="status_folder_no_leave_note">The folder is still there, but Android has forgotten that Komalilly may use it, as happens after moving to a new phone. Choose the same folder again: nothing in it is changed.</string>
+    <string name="status_folder_choose_again">Choose it again</string>
+    <string name="folder_again_not_that_one_title">That's another folder</string>
+    <string name="folder_again_not_that_one">For %1$s, choose the folder it had before: %2$s. Nothing was changed.</string>
+    <string name="folder_again_gone">This folder isn't used by the app any more, so there was nothing to give back.</string>
+    <string name="folder_again_failed">The folder couldn't be taken: %1$s</string>
+    <string name="folder_again_choose">Choose again</string>
+    <string name="folder_again_ok">OK</string>
     <string name="status_folder_missing">Can't find the folder of %1$s</string>
     <string name="status_folder_missing_note">Its books open again once the folder, or the card or drive it's on, is back.</string>
     <string name="status_downloads_missing">Can't find the download folder</string>
@@ -1541,6 +1551,8 @@
     <string name="reader_page_error_network">Couldn't reach the server. Check the connection, then try again.</string>
     <string name="reader_page_error_not_downloaded">The server can't be reached and this book isn't downloaded. Its pages load again once the server is back.</string>
     <string name="reader_page_error_local">The downloaded copy of this page couldn't be read. Deleting and downloading the book again may help.</string>
+    <string name="book_folder_no_leave">Android has forgotten that Komalilly may read this book's folder, as happens after moving to a new phone. Choose the same folder again to read it: nothing in it is changed.</string>
+    <string name="reader_page_error_no_leave">The book's folder is still there, but Android has forgotten that Komalilly may read it, as happens after moving to a new phone. Choose the same folder again: nothing in it is changed.</string>
     <string name="reader_page_error_local_library">This page couldn't be read from the book's file. The file may have been moved, or the folder, card or drive it's on isn't there now.</string>
     <string name="reader_book_file_replaced">This book's file was replaced. You're reading the new one now.</string>
     <string name="reader_book_file_replaced_reopen">This book's file was replaced. Open the book again to read the new one.</string>

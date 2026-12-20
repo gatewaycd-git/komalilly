@@ -46,4 +46,20 @@ class PageErrorKindTest {
         assertEquals(PageErrorKind.UNKNOWN, pageErrorKind(IllegalArgumentException("x"), isLocalCopy = false))
         assertEquals(PageErrorKind.UNKNOWN, pageErrorKind(IllegalArgumentException("x"), isLocalCopy = null))
     }
+
+    /** fork (19 Dec): the system's leave to read the book's folder is gone (Android's "Permission Denial"). */
+    @Test
+    fun aLocalLibrarysFolderTheAppMayNoLongerReadIsSaidSo() {
+        val refusal = SecurityException("Permission Denial: reading ExternalStorageProvider")
+        val denied = IllegalStateException("page", refusal)
+        assertEquals(PageErrorKind.FOLDER_NO_LEAVE, pageErrorKind(denied, isLocalCopy = true, isLocalLibrary = true))
+        // told by the bud's mark too, whatever the error says
+        val other = IOException("no such file")
+        assertEquals(
+            PageErrorKind.FOLDER_NO_LEAVE,
+            pageErrorKind(other, isLocalCopy = true, isLocalLibrary = true, noLeave = true),
+        )
+        // a downloaded copy has no picked folder: not this
+        assertEquals(PageErrorKind.LOCAL_FILE, pageErrorKind(denied, isLocalCopy = true))
+    }
 }

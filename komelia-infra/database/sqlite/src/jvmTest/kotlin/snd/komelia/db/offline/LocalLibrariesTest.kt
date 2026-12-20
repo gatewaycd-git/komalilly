@@ -9,6 +9,7 @@ import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import snd.komelia.offline.local.LocalLibraries.AddResult
+import snd.komelia.offline.local.LocalLibraries.ChosenAgain
 import snd.komelia.offline.local.model.LocalLibraryStatus
 import snd.komga.client.library.KomgaLibraryId
 import java.io.File
@@ -391,5 +392,57 @@ class LocalLibrariesTest {
         addShelf()
         assertTrue(shelf.renameTo(temp.resolve("away")))
         assertEquals(listOf("Shelf"), runBlocking { local.missingFolders() }.map { it.name })
+    }
+
+    /**
+     * fork (19 Dec, item 7): a folder whose leave to read was gone, chosen again. Only the same folder is taken: the
+     * library goes on as it was (same series, nothing removed); another folder changes nothing and says which.
+     */
+    @Test
+    fun aFolderChosenAgainIsTakenOnlyWhenItIsTheSameOne() {
+        cbz(comics.resolve("Bone/Bone 01.cbz"))
+        val id = assertIs<AddResult.Added>(add(comics)).libraryId
+        assertEquals(setOf("Bone"), scannedSeries(id))
+        val seriesBefore = runBlocking { repos.seriesRepository.findAllByLibraryId(id) }.map { it.id }.toSet()
+        // as the app finds it when the leave is gone
+        runBlocking {
+            val kept = repos.localLibraryRepository.find(id)!!
+            repos.localLibraryRepository.save(kept.copy(status = LocalLibraryStatus.UNREACHABLE))
+        }
+        val other = temp.resolve("Other").apply { mkdirs() }
+
+        val chosenOther = runBlocking { local.chooseAgain(id.value, PlatformFile(other)) }
+        val wrong = assertIs<ChosenAgain.NotThatFolder>(chosenOther)
+        assertTrue("Comics" in wrong.expected, wrong.expected)
+        val unchanged = runBlocking { repos.localLibraryRepository.find(id) }!!
+        assertEquals(LocalLibraryStatus.UNREACHABLE, unchanged.status, "another folder changes nothing")
+        assertEquals(comics.absoluteFile.normalize().path, unchanged.folder)
+
+        assertEquals(ChosenAgain.Restored, runBlocking { local.chooseAgain(id.value, PlatformFile(comics)) })
+        runBlocking {
+            env.eventually("it reads again") {
+                repos.localLibraryRepository.find(id)?.status == LocalLibraryStatus.READY
+            }
+        }
+        val seriesAfter = runBlocking { repos.seriesRepository.findAllByLibraryId(id) }.map { it.id }.toSet()
+        assertEquals(seriesBefore, seriesAfter, "the same series: nothing scanned anew or removed")
+        assertEquals(ChosenAgain.Gone, runBlocking { local.chooseAgain("no-such-library", PlatformFile(comics)) })
+    }
+
+    @Test
+    fun aFolderOfLibrariesChosenAgainBringsBackEveryLibraryInIt() {
+        shelfOfLibraries()
+        val id = addShelf()
+        val before = runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet()
+        runBlocking {
+            val group = repos.localLibraryRepository.findGroup(id)!!
+            repos.localLibraryRepository.saveGroup(group.copy(status = LocalLibraryStatus.UNREACHABLE))
+        }
+
+        assertIs<ChosenAgain.NotThatFolder>(runBlocking { local.chooseAgain(id, PlatformFile(comics)) })
+        assertEquals(ChosenAgain.Restored, runBlocking { local.chooseAgain(id, PlatformFile(shelf)) })
+
+        assertEquals(LocalLibraryStatus.READY, runBlocking { repos.localLibraryRepository.findGroup(id) }?.status)
+        assertEquals(before, runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet())
     }
 }

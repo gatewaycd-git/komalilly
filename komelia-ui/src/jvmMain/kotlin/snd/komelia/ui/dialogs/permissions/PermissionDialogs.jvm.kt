@@ -14,6 +14,7 @@ actual fun DownloadNotificationRequestDialog(onComplete: (granted: Boolean) -> U
 @Composable
 actual fun StoragePermissionRequestDialog(
     startInDocuments: Boolean,
+    startAt: String?,
     onComplete: (directory: PlatformFile?) -> Unit,
 ) {
     val launcher = rememberDirectoryPickerLauncher { directory -> onComplete(directory) }

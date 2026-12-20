@@ -47,13 +47,20 @@ class LocalFolderWatch(
 ) {
     /** A folder that can't be read; [confirmed] once it couldn't twice, some time apart. */
     data class Trouble(val folder: Folder, val confirmed: Boolean) {
-        /** [books]: how many, for [Kind.DOWNLOADED_BOOKS]. */
+        /**
+         * [books]: how many, for [Kind.DOWNLOADED_BOOKS]. [noLeave] (fork, 19 Dec): it is there, but the system no
+         * longer lets the app read it (after a restore onto a new phone): choosing the same folder again mends it.
+         */
         data class Folder(
             val id: String,
             val name: String,
             val colour: Long?,
             val kind: Kind = Kind.LOCAL_LIBRARY,
             val books: Int = 0,
+            val noLeave: Boolean = false,
+            /** fork (19 Dec): the folder's key (to choose it again at), and the libraries its books are in. */
+            val key: String? = null,
+            val libraryIds: Set<String> = emptySet(),
         )
 
         /** What can't be found: a library added from the device, the folder downloads are kept in, or single ones. */
@@ -91,7 +98,8 @@ class LocalFolderWatch(
         mutableTroubles.value = now.map { folder ->
             val missed = misses.getOrPut(folder.id) { MissedAnswers(confirmedAfter, time) }
             missed.missed()
-            Trouble(folder, confirmed = !missed.unsure.value)
+            // leave that is gone doesn't come back by looking again: said at once
+            Trouble(folder, confirmed = folder.noLeave || !missed.unsure.value)
         }
     }
 

@@ -111,6 +111,10 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_download
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_looking
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_missing
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_missing_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_choose_again
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_no_leave
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_no_leave_note
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_downloads_no_leave
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_toast_folders
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_toast_problems
@@ -216,7 +220,12 @@ class BudStatus(
     val folderSettings: (FolderKind) -> Unit = {},
     /** fork (12 Dec): the list of downloaded books that can't be found. */
     val missingDownloads: MissingDownloadsState? = null,
+    /** fork (19 Dec): takes a folder chosen again whose leave to read was gone ([ServerMark.noLeave]). */
+    val chooseAgain: ChooseFolderAgain? = null,
 ) {
+    /** fork (19 Dec): the folder being chosen again, from the card; null: none. */
+    var choosingAgain by mutableStateOf<ServerMark?>(null)
+
     /** The card under the bud is open. */
     var cardOpen by mutableStateOf(false)
 
@@ -594,8 +603,11 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
                     // missing books: their list says it
                     if (mark.issue == ServerIssue.FOLDER_MISSING && mark.folder != FolderKind.DOWNLOADED_BOOKS) Text(
                         stringResource(
-                            if (mark.folder == FolderKind.DOWNLOADS) Res.string.status_downloads_missing_note
-                            else Res.string.status_folder_missing_note
+                            when {
+                                mark.noLeave -> Res.string.status_folder_no_leave_note
+                                mark.folder == FolderKind.DOWNLOADS -> Res.string.status_downloads_missing_note
+                                else -> Res.string.status_folder_missing_note
+                            }
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -615,6 +627,10 @@ private fun StatusCard(status: BudStatus, marks: List<ServerMark>, expanded: Boo
 
                     mark.issue == ServerIssue.SLOW ->
                         stringResource(Res.string.status_check_again) to { status.askAgain(mark) }
+
+                    // fork (19 Dec): looking again or Settings can't give leave back; choosing the folder can
+                    mark.issue == ServerIssue.FOLDER_MISSING && mark.noLeave && status.chooseAgain != null ->
+                        stringResource(Res.string.status_folder_choose_again) to { status.choosingAgain = mark }
 
                     mark.issue == ServerIssue.FOLDER_MISSING && mark.folder == FolderKind.DOWNLOADED_BOOKS ->
                         stringResource(Res.string.status_books_show) to { status.missingDownloads?.open() ?: Unit }
@@ -732,7 +748,14 @@ private fun rowText(mark: ServerMark, downloadsStandIn: Boolean): String = when 
 }
 
 @Composable
-private fun folderMissingText(mark: ServerMark): String = when (mark.folder) {
+private fun folderMissingText(mark: ServerMark): String = when {
+    mark.noLeave && mark.folder == FolderKind.DOWNLOADS -> stringResource(Res.string.status_downloads_no_leave)
+    mark.noLeave -> stringResource(Res.string.status_folder_no_leave, mark.name)
+    else -> folderGoneText(mark)
+}
+
+@Composable
+private fun folderGoneText(mark: ServerMark): String = when (mark.folder) {
     FolderKind.DOWNLOADS -> stringResource(Res.string.status_downloads_missing)
     FolderKind.DOWNLOADED_BOOKS -> pluralStringResource(Res.plurals.status_books_missing, mark.books, mark.books)
     else -> stringResource(Res.string.status_folder_missing, mark.name)
@@ -747,6 +770,10 @@ private fun folderMissingText(mark: ServerMark): String = when (mark.folder) {
 fun StatusMessage(status: BudStatus, modifier: Modifier = Modifier) {
     // here as it is wherever the bud's card is, also on the screens opened over the main one
     status.missingDownloads?.let { MissingDownloadsDialog(it) }
+    val choosing = status.choosingAgain
+    if (choosing != null && status.chooseAgain != null) {
+        ChooseFolderAgainFlow(choosing, status.chooseAgain) { status.choosingAgain = null }
+    }
     val marks = status.marks.collectAsState().value
     LaunchedEffect(marks) {
         val new = newlyUnreachable(status.lastSeen, marks)

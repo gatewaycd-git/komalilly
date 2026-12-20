@@ -39,6 +39,9 @@ val LocalReaderIsLocalCopy = compositionLocalOf<Boolean?> { null }
 /** fork: whether the open book is in a library added from the device, for the words about a page that failed. */
 val LocalReaderIsLocalLibrary = compositionLocalOf { false }
 
+/** fork (19 Dec): the library of the book being read, to find its folder's mark beside the bud. */
+val LocalReaderLibraryId = compositionLocalOf<String?> { null }
+
 @Composable
 fun ReaderImageContent(imageResult: ReaderImageResult?) {
     when (imageResult) {

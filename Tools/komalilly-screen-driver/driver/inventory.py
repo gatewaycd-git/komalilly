@@ -130,6 +130,11 @@ class Devices:
         it = self.part('devices').get(self.name(serial)) or {}
         return {str(x) for x in (*several(it.get(key)), *(x for g in several(it.get('groups')) for x in several((self.part('groups')[g] or {}).get(key))))}
 
+    def in_group(self, serial, group):
+        """Whether devices.yaml puts this device in the group."""
+        it = self.part('devices').get(self.name(serial)) or {}
+        return group in several(it.get('groups'))
+
     def why_not(self, serial, path, project):
         """Why this device may not do this test, or ''. By its serial: whatever name it is given for a run."""
         found, lacks = needs(path, project), []

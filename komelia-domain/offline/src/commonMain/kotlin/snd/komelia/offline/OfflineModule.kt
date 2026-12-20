@@ -515,7 +515,11 @@ abstract class OfflineModule(
         val folderWatch = LocalFolderWatch(
             check = localLibraries::checkQuietly,
             missing = {
-                localLibraries.missingFolders().map { LocalFolderWatch.Trouble.Folder(it.id, it.name, it.colour) } +
+                localLibraries.missingFolders().map {
+                    LocalFolderWatch.Trouble.Folder(
+                        it.id, it.name, it.colour, noLeave = it.noLeave, key = it.key, libraryIds = it.libraryIds,
+                    )
+                } +
                     listOfNotNull(missingDownloadFolder(localAccess) ?: missingBooks(missingDownloads))
             },
             scope = moduleScope,
@@ -640,7 +644,10 @@ abstract class OfflineModule(
         if (access.isReachable(key)) return null
         val local = repositories.localLibraryRepository.findAll().map { it.libraryId }.toSet()
         if ((repositories.bookRepository.findLibrariesWithDownloads() - local).isEmpty()) return null
-        return LocalFolderWatch.Trouble.Folder(DOWNLOAD_FOLDER, access.displayPath(key), colour = null, Kind.DOWNLOADS)
+        return LocalFolderWatch.Trouble.Folder(
+            DOWNLOAD_FOLDER, access.displayPath(key), colour = null, Kind.DOWNLOADS, noLeave = !access.hasLeave(key),
+            key = key,
+        )
     }
 
     private suspend fun missingBooks(downloads: MissingDownloads): LocalFolderWatch.Trouble.Folder? {
@@ -966,5 +973,5 @@ private fun keptLibrariesOf(access: LocalFolderAccess, repositories: OfflineRepo
     )
 
 /** The download folder's id among the folders the bud tells of. */
-private const val DOWNLOAD_FOLDER = "downloads"
+private const val DOWNLOAD_FOLDER = LocalLibraries.DOWNLOADS_FOLDER_ID
 private const val DOWNLOADED_BOOKS = "downloaded books"

@@ -80,12 +80,16 @@ class Test:
 
     def include(self, name, only_values=False):
         before, self.path = self.path, self.path.parent / name    # files it names are beside it
-        test = load(self.path)
-        for k, v in (test.get('values') or {}).items(): self.values.setdefault(k, v)
-        for line in test['steps']:
-            if not only_values: self.one(line)
-            elif isinstance(line, dict) and 'run' in line: self.include(line['run'], only_values=True)
-        self.path = before
+        # back to the test's own place also when a step in it stops the test (19 Dec): its "afterwards" read
+        # "parts/signed-in.yaml" from inside parts/ before
+        try:
+            test = load(self.path)
+            for k, v in (test.get('values') or {}).items(): self.values.setdefault(k, v)
+            for line in test['steps']:
+                if not only_values: self.one(line)
+                elif isinstance(line, dict) and 'run' in line: self.include(line['run'], only_values=True)
+        finally:
+            self.path = before
 
     def run(self, lines):
         for line in lines: self.one(line)
@@ -202,7 +206,19 @@ def get_ready(its, serial, out, stop, options, restart=False, say=print):
             options['install'] = False    # not again after a later restart
             device = its.app(serial, options['app'] or its.app_id(), str(out), stop, its)
             device.stay = options['stay']
-            if 'package:' not in device.sh(f'pm path {device.pkg}'): raise Stuck(f'{device.pkg} is not installed on this device')
+            if 'package:' not in device.sh(f'pm path {device.pkg}'):
+                # mended first (19 Dec, the owner: try to fix it before telling): an emulator that crashed while the app
+                # was put on it, or a test that took it off, is left without it. Put back with the "install" command, its
+                # data kept where Android kept it; on somebody's phone only a person may do that. Which devices are
+                # the driver's own: those in the "emulators" group of devices.yaml, as people wrote it down, not a
+                # guess from the serial (19 Dec, the owner: "how does it know if it's mine or not")
+                its_own = inventory.Devices(its.folder).in_group(serial, 'emulators')
+                if not (its_own and os.environ.get('SCREEN_DRIVER_INSTALL')):
+                    raise Stuck(f'{device.pkg} is not installed on this device')
+                print(f'    {device.pkg} is not installed here: it is put on again')
+                install(serial, alive, say)
+                if 'package:' not in device.sh(f'pm path {device.pkg}'):
+                    raise Stuck(f'{device.pkg} is not installed on this device, also after it was put on again')
             took = []
             for _ in range(3):
                 began = time.time()

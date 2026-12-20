@@ -38,11 +38,13 @@ fun DownloadConfirmationDialog(body: String, onConfirm: () -> Unit, onDismiss: (
 
 /**
  * Lets the user pick a folder the app may keep reading and writing after a restart. [startInDocuments] opens the
- * picker in Documents (where downloads have to live on Android); a local library folder can be anywhere.
+ * picker in Documents (where downloads have to live on Android); a local library folder can be anywhere. [startAt]
+ * (fork, 19 Dec): a folder key to open the picker at instead (Android; one to choose again).
  */
 @Composable
 expect fun StoragePermissionRequestDialog(
     startInDocuments: Boolean = true,
+    startAt: String? = null,
     onComplete: (directory: PlatformFile?) -> Unit,
 )
 

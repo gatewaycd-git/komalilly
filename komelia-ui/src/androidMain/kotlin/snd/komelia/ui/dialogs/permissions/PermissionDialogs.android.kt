@@ -41,6 +41,7 @@ private class OpenFolder : ActivityResultContracts.OpenDocumentTree() {
 @Composable
 actual fun StoragePermissionRequestDialog(
     startInDocuments: Boolean,
+    startAt: String?,
     onComplete: (directory: PlatformFile?) -> Unit,
 ) {
     val context = LocalContext.current
@@ -59,9 +60,21 @@ actual fun StoragePermissionRequestDialog(
     LaunchedEffect(Unit) {
         // fork: start in Documents; Android doesn't let apps use the top level of storage, Download or Android
         val documents = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
-        runCatching { launcher.launch(if (startInDocuments) documents else null) }.onFailure { onComplete(null) }
+        val start = startAt?.let(::folderToOpenAt) ?: if (startInDocuments) documents else null
+        runCatching { launcher.launch(start) }.onFailure { onComplete(null) }
     }
 }
+
+/**
+ * fork (19 Dec): the picker's starting place for a folder key: a picked folder (a tree) as its own document, a folder
+ * inside one as it is; null when it isn't one of the system's folders.
+ */
+private fun folderToOpenAt(key: String): Uri? = runCatching {
+    val uri = Uri.parse(key)
+    if (uri.pathSegments.size == 2 && uri.pathSegments[0] == "tree") {
+        DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+    } else uri.takeIf { it.scheme == "content" }
+}.getOrNull()
 
 @Composable
 actual fun AccessLocalNetworkRequestDialog(onComplete: (granted: Boolean) -> Unit) {

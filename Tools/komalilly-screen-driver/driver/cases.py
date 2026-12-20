@@ -128,17 +128,26 @@ def why(out, names):
 
 
 def news(told, known):
-    """What somebody should hear of, as {key: point}: each failure once, however many devices have it, and again only
-    when it comes back after a fix; a device that was given up or left with tests to do; the end."""
+    """What somebody should hear of, as {key: point}: each failure once per device and cause, and again when it comes
+    back after a fix; a device started again in a test, given up or left with tests to do; a module that could not put
+    back what it did; each device's end of each test; the end.
+    (19 Dec, the owner: a failure was told once "however many devices have it", keyed by its check alone, so other
+    devices stopping on the same check, mostly "could get on with the test", for other reasons, were never told; nor
+    were restarted devices, failed put-backs or results. Nothing that went wrong may be left untold.)"""
     found, fixes = {}, {}
     run = f"{told[0]['at']} {told[0].get('run', '')}" if told else ''
     for p in told:
-        if p.get('event') == 'fixed':
+        event = p.get('event')
+        if event == 'fixed':
             for test in p['tests']: fixes[test] = fixes.get(test, 0) + 1
-        elif p.get('event') == 'again' and p['gave_up']: found[f"{run} {p['device']} given up"] = p
-        elif p.get('event') == 'left' and p['why']: found[f"{run} {p['device']} left {p['at']}"] = p
-        elif p.get('event') == 'done': found[f'{run} done'] = p
-        elif p.get('result') in ('FAIL', 'STUCK'): found.setdefault(f"{run} {p['test']} {p['check']} {p.get('fix', 0)}", p)
+        elif event == 'again': found[f"{run} {p['device']} again {p['at']}"] = p
+        elif event == 'left' and p['why']: found[f"{run} {p['device']} left {p['at']}"] = p
+        elif event == 'module': found[f"{run} {p['device']} module {p['at']}"] = p
+        elif event == 'ends': found[f"{run} {p['device']} {p['test']} ends {p['at']}"] = p
+        elif event == 'done': found[f'{run} done'] = p
+        elif p.get('result') in ('FAIL', 'STUCK'):
+            cause = str(p.get('why', ''))[:80]
+            found.setdefault(f"{run} {p['device']} {p['test']} {p['check']} {p.get('fix', 0)} {cause}", p)
     return {k: p for k, p in found.items() if k not in known}
 
 
@@ -157,13 +166,24 @@ def wait(out, for_start=600):
         time.sleep(2)
     try: disk.write_json(path, sorted(known | set(new))[-2000:])
     except OSError as e: print(f'(what was told is not remembered, so it may be told once more: {e})')
-    end = None
+    end, cases, trouble = None, set(), False
     for p in new.values():
-        if p.get('event') == 'done': end = p['result']
-        elif p.get('event') == 'again': print(f"{p['device']} was given up: {p['why']}\n")
-        elif p.get('event') == 'left': print(f"{p['device']} left the run at {p['at']}, the others go on: {p['why']}\nit comes back with --fixed, once it is well\n")
-        else: print(case(out, p['test'], p['check']) + '\n')
-    if end is None: return 1
+        event = p.get('event')
+        if event == 'done': end = p['result']
+        elif event == 'ends':
+            print(f"{p['device']}: {p['test']} {p['result']} at {p['at']}")
+            trouble |= p['result'] != 'passed'
+        elif event == 'again' and p['gave_up']: print(f"{p['device']} was given up: {p['why']}\n"); trouble = True
+        elif event == 'again': print(f"{p['device']} is started again at {p['at']}, its test done again: {p['why']}\n"); trouble = True
+        elif event == 'module': print(f"{p['device']}: {p['why']}\n"); trouble = True
+        elif event == 'left': print(f"{p['device']} left the run at {p['at']}, the others go on: {p['why']}\nit comes back with --fixed, once it is well\n"); trouble = True
+        else:
+            trouble = True
+            print(f"{p['result']} on {p['device']} at {p['at']}, step {p.get('step', '?')}: {p['check']} ({p['test']}): {p['why'] or 'it says nothing'}")
+            if (p['test'], p['check']) not in cases:    # the whole case once, with every device it is on
+                cases.add((p['test'], p['check']))
+                print(case(out, p['test'], p['check']) + '\n')
+    if end is None: return 1 if trouble else 0
     left = [remedies.line(x) for x in remedies.read(out)]
     absent = ', '.join((points(out) or [{}])[0].get('absent', []))
     print('\n'.join([*left, f'the run is over: {end}' + (f'; not connected, so not tested: {absent}' if absent else '')]))

@@ -55,6 +55,11 @@ import kotlinx.io.IOException
 import snd.komelia.image.UnsupportedPictureException
 import snd.komelia.offline.mediacontainer.BookNotDownloadedException
 import snd.komelia.ui.common.components.Button
+import snd.komelia.ui.common.components.ChooseFolderAgainFlow
+import snd.komelia.ui.common.components.currentBudStatus
+import androidx.compose.runtime.collectAsState
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_no_leave
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_choose_again
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -87,14 +92,28 @@ enum class PageErrorKind(val message: StringResource) {
     /** fork: the same for a book of a library added from the device: there is nothing to download again. */
     LOCAL_LIBRARY_FILE(Res.string.reader_page_error_local_library),
 
+    /** fork (19 Dec): the system no longer lets the app read the book's folder (after a restore onto a new phone). */
+    FOLDER_NO_LEAVE(Res.string.reader_page_error_no_leave),
+
     /** fork: a kind of picture the app can't show, however often it is tried. */
     UNSUPPORTED(Res.string.reader_page_error_unsupported),
     UNKNOWN(Res.string.reader_page_error_unknown),
 }
 
-/** [isLocalLibrary]: the book is in a library added from the device. */
-fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?, isLocalLibrary: Boolean = false): PageErrorKind {
+/**
+ * [isLocalLibrary]: the book is in a library added from the device; [noLeave]: the system no longer lets the app read
+ * its folder (also told by Android's "Permission Denial", a SecurityException).
+ */
+fun pageErrorKind(
+    error: Throwable,
+    isLocalCopy: Boolean?,
+    isLocalLibrary: Boolean = false,
+    noLeave: Boolean = false,
+): PageErrorKind {
     val causes = generateSequence(error) { it.cause }.take(10)
+    if (isLocalLibrary && (noLeave || causes.any { it::class.simpleName == "SecurityException" })) {
+        return PageErrorKind.FOLDER_NO_LEAVE
+    }
     if (causes.any { it is UnsupportedPictureException }) return PageErrorKind.UNSUPPORTED
     if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {
@@ -118,8 +137,21 @@ fun pageErrorKind(error: Throwable, isLocalCopy: Boolean?, isLocalLibrary: Boole
 @Composable
 fun PageErrorCard(error: Throwable) {
     val isLocal = LocalReaderIsLocalCopy.current
-    val kind = pageErrorKind(error, isLocal, LocalReaderIsLocalLibrary.current)
+    // fork (19 Dec): its folder's mark beside the bud, when the system's leave to read it is gone
+    val bud = currentBudStatus()
+    val libraryId = LocalReaderLibraryId.current
+    val noLeaveMark = bud?.marks?.collectAsState()?.value
+        ?.firstOrNull { it.noLeave && libraryId != null && libraryId in it.libraryIds }
+    val kind = pageErrorKind(error, isLocal, LocalReaderIsLocalLibrary.current, noLeave = noLeaveMark != null)
     val retry = LocalReaderPageRetry.current
+    var choosingAgain by remember { mutableStateOf(false) }
+    val chooseAgain = bud?.chooseAgain
+    if (choosingAgain && noLeaveMark != null && chooseAgain != null) {
+        ChooseFolderAgainFlow(noLeaveMark, chooseAgain) {
+            choosingAgain = false
+            retry?.invoke()
+        }
+    }
     Box(
         modifier = Modifier.fillMaxHeight().aspectRatio(0.7f).background(Color.White),
         contentAlignment = Alignment.Center,
@@ -148,7 +180,12 @@ fun PageErrorCard(error: Throwable) {
                 color = Color.Black,
                 textAlign = TextAlign.Center,
             )
-            if (retry != null && kind != PageErrorKind.UNSUPPORTED) Button(
+            if (kind == PageErrorKind.FOLDER_NO_LEAVE && noLeaveMark != null && chooseAgain != null) Button(
+                onClick = { choosingAgain = true },
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
+            ) {
+                Text(stringResource(Res.string.status_folder_choose_again))
+            } else if (retry != null && kind != PageErrorKind.UNSUPPORTED) Button(
                 onClick = retry,
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
             ) {

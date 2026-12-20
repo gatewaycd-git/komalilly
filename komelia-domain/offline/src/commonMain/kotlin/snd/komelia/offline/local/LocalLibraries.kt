@@ -735,20 +735,80 @@ class LocalLibraries(
         onTheirOwn.forEach { scanLocked(it.libraryId, kind) }
     }
 
-    /** A folder added to the app that can't be read now: [id] a library's or a folder of libraries'. */
-    data class MissingFolder(val id: String, val name: String, val colour: Long?)
+    /**
+     * A folder added to the app that can't be read now: [id] a library's or a folder of libraries'. [noLeave] (fork,
+     * 19 Dec): it may be there, but the system no longer lets the app read it; [chooseAgain] mends that.
+     */
+    data class MissingFolder(
+        val id: String,
+        val name: String,
+        val colour: Long?,
+        val noLeave: Boolean = false,
+        /** fork (19 Dec): the folder's key, and the libraries in it (one, or a folder of libraries' members). */
+        val key: String? = null,
+        val libraryIds: Set<String> = emptySet(),
+    )
+
+    /** What came of choosing a folder again whose leave was gone. */
+    sealed interface ChosenAgain {
+        /** It was the same folder: its books open again, nothing in it changed. */
+        data object Restored : ChosenAgain
+
+        /** Another folder was chosen; nothing changed. [expected]: where the right one is, for people. */
+        data class NotThatFolder(val expected: String) : ChosenAgain
+
+        /** The library or folder of libraries isn't in the app any more, or the choice wasn't a folder. */
+        data object Gone : ChosenAgain
+    }
+
+    /**
+     * fork (19 Dec, item 7 of the integration-test review): the folder [id] ([MissingFolder.id]) chosen again after the
+     * system's leave to read it was lost. Only the same folder is taken: then the leave the picker took is all it
+     * needed, and the library (or every library in the folder of libraries) goes on as it was, nothing scanned anew.
+     * Another folder changes nothing, and the leave taken for it is given back unless something else uses it. Moving a
+     * library to another folder is "Choose folder again" in Settings, on purpose.
+     */
+    suspend fun chooseAgain(id: String, folder: PlatformFile): ChosenAgain {
+        val picked = access.keyOf(folder) ?: return ChosenAgain.Gone
+        val group = localLibraries.findGroup(id)
+        val library = if (group == null) localLibraries.findAll().firstOrNull { it.libraryId.value == id } else null
+        val downloads = if (id == DOWNLOADS_FOLDER_ID) access.locationKey(downloadsDirectory.first()) else null
+        val expected = group?.folder ?: library?.folder ?: downloads ?: return ChosenAgain.Gone
+        if (access.comparablePath(picked) != access.comparablePath(expected)) {
+            if (!isUsed(picked)) withContext(localIoDispatcher) { access.release(picked) }
+            return ChosenAgain.NotThatFolder(access.displayPath(expected))
+        }
+        if (group != null) {
+            noteReachable(group)
+            val members = localLibraries.findAll().filter { it.groupId == group.id }
+            members.forEach { scanLocked(it.libraryId, ScanKind.QUIET) }
+        } else if (library != null) scanLocked(library.libraryId, ScanKind.QUIET)
+        return ChosenAgain.Restored
+    }
+
+    /** Whether a library, a folder of libraries or the downloads use the picked folder [key]. */
+    private suspend fun isUsed(key: String): Boolean {
+        val path = access.comparablePath(key)
+        val used = localLibraries.findAll().map { it.folder } + localLibraries.findAllGroups().map { it.folder } +
+            access.locationKey(downloadsDirectory.first())
+        return used.any { access.comparablePath(it) == path }
+    }
 
     /** The added folders that can't be read now; a folder of libraries counts once, not with each library in it. */
     suspend fun missingFolders(): List<MissingFolder> {
         val groups = localLibraries.findAllGroups()
         val missingGroups = groups.filterNot { access.isReachable(it.folder) }
         val missingGroupIds = missingGroups.map { it.id }.toSet()
-        val missing = localLibraries.findAll()
-            .filter { it.groupId !in missingGroupIds && !access.isReachable(it.folder) }
-        return missingGroups.map { MissingFolder(it.id, groupName(it), it.colour) } + missing.map { local ->
+        val all = localLibraries.findAll()
+        return missingGroups.map { group ->
+            val members = all.filter { it.groupId == group.id }.map { it.libraryId.value }.toSet()
+            val noLeave = !access.hasLeave(group.folder)
+            MissingFolder(group.id, groupName(group), group.colour, noLeave, group.folder, members)
+        } + all.filter { it.groupId !in missingGroupIds && !access.isReachable(it.folder) }.map { local ->
             val colour = local.colour ?: groups.firstOrNull { it.id == local.groupId }?.colour
             val name = libraries.find(local.libraryId)?.name ?: folderName(local.folder)
-            MissingFolder(local.libraryId.value, name, colour)
+            val id = local.libraryId.value
+            MissingFolder(id, name, colour, !access.hasLeave(local.folder), local.folder, setOf(id))
         }
     }
 
@@ -825,8 +885,11 @@ class LocalLibraries(
         scope.launch { refreshIds() }
     }
 
-    private companion object {
+    companion object {
         /** Folders looked into when guessing a picked folder's layout. */
-        const val LAYOUT_SAMPLE = 6
+        private const val LAYOUT_SAMPLE = 6
+
+        /** fork (19 Dec): [MissingFolder.id] of the folder downloads are kept in, when its leave is gone. */
+        const val DOWNLOADS_FOLDER_ID = "downloads"
     }
 }

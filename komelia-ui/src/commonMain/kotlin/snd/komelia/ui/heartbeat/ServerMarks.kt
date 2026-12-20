@@ -44,7 +44,17 @@ data class ServerMark(
     val folder: FolderKind? = null,
     /** How many, when it is about downloaded books that can't be found. */
     val books: Int = 0,
+    /**
+     * fork (19 Dec): the folder is there, but the system no longer lets the app read it: "Choose it again" mends it.
+     * [folderKey]: where its picker opens; [libraryIds]: the libraries whose books are in it.
+     */
+    val noLeave: Boolean = false,
+    val folderKey: String? = null,
+    val libraryIds: Set<String> = emptySet(),
 ) {
+    /** The folder's own id, for a mark about a folder ([url] is "folder:" and it). */
+    val folderId: String get() = url.removePrefix(FOLDER_MARK)
+
     val decided: Boolean get() = issue != ServerIssue.RETRYING
 
     /** Decided: the server can't be reached, or the folder found. */
@@ -102,14 +112,19 @@ fun serverMarks(
 fun folderMarks(troubles: List<LocalFolderWatch.Trouble>): List<ServerMark> = troubles.map { trouble ->
     val folder = trouble.folder
     ServerMark(
-        url = "folder:${folder.id}",
+        url = FOLDER_MARK + folder.id,
         name = folder.name,
         colour = folder.colour ?: Flowers.fallbackColour(folder.id),
         issue = if (trouble.confirmed) ServerIssue.FOLDER_MISSING else ServerIssue.RETRYING,
         folder = folder.kind,
         books = folder.books,
+        noLeave = folder.noLeave,
+        folderKey = folder.key,
+        libraryIds = folder.libraryIds,
     )
 }.sortedWith(compareBy({ it.name.lowercase() }, { it.url }))
+
+private const val FOLDER_MARK = "folder:"
 
 /** The mark for the server at [url], named and coloured as saved in [saved]. */
 fun serverMark(url: String, issue: ServerIssue, saved: List<OfflineMediaServer>, shown: Boolean = false): ServerMark {

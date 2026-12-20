@@ -39,6 +39,10 @@ import snd.komelia.ui.theme.LocalPageLayout
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.heartbeat.isServerUnreachable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_large_file_hint
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_folder_no_leave
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_choose_again
+import snd.komelia.ui.common.components.FilledTonalButton
+import snd.komelia.ui.common.components.currentBudStatus
 import snd.komelia.ui.common.cards.unavailableCaption
 import snd.komelia.ui.common.components.ScreenBackButton
 import androidx.compose.animation.animateContentSize
@@ -406,6 +410,7 @@ internal fun BookMainInfo(
             // Find details beside Download, in plain sight (also in the book menu)
             findDetails()
         }
+        FolderNoLeaveNotice(book.libraryId.value)
         // large books stream slowly and load the server: suggest downloading first (online, not downloaded)
         val isOffline = LocalOfflineMode.current.collectAsState().value
         val streamed = LocalOfflineAvailable.current && !isOffline && !book.downloaded
@@ -492,4 +497,24 @@ fun DownloadButton(
         )
     }
 
+}
+
+/**
+ * fork (19 Dec, item 7 of the integration-test review): the system no longer lets the app read the folder of the
+ * book's library (after a restore onto a new phone): said here, beside Read, with the bud card's Choose it again.
+ */
+@Composable
+private fun FolderNoLeaveNotice(libraryId: String) {
+    val bud = currentBudStatus() ?: return
+    val mark = bud.marks.collectAsState().value.firstOrNull { it.noLeave && libraryId in it.libraryIds } ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            stringResource(Res.string.book_folder_no_leave),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (bud.chooseAgain != null) FilledTonalButton(onClick = { bud.choosingAgain = mark }) {
+            Text(stringResource(Res.string.status_folder_choose_again))
+        }
+    }
 }

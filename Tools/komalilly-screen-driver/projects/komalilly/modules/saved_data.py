@@ -1,7 +1,8 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """The app's own saved data (its databases) on the device, changed as root, for the damaged-data test (19 Dec). Before
 a test damages a file, "keep saved data" copies them all aside; "put back saved data" puts them back as they were, so
-the test copy is as it was (signed in) for the tests after it."""
+the test copy is as it was (signed in) for the tests after it. And the folders it may read, taken away (item 7, 19 Dec):
+as when the app is restored onto a new phone, its libraries kept but not the system's leave to read their folders."""
 from driver.kit import step
 
 NEEDS = {'root': "its app's own files may be changed as root (su): emulators, never anybody's phone"}
@@ -55,3 +56,29 @@ def put_back_saved_data(d, _=True):
     as_root(d, f'rm -rf {files(d)}/*.sqlite* {files(d)}/*-damaged {files(d)}/damaged && '
                f'cp -a {kept(d)}/. {files(d)}/ && chown -R {owner} {files(d)} && restorecon -RF {files(d)} && '
                f'rm -rf {kept(d)}')
+
+
+@step('take folder access away')
+def take_folder_access_away(d, _=True):
+    """Every folder the app was given leave to read (local libraries, the downloads folder) is no longer, as after a
+    restore onto a new phone: the app is taken off with its data kept ("uninstall -k"), which ends its folder grants,
+    and the same app put back at once. The folders and their files stay as they are; so do the app's own data.
+    (19 Dec: this stopped and started Android's framework before, which hung the phone emulator and made the tablet's
+    crash: never again.)"""
+    end(d)
+    apk = '/data/local/tmp/folder-access.apk'
+    found = d.sh(f'pm path {d.pkg}').strip().splitlines()
+    if not found or not found[0].startswith('package:'): d.stop(f'{d.pkg} is not installed here')
+    d.sh(f'cp {found[0][len("package:"):]} {apk}')
+    try:
+        said = d.sh(f'cmd package uninstall -k {d.pkg} || pm uninstall -k {d.pkg}')
+        if 'Success' not in said: d.stop(f'the app could not be taken off with its data kept: {said.strip()}')
+        said = d.sh(f'pm install -r {apk}')
+    finally:
+        # never leave the device without the app, whatever happened above
+        if not d.sh(f'pm path {d.pkg}').strip(): said = d.sh(f'pm install -r {apk}')
+        d.sh(f'rm -f {apk}')
+    if not d.sh(f'pm path {d.pkg}').strip(): d.stop(f'the app could not be put back: {said.strip()}')
+    # each grant: "targetPkg=<app>" with "persisted=0x3" on the line after it; none may be left for this app
+    grants = d.sh(f'dumpsys activity permissions | grep -A1 "targetPkg={d.pkg}$" | grep -c "persisted=0x[1-3]" || true')
+    if grants.strip() not in ('', '0'): d.stop(f'the app still has {grants.strip()} folder grants')

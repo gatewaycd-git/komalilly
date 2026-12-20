@@ -75,4 +75,15 @@ class LocalFolderWatchTest {
         advanceTimeBy(121.seconds)
         assertEquals(3, checks)
     }
+
+    /** fork (19 Dec): a folder whose leave to read is gone won't come back by looking again: said at once. */
+    @Test
+    fun `a folder the app may no longer read is said at once`() = runTest {
+        val watch = watch()
+        val noLeave = comics.copy(noLeave = true)
+        missing = listOf(noLeave)
+        watch.wake()
+        runCurrent()
+        assertEquals(listOf(Trouble(noLeave, confirmed = true)), watch.troubles.value)
+    }
 }

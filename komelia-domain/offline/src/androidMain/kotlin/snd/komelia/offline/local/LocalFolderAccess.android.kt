@@ -54,6 +54,12 @@ actual class LocalFolderAccess actual constructor() {
         }.getOrDefault(false)
     }
 
+    actual suspend fun hasLeave(folderKey: String): Boolean = withContext(Dispatchers.IO) {
+        if (!isContent(folderKey)) return@withContext true
+        val tree = runCatching { treeOf(Uri.parse(folderKey)) }.getOrNull() ?: return@withContext false
+        resolver.persistedUriPermissions.any { it.uri == tree && it.isReadPermission }
+    }
+
     actual suspend fun isFile(key: String): Boolean = withContext(Dispatchers.IO) {
         if (!isContent(key)) File(key).isFile
         else runCatching {

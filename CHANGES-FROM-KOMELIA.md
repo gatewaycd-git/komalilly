@@ -5,6 +5,18 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A folder the app may no longer read is said as such, and given back by choosing it again**
+  (`LocalFolderAccess`, `LocalFolderWatch.kt`, `LocalLibraries.kt`, `OfflineModule.kt`, `ChooseFolderAgain.kt`,
+  `StatusBud.kt`, `ServerMarks.kt`, `ReaderPageError.kt`, `BookScreenContent.kt`, `PermissionDialogs`; tests
+  `LocalLibrariesTest` (chosen again: only the same folder, also for a folder of libraries), `LocalFolderWatchTest`,
+  `PageErrorKindTest`, screen driver test `folder-access`). When Android had forgotten that the app may read a local
+  library's folder (after a restore onto a new phone, say), the bud said the folder "isn't where it was · looking again",
+  which looking again could never mend, and the reader said the file "may have been moved". Now the app tells a folder it
+  may no longer read from one that is gone: the bud's card, the book's page and the reader say so, with **Choose it
+  again**, which opens Android's folder picker at that folder. The same folder brings the library back as it was (same
+  series, reading places and details, nothing scanned anew or removed; for a folder of libraries, every library in it);
+  another folder is turned down, naming the one it needs, and changes nothing. Nothing is removed however long the leave
+  is gone.
 - **A sign-in page in front of the server is said as such** (`UnreadableAnswer.kt`, `ErrorKind.kt`,
   `ServerHeartbeat.kt`, `ServerConnection.kt`, `LoginViewModel.kt`, `PlainErrors.kt`; tests `ErrorKindTest`,
   `SignInPageInFrontLiveTest` against a real Komga behind Caddy (`work/komga-proxy`), screen driver test

@@ -381,6 +381,7 @@ class MainScreen(
             goOnline = { vm.goOnline() },
             folderSettings = { kind -> openFolderSettings(kind, navigator, mobile) },
             missingDownloads = vm.missingDownloads,
+            chooseAgain = vm::chooseFolderAgain,
         )
     }
 

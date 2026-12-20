@@ -30,6 +30,13 @@ expect class LocalFolderAccess() {
     /** Whether the folder is there and the app may still read it (drive plugged in, access not removed). */
     suspend fun isReachable(folderKey: String): Boolean
 
+    /**
+     * fork (19 Dec): whether the system still lets the app read [folderKey]: on Android, whether the picked folder it
+     * is in is still among the app's granted folders (gone after a restore onto a new phone, say). True for a folder
+     * that needs no leave (desktop, the app's own storage). A folder can have leave and still be missing.
+     */
+    suspend fun hasLeave(folderKey: String): Boolean
+
     /** fork (12 Dec): whether the file [key] is there and the app may still read it. */
     suspend fun isFile(key: String): Boolean
 

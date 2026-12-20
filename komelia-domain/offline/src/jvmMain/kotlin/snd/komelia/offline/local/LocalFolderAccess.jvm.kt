@@ -25,6 +25,9 @@ actual class LocalFolderAccess actual constructor() {
         folder.isDirectory && folder.canRead()
     }
 
+    /** fork (19 Dec): no leave to lose here: a folder is readable or it isn't. */
+    actual suspend fun hasLeave(folderKey: String): Boolean = true
+
     actual suspend fun isFile(key: String): Boolean = withContext(Dispatchers.IO) { File(key).isFile }
 
     actual suspend fun list(folderKey: String): List<LocalEntry> = withContext(Dispatchers.IO) {

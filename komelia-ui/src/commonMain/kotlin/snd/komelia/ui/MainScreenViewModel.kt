@@ -6,6 +6,7 @@ import snd.komga.client.collection.KomgaCollectionId
 import snd.komelia.api.ListOwners
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_back_online
 import snd.komelia.offline.local.LocalLibraries
+import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.combine
 import androidx.compose.material3.DrawerState
@@ -260,6 +261,16 @@ class MainScreenViewModel(
     /** How each local library is marked: its own look, or its folder of libraries'. */
     val localLooks: StateFlow<Map<KomgaLibraryId, LocalLibraries.Look>> =
         localLibraries?.looks ?: MutableStateFlow(emptyMap())
+
+    /**
+     * fork (19 Dec): the folder [id] chosen again after the system's leave to read it was gone; the bud's mark goes as
+     * soon as the folders are looked at again, now.
+     */
+    suspend fun chooseFolderAgain(id: String, folder: PlatformFile): LocalLibraries.ChosenAgain {
+        val result = localLibraries?.chooseAgain(id, folder) ?: LocalLibraries.ChosenAgain.Gone
+        folderWatch?.wake()
+        return result
+    }
 
     val localLibraryIds: StateFlow<Set<KomgaLibraryId>> = localLibraries?.libraryIds ?: MutableStateFlow(emptySet())
     /** Greyed in the sidebar and the library menu; looked up again when books come or go while a server is down. */

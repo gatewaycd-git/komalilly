@@ -38,6 +38,8 @@ def to_home(d, host, user, password, keep, send=None):
         ('the welcome page', '^Connect to a server$', lambda: d.tap('^Connect to a server$', expect='^Sign in to Komga$')),
         # in full: "Use another server or account" is on the start-up screen
         ('choosing a look', '^Use “.+”$', lambda: d.tap('^Use “.+”$')),
+        # the folder picker a test before left open, over the app: starting the app only brings it back (19 Dec)
+        ("the device's folder picker", lambda s: 'documentsui' in s.pkg, d.back),
         # a question of Android's that the test before left open: behind it is the device's home screen
         ('outside the app', lambda s: s.pkg != d.pkg, lambda: do(d, 'start app')),
     ])
