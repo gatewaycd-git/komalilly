@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db
 
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +15,13 @@ abstract class ExposedRepository(
     @OptIn(InternalApi::class)
     protected suspend fun <T> transaction(statement: Transaction.() -> T): T {
         return withContext(Dispatchers.IO + NonCancellable) {
-            suspendTransaction(db = database, statement = statement)
+            try {
+                suspendTransaction(db = database, statement = statement)
+            } catch (e: Exception) {
+                // fork (19 Dec): a damaged database is noted, and the next start offers to repair it
+                DamageNotes.noticed(database, e)
+                throw e
+            }
         }
     }
 }

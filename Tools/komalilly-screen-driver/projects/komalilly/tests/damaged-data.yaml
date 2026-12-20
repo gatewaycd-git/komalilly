@@ -1,0 +1,29 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A damaged saved-data file is said plainly at start, repaired with the damaged one kept, and the app starts again
+steps:
+  - start point
+  - keep saved data
+  # the second file the app opens: the first one, opened already, must be closed again for the repair
+  - damage saved data: offline
+  - start app
+  - see: Some of Komalilly’s saved data is damaged
+    within: 45
+    check: said in plain words, in place of the app, not as a crash
+  - see: ~servers, downloads, local libraries and reading progress
+  - see: [Repair, Close]
+  - do not see: Not now
+  - picture: damaged-asking
+  - tap: Repair
+  - see: Repaired
+    within: 60
+  - see: ~The damaged file is kept in
+    check: the damaged file is kept, and where it is is said
+  - picture: damaged-repaired
+  - tap: Continue
+  - see: /^(Home|Welcome to Komalilly|Sign in|Browse)$/
+    within: 60
+    check: the app starts with the repaired data
+  - do not see: ~saved data is damaged
+afterwards:
+  - put back saved data    # the tests after this one start signed in, also when this one stopped early
+  - start point

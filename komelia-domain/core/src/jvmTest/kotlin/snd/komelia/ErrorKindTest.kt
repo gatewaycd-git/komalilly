@@ -70,6 +70,21 @@ class ErrorKindTest {
     }
 
     @Test
+    fun aFullDeviceAndDamagedSavedDataAreToldApart() {
+        val full = java.sql.SQLException("[SQLITE_FULL] Insertion failed because database is full")
+        assertEquals(ErrorKind.DEVICE_FULL, errorKind(IllegalStateException("write failed", full)))
+        assertEquals(ErrorKind.DEVICE_FULL, errorKind(IOException("No space left on device")))
+        val malformed = java.sql.SQLException("[SQLITE_CORRUPT] The database disk image is malformed")
+        assertEquals(ErrorKind.DAMAGED_DATA, errorKind(IllegalStateException("read failed", malformed)))
+        val notADatabase = java.sql.SQLException("[SQLITE_NOTADB] File opened that is not a database file")
+        assertEquals(ErrorKind.DAMAGED_DATA, errorKind(notADatabase))
+        val stored = "ExposedSQLException: org.sqlite.SQLiteException: [SQLITE_CORRUPT] The database disk image is " +
+            "malformed"
+        assertEquals(ErrorKind.DAMAGED_DATA, errorKindOfText(stored))
+        assertEquals(ErrorKind.DEVICE_FULL, errorKindOfText("IOException: No space left on device"))
+    }
+
+    @Test
     fun otherErrorsFromTheirText() {
         assertEquals(ErrorKind.NO_ANSWER, errorKindOfText("java.net.ConnectException: Failed to connect to /10.0.2.2"))
         assertEquals(ErrorKind.NO_ANSWER, errorKindOfText("HttpRequestTimeoutException: Request timeout has expired"))

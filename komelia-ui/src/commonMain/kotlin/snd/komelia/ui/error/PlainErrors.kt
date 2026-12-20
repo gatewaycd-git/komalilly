@@ -16,6 +16,7 @@ import snd.komelia.http.CertificateChecks
 import androidx.compose.runtime.collectAsState
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_bad_address
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_damaged_data
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_device_full
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_no_answer
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_not_allowed
@@ -49,6 +50,7 @@ private fun wordsFor(kind: ErrorKind): StringResource? = when (kind) {
     ErrorKind.UNREADABLE_ANSWER -> Res.string.error_unreadable_answer
     ErrorKind.BAD_ADDRESS -> Res.string.error_bad_address
     ErrorKind.DEVICE_FULL -> Res.string.error_device_full
+    ErrorKind.DAMAGED_DATA -> Res.string.error_damaged_data
     ErrorKind.UNKNOWN -> Res.string.error_plain_unknown
     ErrorKind.OWN_WORDS -> null
 }

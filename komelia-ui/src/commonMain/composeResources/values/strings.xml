@@ -2029,6 +2029,7 @@
     <string name="error_out_of_memory_on">%1$s ran out of memory making this. Try again. If it keeps happening, Komga needs more Java memory. That's changed on the %1$s server (%2$s), not in this app: set JAVA_TOOL_OPTIONS=-Xmx2g there and restart Komga.</string>
     <string name="error_not_allowed">Your account on this server isn't allowed to do that.</string>
     <string name="error_not_found">This isn't on the server any more.</string>
+    <string name="error_damaged_data">Some of Komalilly's saved data is damaged. Close Komalilly and open it again: it will offer to repair it.</string>
     <string name="error_device_full">This device is full. Make some room (delete downloads or other files), then try again.</string>
     <string name="error_too_large">The server refused this because it's too large.</string>
     <string name="error_too_many_requests">The server is being asked too much at once. Wait a moment and try again.</string>
@@ -2223,6 +2224,40 @@
     <string name="data_copy_start_without">Start without it</string>
     <string name="data_copy_start_without_note">Starting without it means signing in again and setting the app up anew. The old data isn’t copied later.</string>
     <string name="data_copy_exit">Close</string>
+    <!-- fork (19 Dec): one of the app's databases is damaged (DamagedDataView) -->
+    <string name="damaged_title">Some of Komalilly’s saved data is damaged</string>
+    <string name="damaged_app">The file with your settings, reader settings and fonts can’t be read. It may have been cut off, or the storage it is on may have a fault.</string>
+    <string name="damaged_offline">The file with your servers, downloads, local libraries and reading progress can’t be read. It may have been cut off, or the storage it is on may have a fault.</string>
+    <string name="damaged_opened_files">The file with the books you opened from other apps can’t be read. It may have been cut off, or the storage it is on may have a fault.</string>
+    <string name="damaged_noticed">Part of it was found damaged while Komalilly was in use.</string>
+    <string name="damaged_what_repair_does">Repair sets the damaged file aside (it is kept, not deleted), starts a new one and copies into it everything that can still be read. Your book files aren’t touched.</string>
+    <string name="damaged_repair">Repair</string>
+    <string name="damaged_not_now">Not now</string>
+    <string name="damaged_repairing">Repairing…</string>
+    <string name="damaged_repaired">Repaired</string>
+    <string name="damaged_whole">Came through whole: %1$s.</string>
+    <string name="damaged_part">Partly saved, some of it couldn’t be read: %1$s.</string>
+    <string name="damaged_none">Couldn’t be saved: %1$s.</string>
+    <string name="damaged_nothing_lost">Everything came through whole.</string>
+    <string name="damaged_kept_at">The damaged file is kept in %1$s.</string>
+    <string name="damaged_servers_lost">Sign in to your servers again.</string>
+    <string name="damaged_books_lost">Books you had downloaded are still on this device, but Komalilly may not know them as downloaded any more.</string>
+    <string name="damaged_progress_lost">What your servers know of your reading is kept there; only what was read offline and not yet sent may be lost.</string>
+    <string name="damaged_local_lost">Add your local libraries again: their folders and books are untouched.</string>
+    <string name="damaged_continue">Continue</string>
+    <string name="damaged_repair_failed">The repair didn’t work: %1$s</string>
+    <string name="damaged_try_again">Try again</string>
+    <string name="damaged_kind_settings">settings</string>
+    <string name="damaged_kind_reader_settings">reader settings</string>
+    <string name="damaged_kind_fonts">fonts you added</string>
+    <string name="damaged_kind_find_details">Find details’ copies</string>
+    <string name="damaged_kind_servers">servers and sign-ins</string>
+    <string name="damaged_kind_books">downloaded books’ details</string>
+    <string name="damaged_kind_local_libraries">local libraries</string>
+    <string name="damaged_kind_progress">reading progress</string>
+    <string name="damaged_kind_waiting">downloads waiting to start</string>
+    <string name="damaged_kind_log">the app’s log of what it did</string>
+    <string name="damaged_kind_other">other saved data</string>
     <string name="no_password_store">This computer has no password store (GNOME Keyring or KWallet), so sign-ins are only kept until Komalilly is closed.</string>
     <!-- fork: in place of the reader, for a book that can't be read -->
     <string name="unreadable_book_title">%1$s can’t be opened</string>

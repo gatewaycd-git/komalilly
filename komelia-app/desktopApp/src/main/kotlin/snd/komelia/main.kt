@@ -60,6 +60,7 @@ import snd.jni.DesktopFolders
 import kotlinx.io.files.Path
 import snd.komelia.DesktopPlatform.Linux
 import snd.komelia.db.DataCopyException
+import snd.komelia.db.damagedDatabaseIn
 import snd.komelia.faults.Fault
 import snd.komelia.faults.FaultLog
 import snd.komelia.image.VipsSharedLibraries
@@ -138,7 +139,8 @@ fun main() {
         } catch (e: Throwable) {
             ensureActive()
             // the data folder isn't touched while the old one's data isn't in it yet
-            if (e !is DataCopyException) faults.add(e, Fault.Outcome.CLOSED)
+            // fork (19 Dec): a damaged database is shown with its repair, not as a fault
+            if (e !is DataCopyException && damagedDatabaseIn(e) == null) faults.add(e, Fault.Outcome.CLOSED)
             initError.value = e
         }
     }
@@ -326,7 +328,15 @@ private fun errorApp(
                 onExit()
                 exitApplication()
             }
-            if (error is DataCopyException) {
+            val damaged = damagedDatabaseIn(error)
+            if (damaged != null) {
+                DamagedDataStart(
+                    damaged = damaged,
+                    folder = java.io.File(AppDirectories.databaseDirectory.toString()),
+                    onStart = restart,
+                    onExit = exit,
+                )
+            } else if (error is DataCopyException) {
                 var current by remember { mutableStateOf<DataCopyException>(error) }
                 DataCopyProblemView(
                     problem = DataCopyProblem.valueOf(current.reason.name),

@@ -29,6 +29,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import snd.komelia.db.DamagedDatabaseException
+import snd.komelia.db.damagedDatabaseIn
 import snd.komelia.offline.opened.FileToOpen
 import snd.komelia.ui.MainView
 import snd.komelia.ui.error.Recovery
@@ -40,6 +42,9 @@ import java.io.File
 private val logger = KotlinLogging.logger("snd.komelia.KomalillyActivity")
 private val initScope = CoroutineScope(Dispatchers.Default)
 private val initMutex = Mutex()
+
+/** fork (19 Dec): the damaged database the start stopped at, shown with its repair in place of the app. */
+private val damagedStart = MutableStateFlow<DamagedDatabaseException?>(null)
 
 /** The one on screen last: the app itself, or a file opened from another app. */
 private val activityInFront = MutableStateFlow<Activity?>(null)
@@ -112,18 +117,7 @@ abstract class KomalillyActivity : AppCompatActivity() {
         FileKit.init(this)
         activityInFront.value = this
 
-        initScope.launch {
-            initMutex.withLock {
-                if (dependencies.value == null) {
-                    val module = AndroidAppModule(
-                        context = applicationContext,
-                        mainActivity = activityInFront
-                    )
-                    val deps = module.initDependencies()
-                    dependencies.value = deps
-                }
-            }
-        }
+        startApp()
 
         enableEdgeToEdge(
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -139,6 +133,20 @@ abstract class KomalillyActivity : AppCompatActivity() {
         hasContent = true
         withContent++
         setContent {
+            // fork (19 Dec): a damaged database: what happened and the repair, then the app starts again
+            val damaged = damagedStart.collectAsState().value
+            if (damaged != null) {
+                DamagedDataStart(
+                    damaged = damaged,
+                    folder = applicationContext.filesDir,
+                    onStart = {
+                        damagedStart.value = null
+                        startApp()
+                    },
+                    onExit = { finishAndRemoveTask() },
+                )
+                return@setContent
+            }
             val windowSize = rememberWindowSize()
             MainView(
                 dependencies = dependencies.collectAsState().value,
@@ -151,6 +159,27 @@ abstract class KomalillyActivity : AppCompatActivity() {
                 fileToOpen = fileToOpen,
                 startedAgain = startedAgain.takeIf { savedInstanceState == null },    // not again when the device turns
             )
+        }
+    }
+
+    private fun startApp() {
+        initScope.launch {
+            initMutex.withLock {
+                if (dependencies.value == null) {
+                    try {
+                        val module = AndroidAppModule(
+                            context = applicationContext,
+                            mainActivity = activityInFront
+                        )
+                        val deps = module.initDependencies()
+                        dependencies.value = deps
+                    } catch (e: Exception) {
+                        // fork (19 Dec): a damaged database is shown with its repair; anything else is a fault, as
+                        // before
+                        damagedStart.value = damagedDatabaseIn(e) ?: throw e
+                    }
+                }
+            }
         }
     }
 

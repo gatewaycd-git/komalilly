@@ -5,6 +5,16 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A damaged saved-data file is said plainly at start and repaired** (`DamagedData.kt`, `DatabaseRepair.kt`,
+  `KomeliaDatabase.kt`, `ExposedRepository.kt`, `DamagedDataView.kt`, `DamagedDataStart.kt` on Android and desktop,
+  `MainActivity.kt`, desktop `main.kt`; tests `DatabaseRepairTest`, `DamagedDataViewTest`, `ErrorKindTest`, screen
+  driver test `damaged-data`). One of the app's databases damaged (cut off, a fault in the storage) stopped every
+  start: the crash page on Android, the error window on desktop. Now a page says which saved data is damaged and offers
+  Repair: the damaged file is set aside in the folder `damaged` (kept, never deleted), a new one is made and every row
+  that can still be read is copied into it, also the rows after a damaged part; then it says what came through whole,
+  in part or not at all, and what to do about it (sign in again, add local libraries again). Damage found while the
+  app is in use is said in plain words and noted, and the next start offers the repair (or "Not now"). Book files are
+  never touched. The database of books opened from other apps is repaired without asking.
 - **A full disk is said as such, leaves no half-written files, and the app writes again once there is room**
   (`ErrorKind.kt`, `PlainErrors.kt`, `LocalFolderAccess` on Android and desktop, `SturdyDataSource.kt`,
   `KomeliaDatabase.kt`; tests `DiskFullTest`, run by `packaging/test-small-disk.sh` in Docker on a 16 MB RAM disk,

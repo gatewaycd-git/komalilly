@@ -38,6 +38,9 @@ enum class ErrorKind {
     /** fork (19 Dec): this device's storage is full (a download, the app's database, a file beside the books). */
     DEVICE_FULL,
 
+    /** fork (19 Dec): the app's own saved data (a database) is damaged; the next start offers to repair it. */
+    DAMAGED_DATA,
+
     /** One of the app's own errors, whose message is written to be read. */
     OWN_WORDS,
     UNKNOWN,
@@ -46,6 +49,7 @@ enum class ErrorKind {
 fun errorKind(e: Throwable): ErrorKind = when {
     // fork (19 Dec): before "no answer", which took a download's full disk (an IOException) for the network
     isDeviceFull(e) -> ErrorKind.DEVICE_FULL
+    isDamagedData(e) -> ErrorKind.DAMAGED_DATA
     isOutOfMemory(e) -> ErrorKind.SERVER_OUT_OF_MEMORY
     // before "no answer": the platforms' certificate errors are network errors too
     isCertificateFailure(e) -> ErrorKind.CERTIFICATE
@@ -72,6 +76,19 @@ private val DEVICE_FULL = listOf(
     "No space left on device", "ENOSPC", "not enough space on the disk", "database or disk is full", "SQLITE_FULL",
 )
 private const val MAX_CAUSES = 10
+
+/**
+ * fork (19 Dec): one of the app's databases is damaged, in SQLite's words: "database disk image is malformed"
+ * (SQLITE_CORRUPT and its kinds) and "file is not a database" (SQLITE_NOTADB).
+ */
+fun isDamagedData(e: Throwable): Boolean =
+    generateSequence(e) { it.cause }.take(MAX_CAUSES).any { cause ->
+        val words = cause.message ?: return@any false
+        DAMAGED_DATA.any { it in words }
+    }
+
+private val DAMAGED_DATA =
+    listOf("SQLITE_CORRUPT", "SQLITE_NOTADB", "disk image is malformed", "file is not a database")
 
 /** Komga passes Java's own words on in its answer. */
 private fun isOutOfMemory(e: Throwable): Boolean {
@@ -103,6 +120,9 @@ fun errorKindOfText(text: String): ErrorKind {
             ErrorKind.SERVER_OUT_OF_MEMORY
 
         className == "ServerResponseException" -> ErrorKind.NO_ANSWER
+        // fork (19 Dec): as in errorKind, before "no answer"
+        DEVICE_FULL.any { it in text } -> ErrorKind.DEVICE_FULL
+        DAMAGED_DATA.any { it in text } -> ErrorKind.DAMAGED_DATA
         isCertificateFailureText(text) -> ErrorKind.CERTIFICATE
         className in NO_ANSWER_CLASSES -> ErrorKind.NO_ANSWER
         className in RESPONSE_CLASSES && status == 401 -> ErrorKind.SIGN_IN_REFUSED
