@@ -61,12 +61,14 @@ class EpubScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
+        val windowState = LocalWindowState.current
         val vm = rememberScreenModel(bookId.value) {
             viewModelFactory.getEpubReaderViewModel(
                 bookId = bookId,
                 bookSiblingsContext = bookSiblingsContext,
                 book = book,
-                markReadProgress = markReadProgress
+                markReadProgress = markReadProgress,
+                windowState = windowState,
             )
         }
         // lets the server-down dialog hold off while this is a downloaded book
@@ -162,7 +164,6 @@ class EpubScreen(
         val loadError = (state as? LoadState.Error)?.exception
         // the reader hides the system's bars when it opens and shows them again when it closes; left in any other way
         // (Back while it loads, its page ended by Android) they stayed hidden in the whole app
-        val windowState = LocalWindowState.current
         val platform = LocalPlatform.current
         val showSystemBars = { if (platform == PlatformType.MOBILE) windowState.setFullscreen(false) }
         DisposableEffect(Unit) { onDispose { showSystemBars() } }

@@ -42,9 +42,10 @@ ITSELF = [
 ]
 
 
-def remedy(check, advice):
-    """What to do about a check that didn't pass, in a few words."""
-    if str(check.get('serial', '')).startswith('emulator-'):
+def remedy(check, advice, tried_again=False):
+    """What to do about a check that didn't pass, in a few words. tried_again: the driver already restarted the device
+    and did the test again for this, so it won't once more (it tries once): then it is for people."""
+    if str(check.get('serial', '')).startswith('emulator-') and not tried_again:
         itself = next((what for pattern, what in ITSELF if re.search(pattern, check['why'])), None)
         if itself: return itself
     known = next((what for pattern, what in (*advice.items(), *KNOWN) if re.search(pattern, check['why'])), None)
@@ -73,7 +74,12 @@ class ToDo:
         if not item:
             item = {'test': check['test'], 'check': check['check'], 'open': [], 'done': [], 'again': self.again, 'owed': {}}
             self.items.append(item)
-        item.update(step=check['step'], result=check['result'], what=remedy(check, self.advice), why=check['why'], picture=check['picture'])
+        # the driver deals with some trouble itself, once per device: a second time it is said as anything else (review)
+        tried = check['device'] in item.get('itself', [])
+        what = remedy(check, self.advice, tried_again=tried)
+        if any(what == text for _, text in ITSELF): item.setdefault('itself', []).append(check['device'])
+        elif tried: what = f'the driver restarted it and tried again already; {what}'
+        item.update(step=check['step'], result=check['result'], what=what, why=check['why'], picture=check['picture'])
         item['done'] = [d for d in item['done'] if d != check['device']]
         if check['device'] not in item['open']: item['open'].append(check['device'])
         item['fixed'] = [d for d in item.get('fixed', []) if d != check['device']]    # it didn't help

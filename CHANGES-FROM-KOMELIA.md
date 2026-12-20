@@ -23,6 +23,14 @@ automated tests, they are named. These are the changes made leading up to versio
   to the copy that runs (a start without one brings the main window forward), so two copies never share the
   databases; one that doesn't answer is said plainly. The hand-over comes before the log is set up, which a later
   start would otherwise have emptied.
+- **Open with on the computer, mended after a code review** (`main.kt`, `SingleCopy.kt`, `ViewModelFactory.kt`,
+  `EpubScreen.kt`; tests in `SingleCopyTest`). A fault in one window is shown at once (it waited for the last other
+  window to be closed, maybe much later), and Restart opens the main window (with only a book's window open before, the
+  app ended instead). The EPUB reader's full screen acts on the window it is in, not the first window the app opened.
+  A book given with a path relative to the terminal's folder is found when another copy runs. A copy whose windows hang
+  no longer answers that it took a book (the book never came, and nothing said so); the later start says it doesn't
+  answer. The address a running copy leaves for later starts is removed when another copy takes the lead and when the
+  app ends, so the secret and books' paths are never sent to whatever has an old port.
 - **Turning the device doesn't tell the reading mode again; the damaged-data page's status bar is readable**
   (`ReaderContent.kt`, `ReaderState.kt`, `DamagedDataView.kt`; screen driver tests `turned-device`, `damaged-data`).
   The short message with the reading mode ("Paged, left to right") showed as a book opened and again at every turn of

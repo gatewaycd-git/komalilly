@@ -82,7 +82,7 @@ import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.windowBorder
 import java.awt.Dimension
-import java.awt.event.WindowEvent
+import java.nio.file.InvalidPathException
 import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.JOptionPane
 import kotlin.system.exitProcess
@@ -182,12 +182,16 @@ fun main(args: Array<String>) {
 
 
             CompositionLocalProvider(
-                LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory { window ->
+                LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory { _ ->
                     WindowExceptionHandler {
                         logger.error(it) { it.message }
                         faults.add(it, Fault.Outcome.CLOSED)
                         lastError.value = it
-                        window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
+                        // fork (20 Dec, review): the error is shown now, not when the last other window is closed one
+                        // day: the whole app ends, as with one window before. The books' windows aren't opened again
+                        // by Restart (the one that failed would fail again); the main window is
+                        bookWindows.value = emptyList()
+                        exitApplication()
                     }
                 },
             ) {
@@ -204,6 +208,9 @@ fun main(args: Array<String>) {
                 onRestart = {
                     shouldRestart = true
                     lastError.value = null
+                    // fork (20 Dec, review): with no window to come back to, the app ended at once instead of
+                    // restarting
+                    if (bookWindows.value.isEmpty()) mainWindowShown.value = true
                     // fork: the start itself failed: it is done again (the window waited for it forever)
                     if (dependencies.value == null) start()
                 },
@@ -457,7 +464,15 @@ private fun configureLogging() {
 
 /** fork (20 Dec): [args] are the books to open; ends here when the app runs already and took them. */
 private fun openBooksOrHandOver(args: Array<String>) {
-    val books = args.filter { it.isNotBlank() && !it.startsWith("-") }
+    // fork (20 Dec, review): full paths, made here: the running copy has a folder of its own to read a relative one
+    // from
+    val books = args.filter { it.isNotBlank() && !it.startsWith("-") }.map { arg ->
+        try {
+            java.nio.file.Path.of(arg).toAbsolutePath().normalize().toString()
+        } catch (_: InvalidPathException) {
+            arg    // left as it was: the book's window then says the file can't be found
+        }
+    }
     if (!leadOrHandOver(books)) exitProcess(0)
     bookWindows.value = books.map(::BookWindow)
     mainWindowShown.value = books.isEmpty()

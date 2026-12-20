@@ -1,8 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import java.awt.EventQueue
 import java.net.InetAddress
 import java.net.Socket
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.createTempDirectory
@@ -66,5 +68,37 @@ class SingleCopyTest {
         val started = System.nanoTime()
         assertFalse(SingleCopy(folder).handOver(SingleCopy.Ask.ShowMainWindow))
         assertTrue(System.nanoTime() - started < TimeUnit.SECONDS.toNanos(30), "it gives up in good time")
+    }
+
+    @Test
+    fun anAddressLeftByACopyThatEndedIsGoneOnceAnotherLeads() {
+        // a later start would otherwise send the secret and its books' paths to whatever has that port now (review)
+        folder.resolve("running.txt").toFile().writeText("51234 an-old-secret")
+        assertTrue(SingleCopy(folder).takeTheLead())
+        assertFalse(folder.resolve("running.txt").toFile().exists())
+    }
+
+    @Test
+    fun aCopyWhoseWindowsHangDoesNotSayItTookTheBooks() {
+        // review: "taken" was said by the listening thread even while the app's windows hung: the book never came
+        val running = SingleCopy(folder)
+        assertTrue(running.takeTheLead())
+        val asked = LinkedBlockingQueue<SingleCopy.Ask>()
+        running.listen { asked.put(it) }
+        val (port, secret) = folder.resolve("running.txt").readText().split(' ', limit = 2)
+        val release = CountDownLatch(1)
+        EventQueue.invokeLater { release.await(20, TimeUnit.SECONDS) }    // the window thread hangs
+        try {
+            Socket(InetAddress.getLoopbackAddress(), port.toInt()).use { socket ->
+                socket.getOutputStream().write("$secret\nopen\n/home/me/Book.cbz\n\n".toByteArray())
+                socket.getOutputStream().flush()
+                socket.soTimeout = 10_000
+                assertNull(socket.getInputStream().bufferedReader().readLine(), "no answer from a copy that hangs")
+            }
+        } finally {
+            release.countDown()
+        }
+        // what was asked meanwhile is dropped, not opened later when the copy comes back
+        assertNull(asked.poll(2, TimeUnit.SECONDS))
     }
 }

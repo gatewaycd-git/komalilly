@@ -3,6 +3,7 @@ package snd.komelia.ui
 
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.joinAll
+import snd.komelia.AppWindowState
 import snd.komelia.ServerLibraries
 import snd.komelia.api.RemoteUserApi
 import snd.komelia.komga.api.KomgaUserApi
@@ -1023,7 +1024,9 @@ class ViewModelFactory(
         bookId: KomgaBookId,
         bookSiblingsContext: BookSiblingsContext,
         book: KomeliaBook? = null,
-        markReadProgress: Boolean = true
+        markReadProgress: Boolean = true,
+        // fork (20 Dec): the window the reader is in (a book's own window on the computer), not the factory's first one
+        windowState: AppWindowState = dependencies.windowState,
     ): EpubReaderViewModel {
         return EpubReaderViewModel(
             bookId = bookId,
@@ -1036,7 +1039,7 @@ class ViewModelFactory(
             epubSettingsRepository = appRepositories.epubReaderSettingsRepository,
             fontsRepository = appRepositories.fontsRepository,
             notifications = dependencies.appNotifications,
-            windowState = dependencies.windowState,
+            windowState = windowState,
             platformType = platformType,
             bookSiblingsContext = bookSiblingsContext,
             serverUrl = serverUrlOf(bookId),

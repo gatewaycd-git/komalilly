@@ -2,6 +2,7 @@
 package snd.komelia
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import java.awt.EventQueue
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -16,6 +17,9 @@ import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.StandardOpenOption.WRITE
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.SecureRandom
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
@@ -54,6 +58,10 @@ internal class SingleCopy(folder: Path) {
             return false
         }
         lock = taken
+        // fork (20 Dec, review): an address left by a copy that ended is no address: a later start would send the
+        // secret
+        // and its books' paths to whatever has that port now. Written anew once this copy listens; gone when it ends
+        Files.deleteIfExists(addressFile)
         return true
     }
 
@@ -94,6 +102,8 @@ internal class SingleCopy(folder: Path) {
         val secret = ByteArray(SECRET_BYTES).also { SecureRandom().nextBytes(it) }
             .joinToString("") { "%02x".format(it) }
         writeOwnFile(addressFile, "${server.localPort} $secret")
+        val forgetAddress = thread(start = false) { runCatching { Files.deleteIfExists(addressFile) } }
+        Runtime.getRuntime().addShutdownHook(forgetAddress)
         thread(name = "Hand-over from later starts", isDaemon = true) {
             while (true) {
                 try {
@@ -118,7 +128,22 @@ internal class SingleCopy(folder: Path) {
             OPEN -> Ask.OpenBooks(lines.drop(2))
             else -> return
         }
-        onAsk(ask)
+        // fork (20 Dec, review): "taken" only once the app's window thread took it. A copy whose windows hang gets no
+        // answer, so the later start says that it doesn't answer, instead of ending as if the book were open; what it
+        // asked is dropped then, not opened (once per try) when the copy comes back
+        val done = CountDownLatch(1)
+        val tooLate = AtomicBoolean(false)
+        EventQueue.invokeLater {
+            if (!tooLate.get()) {
+                onAsk(ask)
+                done.countDown()
+            }
+        }
+        if (!done.await(TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)) {
+            tooLate.set(true)
+            logger.warn { "A later start's request wasn't taken: the app's windows don't answer" }
+            return
+        }
         socket.getOutputStream().write("$TAKEN\n".toByteArray(Charsets.UTF_8))
         socket.getOutputStream().flush()
     }
