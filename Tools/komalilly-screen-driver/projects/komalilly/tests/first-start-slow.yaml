@@ -1,0 +1,26 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# 20 Dec: how a first start (nothing kept yet) fills Home on a slow server. Run with KOMGA_HOST pointing at
+# work/slowproxy.py (each request held 0.5 s), e.g. KOMGA_HOST=127.0.0.1:25631; pictures every few seconds.
+name: A first start on a slow server
+steps:
+  - fresh start
+  - wait for: Welcome to Komalilly
+    within: 45
+  - sign in: ${KOMGA_HOST:-127.0.0.1:25600}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - picture: slow-00
+  - wait: 2
+  - picture: slow-02
+  - wait: 2
+  - picture: slow-04
+  - wait: 4
+  - picture: slow-08
+  - wait: 4
+  - picture: slow-12
+  - wait: 8
+  - picture: slow-20
+  - see: [Home, Browse, Settings]
+    check: Home is there
+afterwards:
+  - run: parts/signed-in.yaml
