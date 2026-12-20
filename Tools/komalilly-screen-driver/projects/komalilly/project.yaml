@@ -15,6 +15,9 @@ settings:
   KOMGA_2_PASSWORD: its password
   KOMGA_2_LIBRARY: a library on it
   KOMGA_2_SERIES: a series in that library with one book
+  KOMGA_DEMO_HOST: the public demo server for store reviewers (an https address without https://), for demo-server
+  KOMGA_DEMO_USER: the reviewers' account on it (reading and downloading only)
+  KOMGA_DEMO_PASSWORD: its password
 
 needs:
   test server: the app there is signed in to a Komga with throwaway books, never to one somebody reads with

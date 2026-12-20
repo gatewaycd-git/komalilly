@@ -1,0 +1,26 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# The way in for Google Play's reviewers: the public demo server (public-domain comics, behind a tunnel, over HTTPS),
+# with the account they are given. Run it before each upload to Play. Nothing is changed on that server: it only reads.
+name: The public demo server for store reviewers takes their account over HTTPS, and a book opens
+steps:
+  - fresh start
+  - wait for: Welcome to Komalilly
+    within: 45
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: ${KOMGA_DEMO_HOST}
+    user: ${KOMGA_DEMO_USER}
+    password: ${KOMGA_DEMO_PASSWORD}
+    secure: true
+  - wait for: ~Signed in to https://
+    within: 60
+    check: the reviewers' account signs in over HTTPS
+  - tap: ~Use “    # the name the app offers for a new server
+    then: Home
+  - open series: Web of Mystery
+  - tap: "Start #1"
+  - page:
+    check: a page of a demo book opens
+  - leave reader
+afterwards:
+  - run: parts/signed-in.yaml    # back on the test server for the tests after this one
