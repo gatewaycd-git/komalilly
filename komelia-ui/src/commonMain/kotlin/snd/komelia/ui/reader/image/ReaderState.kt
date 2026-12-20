@@ -102,6 +102,9 @@ class ReaderState(
     val isLocalCopyKnown = MutableStateFlow(false)
     val expandImageSettings = MutableStateFlow(false)
 
+    /** fork (20 Dec): the reading mode was told as the reader opened; turning the device doesn't tell it again. */
+    var readerTypeTold = false
+
     val booksState = MutableStateFlow<BookState?>(null)
 
     init {

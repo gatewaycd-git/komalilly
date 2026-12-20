@@ -36,6 +36,7 @@ import snd.komelia.ui.Theme
 import snd.komelia.ui.common.components.Button
 import snd.komelia.ui.common.components.OutlinedButton
 import snd.komelia.ui.common.components.TextButton
+import snd.komelia.ui.platform.ConfigurePlatformTheme
 
 /** Which of the app's saved-data files is damaged (the app's StoredData, by name). */
 enum class DamagedFile { APP, OFFLINE, OPENED_FILES }
@@ -92,6 +93,8 @@ fun DamagedDataView(
     }
     var showDetails by remember { mutableStateOf(false) }
 
+    // fork (20 Dec): the page is always dark; the status bar icons followed the device theme (dark on dark)
+    ConfigurePlatformTheme(Theme.DARK)
     MaterialTheme(colorScheme = Theme.DARK.colorScheme) {
         Surface(Modifier.fillMaxSize()) {
             Column(

@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Turning the device doesn't tell the reading mode again; the damaged-data page's status bar is readable**
+  (`ReaderContent.kt`, `ReaderState.kt`, `DamagedDataView.kt`; screen driver tests `turned-device`, `damaged-data`).
+  The short message with the reading mode ("Paged, left to right") showed as a book opened and again at every turn of
+  the device (Komelia's): now once per opening. The page about damaged saved data is always dark, but its status bar
+  icons followed the device's light theme, dark on dark: now light.
 - **An EPUB read online keeps its reading place on the device, downloaded or not** (`ProgressMarkAction.kt`,
   `ProgressMarkProgressionAction.kt`; tests `ProgressMarkActionTest`, `ProgressMarkProgressionActionTest`). The
   device's own copy of a reading place (for reading offline later) failed at every page turn for an EPUB that isn't

@@ -1,10 +1,11 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-name: Turning the device keeps the place in the book
+name: Turning the device keeps the place in the book, and doesn't tell the reading mode again
 steps:
   - run: parts/changed-files-library.yaml
   - turn device: upright
   - open series: Beta
   - read: Beta 02
+  - notice: /^(Paged|Continuous|Panels)/    # the reading mode, told as the book opens
   - reading mode: ${READING_MODE:-Paged}
   - turn to page: 4
   - page:
@@ -15,6 +16,8 @@ steps:
       - turn device: upright
       - page is: ${place}
         check: turned there and back, it is on the same page
+      - no notice: /^(Paged|Continuous|Panels)/
+        check: the reading mode isn't told again (20 Dec)
   - leave reader
 afterwards:
   - turn device: by itself

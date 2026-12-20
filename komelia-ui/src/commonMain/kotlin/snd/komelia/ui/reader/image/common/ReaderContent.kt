@@ -319,6 +319,9 @@ private fun ReaderTypeNotification(
     val environment = rememberResourceEnvironment()
 
     LaunchedEffect(Unit) {
+        // fork (20 Dec): this runs again whenever the screen is made anew (the device turned); once per reader opening
+        if (commonReaderState.readerTypeTold) return@LaunchedEffect
+        commonReaderState.readerTypeTold = true
         val str = when (commonReaderState.readerType.value) {
             PAGED -> buildString {
                 append(getString(environment, Res.string.reader_type_paged))
