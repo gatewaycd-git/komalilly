@@ -1552,6 +1552,7 @@
     <string name="reader_page_error_not_downloaded">The server can't be reached and this book isn't downloaded. Its pages load again once the server is back.</string>
     <string name="reader_page_error_local">The downloaded copy of this page couldn't be read. Deleting and downloading the book again may help.</string>
     <string name="book_folder_no_leave">Android has forgotten that Komalilly may read this book's folder, as happens after moving to a new phone. Choose the same folder again to read it: nothing in it is changed.</string>
+    <string name="reader_page_error_file_no_leave">This computer doesn't let Komalilly read this book's file or its folder: their permissions shut it out. Nothing is damaged or moved. Once they let you read it, Try again opens it.</string>
     <string name="reader_page_error_no_leave">The book's folder is still there, but Android has forgotten that Komalilly may read it, as happens after moving to a new phone. Choose the same folder again: nothing in it is changed.</string>
     <string name="reader_page_error_local_library">This page couldn't be read from the book's file. The file may have been moved, or the folder, card or drive it's on isn't there now.</string>
     <string name="reader_book_file_replaced">This book's file was replaced. You're reading the new one now.</string>
@@ -2292,6 +2293,7 @@
     <string name="unreadable_book_password_kept">It’s remembered on this device, and tried on other protected books too.</string>
     <string name="unreadable_book_is_a_part">This file is only one part of a comic that was split into several files, so it can’t be opened by itself.</string>
     <string name="unreadable_book_no_pages">There are no pictures in this file.</string>
+    <string name="unreadable_book_no_leave">This computer doesn’t let Komalilly read this book’s file: its permissions shut it out. The file isn’t damaged. Once its permissions let you read it, the next look through the library opens it.</string>
     <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged, or only partly copied.</string>
     <string name="unreadable_book_other_packing">This file is packed in a way Komalilly can’t open, such as 7z or TAR. Saved again as an ordinary CBZ, it can be read.</string>
     <string name="unreadable_book_pdf_password">This PDF is protected with a password. Those can only be opened on Android 15 or newer.</string>

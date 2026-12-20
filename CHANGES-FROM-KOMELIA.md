@@ -5,6 +5,15 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Awkward file names in local libraries** (`LocalLibraryScanner.kt`, `UnreadableBook.kt`, `UnreadableBookScreen.kt`,
+  `ReaderPageError.kt`, `FileNameEncoding.kt`; tests `AwkwardNamesTest` on Windows and on Linux in Docker
+  (`packaging/test-linux.sh`, as an ordinary user), `PageErrorKindTest`, screen driver test `awkward-names`). Names
+  that differ only in case, symbolic links (also one back to the library), paths past 300 characters, "é" written as
+  one letter and the Mac way, Japanese and emoji names all scan and open. A file the computer's permissions shut out was
+  noted as damaged: now it is said as such, tried again at each look, and opens once it may be read; a series folder
+  shut after it was read is kept, with its books. On Linux started with a language setting that isn't UTF-8, Java
+  could not read any name with an accent or Japanese: the app starts itself again with C.UTF-8, or says so plainly in
+  the Problems list.
 - **A folder the app may no longer read is said as such, and given back by choosing it again**
   (`LocalFolderAccess`, `LocalFolderWatch.kt`, `LocalLibraries.kt`, `OfflineModule.kt`, `ChooseFolderAgain.kt`,
   `StatusBud.kt`, `ServerMarks.kt`, `ReaderPageError.kt`, `BookScreenContent.kt`, `PermissionDialogs`; tests

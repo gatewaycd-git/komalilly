@@ -62,4 +62,13 @@ class PageErrorKindTest {
         // a downloaded copy has no picked folder: not this
         assertEquals(PageErrorKind.LOCAL_FILE, pageErrorKind(denied, isLocalCopy = true))
     }
+
+    /** fork (19 Dec): a computer's file permissions shut the app out of a local library's file. */
+    @Test
+    fun aLocalLibrarysFileThePermissionsShutOutIsSaidSo() {
+        val denied = IllegalStateException("page", java.nio.file.AccessDeniedException("/books/Kept/Kept 01.cbz"))
+        assertEquals(PageErrorKind.FILE_NO_LEAVE, pageErrorKind(denied, isLocalCopy = true, isLocalLibrary = true))
+        val javaIo = java.io.FileNotFoundException("/books/Kept 01.cbz (Permission denied)")
+        assertEquals(PageErrorKind.FILE_NO_LEAVE, pageErrorKind(javaIo, isLocalCopy = true, isLocalLibrary = true))
+    }
 }

@@ -442,7 +442,11 @@ class LocalLibraryScanner(
         val analysis = runCatching { noteOpenForNow(analyze(bookId, candidate), candidate) }.getOrElse { e ->
             if (e is CancellationException) throw e
             logger.warn(e) { "Can't read local book ${file.name}" }
-            val reason = (e as? UnreadableArchiveException)?.trouble ?: "${e::class.simpleName}: ${e.message}"
+            val reason = when {
+                e is UnreadableArchiveException -> e.trouble
+                isRefused(e) -> LocalBookTrouble.NO_LEAVE
+                else -> "${e::class.simpleName}: ${e.message}"
+            }
             Analysis(failedMedia(bookId, candidate.kind, reason), null, null)
         }
 
@@ -499,6 +503,8 @@ class LocalLibraryScanner(
     ): Boolean {
         if (readAgain == ReadAgain.EVERYTHING) return true
         if (readAgain == ReadAgain.PROTECTED && needsPassword(book)) return true
+        // fork (19 Dec): leave to read a file is given back without its date changing: looked at each time
+        if (mediaRepository.find(book.id)?.comment == LocalBookTrouble.NO_LEAVE) return true
         val asked = readAgain == ReadAgain.FAILED
         if (couldBeReadNow(book, candidate.entry.lastModified.toInstantOr(now), now, asked)) return true
         return asked && hasOtherPages(book, candidate)
@@ -714,6 +720,15 @@ class LocalLibraryScanner(
         /** How long after a file's date it may still be on its way (see [couldBeReadNow]). */
         val STILL_ARRIVING = 10.minutes
     }
+}
+
+/**
+ * fork (19 Dec, integration-test review item 6): the system doesn't let the app read the file: its permissions on a
+ * computer ("Permission denied", AccessDeniedException), or Android's SecurityException. Not damaged.
+ */
+internal fun isRefused(e: Throwable): Boolean = generateSequence(e) { it.cause }.take(10).any {
+    it::class.simpleName in setOf("AccessDeniedException", "SecurityException") ||
+        it.message?.contains("Permission denied", ignoreCase = true) == true
 }
 
 /** [reason]: one of [LocalBookTrouble], or the error as it is, which the app shows only under "Details". */

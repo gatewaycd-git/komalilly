@@ -1,0 +1,69 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Integration-test review item 6 (19 Dec): names as people have them. Android's storage doesn't tell names apart by case
+# and has no symbolic links: those, and files that can't be read, are tested on a computer (AwkwardNamesTest).
+name: Books and series with awkward names (an accent written two ways, Japanese, an emoji, a very long name) are read
+values:
+  folder: /sdcard/KomalillyAwkward
+  library: ${folder}/Awkward Names
+  book: ${library}/Awkward
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${book}"
+  - push: comics/Changed Files/Alpha/Alpha 01.cbz
+    to: ${folder}/source.cbz
+  # made on the device with the bytes of each name: "é" as one letter, as "e" with its accent after it (from a Mac),
+  # Japanese, an emoji, and a name of over 200 letters
+  - shell: >-
+      cd "${book}" &&
+      cp ../../source.cbz "$(printf '01 Caf\303\251.cbz')" &&
+      cp ../../source.cbz "$(printf '02 Cafe\314\201.cbz')" &&
+      cp ../../source.cbz "$(printf '03 \343\203\257\343\203\263\343\203\224\343\203\274\343\202\271.cbz')" &&
+      cp ../../source.cbz "$(printf '04 \360\237\223\232.cbz')" &&
+      cp ../../source.cbz "05 A very long title, A very long title, A very long title, A very long title, A very long title, A very long title, A very long title, A very long title, A very long title, A very long title, the end.cbz" &&
+      mkdir -p "$(printf '../Caf\145\314\201 \343\203\257\343\203\263')" &&
+      cp ../../source.cbz "$(printf '../Caf\145\314\201 \343\203\257\343\203\263/01 Inside.cbz')" &&
+      rm ../../source.cbz && ls | wc -l
+  - run: parts/signed-in.yaml
+  - add local library: KomalillyAwkward/Awkward Names
+  - open series: Awkward
+  - read: 01 Caf
+  - page is: / 8
+    within: 20
+    check: the name with "é" as one letter opens
+  - leave reader
+  - open series: Awkward    # leaving the reader is back on the book's page
+  - read: 02 Caf
+  - page is: / 8
+    within: 20
+    check: the name with "é" written the Mac way opens
+  - leave reader
+  - open series: Awkward    # leaving the reader is back on the book's page
+  - read: 03 ワンピース
+  - page is: / 8
+    within: 20
+    check: the Japanese name opens
+  - leave reader
+  - open series: Awkward    # leaving the reader is back on the book's page
+  - read: '04'
+  - page is: / 8
+    within: 20
+    check: the name with an emoji opens
+  - leave reader
+  - open series: Awkward    # leaving the reader is back on the book's page
+  - read: 05 A very long title
+  - page is: / 8
+    within: 20
+    check: the very long name opens
+  - picture: long-name
+  - leave reader
+  # a series whose folder name has both: an accent the Mac way and Japanese
+  - open library: Awkward Names
+  - tap: /ワン$/    # the series "Café ワン", not the book "03 ワンピース"
+  - read: 01 Inside
+  - page is: / 8
+    within: 20
+    check: a book in a folder with an awkward name opens
+  - leave reader
+  - bud does not say: ~can't be found
+    check: nothing is missing
+afterwards:
+  - run: parts/signed-in.yaml

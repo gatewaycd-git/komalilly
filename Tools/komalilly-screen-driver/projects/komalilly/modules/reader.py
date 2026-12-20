@@ -90,7 +90,7 @@ def leave(d):
 
 @step('read')
 def read(d, book):
-    d.tap('^' + re.escape(book), expect=d.READ)
+    d.tap('^' + re.escape(str(book)), expect=d.READ)    # str: a name such as 04 comes from YAML as a number
     read_on(d)
 
 

@@ -30,6 +30,9 @@ object LocalBookTrouble {
 
     /** An EPUB from a shop, with DRM. */
     const val COPY_PROTECTED = "LOCAL_COPY_PROTECTED"
+
+    /** fork (19 Dec): the system doesn't let the app read the file (its permissions); not damaged, read again later. */
+    const val NO_LEAVE = "LOCAL_NO_LEAVE"
 }
 
 enum class UnreadableReason {
@@ -44,6 +47,7 @@ enum class UnreadableReason {
     KOMGA_PASSWORD,
     KOMGA_SOLID,
     KOMGA_NOT_YET,
+    NO_LEAVE,
     DAMAGED,
 }
 
@@ -55,6 +59,7 @@ fun KomeliaBook.unreadableReason(): UnreadableReason = when (media.comment) {
     LocalBookTrouble.OTHER_PACKING -> UnreadableReason.OTHER_PACKING
     LocalBookTrouble.PDF_PASSWORD -> UnreadableReason.PDF_PASSWORD
     LocalBookTrouble.COPY_PROTECTED -> UnreadableReason.COPY_PROTECTED
+    LocalBookTrouble.NO_LEAVE -> UnreadableReason.NO_LEAVE
     "ERR_1000" -> UnreadableReason.KOMGA_NO_FILE
     "ERR_1001" -> UnreadableReason.KOMGA_OTHER_KIND
     "ERR_1002" -> UnreadableReason.KOMGA_PASSWORD

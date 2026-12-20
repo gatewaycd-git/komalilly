@@ -59,6 +59,7 @@ import snd.komelia.ui.common.components.ChooseFolderAgainFlow
 import snd.komelia.ui.common.components.currentBudStatus
 import androidx.compose.runtime.collectAsState
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_no_leave
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_file_no_leave
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_folder_choose_again
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -95,6 +96,9 @@ enum class PageErrorKind(val message: StringResource) {
     /** fork (19 Dec): the system no longer lets the app read the book's folder (after a restore onto a new phone). */
     FOLDER_NO_LEAVE(Res.string.reader_page_error_no_leave),
 
+    /** fork (19 Dec): a computer's file permissions don't let the app read the book's file (not damaged, not moved). */
+    FILE_NO_LEAVE(Res.string.reader_page_error_file_no_leave),
+
     /** fork: a kind of picture the app can't show, however often it is tried. */
     UNSUPPORTED(Res.string.reader_page_error_unsupported),
     UNKNOWN(Res.string.reader_page_error_unknown),
@@ -114,6 +118,10 @@ fun pageErrorKind(
     if (isLocalLibrary && (noLeave || causes.any { it::class.simpleName == "SecurityException" })) {
         return PageErrorKind.FOLDER_NO_LEAVE
     }
+    val shutOut = causes.any {
+        it::class.simpleName == "AccessDeniedException" || it.message?.contains("Permission denied", true) == true
+    }
+    if (isLocalLibrary && shutOut) return PageErrorKind.FILE_NO_LEAVE
     if (causes.any { it is UnsupportedPictureException }) return PageErrorKind.UNSUPPORTED
     if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {

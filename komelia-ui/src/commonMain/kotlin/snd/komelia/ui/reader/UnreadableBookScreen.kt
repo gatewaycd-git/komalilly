@@ -33,6 +33,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_back
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_retry
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_copy_protected
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_damaged
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_no_leave
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_is_a_part
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_komga_no_file
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_komga_not_yet
@@ -206,6 +207,7 @@ private fun wordsFor(reason: UnreadableReason) = when (reason) {
     UnreadableReason.KOMGA_PASSWORD -> Res.string.unreadable_book_komga_password
     UnreadableReason.KOMGA_SOLID -> Res.string.unreadable_book_komga_solid
     UnreadableReason.KOMGA_NOT_YET -> Res.string.unreadable_book_komga_not_yet
+    UnreadableReason.NO_LEAVE -> Res.string.unreadable_book_no_leave
     UnreadableReason.DAMAGED -> Res.string.unreadable_book_damaged
 }
 

@@ -110,6 +110,9 @@ fun main() {
     FileKit.init(appId = "komalilly")
 
     if (DesktopPlatform.Current == Linux) {
+        // fork (19 Dec): with a language setting that isn't UTF-8, names like "Café" can't be read: started again
+        // with one that is, or said in the Problems list
+        FileNameEncoding.startAgainIfNeeded()?.let { faults.add(it, Fault.Outcome.WENT_ON) }
         // fork: the bundled glib2 and libstdc++ go first when they are newer than the system's
         VipsSharedLibraries.loadNewerThanTheSystems()
         // try to load system glib2 and gtk libraries by loading webkit2gtk first
