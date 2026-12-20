@@ -39,7 +39,10 @@ internal object FileNameEncoding {
             builder.environment()[TRIED] = "1"
             val encoding = System.getProperty("sun.jnu.encoding")
             logger.info { "file names are in $encoding: started again with $UTF8_LOCALE" }
-            builder.start().waitFor()
+            val again = builder.start()
+            // stopped from outside (a service manager, kill): the run started again stops with it, never left behind
+            Runtime.getRuntime().addShutdownHook(Thread { if (again.isAlive) again.destroy() })
+            again.waitFor()
         } catch (e: Exception) {
             // it couldn't be started again: this run goes on, and says what that means
             logger.warn(e) { "Couldn't start again with $UTF8_LOCALE" }
