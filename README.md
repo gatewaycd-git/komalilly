@@ -21,6 +21,18 @@ server at all. It runs on Android; desktop (Windows, Linux) and web builds are i
   (Android).
 - **Your look:** light, dark and black themes, palettes, typefaces, cover sizes and badges.
 
+## Roadmap
+
+Each new feature raises the middle number of the version (1.1, 1.2…); fixes in between raise the last.
+
+| Version | What it brings | State |
+| --- | --- | --- |
+| **1.0** | The first release, on Google Play, F-Droid and here: everything listed above. | Final checks |
+| **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
+| **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
+
+What is new in each released version will be in [CHANGELOG.md](CHANGELOG.md).
+
 ## About this fork
 
 Komalilly (app ID `app.komalilly`; from F-Droid `app.komalilly.meadow`, from Google Play `app.komalilly.garden`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R,
