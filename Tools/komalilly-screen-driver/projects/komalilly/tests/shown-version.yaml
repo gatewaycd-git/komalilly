@@ -1,0 +1,9 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The app shows its own version, the one it was built as (1.0.636 still showed Komelia's 0.20.0)
+steps:
+  - start point
+  - settings page: Advanced
+  - see: ~Komalilly ${APP_VERSION}, a fork of Komelia
+    check: Settings › Advanced names the version in gradle/libs.versions.toml
+  - do not see: ~Komalilly 0.20.0
+    check: and not Komelia's old number

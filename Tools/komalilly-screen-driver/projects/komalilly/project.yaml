@@ -18,6 +18,7 @@ settings:
   KOMGA_DEMO_HOST: the public demo server for store reviewers (an https address without https://), for demo-server
   KOMGA_DEMO_USER: the reviewers' account on it (reading and downloading only)
   KOMGA_DEMO_PASSWORD: its password
+  APP_VERSION: the version the installed build was made as (app-version in gradle/libs.versions.toml), for shown-version
 
 needs:
   test server: the app there is signed in to a Komga with throwaway books, never to one somebody reads with

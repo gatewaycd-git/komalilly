@@ -1,35 +1,34 @@
-Komalilly reads the comics, manga and books on your Komga servers, and in folders on your phone or tablet. Download what you want to keep close, and read it anywhere, even with no connection.
+Komalilly reads the comics, manga and books on your Komga servers, and in folders on your device. Download what you want to keep close, and read it anywhere, even with no connection.
 
 READING
-• Comics and manga (CBZ, CBR of every version, folders of pictures) and PDF: page by page, two pages side by side, or one continuous strip.
-• EPUB books, in two readers to choose from.
-• Tap, swipe or use the volume keys to turn pages. Color correction, border cropping and e-ink flashing per book.
-• At the end of a book, the next one is a tap away.
+• Comics and manga (CBZ, CBR or even a folder of pictures) and PDF: page by page, two pages side by side, or one continuous strip.
+• EPUB books. Choose from two readers.
+• Tap, swipe or use the volume keys to turn pages. Color correction, border cropping and e-ink flashing, set per book.
+• Jump to the next book right away.
 • Protected CBR, CBZ and PDF files ask for their password. Tick "Remember this password" and it is kept encrypted on the device.
-• Open with Komalilly: a comic, PDF or EPUB from another app opens straight away, without being added to a library, and your place in it is kept.
+• Open with Komalilly: a comic, PDF or EPUB from another app opens straight away. Close it and your place in it is kept.
 
 SEVERAL SERVERS, ONE LIBRARY
 • Sign in to as many Komga servers as you like, all at once.
-• Each server and folder gets a flower name and a color, so you can always see where a book comes from.
+• Each server gets its own name: pick one, or let the app choose one for you.
 • Home and Browse show everything together, or just the libraries you pick.
 
 DOWNLOADS AND OFFLINE
-• Download books, whole series or only the unread ones. Downloads are safe: a dropped connection never leaves a broken file.
-• Wi-Fi only by default.
-• When a server stops answering, the app says so in plain words and shows your downloads. Reading is never interrupted, and your progress is sent back when the server returns.
+• Download books, whole series or only the unread ones.
+• When a server stops answering, the app says so in plain words and shows your downloads. Reading progress made offline is sent to your Komga server when you reconnect.
 
 FOLDERS ON YOUR DEVICE
 • Add a folder of comics and books (CBZ, CBR, PDF, EPUB or folders of pictures, HEIC and JPEG XL included) as a library. No server needed.
 • Your files are read where they are: never copied, moved or deleted.
 
 FIND DETAILS
-• Look up titles, summaries, genres, writers and artists, and covers on AniList, MangaUpdates or ComicVine (with your own free key). Off until you switch it on, and each source too.
-• Nothing is saved unseen: pick the match, untick what you don't want, then Save. Everything can be undone.
-• A whole library at once, in the background, sorted into Good, Maybe and None for one review.
-• Details go to your Komga server, or beside the books in a local library. Your book files are never changed.
+• Look up titles, summaries, genres, writers and artists, and covers on AniList, MangaUpdates or ComicVine.
+• Nothing is saved unseen: pick the match, untick what you don't want, then Save.
+• Do a whole library at once, in the background: matches are sorted into Good, Maybe and None for you to review.
+• Details are saved with your local files as well as your Komga library.
 
 MAKE IT YOURS
-• Light, dark or black themes, 13 palettes or your own colors, with a live preview made from your own books.
-• Choose the cover size, the badges and where they sit.
+• Light, dark or black themes, 13 palettes, or your own colors with up to two accents.
+• Choose the cover size and which badges show.
 
-Komalilly is free and open source, with no account, no ads and no tracking. It is a fork of Komelia by Snd-R, and is not affiliated with or endorsed by the Komelia, Komga, AniList, MangaUpdates or ComicVine projects. To read from a server you need your own Komga (komga.org); folders on the device need nothing else.
+Komalilly is free and open source, with no account, no ads and no tracking. It is a fork of Komelia by Snd-R, and is not affiliated with or endorsed by Komelia, Komga, AniList, MangaUpdates or ComicVine. To read from a server you need your own Komga (komga.org); folders on the device need nothing else.

@@ -18,7 +18,7 @@ steps:
   - tap: ~Use “    # the name the app offers for a new server
     then: Home
   - open series: Web of Mystery
-  - tap: "Start #1"
+  - tap: "/^(Start|Continue) #1$/"    # the reviewers may have read in it already
   - page:
     check: a page of a demo book opens
   - leave reader
