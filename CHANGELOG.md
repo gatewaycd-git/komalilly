@@ -2,6 +2,12 @@
 
 What is new in each version, the newest at the top.
 
+## 1.0.637 (20 December 2026)
+
+- Settings › Advanced, and every entry in the fault log, showed the version as 0.20.0, Komelia's number, which was
+  still typed into the code. The version the app shows is now written by the build from the same line as Android's and
+  the desktop packages' version (`gradle/libs.versions.toml`), so they can no longer differ. Test: `AppVersionTest`.
+
 ## 1.0.636 (20 December 2026)
 
 The first version of Komalilly, for Android, Windows and Linux. Everything in the README's list of what it does is in

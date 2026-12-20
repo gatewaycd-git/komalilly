@@ -17,7 +17,8 @@ data class AppVersion(
 ) : Comparable<AppVersion> {
 
     companion object {
-        val current = AppVersion(0, 20, 0)
+        // fork: from gradle/libs.versions.toml (APP_VERSION_NAME is written by the build); was typed in by hand
+        val current = fromString(APP_VERSION_NAME)
 
         fun fromString(value: String): AppVersion {
             val version = value.split(".")

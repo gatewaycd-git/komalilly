@@ -18,6 +18,23 @@ version = "unspecified"
 val hasFindDetails = providers.gradleProperty("snd.android.variant").orNull?.trim('"')?.lowercase() != "fdroid"
 if (!hasFindDetails) layout.buildDirectory = layout.projectDirectory.dir("build/fdroid") // never mixed with the other
 
+// fork: the version the app shows (Settings > Advanced, the fault log) is written from gradle/libs.versions.toml,
+// the same line Android's versionName and the desktop packages take, so it can never be left behind again
+val generateAppVersion by tasks.registering {
+    val version = libs.versions.app.version.get()
+    val out = layout.buildDirectory.dir("generated/appVersion/kotlin")
+    inputs.property("version", version)
+    outputs.dir(out)
+    doLast {
+        val file = out.get().file("snd/komelia/updates/AppVersionName.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            "// Written by komelia-domain/core/build.gradle.kts from gradle/libs.versions.toml: do not edit.\n" +
+                "package snd.komelia.updates\n\ninternal const val APP_VERSION_NAME = \"$version\"\n"
+        )
+    }
+}
+
 kotlin {
     android {
         namespace = "io.github.snd_r.komelia.domain.core"
@@ -41,7 +58,10 @@ kotlin {
             languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
             languageSettings.optIn("kotlin.js.ExperimentalWasmJsInterop")
         }
-        commonMain { kotlin.srcDir(if (hasFindDetails) "src/findDetails/kotlin" else "src/noFindDetails/kotlin") }
+        commonMain {
+            kotlin.srcDir(if (hasFindDetails) "src/findDetails/kotlin" else "src/noFindDetails/kotlin")
+            kotlin.srcDir(generateAppVersion)
+        }
         if (hasFindDetails) jvmTest { kotlin.srcDir("src/jvmTest/findDetails") }
         // fork (19 Dec): Java code that the desktop and Android builds share (reading a server's certificate)
         jvmMain { kotlin.srcDir("src/jvmAndAndroid/kotlin") }

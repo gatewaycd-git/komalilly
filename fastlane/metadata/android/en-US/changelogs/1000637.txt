@@ -1,0 +1,5 @@
+The first version of Komalilly, made from Komelia 0.20.0.
+
+Read comics, manga and books from several Komga servers at once and from folders on your device, CBR of every version included. Downloads that survive a dropped connection, an offline mode that keeps reading going, password-protected files, Open with, and a fresh look with 13 palettes.
+
+The full list of changes from Komelia is in CHANGES-FROM-KOMELIA.md in the source.
