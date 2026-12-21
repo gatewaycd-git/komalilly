@@ -136,7 +136,7 @@ back without looking inside. `gather-flags` holds:
 
 Which one wins when the same flag is given twice (owner, 21 December): **the command line always wins**, because it is
 explicit and the YAML files are implicit. Between the two kinds of YAML, a test's own flag wins over a config's for
-that test. The driver says so when one overrides another.
+that test (owner, 21 December): the test is what is being deliberately invoked. The driver says so when one overrides another.
 
 ## 4. Action packages
 
