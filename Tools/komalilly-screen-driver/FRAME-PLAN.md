@@ -112,8 +112,13 @@ are or where they are read from, the frame doesn't change.
 dropped in under a YAML file that names a flag the core doesn't know (or an old file under a newer core) just goes
 on: the flag is written to the run's log, plainly ("the test marked-read gives --foo, which this core doesn't know:
 left out"), and everything else runs as it would without it. The same goes for a flag the core knows but whose value
-it can't read. Proposed, to be confirmed: a flag typed by hand on the command line is also printed once, since a typo
-there would otherwise go unseen.
+it can't read.
+
+**The command line is different (owner, 21 December): a flag typed there that the driver doesn't know, or a value it
+can't read, stops everything,** as any command line does: it says what is wrong (with the nearest flag it knows,
+"--fixd: no such flag; did you mean --fixed?"), exits with an error, and nothing is run and nothing is told to a run
+that is going on. YAML files are implicit, the command line is explicit: what somebody typed and meant must never be
+quietly left out.
 
 **Who reads the configs (owner, 21 December):** not the frame. The frame reads one YAML file of its own, the manifest
 (section 1), and never a config of flags. Reading the flags is a core part, `gather-flags`, named and versioned in the
@@ -129,8 +134,9 @@ back without looking inside. `gather-flags` holds:
 - tests can't call configs: a test's own flags hold for that test only;
 - the notes on unknown and overridden flags, which the frame only logs as they are.
 
-Which one wins when the same flag is given twice (proposed, to be confirmed): command line over test over config file,
-and the driver says so when one overrides another.
+Which one wins when the same flag is given twice (owner, 21 December): **the command line always wins**, because it is
+explicit and the YAML files are implicit. Between the two kinds of YAML, a test's own flag wins over a config's for
+that test. The driver says so when one overrides another.
 
 ## 4. Action packages
 
@@ -252,6 +258,7 @@ New ones for the frame and the ordering, besides the 35 the driver has today. Am
 - `--next` goes ahead of a redo (see below);
 - a flag with no action says so; an action with no flag is listed as unused;
 - a YAML file (config or test) naming a flag the core doesn't know: logged, the rest of the run unchanged;
+- an unknown flag or unreadable value on the command line: refused with an error, nothing run, nothing told to a run;
 - the same flag from command line, test and config: the right one wins, and the override is said;
 - a looping aggregate is refused, with its chain named;
 - `--explain` shows the flattened list;
