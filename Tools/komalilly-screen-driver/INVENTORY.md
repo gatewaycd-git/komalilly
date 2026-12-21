@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 79 self-tests. **Self-test** says which one covers a line; "none yet"
+State: 21 December 2026, branch `driver-frame`, 98 self-tests. **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
 ## 1. The command line
@@ -97,7 +97,8 @@ process started once more, `gave_up`), `owes` (what has to pass again), `of` (wh
 section 2 taken), `paused`, `rests`, `slow` (a step slower than usual), `moved` (a phone on Wi-Fi under another name),
 `core`, `core refused`, `core failed`, `carried on`, `done` (`PASSED` / `FAILED`). A device that joins later counts as
 one the run began with (`cases.points`). A run that was cut off is known from what passed before it (`cases.through`).
-Self-test: none yet.
+Self-test: `test_events` (half-written last line, late joiners, `through`, `paused`, `resting`). Writing
+each event: none yet.
 
 Also in `out`: `alive` (the run's sign of life, touched every other second; since 21 Dec it holds the launcher's
 process number, so a killed run is gone at once: `test_gone`), `<device>/alive` (the device process's sign),
@@ -200,7 +201,8 @@ Self-test: `test_screen` (covers and uncovered only); the rest none yet.
 - A first guess at the cause from `history.jsonl`; tests failing on two devices are put last (`history.py`, `put_off`).
 - Slow steps are told (`slow` event).
 - `--wait`: each failure once per device and cause, and again when it comes back; modules, devices that leave and
-  their results are told too (`cases.news`, 19 Dec).
+  their results are told too (`cases.news`, 19 Dec). Self-test: `test_events` (`news` and how `wait` ends). Note: `news` counts
+  fixes per test into a variable it never uses; a failure after a fix is new because the fix number is in its key.
 - `--why`: each open case with steps, screen and log (`cases.case`).
 - `watch-out.py`: the live view, a pure reader (`test_watch_out`).
 - Reports only when asked (`report.py`).
