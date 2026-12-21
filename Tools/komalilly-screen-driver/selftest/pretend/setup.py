@@ -51,13 +51,14 @@ def environment(root):
     return env
 
 
-def run_py(root, *args, timeout=180, wait=True):
-    """run.py of the copy; (exit code, what it said), or the program when not waited for."""
+def run_py(root, *args, timeout=180, wait=True, more=None):
+    """run.py of the copy; (exit code, what it said), or the program when not waited for. more: settings besides."""
     command = [sys.executable, '-u', str(root / 'run.py'), *args]
+    env = {**environment(root), **(more or {})}
     if not wait:
-        return subprocess.Popen(command, cwd=root, env=environment(root), stdin=subprocess.DEVNULL,
+        return subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.DEVNULL,
                                 stdout=open(root / 'run.txt', 'w', encoding='utf8'), stderr=subprocess.STDOUT)
-    done = subprocess.run(command, cwd=root, env=environment(root), capture_output=True, text=True, encoding='utf8',
+    done = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, encoding='utf8',
                           errors='replace', timeout=timeout, stdin=subprocess.DEVNULL)
     return done.returncode, done.stdout + done.stderr
 

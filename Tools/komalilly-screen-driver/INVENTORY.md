@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 173 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 184 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -26,7 +26,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `-d` / `--device` | all | `all`, names, groups or serials; `SERIAL=NAME` names one | `test_pretend` (names, `all`) |
 | `-x` / `--exclude-devices` | start, `--add`, `--remove`, `--look` | leaves devices out whatever `-d` or a list says; an unknown name stops everything | `test_flags` (refusal), `test_pretend` |
 | `--fast` | start | every device stops at the first check that doesn't pass | `test_pretend` |
-| `-v` / `--verbose` | start | every check printed, not only the to-do list and the result | none yet |
+| `-v` / `--verbose` | start | every check printed, not only the to-do list and the result | `test_pretend` |
 | `--again` | start | only what didn't pass last time, where it didn't; takes the last run's devices and options over (names mapped, unknown ones said) | `test_again`, `test_flags`, `test_pretend` |
 | `--fixed` | tell | these tests (or all that failed) have a fix: each device does them again after the test it is in | `test_instructions`, `test_order`, `test_flags`, `test_pretend` |
 | `--add` | tell | more tests or lists for the run going on; a device that has a test already doesn't get it twice; `-d` may add devices that join | `test_instructions`, `test_order`, `test_flags`, `test_pretend` |
@@ -40,7 +40,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--install` | start, with `--fixed` | puts the newest app on each device first, with `install` from `devices.yaml`; needs `{serial}` in it | `test_order`, `test_instructions`, `test_flags` |
 | `--recheck` | start, with `--fixed` | what passes after a fix passes once more, or TIMES (at most 6) | `test_order`, `test_flags` |
 | `--recheck-failed` | start, with `--fixed` | after `--install`, recheck only what had failed (kept by the run as `only_failed`) | `test_again`, `test_order`, `test_instructions` |
-| `--build` | start, with `--fixed` | builds the app with `build` from `devices.yaml`, then `--install`; nothing told when the build fails | none yet |
+| `--build` | start, with `--fixed` | builds the app with `build` from `devices.yaml`, then `--install`; nothing told when the build fails | `test_pretend` (a build that fails) |
 | `--report-html` | start, or alone | a page for people when the run is over; alone: of the last run | `test_flags` (refusals only) |
 | `--report-json` | start, or alone | the same for programs | `test_flags` (refusals only) |
 | `--from` | start | start each test at this step, or `failed` (where it failed, with what it had kept) | `test_flags` (refusal with `--add`) |
@@ -56,7 +56,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side), `test_flags` (no run), `test_pretend` (a swap mid-run) |
 | `--core-check` | hidden | in a snapshot: every part loads and is what its name says | `test_core` |
 | `--carry-on` | hidden | given by the launcher only: the run goes on in this core | `test_pretend` (a swap mid-run) |
-| `--carry-back` | hidden | with it: the new core failed, the old one goes on | none yet |
+| `--carry-back` | hidden | with it: the new core failed, the old one goes on | `test_pretend` (a new core that fails to take over) |
 | `--app` | start | the app ID to test, over the project's | none yet |
 | `--out` | all | the results folder instead of `out` | `test_flags`, `test_pretend` |
 
@@ -126,7 +126,8 @@ written whole, with a backup read when one is damaged (`disk`, `test_disk`).
 - `--pause`: a device ends its test and rests; `--resume` goes on (`rests`). A device paused in a test that is
   restarted does only that test.
 Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`, `new_app`, `count`, `counted`,
-`rests`, `goes_on`, and the known `--next` fault by name; none yet for `when_free` / `its_turn`.
+`rests`, `goes_on`, and the known `--next` fault by name; `test_pretend` for `when_free` (never two devices in a
+one-at-a-time test).
 
 ## 5. The device process and its recovery
 
@@ -154,10 +155,10 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
   restart it can't come back by itself: STUCK with "connect it again". Self-test: `test_health`.
 - **The app missing on an emulator** (crashed during an install, or a test took it off) is put back with the install
   command, data kept; only on the driver's own devices (the `emulators` group in `devices.yaml`), never on a
-  person's phone. Self-test: none yet.
+  person's phone. Self-test: `test_ready`.
 - **Installing** (`install`): with the command from `devices.yaml`; a device that asks something meanwhile (Android's
-  installer, Play Protect "Send app for a security check?") is said once, as `asking` names it. Self-test: the
-  command and its failure none yet; the question on the screen on devices (section 14).
+  installer, Play Protect "Send app for a security check?") is said once, as `asking` names it. Self-test: `test_ready`
+  (the command, its failure, a question said once); the question on the screen on devices (section 14).
 - **After an app crash**: Android's "has stopped" window is closed, the app opened again and checked that it stays
   open before the next test (`close_crash`, `opens_again`); a crash a test asked for doesn't end its step
   (`crash_wanted`). Self-test: `test_device`.
@@ -227,7 +228,7 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
   `--carry-on`; `--core now`: devices stop, the cut test starts again from step 1. A new core that can't take over:
   back to the old one (`--carry-back`), said as `core failed` then `carried on` with back (`from_snapshot`,
   `took_over`, `still_alive` keeps the run "going on" meanwhile). Self-test: `test_core` (snapshot side), `test_pretend`
-  (a swap in the middle of a run on pretend devices); the way back (`--carry-back`) none yet.
+  (a swap in the middle of a run on pretend devices, and a new core that fails to take over going back).
 - `out/manifest.json`: which core and module versions ran, which device switched when (`manifest_takes`); `--again`
   says what changed since (`changed_since`). Self-test: none yet.
 
@@ -285,7 +286,7 @@ Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN 
 | 20 Dec | A fresh start waits for the cleared app's first page, twice | `app.py` `fresh_start`, core `d4c3befa02f8` | on devices (section 14) |
 | 20 Dec | A stop from the run passing through a module's hook leaves its hooks on | `modules.py`, core `8c0ed08f19f2` | none yet |
 | 20 Dec | Test fixes: api-key-sign-in, awkward-names, marked-read, epub-pages, removed-downloads, find-details | project tests | the tests themselves |
-| 19 Dec | `--wait` per device and cause; the app put back on an emulator before telling | `cases.news`, `get_ready` | `test_events` (`--wait`); putting back none yet |
+| 19 Dec | `--wait` per device and cause; the app put back on an emulator before telling | `cases.news`, `get_ready` | `test_events` (`--wait`), `test_ready` (putting back) |
 | 21 Dec | `--again` crashed on `only_failed` | `last_run` | `test_again` |
 | 21 Dec | A killed run counted as going on for 60 s more | `cases.gone`, `run` | `test_gone` |
 

@@ -137,5 +137,42 @@ class Runs(unittest.TestCase):
         self.assertEqual(told[-1]['event'], 'done')
         self.assertEqual(len({p['core'] for p in events(told, 'carried on')} | {told[0]['core']}), 2)
 
+    def test_a_new_core_that_fails_to_take_over_goes_back_to_the_old_one(self):
+        run = self.run_py('slow', 'flaky', '-d', 'fast', wait=False)
+        until(self.root, lambda told: events(told, 'begins'))
+        # loads and passes its check, but ends as soon as it is to carry the run on
+        script = self.root / 'run.py'
+        text = script.read_text(encoding='utf8')
+        script.write_text(text.replace('def carry_on(a):\n', 'def carry_on(a):\n    raise SystemExit(9)\n', 1), encoding='utf8')
+        code, said = self.run_py('--core')
+        self.assertEqual(code, 0, said)
+        run.wait(180)
+        told = points(self.root)
+        self.assertTrue(events(told, 'core failed'), [p.get('event') for p in told])
+        back = events(told, 'carried on')
+        self.assertTrue(back and back[-1]['back'] and back[-1]['core'] == told[0]['core'])
+        self.assertEqual(told[-1]['event'], 'done')
+
+    def test_a_test_for_one_device_at_a_time_never_runs_on_two_at_once(self):
+        code, said = self.run_py('hang', '-d', 'fast', 'slow')
+        self.assertEqual(code, 0, said)
+        inside = 0
+        for p in points(self.root):
+            if p.get('event') == 'begins': inside += 1
+            if p.get('event') == 'ends': inside -= 1
+            self.assertLessEqual(inside, 1)
+
+    def test_a_build_that_fails_runs_and_tells_nothing(self):
+        code, said = self.run_py('slow', '-d', 'fast', '--build', more={'SCREEN_DRIVER_BUILD': 'echo error: it broke && exit 3'})
+        self.assertNotEqual(code, 0)
+        self.assertIn('the app was not built, so nothing was run or told', said)
+        self.assertIn('error: it broke', said)
+        self.assertEqual(points(self.root), [])
+        self.assertFalse((self.root / 'installed').exists())
+
+    def test_verbose_prints_every_check(self):
+        code, said = self.run_py('slow', '-d', 'fast', '-v')
+        self.assertRegex(said, r'PASS \[fast')
+
 
 if __name__ == '__main__': unittest.main()
