@@ -136,12 +136,16 @@ FEATURES = [
 # The carousel's slides, in order: a caption, then one tablet picture or two phone pictures side by side (file in
 # public/shots, width, height, what it shows). Tablet and phone slides take turns. The pictures come from the Play
 # listing's screenshots (packaging/play/graphics/screenshots), scaled to 1280 x 800 and 432 x 960; every comic in
-# them is in the public domain.
+# them is in the public domain. Sign-in opens the show, Appearance follows, the two-page reader closes it (owner's
+# choice). The sign-in picture comes from a screen-driver run (an empty form, nothing personal in it).
 TABLET, PHONE = (1280, 800), (432, 960)
 SLIDES = [
-    ("Two pages side by side on a tablet.", [
-        ("tablet-reader.jpg", TABLET, "The reader on a tablet: two comic pages side by side, the reading progress bar "
-         "beneath")]),
+    ("Sign in to your Komga server, or start with a folder on the device and no server at all.", [
+        ("tablet-sign-in.jpg", TABLET, "Sign in to Komga on a tablet: server address, password or API key, and a way "
+         "to add a local library instead")]),
+    ("Themes, palettes and cover sizes, with a preview of your own books.", [
+        ("tablet-appearance.jpg", TABLET, "Appearance settings on a tablet: themes, palettes and a preview of real "
+         "covers")]),
     ("One long strip on a phone, read top to bottom, left to right or right to left.", [
         ("phone-reader.jpg", PHONE, "The reader on a phone in continuous mode: one page runs straight into the next"),
         ("phone-reader-settings.jpg", PHONE, "Reader settings on a phone: paged or continuous, reading direction, "
@@ -164,9 +168,9 @@ SLIDES = [
     ("Each book's details, with how far you've read.", [
         ("tablet-book.jpg", TABLET, "A book's details on a tablet: cover, number, page count, release date, reading "
          "progress and tags")]),
-    ("Themes, palettes and cover sizes, with a preview of your own books.", [
-        ("tablet-appearance.jpg", TABLET, "Appearance settings on a tablet: themes, palettes and a preview of real "
-         "covers")]),
+    ("Two pages side by side on a tablet.", [
+        ("tablet-reader.jpg", TABLET, "The reader on a tablet: two comic pages side by side, the reading progress bar "
+         "beneath")]),
 ]
 
 PLAY = "https://play.google.com/store/apps/details?id=app.komalilly.garden"
