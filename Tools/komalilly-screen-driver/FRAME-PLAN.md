@@ -57,6 +57,8 @@ Before the new driver replaces the old one:
 - The inventory is checked off item by item.
 - The baseline is the release run of 20 December (results in `work/driver-release`: about 56 tests on each of six
   devices and 30 on the TCL, with every failure of that run explained). Keep its folder until the switch is made.
+- **The TCL won't be there for these runs (owner, 21 December); the Moto will.** The comparison covers the other six
+  devices, and says plainly that the TCL's 30 tests of the baseline are left out, not missing.
 
 ## 1. The frame
 
