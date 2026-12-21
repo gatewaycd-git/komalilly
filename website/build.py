@@ -133,6 +133,42 @@ FEATURES = [
     ("look", "Your look", "Light, dark and black themes, palettes, typefaces, cover sizes and badges."),
 ]
 
+# The carousel's slides, in order: a caption, then one tablet picture or two phone pictures side by side (file in
+# public/shots, width, height, what it shows). Tablet and phone slides take turns. The pictures come from the Play
+# listing's screenshots (packaging/play/graphics/screenshots), scaled to 1280 x 800 and 432 x 960; every comic in
+# them is in the public domain.
+TABLET, PHONE = (1280, 800), (432, 960)
+SLIDES = [
+    ("Two pages side by side on a tablet.", [
+        ("tablet-reader.jpg", TABLET, "The reader on a tablet: two comic pages side by side, the reading progress bar "
+         "beneath")]),
+    ("One long strip on a phone, read top to bottom, left to right or right to left.", [
+        ("phone-reader.jpg", PHONE, "The reader on a phone in continuous mode: one page runs straight into the next"),
+        ("phone-reader-settings.jpg", PHONE, "Reader settings on a phone: paged or continuous, reading direction, "
+         "page spacing")]),
+    ("Home picks up where you left off, with the next books in the series.", [
+        ("tablet-home.jpg", TABLET, "Home on a tablet: the book being read, the next books in its series, and shelves "
+         "of covers")]),
+    ("Home on a phone, and Accounts & libraries: every server and folder, each with its own name and colour.", [
+        ("phone-home.jpg", PHONE, "Home on a phone: the book being read and the next books in its series"),
+        ("phone-libraries.jpg", PHONE, "Accounts and libraries on a phone: a Komga server and a folder on the device, "
+         "each with its own name and colour")]),
+    ("Browse every series, each cover showing how many of its books you haven't opened.", [
+        ("tablet-browse.jpg", TABLET, "Browse on a tablet: a grid of series covers with counts of books not yet "
+         "opened, and an A to Z strip down the side")]),
+    ("A series, and Find details filling in its summary: you tick what to take.", [
+        ("phone-series.jpg", PHONE, "A series on a phone: its cover, a Continue button, a short summary and its "
+         "books"),
+        ("phone-find-details.jpg", PHONE, "Find details on a phone: a summary and publisher found on ComicVine, each "
+         "ticked to take or left as it was")]),
+    ("Each book's details, with how far you've read.", [
+        ("tablet-book.jpg", TABLET, "A book's details on a tablet: cover, number, page count, release date, reading "
+         "progress and tags")]),
+    ("Themes, palettes and cover sizes, with a preview of your own books.", [
+        ("tablet-appearance.jpg", TABLET, "Appearance settings on a tablet: themes, palettes and a preview of real "
+         "covers")]),
+]
+
 PLAY = "https://play.google.com/store/apps/details?id=app.komalilly.garden"
 
 HOME = """<section class="hero"><div class="wrap hero-in">
@@ -158,18 +194,7 @@ offline, and reads folders of files on the device itself, with no server at all.
 <!-- carousel.js turns this into a carousel that moves by itself; without it the pictures still swipe side to side. -->
 <div class="carousel" id="shots" role="region" aria-roledescription="carousel" aria-label="Pictures of the app">
 <div class="track" tabindex="0">
-<figure class="slide"><div class="frame"><img src="shots/tablet-reader.jpg" width="1280" height="800" loading="lazy"
-alt="The reader on a tablet: two comic pages side by side, the reading progress bar beneath"></div>
-<figcaption>Two pages side by side on a tablet.</figcaption></figure>
-<figure class="slide"><div class="frame"><img src="shots/phone-reader.jpg" width="432" height="960" loading="lazy"
-alt="The reader on a phone in continuous mode: one page runs straight into the next"></div>
-<figcaption>One long strip on a phone, each page running into the next.</figcaption></figure>
-<figure class="slide"><div class="frame"><img src="shots/tablet-home.jpg" width="1280" height="800" loading="lazy"
-alt="Home on a tablet: the book being read, the next books in its series, and shelves of covers"></div>
-<figcaption>Home picks up where you left off, with the next books in the series.</figcaption></figure>
-<figure class="slide"><div class="frame"><img src="shots/phone-libraries.jpg" width="432" height="960" loading="lazy"
-alt="Accounts and libraries on a phone: a Komga server and a folder on the device, each with its own name and colour"></div>
-<figcaption>Accounts &amp; libraries holds every server and folder, each with its own name and colour.</figcaption></figure>
+{slides}
 </div>
 </div>
 <p class="small center">The comics shown are in the public domain.</p>
@@ -205,7 +230,21 @@ def home_page(mark):
     features = "\n".join(
         f'<div class="card feature">{ICONS[key]}<h3>{title}</h3><p>{text}</p></div>' for key, title, text in FEATURES
     )
+    def picture(name, size, alt):
+        return (f'<img src="shots/{name}" width="{size[0]}" height="{size[1]}" loading="lazy"\n'
+                f'alt="{html.escape(alt)}">')
+
+    slides = "\n".join(
+        f'<figure class="slide"><div class="frame{" two" if len(pictures) > 1 else ""}">'
+        + "".join(picture(*one) for one in pictures)
+        + f'</div>\n<figcaption>{html.escape(caption, quote=False)}</figcaption></figure>'
+        for caption, pictures in SLIDES
+    )
+    missing = [name for _, pictures in SLIDES for name, *_ in pictures if not (OUT / "shots" / name).is_file()]
+    if missing:
+        sys.exit(f"build.py: these carousel pictures are not in public/shots: {missing}; nothing was written.")
     filled = {
+        "{slides}": slides,
         "{mark}": mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)"),
         "{releases}": RELEASES,
         "{play}": PLAY,
