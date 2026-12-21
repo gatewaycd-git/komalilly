@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 42 self-tests. **Self-test** says which one covers a line; "none yet"
+State: 21 December 2026, branch `driver-frame`, 79 self-tests. **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
 ## 1. The command line
@@ -83,7 +83,9 @@ is written, the tests in it are checked against the run's project (`mistakes`): 
 Fields of a line: `tests`, `install`, `recheck`, `only_failed`, `add`, `next`, `devices`, `joins`, `remove`, `pause`,
 `core`, `now`. Who sends what: `--fixed` → `tests`; `--add` → `add`, `next`, `joins`; `--remove` → `remove`, `devices`;
 `--pause`/`--resume` → `pause`, `devices`; `--core` → `core`, `now`. `take_fix` hands each device its part.
-Self-test: none yet for the meaning of the fields (only for the line format, `test_disk`).
+Self-test: `test_instructions` (12 tests: the line with every field and its default; `take_fix` for fixes,
+install, recheck-failed, owes told only on change, pause/resume per device, remove and add per device, joining
+devices once and paused with a paused run, the read-back in a new core telling nothing); line format `test_disk`.
 
 ## 3. What a run writes: `out/points.jsonl`
 
@@ -106,10 +108,10 @@ written whole, with a backup read when one is damaged (`disk`, `test_disk`).
 ## 4. The order of a device's work
 
 - At the start: the tests as asked, in order; tests that failed on two devices without a fix go last for the others
-  (`put_off`). Self-test: none yet.
+  (`put_off`). Self-test: none yet (reads `later.json`; the deciding is in `run`).
 - After a stop (`Worker.left_to_do`): first the tests that failed and have a fix, then those not done yet, then those
   that passed but owe a pass (new app, recheck). Nothing is done again without a fix ("never retest without a fix").
-  Self-test: none yet.
+  Self-test: `test_order`.
 - `--add` puts tests at the end; with `--next` before those still to come (`Worker.more`). **Known fault**: a redo
   (`--fixed`) still goes before a `--next` test (TCL, 20 Dec). Kept as it is in the old driver; the frame changes it
   (FRAME-PLAN, `--next` package) and the comparison run will show it as an explained difference.
@@ -119,7 +121,8 @@ written whole, with a backup read when one is damaged (`disk`, `test_disk`).
 - A test only one device may do at a time waits for the others (`when_free`, `its_turn`, shared semaphore).
 - `--pause`: a device ends its test and rests; `--resume` goes on (`rests`). A device paused in a test that is
   restarted does only that test.
-Self-test: none yet for any of section 4.
+Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`, `new_app`, `count`, `counted`,
+`rests`, `goes_on`, and the known `--next` fault by name; none yet for `when_free` / `its_turn`.
 
 ## 5. The device process and its recovery
 
@@ -129,7 +132,7 @@ Self-test: none yet for any of section 4.
   hanging. A PC that slept isn't a hang: time counts only while the run looks (`Worker.hangs`). Self-test: none yet.
 - **Again, then give up** (`Worker.again`): a process that hangs or ends is killed and started once more with the test
   it was in first; the second time in the same test that test is given up and the device goes on with the rest; a
-  second hang outside a test ends the device. Its turn at one-at-a-time tests is freed. Self-test: none yet.
+  second hang outside a test ends the device. Its turn at one-at-a-time tests is freed. Self-test: `test_order`.
 - **During a core hand-over** a hanging or ended device isn't restarted here: it leaves, and the new core starts it
   (`Worker.halted`). Self-test: none yet.
 - **When the run is ended from outside**, its devices stop and put back what tests took away (`stop_with_run`,

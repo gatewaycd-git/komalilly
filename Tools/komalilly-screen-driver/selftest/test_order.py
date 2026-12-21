@@ -1,0 +1,197 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""The order of a device's work, as the old driver has it (INVENTORY.md, section 4). These tests pin today's behaviour
+so the frame can be compared with it; the one known fault (--next behind a redo) is pinned too, by name, and changes
+on purpose with the frame. python -m unittest discover selftest"""
+import unittest
+from unittest import mock
+
+import run
+from driver.lists import Job
+
+
+def worker(*names, recheck=0):
+    """A device's Worker with these tests, its process never started."""
+    w = run.Worker('emulator-5554', 'phone', [Job(file=f'{n}.yaml') for n in names],
+                   {'recheck': recheck, 'out': '.', 'project': '.'}, shared=None)
+    w.start = mock.Mock()    # what it would start is what the tests look at
+    return w
+
+
+def ended(w, name, passed, stopped=False):
+    """A test came to its end on the device, as the run takes it in."""
+    whole = {'name': name, 'passed': passed, 'stopped': stopped}
+    w.count(whole)
+    w.result['tests'] = [t for t in w.result['tests'] if t['name'] != name] + [whole]
+
+
+def names(jobs): return [job.name for job in jobs]
+
+
+def fix(w, *tests, install=False, only_failed=False):
+    """--fixed came for these tests."""
+    w.fixes.append({'tests': list(tests), 'install': install, 'only_failed': only_failed})
+    return w.counted()
+
+
+class LeftToDo(unittest.TestCase):
+    def test_a_fixed_failure_comes_first_then_what_is_not_done(self):
+        w = worker('a', 'b', 'c', 'd')
+        ended(w, 'a', True)
+        ended(w, 'b', False)
+        fix(w, 'b')
+        self.assertEqual(names(w.left_to_do()), ['b', 'c', 'd'])
+
+    def test_nothing_is_done_again_without_a_fix(self):
+        w = worker('a', 'b', 'c')
+        ended(w, 'a', True)
+        ended(w, 'b', False)
+        self.assertEqual(names(w.left_to_do()), ['c'])
+
+    def test_a_redo_starts_at_its_first_step_with_nothing_kept(self):
+        w = worker('a', 'b')
+        w.jobs[0] = Job(file='a.yaml', first=4, kept={'x': 1})
+        ended(w, 'a', False)
+        fix(w, 'a')
+        first = w.left_to_do()[0]
+        self.assertEqual((first.name, first.first, first.kept), ('a', 1, {}))
+
+    def test_what_passed_with_another_app_comes_last(self):
+        w = worker('a', 'b', 'c')
+        ended(w, 'a', True)
+        ended(w, 'b', False)
+        fix(w, 'b', install=True)
+        self.assertEqual(names(w.left_to_do()), ['b', 'c', 'a'])
+
+    def test_with_recheck_failed_only_what_had_failed_passes_again(self):
+        w = worker('a', 'b', 'c')
+        ended(w, 'a', True)
+        ended(w, 'b', False)
+        ended(w, 'b', True)    # passed meanwhile, but it had failed
+        fix(w, 'c', install=True, only_failed=True)
+        self.assertEqual(w.owed, {'b': 1})
+
+
+class Rechecks(unittest.TestCase):
+    def test_a_pass_after_a_failure_owes_as_many_more_as_recheck_says(self):
+        w = worker('a', recheck=2)
+        ended(w, 'a', False)
+        ended(w, 'a', True)
+        self.assertEqual(w.owed, {'a': 2})
+        ended(w, 'a', True)
+        self.assertEqual(w.owed, {'a': 1})
+        ended(w, 'a', True)
+        self.assertEqual(w.owed, {})
+
+    def test_a_failure_is_remembered_whatever_comes_after(self):
+        w = worker('a')
+        ended(w, 'a', False)
+        ended(w, 'a', True)
+        self.assertIn('a', w.has_failed)
+
+    def test_a_stopped_test_is_no_failure_of_the_app(self):
+        w = worker('a', recheck=1)
+        ended(w, 'a', False, stopped=True)
+        ended(w, 'a', True)
+        self.assertNotIn('a', w.has_failed)
+        self.assertEqual(w.owed, {})
+
+    def test_a_higher_recheck_later_adds_to_what_passed_and_is_listed(self):
+        w = worker('a', 'b', recheck=1)
+        ended(w, 'a', True)
+        ended(w, 'b', True)
+        w.from_now(3, listed={'a'})
+        self.assertEqual((w.owed, w.recheck), ({'a': 2}, 3))
+
+
+class AddAndRemove(unittest.TestCase):
+    def setUp(self):
+        # which tests a device may have is the project's business: here all of them
+        for patch in (mock.patch.object(run.project, 'Project'), mock.patch.object(run.inventory, 'allowed', return_value='')):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def told(self, *tests): return [{'file': f'{t}.yaml', 'values': {}, 'sideways': False} for t in tests]
+
+    def test_added_tests_come_after_those_it_has_and_never_twice(self):
+        w = worker('a', 'b')
+        w.more(self.told('b', 'c'), next_one=False)
+        self.assertEqual(names(w.jobs), ['a', 'b', 'c'])
+
+    def test_next_puts_them_first_and_moves_one_that_waits_up(self):
+        w = worker('a', 'b', 'c')
+        w.more(self.told('x', 'c'), next_one=True)
+        self.assertEqual(names(w.jobs), ['x', 'c', 'a', 'b'])
+
+    def test_known_fault_a_redo_still_goes_before_a_next_test(self):
+        # TCL, 20 Dec: the cleanup queued with --next came after the redo of folder-access. The old driver keeps it;
+        # the frame's --next package puts next first. When that is built, this test changes with it, on purpose.
+        w = worker('folder-access', 'b')
+        ended(w, 'folder-access', False)
+        w.more(self.told('cleanup'), next_one=True)
+        fix(w, 'folder-access')
+        self.assertEqual(names(w.left_to_do())[:2], ['folder-access', 'cleanup'])
+
+    def test_a_device_never_gets_a_test_meant_for_others(self):
+        w = worker('a')
+        w.more([{**self.told('x')[0], 'devices': ['tablet']}], next_one=False)
+        self.assertEqual(names(w.jobs), ['a'])
+
+    def test_remove_takes_only_what_has_not_begun_and_its_rechecks(self):
+        w = worker('a', 'b', 'c', 'd', recheck=1)
+        ended(w, 'a', False)
+        ended(w, 'a', True)    # owes one more
+        w.at = 'b'
+        fix(w, 'c')
+        w.pull({'a', 'b', 'c', 'd'})
+        self.assertEqual(names(w.jobs), ['a', 'b'])    # done or begun: they stay, with their results
+        self.assertEqual((w.owed, w.due), ({}, set()))
+
+
+class AgainAndRest(unittest.TestCase):
+    def setUp(self):
+        self.w = worker('a', 'b', 'c')
+        self.w.process = mock.Mock()
+        self.w.shared = (mock.Mock(), mock.Mock(value=b''), None)
+
+    def test_a_process_that_ended_starts_again_with_its_test_first(self):
+        self.w.at = 'b'
+        ended(self.w, 'a', True)
+        said = self.w.again('it gave no sign')
+        self.assertFalse(said['gave_up'])
+        self.assertEqual(names(self.w.start.call_args[0][0]), ['b', 'c'])
+
+    def test_twice_in_the_same_test_that_test_is_given_up(self):
+        self.w.at = 'b'
+        self.w.again('it gave no sign')
+        self.w.at = 'b'
+        self.w.again('it gave no sign')
+        self.assertIn('b', self.w.given_up)
+        self.assertFalse(self.w.over)
+
+    def test_twice_outside_a_test_the_device_ends(self):
+        self.w.again('it gave no sign')
+        said = self.w.again('it gave no sign')
+        self.assertTrue(said['gave_up'] and self.w.over)
+
+    def test_its_turn_at_a_one_device_test_is_freed(self):
+        turn, holder, _ = self.w.shared
+        holder.value = self.w.serial.encode()
+        self.w.again('it gave no sign')
+        turn.release.assert_called_once()
+
+    def test_a_fix_gives_a_test_that_was_given_up_another_try(self):
+        self.w.given_up['b'] = 'it hung'
+        self.w.ended_in['b'] = 2
+        fix(self.w, 'b')
+        self.assertNotIn('b', self.w.given_up)
+        self.assertNotIn('b', self.w.ended_in)
+
+    def test_paused_it_rests_with_more_to_do_and_doesnt_go_on(self):
+        ended(self.w, 'a', True)
+        self.w.paused, self.w.over = True, True
+        self.assertTrue(self.w.rests())
+        fix(self.w, 'a')
+        self.assertFalse(self.w.goes_on())
+
+
+if __name__ == '__main__': unittest.main()
