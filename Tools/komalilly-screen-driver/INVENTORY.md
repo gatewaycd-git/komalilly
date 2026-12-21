@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 184 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 206 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -98,7 +98,10 @@ without an event (`result`: `PASS`, `FAIL`, `STUCK`, with `why` and `picture`). 
 `started` (devices, tests, jobs, options, core, settings), `begins`, `ends`, `left`, `joined`, `again` (a device's
 process started once more, `gave_up`), `owes` (what has to pass again), `of` (who does what now), `fixed` (a line of
 section 2 taken), `paused`, `rests`, `slow` (a step slower than usual), `moved` (a phone on Wi-Fi under another name),
-`core`, `core refused`, `core failed`, `carried on`, `done` (`PASSED` / `FAILED`). A device that joins later counts as
+`core`, `core refused`, `core failed`, `carried on`, `done` (`PASSED` / `FAILED` / `STUCK`). Sent by a device's
+process (`tell('name', ...)` in `work`) and passed on: `asks` (somebody has to do something on the device, printed at
+once), `module` (a module's join or put-back went wrong), `skips` (a test left out on this device: taken out of its
+work and of the report). The guard (`test_inventory`) reads both kinds since 21 Dec. A device that joins later counts as
 one the run began with (`cases.points`). A run that was cut off is known from what passed before it (`cases.through`).
 Self-test: `test_events` (half-written last line, late joiners, `through`, `paused`, `resting`). Writing
 each event: none yet.
@@ -174,7 +177,7 @@ one-at-a-time test).
   Self-test: on devices (section 14).
 - **STUCK, not FAIL**: trouble of the tool or the device never counts against the app (`trouble_of`). The to-do list
   says when the driver deals with a device itself (`remedies` `ITSELF`, 20 Dec) instead of giving the person a
-  remedy. Self-test: none yet.
+  remedy. Self-test: `test_todo`.
 
 ## 6. Reading and using the screen (`driver/droid.py`, `steps.py`, `app.py`)
 
@@ -202,8 +205,10 @@ Self-test: `test_screen` (covers and uncovered only); the rest on devices (secti
 - Every check is told as it happens, with picture, test and device; a failure is printed at once and the device goes
   on with its next test.
 - `results.json` (all devices), `todo.json` and the to-do list: one line per open item, not explained, ticked off by
-  the tool itself; one box per needed pass, `[✗]` failed, `[ ]` stuck or to do, `[✓]` passed; every item needs two
-  passes in a second round (`remedies.ToDo`, `boxes`, `words`).
+  the tool itself; one box per needed pass, `[✗]` failed, `[ ]` stuck or to do, `[✓]` passed. An item needs
+  `--recheck` + 1 passes; after a fix with `--install` at least two (`take_fix`); a new run takes over only what is
+  open, with its own `--recheck` (`remedies.ToDo`, `boxes`, `words`; `test_todo`). Corrected 21 Dec: this line said
+  every item needs two passes in a second round, which the code doesn't do.
 - A first guess at the cause from `history.jsonl`; tests failing on two devices are put last (`history.py`, `put_off`).
 - Slow steps are told (`slow` event).
 - `--wait`: each failure once per device and cause, and again when it comes back; modules, devices that leave and
@@ -215,7 +220,7 @@ Self-test: `test_screen` (covers and uncovered only); the rest on devices (secti
 - The same last line every time: `DONE PASSED|FAILED|STUCK checks= failed= stuck= [not-connected=] results=`, exit
   0, 1 or 2; STUCK when nothing failed but not everything could be checked (`finish`).
 Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, the last line and its exit code,
-`--why`); `test_events` (`--wait`); the to-do list's boxes, history and reports none yet.
+`--why`); `test_events` (`--wait`); `test_todo` (the to-do list); `test_history`; `test_pretend` (reports, with no serial numbers in them).
 
 ## 8. The core and its swap
 
@@ -282,7 +287,7 @@ Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN 
 
 | When | Fix | Where | Self-test |
 | --- | --- | --- | --- |
-| 20 Dec | The stuck report says when the driver deals with a device itself | `remedies.py` `ITSELF`, core `dce301a7c772` | none yet |
+| 20 Dec | The stuck report says when the driver deals with a device itself | `remedies.py` `ITSELF`, core `dce301a7c772` | `test_todo` |
 | 20 Dec | A fresh start waits for the cleared app's first page, twice | `app.py` `fresh_start`, core `d4c3befa02f8` | on devices (section 14) |
 | 20 Dec | A stop from the run passing through a module's hook leaves its hooks on | `modules.py`, core `8c0ed08f19f2` | none yet |
 | 20 Dec | Test fixes: api-key-sign-in, awkward-names, marked-read, epub-pages, removed-downloads, find-details | project tests | the tests themselves |

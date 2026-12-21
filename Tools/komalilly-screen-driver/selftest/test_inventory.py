@@ -30,9 +30,11 @@ def flags():
 
 
 def events():
-    """Every value given to 'event' in a dict, anywhere in the driver."""
+    """Every value given to 'event' in a dict, anywhere in the driver, and every event a device's process sends with
+    tell('name', ...) (21 Dec: asks, module and skips came that way, and were missed)."""
     found = set()
     for path in CODE:
+        found |= set(re.findall(r"\btell\('([a-z ]+)'", path.read_text(encoding='utf8')))
         for node in ast.walk(tree(path)):
             if isinstance(node, ast.Dict):
                 for k, v in zip(node.keys, node.values):

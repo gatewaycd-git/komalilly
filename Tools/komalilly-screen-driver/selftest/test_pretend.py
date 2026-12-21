@@ -174,5 +174,14 @@ class Runs(unittest.TestCase):
         code, said = self.run_py('slow', '-d', 'fast', '-v')
         self.assertRegex(said, r'PASS \[fast')
 
+    def test_reports_of_the_run_for_people_and_programs_with_no_serial_numbers(self):
+        code, said = self.run_py('flaky', '-d', 'fast', '--report-json', '--report-html')
+        made = sorted(Path(self.root, 'out', 'reports').iterdir())
+        self.assertEqual([p.suffix for p in made], ['.html', '.json'])
+        report = json.loads(made[1].read_text(encoding='utf8'))
+        self.assertEqual((report['result'], report['tests']['failed'], report['app']), ('FAILED', 1, 'Pretend'))
+        self.assertNotIn('"serial"', made[1].read_text(encoding='utf8'))
+        self.assertIn('flaky', made[0].read_text(encoding='utf8'))
+
 
 if __name__ == '__main__': unittest.main()
