@@ -1,0 +1,286 @@
+<!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
+# What the driver does today: the inventory
+
+Section 0 of `FRAME-PLAN.md`: before any code moves, everything the driver does is written down here, with where it
+lives and whether a self-test covers it. The frame must keep every line of it. `selftest/test_inventory.py` checks that
+every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
+here, so nothing new can slip past this list.
+
+State: 21 December 2026, branch `driver-frame`, 42 self-tests. **Self-test** says which one covers a line; "none yet"
+is what step 0 still owes before the split.
+
+## 1. The command line
+
+Every flag of `run.py`, as `run.py --help` gives it. Kind: *start* (starts or plans a run), *tell* (sends an
+instruction to a run that is going on), *look* (reads, changes nothing), *setup*.
+
+| Flag | Kind | What it does | Self-test |
+| --- | --- | --- | --- |
+| `tests` (positional) | start | tests and lists, by name or file, or `all` | none yet |
+| `-p` / `--project` | all | the project folder, when there are several; else `SCREEN_DRIVER_PROJECT` | none yet |
+| `-s` / `--set` | start | `NAME=value` for the tests, over theirs; a password-like name is refused for `--add` (it would be written down) | none yet |
+| `--setup` | setup | writes the connected devices into `devices.yaml`, says what is there and what is missing | none yet |
+| `--new` | setup | makes a new project folder to start from | none yet |
+| `--look` | look | prints what is on a device's screen, as a test can name it | none yet |
+| `-d` / `--device` | all | `all`, names, groups or serials; `SERIAL=NAME` names one | none yet |
+| `-x` / `--exclude-devices` | start, `--add`, `--remove`, `--look` | leaves devices out whatever `-d` or a list says; an unknown name stops everything | none yet |
+| `--fast` | start | every device stops at the first check that doesn't pass | none yet |
+| `-v` / `--verbose` | start | every check printed, not only the to-do list and the result | none yet |
+| `--again` | start | only what didn't pass last time, where it didn't; takes the last run's devices and options over (names mapped, unknown ones said) | `test_again` |
+| `--fixed` | tell | these tests (or all that failed) have a fix: each device does them again after the test it is in | none yet |
+| `--add` | tell | more tests or lists for the run going on; a device that has a test already doesn't get it twice; `-d` may add devices that join | none yet |
+| `--remove` | tell | takes out tests a device hasn't begun, and their rechecks | none yet |
+| `--pause` | tell | each device ends its test, then waits; `-d` for some | none yet |
+| `--resume` | tell | goes on after `--pause`, or with a run that was cut off (then as `--again`) | none yet |
+| `--next` | with `--add` | added tests go before those still to come (today: not before a redo, see section 4) | none yet |
+| `--wait` | look | quiet until something new fails or is stuck, or the run ends; exit 1 when something needs a fix | none yet |
+| `--brief` | look | one page on how to work with it, made from what is there | none yet |
+| `--why` | look | everything about what didn't pass: steps, screen, log | none yet |
+| `--install` | start, with `--fixed` | puts the newest app on each device first, with `install` from `devices.yaml`; needs `{serial}` in it | none yet |
+| `--recheck` | start, with `--fixed` | what passes after a fix passes once more, or TIMES (at most 6) | none yet |
+| `--recheck-failed` | start, with `--fixed` | after `--install`, recheck only what had failed (kept by the run as `only_failed`) | `test_again` (the name) |
+| `--build` | start, with `--fixed` | builds the app with `build` from `devices.yaml`, then `--install`; nothing told when the build fails | none yet |
+| `--report-html` | start, or alone | a page for people when the run is over; alone: of the last run | none yet |
+| `--report-json` | start, or alone | the same for programs | none yet |
+| `--from` | start | start each test at this step, or `failed` (where it failed, with what it had kept) | none yet |
+| `--stay` | start | no restart of the app per test: finds where it is and goes to the start; also `SCREEN_DRIVER_STAY=1` | none yet |
+| `--sideways` | start | devices turned on their side | none yet |
+| `--autopilot` | start | nobody there: real devices may be restarted, a cut-off run goes on | none yet |
+| `--no-restart` | start | never restart a frozen or slow device | none yet |
+| `--check` | look | checks the test files without a device | none yet |
+| `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | none yet |
+| `--update` | with `--sanity -d` | what is there now becomes the map | none yet |
+| `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | none yet |
+| `--to` | with `--map` | the steps that open a page not yet in the map | none yet |
+| `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side) |
+| `--core-check` | hidden | in a snapshot: every part loads and is what its name says | `test_core` |
+| `--carry-on` | hidden | given by the launcher only: the run goes on in this core | none yet |
+| `--carry-back` | hidden | with it: the new core failed, the old one goes on | none yet |
+| `--app` | start | the app ID to test, over the project's | none yet |
+| `--out` | all | the results folder instead of `out` | none yet |
+
+**Rules between flags** (all in `main`), each refused in plain words: `--pause` with `--resume`; `--pause`/`--resume`
+with anything but `-d`; `--recheck` above 6; `--install` without an install command; `-x` with `--fixed`, `--wait`,
+`--why`, `--new`, `--brief` or `--setup`; reports with `--fixed`, `--add`, `--remove`, `--wait`, `--why`, `--new`,
+`--brief`, `--setup`, `--look` or `--check`; `--update` without `--sanity -d`; `--again` while a run is going on
+("--fixed does again what failed in it, --add gives it more"); `--from` with `--add`. A start while a run is going on in
+the same folder joins it as `--add`. A `--pause` with no run says so and does nothing; `--resume` with no run going on
+goes on from what the last one wrote (`--again`). Self-test: none yet.
+
+**Settings from the environment**: `SCREEN_DRIVER_PROJECT`, `SCREEN_DRIVER_DEVICES`, `SCREEN_DRIVER_INSTALL`,
+`SCREEN_DRIVER_BUILD`, `SCREEN_DRIVER_NEVER`, `SCREEN_DRIVER_STAY`, `SCREEN_DRIVER_FILE`; and between the driver's own
+programs: `SCREEN_DRIVER_HOME`, `SCREEN_DRIVER_CORE`, `SCREEN_DRIVER_LAUNCHER`, `SCREEN_DRIVER_BUILT` (built already:
+not again in the snapshot). Values whose names look secret (`PASSWORD`, `SECRET`, `TOKEN`, `KEY`) are never written
+down; only the names of the project's settings that were set are.
+
+## 2. Instructions to a run that is going on
+
+Commands append one JSON line to `out/fixed.jsonl` (`tell_run`), whole or not at all (`disk.append_json`, lines of
+many programs never run together: `test_disk`). The run reads new lines at its next look (`fixes_in`; half a line
+waits: `test_disk`) and writes a `fixed` event for each; `taken` waits for that, or for the run to end. Before a line
+is written, the tests in it are checked against the run's project (`mistakes`): a wrong one tells the run nothing.
+
+Fields of a line: `tests`, `install`, `recheck`, `only_failed`, `add`, `next`, `devices`, `joins`, `remove`, `pause`,
+`core`, `now`. Who sends what: `--fixed` → `tests`; `--add` → `add`, `next`, `joins`; `--remove` → `remove`, `devices`;
+`--pause`/`--resume` → `pause`, `devices`; `--core` → `core`, `now`. `take_fix` hands each device its part.
+Self-test: none yet for the meaning of the fields (only for the line format, `test_disk`).
+
+## 3. What a run writes: `out/points.jsonl`
+
+One line per event, read by `--wait`, `--why`, `--again`, `--resume`, `watch-out.py` and the reports. Checks are lines
+without an event (`result`: `PASS`, `FAIL`, `STUCK`, with `why` and `picture`). Events:
+
+`started` (devices, tests, jobs, options, core, settings), `begins`, `ends`, `left`, `joined`, `again` (a device's
+process started once more, `gave_up`), `owes` (what has to pass again), `of` (who does what now), `fixed` (a line of
+section 2 taken), `paused`, `rests`, `slow` (a step slower than usual), `moved` (a phone on Wi-Fi under another name),
+`core`, `core refused`, `core failed`, `carried on`, `done` (`PASSED` / `FAILED`). A device that joins later counts as
+one the run began with (`cases.points`). A run that was cut off is known from what passed before it (`cases.through`).
+Self-test: none yet.
+
+Also in `out`: `alive` (the run's sign of life, touched every other second; since 21 Dec it holds the launcher's
+process number, so a killed run is gone at once: `test_gone`), `<device>/alive` (the device process's sign),
+`<device>/log.txt`, pictures with `.txt` beside them for what didn't pass, `results.json`, `todo.json`,
+`history.jsonl`, `manifest.json`, `later.json`, `told.json`, `never.txt`, `core/` (snapshots), `reports/`. Files are
+written whole, with a backup read when one is damaged (`disk`, `test_disk`).
+
+## 4. The order of a device's work
+
+- At the start: the tests as asked, in order; tests that failed on two devices without a fix go last for the others
+  (`put_off`). Self-test: none yet.
+- After a stop (`Worker.left_to_do`): first the tests that failed and have a fix, then those not done yet, then those
+  that passed but owe a pass (new app, recheck). Nothing is done again without a fix ("never retest without a fix").
+  Self-test: none yet.
+- `--add` puts tests at the end; with `--next` before those still to come (`Worker.more`). **Known fault**: a redo
+  (`--fixed`) still goes before a `--next` test (TCL, 20 Dec). Kept as it is in the old driver; the frame changes it
+  (FRAME-PLAN, `--next` package) and the comparison run will show it as an explained difference.
+- `--remove` takes out what hasn't begun, and its rechecks (`Worker.pull`).
+- Rechecks: `--recheck N` makes what passes after a fix pass N more times; `--install` makes everything that passed
+  with the old app owe one pass, or with `--recheck-failed` only what had failed (`from_now`, `new_app`, `count`).
+- A test only one device may do at a time waits for the others (`when_free`, `its_turn`, shared semaphore).
+- `--pause`: a device ends its test and rests; `--resume` goes on (`rests`). A device paused in a test that is
+  restarted does only that test.
+Self-test: none yet for any of section 4.
+
+## 5. The device process and its recovery
+
+- Each device runs its tests in a process of its own (`work`), started per batch (`Worker.start`); it reads tests and
+  the project afresh each time (`double_back` after a fix).
+- **Signs of life**: the device process touches `<device>/alive`; no sign for `QUIET` (240 s) while the run looks =
+  hanging. A PC that slept isn't a hang: time counts only while the run looks (`Worker.hangs`). Self-test: none yet.
+- **Again, then give up** (`Worker.again`): a process that hangs or ends is killed and started once more with the test
+  it was in first; the second time in the same test that test is given up and the device goes on with the rest; a
+  second hang outside a test ends the device. Its turn at one-at-a-time tests is freed. Self-test: none yet.
+- **During a core hand-over** a hanging or ended device isn't restarted here: it leaves, and the new core starts it
+  (`Worker.halted`). Self-test: none yet.
+- **When the run is ended from outside**, its devices stop and put back what tests took away (`stop_with_run`,
+  "afterwards"). A new run waits until a cut-off run's processes are through with a device (`left_alone`).
+- **Getting a device ready** (`get_ready`, `health.ready`): it must answer (Android asked, not only adb: a frozen one
+  is still listed); a slow or frozen emulator is restarted with its own command, kept in `emulator.json` (`remember`,
+  `restart`); a real device only with `--autopilot` (`restart_real`); `--no-restart` never. Self-test: none yet.
+- **An emulator whose program is gone** is started again from `emulator.json`; a vanished one gets **60 s** to come
+  back before that. Self-test: none yet.
+- **An emulator worn out after hours** (busy with no app running) is restarted between tests; not again within
+  `REST` (1,200 s) of its last restart (`worn_out`, `unfit`). Self-test: none yet.
+- **A phone on Wi-Fi** that adb finds again under another name or port (adb adds " (2)", mDNS asked too) is the same
+  phone; the run goes on under the new name (`health.Moved`, `found_again`, `moved` event). Over Wi-Fi after a
+  restart it can't come back by itself: STUCK with "connect it again". Self-test: none yet.
+- **The app missing on an emulator** (crashed during an install, or a test took it off) is put back with the install
+  command, data kept; only on the driver's own devices (the `emulators` group in `devices.yaml`), never on a
+  person's phone. Self-test: none yet.
+- **Installing** (`install`): with the command from `devices.yaml`; a device that asks something meanwhile (Android's
+  installer, Play Protect "Send app for a security check?") is said once, as `asking` names it. Self-test: none yet.
+- **After an app crash**: Android's "has stopped" window is closed, the app opened again and checked that it stays
+  open before the next test (`close_crash`, `opens_again`); a crash a test asked for doesn't end its step
+  (`crash_wanted`). Self-test: none yet.
+- **A window saying something isn't responding** lies over the app and takes the taps: found and named
+  (`not_responding`, `named_in_windows`). Self-test: none yet.
+- **The device went away or started anew during a test** (boot id changed): what was seen says nothing of the app:
+  STUCK, not FAIL (`lost`, `boot_id`). Self-test: none yet.
+- **Steps**: each has `STEP` (300 s) or twice its own "within"; a late step is checked up on: no need to wait to its
+  end when the app is gone or the device unfit (`expect`, `check_up`); the app's log ends a step at once on a crash or
+  jam (`hear`, `ear.py`). Self-test: none yet.
+- **The run's own guards** (module `guards`): screen stays on (put back even after a cut-off run), battery, free
+  storage, clock; never shortening a test's time. Komalilly's server check is the project's `before_run`.
+  Self-test: none yet (proven on devices, 17 Dec).
+- **STUCK, not FAIL**: trouble of the tool or the device never counts against the app (`trouble_of`). The to-do list
+  says when the driver deals with a device itself (`remedies` `ITSELF`, 20 Dec) instead of giving the person a
+  remedy. Self-test: none yet.
+
+## 6. Reading and using the screen (`driver/droid.py`, `steps.py`, `app.py`)
+
+- uiautomator2 kept running on the device when installed (many times faster), else Android's `uiautomator dump`,
+  tried up to 20 times as it can crash while a screen changes (Android 12) (`read_screen`, `fast_reader`).
+- The system's bars and the keyboard are not the app; a banner over the top is pushed up when it stays 8 s, one that
+  goes by itself is left; the notification shade is closed at once (`uncovered`; `test_screen`).
+- Wake before use: screen on, lock screen away, shade closed (a just-started Android 12 can leave it down) (`wake`).
+- The app is opened as its icon does, not with "monkey" (which turns the screen upright) (`start`).
+- A look that is slow several times in a row isn't asked again until the test's end (`look`).
+- `still`: the screen once it stands still; `until`: waits for a label or a test of the screen.
+- Tapping a label taps the nearest clickable element around it (`target`); through the fast reader where it can
+  (`touch`); `reveal` scrolls whichever list holds a label into view; `fill` types only once the field has focus, and
+  reads it back; `hide_keyboard`; the keyboard's top is the screen's bottom while it shows (`keyboard_top`).
+- What is wrong is only believed when a later look says the same (`becomes`); "not there" needs words on the screen:
+  an empty screen or another app's proves nothing (`words_of`).
+- Turning: devices turned on their side and back to their own way; a cut-off run's turn is put right
+  (`sideways`, `turn_back`).
+- The start of every test: app ended and opened again, or with `--stay` found and walked back to the start
+  (`start_point`, `to_start`, `go`, project screens with `see`, `field`, `home`, `start`).
+Self-test: `test_screen` (covers and uncovered only); the rest none yet.
+
+## 7. Results and what people see
+
+- Every check is told as it happens, with picture, test and device; a failure is printed at once and the device goes
+  on with its next test.
+- `results.json` (all devices), `todo.json` and the to-do list: one line per open item, not explained, ticked off by
+  the tool itself; one box per needed pass, `[✗]` failed, `[ ]` stuck or to do, `[✓]` passed; every item needs two
+  passes in a second round (`remedies.ToDo`, `boxes`, `words`).
+- A first guess at the cause from `history.jsonl`; tests failing on two devices are put last (`history.py`, `put_off`).
+- Slow steps are told (`slow` event).
+- `--wait`: each failure once per device and cause, and again when it comes back; modules, devices that leave and
+  their results are told too (`cases.news`, 19 Dec).
+- `--why`: each open case with steps, screen and log (`cases.case`).
+- `watch-out.py`: the live view, a pure reader (`test_watch_out`).
+- Reports only when asked (`report.py`).
+- The same last line every time: `DONE PASSED|FAILED checks= failed= stuck= results=` (`finish`).
+Self-test: `test_watch_out` only; the rest none yet.
+
+## 8. The core and its swap
+
+- A run runs from a snapshot of `run.py` and `driver/` in `out/core/<id>`, whole or not at all; same code, same id;
+  code that can't run is refused; a file being saved is not copied half; old snapshots tidied, those in use kept
+  (`core.py`; `test_core`).
+- The launcher (`run.py` in the driver's folder) starts the snapshot and stays; a run whose launcher is gone cuts
+  itself off (`watch_launcher`; `test_core`).
+- `--core`: each device ends its test, then the run hands over (`hand_over`) and the launcher starts the new core with
+  `--carry-on`; `--core now`: devices stop, the cut test starts again from step 1. A new core that can't take over:
+  back to the old one (`--carry-back`), said as `core failed` then `carried on` with back (`from_snapshot`,
+  `took_over`, `still_alive` keeps the run "going on" meanwhile). Self-test: snapshot side only.
+- `out/manifest.json`: which core and module versions ran, which device switched when (`manifest_takes`); `--again`
+  says what changed since (`changed_since`). Self-test: none yet.
+
+## 9. Modules
+
+- Files in `modules/` and the project's `modules/`; a file starting with `_` is left alone; reloaded when changed;
+  tried in a program of their own first; all steps of a module count or none; modules use `driver.kit` only and each
+  other's steps by name (`only_the_kit`); devices try them one at a time (`modules.py`).
+- `ABOUT = {'kit', 'uses', 'hooks'}`: a version whose steps aren't there yet waits, the old one stays.
+- Hooks `joins`/`leaves` per device, `before_run` once; `before`/`after` each test (`around`); a `Stuck` stops what it
+  guards; any other error drops that module's hooks but keeps its steps; a stop from the run passing through a hook is
+  not the module's fault (20 Dec).
+- Whatever is wrong with a module only makes its own tests STUCK.
+Self-test: `test_modules` (12 tests).
+
+## 10. Devices, projects, lists
+
+- `devices.yaml` beside `run.py` (this computer's devices, what each `has`, what must `never` run), a project's own on
+  top, point by point; groups (`emulators`); `SCREEN_DRIVER_DEVICES` names serials; `--setup` writes it.
+- Bans: `SCREEN_DRIVER_NEVER` and `never` (e.g. nothing that clears data on the TCL); a banned or unmet `needs` test
+  is "· no run" from the start, the same words for every test.
+- A device asked for but not connected doesn't stop the others; one with a command is started and joins; a run that
+  passed without it says so (`absent`, `chosen`, `launch`, `comes_up`).
+- Projects: `project.yaml`, tests, lists, `map.yaml`, `app.py` for hard parts; the engine knows no app.
+- Lists: one-liners of tests and options; the command line counts more (`plan`, `Lists`).
+- Test YAML is validated before anything runs (`--check`, `mistakes`, `valid.py`).
+Self-test: none yet.
+
+## 11. Device quirks in the code today
+
+Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN section 6).
+
+| Quirk | Where |
+| --- | --- |
+| Android 10's folder picker hides the device's own storage until asked | `app.py` `hidden`, `show_internal` |
+| Android 10's picker button says `ALLOW ACCESS TO "X"`; its quotes in node attributes | `app.py` `pick_folder`, `droid.py` `attributes` |
+| Android 10 keeps the home screen upright after a start: the turn is set once more | `droid.py` `start` |
+| Android 10: a tap on the middle of a file's card selects it instead of opening | `modules/open_with.py` |
+| Android 10: something that would count as a crash of its own | `modules/crash.py` |
+| Android 12: `uiautomator dump` crashes while a screen changes (20 tries) | `droid.py` `read_screen` |
+| Android 12: a look while the app starts can hold what came before | `app.py` `fresh_start` |
+| Android 12: a just-started device leaves the shade down | `droid.py` `wake` |
+| Android 8: the status bar is "another app in front" for a moment | `steps.py` `becomes` |
+| Android 8 and older: adb can't turn Wi-Fi on or off | `modules/around.py` `wifi` |
+| Motorola: "Waiting for the server" while the app starts is not its first page | `app.py` `fresh_start` |
+| Motorola: a series card behind the bottom bar is tapped through it (`broken-download`) | owed, not yet in code |
+| A phone on Wi-Fi gets another name or port each time; " (2)" | `health.py` |
+| Play Protect asks during an install | `run.py` `install`, `asking` |
+
+## 12. Fixes made in runs, with their reason
+
+| When | Fix | Where | Self-test |
+| --- | --- | --- | --- |
+| 20 Dec | The stuck report says when the driver deals with a device itself | `remedies.py` `ITSELF`, core `dce301a7c772` | none yet |
+| 20 Dec | A fresh start waits for the cleared app's first page, twice | `app.py` `fresh_start`, core `d4c3befa02f8` | none yet |
+| 20 Dec | A stop from the run passing through a module's hook leaves its hooks on | `modules.py`, core `8c0ed08f19f2` | none yet |
+| 20 Dec | Test fixes: api-key-sign-in, awkward-names, marked-read, epub-pages, removed-downloads, find-details | project tests | the tests themselves |
+| 19 Dec | `--wait` per device and cause; the app put back on an emulator before telling | `cases.news`, `get_ready` | none yet |
+| 21 Dec | `--again` crashed on `only_failed` | `last_run` | `test_again` |
+| 21 Dec | A killed run counted as going on for 60 s more | `cases.gone`, `run` | `test_gone` |
+
+## 13. Every function of `run.py`
+
+So that none is moved without a home. Module level: `longest_wait`, `run_test`, `steps_of`, `stop_with_run`,
+`left_alone`, `get_ready`, `install`, `asking`, `quoted`, `put_off`, `build`, `trouble_of`, `work`, `manifest_takes`,
+`run`, `before_run`, `take_fix`, `carry_on`, `swap_core`, `from_snapshot`, `took_over`, `still_alive`, `in_words`,
+`finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `add`,
+`remove`, `pause`, `brief`, `setup`, `check_sanity`, `load_step`, `look`, `make_app`, `main`, `write_reports`,
+`its_folder`, `changed_since`, `plan`. Classes: `Test`, `Worker`.
