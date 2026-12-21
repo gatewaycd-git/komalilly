@@ -27,10 +27,36 @@ def points(out):
 
 
 def running(out, told):
-    """Whether the run that told this is still going on."""
+    """Whether the run that told this is still going on. A run whose program is gone isn't, at once: before
+    (21 Dec), a run killed from outside (timeout, a closed window) counted as going on for CUT_OFF more seconds, and
+    what was told to it then (--add, --fixed) went nowhere: "has already" for a test nobody would ever end."""
     if not told or told[-1].get('event') == 'done': return False
+    if gone(out): return False
     try: return time.time() - Path(out, 'alive').stat().st_mtime < CUT_OFF
     except OSError: return False
+
+
+def gone(out):
+    """Whether the program of the run in out is known to be gone. Its number is in out/alive (run.py writes it as the
+    run starts); without one, or when it can't be told, False: then only the time since its last sign counts."""
+    try: pid = int(Path(out, 'alive').read_text(encoding='utf8').strip() or 0)
+    except (OSError, ValueError): return False
+    return bool(pid) and lives(pid) is False
+
+
+def lives(pid):
+    """True or False when that can be told for the program with this number; None when it can't."""
+    if os.name == 'nt':
+        import ctypes
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        handle = kernel.OpenProcess(0x00100000, False, pid)    # SYNCHRONIZE: only to look whether it has ended
+        if not handle: return False if ctypes.get_last_error() == 87 else None    # 87: no such program
+        try: return kernel.WaitForSingleObject(handle, 0) == 0x102    # WAIT_TIMEOUT: it hasn't ended
+        finally: kernel.CloseHandle(handle)
+    try: os.kill(pid, 0)
+    except ProcessLookupError: return False
+    except OSError: return None    # there, but somebody else's
+    return True
 
 
 def paused(told):

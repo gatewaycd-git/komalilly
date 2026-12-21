@@ -697,6 +697,9 @@ def run(jobs, options, carried=None):
         todo = ToDo(out, project.Project(options['project']).advice, options['recheck'], carried=bool(carried))
         past = History(out, options['project'])
         said = carried['said'] if carried else set()
+        # which program the run is, so a run killed from outside is known as gone at once (cases.gone); written before
+        # the run says it began. The launcher, which lives through every change of core, or this program without one
+        (out / 'alive').write_text(os.environ.get('SCREEN_DRIVER_LAUNCHER') or str(os.getpid()), encoding='utf8')
         if carried:
             tell({'event': 'carried on', 'at': time.strftime('%H:%M:%S'), 'core': CORE, 'from': carried['from'], 'kind': carried['kind'],
                   'back': carried.get('back', False),    # True: the new core could not take over, and this older one goes on
@@ -1099,7 +1102,12 @@ def last_run(a):
     a.device = a.device or [f"{job['serial']}={name}" for name, job in jobs.items()]
     was = points[0]['options']
     a.given = {**was.pop('given', {}), **a.given}
-    for k, v in was.items(): setattr(a, k, getattr(a, k) or v)
+    # the run keeps some options under other names than the command line's (only_failed is --recheck-failed);
+    # one it doesn't know at all is left out and said, rather than stopping --again
+    named = {'only_failed': 'recheck_failed'}
+    for k, v in was.items():
+        if not hasattr(a, named.get(k, k)): print(f'the last run had an option this driver does not know ({k}): left out', flush=True); continue
+        setattr(a, named.get(k, k), getattr(a, named.get(k, k)) or v)
     results = Path(a.out, 'results.json')
     if points[-1].get('event') == 'done' and results.exists():
         before = {(d['device'], t['name']): t for d in json.loads(results.read_text(encoding='utf8'))['devices'] for t in d['tests']}
