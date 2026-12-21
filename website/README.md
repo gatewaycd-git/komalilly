@@ -1,7 +1,8 @@
 <!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see the main README.md, "About this fork". -->
 # komalilly.app
 
-The project's home page and privacy policy: static files, no scripts, nothing loaded from other sites.
+The project's home page and privacy policy: static files, nothing loaded from other sites. Its one
+script, `public/get-os.js`, names the package for the visitor's system under the home page's download button.
 
 - `public/` is the site exactly as served. Point the host at it, with no build step (Cloudflare Pages: build command
   empty, output directory `website/public`; `public/_headers` sets its security headers there).

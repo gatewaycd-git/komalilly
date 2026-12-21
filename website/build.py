@@ -13,9 +13,15 @@ OUT = HERE / "public"
 CONTACT = "gatewaycd@justatheory.me"
 OWNER = "justatheory.me llc"
 RELEASES = "https://github.com/gatewaycd-git/komalilly/releases/latest"
-# A plain download arrow for the header button (not GitHub's logo).
-ARROW = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" '
-         'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>')
+# GitHub's mark (Octicons mark-github, MIT), for the download button beside the home page's heading.
+GITHUB_MARK = (
+    '<svg viewBox="0 0 16 16" width="30" height="30" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 '
+    "3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-"
+    ".48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78"
+    "-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0"
+    " 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95"
+    '.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
+)
 
 
 def inline(text):
@@ -60,7 +66,7 @@ def markdown(source):
     return "\n".join(out)
 
 
-def page(title, current, body, description, root):
+def page(title, current, body, description, root, head_extra=""):
     """root: the way back to the site's top from this page ("" or "../"), so the files work opened from a folder too."""
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
     links = [("index.html", "Home"), ("privacy/index.html", "Privacy")]
@@ -78,9 +84,9 @@ def page(title, current, body, description, root):
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{root}fonts/literata-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}style.css">
-</head>
+{head_extra}</head>
 <body>
-<header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><div class="top"><nav>{nav}</nav><a class="get" href="{RELEASES}">{ARROW}Download from GitHub</a></div></div></header>
+<header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><nav>{nav}</nav></div></header>
 <main><div class="wrap">
 {body}
 </div></main>
@@ -93,7 +99,9 @@ def page(title, current, body, description, root):
 
 HOME = """<div class="hero">{mark}<div><h1>A reader for comics, manga and books</h1>
 <p class="lead">Komalilly reads your <a href="https://komga.org">Komga</a> libraries, keeps what you download readable
-offline, and reads folders of files on the device itself, with no server at all.</p></div></div>
+offline, and reads folders of files on the device itself, with no server at all.</p></div>
+<a class="get" href="{releases}">{github}<span><b>Download from GitHub</b>
+<small id="get-os">Android, Windows and Linux</small></span></a></div>
 
 <div class="g2">
 <div class="card"><h3>Read</h3><p>Comics and manga page by page or as one long strip; EPUB books in two readers; PDF
@@ -158,11 +166,19 @@ def main():
     if not policy.lstrip().startswith("# "):
         sys.exit("PRIVACY_POLICY.MD should start with its '# ' title; nothing was written.")
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
+    home = (
+        HOME.replace("{mark}", mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)"))
+        .replace("{releases}", RELEASES)
+        .replace("{github}", GITHUB_MARK)
+    )
     pages = {
         OUT / "index.html": page(
-            "Komalilly: a reader for comics, manga and books", "index.html", HOME.replace("{mark}", mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)")),
+            "Komalilly: a reader for comics, manga and books", "index.html", home,
             "Komalilly reads Komga libraries, downloads for offline reading, and local folders of comics, manga and books.",
             "",
+            # get-os.js names the package for the visitor's system under the download button; without it the
+            # button still says which systems there are.
+            '<script src="get-os.js" defer></script>\n',
         ),
         OUT / "privacy" / "index.html": page(
             "Komalilly privacy policy", "privacy/index.html", f'<article class="doc">\n{markdown(policy)}\n</article>',
