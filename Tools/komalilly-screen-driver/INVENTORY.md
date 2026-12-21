@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 121 self-tests. **Self-test** says which one covers a line; "none yet"
+State: 21 December 2026, branch `driver-frame`, 143 self-tests. **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
 ## 1. The command line
@@ -144,7 +144,7 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
 - **An emulator whose program is gone** is started again from `emulator.json`; a vanished one gets **60 s** to come
   back before that. Self-test: `test_health`.
 - **An emulator worn out after hours** (busy with no app running) is restarted between tests; not again within
-  `REST` (1,200 s) of its last restart (`worn_out`, `unfit`). Self-test: none yet.
+  `REST` (1,200 s) of its last restart (`worn_out`, `unfit`). Self-test: `test_device`.
 - **A phone on Wi-Fi** that adb finds again under another name or port (adb adds " (2)", mDNS asked too) is the same
   phone; the run goes on under the new name (`health.Moved`, `found_again`, `moved` event). Over Wi-Fi after a
   restart it can't come back by itself: STUCK with "connect it again". Self-test: `test_health`.
@@ -155,14 +155,14 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
   installer, Play Protect "Send app for a security check?") is said once, as `asking` names it. Self-test: none yet.
 - **After an app crash**: Android's "has stopped" window is closed, the app opened again and checked that it stays
   open before the next test (`close_crash`, `opens_again`); a crash a test asked for doesn't end its step
-  (`crash_wanted`). Self-test: none yet.
+  (`crash_wanted`). Self-test: `test_device`.
 - **A window saying something isn't responding** lies over the app and takes the taps: found and named
-  (`not_responding`, `named_in_windows`). Self-test: none yet.
+  (`not_responding`, `named_in_windows`). Self-test: `test_device`.
 - **The device went away or started anew during a test** (boot id changed): what was seen says nothing of the app:
-  STUCK, not FAIL (`lost`, `boot_id`). Self-test: none yet.
+  STUCK, not FAIL (`lost`, `boot_id`). Self-test: `test_device`.
 - **Steps**: each has `STEP` (300 s) or twice its own "within"; a late step is checked up on: no need to wait to its
   end when the app is gone or the device unfit (`expect`, `check_up`); the app's log ends a step at once on a crash or
-  jam (`hear`, `ear.py`). Self-test: none yet.
+  jam (`hear`, `ear.py`). Self-test: `test_device`.
 - **The run's own guards** (module `guards`): screen stays on (put back even after a cut-off run), battery, free
   storage, clock; never shortening a test's time. Komalilly's server check is the project's `before_run`.
   Self-test: none yet (proven on devices, 17 Dec).
