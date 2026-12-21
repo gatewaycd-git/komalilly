@@ -3,6 +3,7 @@
 run that is going on. These take a minute or two; each in a fresh copy of the driver (selftest/pretend/setup.py), so
 nothing here can reach a real device. python -m unittest discover selftest"""
 import json
+import os
 import re
 import time
 import unittest
@@ -44,6 +45,10 @@ def done(said):
 def events(told, kind): return [p for p in told if p.get('event') == kind]
 
 
+QUICK = os.environ.get('SELFTEST_QUICK') == '1'
+
+
+@unittest.skipIf(QUICK, 'SELFTEST_QUICK=1: whole runs left out')
 class Runs(unittest.TestCase):
     def setUp(self):
         self.root = setup.copy()

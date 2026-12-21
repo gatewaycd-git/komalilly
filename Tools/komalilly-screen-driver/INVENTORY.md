@@ -22,7 +22,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `-s` / `--set` | start | `NAME=value` for the tests, over theirs; a password-like name is refused for `--add` (it would be written down) | `test_flags` |
 | `--setup` | setup | writes the connected devices into `devices.yaml`, says what is there and what is missing | none yet |
 | `--new` | setup | makes a new project folder to start from | none yet |
-| `--look` | look | prints what is on a device's screen, as a test can name it | none yet |
+| `--look` | look | prints what is on a device's screen, as a test can name it | on devices (section 14) |
 | `-d` / `--device` | all | `all`, names, groups or serials; `SERIAL=NAME` names one | `test_pretend` (names, `all`) |
 | `-x` / `--exclude-devices` | start, `--add`, `--remove`, `--look` | leaves devices out whatever `-d` or a list says; an unknown name stops everything | `test_flags` (refusal), `test_pretend` |
 | `--fast` | start | every device stops at the first check that doesn't pass | `test_pretend` |
@@ -44,15 +44,15 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--report-html` | start, or alone | a page for people when the run is over; alone: of the last run | `test_flags` (refusals only) |
 | `--report-json` | start, or alone | the same for programs | `test_flags` (refusals only) |
 | `--from` | start | start each test at this step, or `failed` (where it failed, with what it had kept) | `test_flags` (refusal with `--add`) |
-| `--stay` | start | no restart of the app per test: finds where it is and goes to the start; also `SCREEN_DRIVER_STAY=1` | none yet |
-| `--sideways` | start | devices turned on their side | none yet |
-| `--autopilot` | start | nobody there: real devices may be restarted, a cut-off run goes on | none yet |
+| `--stay` | start | no restart of the app per test: finds where it is and goes to the start; also `SCREEN_DRIVER_STAY=1` | on devices (section 14) |
+| `--sideways` | start | devices turned on their side | on devices (section 14) |
+| `--autopilot` | start | nobody there: real devices may be restarted, a cut-off run goes on | `test_health` (a person's device restarted only with it); the restart itself on devices (section 14) |
 | `--no-restart` | start | never restart a frozen or slow device | none yet |
 | `--check` | look | checks the test files without a device | `test_pretend` |
-| `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | none yet |
+| `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | with `-d` on devices (section 14); without a device none yet |
 | `--update` | with `--sanity -d` | what is there now becomes the map | `test_flags` (refusal only) |
-| `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | none yet |
-| `--to` | with `--map` | the steps that open a page not yet in the map | none yet |
+| `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | on devices (section 14) |
+| `--to` | with `--map` | the steps that open a page not yet in the map | on devices (section 14) |
 | `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side), `test_flags` (no run), `test_pretend` (a swap mid-run) |
 | `--core-check` | hidden | in a snapshot: every part loads and is what its name says | `test_core` |
 | `--carry-on` | hidden | given by the launcher only: the run goes on in this core | `test_pretend` (a swap mid-run) |
@@ -156,7 +156,8 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
   command, data kept; only on the driver's own devices (the `emulators` group in `devices.yaml`), never on a
   person's phone. Self-test: none yet.
 - **Installing** (`install`): with the command from `devices.yaml`; a device that asks something meanwhile (Android's
-  installer, Play Protect "Send app for a security check?") is said once, as `asking` names it. Self-test: none yet.
+  installer, Play Protect "Send app for a security check?") is said once, as `asking` names it. Self-test: the
+  command and its failure none yet; the question on the screen on devices (section 14).
 - **After an app crash**: Android's "has stopped" window is closed, the app opened again and checked that it stays
   open before the next test (`close_crash`, `opens_again`); a crash a test asked for doesn't end its step
   (`crash_wanted`). Self-test: `test_device`.
@@ -169,7 +170,7 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
   jam (`hear`, `ear.py`). Self-test: `test_device`.
 - **The run's own guards** (module `guards`): screen stays on (put back even after a cut-off run), battery, free
   storage, clock; never shortening a test's time. Komalilly's server check is the project's `before_run`.
-  Self-test: none yet (proven on devices, 17 Dec).
+  Self-test: on devices (section 14).
 - **STUCK, not FAIL**: trouble of the tool or the device never counts against the app (`trouble_of`). The to-do list
   says when the driver deals with a device itself (`remedies` `ITSELF`, 20 Dec) instead of giving the person a
   remedy. Self-test: none yet.
@@ -193,7 +194,7 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
   (`sideways`, `turn_back`).
 - The start of every test: app ended and opened again, or with `--stay` found and walked back to the start
   (`start_point`, `to_start`, `go`, project screens with `see`, `field`, `home`, `start`).
-Self-test: `test_screen` (covers and uncovered only); the rest none yet.
+Self-test: `test_screen` (covers and uncovered only); the rest on devices (section 14).
 
 ## 7. Results and what people see
 
@@ -281,10 +282,10 @@ Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN 
 | When | Fix | Where | Self-test |
 | --- | --- | --- | --- |
 | 20 Dec | The stuck report says when the driver deals with a device itself | `remedies.py` `ITSELF`, core `dce301a7c772` | none yet |
-| 20 Dec | A fresh start waits for the cleared app's first page, twice | `app.py` `fresh_start`, core `d4c3befa02f8` | none yet |
+| 20 Dec | A fresh start waits for the cleared app's first page, twice | `app.py` `fresh_start`, core `d4c3befa02f8` | on devices (section 14) |
 | 20 Dec | A stop from the run passing through a module's hook leaves its hooks on | `modules.py`, core `8c0ed08f19f2` | none yet |
 | 20 Dec | Test fixes: api-key-sign-in, awkward-names, marked-read, epub-pages, removed-downloads, find-details | project tests | the tests themselves |
-| 19 Dec | `--wait` per device and cause; the app put back on an emulator before telling | `cases.news`, `get_ready` | none yet |
+| 19 Dec | `--wait` per device and cause; the app put back on an emulator before telling | `cases.news`, `get_ready` | `test_events` (`--wait`); putting back none yet |
 | 21 Dec | `--again` crashed on `only_failed` | `last_run` | `test_again` |
 | 21 Dec | A killed run counted as going on for 60 s more | `cases.gone`, `run` | `test_gone` |
 
@@ -296,3 +297,22 @@ So that none is moved without a home. Module level: `longest_wait`, `run_test`, 
 `finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `add`,
 `remove`, `pause`, `brief`, `setup`, `check_sanity`, `load_step`, `look`, `make_app`, `main`, `write_reports`,
 `its_folder`, `changed_since`, `plan`. Classes: `Test`, `Worker`.
+
+## 14. Proven on devices only
+
+What only means something on a real screen. A self-test would need a pretend screen, and would then prove the pretend
+screen, not the driver. These are proven by the device tests and commands below, on the emulators (never risky ones on
+the TCL), and are part of the comparison run of the old and the new driver (FRAME-PLAN, section 0).
+
+| What | Why no self-test | Proven by |
+| --- | --- | --- |
+| `--look` | prints what the device shows | `run.py --look -d phone`: names what is on the app's page |
+| `--map`, `--to` | writes what a device shows into `map.yaml` | `run.py --sanity -d phone` compares the map's pages with what is shown; `--map` itself only when a page is added |
+| `--sanity` with `-d` | opens the app's pages | `run.py --sanity -d phone tablet` |
+| `--sideways`, turning (`sideways`, `turn_back`) | Android turns the screen | tests `turned-device`, `open-with`; lists `pages`, `reading` (sideways entries) |
+| `--stay` | finds its way in the real app | `run.py quick -d phone --stay` with the app left on another page |
+| `--autopilot` restarting a real device | restarts a phone | only on the owner's say; the refusals around it are in `test_health` |
+| The install question (Play Protect) | Android's own window | seen on the TCL and the Moto with `--install`; said once |
+| Reading the screen (section 6): uiautomator2 and its fall-back, taps, `reveal`, `fill`, the keyboard, waking, opening the app | Android's reader and input | every device test; the quirks of section 11 by `folder-access`, `card-library`, `open-with` (Android 10), `first-start-slow` (Android 12, Moto) |
+| The guards (screen on, battery, storage, clock) | the device's own settings | any full run; proven on the TCL on 17 Dec, a killed run too |
+| A fresh start waits for the app's first page (20 Dec) | the app's own start | tests `fresh-start`, `first-start-slow` on the Moto and Android 12 |

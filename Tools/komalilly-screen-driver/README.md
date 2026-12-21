@@ -930,6 +930,20 @@ after that; it is given up, and the others go on.
 When the driver meets a screen it doesn't know, or a step changes nothing three times, it stops with a picture. It
 doesn't tap on and hope. Recognise screens by words or kinds of elements, never by position.
 
+## Self-tests
+
+The driver's own tests, in `selftest`, need no device:
+
+```
+python -m unittest discover selftest                     # all of them, about two minutes
+SELFTEST_QUICK=1 python -m unittest discover selftest    # without whole runs, about half a minute
+```
+
+The quick ones before every commit to the driver, all of them before a merge. `test_pretend` runs whole runs on
+pretend devices (`selftest/pretend`): a copy of the driver that sees three made-up devices, in a folder of its own, so
+it can never reach a real one. `INVENTORY.md` lists everything the driver does and which self-test covers it;
+`test_inventory` fails when a flag, an event, an instruction or a function of `run.py` isn't written down there.
+
 ## Limits
 
 - A test names things by the words on the screen, so the app has to be in the language the test was written in, and

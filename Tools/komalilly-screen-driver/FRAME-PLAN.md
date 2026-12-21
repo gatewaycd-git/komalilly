@@ -47,6 +47,11 @@ While it is built:
 
 Before the new driver replaces the old one:
 
+- **First on pretend devices (agreed 21 December):** the scenarios of `selftest/test_pretend.py` run on the old driver
+  and on the new one, and what each run told (`points.jsonl`) is compared event by event, times left out. Most
+  differences show there in two minutes, before any device run. Only when that matches does the device run below
+  begin.
+
 - A full run on all devices with the new driver, compared test by test with the last full run of the old one: the same
   tests pass, nothing new is stuck or slower without a reason found. Any difference is explained before the switch.
 - The inventory is checked off item by item.
@@ -200,7 +205,8 @@ quirks:
 ```
 
 The frame reads each device's traits when it starts (Android version, maker, screen size) and loads the matching quirk
-packages. The core stays the same on every device; each quirk is isolated, versioned and visible (`--explain` lists the
+packages. The pretend devices of the self-tests (`selftest/pretend`) can claim traits too ("Android 10", "a Motorola"),
+so choosing quirk packages is self-tested without the real device (agreed 21 December). The core stays the same on every device; each quirk is isolated, versioned and visible (`--explain` lists the
 quirks a device uses). Today these are spread through the code; this gathers them in one place.
 
 ## 7. Staged core swap
