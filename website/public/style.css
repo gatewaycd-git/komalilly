@@ -15,6 +15,9 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:spac
 .brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}.brand .mark{width:40px;height:40px;flex:none}.brand b{font-size:22px}
 nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:7px 14px;border-radius:10px;text-decoration:none;color:inherit;font-weight:600}
 nav a:hover{background:var(--tint)}nav a[aria-current=page]{background:var(--lily);color:#0d1a12}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.get{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:12px;background:var(--deep);color:var(--card);font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 2px 8px rgb(0 0 0/.18)}
+.get:hover{filter:brightness(1.1)}.get svg{flex:none}
 main{padding:40px 0 64px}
 .hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;align-items:center;margin:0 0 30px}.hero .mark{width:120px;height:120px}
 .lead{color:var(--mut);font-size:18px;margin:12px 0 0;max-width:62ch}

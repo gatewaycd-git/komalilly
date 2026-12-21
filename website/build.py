@@ -12,6 +12,10 @@ REPO = HERE.parent
 OUT = HERE / "public"
 CONTACT = "gatewaycd@justatheory.me"
 OWNER = "justatheory.me llc"
+RELEASES = "https://github.com/gatewaycd-git/komalilly/releases/latest"
+# A plain download arrow for the header button (not GitHub's logo).
+ARROW = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" '
+         'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>')
 
 
 def inline(text):
@@ -76,7 +80,7 @@ def page(title, current, body, description, root):
 <link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><nav>{nav}</nav></div></header>
+<header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><div class="top"><nav>{nav}</nav><a class="get" href="{RELEASES}">{ARROW}Download from GitHub</a></div></div></header>
 <main><div class="wrap">
 {body}
 </div></main>
@@ -101,7 +105,7 @@ carries on with what is on the device and sends your progress back later.</p></d
 <div class="card"><h3>Local libraries</h3><p>Pick a folder and its series and books show up next to Komga's, read in
 place: never copied, moved or deleted.</p></div>
 <div class="card"><h3>Find details</h3><p>Look up a series on AniList, MangaUpdates or ComicVine and save what you
-choose. Off until you switch it on; not in the F-Droid build.</p></div>
+choose. Off until you switch it on.</p></div>
 <div class="card"><h3>Your look</h3><p>Light, dark and black themes, palettes, typefaces, cover sizes and badges.</p>
 </div>
 </div>
@@ -124,7 +128,7 @@ name and colour.</figcaption></figure>
 <p>The first version is 1.0.638. It is free everywhere: if anyone asks you to pay for it, it isn't ours.</p>
 <div class="g2">
 <div class="card"><h3>Android</h3><p>On <a href="https://play.google.com/store/apps/details?id=app.komalilly.garden">Google
-Play</a> or <a href="https://f-droid.org/packages/app.komalilly.meadow/">F-Droid</a>, or the APK from the
+Play</a>, or the APK from the
 <a href="https://github.com/gatewaycd-git/komalilly/releases/latest">downloads page</a>. Android 8.0 or newer, phones
 and tablets.</p></div>
 <div class="card"><h3>Windows</h3><p>The .msi installer from the
@@ -133,8 +137,8 @@ and tablets.</p></div>
 <div class="card"><h3>Linux</h3><p>A .deb, .rpm, AppImage, .tar.gz or Flatpak from the
 <a href="https://github.com/gatewaycd-git/komalilly/releases/latest">downloads page</a>. 64-bit Intel or AMD, with
 glibc 2.36 or newer (Debian 12, Ubuntu 23.04, Fedora 37 and later); the Flatpak runs on older systems too.</p></div>
-<div class="card"><h3>Which Android one?</h3><p>All three are the same app and can sit side by side, but each updates
-only from where it came. F-Droid's leaves out Find details, which asks online services that aren't free software.</p>
+<div class="card"><h3>Which Android one?</h3><p>Google Play's and the APK are the same app and can sit side by side,
+but each updates only from where it came.</p>
 </div>
 </div>
 <p class="small">Every download on that page is listed with its SHA-256 sum. The source is on
