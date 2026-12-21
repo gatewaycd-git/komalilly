@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 98 self-tests. **Self-test** says which one covers a line; "none yet"
+State: 21 December 2026, branch `driver-frame`, 121 self-tests. **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
 ## 1. The command line
@@ -140,14 +140,14 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
   "afterwards"). A new run waits until a cut-off run's processes are through with a device (`left_alone`).
 - **Getting a device ready** (`get_ready`, `health.ready`): it must answer (Android asked, not only adb: a frozen one
   is still listed); a slow or frozen emulator is restarted with its own command, kept in `emulator.json` (`remember`,
-  `restart`); a real device only with `--autopilot` (`restart_real`); `--no-restart` never. Self-test: none yet.
+  `restart`); a real device only with `--autopilot` (`restart_real`); `--no-restart` never. Self-test: `test_health`.
 - **An emulator whose program is gone** is started again from `emulator.json`; a vanished one gets **60 s** to come
-  back before that. Self-test: none yet.
+  back before that. Self-test: `test_health`.
 - **An emulator worn out after hours** (busy with no app running) is restarted between tests; not again within
   `REST` (1,200 s) of its last restart (`worn_out`, `unfit`). Self-test: none yet.
 - **A phone on Wi-Fi** that adb finds again under another name or port (adb adds " (2)", mDNS asked too) is the same
   phone; the run goes on under the new name (`health.Moved`, `found_again`, `moved` event). Over Wi-Fi after a
-  restart it can't come back by itself: STUCK with "connect it again". Self-test: none yet.
+  restart it can't come back by itself: STUCK with "connect it again". Self-test: `test_health`.
 - **The app missing on an emulator** (crashed during an install, or a test took it off) is put back with the install
   command, data kept; only on the driver's own devices (the `emulators` group in `devices.yaml`), never on a
   person's phone. Self-test: none yet.
