@@ -6,7 +6,8 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 163 self-tests. **Self-test** says which one covers a line; "none yet"
+State: 21 December 2026, branch `driver-frame`, 173 self-tests (`test_pretend` runs whole runs on pretend devices:
+about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
 ## 1. The command line
@@ -16,26 +17,26 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 
 | Flag | Kind | What it does | Self-test |
 | --- | --- | --- | --- |
-| `tests` (positional) | start | tests and lists, by name or file, or `all` | none yet |
+| `tests` (positional) | start | tests and lists, by name or file, or `all` | `test_pretend` |
 | `-p` / `--project` | all | the project folder, when there are several; else `SCREEN_DRIVER_PROJECT` | none yet |
 | `-s` / `--set` | start | `NAME=value` for the tests, over theirs; a password-like name is refused for `--add` (it would be written down) | `test_flags` |
 | `--setup` | setup | writes the connected devices into `devices.yaml`, says what is there and what is missing | none yet |
 | `--new` | setup | makes a new project folder to start from | none yet |
 | `--look` | look | prints what is on a device's screen, as a test can name it | none yet |
-| `-d` / `--device` | all | `all`, names, groups or serials; `SERIAL=NAME` names one | none yet |
-| `-x` / `--exclude-devices` | start, `--add`, `--remove`, `--look` | leaves devices out whatever `-d` or a list says; an unknown name stops everything | `test_flags` (refusal only) |
-| `--fast` | start | every device stops at the first check that doesn't pass | none yet |
+| `-d` / `--device` | all | `all`, names, groups or serials; `SERIAL=NAME` names one | `test_pretend` (names, `all`) |
+| `-x` / `--exclude-devices` | start, `--add`, `--remove`, `--look` | leaves devices out whatever `-d` or a list says; an unknown name stops everything | `test_flags` (refusal), `test_pretend` |
+| `--fast` | start | every device stops at the first check that doesn't pass | `test_pretend` |
 | `-v` / `--verbose` | start | every check printed, not only the to-do list and the result | none yet |
-| `--again` | start | only what didn't pass last time, where it didn't; takes the last run's devices and options over (names mapped, unknown ones said) | `test_again`, `test_flags` |
-| `--fixed` | tell | these tests (or all that failed) have a fix: each device does them again after the test it is in | `test_instructions`, `test_order`, `test_flags` |
-| `--add` | tell | more tests or lists for the run going on; a device that has a test already doesn't get it twice; `-d` may add devices that join | `test_instructions`, `test_order`, `test_flags` |
+| `--again` | start | only what didn't pass last time, where it didn't; takes the last run's devices and options over (names mapped, unknown ones said) | `test_again`, `test_flags`, `test_pretend` |
+| `--fixed` | tell | these tests (or all that failed) have a fix: each device does them again after the test it is in | `test_instructions`, `test_order`, `test_flags`, `test_pretend` |
+| `--add` | tell | more tests or lists for the run going on; a device that has a test already doesn't get it twice; `-d` may add devices that join | `test_instructions`, `test_order`, `test_flags`, `test_pretend` |
 | `--remove` | tell | takes out tests a device hasn't begun, and their rechecks | `test_instructions`, `test_order`, `test_flags` |
 | `--pause` | tell | each device ends its test, then waits; `-d` for some | `test_instructions`, `test_events`, `test_flags` |
 | `--resume` | tell | goes on after `--pause`, or with a run that was cut off (then as `--again`) | `test_instructions`, `test_flags` |
-| `--next` | with `--add` | added tests go before those still to come (today: not before a redo, see section 4) | `test_order` (with the known fault) |
+| `--next` | with `--add` | added tests go before those still to come (today: not before a redo, see section 4) | `test_order` (with the known fault), `test_pretend` |
 | `--wait` | look | quiet until something new fails or is stuck, or the run ends; exit 1 when something needs a fix | `test_events` |
 | `--brief` | look | one page on how to work with it, made from what is there | none yet |
-| `--why` | look | everything about what didn't pass: steps, screen, log | none yet |
+| `--why` | look | everything about what didn't pass: steps, screen, log | `test_pretend` |
 | `--install` | start, with `--fixed` | puts the newest app on each device first, with `install` from `devices.yaml`; needs `{serial}` in it | `test_order`, `test_instructions`, `test_flags` |
 | `--recheck` | start, with `--fixed` | what passes after a fix passes once more, or TIMES (at most 6) | `test_order`, `test_flags` |
 | `--recheck-failed` | start, with `--fixed` | after `--install`, recheck only what had failed (kept by the run as `only_failed`) | `test_again`, `test_order`, `test_instructions` |
@@ -47,17 +48,17 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--sideways` | start | devices turned on their side | none yet |
 | `--autopilot` | start | nobody there: real devices may be restarted, a cut-off run goes on | none yet |
 | `--no-restart` | start | never restart a frozen or slow device | none yet |
-| `--check` | look | checks the test files without a device | none yet |
+| `--check` | look | checks the test files without a device | `test_pretend` |
 | `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | none yet |
 | `--update` | with `--sanity -d` | what is there now becomes the map | `test_flags` (refusal only) |
 | `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | none yet |
 | `--to` | with `--map` | the steps that open a page not yet in the map | none yet |
-| `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side), `test_flags` (no run) |
+| `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side), `test_flags` (no run), `test_pretend` (a swap mid-run) |
 | `--core-check` | hidden | in a snapshot: every part loads and is what its name says | `test_core` |
-| `--carry-on` | hidden | given by the launcher only: the run goes on in this core | none yet |
+| `--carry-on` | hidden | given by the launcher only: the run goes on in this core | `test_pretend` (a swap mid-run) |
 | `--carry-back` | hidden | with it: the new core failed, the old one goes on | none yet |
 | `--app` | start | the app ID to test, over the project's | none yet |
-| `--out` | all | the results folder instead of `out` | none yet |
+| `--out` | all | the results folder instead of `out` | `test_flags`, `test_pretend` |
 
 **Rules between flags** (all in `main`), each refused in plain words: `--pause` with `--resume`; `--pause`/`--resume`
 with anything but `-d`; `--recheck` above 6; `--install` without an install command; `-x` with `--fixed`, `--wait`,
@@ -132,7 +133,8 @@ Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`,
 - Each device runs its tests in a process of its own (`work`), started per batch (`Worker.start`); it reads tests and
   the project afresh each time (`double_back` after a fix).
 - **Signs of life**: the device process touches `<device>/alive`; no sign for `QUIET` (240 s) while the run looks =
-  hanging. A PC that slept isn't a hang: time counts only while the run looks (`Worker.hangs`). Self-test: none yet.
+  hanging. A PC that slept isn't a hang: time counts only while the run looks (`Worker.hangs`). Self-test: `test_pretend`
+  (a device that hangs is started again and goes on); the PC-slept case none yet.
 - **Again, then give up** (`Worker.again`): a process that hangs or ends is killed and started once more with the test
   it was in first; the second time in the same test that test is given up and the device goes on with the rest; a
   second hang outside a test ends the device. Its turn at one-at-a-time tests is freed. Self-test: `test_order`.
@@ -208,8 +210,10 @@ Self-test: `test_screen` (covers and uncovered only); the rest none yet.
 - `--why`: each open case with steps, screen and log (`cases.case`).
 - `watch-out.py`: the live view, a pure reader (`test_watch_out`).
 - Reports only when asked (`report.py`).
-- The same last line every time: `DONE PASSED|FAILED checks= failed= stuck= results=` (`finish`).
-Self-test: `test_watch_out` only; the rest none yet.
+- The same last line every time: `DONE PASSED|FAILED|STUCK checks= failed= stuck= [not-connected=] results=`, exit
+  0, 1 or 2; STUCK when nothing failed but not everything could be checked (`finish`).
+Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, the last line and its exit code,
+`--why`); `test_events` (`--wait`); the to-do list's boxes, history and reports none yet.
 
 ## 8. The core and its swap
 
@@ -221,7 +225,8 @@ Self-test: `test_watch_out` only; the rest none yet.
 - `--core`: each device ends its test, then the run hands over (`hand_over`) and the launcher starts the new core with
   `--carry-on`; `--core now`: devices stop, the cut test starts again from step 1. A new core that can't take over:
   back to the old one (`--carry-back`), said as `core failed` then `carried on` with back (`from_snapshot`,
-  `took_over`, `still_alive` keeps the run "going on" meanwhile). Self-test: snapshot side only.
+  `took_over`, `still_alive` keeps the run "going on" meanwhile). Self-test: `test_core` (snapshot side), `test_pretend`
+  (a swap in the middle of a run on pretend devices); the way back (`--carry-back`) none yet.
 - `out/manifest.json`: which core and module versions ran, which device switched when (`manifest_takes`); `--again`
   says what changed since (`changed_since`). Self-test: none yet.
 

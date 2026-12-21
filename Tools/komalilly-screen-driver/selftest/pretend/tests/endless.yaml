@@ -1,0 +1,5 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# a step that never comes to an end
+name: endless
+steps:
+  - endless

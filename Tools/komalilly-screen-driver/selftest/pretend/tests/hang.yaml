@@ -1,0 +1,7 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# hangs the first time on the device called hang; one device at a time
+name: hang
+one device at a time: true
+steps:
+  - hang once
+  - slow: 1

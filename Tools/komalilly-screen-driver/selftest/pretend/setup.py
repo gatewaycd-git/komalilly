@@ -1,0 +1,70 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""A copy of the driver that sees three pretend devices, for selftest/test_pretend.py: fast, slow and hang (and one
+written down that is never there, gone), with the made-up project beside it. Only the copy is changed, never the driver's own files. Each change must fit the code as it
+is: one that doesn't stops everything, so the copy can never go on to the real devices (work/sdt.sh once did)."""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+HOME = HERE.parent.parent
+DEVICES = ('fast', 'slow', 'hang')
+
+# (file, what is there, what it becomes): times made short, and the devices made up
+CHANGES = [
+    ('run.py', 'QUIET = 240    #', 'QUIET = 6    #'),
+    ('run.py', 'STEP = 300    #', 'STEP = 12    #'),
+    ('driver/health.py', 'def connected():\n', f'def connected():\n    return {list(DEVICES)!r}\n'),
+    ('driver/health.py', 'def answers(serial):\n', 'def answers(serial):\n    return True\n'),
+]
+
+
+class DoesNotFit(Exception):
+    """A change no longer fits the driver's code: the pretend copy is not made."""
+
+
+def copy():
+    """The folder of a pretend copy, made anew."""
+    root = Path(tempfile.mkdtemp(prefix='pretend-'))
+    shutil.copy(HOME / 'run.py', root / 'run.py')
+    shutil.copytree(HOME / 'driver', root / 'driver', ignore=shutil.ignore_patterns('__pycache__'))
+    for name, there, becomes in CHANGES:
+        path = root / name
+        text = path.read_text(encoding='utf8')
+        if text.count(there) != 1: raise DoesNotFit(f'{name}: "{there.strip()}" is there {text.count(there)} times, not once')
+        path.write_text(text.replace(there, becomes), encoding='utf8')
+    shutil.copytree(HERE, root / 'projects' / 'pretend', ignore=shutil.ignore_patterns('__pycache__', 'setup.py'))
+    # gone: written down here, never connected
+    (root / 'devices.yaml').write_text('devices:\n' + ''.join(f'  {d}: {{serial: {d}}}\n' for d in (*DEVICES, 'gone')), encoding='utf8')
+    return root
+
+
+def environment(root):
+    """No setting of this computer's reaches the copy; installing only writes down where it would have."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith('SCREEN_DRIVER_')}
+    env.update({'PYTHONDONTWRITEBYTECODE': '1', 'SCREEN_DRIVER_PROJECT': 'pretend',
+                'SCREEN_DRIVER_DEVICES': ' '.join(f'{d}={d}' for d in DEVICES),
+                'SCREEN_DRIVER_INSTALL': f'echo {{serial}}>>"{root / "installed"}"'})
+    return env
+
+
+def run_py(root, *args, timeout=180, wait=True):
+    """run.py of the copy; (exit code, what it said), or the program when not waited for."""
+    command = [sys.executable, '-u', str(root / 'run.py'), *args]
+    if not wait:
+        return subprocess.Popen(command, cwd=root, env=environment(root), stdin=subprocess.DEVNULL,
+                                stdout=open(root / 'run.txt', 'w', encoding='utf8'), stderr=subprocess.STDOUT)
+    done = subprocess.run(command, cwd=root, env=environment(root), capture_output=True, text=True, encoding='utf8',
+                          errors='replace', timeout=timeout, stdin=subprocess.DEVNULL)
+    return done.returncode, done.stdout + done.stderr
+
+
+if __name__ == '__main__':    # by hand: python selftest/pretend/setup.py ARGS... runs them on a fresh copy
+    place = copy()
+    print(f'copy: {place}')
+    code, said = run_py(place, *sys.argv[1:])
+    print(said)
+    print(f'exit {code}')
