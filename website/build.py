@@ -87,9 +87,9 @@ def page(title, current, body, description, root, head_extra=""):
 {head_extra}</head>
 <body>
 <header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><nav>{nav}</nav></div></header>
-<main><div class="wrap">
+<main>
 {body}
-</div></main>
+</main>
 <footer><div class="wrap"><span>© 2026 {OWNER}</span><a href="{root}privacy/index.html">Privacy policy</a>
 <a href="mailto:{CONTACT}">{CONTACT}</a><span>Built on <a href="https://github.com/Snd-R/Komelia">Komelia</a> by Snd-R</span></div></footer>
 </body>
@@ -97,28 +97,64 @@ def page(title, current, body, description, root, head_extra=""):
 """
 
 
-HOME = """<div class="hero">{mark}<div><h1>A reader for comics, manga and books</h1>
+def icon(paths):
+    """A small line icon in the site's style: 24 by 24, drawn in the text colour around it."""
+    return (
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
+        f'stroke-linecap="round" stroke-linejoin="round">{paths}</svg>'
+    )
+
+
+ICONS = {
+    "read": icon('<path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13"/>'),
+    "servers": icon('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>'
+                    '<path d="M7 7.5h.01M7 16.5h.01"/>'),
+    "offline": icon('<path d="M12 4v10m-4-4 4 4 4-4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
+    "folder": icon('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    "find": icon('<circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/>'),
+    "look": icon('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2s-.5-.7-.5-1.2c0-1 .8-1.8 1.8-1.8H17'
+                 'a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/>'),
+    "phone": icon('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'),
+    "desktop": icon('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+    "terminal": icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>'),
+}
+
+FEATURES = [
+    ("read", "Read", "Comics and manga page by page or as one long strip; EPUB books in two readers; PDF and folders "
+     "of pictures."),
+    ("servers", "All your servers", "Every Komga server you use, signed in at once: Home and Browse show them "
+     "together, and reading progress stays in step with each."),
+    ("offline", "Offline", "Download single books or whole series. When a server stops answering, the app carries on "
+     "with what is on the device and sends your progress back later."),
+    ("folder", "Local libraries", "Pick a folder and its series and books show up next to Komga's, read in place: "
+     "never copied, moved or deleted."),
+    ("find", "Find details", "Look up a series on AniList, MangaUpdates or ComicVine and save what you choose. Off "
+     "until you switch it on."),
+    ("look", "Your look", "Light, dark and black themes, palettes, typefaces, cover sizes and badges."),
+]
+
+PLAY = "https://play.google.com/store/apps/details?id=app.komalilly.garden"
+
+HOME = """<section class="hero"><div class="wrap hero-in">
+<div class="hero-text">
+<p class="eyebrow">Free and open source · Android, Windows and Linux</p>
+<h1>A reader for comics, manga and books</h1>
 <p class="lead">Komalilly reads your <a href="https://komga.org">Komga</a> libraries, keeps what you download readable
-offline, and reads folders of files on the device itself, with no server at all.</p></div>
-<a class="get" href="{releases}">{github}<span><b>Download from GitHub</b>
-<small id="get-os">Android, Windows and Linux</small></span></a></div>
-
-<div class="g2">
-<div class="card"><h3>Read</h3><p>Comics and manga page by page or as one long strip; EPUB books in two readers; PDF
-and folders of pictures.</p></div>
-<div class="card"><h3>All your servers</h3><p>Every Komga server you use, signed in at once: Home and Browse show them
-together, and reading progress stays in step with each.</p></div>
-<div class="card"><h3>Offline</h3><p>Download single books or whole series. When a server stops answering, the app
-carries on with what is on the device and sends your progress back later.</p></div>
-<div class="card"><h3>Local libraries</h3><p>Pick a folder and its series and books show up next to Komga's, read in
-place: never copied, moved or deleted.</p></div>
-<div class="card"><h3>Find details</h3><p>Look up a series on AniList, MangaUpdates or ComicVine and save what you
-choose. Off until you switch it on.</p></div>
-<div class="card"><h3>Your look</h3><p>Light, dark and black themes, palettes, typefaces, cover sizes and badges.</p>
+offline, and reads folders of files on the device itself, with no server at all.</p>
+<div class="actions"><a class="get" href="{releases}">{github}<span><b>Download from GitHub</b>
+<small id="get-os">Android, Windows and Linux</small></span></a>
+<a class="also" href="{play}">or get it on Google Play</a></div>
 </div>
-</div>
+<div class="hero-art">{mark}</div>
+</div></section>
 
-<h2 class="see">A look inside</h2>
+<section class="wrap block"><h2>What it does</h2>
+<div class="features">
+{features}
+</div></section>
+
+<section class="band"><div class="wrap block">
+<h2>A look inside</h2>
 <!-- carousel.js turns this into a carousel that moves by itself; without it the pictures still swipe side to side. -->
 <div class="carousel" id="shots" role="region" aria-roledescription="carousel" aria-label="Pictures of the app">
 <div class="track" tabindex="0">
@@ -136,35 +172,56 @@ alt="Accounts and libraries on a phone: a Komga server and a folder on the devic
 <figcaption>Accounts &amp; libraries holds every server and folder, each with its own name and colour.</figcaption></figure>
 </div>
 </div>
-<p class="small">The comics shown are in the public domain.</p>
+<p class="small center">The comics shown are in the public domain.</p>
+</div></section>
 
-<h2 class="see" id="get">Get Komalilly</h2>
-<p>The first version is 1.0.638. It is free everywhere: if anyone asks you to pay for it, it isn't ours.</p>
-<div class="g2">
-<div class="card"><h3>Android</h3><p>On <a href="https://play.google.com/store/apps/details?id=app.komalilly.garden">Google
-Play</a>, or the APK from the
-<a href="https://github.com/gatewaycd-git/komalilly/releases/latest">downloads page</a>. Android 8.0 or newer, phones
-and tablets.</p></div>
-<div class="card"><h3>Windows</h3><p>The .msi installer from the
-<a href="https://github.com/gatewaycd-git/komalilly/releases/latest">downloads page</a>. Windows 10 or 11, 64-bit.</p>
-</div>
-<div class="card"><h3>Linux</h3><p>A .deb, .rpm, AppImage, .tar.gz or Flatpak from the
-<a href="https://github.com/gatewaycd-git/komalilly/releases/latest">downloads page</a>. 64-bit Intel or AMD, with
-glibc 2.36 or newer (Debian 12, Ubuntu 23.04, Fedora 37 and later); the Flatpak runs on older systems too.</p></div>
-<div class="card"><h3>Which Android one?</h3><p>Google Play's and the APK are the same app and can sit side by side,
-but each updates only from where it came.</p>
-</div>
+<section class="wrap block" id="get"><h2>Get Komalilly</h2>
+<p class="intro">The first version is 1.0.638. It is free everywhere: if anyone asks you to pay for it, it isn't ours.</p>
+<div class="platforms">
+<div class="card">{i_phone}<h3>Android</h3><p>On <a href="{play}">Google Play</a>, or the APK from the
+<a href="{releases}">downloads page</a>. Android 8.0 or newer, phones and tablets.</p>
+<p class="small">Both are the same app and can sit side by side, but each updates only from where it came.</p></div>
+<div class="card">{i_desktop}<h3>Windows</h3><p>The .msi installer from the <a href="{releases}">downloads page</a>.
+Windows 10 or 11, 64-bit.</p></div>
+<div class="card">{i_terminal}<h3>Linux</h3><p>A .deb, .rpm, AppImage, .tar.gz or Flatpak from the
+<a href="{releases}">downloads page</a>. 64-bit Intel or AMD, with glibc 2.36 or newer (Debian 12, Ubuntu 23.04,
+Fedora 37 and later); the Flatpak runs on older systems too.</p></div>
 </div>
 <p class="small">Every download on that page is listed with its SHA-256 sum. The source is on
 <a href="https://github.com/gatewaycd-git/komalilly">GitHub</a>.</p>
+</section>
 
-<div class="card"><h2>Free, and nothing collected</h2><p>No account, no ads, no tracking, no analytics. The app talks
-only to the servers and services you choose; the <a href="privacy/index.html">privacy policy</a> says exactly what goes
-where.</p></div>
+<section class="wrap block"><div class="closing">
+<div><h2>Free, and nothing collected</h2><p>No account, no ads, no tracking, no analytics. The app talks only to the
+servers and services you choose; the <a href="privacy/index.html">privacy policy</a> says exactly what goes where.</p></div>
+<div><h2>Where it comes from</h2><p>Komalilly is a fork of <a href="https://github.com/Snd-R/Komelia">Komelia</a> by
+Snd-R, made from its release 0.20.0 and distributed under the same Apache License 2.0. It is not affiliated with or
+endorsed by the Komelia or Komga projects.</p></div>
+</div></section>"""
 
-<div class="card"><h2>Where it comes from</h2><p>Komalilly is a fork of <a href="https://github.com/Snd-R/Komelia">Komelia</a>
-by Snd-R, made from its release 0.20.0 and distributed under the same Apache License 2.0. It is not affiliated with or
-endorsed by the Komelia or Komga projects.</p></div>"""
+
+def home_page(mark):
+    """The home page's body: HOME with its marks, links, icons and feature cards filled in."""
+    features = "\n".join(
+        f'<div class="card feature">{ICONS[key]}<h3>{title}</h3><p>{text}</p></div>' for key, title, text in FEATURES
+    )
+    filled = {
+        "{mark}": mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)"),
+        "{releases}": RELEASES,
+        "{play}": PLAY,
+        "{github}": GITHUB_MARK,
+        "{features}": features,
+        "{i_phone}": ICONS["phone"],
+        "{i_desktop}": ICONS["desktop"],
+        "{i_terminal}": ICONS["terminal"],
+    }
+    body = HOME
+    for key, value in filled.items():
+        body = body.replace(key, value)
+    left = re.findall(r"\{[a-z_]+\}", body)
+    if left:
+        sys.exit(f"build.py: the home page still has {left} unfilled; nothing was written.")
+    return body
 
 
 def main():
@@ -172,11 +229,7 @@ def main():
     if not policy.lstrip().startswith("# "):
         sys.exit("PRIVACY_POLICY.MD should start with its '# ' title; nothing was written.")
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
-    home = (
-        HOME.replace("{mark}", mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)"))
-        .replace("{releases}", RELEASES)
-        .replace("{github}", GITHUB_MARK)
-    )
+    home = home_page(mark)
     pages = {
         OUT / "index.html": page(
             "Komalilly: a reader for comics, manga and books", "index.html", home,
@@ -187,7 +240,7 @@ def main():
             '<script src="get-os.js" defer></script>\n<script src="carousel.js" defer></script>\n',
         ),
         OUT / "privacy" / "index.html": page(
-            "Komalilly privacy policy", "privacy/index.html", f'<article class="doc">\n{markdown(policy)}\n</article>',
+            "Komalilly privacy policy", "privacy/index.html", f'<div class="wrap page"><article class="doc">\n{markdown(policy)}\n</article></div>',
             "What Komalilly sends where, and what stays on your device.",
             "../",
         ),

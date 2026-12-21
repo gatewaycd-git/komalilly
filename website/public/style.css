@@ -1,44 +1,61 @@
 /* Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
    komalilly.app: the colours and type of the project dashboard, light and dark by the visitor's system. */
 @font-face{font-family:Literata;font-weight:600;font-display:block;src:url(fonts/literata-semibold.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#eef5f0,#101512);--side:light-dark(#e2eee6,#151c17);--card:light-dark(#fbfefc,#19211c);--ink:light-dark(#15211a,#e7f0ea);--mut:light-dark(#516057,#9fb0a5);--line:light-dark(#cfddd4,#2c3830);--lily:#79a68a;--deep:light-dark(#2f6e4b,#9ed1b2);--tint:light-dark(#d7e9dd,#22352a);--bd:light-dark(#9c3550,#f2b3c1);--bt:light-dark(#fae6ea,#3a232a)}
+:root{color-scheme:light dark;--bg:light-dark(#eef5f0,#101512);--side:light-dark(#e2eee6,#151c17);--card:light-dark(#fbfefc,#19211c);--ink:light-dark(#15211a,#e7f0ea);--mut:light-dark(#516057,#9fb0a5);--line:light-dark(#cfddd4,#2c3830);--lily:#79a68a;--deep:light-dark(#2f6e4b,#9ed1b2);--tint:light-dark(#d7e9dd,#22352a);--bd:light-dark(#9c3550,#f2b3c1);--bt:light-dark(#fae6ea,#3a232a);--shadow:light-dark(rgb(32 70 48/.08),rgb(0 0 0/.3))}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Segoe UI",Roboto,sans-serif}
 h1,h2,.brand b{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0}
-h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}h2{font-size:22px;margin:30px 0 8px}h3{font-size:17px;margin:22px 0 6px}
+h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}h2{font-size:26px;margin:0 0 18px}h3{font-size:17px;margin:0 0 6px}
 p{margin:8px 0}ul{padding-left:22px;margin:8px 0}li{margin:6px 0}a{color:var(--deep)}
 code{background:var(--tint);padding:1px 6px;border-radius:5px;font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 :focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+
+/* Header and footer */
 header{background:var(--side);border-bottom:1px solid var(--line)}
-.wrap{max-width:960px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:14px;padding-bottom:14px}
 .brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}.brand .mark{width:40px;height:40px;flex:none}.brand b{font-size:22px}
 nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:7px 14px;border-radius:10px;text-decoration:none;color:inherit;font-weight:600}
 nav a:hover{background:var(--tint)}nav a[aria-current=page]{background:var(--lily);color:#0d1a12}
-.get{display:inline-flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;background:var(--deep);color:var(--card);text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.18);white-space:nowrap}
-.get:hover{filter:brightness(1.1)}.get svg{flex:none}.get span{display:flex;flex-direction:column;line-height:1.25}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer .wrap{padding-top:22px;padding-bottom:30px;display:flex;flex-wrap:wrap;gap:6px 22px}
+
+/* Shared pieces */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 1px 2px var(--shadow),0 6px 20px var(--shadow)}
+.small{color:var(--mut);font-size:14px}.center{text-align:center}
+.icon{display:block;width:44px;height:44px;padding:10px;border-radius:12px;background:var(--tint);color:var(--deep);margin:0 0 14px}
+.block{padding-top:64px;padding-bottom:64px}
+.band{background:var(--side);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.band h2{text-align:center}
+
+/* Hero: words and the download button on the left, the lily bud in soft rings on the right */
+.hero{background:radial-gradient(ellipse 70% 90% at 80% 40%,var(--tint),transparent 70%)}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center;padding-top:72px;padding-bottom:72px}
+.eyebrow{text-wrap:balance;color:var(--deep);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 14px}
+.lead{color:var(--mut);font-size:19px;margin:18px 0 0;max-width:56ch}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:30px 0 0}
+.also{font-weight:600}
+.hero-art{display:flex;justify-content:center}
+.hero-art .mark{width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--lily) 16%,transparent),0 0 0 46px color-mix(in srgb,var(--lily) 8%,transparent)}
+
+/* The download button */
+.get{display:inline-flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;background:var(--deep);color:var(--card);text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.18);white-space:nowrap;transition:transform .15s,filter .15s}
+.get:hover{filter:brightness(1.1);transform:translateY(-1px)}.get svg{flex:none}.get span{display:flex;flex-direction:column;line-height:1.25}
 .get b{font-size:18px}.get small{font-size:13.5px;font-weight:500;opacity:.85}
-main{padding:40px 0 64px}
-.hero{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:28px;align-items:center;margin:0 0 30px}.hero .mark{width:120px;height:120px}.hero .get{align-self:start;margin-top:6px}
-.lead{color:var(--mut);font-size:18px;margin:12px 0 0;max-width:62ch}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:0 0 16px}
-.card h2{margin-top:0}.card>h3:first-child{margin-top:0}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 16px}.g2>.card{margin:0}
-.g2 .card{border-left:4px solid var(--lily)}
-.note{background:var(--bt);border-color:transparent}.note h2{color:var(--bd)}
-.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:14px;font-weight:600;background:var(--tint);color:var(--deep)}
-.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px clamp(18px,4vw,40px) 30px;max-width:78ch}
-.doc h1{margin-bottom:10px}
-footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer .wrap{padding-top:20px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:6px 22px}
-.see{margin:34px 0 14px}
-.carousel{position:relative;margin:0 0 8px}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-radius:14px}
+
+/* What it does */
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.feature p{color:var(--mut);margin:0}
+
+/* The pictures */
+.carousel{--ratio:16/10;position:relative;max-width:900px;margin:0 auto 8px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-radius:16px}
 .track::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;margin:0}
-.frame{aspect-ratio:16/10;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.frame{aspect-ratio:var(--ratio);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .frame img{display:block;width:100%;height:100%;object-fit:contain}
-.slide figcaption{color:var(--mut);font-size:15px;text-align:center;margin:10px 0 0;padding:0 8px}
-.arrows{position:absolute;top:0;left:0;right:0;aspect-ratio:16/10;display:flex;align-items:center;justify-content:space-between;padding:0 10px;pointer-events:none}
+.slide figcaption{color:var(--mut);font-size:15px;text-align:center;margin:12px 0 0;padding:0 8px}
+.arrows{position:absolute;top:0;left:0;right:0;aspect-ratio:var(--ratio);display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
 .arrow{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 24px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.15);opacity:.92}
 .arrow:hover{opacity:1;background:var(--tint)}
 .controls{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0 0}
@@ -46,6 +63,36 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line)!important;padding:0!important;margin:0 4px}
 .dot[aria-current=true]{background:var(--deep)!important}
 .pause{font:600 14px system-ui,sans-serif;margin-left:8px}
-@media(prefers-reduced-motion:reduce){.track{scroll-behavior:auto}}
-.small{color:var(--mut);font-size:14px}
-@media(max-width:700px){.arrow{width:36px;height:36px;font-size:20px}.g2{grid-template-columns:1fr}.hero{grid-template-columns:1fr;gap:16px}.hero .get{justify-self:start;margin-top:0}.hero .mark{width:84px;height:84px}}
+
+/* Get Komalilly */
+.intro{margin:-8px 0 22px}
+.platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0 0 18px}
+.platforms .card p:first-of-type{margin-top:0}
+
+/* Closing words */
+.block:has(>.closing){padding-top:0}
+.closing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;border-top:1px solid var(--line);padding-top:40px}
+.closing h2{font-size:21px;margin:0 0 8px}.closing p{color:var(--mut)}
+
+/* Privacy page */
+.page{padding-top:40px;padding-bottom:64px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px clamp(18px,4vw,40px) 30px;max-width:78ch}
+.doc h1{margin-bottom:10px}.doc h2{font-size:22px;margin:30px 0 8px}.doc h3{margin:22px 0 6px}
+
+@media(prefers-reduced-motion:reduce){html,.track{scroll-behavior:auto}.get{transition:none}}
+@media(max-width:900px){.features,.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Phones: the download button in the first screen, compact cards with the icon beside the words, a square
+   frame so the phone pictures are big enough to see. */
+@media(max-width:700px){
+.hero-in{grid-template-columns:1fr;gap:0;padding-top:36px;padding-bottom:40px}.hero-art{display:none}
+.eyebrow{font-size:12.5px}.lead{font-size:17px}
+.actions{flex-direction:column;align-items:stretch;gap:12px;margin-top:24px}.get{justify-content:center}.also{text-align:center;padding:4px}
+.features,.platforms,.closing{grid-template-columns:1fr}.features,.platforms{gap:12px}
+.block{padding-top:40px;padding-bottom:40px}h2{font-size:23px;margin-bottom:14px}
+.card{padding:16px 18px;border-radius:14px}
+.feature,.platforms .card{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;align-items:start}
+.feature>*,.platforms .card>*{grid-column:2}.feature>.icon,.platforms .card>.icon{grid-column:1;grid-row:1/span 4;width:40px;height:40px;padding:9px;margin:0}
+.feature h3,.platforms h3{margin-top:9px}
+.carousel{--ratio:1/1}.frame{background:none;border:0}.arrow{width:36px;height:36px;font-size:20px}.arrows{padding:0 6px}
+.closing{gap:20px;padding-top:32px}.closing h2{font-size:20px}
+footer .wrap{flex-direction:column;gap:4px}}
