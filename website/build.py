@@ -119,17 +119,23 @@ choose. Off until you switch it on.</p></div>
 </div>
 
 <h2 class="see">A look inside</h2>
-<figure class="pair"><img src="shots/tablet-reader.jpg" width="1280" height="800" loading="lazy"
-alt="The reader on a tablet: two comic pages side by side, the reading progress bar beneath">
-<img src="shots/phone-reader.jpg" width="432" height="960" loading="lazy"
-alt="The reader on a phone in continuous mode: one page runs straight into the next">
-<figcaption>Two pages side by side on a tablet, one long strip on a phone.</figcaption></figure>
-<figure class="pair"><img src="shots/tablet-home.jpg" width="1280" height="800" loading="lazy"
-alt="Home on a tablet: the book being read, the next books in its series, and shelves of covers">
-<img src="shots/phone-libraries.jpg" width="432" height="960" loading="lazy"
-alt="Accounts and libraries on a phone: a Komga server and a folder on the device, each with its own name and colour">
-<figcaption>Home picks up where you left off; Accounts &amp; libraries holds every server and folder, each with its own
-name and colour.</figcaption></figure>
+<!-- carousel.js turns this into a carousel that moves by itself; without it the pictures still swipe side to side. -->
+<div class="carousel" id="shots" role="region" aria-roledescription="carousel" aria-label="Pictures of the app">
+<div class="track" tabindex="0">
+<figure class="slide"><div class="frame"><img src="shots/tablet-reader.jpg" width="1280" height="800" loading="lazy"
+alt="The reader on a tablet: two comic pages side by side, the reading progress bar beneath"></div>
+<figcaption>Two pages side by side on a tablet.</figcaption></figure>
+<figure class="slide"><div class="frame"><img src="shots/phone-reader.jpg" width="432" height="960" loading="lazy"
+alt="The reader on a phone in continuous mode: one page runs straight into the next"></div>
+<figcaption>One long strip on a phone, each page running into the next.</figcaption></figure>
+<figure class="slide"><div class="frame"><img src="shots/tablet-home.jpg" width="1280" height="800" loading="lazy"
+alt="Home on a tablet: the book being read, the next books in its series, and shelves of covers"></div>
+<figcaption>Home picks up where you left off, with the next books in the series.</figcaption></figure>
+<figure class="slide"><div class="frame"><img src="shots/phone-libraries.jpg" width="432" height="960" loading="lazy"
+alt="Accounts and libraries on a phone: a Komga server and a folder on the device, each with its own name and colour"></div>
+<figcaption>Accounts &amp; libraries holds every server and folder, each with its own name and colour.</figcaption></figure>
+</div>
+</div>
 <p class="small">The comics shown are in the public domain.</p>
 
 <h2 class="see" id="get">Get Komalilly</h2>
@@ -176,9 +182,9 @@ def main():
             "Komalilly: a reader for comics, manga and books", "index.html", home,
             "Komalilly reads Komga libraries, downloads for offline reading, and local folders of comics, manga and books.",
             "",
-            # get-os.js names the package for the visitor's system under the download button; without it the
-            # button still says which systems there are.
-            '<script src="get-os.js" defer></script>\n',
+            # get-os.js names the package for the visitor's system under the download button; carousel.js moves the
+            # pictures. Without them the button still says which systems there are, and the pictures still swipe.
+            '<script src="get-os.js" defer></script>\n<script src="carousel.js" defer></script>\n',
         ),
         OUT / "privacy" / "index.html": page(
             "Komalilly privacy policy", "privacy/index.html", f'<article class="doc">\n{markdown(policy)}\n</article>',
