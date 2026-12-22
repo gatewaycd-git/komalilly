@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-"""The driver's own code (run.py and driver/) for one run: a snapshot of it in out/core/ID, which the run and all its
+"""The driver's own code (run.py, driver/, parts/ and actions/) for one run: a snapshot of it in out/core/ID, which the run and all its
 devices' processes run from. On Windows each device's process reads the code anew whenever it starts, and they start
 again during a run: without a snapshot a change saved meanwhile would reach some devices and not others. With it, the
 files can be changed at any time; a run takes them when it is told so (run.py --core), or the next run does.
@@ -20,6 +20,7 @@ from .home import HOME
 HANDOVER = 86    # how a run ends that goes on with another core: its launcher starts that one (see run.py)
 WHOLE = '.whole'    # in a snapshot, with its ID: put there last, before the folder gets its name
 KEEP = 3    # older snapshots kept besides those in use, for a look at what an older run ran with
+FOLDERS = ('driver', 'parts', 'actions')    # the driver's code besides run.py (21 Dec: run.py was split into parts/ and actions/)
 
 
 class CoreError(Exception):
@@ -27,8 +28,9 @@ class CoreError(Exception):
 
 
 def files(root=HOME):
-    """The files that make up the core: run.py and driver/*.py, as {their path inside it: their content}."""
-    found = {'run.py': root / 'run.py', **{f'driver/{p.name}': p for p in sorted((root / 'driver').glob('*.py'))}}
+    """The files that make up the core: run.py and the .py files of its folders (FOLDERS), as {their path inside it:
+    their content}."""
+    found = {'run.py': root / 'run.py', **{f'{folder}/{p.name}': p for folder in FOLDERS for p in sorted((root / folder).glob('*.py'))}}
     return {name: path.read_bytes() for name, path in found.items()}
 
 
@@ -97,8 +99,9 @@ def check():
     """For --core-check, in the snapshot: every part loads, and it is what its name says. Exits with 0 only then."""
     import importlib
     root = Path(__file__).resolve().parent.parent
-    for name in sorted(p.stem for p in (root / 'driver').glob('*.py')):
-        if name != '__init__': importlib.import_module(f'driver.{name}')
+    for folder in FOLDERS:
+        for name in sorted(p.stem for p in (root / folder).glob('*.py')):
+            if name != '__init__': importlib.import_module(f'{folder}.{name}')
     loaded_from = Path(sys.modules['driver'].__file__).resolve().parent.parent
     if loaded_from != root: raise SystemExit(f'it loaded the driver from {loaded_from}, not from {root}')
     core = id_of(files(root))

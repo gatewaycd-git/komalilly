@@ -1,0 +1,303 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+"""The run: starts every device together, takes what they send and what commands tell it, writes it all down, and
+ends with the results."""
+import json
+import multiprocessing
+import multiprocessing.connection
+import os
+import threading
+import time
+import types
+from pathlib import Path
+
+from driver import cases, core, disk, health, modules, project
+from driver.cases import SECRET
+from driver.droid import Stuck
+from driver.history import History
+from driver.home import CORE
+from driver.remedies import line, ToDo
+from driver.valid import needs
+from parts.told import FIXES, LATER, fixes_in, put_off
+from parts.worker import QUIET, Worker
+
+
+MANIFEST = 'manifest.json'
+
+
+def manifest_takes(m, point):
+    """Takes one line of points.jsonl into the run's manifest: which driver code it ran in from when, and which version of
+    each module each device used from when. Whether that changed anything."""
+    e, at = point.get('event'), point.get('at', '')
+    if e == 'started':
+        m.clear()
+        m.update(run=f"{point.get('run', '')} {at}", cores=[{'core': point.get('core', ''), 'from': at, 'how': 'started'}], refused=[], devices={})
+    elif e == 'carried on':
+        m['cores'].append({'core': point['core'], 'from': at, 'how': 'back, the new code failed' if point.get('back') else point.get('kind', '')})
+    elif e == 'core refused': m['refused'].append({'at': at, 'why': point['why']})
+    elif e == 'core failed': m['refused'].append({'at': at, 'core': point.get('to', ''), 'why': point['why']})
+    elif e == 'begins' and 'devices' in m:
+        mine = m['devices'].setdefault(point['device'], {'modules': {}, 'changes': []})
+        now = point.get('modules') or {}
+        for name in sorted({*mine['modules'], *now}):
+            was, then = mine['modules'].get(name), now.get(name)
+            if was and was != then: mine['changes'].append({'at': at, 'module': name, 'from': was, 'to': then or 'gone'})
+        if mine['modules'] == now: return False
+        mine['modules'] = dict(now)
+    else: return False
+    return True
+
+
+def run(jobs, options, carried=None):
+    """Starts all devices together; tells each check as it comes, and writes the results. jobs: (serial, name, tests).
+    carried: a run that goes on in this core (see carry_on()), with what it knows already; its devices start from there.
+    Ends with the run's result code, or core.HANDOVER when it goes on in another core (the launcher starts that one)."""
+    out = Path(options['out'])
+    out.mkdir(parents=True, exist_ok=True)
+    core.watch_launcher()
+    starting = options.pop('starting', {})    # name: (serial, tests), of devices that were started and aren't up yet
+    up = {}    # name: whether it came up
+    for name, (serial, _) in starting.items():
+        threading.Thread(target=lambda n=name, s=serial: up.__setitem__(n, health.comes_up(s, 360)), daemon=True).start()
+    if not carried: before_run(jobs, options, starting)    # each module's before_run(): a Stuck there and nothing is run
+    shared = multiprocessing.Semaphore(1), multiprocessing.Array('c', 200), multiprocessing.Event()
+    workers = carried['workers'](shared) if carried else [Worker(serial, name, tests, options, shared) for serial, name, tests in jobs]
+    swap = None    # a core that was asked for (run.py --core): {'core': its ID, 'now': whether the devices stop where they are}
+    # one writer: the devices send what they have to this process, which writes it down line by line, each on the disk
+    # before the next. Readers take only whole lines (see disk.json_lines)
+    with open(out / 'points.jsonl', 'a' if carried else 'w', encoding='utf8') as told:
+        manifest = {}
+        if carried:
+            for p in cases.points(out) or []: manifest_takes(manifest, p)
+
+        def tell(line):
+            told.write(json.dumps(line, ensure_ascii=False) + '\n'); told.flush(); os.fsync(told.fileno())
+            if manifest_takes(manifest, line):    # for the report, --resume and anybody who asks what ran where
+                try: disk.write_json(out / MANIFEST, manifest, backup=True)
+                except OSError as e: print(f'(the run manifest could not be written: {e}; the run goes on)', flush=True)
+
+        def came(worker):
+            """Takes what a device sent."""
+            try:
+                point = worker.pipe.recv()
+                took = (point.get('whole') or {}).get('took') or {}
+                point = worker.take(point)
+            except (EOFError, OSError):
+                tell(worker.halted('its process ended by itself') if swap else worker.again('its process ended by itself'))
+                return
+            if point.get('event') == 'skips':
+                worker.jobs = [job for job in worker.jobs if job.name != point['test']]
+                who_does_what(point['at'])
+                return
+            if 'event' not in point:
+                todo.take(point)
+                what = point['test'], point['check']
+                if point['result'] != 'PASS' and what not in said:    # at once, so that it can be looked into while the rest goes on
+                    said.add(what)
+                    print(f"{line(todo.find(*what))}\n    {point['picture']}", flush=True)
+            elif point.get('result') == 'passed': todo.passed(point['test'], point['device'])
+            if point.get('event') == 'module' and point['why'] not in said: said.add(point['why']); print(point['why'], flush=True)
+            if point.get('event') == 'asks': print(f"{point['device']}: {point['why']}", flush=True)
+            if point.get('event') == 'moved':    # a phone on Wi-Fi under another name: started again, it is that one
+                worker.serial = worker.result['serial'] = point['serial']
+                print(f"{point['device']} answers as {point['serial']} now", flush=True)
+            for slow in past.take(point, took):
+                print(slow, flush=True)
+                tell({'event': 'slow', 'at': point['at'], 'device': point['device'], 'why': slow})
+            tell(point)
+            if point.get('event') == 'ends': see_what_waits()
+            if point.get('event') == 'ends': see_what_is_owed(worker)
+            if worker.goes_on() and not swap: worker.double_back()
+            if options['verbose'] and 'event' not in point: print(in_words(point), flush=True)
+        todo = ToDo(out, project.Project(options['project']).advice, options['recheck'], carried=bool(carried))
+        past = History(out, options['project'])
+        said = carried['said'] if carried else set()
+        # which program the run is, so a run killed from outside is known as gone at once (cases.gone); written before
+        # the run says it began. The launcher, which lives through every change of core, or this program without one
+        (out / 'alive').write_text(os.environ.get('SCREEN_DRIVER_LAUNCHER') or str(os.getpid()), encoding='utf8')
+        if carried:
+            tell({'event': 'carried on', 'at': time.strftime('%H:%M:%S'), 'core': CORE, 'from': carried['from'], 'kind': carried['kind'],
+                  'back': carried.get('back', False),    # True: the new core could not take over, and this older one goes on
+                  'again': {w.name: [t for t in carried['cut'].get(w.name, []) if t] for w in workers if carried['cut'].get(w.name)},
+                  'left': {w.name: [job.name for job in w.left_to_do()] for w in workers if not w.over}})
+            print(f"the run goes on with core {CORE}" + (' (the one it had before)' if carried.get('back') else ''), flush=True)
+        else:
+            todo.write()
+            titles = {job.name: job.title() for *_, tests in jobs for job in tests}
+            tell({'event': 'started', 'owes': True, 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
+                  'of': {w.name: [job.name for job in w.jobs] for w in workers}, 'core': CORE,
+                  'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
+                  'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()
+                  'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project', 'fast', 'recheck', 'only_failed', 'restart', 'verbose')},
+                              'given': {k: v for k, v in options['given'].items() if not SECRET.search(k)}}})
+            (out / FIXES).unlink(missing_ok=True)
+
+        def who_does_what(at): tell({'event': 'of', 'at': at, 'of': {w.name: [job.name for job in w.jobs] for w in workers}})
+
+        def see_what_is_owed(w):
+            # a check that passed in a test that did not has to pass again with it
+            failed = {t['name']: w.recheck for t in w.result['tests'] if not t['passed']}
+            todo.owe(w.name, {**failed, **w.owed})
+            if w.owed == w.told_owed: return
+            w.told_owed = dict(w.owed)
+            tell({'event': 'owes', 'at': time.strftime('%H:%M:%S'), 'device': w.name, 'tests': w.owed})
+
+        def see_what_waits():
+            failed = [t['name'] for w in workers for t in w.result['tests'] if not t['passed'] and not t['stopped'] and t['name'] not in w.due]
+            later = sorted({name for name in failed if failed.count(name) > 1})
+            if later != put_off(out): disk.write_json(out / LATER, later)
+
+        def hand_over():
+            """Every device has left: what the run still has to do goes on in the new core, started by the launcher."""
+            later = {name: [serial, [job.told() for job in tests]] for name, (serial, tests) in starting.items()}
+            disk.write_json(out / 'core' / 'next.json', {'core': swap['core'], 'now': swap['now'], 'at': time.strftime('%H:%M:%S'), 'starting': later})
+            # for watch-out.py and any other reader: what kind of switch, from what to what, and what it cost
+            tell({'event': 'core', 'at': time.strftime('%H:%M:%S'), 'from': CORE, 'to': swap['core'], 'now': swap['now'],
+                  'kind': 'now' if swap['now'] else 'between tests', 'cut': swap['cut'],
+                  'waiting': sorted(starting)})
+            print(f"every device has left: the run goes on with the new core {swap['core']}", flush=True)
+            return core.HANDOVER
+        see_what_waits()
+        fixes = carried['fixes'] if carried else 0    # how many were taken
+        told_rest = False    # whether it was said that everything waits
+        refusals = carried['refusals'] if carried else 0    # how many it told; one that came during a hand-over is told now
+        if not carried: (out / 'core' / 'refused.jsonl').unlink(missing_ok=True)
+        for w in workers:
+            if carried: w.read = fixes
+            if not w.over: w.start(w.left_to_do() if carried else None)
+        while True:
+            (out / 'alive').touch()    # for watch-out.py: without it this run was cut off
+            for refused in disk.json_lines(out / 'core' / 'refused.jsonl')[refusals:]:
+                refusals += 1
+                tell({'event': 'core refused', 'at': refused['at'], 'why': refused['why'], 'core': CORE})
+            for fix in fixes_in(out)[fixes:]:
+                fixes += 1
+                if fix.get('core'):
+                    if fix['core'] == CORE: print('the core that was asked for is the one this run has already', flush=True)
+                    else:
+                        swap = {'core': fix['core'], 'now': bool(fix.get('now')) or bool(swap and swap['now']),
+                                'cut': {w.name: w.at for w in workers if not w.over and w.at} if fix.get('now') else {}}
+                        print(f"core {swap['core']} from now on: " + ('every device stops where it is; what it was in is done again from its start' if swap['now']
+                              else 'each device ends the test it is in first'), flush=True)
+                        if swap['now']: shared[2].set()    # each device stops at its next move, and puts back what its test took away
+                take_fix(fix, workers, options, todo, fixes, tell=tell)
+                if 'pause' in fix or fix.get('joins'): told_rest = False
+                see_what_waits()
+            for w in workers:    # the others when they leave, after the test they are in
+                if w.goes_on() and not swap: w.double_back()
+            for name in [n for n in starting if n in up]:
+                serial, tests = starting.pop(name)
+                if not up[name]:
+                    print(f'{name} was started but did not come up in 6 minutes: look at its window. The run goes on without it', flush=True)
+                    continue
+                workers.append(Worker(serial, name, tests, {**options, 'cut_off': False}, shared))
+                workers[-1].read = fixes    # what --fixed said so far was about tests it hasn't done
+                workers[-1].paused = bool(workers[:-1]) and all(w.paused for w in workers[:-1])
+                options['absent'] = [d for d in options['absent'] if d != name]
+                print(f'{name} is up and joins the run', flush=True)
+                tell({'event': 'joined', 'at': time.strftime('%H:%M:%S'), 'device': name, 'serial': serial})
+                who_does_what(time.strftime('%H:%M:%S'))
+                if swap: workers[-1].over = True    # it begins in the new core
+                else: workers[-1].start()
+            busy = [w for w in workers if not w.over]
+            if swap and not busy: return hand_over()    # a device still starting is watched for by the new core
+            if not busy and starting: time.sleep(1); continue    # one is still starting
+            if not busy:
+                if not any(w.rests() for w in workers): break    # after looking for news once more: tests can be added until the end
+                if not told_rest: told_rest = True; tell({'event': 'rests', 'at': time.strftime('%H:%M:%S')})    # for --wait
+                time.sleep(1)
+                continue
+            ready = multiprocessing.connection.wait([w.pipe for w in busy], timeout=2)
+            for w in busy:
+                if w.pipe in ready: came(w)
+                elif w.hangs(): tell(w.halted(f'it gave no sign for {QUIET // 60} minutes') if swap else w.again(f'it gave no sign for {QUIET // 60} minutes', jammed=True))
+        result, code = finish(out, [{**w.result, 'rechecks': w.owed} for w in workers], todo, options)
+        tell({'event': 'done', 'at': time.strftime('%H:%M:%S'), 'result': result})
+    return code
+
+
+def before_run(jobs, options, starting):
+    """Each module's before_run(run), once, before any device begins: run.values (what was given), run.devices {name:
+    serial}, run.tests {device: [test names]}, run.needs (what any of the tests needs of a device), run.project, run.out.
+    A module that finds the run can't go on raises Stuck, and nothing is run."""
+    its = project.Project(options['project'])
+    every = [*jobs, *((serial, name, tests) for name, (serial, tests) in starting.items())]
+    found = set()
+    for *_, tests in every:
+        for job in tests:
+            try: found |= needs(job.file, its).needs
+            except Exception: pass    # what is wrong with a test the run says where it comes to it
+    run = types.SimpleNamespace(values=dict(options['given']), devices={name: serial for serial, name, _ in every},
+                                tests={name: [job.name for job in tests] for _, name, tests in every}, needs=found,
+                                project=its.folder, out=Path(options['out']))
+    try: modules.before_run(run)
+    except Stuck as e: raise SystemExit(f'nothing was run: {e}') from None
+
+
+def take_fix(fix, workers, options, todo, fixes, tell=None):
+    """What run.py --fixed, --add, --remove, --pause, --resume or --core told the run: each device takes its part. tell:
+    None while a run that goes on in a new core reads back what it was told before (see carry_on()): then nothing is
+    told again, the to-do list is as it was written, and no device is started or joins."""
+    now = time.strftime('%H:%M:%S')
+    fix['only_failed'] = fix['only_failed'] or options['only_failed']
+    # with another app everything is checked again: then what had not passed yet has to pass twice too
+    again = max(fix['recheck'] or 0, 1 if fix['install'] else 0)
+    if tell:
+        todo.from_now(again)
+        todo.fixed(fix['tests'], fix['devices'])
+        tell({'event': 'fixed', 'at': now, **fix})
+        for name, serial in fix.get('joins', {}).items():
+            if any(w.serial == serial for w in workers): continue
+            workers.append(Worker(serial, name, [], {**options, 'cut_off': False}, workers[0].shared if workers else None))
+            workers[-1].over = workers[-1].through = True    # it has had nothing to do so far
+            workers[-1].paused = all(w.paused for w in workers[:-1])
+            options['absent'] = [d for d in options['absent'] if d != name]
+            tell({'event': 'joined', 'at': now, 'device': name, 'serial': serial})
+    for w in workers:
+        w.read = fixes
+        if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']): w.paused = fix['pause']
+        w.fixes.append(fix)
+        w.due |= w.named(fix['tests'])
+        w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})
+        if fix['install']: w.new_app(fix['only_failed'])
+        w.more(fix['add'], fix['next'])
+        if not fix['devices'] or w.name in fix['devices']: w.pull(fix.get('remove', []))
+        if not tell: w.counted()    # as if it had gone on with it: what --fixed said counts once
+    if not tell: return
+    for w in workers:
+        failed = {t['name']: w.recheck for t in w.result['tests'] if not t['passed']}
+        todo.owe(w.name, {**failed, **w.owed})
+        if w.owed != w.told_owed:
+            w.told_owed = dict(w.owed)
+            tell({'event': 'owes', 'at': now, 'device': w.name, 'tests': w.owed})
+    if 'pause' in fix or fix.get('joins'): tell({'event': 'paused', 'at': now, 'devices': [w.name for w in workers if w.paused]})
+    tell({'event': 'of', 'at': now, 'of': {w.name: [job.name for job in w.jobs] for w in workers}})
+
+
+def in_words(p):
+    """A point in one line: what and where, then why and the picture when it didn't pass."""
+    said = f"{p['at']} {p['result']} [{p['device']}, Android {p['android']}] {p['test']} step {p['step']}: {p['check']}"
+    if p['result'] == 'PASS': return said
+    return f"{said}\n    why: {p['why'][:600]}\n    picture: {p['picture']}"
+
+
+def finish(out, devices, todo, options):
+    """The results of all devices in one file; the to-do list, and the same last line every time."""
+    checks = [c['result'] for d in devices for t in d['tests'] for c in t['checks']]
+    failed, stuck = checks.count('FAIL'), checks.count('STUCK')
+    whole = bool(checks) and not stuck and all(d['finished'] and not d['rechecks'] for d in devices)
+    verdict = 'FAILED' if failed else 'PASSED' if whole else 'STUCK'
+    path = out / 'results.json'
+    try:
+        disk.write_json(path, {'result': verdict, 'checks': len(checks), 'failed': failed, 'stuck': stuck, 'not_connected': options['absent'], 'to_do': todo.items,
+                               'devices': devices}, backup=True, indent=2)
+    except OSError as e: print(f'the results could not be written to {path}: {e}; what the run came to is in points.jsonl', flush=True)
+    for d in devices:
+        if not options['verbose'] and not d['why']: continue
+        tests = ', '.join(f"{t['name']} {'passed' if t['passed'] else 'stopped' if t['stopped'] else 'did not pass'} "
+                          f"({t['seconds']} s)" for t in d['tests'])
+        print(f"{d['device']}: {tests or 'nothing'}{'; ' + d['why'] if d['why'] else ''}")
+    if todo.items: print('all that was found:')
+    for x in todo.items: print(line(x))
+    missing = f" not-connected={','.join(options['absent'])}" if options['absent'] else ''
+    print(f"DONE {verdict} checks={len(checks)} failed={failed} stuck={stuck}{missing} results={path}", flush=True)
+    return verdict, {'PASSED': 0, 'FAILED': 1, 'STUCK': 2}[verdict]

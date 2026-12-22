@@ -5,12 +5,14 @@ to look at restarted once. The device and the install command are pretend. pytho
 import contextlib
 import io
 import os
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
-import run
+from driver import health, inventory
 from driver.droid import Stuck
+from parts import device
 
 
 class Install(unittest.TestCase):
@@ -26,9 +28,9 @@ class Install(unittest.TestCase):
             for _ in range(5): watching()    # an install that takes a while: it looks every 4 s
             return done
         clock = iter(range(0, 100, 5))
-        with mock.patch.object(run.health, 'within', within), mock.patch.object(run, 'asking', return_value=asks), \
-                mock.patch.object(run.time, 'monotonic', side_effect=lambda: next(clock)):
-            run.install('adb-x (2)._adb-tls-connect._tcp', lambda: None, self.said.append)
+        with mock.patch.object(health, 'within', within), mock.patch.object(device, 'asking', return_value=asks), \
+                mock.patch.object(time, 'monotonic', side_effect=lambda: next(clock)):
+            device.install('adb-x (2)._adb-tls-connect._tcp', lambda: None, self.said.append)
 
     def test_the_serial_is_quoted_when_it_has_a_space(self):
         self.install((0, ''))
@@ -56,8 +58,8 @@ class PutBack(unittest.TestCase):
         self.its = mock.Mock(folder='.')
         self.its.app.return_value = self.device
         self.installs = []
-        for p in (mock.patch.object(run.health, 'ready', return_value=None),
-                  mock.patch.object(run, 'install', side_effect=lambda *a, **k: self.installs.append(a[0])),
+        for p in (mock.patch.object(health, 'ready', return_value=None),
+                  mock.patch.object(device, 'install', side_effect=lambda *a, **k: self.installs.append(a[0])),
                   mock.patch.dict(os.environ, {'SCREEN_DRIVER_INSTALL': 'install {serial}'}),
                   contextlib.redirect_stdout(io.StringIO())):
             p.__enter__()
@@ -66,9 +68,9 @@ class PutBack(unittest.TestCase):
     def ready(self, own, there_after=True):
         answers = iter(['', 'package:/data/app.apk' if there_after else ''])
         self.device.sh.side_effect = lambda c: next(answers)
-        with mock.patch.object(run.inventory, 'Devices') as devices:
+        with mock.patch.object(inventory, 'Devices') as devices:
             devices.return_value.in_group.return_value = own
-            return run.get_ready(self.its, 'emulator-5554', Path('.'), None, {'restart': True, 'autopilot': False, 'install': False, 'app': None, 'stay': False})
+            return device.get_ready(self.its, 'emulator-5554', Path('.'), None, {'restart': True, 'autopilot': False, 'install': False, 'app': None, 'stay': False})
 
     def test_on_the_drivers_own_emulator_it_is_put_back(self):
         self.assertIs(self.ready(own=True), self.device)

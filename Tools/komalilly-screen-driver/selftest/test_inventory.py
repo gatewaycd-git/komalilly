@@ -8,7 +8,8 @@ import unittest
 
 from driver.home import HOME
 
-CODE = [HOME / 'run.py', *sorted((HOME / 'driver').glob('*.py'))]
+CODE = [HOME / 'run.py', *(p for folder in ('driver', 'parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]
+OWN = [HOME / 'run.py', *(p for folder in ('parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]    # what was run.py until 21 Dec
 
 
 def written():
@@ -43,14 +44,14 @@ def events():
 
 
 def instruction_fields():
-    """What a run reads of an instruction: fix['x'] and fix.get('x') in run.py."""
-    text = (HOME / 'run.py').read_text(encoding='utf8')
+    """What a run reads of an instruction: fix['x'] and fix.get('x') in run.py, parts/ and actions/."""
+    text = '\n'.join(path.read_text(encoding='utf8') for path in OWN)
     return set(re.findall(r"\bfix\[\s*'(\w+)'\s*\]", text)) | set(re.findall(r"\bfix\.get\(\s*'(\w+)'", text)) - {'event'}
 
 
 def functions():
-    """run.py's own functions and classes, at module level."""
-    return {n.name for n in tree(HOME / 'run.py').body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    """The functions and classes at module level of run.py, parts/ and actions/ (all of it was run.py until 21 Dec)."""
+    return {n.name for path in OWN for n in tree(path).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
 
 
 class Inventory(unittest.TestCase):

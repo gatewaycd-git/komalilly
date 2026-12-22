@@ -4,18 +4,20 @@ so the frame can be compared with it; the one known fault (--next behind a redo)
 on purpose with the frame. python -m unittest discover selftest"""
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
-import run
+from driver import inventory, project
 from driver.lists import Job
+from parts.worker import QUIET, Worker
 
 
 def worker(*names, recheck=0):
     """A device's Worker with these tests, its process never started."""
-    w = run.Worker('emulator-5554', 'phone', [Job(file=f'{n}.yaml') for n in names],
-                   {'recheck': recheck, 'out': '.', 'project': '.'}, shared=None)
+    w = Worker('emulator-5554', 'phone', [Job(file=f'{n}.yaml') for n in names],
+               {'recheck': recheck, 'out': '.', 'project': '.'}, shared=None)
     w.start = mock.Mock()    # what it would start is what the tests look at
     return w
 
@@ -109,7 +111,7 @@ class Rechecks(unittest.TestCase):
 class AddAndRemove(unittest.TestCase):
     def setUp(self):
         # which tests a device may have is the project's business: here all of them
-        for patch in (mock.patch.object(run.project, 'Project'), mock.patch.object(run.inventory, 'allowed', return_value='')):
+        for patch in (mock.patch.object(project, 'Project'), mock.patch.object(inventory, 'allowed', return_value='')):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -205,16 +207,16 @@ class Signs(unittest.TestCase):
         self.out = Path(tempfile.mkdtemp(prefix='signs-'))
         (self.out / 'phone').mkdir()
         (self.out / 'phone' / 'alive').write_text('', encoding='utf8')
-        self.w = run.Worker('emulator-5554', 'phone', [], {'recheck': 0, 'out': str(self.out), 'project': '.'}, shared=None)
+        self.w = Worker('emulator-5554', 'phone', [], {'recheck': 0, 'out': str(self.out), 'project': '.'}, shared=None)
         self.w.quiet, self.w.sign, self.w.seen = 0, None, 0
 
     def looks(self, *at):
         """The run looks at these moments; the device gives no new sign meanwhile."""
-        with mock.patch.object(run.time, 'monotonic', side_effect=at):
+        with mock.patch.object(time, 'monotonic', side_effect=at):
             return [self.w.hangs() for _ in at]
 
     def test_silent_for_longer_than_quiet_hangs(self):
-        self.assertEqual(self.looks(*range(0, run.QUIET + 20, 2))[-1], True)
+        self.assertEqual(self.looks(*range(0, QUIET + 20, 2))[-1], True)
 
     def test_a_pc_that_slept_is_not_a_hang(self):
         # two looks an hour apart: the hour counts as five seconds at most

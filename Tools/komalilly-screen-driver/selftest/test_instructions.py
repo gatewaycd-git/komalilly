@@ -10,13 +10,16 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import run
+from driver import inventory, project
 from driver.lists import Job
+from parts.runner import take_fix
+from parts.told import fixes_in, tell_run
+from parts.worker import Worker
 
 
 def worker(name, *tests, serial=None):
-    w = run.Worker(serial or f'serial-{name}', name, [Job(file=f'{t}.yaml') for t in tests],
-                   {'recheck': 0, 'out': '.', 'project': '.'}, shared=None)
+    w = Worker(serial or f'serial-{name}', name, [Job(file=f'{t}.yaml') for t in tests],
+               {'recheck': 0, 'out': '.', 'project': '.'}, shared=None)
     w.start = mock.Mock()
     return w
 
@@ -28,7 +31,7 @@ def line(**fields):
 
 class TakeFix(unittest.TestCase):
     def setUp(self):
-        for patch in (mock.patch.object(run.project, 'Project'), mock.patch.object(run.inventory, 'allowed', return_value='')):
+        for patch in (mock.patch.object(project, 'Project'), mock.patch.object(inventory, 'allowed', return_value='')):
             patch.start()
             self.addCleanup(patch.stop)
         self.phone, self.tablet = worker('phone', 'a', 'b'), worker('tablet', 'a', 'b')
@@ -38,7 +41,7 @@ class TakeFix(unittest.TestCase):
         self.told = []
 
     def take(self, fix, tell=True):
-        run.take_fix(fix, self.workers, self.options, self.todo, fixes=1, tell=self.told.append if tell else None)
+        take_fix(fix, self.workers, self.options, self.todo, fixes=1, tell=self.told.append if tell else None)
 
     def events(self, kind): return [p for p in self.told if p.get('event') == kind]
 
@@ -111,10 +114,10 @@ class TheLine(unittest.TestCase):
         out = Path(tempfile.mkdtemp(prefix='line-out-'))
         (out / 'points.jsonl').write_text(json.dumps({'event': 'started', 'options': {'project': '.', 'given': {}}}) + '\n', encoding='utf8')
         a = argparse.Namespace(out=str(out), install=False, recheck=None, recheck_failed=True, given={})
-        with mock.patch.object(run.project, 'Project'), contextlib.redirect_stdout(io.StringIO()):
-            took = run.tell_run(a, 'each device does again', [], {'tests': ['a']})
+        with mock.patch.object(project, 'Project'), contextlib.redirect_stdout(io.StringIO()):
+            took = tell_run(a, 'each device does again', [], {'tests': ['a']})
         self.assertFalse(took)    # no run is going on there: nobody took it, and that is said by the caller
-        written = run.fixes_in(out)
+        written = fixes_in(out)
         self.assertEqual(written, [line(tests=['a'], only_failed=True)])
 
 

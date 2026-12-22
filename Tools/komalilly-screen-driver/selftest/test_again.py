@@ -10,7 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import run
+from parts import handover
+from parts.choosing import last_run
 
 
 def told(out, options):
@@ -34,7 +35,7 @@ class Again(unittest.TestCase):
         told(self.out, {'app': 'app.x', 'stay': False, 'autopilot': True, 'project': 'p', 'fast': False, 'recheck': 2,
                         'only_failed': True, 'restart': False, 'verbose': False})
         a = asked(self.out)
-        with contextlib.redirect_stdout(io.StringIO()): run.last_run(a)
+        with contextlib.redirect_stdout(io.StringIO()): last_run(a)
         self.assertTrue(a.recheck_failed)
         self.assertEqual(a.recheck, 2)
         self.assertTrue(a.autopilot)
@@ -44,21 +45,21 @@ class Again(unittest.TestCase):
         told(self.out, {'app': 'app.x', 'something_new': 1})
         a = asked(self.out)
         said = io.StringIO()
-        with contextlib.redirect_stdout(said): run.last_run(a)
+        with contextlib.redirect_stdout(said): last_run(a)
         self.assertIn('something_new', said.getvalue())
         self.assertFalse(hasattr(a, 'something_new'))
 
     def test_again_says_what_changed_since_the_last_run(self):
         Path(self.out, 'manifest.json').write_text(json.dumps({'cores': [{'core': 'old1'}], 'devices': {'phone': {'modules': {'around': 'v1', 'gone': 'v1'}}}}), encoding='utf8')
-        with mock.patch.object(run, 'CORE', 'new2'), mock.patch.object(run.modules, 'ids', {Path('around.py'): 'v2', Path('fresh.py'): 'v1'}):
-            said = run.changed_since(self.out)
+        with mock.patch.object(handover, 'CORE', 'new2'), mock.patch.object(handover.modules, 'ids', {Path('around.py'): 'v2', Path('fresh.py'): 'v1'}):
+            said = handover.changed_since(self.out)
         self.assertEqual(said, ['the driver code is another one than at the end of the last run: new2, then old1',
                                 'the module around is another version than at the end of the last run: v2, then v1',
                                 'the module fresh is another version than at the end of the last run: v1, then not there',
                                 'the module gone is another version than at the end of the last run: gone, then v1'])
 
     def test_nothing_changed_or_no_manifest_says_nothing(self):
-        self.assertEqual(run.changed_since(self.out), [])
+        self.assertEqual(handover.changed_since(self.out), [])
 
 
 if __name__ == '__main__': unittest.main()

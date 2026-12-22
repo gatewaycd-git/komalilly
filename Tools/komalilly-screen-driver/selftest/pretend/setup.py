@@ -15,8 +15,8 @@ DEVICES = ('fast', 'slow', 'hang')
 
 # (file, what is there, what it becomes): times made short, and the devices made up
 CHANGES = [
-    ('run.py', 'QUIET = 240    #', 'QUIET = 6    #'),
-    ('run.py', 'STEP = 300    #', 'STEP = 12    #'),
+    ('parts/worker.py', 'QUIET = 240    #', 'QUIET = 6    #'),
+    ('parts/tests.py', 'STEP = 300    #', 'STEP = 12    #'),
     ('driver/health.py', 'def connected():\n', f'def connected():\n    return {list(DEVICES)!r}\n'),
     ('driver/health.py', 'def answers(serial):\n', 'def answers(serial):\n    return True\n'),
 ]
@@ -31,7 +31,7 @@ def copy():
     root = Path(tempfile.mkdtemp(prefix='pretend-'))
     shutil.copy(HOME / 'run.py', root / 'run.py')
     shutil.copy(HOME / 'BRIEF.md', root / 'BRIEF.md')
-    shutil.copytree(HOME / 'driver', root / 'driver', ignore=shutil.ignore_patterns('__pycache__'))
+    for folder in ('driver', 'parts', 'actions'): shutil.copytree(HOME / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
     for name, there, becomes in CHANGES:
         path = root / name
         text = path.read_text(encoding='utf8')

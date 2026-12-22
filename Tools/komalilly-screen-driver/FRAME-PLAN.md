@@ -297,7 +297,12 @@ next, ahead of redos too.
 ## Order of the work
 
 0. Write the inventory of current behaviour and self-tests for it (section 0).
-1. Split `run.py` into core elements and action packages.
+1. Split `run.py` into core elements and action packages. **Done 21 December:** `parts/` (tests, device, worker,
+   runner, told, handover, choosing) and `actions/` (one file per command); `run.py` keeps the command line. No line of
+   code changed (each function's syntax tree compared before and after), all self-tests pass, and the core snapshot
+   takes the new folders. The old driver stays runnable from git for the comparison runs:
+   `git archive 3c41000c Tools/komalilly-screen-driver` into a folder of its own, instead of a second copy in the
+   tree that would drift.
 2. Build the frame and its manifest.
 3. Write the association of flags to packages, with aggregates.
 4. Add the checks between the parts.

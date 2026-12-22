@@ -19,7 +19,7 @@ def copy_of_driver():
     """The driver's code in a folder of its own, to be changed by a test."""
     root = Path(tempfile.mkdtemp(prefix='core-root-'))
     shutil.copy(HOME / 'run.py', root / 'run.py')
-    shutil.copytree(HOME / 'driver', root / 'driver', ignore=shutil.ignore_patterns('__pycache__'))
+    for folder in core.FOLDERS: shutil.copytree(HOME / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
     return root
 
 

@@ -12,6 +12,7 @@ import time
 import unittest
 from pathlib import Path
 
+from driver import core
 from driver.home import HOME
 
 
@@ -20,7 +21,7 @@ class Flags(unittest.TestCase):
     def setUpClass(cls):
         cls.root = Path(tempfile.mkdtemp(prefix='flags-root-'))
         shutil.copy(HOME / 'run.py', cls.root / 'run.py')
-        shutil.copytree(HOME / 'driver', cls.root / 'driver', ignore=shutil.ignore_patterns('__pycache__'))
+        for folder in core.FOLDERS: shutil.copytree(HOME / folder, cls.root / folder, ignore=shutil.ignore_patterns('__pycache__'))
         (cls.root / 'projects' / 'made-up').mkdir(parents=True)
         (cls.root / 'projects' / 'made-up' / 'project.yaml').write_text('name: Made up\napp: com.example.madeup\n', encoding='utf8')
         cls.env = {k: v for k, v in os.environ.items() if not k.startswith('SCREEN_DRIVER_')}

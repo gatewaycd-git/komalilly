@@ -141,9 +141,10 @@ class Runs(unittest.TestCase):
         run = self.run_py('slow', 'flaky', '-d', 'fast', wait=False)
         until(self.root, lambda told: events(told, 'begins'))
         # loads and passes its check, but ends as soon as it is to carry the run on
-        script = self.root / 'run.py'
+        script = self.root / 'parts' / 'handover.py'
         text = script.read_text(encoding='utf8')
-        script.write_text(text.replace('def carry_on(a):\n', 'def carry_on(a):\n    raise SystemExit(9)\n', 1), encoding='utf8')
+        self.assertEqual(text.count('def carry_on(a):\n'), 1, 'carry_on is not where this test breaks it')
+        script.write_text(text.replace('def carry_on(a):\n', 'def carry_on(a):\n    raise SystemExit(9)\n'), encoding='utf8')
         code, said = self.run_py('--core')
         self.assertEqual(code, 0, said)
         run.wait(180)

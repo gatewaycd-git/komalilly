@@ -6,6 +6,19 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
+**Where it lives (step 1, 21 December):** `run.py` was split, with no line of code changed (checked by comparing
+every function's syntax tree before and after; the one change is `brief` reading `HOME`, which `HERE` was the same
+as). A name in this inventory is now found in: `run.py` (`main`, `its_folder`, the flags); `parts/tests.py`
+(`Test`, `run_test`, `steps_of`, `longest_wait`, `STEP`); `parts/device.py` (`work`, `get_ready`, `install`,
+`asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `parts/worker.py`
+(`Worker`, `QUIET`); `parts/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`,
+`MANIFEST`); `parts/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
+`parts/handover.py` (`carry_on`, `from_snapshot`, `took_over`, `still_alive`, `changed_since`); `parts/choosing.py`
+(`excluded`, `absent`, `chosen`, `last_run`, `plan`); `actions/` one file per command (`fixed`, `add`, `remove`,
+`pause`, `swap_core` in `swap.py`, `brief`, `setup`, `check_sanity` and `load_step` in `sanity.py`, `look`,
+`make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
+(`core.FOLDERS`), and the guard reads them all.
+
 State: 21 December 2026, branch `driver-frame`, 230 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
