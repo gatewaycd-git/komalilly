@@ -30,6 +30,7 @@ def copy():
     """The folder of a pretend copy, made anew."""
     root = Path(tempfile.mkdtemp(prefix='pretend-'))
     shutil.copy(HOME / 'run.py', root / 'run.py')
+    shutil.copy(HOME / 'BRIEF.md', root / 'BRIEF.md')
     shutil.copytree(HOME / 'driver', root / 'driver', ignore=shutil.ignore_patterns('__pycache__'))
     for name, there, becomes in CHANGES:
         path = root / name

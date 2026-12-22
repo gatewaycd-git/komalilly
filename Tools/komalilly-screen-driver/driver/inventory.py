@@ -110,6 +110,11 @@ class Devices:
         """What it is called here; its serial when it isn't in the file."""
         return next((name for name, it in self.part('devices').items() if any(same(s, serial) for s in map(str, several(it.get('serial'))))), serial)
 
+    def known(self, serial):
+        """Whether it is in the file. Not "its name is its serial": a device may be named so (21 Dec: --setup then wrote
+        it down a second time, under another name, and the file was out of order for every command after it)."""
+        return any(same(s, serial) for it in self.part('devices').values() for s in map(str, several(it.get('serial'))))
+
     def starter(self, name):
         """The command that starts it, when devices.yaml has one AND says "may be started: yes"; else None. Without
         the switch a device is only named as missing: nothing is ever started by mistake."""
@@ -172,7 +177,7 @@ def add_connected():
     """Writes down the devices that are connected and not in the file yet; makes the file when there is none. Gives
     their names."""
     devices = Devices()
-    new = [s for s in connected() if s == devices.name(s)]
+    new = [s for s in connected() if not devices.known(s)]
     text = devices.file.read_text(encoding='utf8') if devices.file.exists() else START
     names, entries = set(devices.part('devices')), []
     for serial in new:
@@ -195,7 +200,7 @@ def report(project):
     tests = sorted((project.folder / 'tests').glob('*.yaml'))
     lines = [f'DEVICES ({devices.file}' + ('' if devices.file.exists() else ', not there yet: run.py --setup makes it') + (f'; on top of it {own}' if own.exists() else '') + ')']
     known = [(name, next((s for s in devices.serials(name) if s in here), None)) for name in devices.part('devices')]
-    for name, serial in known + [(s, s) for s in here if devices.name(s) == s]:
+    for name, serial in known + [(s, s) for s in here if not devices.known(s)]:
         if not serial: lines.append(f'  {name}: not connected'); continue
         has = sorted(devices.all_of(serial, 'has'))
         out = {}
@@ -203,7 +208,7 @@ def report(project):
             why = devices.why_not(serial, path, project)
             if why: out.setdefault(why, []).append(path.stem)
         lines.append(f"  {name}: {len(tests) - sum(map(len, out.values()))} of {len(tests)} tests; has {', '.join(has) or 'nothing written down'}"
-                     + ('' if devices.name(serial) != serial else '; not in the file yet: run.py --setup'))
+                     + ('' if devices.known(serial) else '; not in the file yet: run.py --setup'))
         lines += [f"    not {', '.join(names)}: {why}" for why, names in out.items()]
     if not here: lines.append('  none is connected: see README.md, "A real device" or "Emulators"')
     wanted = sorted({x for path in tests for x in needs(path, project).needs})

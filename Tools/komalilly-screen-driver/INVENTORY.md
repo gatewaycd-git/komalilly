@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 206 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 211 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -18,10 +18,10 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | Flag | Kind | What it does | Self-test |
 | --- | --- | --- | --- |
 | `tests` (positional) | start | tests and lists, by name or file, or `all` | `test_pretend` |
-| `-p` / `--project` | all | the project folder, when there are several; else `SCREEN_DRIVER_PROJECT` | none yet |
+| `-p` / `--project` | all | the project folder, when there are several; else `SCREEN_DRIVER_PROJECT` | `test_setup` |
 | `-s` / `--set` | start | `NAME=value` for the tests, over theirs; a password-like name is refused for `--add` (it would be written down) | `test_flags` |
-| `--setup` | setup | writes the connected devices into `devices.yaml`, says what is there and what is missing | none yet |
-| `--new` | setup | makes a new project folder to start from | none yet |
+| `--setup` | setup | writes the connected devices into `devices.yaml`, says what is there and what is missing | `test_setup` |
+| `--new` | setup | makes a new project folder to start from | `test_setup` |
 | `--look` | look | prints what is on a device's screen, as a test can name it | on devices (section 14) |
 | `-d` / `--device` | all | `all`, names, groups or serials; `SERIAL=NAME` names one | `test_pretend` (names, `all`) |
 | `-x` / `--exclude-devices` | start, `--add`, `--remove`, `--look` | leaves devices out whatever `-d` or a list says; an unknown name stops everything | `test_flags` (refusal), `test_pretend` |
@@ -35,7 +35,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--resume` | tell | goes on after `--pause`, or with a run that was cut off (then as `--again`) | `test_instructions`, `test_flags` |
 | `--next` | with `--add` | added tests go before those still to come (today: not before a redo, see section 4) | `test_order` (with the known fault), `test_pretend` |
 | `--wait` | look | quiet until something new fails or is stuck, or the run ends; exit 1 when something needs a fix | `test_events` |
-| `--brief` | look | one page on how to work with it, made from what is there | none yet |
+| `--brief` | look | one page on how to work with it, made from what is there | `test_setup` |
 | `--why` | look | everything about what didn't pass: steps, screen, log | `test_pretend` |
 | `--install` | start, with `--fixed` | puts the newest app on each device first, with `install` from `devices.yaml`; needs `{serial}` in it | `test_order`, `test_instructions`, `test_flags` |
 | `--recheck` | start, with `--fixed` | what passes after a fix passes once more, or TIMES (at most 6) | `test_order`, `test_flags` |
@@ -57,7 +57,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--core-check` | hidden | in a snapshot: every part loads and is what its name says | `test_core` |
 | `--carry-on` | hidden | given by the launcher only: the run goes on in this core | `test_pretend` (a swap mid-run) |
 | `--carry-back` | hidden | with it: the new core failed, the old one goes on | `test_pretend` (a new core that fails to take over) |
-| `--app` | start | the app ID to test, over the project's | none yet |
+| `--app` | start | the app ID to test, over the project's | `test_setup` |
 | `--out` | all | the results folder instead of `out` | `test_flags`, `test_pretend` |
 
 **Rules between flags** (all in `main`), each refused in plain words: `--pause` with `--resume`; `--pause`/`--resume`
@@ -294,6 +294,7 @@ Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN 
 | 19 Dec | `--wait` per device and cause; the app put back on an emulator before telling | `cases.news`, `get_ready` | `test_events` (`--wait`), `test_ready` (putting back) |
 | 21 Dec | `--again` crashed on `only_failed` | `last_run` | `test_again` |
 | 21 Dec | A killed run counted as going on for 60 s more | `cases.gone`, `run` | `test_gone` |
+| 21 Dec | `--setup` wrote a device named after its own serial down a second time, and `devices.yaml` was out of order for every command after it; its report said such a device was "not in the file yet" | `inventory.known` | `test_setup` |
 
 ## 13. Every function of `run.py`
 
