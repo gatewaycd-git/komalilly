@@ -8,8 +8,8 @@ import unittest
 
 from driver.home import HOME
 
-CODE = [HOME / 'run.py', HOME / 'gather_flags.py', *(p for folder in ('driver', 'parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]
-OWN = [HOME / 'run.py', HOME / 'frame.py', HOME / 'gather_flags.py', *(p for folder in ('parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]    # what was run.py until 21 Dec
+CODE = [HOME / 'run.py', HOME / 'gather_flags.py', *(p for folder in ('driver', 'parts', 'running', 'actions') for p in sorted((HOME / folder).glob('*.py')))]
+OWN = [HOME / 'run.py', HOME / 'frame.py', HOME / 'gather_flags.py', *(p for folder in ('parts', 'running', 'actions') for p in sorted((HOME / folder).glob('*.py')))]    # what was run.py until 21 Dec
 
 
 def written():

@@ -740,7 +740,7 @@ DONE FAILED checks=43 failed=1 stuck=0 results=out/results.json
 
 The list is kept by the tool itself (`out/todo.json`). What doesn't pass goes on it, with the devices and what to do in
 a few words; it is ticked off once the check passes on all of those devices, in this run or a later one. What was ticked
-off leaves the list with the next run. What the driver can advise is in `driver/remedies.py`, one line each, and in the
+off leaves the list with the next run. What the driver can advise is in `running/remedies.py`, one line each, and in the
 project's `advice`.
 
 `[✗]` (red) failed, `[ ]` in orange is stuck, `[✓]` (green) passed. With a recheck there is a box for each time a check
@@ -837,7 +837,7 @@ handing one on. In the JSON `format` is 1; it goes up when something in it is re
 
 ## Changing the driver during a run
 
-A run takes the driver's own code (`run.py`, `frame.py`, `driver/`, `parts/` and `actions/`) as it is when it starts, and keeps it: it runs from a
+A run takes the driver's own code (`run.py`, `frame.py`, `driver/` and `parts/`) as it is when it starts, and keeps it: it runs from a
 snapshot in `out/core/`, and the files can be changed meanwhile without any device getting half of it. To give the
 run that is going on the code as it is now:
 
@@ -849,7 +849,10 @@ python run.py --core now    # each device stops where it is, does what its test 
 
 What passed is never done again; what a device was in the middle of is. Modules, `quirks.yaml` with `quirks/`, and
 `gather_flags.py` are not part of the snapshot: they are taken between tests by themselves (see [Modules](#modules)).
-A changed one that can't be used is said, and the version before stays in use. And `watch-out.py` always runs as it is.
+A changed one that can't be used is said, and the version before stays in use. The run's own packages, `running/`, are
+taken by themselves too, and at once: no device has to stop for it. The run copies the whole folder, checks it, and goes
+on with it between two of its decisions. One that can't be used, or that breaks in use, leaves the run with those it had,
+and the run says so. And `watch-out.py` always runs as it is.
 
 **On some devices first.** `python run.py --core -d phone` gives the new code to the phone only, from its next test on:
 
@@ -936,7 +939,8 @@ after that; it is given up, and the others go on.
 | --- | --- |
 | `run.py` | starts it all: `gather_flags.py` gathers the flags (command line, configs, tests), `association.yaml` says what they do |
 | `frame.py` | loads the parts in the version the run is to use (`out/versions.yaml`), and keeps every version given (`out/parts/`), so that going back is one line; starts the run and each device's process in the core it is to use, and keeps core swaps to one at a time. It is not in the core snapshot: a run copies it once as it starts (`out/frame/`) |
-| `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `device.py` is that process itself, getting the device ready; `tests.py` does one test's steps; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where; `trial.py` says what counts as trouble of code on trial. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
+| `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `device.py` is a device's process, getting the device ready; `tests.py` does one test's steps; `quirks.py` finds what a device needs besides; `association.py` follows `association.yaml`. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
+| `running/` | the run's own packages, not in the core snapshot: `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where; `trial.py` says what counts as trouble of code on trial; `remedies.py` keeps the to-do list; `history.py` knows how long each step mostly takes, and what came of each check before; `report.py` writes the reports |
 | `quirks.yaml`, `quirks/` | what one kind of device needs besides the core: small packages, chosen by a device's traits (its Android version, its maker, whether it is an emulator, and its screen: `width`, `height`, `dp`). The driver reads them from the device; nothing has to be written down for it, and a trait it doesn't say fits no quirk. The core asks with `d.quirk('hook', ...)`; a device with no package for that hook gets the core's own way. One that is changed during a run counts from each device's next test on; what can't be used leaves the version before. Each device's log says its traits and quirks at its start; `run.py --explain -d NAME` says them without a run |
 | `association.yaml` | what a command line does: which action packages each combination of flags calls, in order, and which combinations are refused. The only place where flags and actions meet. `run.py ... --explain` shows what a command line calls, without doing it |
 | `actions/` | the action packages, one file each, with `do(a)`: `fixed`, `add`, `remove`, `pause`, `swap` (`--core`), `brief`, `setup`, `sanity`, `build`, `reports`, `new-run` and the rest |
@@ -958,10 +962,8 @@ after that; it is given up, and the others go on.
 | `driver/ear.py` | follows the device's log during a test |
 | `driver/project.py`, `lists.py`, `valid.py` | read the project, the lists and the tests, and find what is wrong with them |
 | `driver/atlas.py`, `labels.py`, `sanity.py` | the map; the words the tests look for; `--map` and `--sanity` |
-| `driver/health.py`, `remedies.py`, `cases.py` | look after the devices; keep the to-do list; tell all about what didn't pass |
+| `driver/health.py`, `cases.py` | look after the devices; tell all about what didn't pass |
 | `driver/inventory.py` | reads `devices.yaml`: which devices there are, and which tests may run there |
-| `driver/history.py` | how long each step mostly takes, and what came of each check before |
-| `driver/report.py` | the reports |
 | `projects/` | one folder for each app |
 
 When the driver meets a screen it doesn't know, or a step changes nothing three times, it stops with a picture. It

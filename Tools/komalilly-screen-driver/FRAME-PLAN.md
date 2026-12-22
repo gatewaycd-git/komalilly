@@ -90,7 +90,10 @@ Before the new driver replaces the old one:
   quirks and gather-flags are read again before a test when they have changed (modules were already), and what can't
   be used leaves the version before (`quirks.renew`, `home.renewed`). Known limit: a device's process that starts
   anew while a package is broken has no version before to keep; it says so and goes on without that quirk.
-  step 6 with the frame out of the core is done too (22 December); left: the run's own packages out of the core.
+  step 6 with the frame out of the core is done too (22 December).
+- **Done 22 December: the run's own packages are out of the core**, in `running/`. They lean on each other, so they are taken as one set, not
+  each by itself as written above; each file's version is still written down. A run takes a changed set between two turns
+  (`frame.go`), without any device stopping. See INVENTORY, section 8.
 - **The yardstick (owner, 21 December):** what changes often is the modules, quirks, actions, flags and the
   association; the frame practically never changes while tests run, and the core very rarely. So everything outside
   the core can change in the middle of a run, with hundreds of tests going on (tests added, stopped, started, swapped),

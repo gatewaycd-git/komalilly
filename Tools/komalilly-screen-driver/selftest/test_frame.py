@@ -123,9 +123,9 @@ class Frame(unittest.TestCase):
         self.assertIn('can not be read', said.getvalue())
 
     def test_a_part_that_can_not_change_during_a_run_is_the_runs_own(self):
-        import parts.worker
+        import parts.quirks
         frame.start(self.out)
-        self.assertIs(frame.part('worker'), parts.worker)
+        self.assertIs(frame.part('quirks'), parts.quirks)
 
 
 def points(root): return [json.loads(x) for x in Path(root, 'out', 'points.jsonl').read_text(encoding='utf8').splitlines() if x.strip()]

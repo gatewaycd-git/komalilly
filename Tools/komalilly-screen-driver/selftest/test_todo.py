@@ -4,8 +4,8 @@ its boxes, and what a new run takes over from it. python -m unittest discover se
 import tempfile
 import unittest
 
-from driver import remedies
-from driver.remedies import ToDo
+from running import remedies
+from running.remedies import ToDo
 
 
 def check(result='FAIL', why='it did not', device='phone', serial='emulator-5554', test='reading', name='the page opens'):

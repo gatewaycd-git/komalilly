@@ -29,10 +29,18 @@ which version of each format it speaks, as SPEAKS = {'told': 1, ...} near its to
     tests     what the device part hands the tests part (run_test), and gets back
     device    what the run hands a device's process as it starts it (Worker.start), also one in a core on trial
     frame     what the parts ask of the frame itself
+    run       what a run holds while it goes on (running/runner.py Run, and its workers and lists)
 
 A version of a part that speaks another version of a format than the run's code is refused before it is loaded: it
 would misread what the others hand it. SPEAKS is read from the file, not run, so a part that can't even load is
-still said plainly. A part that says nothing speaks each format as it was on 21 December 2026: version 1."""
+still said plainly. A part that says nothing speaks each format as it was on 21 December 2026: version 1.
+
+The run's own packages (running/: who takes part, the order of the work, the instructions, the results and reports) are
+not in the core either. They lean on each other, so they come as one set: a run uses a copy of the whole folder,
+out/running/ID, named under "running" in versions.yaml. When the folder has changed, go() has a copy made and checked, and
+between two turns of the run (Run.turn in running/runner.py) its objects get the new code. All a run knows is in those
+objects, so nothing is lost. A set that can't be used, or that speaks other formats than the run, is refused, and one
+that breaks in use gives way to the one before."""
 import ast
 import hashlib
 import importlib
@@ -49,7 +57,7 @@ import yaml
 
 # nothing of the driver up here: a device's process is told only in device_process() which core it runs in
 
-SPEAKS = {'frame': 1}    # what a core may ask of this frame; checked with the core (driver/core.py check)
+SPEAKS = {'frame': 2}    # what a core may ask of this frame; checked with the core (driver/core.py check)
 COPY = 'frame'    # in out: the copy a run uses, ID/frame.py
 SWAP = 'core/swap.json'    # in out: the one core swap in flight (see begin_swap())
 UNTOLD = 180    # seconds a swap may be written down without the run having heard of it: then its command was cut off
@@ -111,7 +119,13 @@ def start(out, root=None):
 def write(out, versions, trials=None):
     from driver import disk
     disk.write(Path(out, VERSIONS), '# which version of each part this run uses: see frame.py. A version is kept in parts/PART/ID.py\n'
-               + yaml.safe_dump({'parts': dict(versions), **({'trials': dict(trials)} if trials else {})}, sort_keys=True))
+               + yaml.safe_dump({'parts': dict(versions), **({'running': set_in_use()} if set_in_use() else {}), **({'trials': dict(trials)} if trials else {})}, sort_keys=True))
+
+
+def set_in_use():
+    """The ID of the set of the run's own packages this program uses, '' when they are the driver's own folder's."""
+    place = os.environ.get('SCREEN_DRIVER_RUNNING')
+    return Path(place).name if place else ''
 
 
 def trials(out, those):
@@ -240,12 +254,142 @@ def device_process(name, core, start, shared, to_run, out):
         place = Path(out, 'core', core).resolve()
         was = os.environ.get('SCREEN_DRIVER_CORE', '')
         os.environ['SCREEN_DRIVER_CORE'] = core
-        for module in [m for m in sys.modules if m.split('.')[0] in ('driver', 'parts')]: del sys.modules[module]
+        for module in [m for m in sys.modules if m.split('.')[0] in ('driver', 'parts', 'running')]: del sys.modules[module]
         sys.path[:] = [str(place), *(p for p in sys.path if not was or Path(p or '.').resolve() != Path(out, 'core', was).resolve())]
         _trial = True
         if code_root() != place: raise ImportError(f'the driver was loaded from {code_root()}, not from the core on trial, {place}')
+        from driver import home
+        try: home.formats()    # the run may have taken other packages of its own since this core was tried
+        except (OSError, ValueError) as e: raise SystemExit(f"the core on trial does not fit the run's own packages: {e}") from None
     use(out)
     part('device').work(name, pickle.loads(start), shared, to_run)
+
+
+# --- the run's own packages: a new set of them in the middle of a run
+
+_looked = None    # the driver's running/ as it was looked at last, and as it was dealt with
+_dealt = None
+
+
+def go(run):
+    """Turns the run until it ends; its result code. Between two turns it takes the run's own packages as they are now,
+    when they have changed. Should those break in use, the ones before go on, once more from the turn that broke."""
+    before = None    # what to put back: (modules, environment, the set's folder)
+    looked_at()    # as it is now is what the launcher took, or refused, a moment ago
+    while True:
+        try: code = run.turn()
+        except Exception as e:
+            if before is None: raise    # nothing to go back to: it ends as it does for any mistake of the driver's
+            was, now = set_in_use(), before
+            before = None
+            put_back(run, *now)
+            told(run, f"the run's own packages {was} broke in use ({type(e).__name__}: {e}): the run goes on with those before, {set_in_use()}")
+            continue
+        if code is not None: return code
+        before = renew(run) or before
+
+
+def looked_at():
+    """Takes running/ as it is now for dealt with, if it is what this program uses."""
+    global _looked, _dealt
+    from driver import home
+    _looked = signature()
+    try: _dealt = _looked if home.running_id(home.running_files(home.HOME / home.RUNNING)) == home.running_versions()['set'] else None
+    except OSError: _dealt = None
+
+
+def signature():
+    """What tells the driver's running/ from any other state of it, at a glance."""
+    from driver.home import HOME, RUNNING
+    try: return tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in sorted((HOME / RUNNING).glob('*.py')))
+    except OSError: return None    # being saved just now: at the next turn
+
+
+def renew(run):
+    """Gives the run its own packages as they are now, if they have changed: what to put back should they break, or
+    None. It waits until they were the same at two turns, so that a file being saved is not taken half."""
+    global _looked, _dealt
+    now, last = signature(), _looked
+    _looked = now
+    if now is None or now == _dealt or now != last: return None
+    from driver import core, home
+    _dealt = now
+    try:
+        speaks = home.formats()
+        place = core.running_snapshot(run.out, patience=30)
+        if place.name == home.running_versions()['set']: return None    # saved, but the same; or changed back
+        wrong = differs(home.formats(place), speaks)
+        if wrong: raise core.CoreError(f"the run's own packages (running/) as they are now speak other formats than the run ({wrong}, theirs against the run's): the next run takes them")
+    except (core.CoreError, OSError, ValueError) as e:
+        told(run, f'{e}. The run goes on with those it has, {set_in_use()}')
+        return None
+    before = take(run, place)
+    if before is None: return None
+    print(f"the run's own packages were changed: set {place.name} from now on", flush=True)
+    told(run, '')
+    return before
+
+
+def take(run, place):
+    """Gives the run's objects the code in place; what was there before. None, and all as before, when that fails."""
+    from driver import home
+    was = os.environ.get(home.PLACE)
+    before = home.use_running(place), was
+    os.environ[home.PLACE] = str(place)    # for each program it starts from now on, too
+    try:
+        new = {type(x): getattr(importlib.import_module(type(x).__module__), type(x).__name__) for x in run.made_of()}
+        for x in run.made_of(): x.__class__ = new.get(type(x), type(x))
+        write(run.out, named(), trials_named(run.out))
+    except Exception as e:
+        put_back(run, *before)
+        told(run, f"the run's own packages {place.name} could not be taken ({type(e).__name__}: {e}). The run goes on with those it has, {set_in_use()}")
+        return None
+    return before
+
+
+def put_back(run, modules, place):
+    """The code the run had before is its code again."""
+    from driver import home
+    home.put_running(modules)
+    if place is None: os.environ.pop(home.PLACE, None)
+    else: os.environ[home.PLACE] = place
+    for x in run.made_of():
+        old = modules.get(type(x).__module__)
+        if old is not None: x.__class__ = getattr(old, type(x).__name__)
+    try: write(run.out, named(), trials_named(run.out))
+    except OSError as e: print(f'({VERSIONS} could not be written: {e}; the run goes on)', flush=True)
+
+
+def told(run, why):
+    """Writes down which set the run uses from now on, or why it kept the one it had."""
+    from driver import home
+    if why: print(why, flush=True)
+    run.tell({'event': 'running', 'at': time.strftime('%H:%M:%S'), 'why': why, **home.running_versions()})
+
+
+def trials_named(out):
+    """{device: core} as versions.yaml says now."""
+    try: return (yaml.safe_load(Path(out, VERSIONS).read_text(encoding='utf8')) or {}).get('trials') or {}
+    except (OSError, yaml.YAMLError, AttributeError): return {}
+
+
+def set_for(out, core_id, *others):
+    """The folder of the set a run is to go on with in that core: the driver's as it is now, or the first of the others
+    (folders, or IDs of sets in out) when that one can't be used there."""
+    from driver import cases, core, home
+    place = core.folder(out, core_id)
+    try:
+        now = core.running_snapshot(out, root=place)
+        speaks = (cases.points(out) or [{}])[0].get('speaks') or {}    # what the run wrote down so far, and is told
+        its = home.formats(now)
+        wrong = differs({k: v for k, v in its.items() if k in ('told', 'points')}, {k: v for k, v in speaks.items() if k in ('told', 'points')})
+        if wrong: raise core.CoreError(f"the run's own packages (running/) as they are now speak other formats than the run ({wrong}, theirs against the run's)")
+        return now
+    except (core.CoreError, OSError, ValueError) as e:
+        there = next((p for p in (Path(out, home.RUNNING, x) if isinstance(x, str) else x for x in others if x) if core.is_whole(p, p.name)), None)
+        if there is None: raise
+        print(f'{e}. The run goes on with those it has, {there.name}', flush=True)
+        return there.resolve()
 
 
 # --- one core swap at a time (FRAME-PLAN.md section 7)
@@ -304,13 +448,15 @@ def launch(a):
     from driver import cases, core, disk
     from driver.home import HOME
     mine = copy_for(a.out)
-    try: now = core.snapshot(a.out, frame_in=mine)
+    try:
+        now = core.snapshot(a.out, frame_in=mine)
+        sets = {now: core.running_snapshot(a.out, root=core.folder(a.out, now))}    # core: the run's own packages it started with
     except core.CoreError as e: raise SystemExit(f'nothing was run: {e}') from None
-    core.tidy(a.out, {now})
+    core.tidy(a.out, {now, sets[now].name})
     argv, back = sys.argv[1:], None    # back: the core to go back to when the one starting now can't take over
     while True:
         env = {**os.environ, 'SCREEN_DRIVER_HOME': str(HOME), 'SCREEN_DRIVER_CORE': now, 'SCREEN_DRIVER_LAUNCHER': str(os.getpid()),
-               'SCREEN_DRIVER_FRAME': str(mine),
+               'SCREEN_DRIVER_FRAME': str(mine), 'SCREEN_DRIVER_RUNNING': str(sets[now]),
                'SCREEN_DRIVER_BUILT': '1'}    # built already, if it had to be: not once more in there
         told_before = len(cases.points(a.out) or [])
         program = subprocess.Popen([sys.executable, str(core.folder(a.out, now) / 'run.py'), *argv], env=env)
@@ -350,6 +496,10 @@ def launch(a):
             disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': then, 'back_to': now,
                                                            'why': 'the new core is not there whole'}, locked=False)
             then = now
+        try: named_set = (yaml.safe_load(Path(a.out, VERSIONS).read_text(encoding='utf8')) or {}).get('running')
+        except (OSError, yaml.YAMLError, AttributeError): named_set = None
+        # should the new core not take over, the run goes back to the core it had with the packages that one started with
+        sets[then] = set_for(a.out, then, named_set, sets[now])
         back, now, argv = now, then, ['--carry-on', *sys.argv[1:]]
 
 

@@ -16,7 +16,8 @@ import webbrowser
 from pathlib import Path
 
 sys.dont_write_bytecode = True    # not even Python's own copies of what it imports, beside the driver's files
-from driver import beholder, party, remedies    # noqa: E402
+from driver import beholder, party    # noqa: E402
+from running import remedies    # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OFF = '\033[0m'
@@ -262,6 +263,9 @@ class Run:
             for t in line.get('again') or []: self.ends.pop((t, line['device']), None)    # done again in the others' core
             self.say(line, 'WARN' if line['how'] == 'fell back' else 'NOTE', f"trial core {line['core']} {line['how']}",
                      '; '.join(x for x in (f"after {line['why']}" if line.get('why') else '', f"done again: {', '.join(line['again'])}" if line.get('again') else '') if x), about='driver')
+        elif line.get('event') == 'running':    # the run's own packages were changed (running/): taken, or why not
+            if line['why']: self.say(line, 'WARN', "the run's own packages were not taken", line['why'], about='running')
+            else: self.say(line, 'NOTE', "the run's own packages were changed", f"set {line['set']} from now on", about='running')
         elif line.get('event') == 'swap settled': self.say(line, 'NOTE', 'the core swap has settled', line['why'], about='driver')
         elif line.get('event') == 'core refused':    # run.py --core tried it and it could not run: the run never had it
             self.trouble = 'new driver code refused'

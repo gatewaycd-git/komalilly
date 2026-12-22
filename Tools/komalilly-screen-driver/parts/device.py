@@ -18,9 +18,9 @@ from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.home import CORE, renewed
 from driver.valid import mistakes, needs
 from parts import quirks
-from parts.told import fixes_in, put_off
+from running.told import fixes_in, put_off
 
-SPEAKS = {'points': 1, 'tests': 1, 'device': 1}    # frame.py: what it writes for the run, and how it calls the tests part
+SPEAKS = {'points': 1, 'tests': 1, 'device': 1, 'frame': 2}    # frame.py: what it writes for the run, how it calls the tests part, and the frame
 
 
 

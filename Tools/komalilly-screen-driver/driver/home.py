@@ -10,10 +10,75 @@ from pathlib import Path
 HOME = Path(os.environ.get('SCREEN_DRIVER_HOME') or Path(__file__).resolve().parent.parent)
 CORE = os.environ.get('SCREEN_DRIVER_CORE', '')    # the snapshot this runs from; '' when from the folder itself
 # where a run gets its code: see core.py
+RUNNING = 'running'    # the run's own packages, in the driver's folder; a run uses a copy of them (frame.py)
+PLACE = 'SCREEN_DRIVER_RUNNING'    # in the environment: the copy that a run, and each program of it, uses
 
 
 _versions = {}    # {name: what tells the version of an outside package that is used from any other}
 _refused = {}    # {name: the version that was refused last, so that it is said once}
+
+
+def running_place():
+    """The folder the run's own packages are taken from: the copy of the run this program belongs to, or the driver's."""
+    return Path(os.environ.get(PLACE) or HOME / RUNNING)
+
+
+def use_running(place=None):
+    """From now on "from running import X" gives what lies in place (the one running_place() says, without it), loaded
+    anew. What is loaded already of the same folder stays. Gives the modules that were there before, for put_running()."""
+    place = Path(place or running_place()).resolve()
+    before = {name: module for name, module in sys.modules.items() if name.split('.')[0] == RUNNING}
+    if [str(Path(p).resolve()) for p in getattr(before.get(RUNNING), '__path__', [])] == [str(place)]: return before
+    put_running({})
+    package = types.ModuleType(RUNNING)
+    package.__path__, package.__file__ = [str(place)], str(place / '__init__.py')
+    sys.modules[RUNNING] = package
+    return before
+
+
+def put_running(modules):
+    """These are the run's own packages again, as they were loaded."""
+    for name in [n for n in sys.modules if n.split('.')[0] == RUNNING]: del sys.modules[name]
+    sys.modules.update(modules)
+
+
+def running_versions():
+    """The set of the run's own packages in use: {'set': its ID, 'files': {name: version}}."""
+    content = running_files()
+    return {'set': running_id(content), 'files': {name.removesuffix('.py'): _id(raw) for name, raw in content.items() if name != '__init__.py'}}
+
+
+def running_files(place=None): return {p.name: p.read_bytes() for p in sorted(Path(place or running_place()).glob('*.py'))}
+
+
+def running_id(content): return _id(b''.join(name.encode() + b'\0' + hashlib.sha256(content[name]).digest() for name in sorted(content)))
+
+
+def formats(place=None):
+    """{format: version} the core and the run's own packages (in place, or in use) speak; raises ValueError, in words,
+    when they don't agree among themselves."""
+    import frame
+    found = frame.formats()
+    by = {kind: 'the core' for kind in found}
+    for name, raw in running_files(place).items():
+        try: its = frame.speaks(raw)
+        except SyntaxError as e: raise ValueError(f'{RUNNING}/{name}, line {e.lineno}: {e.msg}') from None
+        for kind, v in its.items():
+            if found.setdefault(kind, v) != v: raise ValueError(f'{RUNNING}/{name} speaks {kind} {v}, {by[kind]} speaks {kind} {found[kind]}')
+            by.setdefault(kind, f'{RUNNING}/{name}')
+    if len(by) == len(frame.formats()): raise ValueError(f"there are none of the run's own packages in {place or running_place()}")
+    return found
+
+
+def running_check():
+    """In a program of its own (core.running_snapshot, core.check): every one of the run's own packages loads and fits
+    the core. Ends that program, in words, when one doesn't."""
+    import importlib
+    try: formats()
+    except (OSError, ValueError) as e: raise SystemExit(str(e)) from None
+    for name in running_files():
+        if name != '__init__.py': importlib.import_module(f"{RUNNING}.{name.removesuffix('.py')}")
+    if not os.environ.get('SCREEN_DRIVER_CORE'): print('running in order')
 
 
 def outside(name):
@@ -76,3 +141,6 @@ def _load(name, path):
         raise SystemExit(f'{path} can not be used: {type(e).__name__}: {e}') from None
     _versions[name] = _id(source)
     return found
+
+
+use_running()    # so that whoever takes something of the driver finds "running" where this run has it

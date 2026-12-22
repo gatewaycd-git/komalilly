@@ -3,7 +3,7 @@
 import yaml
 
 from driver import cases, project, sanity
-from parts.choosing import chosen, excluded
+from running.choosing import chosen, excluded
 
 
 def check_sanity(a):

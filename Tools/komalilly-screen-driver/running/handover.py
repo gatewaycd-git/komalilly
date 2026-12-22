@@ -6,10 +6,10 @@ from pathlib import Path
 from driver import cases, disk, modules
 from driver.home import CORE
 from driver.lists import Job
-from driver.remedies import ToDo
-from parts.runner import MANIFEST, run, take_fix
-from parts.told import jobs_of
-from parts.worker import Worker
+from running.remedies import ToDo
+from running.runner import MANIFEST, run, take_fix
+from running.told import jobs_of
+from running.worker import Worker
 
 
 def carry_on(a):

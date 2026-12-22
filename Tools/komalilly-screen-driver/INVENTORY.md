@@ -10,15 +10,15 @@ here, so nothing new can slip past this list.
 every function's syntax tree before and after; the one change is `brief` reading `HOME`, which `HERE` was the same
 as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `actions/prepare.py` (`its_folder`); `parts/tests.py`
 (`Test`, `run_test`, `steps_of`, `longest_wait`, `STEP`); `parts/device.py` (`work`, `get_ready`, `install`,
-`asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `parts/worker.py`
-(`Worker`, `QUIET`); `parts/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`,
-`MANIFEST`); `parts/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
-`parts/handover.py` (`carry_on`, `from_snapshot`, `took_over`, `still_alive`, `changed_since`); `parts/choosing.py`
+`asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `running/worker.py`
+(`Worker`, `QUIET`); `running/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`,
+`MANIFEST`); `running/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
+`running/handover.py` (`carry_on`, `from_snapshot`, `took_over`, `still_alive`, `changed_since`); `running/choosing.py`
 (`excluded`, `absent`, `chosen`, `last_run`, `plan`); `actions/` one file per command (`fixed`, `add`, `remove`,
 `pause`, `swap_core` in `swap.py`, `brief`, `setup`, `check_sanity` and `load_step` in `sanity.py`, `look` (in
-`parts/choosing.py` since step 3: only `--look` of a new run uses it),
-`make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
-(`core.FOLDERS`), and the guard reads them all.
+`running/choosing.py` since step 3: only `--look` of a new run uses it),
+`make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` too
+(`core.FOLDERS`); `actions/` and, since 22 December, `running/` are outside it. The guard reads them all.
 
 State: 21 December 2026, branch `driver-frame`, 294 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
@@ -305,7 +305,7 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
   every program of it uses that copy (`SCREEN_DRIVER_FRAME`); a core that asks for another frame is refused. It starts
   each device's process (`start_device`, `device_process`), in the run's core or in the one that device tries.
 - **The staged swap (step 6, 22 December):** `--core -d DEVICE` puts the new core on those devices only, from their next
-  test (`Worker.try_core`); the run and the others keep theirs, and the run's core judges (`parts/trial.py`: `trouble`,
+  test (`Worker.try_core`); the run and the others keep theirs, and the run's core judges (`running/trial.py`: `trouble`,
   `said`; `in_the_driver` says whose error it was). A FAIL never counts. A device that ends the run on trial is counted
   apart and the run isn't whole (`on-trial=` in the last line). `--core` gives it to all, `--core back` takes it back
   (`go_back`), `--fallback-after N` does that by itself; what was done on the trial core is then done again
@@ -329,6 +329,24 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
   `begins` says the part versions it was done with (`in_use`), and `manifest.json` has each device's changes of part
   as of modules. Self-test: `test_frame` (by itself, and on pretend devices a tests part and a device part changed
   in the middle of a run, and a broken one refused while the run goes on).
+
+**The run's own packages (22 December; `running/`, self-test `test_running`).** Runner, worker, told, choosing, handover,
+trial, report, remedies and history are in no core: the core is what talks to the devices.
+
+- A run uses a copy of the whole folder, `out/running/<set>` (`core.running_snapshot`: whole or not at all, loaded in a program of
+  its own first), and so does every program it starts (`SCREEN_DRIVER_RUNNING`, `home.use_running`). `versions.yaml` names the set (`set_in_use`,
+  `trials_named`), `started`, `carried on` and `manifest.json` say each file's version.
+- All a run knows is in the object `Run` (`begin`, `turn`, `end`, `made_of`), its `Worker`s, its `ToDo` and its `History`. `frame.go` turns
+  it, and looks between two turns whether `running/` changed (`looked_at`, `signature`, `renew`): then `take` gives those objects the new
+  code. No device stops, nothing is done again. Event: `running`, with the set, and `why` when a new one was not taken.
+- Not taken, with the run going on as it is: one that doesn't load, or speaks other formats than the run (`home.formats`: `told`, `points`, `run`).
+  One that breaks in use gives way to the one before (`put_back`), and an instruction it broke at is taken once more (`Run.taking`).
+- A new core takes the set as it is then, or the run's when that can't be used there (`set_for`); a run that goes back to its core
+  goes back to the set that core started with.
+- A command while `running/` can't be used says so and does nothing.
+- Known limit: a device's process keeps the set it was started with until it starts again; it only reads `fixes_in`, `put_off` and `usual`.
+- Their functions besides those named elsewhere: remedies: `remedy`, `read`, `waits`, `through`, `state`, `boxes`, `words`, `line`; history: `rows`, `mark_of`,
+  `usual`, `slower`, `app_of`, `guess`; report: `Clock`, `result_of`, `made_of`, `write`, `lasted`, `picture`, `kept_text`, `page`.
 
 ## 9. Modules
 

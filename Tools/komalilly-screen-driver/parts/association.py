@@ -158,6 +158,9 @@ def defaults_of(parser):
 
 def run(a, parser, path=FILE, actions=None):
     """Does what association.yaml says for this command line. Nothing at all when the file is not in order."""
+    from driver import home
+    try: getattr(a, 'core_check', False) or home.formats()    # the run's own packages (running/): nothing works without them, so said before anything is done. A core says it itself (core.check)
+    except (OSError, ValueError, SyntaxError) as e: raise SystemExit(f"nothing was done: the run's own packages can not be used: {e}") from None
     defaults = defaults_of(parser)
     it = Association(path, flags=defaults, actions=actions)
     if it.wrong: raise SystemExit('nothing was done: the association of flags and actions is not in order:\n' + '\n'.join(it.wrong))

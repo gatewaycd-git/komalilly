@@ -4,8 +4,8 @@ import frame
 from actions.reports import write_reports
 from driver import core
 from driver.home import CORE
-from parts.choosing import plan
-from parts.runner import run
+from running.choosing import plan
+from running.runner import run
 
 
 def do(a):

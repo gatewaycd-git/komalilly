@@ -1,7 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """run.py --pause and --resume."""
 from driver import cases
-from parts.told import tell_run
+from running.told import tell_run
 
 
 def pause(a, on):

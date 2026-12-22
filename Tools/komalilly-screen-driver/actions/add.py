@@ -7,8 +7,8 @@ from driver import cases, inventory, project
 from driver.cases import SECRET
 from driver.lists import Lists
 from driver.valid import mistakes
-from parts.choosing import absent, chosen, excluded
-from parts.told import tell_run
+from running.choosing import absent, chosen, excluded
+from running.told import tell_run
 
 
 def add(a, asked):

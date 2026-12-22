@@ -6,7 +6,9 @@ import re
 import time
 from pathlib import Path
 
-from driver import disk, history, remedies
+from driver import disk
+
+# running/ (the run's own packages) is only taken where it is used: it can change during a run
 
 SECRET = re.compile('PASSWORD|SECRET|TOKEN|KEY', re.I)    # values that are never written down
 CUT_OFF = 60    # seconds without a sign from the run: run.py gives one every other second
@@ -120,6 +122,7 @@ def beside(picture): return Path(str(picture) + '.txt')
 
 def case(out, test, check):
     """One check that didn't pass, with everything, as text."""
+    from running import history, remedies
     told = points(out) or []
     of_test = [p for p in told if p.get('test') == test]
     last = {p['device']: p for p in of_test if p.get('check') == check}
@@ -149,6 +152,7 @@ def case(out, test, check):
 
 def why(out, names):
     """The cases still open, of all tests or of those named."""
+    from running import remedies
     items = [x for x in remedies.read(out) if x['open'] and (not names or x['test'] in names or x['test'].split(' (')[0] in names)]
     return '\n\n'.join(case(out, x['test'], x['check']) for x in items) or 'nothing is open'
 
@@ -168,6 +172,7 @@ def news(told, known):
             for test in p['tests']: fixes[test] = fixes.get(test, 0) + 1
         elif event == 'again': found[f"{run} {p['device']} again {p['at']}"] = p
         elif event == 'left' and p['why']: found[f"{run} {p['device']} left {p['at']}"] = p
+        elif event == 'running' and p['why']: found[f"{run} running {p['at']}"] = p
         elif event == 'module': found[f"{run} {p['device']} module {p['at']}"] = p
         elif event == 'trial' and p['trouble']: found[f"{run} {p['device']} trial {p['core']} {p['trouble']} {p['at']}"] = p
         elif event == 'trial over': found[f"{run} {p['device']} trial over {p['at']}"] = p
@@ -208,6 +213,7 @@ def wait(out, for_start=600):
         elif event == 'trial over':
             print(f"{p['device']}: trial core {p['core']} {p['how']} at {p['at']}" + (f", after {p['why']}" if p['why'] else '')
                   + (f"; done again: {', '.join(p['again'])}" if p['again'] else '') + '\n'); trouble |= p['how'] == 'fell back'
+        elif event == 'running': print(f"at {p['at']}: {p['why']}\n"); trouble = True
         elif event == 'module': print(f"{p['device']}: {p['why']}\n"); trouble = True
         elif event == 'left': print(f"{p['device']} left the run at {p['at']}, the others go on: {p['why']}\nit comes back with --fixed, once it is well\n"); trouble = True
         else:
@@ -217,6 +223,7 @@ def wait(out, for_start=600):
                 cases.add((p['test'], p['check']))
                 print(case(out, p['test'], p['check']) + '\n')
     if end is None: return 1 if trouble else 0
+    from running import remedies
     left = [remedies.line(x) for x in remedies.read(out)]
     absent = ', '.join((points(out) or [{}])[0].get('absent', []))
     print('\n'.join([*left, f'the run is over: {end}' + (f'; not connected, so not tested: {absent}' if absent else '')]))

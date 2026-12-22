@@ -11,7 +11,7 @@ from driver import inventory, project
 from driver.home import CORE
 from driver.lists import Job
 
-SPEAKS = {'device': 1}    # frame.py: what start() hands a device's process, which can be in a core on trial
+SPEAKS = {'device': 1, 'run': 1}    # frame.py: what start() hands a device's process, which can be in a core on trial; what a Worker holds
 
 
 QUIET = 240    # seconds without a sign from a device's process before it counts as hanging; no step is that quiet
@@ -35,7 +35,7 @@ class Worker:
         self.told_owed = {}
         self.read = 0    # how many messages for the run it knows of
         self.paused = False    # it ends the test it is in, and waits for --resume
-        # a core on trial on this device (run.py --core -d; parts/trial.py)
+        # a core on trial on this device (run.py --core -d; running/trial.py)
         self.core = ''    # its ID, from when it was asked for; '' when the device is in the run's own
         self.fallback = 0    # after trouble in so many tests it goes back by itself; 0: never
         self.ran = self.on = ''    # the core its process was started in; the core that began the test it was in last

@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from parts import handover
-from parts.choosing import last_run
+from running import handover
+from running.choosing import last_run
 
 
 def told(out, options):

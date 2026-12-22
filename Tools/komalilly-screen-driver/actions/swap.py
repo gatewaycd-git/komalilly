@@ -5,8 +5,8 @@ import time
 from pathlib import Path
 
 import frame
-from driver import cases, core, disk
-from parts.told import tell_run
+from driver import cases, core, disk, home
+from running.told import tell_run
 
 SPEAKS = {'actions': 1}
 
@@ -35,14 +35,18 @@ def devices_of(points, named):
 def snapshot_now(a, points):
     """The core as the driver's files are now; the run goes on as it is when that can't be one."""
     # what a device's process is handed is only between a run and a core on trial in it: a whole run hands it to itself
-    mine = lambda formats: {k: v for k, v in formats.items() if k != 'frame' and (a.device or k != 'device')}
-    try: wrong = frame.differs(mine(points[0].get('speaks') or {}), mine(frame.formats()))
+    mine = lambda formats: {k: v for k, v in formats.items() if k not in ('frame', 'run') and (a.device or k != 'device')}
+    try: wrong = frame.differs(mine(points[0].get('speaks') or {}), mine(home.formats()))
     except (OSError, SyntaxError, ValueError) as e: wrong = f'its formats can not be read: {e}'
     if wrong:    # the new core would misread what the run wrote down so far, or what is told to it
         raise SystemExit(f'the run goes on as it is: the driver as it is now speaks other formats than the run ({wrong}, the run\'s against '
                          "now's). The next run takes it by itself")
     its_frame = Path(a.out, frame.COPY, points[0].get('frame') or '-')    # the copy of the frame the run uses
-    try: return core.snapshot(a.out, frame_in=its_frame.resolve() if its_frame.exists() else None)
+    running = None
+    if a.device:    # on trial it works with the run's own packages as the run has them; a whole run takes those of now
+        its = next((p['running']['set'] if p.get('event') != 'running' else p['set'] for p in reversed(points) if p.get('running') or p.get('event') == 'running'), '-')
+        running = Path(a.out, home.RUNNING, its).resolve()
+    try: return core.snapshot(a.out, frame_in=its_frame.resolve() if its_frame.exists() else None, running=running if running and running.exists() else None)
     except core.CoreError as e:
         # for the run's record, so that watch-out.py and others can say so. Not in fixed.jsonl: every device leaves its
         # test when something comes in there

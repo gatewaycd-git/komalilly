@@ -9,7 +9,7 @@ from pathlib import Path
 
 from driver import health, modules
 from driver.droid import Halted, Stuck
-from driver.history import usual
+from running.history import usual
 from driver.home import HOME
 from driver.valid import WORDS, load
 
@@ -127,7 +127,7 @@ def steps_of(job, device, given, trouble):
         except (Exception, SystemExit) as e:    # also what a module's step does wrong
             traceback.print_exc(file=sys.stdout)
             why, picture = f'{type(e).__name__}: {e}', None
-            if in_the_driver(e): result['driver_error'] = why    # for a core on trial (parts/trial.py)
+            if in_the_driver(e): result['driver_error'] = why    # for a core on trial (running/trial.py)
         with device.unstoppable():
             # a crash is why it got no further, then, and that is the app's
             if not device.crashes(): device.add('could get on with the test', 'STUCK', why, picture)

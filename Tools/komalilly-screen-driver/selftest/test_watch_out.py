@@ -27,6 +27,8 @@ def a_run(out):
         {'at': '10:00:02', 'device': 'phone', 'serial': 'emulator-5554', 'android': '17', 'screen': '1080 x 2400', 'app': '', 'test': 't', 'fix': 0,
          'step': 1, 'check': 'it opens', 'result': 'FAIL', 'why': 'it did not', 'picture': str(Path(out, 'phone', 't-01.png'))},
         {'event': 'core refused', 'at': '10:00:03', 'why': 'the driver as it is now can not run: SyntaxError', 'core': 'aaaaaaaaaaaa'},
+        {'event': 'running', 'at': '10:00:03', 'why': '', 'set': 'bbbbbbbbbbbb', 'files': {}},
+        {'event': 'running', 'at': '10:00:04', 'why': 'running/told.py, line 3: invalid syntax', 'set': 'bbbbbbbbbbbb', 'files': {}},
         {'event': 'moved', 'at': '10:00:04', 'device': 'phone', 'serial': '10.0.0.2:4000', 'was': '10.0.0.2:3999'},
         {'event': 'a kind not known yet', 'at': '10:00:05', 'device': 'phone'},
         {'event': 'ends', 'at': '10:00:06', 'device': 'phone', 'test': 't', 'result': 'did not pass', 'whole': {}},
@@ -52,6 +54,8 @@ class WatchOut(unittest.TestCase):
                                   capture_output=True, text=True, encoding='utf8', errors='replace', timeout=60, cwd=str(out))
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             self.assertIn('new driver code refused', done.stdout)
+            self.assertIn('set bbbbbbbbbbbb from now on', done.stdout)
+            self.assertIn('running/told.py, line 3', done.stdout)
             self.assertIn('found again under another name', done.stdout)
             self.assertNotIn('a kind not known yet', done.stdout, 'an unknown line is no check')
             self.assertEqual(state(out), before, 'the run it showed was changed')

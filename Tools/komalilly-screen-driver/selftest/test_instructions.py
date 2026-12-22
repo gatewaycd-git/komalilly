@@ -12,9 +12,9 @@ from unittest import mock
 
 from driver import inventory, project
 from driver.lists import Job
-from parts.runner import take_fix
-from parts.told import fixes_in, tell_run
-from parts.worker import Worker
+from running.runner import take_fix
+from running.told import fixes_in, tell_run
+from running.worker import Worker
 
 
 def worker(name, *tests, serial=None):

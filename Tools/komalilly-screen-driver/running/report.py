@@ -85,7 +85,7 @@ def made_of(out, name):
             for d in devices.values(): d.pop('trial', None)
         elif event == 'done': result = p['result']
     tests = {name: test for name, test in tests.items() if test['devices']}
-    # a device that ended on a trial core is shown, and not counted: see parts/runner.py finish()
+    # a device that ended on a trial core is shown, and not counted: see running/runner.py finish()
     each = [on_device for test in tests.values() for d, on_device in test['devices'].items() if not devices.get(d, {}).get('trial')]
     checks = [c['result'] for on_device in each for c in on_device['checks']]
     count = lambda what: sum(x['result'] == what for x in each)

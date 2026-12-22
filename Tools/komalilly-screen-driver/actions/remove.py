@@ -2,8 +2,8 @@
 """run.py --remove: takes tests out of the run that is going on."""
 from driver import cases, project
 from driver.lists import Lists
-from parts.choosing import excluded
-from parts.told import tell_run
+from running.choosing import excluded
+from running.told import tell_run
 
 
 def remove(a):

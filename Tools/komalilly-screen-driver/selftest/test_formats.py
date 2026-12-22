@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 
 import frame
+from driver import home
 from driver.home import HOME
 from selftest.pretend import setup
 from selftest.test_frame import fresh
@@ -27,7 +28,8 @@ def root_with(**parts):
 
 class Formats(unittest.TestCase):
     def test_the_driver_s_own_parts_agree(self):
-        self.assertEqual(frame.formats(), {'actions': 1, 'device': 1, 'flags': 1, 'frame': 1, 'points': 1, 'tests': 1, 'told': 1})
+        self.assertEqual(frame.formats(), {'actions': 1, 'device': 1, 'flags': 1, 'frame': 2, 'points': 1, 'tests': 1})
+        self.assertEqual(home.formats(), {**frame.formats(), 'run': 1, 'told': 1}, "with the run's own packages")
 
     def test_speaks_is_read_without_running_the_part(self):
         root = root_with(a="raise SystemExit('ran')\nSPEAKS = {'told': 2}\n")
@@ -76,7 +78,7 @@ class Runs(unittest.TestCase):
     def test_a_line_in_another_format_is_not_taken_and_the_run_goes_on(self):
         run = self.run_py('slow', '-d', 'slow', wait=False)    # 12 seconds
         told = until(self.root, lambda told: events(told, 'begins'))
-        self.assertEqual(told[0]['speaks'], {'actions': 1, 'device': 1, 'flags': 1, 'frame': 1, 'points': 1, 'tests': 1, 'told': 1})
+        self.assertEqual(told[0]['speaks'], {'actions': 1, 'device': 1, 'flags': 1, 'frame': 2, 'points': 1, 'run': 1, 'tests': 1, 'told': 1})
         line = {'format': 2, 'tests': ['slow'], 'install': False, 'recheck': None, 'only_failed': False, 'add': [], 'next': False, 'devices': []}
         with open(self.root / 'out' / 'fixed.jsonl', 'a', encoding='utf8') as f: f.write(json.dumps(line) + '\n')
         until(self.root, lambda told: events(told, 'not taken'))
@@ -90,7 +92,7 @@ class Runs(unittest.TestCase):
         run = self.run_py('slow', 'flaky', '-d', 'slow', wait=False)
         until(self.root, lambda told: events(told, 'begins'))
         for name in ('told', 'runner'):    # the driver's folder now writes its instructions in format 2
-            path = self.root / 'parts' / f'{name}.py'
+            path = self.root / 'running' / f'{name}.py'
             text = path.read_text(encoding='utf8')
             self.assertEqual(text.count("SPEAKS = {'told': 1"), 1, f'SPEAKS is not where this test changes it in {name}')
             path.write_text(text.replace("SPEAKS = {'told': 1", "SPEAKS = {'told': 2"), encoding='utf8')

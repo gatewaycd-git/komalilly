@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from driver.home import HOME
+from driver.home import HOME, running_place
 
 PLACE = 'quirks.yaml'
 FOLDER = 'quirks'
@@ -45,7 +45,7 @@ ASKS = re.compile(r"""\.(?:quirk|quirks_every)\(\s*['"](\w+)['"]""")
 def asked(core=None):
     """The hooks that are asked for: by the core's code (in core, or the one running), and by the modules."""
     core = Path(core or code_root())
-    places = [*(p for folder in ('driver', 'parts') for p in (core / folder).glob('*.py')), *(HOME / 'actions').glob('*.py'),
+    places = [*(p for folder in ('driver', 'parts') for p in (core / folder).glob('*.py')), *(HOME / 'actions').glob('*.py'), *running_place().glob('*.py'),
               *(HOME / 'modules').glob('*.py'), *HOME.glob('projects/*/modules/*.py'), *HOME.glob('projects/*/*.py')]
     found = set()
     for path in places:
@@ -287,7 +287,7 @@ def described(has, names):
 def explain(asked, folder):
     """For run.py --explain -d: what each device asked for is, and which quirks it would use. Read from the device."""
     from driver import health
-    from parts.choosing import chosen as devices
+    from running.choosing import chosen as devices
     for name, serial in devices(asked, folder).items():
         said = health.ask(serial, 'shell', 'true', secs=10)
         if said is None: print(f'{name}: does not answer'); continue

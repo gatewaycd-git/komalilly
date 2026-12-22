@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from driver import cases
-from parts.told import jobs_of, tell_run
+from running.told import jobs_of, tell_run
 
 
 def fixed(a):

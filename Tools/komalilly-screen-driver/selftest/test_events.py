@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from driver import cases
+from running import remedies
 
 START = {'event': 'started', 'at': '10:00:00', 'run': '2026-12-21', 'devices': ['phone'], 'absent': ['tcl'],
          'jobs': {'phone': {'serial': 's1', 'tests': []}}}
@@ -113,7 +114,7 @@ class Wait(unittest.TestCase):
     def wait(self, *points):
         (self.out / 'points.jsonl').write_text(''.join(json.dumps(p) + '\n' for p in points), encoding='utf8')
         said = io.StringIO()
-        with contextlib.redirect_stdout(said), mock.patch.object(cases.remedies, 'read', return_value=[]), mock.patch.object(cases, 'case', return_value='(the case)'):
+        with contextlib.redirect_stdout(said), mock.patch.object(remedies, 'read', return_value=[]), mock.patch.object(cases, 'case', return_value='(the case)'):
             code = cases.wait(self.out)
         return code, said.getvalue()
 

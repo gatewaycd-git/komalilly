@@ -4,8 +4,9 @@ on the devices it didn't pass on, in this run or a later one. Kept in todo.json 
 import re
 from pathlib import Path
 
-from . import disk
+from driver import disk
 
+SPEAKS = {'run': 1}    # frame.py: what a ToDo holds
 GOT_ON = 'could get on with the test'    # the check's name when a test got stuck: done once the whole test passes
 
 # What to do about trouble the driver knows, by what it says. Anything else: look at the check itself.

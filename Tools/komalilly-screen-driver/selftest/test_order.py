@@ -11,7 +11,7 @@ from unittest import mock
 
 from driver import inventory, project
 from driver.lists import Job
-from parts.worker import QUIET, Worker
+from running.worker import QUIET, Worker
 
 
 def worker(*names, recheck=0):

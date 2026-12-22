@@ -12,8 +12,8 @@ from unittest import mock
 import frame
 from driver import core, disk
 from driver.lists import Job
-from parts import trial
-from parts.worker import Worker
+from running import trial
+from running.worker import Worker
 from selftest.pretend import setup
 from selftest.test_pretend import QUICK, done, events, points, until
 
@@ -160,12 +160,12 @@ class OutsideTheCore(unittest.TestCase):
     def test_a_core_that_asks_for_another_frame_is_refused(self):
         from selftest.test_core import copy_of_driver
         root = copy_of_driver()
-        path = root / 'parts' / 'runner.py'
+        path = root / 'parts' / 'device.py'
         text = path.read_text(encoding='utf8')
-        self.assertEqual(text.count("'frame': 1}"), 1)
-        path.write_text(text.replace("'frame': 1}", "'frame': 2}"), encoding='utf8')
+        self.assertEqual(text.count("'frame': 2}"), 1)
+        path.write_text(text.replace("'frame': 2}", "'frame': 3}"), encoding='utf8')
         with self.assertRaises(core.CoreError) as said: core.snapshot(Path(tempfile.mkdtemp(prefix='core-out-')), root)
-        self.assertIn('it asks for another frame than the one it is to run with (frame 2 against 1)', str(said.exception))
+        self.assertIn('it asks for another frame than the one it is to run with (frame 3 against 2)', str(said.exception))
 
 
 @unittest.skipIf(QUICK, 'SELFTEST_QUICK=1: whole runs left out')
@@ -268,7 +268,8 @@ class Runs(unittest.TestCase):
 
     def test_a_core_that_is_fine_on_trial_and_can_not_take_the_run_over(self):
         self.start()
-        self.change('parts/handover.py', 'def carry_on(a):\n', 'def carry_on(a):\n    raise SystemExit(9)\n')
+        self.change('running/handover.py', 'def carry_on(a):\n', 'def carry_on(a):\n    raise SystemExit(9)\n')
+        self.change()    # carry_on is one of the run's own packages: with a new core, both are new
         self.core('-d', 'hang')
         told = until(self.root, lambda told: len([p for p in events(told, 'ends') if p['device'] == 'hang']) >= 3)
         self.core()
