@@ -378,7 +378,9 @@ next, ahead of redos too.
 
 ## Also owed to the driver after the release run
 
-- The Moto's tap on a series card hidden behind the bottom bar (`broken-download`).
+- ~~The Moto's tap on a series card hidden behind the bottom bar (`broken-download`).~~ Not so (22 December, tried at the
+  Moto's screen size): the visible part is tapped. Android 12 did it too, just
+  after the server was given a book: `open series` tries again, and the log says where a tap went that brought nothing.
 - Found on 20 December while running the new test `shown-version`:
   - `run.py TEST -d X --again` crashed: the run keeps `--recheck-failed` as `only_failed`, and taking the last run's
     options over looked for that name on the command line. Fixed on 21 December in the old driver (an option kept

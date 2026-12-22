@@ -111,8 +111,8 @@ class App(Dev):
         if path[0] == 'memory card': path, names = path[1:], {'SD card', 'Virtual SD card', self.card[2] if self.card else ''}
         picker = lambda s: 'documentsui' in s.pkg
         top = lambda s: [n for n in s.nodes if n.label and n.y < s.H * .22 and n.cls != 'EditText']
-        labels = ['USE THIS FOLDER', 'Use this folder', 'SELECT', 'Select', *(x for more in self.quirks_every('picker_use_labels') for x in more)]
-        use = '^(' + '|'.join(labels) + ')$'    # more from quirks/picker-allow-access-button.py (Android 10)
+        labels = ['USE THIS FOLDER', 'Use this folder', *(x for more in self.quirks_every('picker_use_labels') for x in more)]
+        use = '^(' + '|'.join(labels) + ')$'    # more from quirks/picker-allow-access-button.py (Android 10), picker-select-button.py
 
         def deepest(s):
             """How far down path the folder shown is (0: somewhere else, or at the top)."""
@@ -172,11 +172,8 @@ def fresh_start(d, _):
     d.meant_to_run = False
     d.sh(f'pm clear {d.pkg}')
     d.start()
-    # a cleared app begins at its first page; until then the screen can still show the old one, or the app's own
-    # "Waiting for the server" while it starts (a Motorola, 20 Dec): what came before is not the first page
-    first = lambda s: d.first(s) or s.pkg in PICKERS
-    d.until(first, 30, 'the first page of a cleared app')
-    d.quirks_every('first_page_shown', first)    # quirks/first-page-look-again.py (Android 12)
+    # a cleared app begins at its first page: quirks/wait-past-the-waiting-page.py (a Motorola), first-page-look-again.py (Android 12)
+    d.quirks_every('first_page_shown', lambda s: d.first(s) or s.pkg in PICKERS)
 
 
 @step('open page')

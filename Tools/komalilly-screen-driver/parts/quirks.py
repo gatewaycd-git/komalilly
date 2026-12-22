@@ -28,6 +28,8 @@ PLACE = 'quirks.yaml'
 FOLDER = 'quirks'
 # Android's version by its API level, for a device that names its version in words (a preview)
 BY_LEVEL = {26: 8, 27: 8, 28: 9, 29: 10, 30: 11, 31: 12, 32: 12, 33: 13, 34: 14, 35: 15, 36: 16, 37: 17}
+TRAITS = ('android', 'maker', 'emulator', 'width', 'height', 'dp')    # none has to be there: one a device doesn't say fits nothing
+NUMBERS = ('android', 'width', 'height', 'dp')
 COMPARE = {'<=': operator.le, '>=': operator.ge, '<': operator.lt, '>': operator.gt, '=': operator.eq, '==': operator.eq, '!=': operator.ne}
 
 
@@ -77,7 +79,17 @@ def traits(d):
     android = int(release.split('.')[0]) if release.split('.')[0].isdigit() else BY_LEVEL.get(int(level) if level.isdigit() else 0)
     serial = str(getattr(d, 'serial', ''))
     emulator = prop('ro.kernel.qemu') == '1' or prop('ro.boot.qemu') == '1' or serial.startswith('emulator-')
-    return {'android': android, 'maker': prop('ro.product.manufacturer').lower() or None, 'emulator': emulator}
+    return {'android': android, 'maker': prop('ro.product.manufacturer').lower() or None, 'emulator': emulator, **screen(d)}
+
+
+def screen(d):
+    """Its screen: width and height in pixels, as it was made to be held, and dp, its shorter side as apps count it
+    (what their layouts go by). As it is set now, where somebody changed it."""
+    try: said = d.sh('wm size; wm density')
+    except Exception: said = ''
+    size, density = re.findall(r'size: (\d+)x(\d+)', said), re.findall(r'density: (\d+)', said)    # the last is the one in use
+    width, height = map(int, size[-1]) if size else (None, None)
+    return {'width': width, 'height': height, 'dp': min(width, height) * 160 // int(density[-1]) if size and density and int(density[-1]) else None}
 
 
 def fits(trait, wanted, has):
@@ -102,6 +114,12 @@ def entries(path=None):
     return found, []
 
 
+def counts(entry):
+    """Whether its project is here. "project: name": only that project's modules ask for these packages; where the
+    driver is used without it they would do nothing, and its core would be refused for them."""
+    return not entry.get('project') or (HOME / 'projects' / str(entry['project'])).is_dir()
+
+
 def chosen(has, path=None, folder=None):
     """The names of the packages a device with these traits uses, in order, and what was said on the way."""
     found, said = entries(path)
@@ -111,7 +129,8 @@ def chosen(has, path=None, folder=None):
         where = f'quirks.yaml, entry {n}'
         if not isinstance(entry, dict) or not isinstance(entry.get('when'), dict) or not isinstance(entry.get('use'), list):
             said.append(f'{where} is not written as "when: {{trait: value}}" and "use: [package]": left out'); continue
-        unknown = [t for t in entry['when'] if t not in ('android', 'maker', 'emulator')]
+        if not counts(entry): continue
+        unknown = [t for t in entry['when'] if t not in TRAITS]
         if unknown: said.append(f'{where} asks for {", ".join(map(str, unknown))}, which this driver can not tell of a device: left out'); continue
         try:
             if not all(fits(t, wanted, has.get(t)) for t, wanted in entry['when'].items()): continue
@@ -130,7 +149,13 @@ def check(path=None, folder=None, core=None):
     found, _ = entries(path)
     makers = {e['when']['maker'] for e in found if isinstance(e, dict) and isinstance(e.get('when'), dict) and 'maker' in e['when']}
     for maker in makers: wrong += [x for x in chosen({'android': 10, 'maker': str(maker).lower(), 'emulator': False}, path, folder)[1] if x not in wrong]
-    named = {n for e in found if isinstance(e, dict) and isinstance(e.get('use'), list) for n in e['use']}
+    for n, e in enumerate(found, 1):    # also of what no device tried above has
+        for t, wanted in (e['when'].items() if isinstance(e, dict) and isinstance(e.get('when'), dict) else ()):
+            if t not in NUMBERS: continue
+            try: fits(t, wanted, 1)
+            except ValueError as why:
+                if (said := f'quirks.yaml, entry {n}: {why}: left out') not in wrong: wrong.append(said)
+    named = {n for e in found if isinstance(e, dict) and isinstance(e.get('use'), list) and counts(e) for n in e['use']}
     wrong += unasked(sorted(named), folder, core)
     if wrong: raise SystemExit('quirks.yaml is not in order:\n' + '\n'.join(wrong))
 
@@ -252,9 +277,10 @@ class Quirks:
 
 
 def described(has, names):
-    """A device's traits and quirks, in a line: "Android 10, motorola, an emulator; quirks: none"."""
+    """A device's traits and quirks, in a line: "Android 10, motorola, an emulator, 720 x 1604 (443 dp); quirks: none"."""
     kind = ', '.join(x for x in (f"Android {has['android']}" if has.get('android') else 'Android ?', has.get('maker') or 'maker ?',
-                                 'an emulator' if has.get('emulator') else '') if x)
+                                 'an emulator' if has.get('emulator') else '',
+                                 f"{has['width']} x {has['height']}" + (f" ({has['dp']} dp)" if has.get('dp') else '') if has.get('width') else '') if x)
     return f"{kind}; quirks: {', '.join(names) or 'none'}"
 
 

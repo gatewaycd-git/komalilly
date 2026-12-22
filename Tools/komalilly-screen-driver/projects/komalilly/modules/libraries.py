@@ -23,7 +23,10 @@ def opened(d, s):
 def find_series(d, name):
     for k in range(3):
         d.browse(); s, n = d.reveal('^' + re.escape(name) + '$')
-        if n: return d.tap('^' + re.escape(name) + '$', expect=lambda s: opened(d, s)) and d.still()
+        # tried again: a tap can come to nothing while the list takes in what is new on the server (the Moto on 20 Dec,
+        # Android 12 on 22 Dec, both just after it was given a book). The log says where such a tap went
+        if n and d.tap('^' + re.escape(name) + '$', expect=lambda s: opened(d, s), must=k == 2): return d.still()
+        if n: continue
         time.sleep(4)    # a scan may not have finished
     return None
 

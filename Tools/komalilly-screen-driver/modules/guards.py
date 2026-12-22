@@ -78,8 +78,8 @@ def room(d):
 
 
 def charge(d):
-    """On a real device: its charge; a Stuck when it would go off. An emulator's is made up."""
-    if d.serial.startswith('emulator-'): return ''
+    """On a real device: its charge; a Stuck when it would go off."""
+    if d.quirk('battery_is_made_up'): return ''    # quirks/battery-is-made-up.py
     said = d.sh('dumpsys battery')
     level = re.search(r'\blevel: (\d+)', said)
     if not level: return ''

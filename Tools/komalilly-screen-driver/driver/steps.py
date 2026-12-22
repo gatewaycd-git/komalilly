@@ -140,8 +140,8 @@ def becomes(d, test, within):
         screen = d.look()
         slowest = max(slowest, time.time() - began)
         try: ok, why = test(screen)
-        except Stuck:    # another app in front, or nothing yet: that can be for a moment only (the status bar, on Android 8)
-            if time.time() > first + 3: raise
+        except Stuck:    # another app in front, or nothing yet: quirks/status-bar-for-a-moment.py (Android 8)
+            if time.time() > first + (d.quirk('other_app_for_a_moment') or 0): raise
             d.pause(.5); continue
         if ok: return True, ''
         if time.time() > end:

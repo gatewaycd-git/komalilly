@@ -364,13 +364,14 @@ Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN 
 
 **The quirk packages (step 5, 21 December; `parts/quirks.py`: `traits`, `fits`, `entries`, `chosen`, `check`,
 `Quirks`, `described`, `explain`, `for_device`, `root`, `code_root`, `asked`, `hooks_of`, `unasked`, `renew`, `trial`,
-`as_it_is`, `package_from`; `Dev.quirk`,
+`as_it_is`, `package_from`, `screen`, `counts` (an entry with `project:` is left out where that project isn't there); `Dev.quirk`,
 `Dev.quirks_every` in `droid.py`).** **Outside the core since 21 Dec (owner: "what if a core is switched in that doesn't
 have the quirks in it?"):** `quirks.yaml` and `quirks/` are read from the driver's folder whichever core runs, every
 device object gets them as it is made (a run, `--look`, `--map`, `--sanity` alike), `begins` records each package's
 version, and a core that never asks a hook of a package in use (its code, the modules, the project's code) is refused
 at its check, so also on `--core`. A device's traits are read from
-`getprop` as its process makes it (`android`, `maker`, `emulator`); `quirks.yaml` chooses packages in `quirks/` by
+`getprop` as its process makes it (`android`, `maker`, `emulator`), and since 22 December from `wm size; wm density`
+(`width`, `height`, `dp`; all optional: one that isn't said fits nothing); `quirks.yaml` chooses packages in `quirks/` by
 them, every fitting entry in order; the core asks `d.quirk('hook', ...)`, and the first package with that hook that
 gives something back does it, otherwise the core's own way. A trait that can't be read is unknown and fits nothing;
 a trait, a package or an entry quirks.yaml gets wrong is said and left out, a package that can't load too, and the
@@ -382,7 +383,9 @@ emulator). Self-test: `test_quirks`. **Taken anew during a run (22 December):** 
 own, `trial`). What can't be used takes nothing away: the version before stays, and with a `quirks.yaml` that is not
 in order the whole choice stays; said once, as a `module` event. `out/manifest.json` has each change. Moved: `open_with`'s Android 9 and older walk to a folder (below),
 in `quirks/browse-folder-from-the-top.py`, the same Android versions as before. And the six in the core marked below, each now a package applied to every device (`when: {}`) as before,
-narrowed to traits once that is proven on the devices. The rest of the table stays where it is, with its reason.
+narrowed to traits once that is proven on the devices. **The rest, 22 December:** the owner missed them in the folder:
+seven of the first fifteen had been moved. All code that touches a device was read again, also for quirks that don't look
+like one (a word in a list, a check of the serial, a wait): eight more packages. What stays has its reason below.
 
 | Quirk | Where |
 | --- | --- |
@@ -391,17 +394,32 @@ narrowed to traits once that is proven on the devices. The rest of the table sta
 | Android 10's picker button says `ALLOW ACCESS TO "X"` | `quirks/picker-allow-access-button.py` since 21 Dec (was `app.py` `pick_folder`) |
 | Values in single quotes in a screen's nodes (seen on Android 10) | `droid.py` `attributes`: stays in the core, it is reading XML right |
 | Android 10 keeps the home screen upright after a start: the turn is set once more | `quirks/turn-again-after-start.py` since 21 Dec (was `droid.py` `start`) |
-| Android 10: a tap on the middle of a file's card selects it instead of opening | `modules/open_with.py` |
-| Android 10: something that would count as a crash of its own | `modules/crash.py` |
+| Android 10: a tap on the middle of a file's card selects it instead of opening | `quirks/open-by-name-in-files.py` since 22 Dec (was `modules/open_with.py`) |
 | Android 12: `uiautomator dump` crashes while a screen changes (20 tries) | `quirks/screen-dump-tries.py` since 21 Dec (was `droid.py` `read_screen`) |
 | Android 12: a look while the app starts can hold what came before | `quirks/first-page-look-again.py` since 21 Dec (was `app.py` `fresh_start`) |
 | Android 12: a just-started device leaves the shade down | `quirks/close-the-shade.py` since 21 Dec (was `droid.py` `wake`) |
-| Android 8: the status bar is "another app in front" for a moment | `steps.py` `becomes` |
-| Android 8 and older: adb can't turn Wi-Fi on or off | `modules/around.py` `wifi` |
-| Motorola: "Waiting for the server" while the app starts is not its first page | `app.py` `fresh_start` |
-| Motorola: a series card behind the bottom bar is tapped through it (`broken-download`) | owed, not yet in code |
-| A phone on Wi-Fi gets another name or port each time; " (2)" | `health.py` |
-| Play Protect asks during an install | `run.py` `install`, `asking` |
+| Android 8: the status bar is "another app in front" for a moment | `quirks/status-bar-for-a-moment.py` since 22 Dec (was `steps.py` `becomes`) |
+| Android 8: adb can't turn Wi-Fi on or off; an emulator's root may | `quirks/wifi-needs-root.py` since 22 Dec (was `modules/around.py`) |
+| Android 8: `dd` has no `conv=notrunc` | `quirks/write-over-without-dd.py` since 22 Dec (was `saved_data.py`) |
+| Older Androids: the folder picker's button is SELECT | `quirks/picker-select-button.py` since 22 Dec (was a word in `app.py` `pick_folder`) |
+| Android 13 and newer ask about notifications over the app | `quirks/asks-about-notifications.py` since 22 Dec (was `downloading.py`) |
+| Motorola: "Waiting for the server" while the app starts is not its first page | `quirks/wait-past-the-waiting-page.py` since 22 Dec (was `app.py` `fresh_start`) |
+| An emulator's battery is made up | `quirks/battery-is-made-up.py` since 22 Dec (was a check of the serial in `guards.py`) |
+
+**Not quirks, and why they stay** (22 December):
+
+| What | Where | Why |
+| --- | --- | --- |
+| Motorola: "a series card behind the bottom bar is tapped through it" (`broken-download`, 20 Dec) | nowhere | Wrong: a card's box ends at the bar, so its visible part is tapped; seen at the Moto's size on an emulator, 27 taps of 27 opened the card. Android 12 did it too on 22 Dec, on a card in full view: most likely the list was taking in the book the server had just been given (not proven). `open series` tries again, and a tap that brings nothing says in the log where it went |
+| One crash heard of twice (seen on Android 10) | `modules/crash.py` | it waits for the log to be quiet, right on any slow device |
+| A phone on Wi-Fi gets another name or port; " (2)" | `health.py` | the connection's, and needed before traits can be read |
+| Play Protect asks during an install | `parts/device.py` `install`, `asking` | any phone with Google Play, before its traits are read |
+| Values in single quotes | `droid.py` `attributes` | reading XML right |
+| ALLOW, JUST ONCE, USE THIS FOLDER in capitals | `app.py`, `open_with.py` | the same words, written as older Androids do |
+| `logcat -c` refused by some devices | `droid.py` `from_now` | reading from a moment on is right everywhere |
+| An emulator that is worn out, or started again | `health.py`, `droid.py` `worn_out` | measured on every device; what can be started again goes by how it is connected |
+| A web page's change told late to Android (a Motorola, the tablet) | `reader.py` `text_controls`, `epub-pages.yaml` | not one kind of device, and the way round it is through this app's own bar |
+| `cmd package uninstall` or `pm uninstall` | `saved_data.py` | the second is tried where the first fails |
 
 ## 12. Fixes made in runs, with their reason
 

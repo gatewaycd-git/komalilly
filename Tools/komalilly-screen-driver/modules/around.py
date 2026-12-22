@@ -157,9 +157,8 @@ def wifi(d, state):
         left_off.touch()
         d.at_end['wifi'] = lambda: wifi(d, 'on')
     switch = f'svc wifi {"enable" if on else "disable"}'
-    refused = 'Killed' in d.sh(switch + ' 2>&1')    # Android 8 and older don't let adb do it; on an emulator root may
-    if refused and d.serial.startswith('emulator-'): d.sh(f'su 0 {switch}')
-    elif refused: raise Stuck(f'Android {d.sh("getprop ro.build.version.release").strip()} does not let adb turn Wi-Fi on or off')
+    # quirks/wifi-needs-root.py (Android 8, an emulator)
+    if 'Killed' in d.sh(switch + ' 2>&1') and not d.quirk('wifi_refused', switch): raise Stuck(f'Android {d.sh("getprop ro.build.version.release").strip()} does not let adb turn Wi-Fi on or off')
     end = time.time() + 40
     while time.time() < end:
         there = 'wlan0' in d.sh('ip -4 addr show wlan0 2>/dev/null | grep inet')

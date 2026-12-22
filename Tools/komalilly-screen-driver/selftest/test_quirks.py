@@ -5,7 +5,9 @@ core otherwise; what quirks.yaml says wrong is said and left out; on pretend dev
 uses only its own. python -m unittest discover selftest"""
 import importlib.util
 import json
+import re
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -38,16 +40,35 @@ def folder_with(yaml_text, **packages):
 class Traits(unittest.TestCase):
     def test_read_from_what_the_device_says(self):
         d = Said('emulator-5554', **{'ro.build.version.release': '8.1.0', 'ro.product.manufacturer': 'Motorola'})
-        self.assertEqual(quirks.traits(d), {'android': 8, 'maker': 'motorola', 'emulator': True})
+        self.assertEqual(quirks.traits(d), {'android': 8, 'maker': 'motorola', 'emulator': True, 'width': None, 'height': None, 'dp': None})
         preview = Said('R5', **{'ro.build.version.release': 'Baklava', 'ro.build.version.sdk': '36', 'ro.boot.qemu': '1'})
-        self.assertEqual(quirks.traits(preview), {'android': 16, 'maker': None, 'emulator': True})
+        self.assertEqual(quirks.traits(preview), {'android': 16, 'maker': None, 'emulator': True, 'width': None, 'height': None, 'dp': None})
+
+    def test_the_screen_as_it_is_set_now(self):
+        d = Said()
+        for said, has in (('Physical size: 720x1604\nPhysical density: 260\n', (720, 1604, 443)),
+                          ('Physical size: 1080x2400\nOverride size: 720x1604\nPhysical density: 420\nOverride density: 320', (720, 1604, 360)),
+                          ('Physical size: 2560x1600\nPhysical density: 320', (2560, 1600, 800)),
+                          ('Physical size: 720x1604', (720, 1604, None)), ('Physical density: 0', (None, None, None)), ('', (None, None, None))):
+            with self.subTest(said):
+                d.sh = lambda c: said
+                self.assertEqual(tuple(quirks.screen(d).values()), has)
+
+    def test_a_quirk_can_be_chosen_by_the_screen_and_one_that_does_not_say_has_it_not(self):
+        path, folder = folder_with('quirks:\n  - when: {dp: < 600, height: 1604}\n    use: [a]\n', a='')
+        for has, names in (({'dp': 443, 'height': 1604}, ['a']), ({'dp': 800, 'height': 1604}, []), ({'dp': None, 'height': 1604}, []), ({}, [])):
+            self.assertEqual(quirks.chosen(has, path, folder), (names, []))
+        quirks.check(path, folder)
+        path.write_text('quirks:\n  - when: {maker: tcl, dp: small}\n    use: [a]\n', encoding='utf8')
+        with self.assertRaises(SystemExit) as said: quirks.check(path, folder)
+        self.assertIn('entry 1: dp is a number: "small" is not one', str(said.exception))
 
     def test_a_device_that_can_not_say_has_unknown_traits_and_no_quirk(self):
         class Mute:
             serial = 'phone'
             def sh(self, command): raise OSError('gone')
         has = quirks.traits(Mute())
-        self.assertEqual(has, {'android': None, 'maker': None, 'emulator': False})
+        self.assertEqual(has, {'android': None, 'maker': None, 'emulator': False, 'width': None, 'height': None, 'dp': None})
         self.assertNotIn('browse-folder-from-the-top', quirks.chosen(has)[0], 'only what every device has')
 
     def test_fits(self):
@@ -78,6 +99,14 @@ class Choosing(unittest.TestCase):
                                 'quirks.yaml, entry 3 is not written as "when: {trait: value}" and "use: [package]": left out',
                                 'quirks.yaml, entry 4: android is a number: "<= ten" is not one: left out'])
 
+    def test_what_only_a_project_asks_for_is_left_out_where_the_project_is_not(self):
+        path, folder = folder_with('quirks:\n  - when: {}\n    project: elsewhere\n    use: [a]\n', a='def only_theirs(d): pass\n')
+        self.assertEqual(quirks.chosen({}, path, folder), ([], []))
+        quirks.check(path, folder)
+        path.write_text('quirks:\n  - when: {}\n    project: komalilly\n    use: [a]\n', encoding='utf8')
+        self.assertEqual(quirks.chosen({}, path, folder), (['a'], []))
+        with self.assertRaises(SystemExit): quirks.check(path, folder)
+
     def test_a_file_that_can_not_be_read_uses_no_quirk_and_says_so(self):
         path, folder = folder_with('quirks: [unclosed\n')
         self.assertEqual(quirks.chosen({'android': 9}, path, folder), ([], ['quirks.yaml can not be read (ParserError): no quirk is used']))
@@ -91,6 +120,7 @@ class Choosing(unittest.TestCase):
     def test_described(self):
         self.assertEqual(quirks.described({'android': 10, 'maker': 'motorola', 'emulator': False}, ['a']), 'Android 10, motorola; quirks: a')
         self.assertEqual(quirks.described({'android': None, 'maker': None, 'emulator': True}, []), 'Android ?, maker ?, an emulator; quirks: none')
+        self.assertEqual(quirks.described({'android': 16, 'maker': 'motorola', 'width': 720, 'height': 1604, 'dp': 443}, []), 'Android 16, motorola, 720 x 1604 (443 dp); quirks: none')
 
 
 class Hooks(unittest.TestCase):
@@ -240,10 +270,18 @@ class OutsideTheCore(unittest.TestCase):
         quirks.check(path, folder, core)
 
     def test_every_device_has_the_quirks_that_were_in_the_core_before(self):
-        moved = ['picker-show-internal-storage', 'picker-allow-access-button', 'turn-again-after-start', 'screen-dump-tries',
-                 'close-the-shade', 'first-page-look-again']
+        moved = ['picker-show-internal-storage', 'picker-allow-access-button', 'picker-select-button', 'turn-again-after-start',
+                 'screen-dump-tries', 'close-the-shade', 'wait-past-the-waiting-page', 'first-page-look-again',
+                 'status-bar-for-a-moment', 'open-by-name-in-files']
         for has in ({'android': None, 'maker': None, 'emulator': False}, {'android': 17, 'maker': 'google', 'emulator': True}):
-            self.assertEqual(quirks.chosen(has)[0][-6:], moved)
+            self.assertEqual(quirks.chosen(has)[0][:10], moved)
+
+    def test_those_tied_to_traits_are_on_those_devices_only(self):
+        more = lambda **has: quirks.chosen(has)[0][10:]
+        self.assertEqual(more(android=8, emulator=True), ['browse-folder-from-the-top', 'wifi-needs-root', 'battery-is-made-up', 'write-over-without-dd'])
+        self.assertEqual(more(android=8, emulator=False), ['browse-folder-from-the-top', 'write-over-without-dd'])
+        self.assertEqual(more(android=12, emulator=True), ['battery-is-made-up'])
+        self.assertEqual(more(android=16, emulator=False), ['asks-about-notifications'])
 
 
 class Moved(unittest.TestCase):
@@ -277,6 +315,57 @@ class Moved(unittest.TestCase):
         d.until = lambda test, secs, what: d.done.append(f'until {what} {secs}')
         self.package('first-page-look-again').first_page_shown(d, lambda s: s == 'first')
         self.assertEqual(d.done, ['until the first page of a cleared app 30'])
+
+    def test_the_first_page_is_waited_for_before_it_is_looked_at_again(self):
+        d = Said()
+        d.until = lambda test, secs, what: d.done.append('waited')
+        d.still = lambda: d.done.append('looked again') or 'first'
+        quirks.Quirks(quirks.chosen({})[0]).every(d, 'first_page_shown', lambda s: s == 'first')
+        self.assertEqual(d.done, ['waited', 'looked again'])
+
+    def test_picker_select_button(self):
+        self.assertIn('SELECT', self.package('picker-select-button').picker_use_labels(Said()))
+
+    def test_wifi_needs_root(self):
+        d = Said()
+        self.assertTrue(self.package('wifi-needs-root').wifi_refused(d, 'svc wifi disable'))
+        self.assertEqual(d.done, ['su 0 svc wifi disable'])
+
+    def test_asks_about_notifications(self):
+        d, package = Said(), self.package('asks-about-notifications')
+        d.pkg = 'an.app'
+        self.assertFalse(package.asks_about_notifications(d))
+        d.sh = lambda c: 'android.permission.POST_NOTIFICATIONS: granted=false, flags=[' if c == 'dumpsys package an.app' else ''
+        self.assertTrue(package.asks_about_notifications(d))
+
+    def test_write_over_without_dd(self):
+        self.assertEqual(self.package('write-over-without-dd').write_over(Said(), 'WORDS', '$x'), 'printf WORDS 1<>$x')
+
+    def test_battery_and_status_bar(self):
+        self.assertTrue(self.package('battery-is-made-up').battery_is_made_up(Said()))
+        self.assertEqual(self.package('status-bar-for-a-moment').other_app_for_a_moment(Said()), 3)
+
+    def test_open_by_name_in_files(self):
+        """Selected at first, then opened by another part of its name; and one that is never opened is said."""
+        class Shown:
+            def __init__(self, pkg, *labels): self.pkg, self.labels = pkg, labels
+            def find(self, rx): return next((x for x in self.labels if re.search(rx, x)), None)
+        name = types.SimpleNamespace(box=(100, 0, 200, 40), w=100, y=20)
+        for opens, taps in ((180, [180]), (None, [180, 150, 180])):
+            with self.subTest(opens):
+                d = Said()
+                d.taps, d.shown = [], Shown('com.android.documentsui', '1 selected')
+                def touch(x, y): d.taps.append(x); d.shown = Shown('an.app') if x == opens else Shown('com.android.documentsui', '1 selected')
+                def stop(why, s=None): raise RuntimeError(why)
+                d.touch, d.stop, d.look, d.pause = touch, stop, lambda: d.shown, lambda s: None
+                d.back = lambda: setattr(d, 'shown', Shown('com.android.documentsui'))
+                d.reveal = lambda rx: (d.shown, name)
+                d.until = lambda test, secs, what: d.shown if test(d.shown) else None
+                open_it = self.package('open-by-name-in-files').file_tapped
+                if opens: self.assertTrue(open_it(d, 'a.cbz'))
+                else:
+                    with self.assertRaisesRegex(RuntimeError, 'selects it, but does not open it'): open_it(d, 'a.cbz')
+                self.assertEqual(d.taps, taps)
 
     def test_picker_show_internal_storage(self):
         ways = self.package('picker-show-internal-storage').picker_ways(Said(), lambda s: True, lambda s: None)

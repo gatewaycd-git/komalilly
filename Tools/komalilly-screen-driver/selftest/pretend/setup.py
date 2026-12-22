@@ -19,9 +19,8 @@ CHANGES = [
     ('parts/tests.py', 'STEP = 300    #', 'STEP = 18    #'),    # the slow device's longest step takes 12 s
     ('driver/health.py', 'def connected():\n', f'def connected():\n    return {list(DEVICES)!r}\n'),
     ('driver/health.py', 'def answers(serial):\n', 'def answers(serial):\n    return True\n'),
-    # the copy has no modules/: the quirk only open_with asks for would do nothing, and its core would be refused
-    ('quirks.yaml', '  - when: {android: <= 9}\n    use: [browse-folder-from-the-top]', ''),
 ]
+MODULES_ASK = '  # --- asked for by modules'    # in quirks.yaml: what follows is left out of the copy
 
 
 class DoesNotFit(Exception):
@@ -41,6 +40,10 @@ def copy():
         text = path.read_text(encoding='utf8')
         if text.count(there) != 1: raise DoesNotFit(f'{name}: "{there.strip()}" is there {text.count(there)} times, not once')
         path.write_text(text.replace(there, becomes), encoding='utf8')
+    # the copy has no modules/: the quirks only modules ask for would do nothing, and its core would be refused
+    chosen = (root / 'quirks.yaml').read_text(encoding='utf8')
+    if chosen.count(MODULES_ASK) != 1: raise DoesNotFit(f'quirks.yaml: "{MODULES_ASK}" is not there once')
+    (root / 'quirks.yaml').write_text(chosen.partition(MODULES_ASK)[0], encoding='utf8')
     shutil.copytree(HERE, root / 'projects' / 'pretend', ignore=shutil.ignore_patterns('__pycache__', 'setup.py'))
     # gone: written down here, never connected
     (root / 'devices.yaml').write_text('devices:\n' + ''.join(f'  {d}: {{serial: {d}}}\n' for d in (*DEVICES, 'gone')), encoding='utf8')

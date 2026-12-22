@@ -590,6 +590,7 @@ class Dev:
             self.guard(s); self.touch(t.x, t.y); time.sleep(.3)
             if not ok: return True
             if self.until(ok, secs, expect): return True
+            print(f'    nothing came of the tap on {rx} at {t.x}, {t.y}: it was at {t.box}, on a screen of {s.W} x {s.H}', flush=True)
             if self.still().key() != s.key(): break    # something else came: a second tap could do anything
         if must: self.stop(f'tapped {rx}, but {expect if isinstance(expect, str) else "what should come"} did not come')
         return False
