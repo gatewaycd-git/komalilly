@@ -20,7 +20,7 @@ as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `act
 `make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
 (`core.FOLDERS`), and the guard reads them all.
 
-State: 21 December 2026, branch `driver-frame`, 271 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 284 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -144,7 +144,7 @@ Self-test: `test_formats` (7).
 One line per event, read by `--wait`, `--why`, `--again`, `--resume`, `watch-out.py` and the reports. Checks are lines
 without an event (`result`: `PASS`, `FAIL`, `STUCK`, with `why` and `picture`). Events:
 
-`started` (devices, tests, jobs, options, core, settings, speaks), `begins`, `ends`, `left`, `joined`, `again` (a device's
+`started` (devices, tests, jobs, options, core, settings, speaks); `begins` names its parts and quirks, `begins`, `ends`, `left`, `joined`, `again` (a device's
 process started once more, `gave_up`), `owes` (what has to pass again), `of` (who does what now), `fixed` (a line of
 section 2 taken), `paused`, `rests`, `slow` (a step slower than usual), `moved` (a phone on Wi-Fi under another name),
 `core`, `core refused`, `core failed`, `carried on`, `not taken` (a line of section 2 in another format), `done` (`PASSED` / `FAILED` / `STUCK`). Sent by a device's
@@ -332,8 +332,23 @@ bans from the file and the environment, a banned step banning every test with it
 
 Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN section 6).
 
+**The quirk packages (step 5, 21 December; `parts/quirks.py`: `traits`, `fits`, `entries`, `chosen`, `check`,
+`Quirks`, `described`, `explain`, `for_device`, `root`; `Dev.quirk` in `droid.py`).** A device's traits are read from
+`getprop` as its process makes it (`android`, `maker`, `emulator`); `quirks.yaml` chooses packages in `quirks/` by
+them, every fitting entry in order; the core asks `d.quirk('hook', ...)`, and the first package with that hook that
+gives something back does it, otherwise the core's own way. A trait that can't be read is unknown and fits nothing;
+a trait, a package or an entry quirks.yaml gets wrong is said and left out, a package that can't load too, and the
+device goes on; a core whose quirks.yaml names what isn't there is refused (`core.check`). The device's log says its
+traits and quirks at its start, `begins` names them (`quirks`), `--explain -d` reads them from the devices. The
+pretend devices claim traits (fast: an Android 17 emulator; slow: an Android 10 Motorola; hang: an Android 8
+emulator). Self-test: `test_quirks` (13). Moved so far: `open_with`'s Android 9 and older walk to a folder (below),
+in `quirks/browse-folder-from-the-top.py`, the same Android versions as before. The rows of the table are handled
+on every device by what the code sees, not by a device's traits: whether each becomes a package is the owner's to
+say (21 Dec).
+
 | Quirk | Where |
 | --- | --- |
+| Android 9 and older: their Files app crashes when asked for a folder: walked to it from the top (was `sdk >= 29` in `open_with.show_folder`) | `quirks/browse-folder-from-the-top.py` since 21 Dec |
 | Android 10's folder picker hides the device's own storage until asked | `app.py` `hidden`, `show_internal` |
 | Android 10's picker button says `ALLOW ACCESS TO "X"`; its quotes in node attributes | `app.py` `pick_folder`, `droid.py` `attributes` |
 | Android 10 keeps the home screen upright after a start: the turn is set once more | `droid.py` `start` |

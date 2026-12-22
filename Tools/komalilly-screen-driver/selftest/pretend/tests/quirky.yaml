@@ -1,0 +1,5 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# what the quirk packages of each device do for the hook "greet" (selftest/test_quirks.py)
+name: quirky
+steps:
+  - quirk: greet

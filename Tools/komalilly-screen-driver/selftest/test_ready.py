@@ -67,7 +67,8 @@ class PutBack(unittest.TestCase):
 
     def ready(self, own, there_after=True):
         answers = iter(['', 'package:/data/app.apk' if there_after else ''])
-        self.device.sh.side_effect = lambda c: next(answers)
+        # its traits are asked first since 21 Dec (parts/quirks.py): a device that says none has no quirk
+        self.device.sh.side_effect = lambda c: '' if c.startswith('getprop ') else next(answers)
         with mock.patch.object(inventory, 'Devices') as devices:
             devices.return_value.in_group.return_value = own
             return device.get_ready(self.its, 'emulator-5554', Path('.'), None, {'restart': True, 'autopilot': False, 'install': False, 'app': None, 'stay': False})

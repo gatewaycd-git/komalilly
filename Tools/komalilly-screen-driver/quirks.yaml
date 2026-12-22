@@ -1,0 +1,12 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Which quirk packages a device uses, by its traits (FRAME-PLAN.md section 6; read by parts/quirks.py). The core is
+# the same on every device; what one kind of device needs besides is a package in quirks/, named here. A device uses
+# every entry whose traits all fit it.
+#
+# Traits: android (its version: 8, 10, 17), maker (as it says, in small letters: google, motorola, tcl), emulator
+# (true or false). A trait is written as it is ("maker: motorola", "emulator: true") or compared ("android: <= 9").
+# A trait or a package that this driver doesn't know is said, and that entry is left out: the rest goes on.
+# run.py --explain -d NAME says what a device has and uses.
+quirks:
+  - when: {android: <= 9}
+    use: [browse-folder-from-the-top]    # the Files app crashes when it is asked for a folder: it is walked to it

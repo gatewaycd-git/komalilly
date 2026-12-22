@@ -112,7 +112,15 @@ def run(a, parser, path=FILE, actions=None):
     defaults = defaults_of(parser)
     it = Association(path, flags=defaults, actions=actions)
     if it.wrong: raise SystemExit('nothing was done: the association of flags and actions is not in order:\n' + '\n'.join(it.wrong))
-    if getattr(a, 'explain', False): print(explain(it, a, defaults)); return
+    if getattr(a, 'explain', False):
+        print(explain(it, a, defaults))
+        if getattr(a, 'device', None):    # and what those devices are, and the quirks they would use (parts/quirks.py)
+            import os
+            from driver import project
+            from driver.home import HOME
+            from parts import quirks
+            quirks.explain(a.device, project.find(a.project or os.environ.get('SCREEN_DRIVER_PROJECT'), HOME).resolve())
+        return
     for entry in it.fitting(a, defaults):
         if 'refuse' in entry: raise SystemExit(entry['refuse'])
         for name in it.flat(entry['do']):

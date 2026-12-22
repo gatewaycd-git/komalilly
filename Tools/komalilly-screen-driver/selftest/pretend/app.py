@@ -12,6 +12,13 @@ from driver.kit import App as Kit, Stuck, step
 Halted = sys.modules['driver.droid'].Halted    # a pretend device has to stop as a real one does
 
 
+# what each pretend device says of itself, so that quirks are chosen by traits without a real device (21 Dec):
+# fast is an Android 17 emulator, slow an Android 10 Motorola phone, hang an Android 8 emulator
+TRAITS = {'fast': {'ro.build.version.release': '17', 'ro.product.manufacturer': 'Google', 'ro.kernel.qemu': '1'},
+          'slow': {'ro.build.version.release': '10', 'ro.product.manufacturer': 'motorola'},
+          'hang': {'ro.build.version.release': '8.1.0', 'ro.product.manufacturer': 'Google', 'ro.kernel.qemu': '1'}}
+
+
 class Screen:
     W, H = 1, 2
 
@@ -35,7 +42,9 @@ class App(Kit):
     def begin(self): pass
     def lost(self): return ''
     def crashes(self): return []
-    def sh(self, command): return 'package:' if 'pm path' in command else ''
+    def sh(self, command):
+        if command.startswith('getprop '): return TRAITS.get(self.serial, {}).get(command.split()[1], '')
+        return 'package:' if 'pm path' in command else ''
 
     @contextlib.contextmanager
     def unstoppable(self): yield
@@ -84,6 +93,12 @@ def slow(d, seconds):
 @step('hang once')
 def hang(d, _):
     if first_time(d, 'once') and d.serial == 'hang': time.sleep(999)    # no sign of life: the run starts it again
+
+
+@step('quirk')
+def quirk(d, hook):
+    """What the device's quirk packages do for this hook, written down in its folder (quirk-HOOK) for the self-test."""
+    Path(d.out, f'quirk-{hook}').write_text(repr(d.quirk(hook)), encoding='utf8')
 
 
 @step('endless')

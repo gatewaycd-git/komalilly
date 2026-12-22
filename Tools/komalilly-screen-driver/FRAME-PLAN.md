@@ -324,7 +324,10 @@ next, ahead of redos too.
    instruction, a `--core` or a core whose formats don't fit, each said in plain words, the run going on as it is.
    Not built: an association naming package versions (section 8). Association and actions are always in the same
    snapshot, so they can't mismatch; it comes back if packages are ever swapped on their own.
-5. Gather today's device quirks into quirk packages.
+5. Gather today's device quirks into quirk packages. **Built 21 December:** traits, `quirks.yaml`, `quirks/`,
+   `d.quirk(...)`, pretend devices with traits, `--explain -d`. Moved: the one quirk that was tied to a trait
+   (`open_with`, Android 9 and older). The others are handled on every device by what the code sees on screen;
+   whether they move is for the owner to decide (see INVENTORY section 11).
 6. Add the staged core swap.
 7. Write the self-tests above.
 8. A run on the emulators to prove it, including a staged swap of one package in the middle of a run, compared test by test with the old driver's last full run (section 0).

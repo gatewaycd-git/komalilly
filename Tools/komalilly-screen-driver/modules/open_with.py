@@ -25,15 +25,11 @@ def show_folder(d, folder):
     """The Files app at a folder of the device's own storage."""
     its_name = d.sh('pm list packages documentsui').split()[0].replace('package:', '')    # there may be other apps for files
     d.sh(f'am force-stop {its_name}')    # it stays where it was last
-    if int(d.sh('getprop ro.build.version.sdk')) >= 29:
-        place = f'{STORAGE}/document/primary%3A{folder.replace("/", "%2F").replace(" ", "%20")}'
-        d.sh(f"am start -p {its_name} -a android.intent.action.VIEW -t vnd.android.document/directory -d '{place}'")
-        if not d.until(files, 20, 'the Files app'): d.stop('the Files app did not open')
-        return
-    # older ones crash when they are asked for a folder
-    d.sh(f'am start -p {its_name} -a android.provider.action.BROWSE -d {STORAGE}/root/primary')
+    # Android 9 and older crash when they are asked for a folder: quirks/browse-folder-from-the-top.py (21 Dec)
+    if getattr(d, 'quirk', lambda *_: None)('show_folder', its_name, folder): return
+    place = f'{STORAGE}/document/primary%3A{folder.replace("/", "%2F").replace(" ", "%20")}'
+    d.sh(f"am start -p {its_name} -a android.intent.action.VIEW -t vnd.android.document/directory -d '{place}'")
     if not d.until(files, 20, 'the Files app'): d.stop('the Files app did not open')
-    for part in folder.split('/'): d.tap('^' + re.escape(part) + '$')
 
 
 def chosen(d, app):

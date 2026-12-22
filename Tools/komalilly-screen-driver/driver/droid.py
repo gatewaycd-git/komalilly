@@ -197,6 +197,12 @@ class Dev:
 
     # --- the device
     step_ends = None    # when the step it is in has to be done
+    quirks = None    # the quirk packages this device uses (parts/quirks.py), set as its process makes it
+
+    def quirk(self, hook, *args):
+        """What this device's quirk package does instead of the core, or None: then the core does what it does
+        everywhere (parts/quirks.py)."""
+        return self.quirks.ask(self, hook, *args) if self.quirks else None
 
     def alive(self):
         """Says that this is getting on: run.py starts a device again that says nothing for minutes. A step that does
