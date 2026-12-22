@@ -122,14 +122,16 @@ def fit(text, wide):
     return out + '…' + OFF
 
 
-def box(title, rows, wide, high, right=''):
-    """rows in a border, with a title on its top line."""
+def box(title, rows, wide, high, right='', more=None):
+    """rows in a border, with a title on its top line. more: for one that scrolls, whether there is more (above, below) what it
+    shows: an arrow at the right end of the top and of the bottom line, solid if there is, an outline if not."""
     title, right = f' {title} ', f' {right} ' if right else ''
     line = '─' * max(0, wide - 4 - length(title) - length(right))
     edge = lambda t: paint(t, 'grey')
+    up, down = (edge('─'), edge('─')) if more is None else (paint(s, 'bold') if there else edge(o) for there, s, o in zip(more, '▲▼', '△▽'))
     rows = (list(rows) + [''] * high)[:high - 2]
-    return [edge('╭─') + paint(title, 'bold') + edge(line) + right + edge('─╮'),
-            *(edge('│') + ' ' + fit(r, wide - 4) + ' ' + edge('│') for r in rows), edge('╰' + '─' * (wide - 2) + '╯')]
+    return [edge('╭─') + paint(title, 'bold') + edge(line) + right + up + edge('╮'),
+            *(edge('│') + ' ' + fit(r, wide - 4) + ' ' + edge('│') for r in rows), edge('╰' + '─' * (wide - 3)) + down + edge('╯')]
 
 
 def lasted(secs): return f'{int(secs) // 60} min {int(secs) % 60} s' if secs >= 60 else f'{int(secs)} s'
@@ -657,11 +659,14 @@ class View:
             shown = [t for t in shown if t not in hidden]
         # only the mark where there is no room for its word
         cell = lambda state: state if length(state) < each else re.sub(r'(\S) [^\033]*', r'\1', state, count=1)
+        every, last = list(run.tests), shown[-1] if shown else None
+        below = len(every) - 1 - every.index(last) if shown else more    # the rest of what is left out stands above it, or between
         for t in shown:
             row = fit(t, first_wide) + ''.join(fit(cell(run.state(t, d)), each - 1) + ' ' for d in devices)
             rows.append(paint(fit(ANSI.sub('', row), wide - 4), 'chosen') if here and t == list(run.tests)[self.test] else row)
         where = f'{self.test + 1}/{len(run.tests)} · ' if here else f'Tab: {more} more · ' if more else ''
-        return box('¹tests' + (' · ↑↓' if here else ''), rows, wide, high, where + paint(f'{len(through)}/{len(run.tests)} passed', 'green' if len(through) == len(run.tests) else 'grey'))
+        return box('¹tests' + (' · ↑↓' if here else ''), rows, wide, high, where + paint(f'{len(through)}/{len(run.tests)} passed', 'green' if len(through) == len(run.tests) else 'grey'),
+                   more=(more > below, below > 0))
 
     def box_checks(self, wide, high):
         listed, room = self.listed(), high - 3
@@ -675,7 +680,8 @@ class View:
             rows.append(paint(fit(ANSI.sub('', row), wide - 4), 'chosen') if i == at else row)
         if not listed: rows.append('Everything passed so far.' if self.only_bad and self.run.checks else 'Nothing yet.')
         where = 'newest' if not self.back else f'{at + 1}/{len(listed)}'
-        return box('²checks' + (' · not passed' if self.only_bad else '') + (f' · {self.chosen()}' if self.chosen() else ''), rows, wide, high, paint(where, 'grey'))
+        return box('²checks' + (' · not passed' if self.only_bad else '') + (f' · {self.chosen()}' if self.chosen() else ''), rows, wide, high, paint(where, 'grey'),
+                   more=(end > room, end < len(listed)))
 
     def box_check(self, wide, high):
         c, inner = self.selected(), wide - 4
@@ -733,7 +739,8 @@ class View:
             first = max(0, min(self.item - room // 2, max(0, len(items) - room)))
         done = sum(map(remedies.through, items))
         more = f'{self.item + 1}/{len(items)} · ' if self.within == 'todo' else f'Tab: {len(items) - room} more · ' if len(items) > room else ''
-        return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{len(items)} done', 'green' if done == len(items) else 'yellow'))
+        return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{len(items)} done', 'green' if done == len(items) else 'yellow'),
+                   more=(first > 0, first + room < len(items)))
 
     def box_log(self, wide, high):
         device = self.chosen()
@@ -748,7 +755,8 @@ class View:
         room = high - 2
         self.log_back = max(0, min(self.log_back, len(rows) - room))
         end = len(rows) - self.log_back
-        return box(f"⁴log · {device or 'all'}", rows[max(0, end - room):end], wide, high, paint('[ ]', 'bold'))
+        return box(f"⁴log · {device or 'all'}", rows[max(0, end - room):end], wide, high, paint('[ ]', 'bold'),
+                   more=(end > room, end < len(rows)))
 
     def foot(self, wide):
         keys = [('1-5', 'Boxes'), ('←→', 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),

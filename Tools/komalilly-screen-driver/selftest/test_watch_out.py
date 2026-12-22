@@ -1,6 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """watch-out.py only looks: after it showed a run, every file is as it was, and no new one is there; also beside it.
 python -m unittest discover selftest"""
+import importlib.util
 import json
 import os
 import shutil
@@ -40,6 +41,62 @@ def a_run(out):
     Path(out, 'phone', 't-01.png').write_bytes(b'\x89PNG not really')
     Path(out, 'points.jsonl').write_text(''.join(json.dumps(x) + '\n' for x in lines), encoding='utf8')
     Path(out, 'todo.json').write_text('[]', encoding='utf8')
+
+
+def the_view(out):
+    """watch-out.py's screen on that folder, as the keys find it."""
+    spec = importlib.util.spec_from_file_location('watch_out', HERE / 'watch-out.py')
+    watch_out = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(watch_out)
+    run = watch_out.Run(out)
+    run.read()
+    return watch_out, watch_out.View(run)
+
+
+class Arrows(unittest.TestCase):
+    """A pane that scrolls says so at the right end of its top and bottom line: solid where there is more."""
+
+    def setUp(self):
+        self.out = Path(tempfile.mkdtemp(prefix='watch-out-'))
+        self.addCleanup(shutil.rmtree, self.out, True)
+        a_run(self.out)
+        Path(self.out, 'phone', 'log.txt').write_text(''.join(f'10:00:01 {i}. a step\n' for i in range(50)), encoding='utf8')
+        self.watch_out, self.view = the_view(self.out)
+
+    def arrows(self, rows, wide, high):
+        plain = [self.watch_out.ANSI.sub('', r) for r in rows]
+        self.assertEqual([len(r) for r in plain], [wide] * high)
+        return plain[0][-2] + plain[-1][-2]
+
+    def log(self, back, high=12):
+        self.view.log_back = back
+        return self.arrows(self.view.box_log(60, high), 60, high)
+
+    def test_the_log(self):
+        self.assertEqual(self.log(0), '▲▽', 'at the newest')
+        self.assertEqual(self.log(5), '▲▼', 'in the middle')
+        self.assertEqual(self.log(999), '△▼', 'at the first')
+        self.assertEqual(self.log(0, 80), '△▽', 'all of it fits')
+
+    def test_the_tests(self):
+        run = self.view.run
+        run.tests = {f't{i}': '' for i in range(20)}
+        tests = lambda high=10: self.arrows(self.view.box_tests(60, high), 60, high)
+        self.assertEqual(tests(40), '△▽')
+        self.view.within = 'tests'
+        for at, arrows in ((0, '△▼'), (10, '▲▼'), (19, '▲▽')):
+            self.view.test = at
+            self.assertEqual(tests(), arrows)
+
+    def test_the_checks(self):
+        listed = self.view.listed()
+        self.view.listed = lambda: listed[:1] * 30
+        for back, arrows in ((0, '▲▽'), (15, '▲▼'), (29, '△▼')):
+            self.view.back = back
+            self.assertEqual(self.arrows(self.view.box_checks(90, 10), 90, 10), arrows)
+
+    def test_one_that_does_not_scroll_has_none(self):
+        self.assertEqual(self.arrows(self.view.box_check(60, 9), 60, 9), '──')
 
 
 class WatchOut(unittest.TestCase):

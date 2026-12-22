@@ -383,6 +383,9 @@ device started again, a module that was left out, the run back on its old driver
 `f` leaves the news out and keeps the rest. While the run switches to new driver code the top says so, and while it is
 on its old code because the new one was refused or failed the top is yellow, until new code takes over.
 
+**The arrows** at the right end of a box's top and bottom line are on the boxes that scroll: `▲` and `▼`, solid, where
+there is more above or below; `△` and `▽`, an outline, where that is the end.
+
 The bar at the top shows how much of all tests passed (green), failed (red) and is stuck (orange); whatever there is of one
 gets a bar at least. A device's bar is red while something that failed is open on it, orange while only stuck tests are, and green again once
 they passed after a fix. `✗` and `?` count what is still open, `✓` every check that passed.
