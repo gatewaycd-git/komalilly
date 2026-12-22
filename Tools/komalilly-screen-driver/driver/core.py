@@ -20,6 +20,7 @@ from .home import HOME
 HANDOVER = 86    # how a run ends that goes on with another core: its launcher starts that one (see run.py)
 WHOLE = '.whole'    # in a snapshot, with its ID: put there last, before the folder gets its name
 KEEP = 3    # older snapshots kept besides those in use, for a look at what an older run ran with
+FILES = ('run.py', 'frame.py')    # the frame is in the core: it changes only with it (21 Dec)
 FOLDERS = ('driver', 'parts', 'actions')    # the driver's code besides run.py (21 Dec: run.py was split into parts/ and actions/)
 
 
@@ -28,9 +29,9 @@ class CoreError(Exception):
 
 
 def files(root=HOME):
-    """The files that make up the core: run.py and the .py files of its folders (FOLDERS), as {their path inside it:
+    """The files that make up the core: run.py, frame.py and the .py files of its folders (FOLDERS), as {their path inside it:
     their content}."""
-    found = {'run.py': root / 'run.py', **{f'{folder}/{p.name}': p for folder in FOLDERS for p in sorted((root / folder).glob('*.py'))}}
+    found = {**{name: root / name for name in FILES}, **{f'{folder}/{p.name}': p for folder in FOLDERS for p in sorted((root / folder).glob('*.py'))}}
     return {name: path.read_bytes() for name, path in found.items()}
 
 
@@ -99,6 +100,7 @@ def check():
     """For --core-check, in the snapshot: every part loads, and it is what its name says. Exits with 0 only then."""
     import importlib
     root = Path(__file__).resolve().parent.parent
+    importlib.import_module('frame')
     for folder in FOLDERS:
         for name in sorted(p.stem for p in (root / folder).glob('*.py')):
             if name != '__init__': importlib.import_module(f'{folder}.{name}')

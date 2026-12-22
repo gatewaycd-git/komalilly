@@ -19,7 +19,7 @@ as). A name in this inventory is now found in: `run.py` (`main`, `its_folder`, t
 `make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
 (`core.FOLDERS`), and the guard reads them all.
 
-State: 21 December 2026, branch `driver-frame`, 230 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 242 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -240,7 +240,7 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
 
 ## 8. The core and its swap
 
-- A run runs from a snapshot of `run.py` and `driver/` in `out/core/<id>`, whole or not at all; same code, same id;
+- A run runs from a snapshot of `run.py`, `frame.py`, `driver/`, `parts/` and `actions/` in `out/core/<id>`, whole or not at all; same code, same id;
   code that can't run is refused; a file being saved is not copied half; old snapshots tidied, those in use kept
   (`core.py`; `test_core`).
 - The launcher (`run.py` in the driver's folder) starts the snapshot and stays; a run whose launcher is gone cuts
@@ -252,6 +252,17 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
   (a swap in the middle of a run on pretend devices, and a new core that fails to take over going back).
 - `out/manifest.json`: which core and module versions ran, which device switched when (`manifest_takes`); `--again`
   says what changed since (`changed_since`). Self-test: `test_again`.
+- **The frame (step 2, 21 December; `frame.py`).** Each part that can change during a run is kept in
+  `out/parts/<part>/<id>.py` (`keep`; same code, same id; whole or not at all), and `out/versions.yaml` names the
+  version a run uses (`start` writes it with the run's own code before any device starts; `write`; `named` reads it
+  again only when it changed). `part` gives a part's module in that version (`load` from what was kept, `own` for the
+  run's own code, `current` for the one in use); `tests` is taken at each test's start, `device` when a device's
+  process starts (`device_process`, the target of every device's process). A version that can't be loaded, isn't
+  there, or isn't what its name says is refused once, in plain words (`tell`), and the version in use goes on; a
+  `versions.yaml` that can't be read leaves the versions in use. Going back: the old id in `versions.yaml`. Each
+  `begins` says the part versions it was done with (`in_use`), and `manifest.json` has each device's changes of part
+  as of modules. Self-test: `test_frame` (by itself, and on pretend devices a tests part and a device part changed
+  in the middle of a run, and a broken one refused while the run goes on).
 
 ## 9. Modules
 
@@ -315,9 +326,10 @@ Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN 
 | 21 Dec | A killed run counted as going on for 60 s more | `cases.gone`, `run` | `test_gone` |
 | 21 Dec | `--setup` wrote a device named after its own serial down a second time, and `devices.yaml` was out of order for every command after it; its report said such a device was "not in the file yet" | `inventory.known` | `test_setup` |
 
-## 13. Every function of `run.py`
+## 13. Every function of `run.py` (now in `run.py`, `parts/` and `actions/`), and of `frame.py`
 
-So that none is moved without a home. Module level: `longest_wait`, `run_test`, `steps_of`, `stop_with_run`,
+So that none is moved without a home. Of the frame: `use`, `id_of`, `code_of`, `keep`, `start`, `write`, `named`,
+`part`, `current`, `own`, `load`, `in_use`, `tell`, `device_process`. Module level: `longest_wait`, `run_test`, `steps_of`, `stop_with_run`,
 `left_alone`, `get_ready`, `install`, `asking`, `quoted`, `put_off`, `build`, `trouble_of`, `work`, `manifest_takes`,
 `run`, `before_run`, `take_fix`, `carry_on`, `swap_core`, `from_snapshot`, `took_over`, `still_alive`, `in_words`,
 `finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `add`,

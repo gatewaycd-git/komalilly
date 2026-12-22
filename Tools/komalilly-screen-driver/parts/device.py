@@ -12,12 +12,18 @@ import traceback
 from dataclasses import replace
 from pathlib import Path
 
+import frame
 from driver import cases, health, inventory, modules, project
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.home import CORE
 from driver.valid import mistakes, needs
-from parts.tests import run_test
 from parts.told import fixes_in, put_off
+
+
+
+def run_test(job, device, given, trouble=None):
+    """One test, by the tests part in the version the run uses now (frame.py): a new one is taken at a test's start."""
+    return frame.part('tests').run_test(job, device, given, trouble)
 
 
 REST = 1200    # seconds after an emulator's restart in which it isn't restarted again for being worn out
@@ -207,7 +213,9 @@ def work(name, start, shared, to_run):
                 for said in modules.join(device): tell('module', why=said)    # started again: what a module set may be gone
                 device.on_check = point
                 rested = time.monotonic()
-            tell('begins', test=job.name, steps=len(job.test()['steps']), core=CORE, modules={file.stem: version for file, version in modules.ids.items()})
+            frame.part('tests')    # the version this test is done with: taken now, and told with its beginning
+            tell('begins', test=job.name, steps=len(job.test()['steps']), core=CORE, modules={file.stem: version for file, version in modules.ids.items()},
+                 parts=frame.in_use())
             given_up = options.get('given_up', {})    # see Worker.again()
             if job.name in given_up: wrong = [f'the tool itself hung or ended twice in this test: {given_up[job.name]}']
             else: wrong = mistakes(job.file, its, {*options['given'], *job.values, *job.kept})

@@ -6,9 +6,9 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
+import frame
 from driver import inventory, project
 from driver.lists import Job
-from parts.device import work
 
 
 QUIET = 240    # seconds without a sign from a device's process before it counts as hanging; no step is that quiet
@@ -43,7 +43,8 @@ class Worker:
         failed = [(job, its[job.name]) for job in self.jobs if job.name in its and job.name not in again]
         options = {**self.options, 'failed': failed, 'jammed': jammed, 'given_up': self.given_up, 'read': self.read, 'install': install or (self.options['install'] and not self.result['app'])}
         start = self.serial, jobs or self.jobs, options, self.starts > 0, dict(self.fixed)
-        self.process = multiprocessing.Process(target=work, args=(self.name, start, self.shared, end), daemon=True)
+        # the frame starts it: with the device part in the version the run uses now (frame.py)
+        self.process = multiprocessing.Process(target=frame.device_process, args=(self.name, start, self.shared, end, self.options['out']), daemon=True)
         self.starts += 1
         self.quiet, self.sign, self.seen = 0, None, time.monotonic()
         self.process.start()

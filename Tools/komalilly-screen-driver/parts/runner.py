@@ -10,6 +10,7 @@ import time
 import types
 from pathlib import Path
 
+import frame
 from driver import cases, core, disk, health, modules, project
 from driver.cases import SECRET
 from driver.droid import Stuck
@@ -37,12 +38,15 @@ def manifest_takes(m, point):
     elif e == 'core failed': m['refused'].append({'at': at, 'core': point.get('to', ''), 'why': point['why']})
     elif e == 'begins' and 'devices' in m:
         mine = m['devices'].setdefault(point['device'], {'modules': {}, 'changes': []})
-        now = point.get('modules') or {}
-        for name in sorted({*mine['modules'], *now}):
-            was, then = mine['modules'].get(name), now.get(name)
-            if was and was != then: mine['changes'].append({'at': at, 'module': name, 'from': was, 'to': then or 'gone'})
-        if mine['modules'] == now: return False
-        mine['modules'] = dict(now)
+        changed = False
+        # which version of each module, and of each part the frame loads (frame.py), it used from when
+        for kind, key in (('modules', 'module'), ('parts', 'part')):
+            had, now = mine.setdefault(kind, {}), point.get(kind) or {}
+            for name in sorted({*had, *now}):
+                was, then = had.get(name), now.get(name)
+                if was and was != then: mine['changes'].append({'at': at, key: name, 'from': was, 'to': then or 'gone'})
+            if had != now: mine[kind], changed = dict(now), True
+        return changed
     else: return False
     return True
 
@@ -54,6 +58,7 @@ def run(jobs, options, carried=None):
     out = Path(options['out'])
     out.mkdir(parents=True, exist_ok=True)
     core.watch_launcher()
+    frame.start(out)    # versions.yaml: the parts as they are in this run's code, before any device starts
     starting = options.pop('starting', {})    # name: (serial, tests), of devices that were started and aren't up yet
     up = {}    # name: whether it came up
     for name, (serial, _) in starting.items():

@@ -303,7 +303,14 @@ next, ahead of redos too.
    takes the new folders. The old driver stays runnable from git for the comparison runs:
    `git archive 3c41000c Tools/komalilly-screen-driver` into a folder of its own, instead of a second copy in the
    tree that would drift.
-2. Build the frame and its manifest.
+2. Build the frame and its manifest. **Done 21 December:** `frame.py`, in the core snapshot (it changes only when
+   the run starts again). The manifest is `out/versions.yaml` (`manifest.json` stays the record of what ran where);
+   every version given is kept in `out/parts/<part>/<id>.py`, and going back is the old id in `versions.yaml`. Two
+   parts can change during a run so far: `tests` (at each test's start) and `device` (when a device's process
+   starts); the others are as in the run's code until it starts again. A version that can't be loaded is refused in
+   plain words and the one in use goes on. There is no command yet to give a run a new version: that comes with the
+   staged swap (step 6), with its lock; until then it is written into `versions.yaml` by hand, and only the
+   self-tests do that.
 3. Write the association of flags to packages, with aggregates.
 4. Add the checks between the parts.
 5. Gather today's device quirks into quirk packages.

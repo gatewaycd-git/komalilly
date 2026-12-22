@@ -820,7 +820,7 @@ handing one on. In the JSON `format` is 1; it goes up when something in it is re
 
 ## Changing the driver during a run
 
-A run takes the driver's own code (`run.py`, `driver/`, `parts/` and `actions/`) as it is when it starts, and keeps it: it runs from a
+A run takes the driver's own code (`run.py`, `frame.py`, `driver/`, `parts/` and `actions/`) as it is when it starts, and keeps it: it runs from a
 snapshot in `out/core/`, and the files can be changed meanwhile without any device getting half of it. To give the
 run that is going on the code as it is now:
 
@@ -903,6 +903,7 @@ after that; it is given up, and the others go on.
 | | |
 | --- | --- |
 | `run.py` | the command line: reads what was asked, and hands it to the part or action that does it |
+| `frame.py` | loads the parts in the version the run is to use (`out/versions.yaml`), and keeps every version given (`out/parts/`), so that going back is one line. It is in the core snapshot: it changes only when a run starts |
 | `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `device.py` is that process itself, getting the device ready; `tests.py` does one test's steps; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
 | `actions/` | one file for each command: `--fixed`, `--add`, `--remove`, `--pause`/`--resume`, `--core`, `--brief`, `--setup`, `--sanity`/`--map`, `--look`, `--build`, the reports |
 | `watch-out.py` | shows a run to people, from what `run.py` writes. It only reads: it writes nothing anywhere |

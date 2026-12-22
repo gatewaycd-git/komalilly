@@ -29,7 +29,7 @@ class DoesNotFit(Exception):
 def copy():
     """The folder of a pretend copy, made anew."""
     root = Path(tempfile.mkdtemp(prefix='pretend-'))
-    shutil.copy(HOME / 'run.py', root / 'run.py')
+    for name in ('run.py', 'frame.py'): shutil.copy(HOME / name, root / name)
     shutil.copy(HOME / 'BRIEF.md', root / 'BRIEF.md')
     for folder in ('driver', 'parts', 'actions'): shutil.copytree(HOME / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
     for name, there, becomes in CHANGES:

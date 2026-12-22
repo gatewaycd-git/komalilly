@@ -20,7 +20,7 @@ class Flags(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.root = Path(tempfile.mkdtemp(prefix='flags-root-'))
-        shutil.copy(HOME / 'run.py', cls.root / 'run.py')
+        for name in core.FILES: shutil.copy(HOME / name, cls.root / name)
         for folder in core.FOLDERS: shutil.copytree(HOME / folder, cls.root / folder, ignore=shutil.ignore_patterns('__pycache__'))
         (cls.root / 'projects' / 'made-up').mkdir(parents=True)
         (cls.root / 'projects' / 'made-up' / 'project.yaml').write_text('name: Made up\napp: com.example.madeup\n', encoding='utf8')
