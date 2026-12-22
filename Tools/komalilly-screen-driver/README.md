@@ -955,7 +955,8 @@ doesn't tap on and hope. Recognise screens by words or kinds of elements, never 
 The driver's own tests, in `selftest`, need no device:
 
 ```
-python -m unittest discover selftest                     # all of them, about two minutes
+python selftest/run_all.py                                # all of them side by side, under a minute
+python -m unittest discover selftest                     # the same one after the other, about three minutes
 SELFTEST_QUICK=1 python -m unittest discover selftest    # without whole runs, about half a minute
 ```
 
