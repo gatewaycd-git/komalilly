@@ -100,7 +100,10 @@ the device's process for that test (`stay`, `sideways`). The command line wins, 
 later one over an earlier one), each override said. **Changed on purpose (owner, 21 December):** an option in a list
 that the driver doesn't know used to stop everything; now it is said and left out and the run goes on. On the command
 line an unknown flag still stops everything. The run keeps `cli` in its options, so a run handed to new code keeps
-it. Self-test: `test_gather`, `test_lists`.
+it. Self-test: `test_gather`, `test_lists`. **Taken anew during a run (22 December):** a test's own flags are read by
+`gather_flags.py` as it is then (`own_flags` in `parts/device.py`, `driver.home.renewed`). A new version that can't be
+used is said once and the one before goes on; with none before, only the tests that give flags are STUCK (before: the
+device's process ended).
 
 **Outside the core (owner, 21 December):** `association.yaml`, `actions/` and `gather_flags.py` are read from the
 driver's own folder whichever core runs (`association.HERE`, `package_of` makes `actions` importable from there in a
@@ -341,7 +344,8 @@ bans from the file and the environment, a banned step banning every test with it
 Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN section 6).
 
 **The quirk packages (step 5, 21 December; `parts/quirks.py`: `traits`, `fits`, `entries`, `chosen`, `check`,
-`Quirks`, `described`, `explain`, `for_device`, `root`, `code_root`, `asked`, `hooks_of`, `unasked`; `Dev.quirk`,
+`Quirks`, `described`, `explain`, `for_device`, `root`, `code_root`, `asked`, `hooks_of`, `unasked`, `renew`, `trial`,
+`as_it_is`, `package_from`; `Dev.quirk`,
 `Dev.quirks_every` in `droid.py`).** **Outside the core since 21 Dec (owner: "what if a core is switched in that doesn't
 have the quirks in it?"):** `quirks.yaml` and `quirks/` are read from the driver's folder whichever core runs, every
 device object gets them as it is made (a run, `--look`, `--map`, `--sanity` alike), `begins` records each package's
@@ -354,7 +358,10 @@ a trait, a package or an entry quirks.yaml gets wrong is said and left out, a pa
 device goes on; a core whose quirks.yaml names what isn't there is refused (`core.check`). The device's log says its
 traits and quirks at its start, `begins` names them (`quirks`), `--explain -d` reads them from the devices. The
 pretend devices claim traits (fast: an Android 17 emulator; slow: an Android 10 Motorola; hang: an Android 8
-emulator). Self-test: `test_quirks` (23). Moved: `open_with`'s Android 9 and older walk to a folder (below),
+emulator). Self-test: `test_quirks`. **Taken anew during a run (22 December):** before each test a device looks whether
+`quirks.yaml` or `quirks/` was changed (`as_it_is`) and takes what is new (`renew`; tried first in a program of its
+own, `trial`). What can't be used takes nothing away: the version before stays, and with a `quirks.yaml` that is not
+in order the whole choice stays; said once, as a `module` event. `out/manifest.json` has each change. Moved: `open_with`'s Android 9 and older walk to a folder (below),
 in `quirks/browse-folder-from-the-top.py`, the same Android versions as before. And the six in the core marked below, each now a package applied to every device (`when: {}`) as before,
 narrowed to traits once that is proven on the devices. The rest of the table stays where it is, with its reason.
 

@@ -8,14 +8,16 @@ A trait that can't be read is unknown: an entry that asks for it doesn't fit. A 
 that this driver doesn't know is said, and that entry is left out; the rest goes on (as with flags in YAML).
 
 The quirks are not part of the core (owner, 21 Dec: "what if a core is switched in that doesn't have the quirks in
-it?"): quirks.yaml and quirks/ are read from the driver's own folder, like modules, whichever core runs, and each
-device takes them as its process starts. A core has to ask for every hook of the packages in use: one that doesn't
+it?"): quirks.yaml and quirks/ are read from the driver's own folder, like modules, whichever core runs. Each device
+takes them as its process starts, and again before a test when they were changed since (renew()). A core has to ask for every hook of the packages in use: one that doesn't
 is refused at its check, so a swap can't leave a quirk behind unasked (check(), asked())."""
 import ast
 import hashlib
-import importlib.util
 import operator
 import re
+import subprocess
+import sys
+import types
 from pathlib import Path
 
 import yaml
@@ -133,20 +135,102 @@ def check(path=None, folder=None, core=None):
     if wrong: raise SystemExit('quirks.yaml is not in order:\n' + '\n'.join(wrong))
 
 
+TRY = 20    # seconds a changed package may take to be loaded
+
+
+def id_of(source): return hashlib.sha256(source).hexdigest()[:12]
+
+
+def package_from(name, source, path):
+    """A package from its content: not from what Python kept of its file, which goes by the second and the size."""
+    package = types.ModuleType(f'quirks.{name}')
+    package.__file__ = str(path)
+    exec(compile(source, str(path), 'exec'), package.__dict__)
+    return package
+
+
+def trial(path):
+    """Loads a changed package in a program of its own first: one that never comes to an end, or ends the program it is
+    in, would take the device's process with it. Why it can't be loaded, or ''."""
+    code = "import runpy, sys; sys.path[:0] = sys.argv[2:]; runpy.run_path(sys.argv[1]); print('=loaded')"
+    try: done = subprocess.run([sys.executable, '-c', code, str(path), str(code_root())], capture_output=True, text=True,
+                               encoding='utf8', errors='replace', timeout=TRY, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired: return f'it was not loaded after {TRY} s'
+    except OSError as e: return f'{type(e).__name__}: {e}'
+    if '=loaded' in done.stdout.splitlines(): return ''
+    return next((x for x in reversed(done.stderr.splitlines()) if x.strip()), f'it ended the program it was tried in (with {done.returncode})')
+
+
+def as_it_is(path, folder):
+    """What tells quirks.yaml and quirks/ as they are now from any other: {file: its version}."""
+    found = {}
+    for file in (path, *sorted(folder.glob('*.py'))):
+        try: found[file.name] = id_of(file.read_bytes())
+        except OSError: found[file.name] = None    # not there, or being written just now
+    return found
+
+
+def renew(d, path=None, folder=None):
+    """Between two tests: takes quirks.yaml and quirks/ as they are now when they were changed since this device looked
+    last; what came of it, a line each. What can't be used never takes away what is in use: with a quirks.yaml that is
+    not in order the choice stays, and of a package that can't be loaded, or has a hook this core never asks for, the
+    version before stays. That is said once, until the files are changed again."""
+    before = getattr(d, 'quirks', None)
+    if not isinstance(before, Quirks): return []
+    path, folder = Path(path or root() / PLACE), Path(folder or root() / FOLDER)
+    now = as_it_is(path, folder)
+    if now == before.seen: return []
+    if before.seen is None: before.seen = now; return []    # made without a look at the files (a project's own)
+    names, wrong = chosen(d.traits, path, folder) if path.exists() else ([], [f'there is no {path.name} any more'])
+    told = []
+    if wrong:
+        names = before.names
+        told.append(f'quirks.yaml or quirks/ was changed, but is not in order: {"; ".join(wrong)}. This device keeps the quirks it has')
+    after = Quirks()
+    after.names, after.seen = [], now
+    old = dict(before.packages)
+    for name in names:
+        file = folder / f'{name}.py'
+        why, package = '', None
+        try:
+            source = file.read_bytes()
+            version = id_of(source)
+            if version == before.versions.get(name) and name in old: package = old[name]
+            else:
+                why = trial(file) or '; '.join(unasked([name], folder))
+                if not why: package = package_from(name, source, file)
+        except (Exception, SystemExit) as e: why = f'{type(e).__name__}: {e}'
+        if package is None:
+            if name in old:
+                package, version = old[name], before.versions[name]
+                if not wrong or file.exists(): told.append(f'the quirk {name} was changed, but can not be used: {why}. The version before, {version}, stays in use')
+            else:
+                told.append(f'the quirk {name} can not be used: {why}. This device goes on without it')
+                continue
+        elif name not in old: told.append(f'the quirk {name} is used from now on: version {version}')
+        elif package is not old[name]: told.append(f'the quirk {name} was changed: version {version} from now on')
+        after.names.append(name)
+        after.packages.append((name, package))
+        after.versions[name] = version
+    told += [f'the quirk {name} is not used any more' for name in old if name not in after.names]
+    if as_it_is(path, folder) != now: after.seen = {}    # changed while it was read: looked at again before the next test
+    d.quirks = after
+    return told
+
+
 class Quirks:
     """The quirk packages one device uses."""
+    seen = None    # quirks.yaml and quirks/ as they were when these were taken (as_it_is())
 
     def __init__(self, names=(), folder=None):
         self.names, self.packages, self.said, self.versions = list(names), [], [], {}
         folder = Path(folder or root() / FOLDER)
         for name in self.names:
             try:
-                self.versions[name] = hashlib.sha256((folder / f'{name}.py').read_bytes()).hexdigest()[:12]
-                spec = importlib.util.spec_from_file_location(f'quirks.{name}', folder / f'{name}.py')
-                package = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(package)
-                self.packages.append((name, package))
-            except Exception as e:    # its own mistake: the device goes on without it, and that is said
+                source = (folder / f'{name}.py').read_bytes()
+                self.packages.append((name, package_from(name, source, folder / f'{name}.py')))
+                self.versions[name] = id_of(source)
+            except (Exception, SystemExit) as e:    # its own mistake: the device goes on without it, and that is said
                 self.said.append(f'the quirk {name} can not be loaded ({type(e).__name__}: {e}): this device goes on without it')
 
     def ask(self, d, hook, *args):
@@ -192,6 +276,8 @@ def explain(asked, folder):
 def for_device(d, path=None, folder=None):
     """The traits of a device, its Quirks, and what was said in choosing them."""
     has = traits(d)
+    seen = as_it_is(Path(path or root() / PLACE), Path(folder or root() / FOLDER))    # first: what changes after it is news
     names, said = chosen(has, path, folder)
     quirks = Quirks(names, folder)
+    quirks.seen = seen
     return has, quirks, said + quirks.said + unasked(quirks.names, folder)

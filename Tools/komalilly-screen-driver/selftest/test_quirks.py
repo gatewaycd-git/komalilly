@@ -4,6 +4,7 @@ from what it says of itself, the packages chosen by them, a hook done by the fir
 core otherwise; what quirks.yaml says wrong is said and left out; on pretend devices that claim traits, each device
 uses only its own. python -m unittest discover selftest"""
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -104,6 +105,88 @@ class Hooks(unittest.TestCase):
         one = quirks.Quirks(['a', 'b'], folder)
         self.assertEqual(one.ask(None, 'greet'), 'b')
         self.assertEqual(one.said, ['the quirk a can not be loaded (ValueError: oops): this device goes on without it'])
+
+
+class Changed(unittest.TestCase):
+    """quirks.yaml and quirks/ changed while a run goes on: taken before the device's next test, and what can't be used
+    never takes away what is in use."""
+
+    def setUp(self):
+        self.path, self.folder = folder_with('quirks:\n  - when: {android: 10}\n    use: [a]\n', a='def greet(d): return "a 1"\n')
+        self.d = Said('x', **{'ro.build.version.release': '10'})
+        self.d.traits, self.d.quirks, _ = quirks.for_device(self.d, self.path, self.folder)
+        # only what is asked for here: the driver's code never asks "greet"
+        for name, value in (('asked', lambda core=None: {'greet'}),):
+            before = getattr(quirks, name)
+            setattr(quirks, name, value)
+            self.addCleanup(setattr, quirks, name, before)
+
+    def write(self, name, text): (self.folder / f'{name}.py').write_text(text, encoding='utf8')
+    def renew(self): return quirks.renew(self.d, self.path, self.folder)
+    def greeted(self): return self.d.quirks.ask(self.d, 'greet')
+
+    def test_nothing_changed_nothing_is_said_and_the_device_is_asked_nothing(self):
+        self.d.done, was = [], self.d.quirks
+        self.assertEqual((self.renew(), self.d.done), ([], []))
+        self.assertIs(self.d.quirks, was)
+
+    def test_a_changed_package_is_taken_also_within_the_same_second_and_of_the_same_size(self):
+        was = self.d.quirks.versions['a']
+        self.write('a', 'def greet(d): return "a 2"\n')
+        said = self.renew()
+        self.assertEqual((self.greeted(), said), ('a 2', [f"the quirk a was changed: version {self.d.quirks.versions['a']} from now on"]))
+        self.assertNotEqual(self.d.quirks.versions['a'], was)
+        self.assertEqual(self.renew(), [], 'said once')
+
+    def test_packages_come_and_go_with_quirks_yaml(self):
+        self.write('b', 'def greet(d): return "b"\n')
+        self.path.write_text('quirks:\n  - when: {android: 10}\n    use: [b]\n', encoding='utf8')
+        said = ' | '.join(self.renew())
+        self.assertIn('the quirk b is used from now on', said)
+        self.assertIn('the quirk a is not used any more', said)
+        self.assertEqual((self.greeted(), self.d.quirks.names, list(self.d.quirks.versions)), ('b', ['b'], ['b']))
+
+    def test_one_that_can_not_be_used_leaves_the_version_before(self):
+        for text, why in (('def greet(:\n', 'SyntaxError'), ('raise ValueError("oops")\n', 'ValueError: oops'),
+                          ('import os; os._exit(7)\n', 'it ended the program it was tried in (with 7)'),
+                          ('raise SystemExit("bye")\n', 'bye'), ('def welcome(d): pass\n', 'never asks for')):
+            with self.subTest(text):
+                self.write('a', text)
+                said = self.renew()
+                self.assertEqual(len(said), 1)
+                self.assertIn('the quirk a was changed, but can not be used', said[0])
+                self.assertIn(why, said[0])
+                self.assertEqual((self.greeted(), self.renew()), ('a 1', []), 'the one before, and said once')
+        self.write('a', 'def greet(d): return "a 3"\n')
+        self.renew()
+        self.assertEqual(self.greeted(), 'a 3', 'put right: taken')
+
+    def test_one_that_never_ends_loading_leaves_the_version_before(self):
+        before, quirks.TRY = quirks.TRY, 1
+        self.addCleanup(setattr, quirks, 'TRY', before)
+        self.write('a', 'while True: pass\n')
+        self.assertIn('it was not loaded after 1 s', self.renew()[0])
+        self.assertEqual(self.greeted(), 'a 1')
+
+    def test_a_quirks_yaml_not_in_order_leaves_the_choice_as_it_was(self):
+        for text in ('quirks: [unclosed\n', 'quirks:\n  - when: {andriod: 10}\n    use: [a]\n', 'quirks:\n  - when: {android: 10}\n    use: [gone]\n', None):
+            with self.subTest(text):
+                if text is None: self.path.unlink()
+                else: self.path.write_text(text, encoding='utf8')
+                said = self.renew()
+                self.assertIn('is not in order', said[0])
+                self.assertIn('keeps the quirks it has', said[0])
+                self.assertEqual((self.greeted(), self.renew()), ('a 1', []))
+
+    def test_a_package_whose_file_is_gone_stays_while_it_is_named(self):
+        (self.folder / 'a.py').unlink()
+        said = self.renew()
+        self.assertEqual(len(said), 1, said)
+        self.assertIn('there is no quirks/a.py', said[0])
+        self.assertEqual(self.greeted(), 'a 1')
+
+    def test_a_package_is_what_its_file_holds_not_what_python_kept_of_it(self):
+        self.assertFalse((self.folder / '__pycache__').exists())
 
 
 class OpenWith(unittest.TestCase):
@@ -216,6 +299,23 @@ class Runs(unittest.TestCase):
         run.wait(180)
         told = points(root)
         self.assertEqual((events(told, 'carried on'), told[-1]['event']), ([], 'done'))
+
+    def test_a_quirk_changed_during_a_run_counts_from_the_next_test_on(self):
+        root = setup.copy()
+        (root / 'quirks.yaml').write_text('quirks:\n  - when: {maker: google}\n    use: [hello]\n', encoding='utf8')
+        (root / 'quirks' / 'hello.py').write_text('def greet(d): return "one"\n', encoding='utf8')
+        run = setup.run_py(root, 'slow', 'quirky', '-d', 'fast', wait=False)
+        until(root, lambda told: events(told, 'begins'))
+        (root / 'quirks' / 'hello.py').write_text('def greet(d): return "two"\n', encoding='utf8')
+        run.wait(120)
+        told = points(root)
+        self.assertEqual((root / 'out' / 'fast' / 'quirk-greet').read_text(encoding='utf8'), "'two'")
+        first, second = [p['quirks']['hello'] for p in events(told, 'begins')]
+        self.assertNotEqual(first, second)
+        self.assertEqual([p['why'] for p in events(told, 'module')], [f'the quirk hello was changed: version {second} from now on'])
+        self.assertEqual(told[-1]['result'], 'PASSED')
+        record = json.loads((root / 'out' / 'manifest.json').read_text(encoding='utf8'))['devices']['fast']['changes']
+        self.assertEqual([(c['quirk'], c['from'], c['to']) for c in record], [('hello', first, second)])
 
     def test_each_pretend_device_uses_the_quirks_of_its_traits(self):
         root = setup.copy()

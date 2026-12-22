@@ -7,13 +7,17 @@ import contextlib
 import io
 import json
 import os
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
+from driver import home
 from driver.lists import Lists
 import gather_flags as flags
 from selftest.pretend import setup
+from selftest.test_pretend import events, points, until
 
 
 def gathered(*args):
@@ -104,6 +108,54 @@ class Tests(unittest.TestCase):
         self.assertEqual(flags.of_test({'name': 'x'}, []), ({}, []))
 
 
+class Renewed(unittest.TestCase):
+    """driver.home.renewed(): a package outside the core as its file is now, the version before when that can't be used."""
+
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp(prefix='renewed-'))
+        before = home.HOME
+        home.HOME = self.folder
+        def put_back():
+            home.HOME = before
+            sys.modules.pop('some_flags', None)
+            for of in (home._versions, home._refused): of.pop('some_flags', None)
+        self.addCleanup(put_back)
+
+    def write(self, text): (self.folder / 'some_flags.py').write_text(text, encoding='utf8')
+
+    def test_a_change_is_taken_and_said_once_also_within_the_same_second(self):
+        self.write("WHAT = 'one'\n")
+        found, said = home.renewed('some_flags')
+        self.assertEqual((found.WHAT, said), ('one', ''), 'the first is no news')
+        self.write("WHAT = 'two'\n")
+        found, said = home.renewed('some_flags')
+        self.assertEqual(found.WHAT, 'two')
+        self.assertIn('some_flags.py was changed: version ', said)
+        self.assertEqual(home.renewed('some_flags'), (found, ''))
+
+    def test_what_can_not_be_used_leaves_the_version_before_and_is_said_once(self):
+        self.write("WHAT = 'one'\n")
+        first, _ = home.renewed('some_flags')
+        for text, why in (('def oops(:\n', 'SyntaxError'), ("raise ValueError('oops')\n", 'ValueError: oops'), ("raise SystemExit('bye')\n", 'bye'),
+                          ("SPEAKS = {'flags': 2}\n", 'speaks other formats than this core'), (None, 'FileNotFoundError')):
+            with self.subTest(text):
+                if text is None: (self.folder / 'some_flags.py').unlink()
+                else: self.write(text)
+                found, said = home.renewed('some_flags')
+                self.assertIs(found, first)
+                self.assertIs(sys.modules['some_flags'], first)
+                self.assertIn('the version before, ', said)
+                self.assertIn(why, said)
+                self.assertNotIn('nothing was done', said)
+                self.assertEqual(home.renewed('some_flags'), (first, ''))
+
+    def test_with_none_before_it_is_refused(self):
+        self.write('def oops(:\n')
+        with self.assertRaises(SystemExit) as said: home.renewed('some_flags')
+        self.assertIn('can not be used: SyntaxError', str(said.exception))
+        self.assertNotIn('some_flags', sys.modules)
+
+
 @unittest.skipIf(os.environ.get('SELFTEST_QUICK'), 'whole runs: left out of the quick set')
 class Runs(unittest.TestCase):
     def setUp(self):
@@ -111,6 +163,40 @@ class Runs(unittest.TestCase):
         lists = self.root / 'projects' / 'pretend' / 'lists'
         lists.mkdir(exist_ok=True)
         (lists / 'loud.yaml').write_text('options: {verbose: true, colour: red}\n', encoding='utf8')
+
+    def flagged(self, name):
+        (self.root / 'projects' / 'pretend' / 'tests' / f'{name}.yaml').write_text(f'name: {name}\nflags: {{stay: true}}\nsteps:\n  - slow: 2\n', encoding='utf8')
+
+    def test_gather_flags_changed_during_a_run_counts_from_the_next_test_on(self):
+        for name in ('one', 'two', 'three'): self.flagged(name)
+        run = setup.run_py(self.root, 'one', 'two', 'three', '-d', 'fast', wait=False)
+        file = self.root / 'gather_flags.py'
+        text = file.read_text(encoding='utf8')
+        until(self.root, lambda told: len(events(told, 'begins')) == 1)
+        file.write_text(text + '\n# a change\n', encoding='utf8')
+        until(self.root, lambda told: len(events(told, 'begins')) == 2)
+        time.sleep(.5)    # begins is told before the test's flags are read: the next change is for the third
+        file.write_text('def oops(:\n', encoding='utf8')
+        run.wait(120)
+        told = points(self.root)
+        said = [p['why'] for p in events(told, 'module')]
+        self.assertEqual(len(said), 2, said)
+        self.assertRegex(said[0], '^gather_flags.py was changed: version [0-9a-f]{12} from now on$')
+        self.assertIn('gather_flags.py was changed, and the version before, ', said[1])
+        self.assertEqual((told[-1]['result'], [p['result'] for p in events(told, 'ends')]), ('PASSED', ['passed'] * 3))
+
+    def test_a_broken_gather_flags_with_none_before_makes_only_tests_with_flags_stuck(self):
+        self.flagged('flagged')
+        run = setup.run_py(self.root, 'slow', 'flagged', 'short', '-d', 'fast', wait=False)
+        until(self.root, lambda told: events(told, 'begins'))    # nothing read it yet in the device's process
+        (self.root / 'gather_flags.py').write_text('def oops(:\n', encoding='utf8')
+        run.wait(120)
+        told = points(self.root)
+        self.assertEqual([(p['test'], p['result']) for p in events(told, 'ends')], [('slow', 'passed'), ('flagged', 'did not pass'), ('short', 'passed')])
+        stuck = [p['why'] for p in told if p.get('result') == 'STUCK' and 'check' in p]
+        self.assertEqual(len(stuck), 1)
+        self.assertIn("the test's own flags can not be read", stuck[0])
+        self.assertEqual(events(told, 'again'), [], 'the device was not started again for it')
 
     def test_a_config_given_with_with_counts_and_what_it_gives_wrong_is_said(self):
         code, said = setup.run_py(self.root, 'slow', '-d', 'fast', '--with', 'loud')

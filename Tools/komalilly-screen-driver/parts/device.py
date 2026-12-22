@@ -15,14 +15,26 @@ from pathlib import Path
 import frame
 from driver import cases, health, inventory, modules, project
 from driver.droid import TOO_SLOW, Halted, Stuck
-from driver.home import CORE
+from driver.home import CORE, renewed
 from driver.valid import mistakes, needs
-from driver.home import outside
 from parts import quirks
 from parts.told import fixes_in, put_off
 
 SPEAKS = {'points': 1, 'tests': 1}    # frame.py: what it writes for the run, and how it calls the tests part
 
+
+
+def own_flags(job, cli):
+    """The flags a test gives for itself (gather_flags.py, as it is now), what is new about that file, and
+    what was said about the flags. A test that
+    gives none doesn't need them read; one whose flags can't be read is stuck, and only that one: done without them it
+    would be another test."""
+    if not job.test().get('flags'): return {}, '', []
+    try: gather, news = renewed('gather_flags')
+    except SystemExit as e: raise Stuck(f"the test's own flags can not be read: {e}") from None
+    try: own, said = gather.of_test(job.test(), cli)
+    except Exception as e: raise Stuck(f"the test's own flags can not be read: gather_flags.py went wrong: {type(e).__name__}: {e}") from e
+    return own, news, said
 
 
 def run_test(job, device, given, trouble=None):
@@ -204,10 +216,12 @@ def work(name, start, shared, to_run):
         def turned(job):
             """Does the test, with the device on its side if that is wanted. A test's own flags (gather_flags.py) count
             for it, over a config's and under the command line's."""
-            own, said = outside('gather_flags').of_test(job.test(), options.get('cli', []))
-            for x in said: print(f'    {x}')
-            device.stay = own.get('stay', options['stay'])
+            device.stay = options['stay']
             try:
+                own, news_of_it, said = own_flags(job, options.get('cli', []))
+                if news_of_it: print(f'\n{news_of_it}'); tell('module', why=news_of_it)
+                for x in said: print(f'    {x}')
+                device.stay = own.get('stay', options['stay'])
                 with device.sideways(own.get('sideways', job.sideways)):
                     shown = device.look()
                     about['screen'] = f'{shown.W} x {shown.H}'
@@ -276,6 +290,7 @@ def work(name, start, shared, to_run):
         while not news():    # otherwise a fix came, or a pause: run() starts this again, with that first or when it is over
             # between two tests no module is in use: one that was changed since is taken now
             for said in its.look_at_modules(): print(f'\n{said}'); tell('module', why=said)
+            for said in quirks.renew(device): print(f'\n{said}'); tell('module', why=said)    # and quirks.yaml and quirks/
             for name, (job, those) in list(failed.items()):    # that they failed says nothing of the version there is now
                 if not modules.newer(those): continue
                 del failed[name]

@@ -86,9 +86,11 @@ Before the new driver replaces the old one:
 - **Done 21 December:** `association.yaml`, `actions/` and `gather_flags.py` are out of the core and read from the
   driver's folder whichever core runs (`core.OUTSIDE_FILES`, `core.OUTSIDE_FOLDERS`, with `quirks/` and `modules/`).
   Their interface to the core is a format each, `actions` and `flags`: a package that speaks another version is
-  refused before it is used. A run writes down the version of each action package. Still to do, in this order:
-  read modules, quirks and gather-flags again at a test's start when they have changed (the yardstick below); then
-  step 6 with the frame out of the core; then the run's own packages out of the core.
+  refused before it is used. A run writes down the version of each action package. **Done 22 December:**
+  quirks and gather-flags are read again before a test when they have changed (modules were already), and what can't
+  be used leaves the version before (`quirks.renew`, `home.renewed`). Known limit: a device's process that starts
+  anew while a package is broken has no version before to keep; it says so and goes on without that quirk. Still to do,
+  in this order: step 6 with the frame out of the core; then the run's own packages out of the core.
 - **The yardstick (owner, 21 December):** what changes often is the modules, quirks, actions, flags and the
   association; the frame practically never changes while tests run, and the core very rarely. So everything outside
   the core can change in the middle of a run, with hundreds of tests going on (tests added, stopped, started, swapped),

@@ -332,7 +332,8 @@ What counts when a flag is given in several places: the command line, which is w
 the test, which is what is being invoked; then the configs. Each override is said. A flag on the command line that
 the driver doesn't know stops everything, with the nearest one it knows (`--fixd: no such flag; did you mean
 --fixed?`); one in a YAML file is said and left out, and the rest goes on, so a file written for a newer or an older
-driver still runs. The flags are declared in `gather_flags.py`.
+driver still runs. The flags are declared in `gather_flags.py`; when that file is changed during a run, it counts from
+the next test on.
 
 ## Watching a run
 
@@ -843,8 +844,9 @@ python run.py --core now    # each device stops where it is, does what its test 
                             # does that test again from its first step in the new code
 ```
 
-What passed is never done again; what a device was in the middle of is. Modules are not part of the snapshot: they
-are taken between tests by themselves (see [Modules](#modules)), and `watch-out.py` always runs as it is.
+What passed is never done again; what a device was in the middle of is. Modules, `quirks.yaml` with `quirks/`, and
+`gather_flags.py` are not part of the snapshot: they are taken between tests by themselves (see [Modules](#modules)).
+A changed one that can't be used is said, and the version before stays in use. And `watch-out.py` always runs as it is.
 
 Code that can't run never reaches the run. Each snapshot is copied into a folder of its own, every part of it is
 loaded in a program of its own, and only then does the folder get its name, in one step: a folder in `out/core/` is
@@ -855,7 +857,7 @@ goes back to the code it had, which goes on from where the run is. Only when tha
 `--resume` goes on with it.
 
 **What ran where** is in `out/manifest.json` while the run goes on: the driver code it ran in, from when and how it
-came, what was refused or failed, and each device's module versions with each change. `--again` and `--resume` say what
+came, what was refused or failed, and each device's module, part and quirk versions with each change. `--again` and `--resume` say what
 is another version now than at the end of the run they go on from.
 
 **Everything is written down** in `points.jsonl`, for `watch-out.py` and anything else that reads it:
@@ -918,7 +920,7 @@ after that; it is given up, and the others go on.
 | `run.py` | starts it all: `gather_flags.py` gathers the flags (command line, configs, tests), `association.yaml` says what they do |
 | `frame.py` | loads the parts in the version the run is to use (`out/versions.yaml`), and keeps every version given (`out/parts/`), so that going back is one line. It is in the core snapshot: it changes only when a run starts |
 | `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `device.py` is that process itself, getting the device ready; `tests.py` does one test's steps; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
-| `quirks.yaml`, `quirks/` | what one kind of device needs besides the core: small packages, chosen by a device's traits (its Android version, its maker, whether it is an emulator). The core asks with `d.quirk('hook', ...)`; a device with no package for that hook gets the core's own way. Each device's log says its traits and quirks at its start; `run.py --explain -d NAME` says them without a run |
+| `quirks.yaml`, `quirks/` | what one kind of device needs besides the core: small packages, chosen by a device's traits (its Android version, its maker, whether it is an emulator). The core asks with `d.quirk('hook', ...)`; a device with no package for that hook gets the core's own way. One that is changed during a run counts from each device's next test on; what can't be used leaves the version before. Each device's log says its traits and quirks at its start; `run.py --explain -d NAME` says them without a run |
 | `association.yaml` | what a command line does: which action packages each combination of flags calls, in order, and which combinations are refused. The only place where flags and actions meet. `run.py ... --explain` shows what a command line calls, without doing it |
 | `actions/` | the action packages, one file each, with `do(a)`: `fixed`, `add`, `remove`, `pause`, `swap` (`--core`), `brief`, `setup`, `sanity`, `build`, `reports`, `new-run` and the rest |
 | `watch-out.py` | shows a run to people, from what `run.py` writes. It only reads: it writes nothing anywhere |

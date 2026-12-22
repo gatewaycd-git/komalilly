@@ -30,7 +30,7 @@ MANIFEST = 'manifest.json'
 
 def manifest_takes(m, point):
     """Takes one line of points.jsonl into the run's manifest: which driver code it ran in from when, and which version of
-    each module each device used from when. Whether that changed anything."""
+    each module, part and quirk each device used from when. Whether that changed anything."""
     e, at = point.get('event'), point.get('at', '')
     if e == 'started':
         m.clear()
@@ -42,8 +42,8 @@ def manifest_takes(m, point):
     elif e == 'begins' and 'devices' in m:
         mine = m['devices'].setdefault(point['device'], {'modules': {}, 'changes': []})
         changed = False
-        # which version of each module, and of each part the frame loads (frame.py), it used from when
-        for kind, key in (('modules', 'module'), ('parts', 'part')):
+        # which version of each module, of each part the frame loads (frame.py) and of each quirk it used from when
+        for kind, key in (('modules', 'module'), ('parts', 'part'), ('quirks', 'quirk')):
             had, now = mine.setdefault(kind, {}), point.get(kind) or {}
             for name in sorted({*had, *now}):
                 was, then = had.get(name), now.get(name)

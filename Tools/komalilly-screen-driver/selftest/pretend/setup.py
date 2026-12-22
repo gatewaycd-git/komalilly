@@ -16,7 +16,7 @@ DEVICES = ('fast', 'slow', 'hang')
 # (file, what is there, what it becomes): times made short, and the devices made up
 CHANGES = [
     ('parts/worker.py', 'QUIET = 240    #', 'QUIET = 6    #'),
-    ('parts/tests.py', 'STEP = 300    #', 'STEP = 12    #'),
+    ('parts/tests.py', 'STEP = 300    #', 'STEP = 18    #'),    # the slow device's longest step takes 12 s
     ('driver/health.py', 'def connected():\n', f'def connected():\n    return {list(DEVICES)!r}\n'),
     ('driver/health.py', 'def answers(serial):\n', 'def answers(serial):\n    return True\n'),
     # the copy has no modules/: the quirk only open_with asks for would do nothing, and its core would be refused

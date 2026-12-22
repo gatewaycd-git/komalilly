@@ -141,8 +141,8 @@ def own(name):
 
 
 def speaks(path):
-    """{format: version} a part's file says it speaks (SPEAKS near its top), read without running it."""
-    for node in ast.parse(Path(path).read_bytes()).body:
+    """{format: version} a part's file (or its content) says it speaks (SPEAKS near its top), read without running it."""
+    for node in ast.parse(path if isinstance(path, bytes) else Path(path).read_bytes()).body:
         if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') == 'SPEAKS' for t in node.targets):
             found = ast.literal_eval(node.value)
             if not isinstance(found, dict) or not all(isinstance(k, str) and isinstance(v, int) for k, v in found.items()):

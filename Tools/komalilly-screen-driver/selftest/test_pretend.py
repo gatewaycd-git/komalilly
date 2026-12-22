@@ -138,7 +138,7 @@ class Runs(unittest.TestCase):
         self.assertEqual(len({p['core'] for p in events(told, 'carried on')} | {told[0]['core']}), 2)
 
     def test_a_new_core_that_fails_to_take_over_goes_back_to_the_old_one(self):
-        run = self.run_py('slow', 'flaky', '-d', 'fast', wait=False)
+        run = self.run_py('slow', 'flaky', '-d', 'slow', wait=False)    # slow: still going on once the new core was tried
         until(self.root, lambda told: events(told, 'begins'))
         # loads and passes its check, but ends as soon as it is to carry the run on
         script = self.root / 'parts' / 'handover.py'
