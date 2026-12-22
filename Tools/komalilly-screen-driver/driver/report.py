@@ -77,9 +77,16 @@ def made_of(out, name):
         elif event == 'left':
             devices[p['device']].update(finished=p['finished'], why=p['why'])
             if p['why']: trouble.append({'at': p['at'], 'device': p['device'], 'what': p['why'], 'done': 'given up'})
+        elif event == 'trial': devices[p['device']]['trial'] = p['core']    # a core the others don't have
+        elif event == 'trial over':
+            devices[p['device']].pop('trial', None)
+            for name in p['again']: on({**p, 'test': name}).update(result='not run', checks=[])
+        elif event == 'carried on':
+            for d in devices.values(): d.pop('trial', None)
         elif event == 'done': result = p['result']
     tests = {name: test for name, test in tests.items() if test['devices']}
-    each = [on_device for test in tests.values() for on_device in test['devices'].values()]
+    # a device that ended on a trial core is shown, and not counted: see parts/runner.py finish()
+    each = [on_device for test in tests.values() for d, on_device in test['devices'].items() if not devices.get(d, {}).get('trial')]
     checks = [c['result'] for on_device in each for c in on_device['checks']]
     count = lambda what: sum(x['result'] == what for x in each)
     return {'format': FORMAT, 'app': name, 'result': result, 'began': began.isoformat(), 'ended': ended.isoformat(), 'seconds': round((ended - began).total_seconds()),
@@ -149,7 +156,7 @@ def page(told):
                              f'<p>{e(c["why"])}</p>{picture(c["picture"])}' + (f'<details><summary>Steps, screen and log</summary><pre>{e(text)}</pre></details>' if text else '') + '</article>')
     trouble = ''.join(f'<tr><td>{e(x["at"])}</td><td>{e(x["device"])}</td><td>{e(x["what"])}</td><td>{e(x["done"])}</td></tr>' for x in told['trouble'])
     devices = ''.join(f'<tr><th scope="row">{e(d["name"])}</th><td>{e(d["android"] or "not known")}</td><td>{e(d["screen"])}</td><td>{e(d["app"])}</td>'
-                      f'<td>{"got to the end" if d["finished"] else e(d["why"] or "did not get to the end")}</td></tr>' for d in told['devices'])
+                      f'<td>{"got to the end" if d["finished"] else e(d["why"] or "did not get to the end")}{e(f" (on trial core {d['trial']}: not counted)") if d.get("trial") else ""}</td></tr>' for d in told['devices'])
     every = ''
     for t in told['results']:
         rows = ''.join(f'<tr><td>{e(d)}</td><td>{c["step"]}</td><td>{e(c["check"])}</td><td>{badge({"PASS": "passed", "FAIL": "failed"}.get(c["result"], "stuck"))}</td></tr>'

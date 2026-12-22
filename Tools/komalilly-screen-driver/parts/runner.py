@@ -19,9 +19,10 @@ from driver.history import History
 from driver.home import CORE
 from driver.remedies import line, ToDo
 from driver.valid import needs
-from parts.told import FIXES, LATER, fixes_in, put_off
+from parts.told import FIXES, LATER, fixes_in, instruction, put_off
 
-SPEAKS = {'told': 1, 'points': 1}    # frame.py: what it reads and writes
+SPEAKS = {'told': 1, 'points': 1, 'frame': 1}    # frame.py: what it reads and writes, and what it asks of the frame
+from parts import trial
 from parts.worker import QUIET, Worker
 
 
@@ -42,6 +43,10 @@ def manifest_takes(m, point):
     elif e == 'begins' and 'devices' in m:
         mine = m['devices'].setdefault(point['device'], {'modules': {}, 'changes': []})
         changed = False
+        # the core it was in, too: with a core on trial not every device has the run's
+        had, now = mine.get('core'), point.get('core')
+        if had and had != now: mine['changes'].append({'at': at, 'core': 'driver', 'from': had, 'to': now})
+        if had != now: mine['core'], changed = now, True
         # which version of each module, of each part the frame loads (frame.py) and of each quirk it used from when
         for kind, key in (('modules', 'module'), ('parts', 'part'), ('quirks', 'quirk')):
             had, now = mine.setdefault(kind, {}), point.get(kind) or {}
@@ -69,6 +74,7 @@ def run(jobs, options, carried=None):
     if not carried: before_run(jobs, options, starting)    # each module's before_run(): a Stuck there and nothing is run
     shared = multiprocessing.Semaphore(1), multiprocessing.Array('c', 200), multiprocessing.Event()
     workers = carried['workers'](shared) if carried else [Worker(serial, name, tests, options, shared) for serial, name, tests in jobs]
+    flight = frame.swap_now(out, cases.points(out) or []) if carried else None    # the swap in flight, until it has settled
     swap = None    # a core that was asked for (run.py --core): {'core': its ID, 'now': whether the devices stop where they are}
     # one writer: the devices send what they have to this process, which writes it down line by line, each on the disk
     # before the next. Readers take only whole lines (see disk.json_lines)
@@ -90,7 +96,7 @@ def run(jobs, options, carried=None):
                 took = (point.get('whole') or {}).get('took') or {}
                 point = worker.take(point)
             except (EOFError, OSError):
-                tell(worker.halted('its process ended by itself') if swap else worker.again('its process ended by itself'))
+                lost(worker, 'its process ended by itself')
                 return
             if point.get('event') == 'skips':
                 worker.jobs = [job for job in worker.jobs if job.name != point['test']]
@@ -114,6 +120,11 @@ def run(jobs, options, carried=None):
             tell(point)
             if point.get('event') == 'ends': see_what_waits()
             if point.get('event') == 'ends': see_what_is_owed(worker)
+            if point.get('event') == 'left' and point['why'] and worker.core and worker.ran == worker.core and not swap:
+                # it left with that core. When the app itself no longer opens, that says nothing of the core
+                last = (worker.result['tests'] or [{}])[-1]
+                if last.get('app_gone') != point['why']: worker.out_of_it = True; in_trouble(worker, trial.READY, point['why'])
+            see_trials()
             if worker.goes_on() and not swap: worker.double_back()
             if options['verbose'] and 'event' not in point: print(in_words(point), flush=True)
         todo = ToDo(out, project.Project(options['project']).advice, options['recheck'], carried=bool(carried))
@@ -131,7 +142,7 @@ def run(jobs, options, carried=None):
         else:
             todo.write()
             titles = {job.name: job.title() for *_, tests in jobs for job in tests}
-            tell({'event': 'started', 'owes': True, 'speaks': frame.formats(), 'actions': association.versions(), 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
+            tell({'event': 'started', 'owes': True, 'speaks': frame.formats(), 'frame': frame.id_of(Path(frame.__file__).read_bytes()), 'actions': association.versions(), 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
                   'of': {w.name: [job.name for job in w.jobs] for w in workers}, 'core': CORE,
                   'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
                   'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()
@@ -149,8 +160,82 @@ def run(jobs, options, carried=None):
             w.told_owed = dict(w.owed)
             tell({'event': 'owes', 'at': time.strftime('%H:%M:%S'), 'device': w.name, 'tests': w.owed})
 
+        def lost(w, why, jammed=False):
+            """Its process hangs, or ended by itself."""
+            if swap: tell(w.halted(why)); return
+            at, trying = w.at or trial.READY, w.core and w.ran == w.core
+            tell(w.again(why, jammed=jammed))
+            if trying: w.out_of_it = w.over; in_trouble(w, at, why)
+            see_trials()
+
+        def in_trouble(w, at, why):
+            """Something went wrong that counts as trouble of the core on trial: said as it goes, once for each test."""
+            if at in w.trouble: return
+            w.trouble[at] = why
+            print(f'{trial.said(w)}: {at}: {why}', flush=True)
+            tell({'event': 'trial', 'at': time.strftime('%H:%M:%S'), 'device': w.name, 'core': w.core, 'trouble': len(w.trouble), 'of': w.fallback, 'in': at, 'why': why})
+
+        def see_trials():
+            """Whether a core on trial is in trouble, also when that shows only now that another device passed the same
+            test; and a device goes back by itself when it was asked to (--fallback-after)."""
+            if swap: return
+            fine = {t['name'] for w in workers if not w.core for t in w.result['tests'] if t['passed']}
+            for w in [w for w in workers if w.core and not w.falling]:
+                for name, whole in w.tried.items():
+                    why = trial.trouble(whole, name in fine)
+                    if why: in_trouble(w, name, why)
+                # one that can't go on at all would never come to more tests in trouble: it goes back now
+                if not w.fallback or not (len(w.trouble) >= w.fallback or w.out_of_it): continue
+                why = f"trouble in {len(w.trouble)} test{'s' if len(w.trouble) != 1 else ''}: {', '.join(w.trouble)}" + (', and it could not go on with it at all' if w.out_of_it else '')
+                # told as a command tells it, so that a run that goes on in another core reads it back, and the device
+                # hears of it after the test it is in
+                try: disk.append_json(out / FIXES, instruction(core=CORE, back=True, on=[w.name], itself=True, why=why))
+                except OSError as e: print(f'{w.name} should go back to core {CORE}, and that could not be written down yet: {e}', flush=True); continue
+                w.falling = True
+
+        def new_core(fix):
+            """What an instruction about the core comes to: a trial on some devices, a way back, or the whole run."""
+            nonlocal swap, flight
+            now = time.strftime('%H:%M:%S')
+            flight = frame.swap_now(out, cases.points(out) or []) or flight
+            its = [w for w in workers if w.name in (fix.get('on') or [])]
+            if fix.get('on') and not fix.get('back'):
+                for w in its:
+                    print(f"{w.name}: core {fix['core']} on trial from its next test on", flush=True)
+                    tell({'event': 'trial', 'at': now, 'device': w.name, 'core': fix['core'], 'trouble': 0, 'of': fix.get('fallback') or 0, 'in': '', 'why': ''})
+                return
+            if fix.get('back'):
+                for w in [w for w in its if w.core]:
+                    how = 'fell back' if fix.get('itself') else 'was taken back'
+                    again = [job.name for job in w.jobs if job.name in w.tried or job.name == w.at and w.trying()]
+                    print(f"{w.name}: trial core {w.core} {how} at {now}" + (f", after {fix['why']}" if fix.get('why') else '')
+                          + (f". Done again in core {CORE}: {', '.join(again)}" if again else ''), flush=True)
+                    tell({'event': 'trial over', 'at': now, 'device': w.name, 'core': w.core, 'how': how, 'why': fix.get('why', ''), 'again': again})
+                if fix['core'] == CORE and not swap: return
+            if fix['core'] == CORE and not swap: print('the core that was asked for is the one this run has already', flush=True); return
+            # going back while every device is leaving for another core: they go on in this one instead, in the same way
+            swap = {'core': fix['core'], 'now': bool(fix.get('now')) or bool(swap and swap['now']),
+                    'cut': {**(swap['cut'] if swap else {}), **({w.name: w.at for w in workers if not w.over and w.at} if fix.get('now') else {})}}
+            print(f"core {swap['core']} from now on: " + ('every device stops where it is; what it was in is done again from its start' if swap['now']
+                  else 'each device ends the test it is in first'), flush=True)
+            if swap['now']: shared[2].set()    # each device stops at its next move, and puts back what its test took away
+
+        def settle():
+            """Whether the swap in flight is through: every device it was for has begun a test in the core, or has none
+            to do. A trial stays in flight until it goes on to all, or is taken back."""
+            nonlocal flight
+            if not flight or swap or any(w.core for w in workers): return
+            its = [w for w in workers if w.name in flight.get('devices', [])]
+            if any(not w.over and w.on != CORE for w in its): return
+            try: frame.end_swap(out)
+            except OSError as e: print(f'the core swap has settled, but its lock could not be taken away: {e}', flush=True); return
+            flight = None
+            what = f'core {CORE} is on {"all " if len(workers) > 1 else ""}{len(workers)} device{"s" if len(workers) != 1 else ""}: the next swap can come'
+            print(what, flush=True)
+            tell({'event': 'swap settled', 'at': time.strftime('%H:%M:%S'), 'core': CORE, 'devices': [w.name for w in its], 'why': what})
+
         def see_what_waits():
-            failed = [t['name'] for w in workers for t in w.result['tests'] if not t['passed'] and not t['stopped'] and t['name'] not in w.due]
+            failed = [t['name'] for w in workers if not w.core for t in w.result['tests'] if not t['passed'] and not t['stopped'] and t['name'] not in w.due]
             later = sorted({name for name in failed if failed.count(name) > 1})
             if later != put_off(out): disk.write_json(out / LATER, later)
 
@@ -184,15 +269,11 @@ def run(jobs, options, carried=None):
                     print(f'an instruction was not taken: {why}', flush=True)
                     tell({'event': 'not taken', 'at': time.strftime('%H:%M:%S'), 'why': why})
                     continue
-                if fix.get('core'):
-                    if fix['core'] == CORE: print('the core that was asked for is the one this run has already', flush=True)
-                    else:
-                        swap = {'core': fix['core'], 'now': bool(fix.get('now')) or bool(swap and swap['now']),
-                                'cut': {w.name: w.at for w in workers if not w.over and w.at} if fix.get('now') else {}}
-                        print(f"core {swap['core']} from now on: " + ('every device stops where it is; what it was in is done again from its start' if swap['now']
-                              else 'each device ends the test it is in first'), flush=True)
-                        if swap['now']: shared[2].set()    # each device stops at its next move, and puts back what its test took away
+                if fix.get('core'): new_core(fix)
                 take_fix(fix, workers, options, todo, fixes, tell=tell)
+                if fix.get('on'):
+                    try: frame.trials(out, {w.name: w.core for w in workers if w.core})
+                    except OSError as e: print(f'(which device tries which core could not be written down: {e}; the run goes on)', flush=True)
                 if 'pause' in fix or fix.get('joins'): told_rest = False
                 see_what_waits()
             for w in workers:    # the others when they leave, after the test they are in
@@ -222,8 +303,13 @@ def run(jobs, options, carried=None):
             ready = multiprocessing.connection.wait([w.pipe for w in busy], timeout=2)
             for w in busy:
                 if w.pipe in ready: came(w)
-                elif w.hangs(): tell(w.halted(f'it gave no sign for {QUIET // 60} minutes') if swap else w.again(f'it gave no sign for {QUIET // 60} minutes', jammed=True))
-        result, code = finish(out, [{**w.result, 'rechecks': w.owed} for w in workers], todo, options)
+                elif w.hangs(): lost(w, f'it gave no sign for {QUIET // 60} minutes', jammed=True)
+            settle()
+        # a device that did nothing in the core it was to try has nothing that would count otherwise
+        result, code = finish(out, [{**w.result, 'rechecks': w.owed, 'trial': w.core if w.tried or w.out_of_it else ''} for w in workers], todo, options)
+        if flight:
+            try: frame.end_swap(out)
+            except OSError: pass    # the next run doesn't obey it: it names this one
         tell({'event': 'done', 'at': time.strftime('%H:%M:%S'), 'result': result})
     return code
 
@@ -267,6 +353,9 @@ def take_fix(fix, workers, options, todo, fixes, tell=None):
             tell({'event': 'joined', 'at': now, 'device': name, 'serial': serial})
     for w in workers:
         w.read = fixes
+        if w.name in (fix.get('on') or []):    # a core on trial (parts/trial.py), or the end of that
+            if not fix.get('back'): w.try_core(fix['core'], fix.get('fallback'))
+            elif w.core: w.leave_core()
         if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']): w.paused = fix['pause']
         w.fixes.append(fix)
         w.due |= w.named(fix['tests'])
@@ -295,13 +384,15 @@ def in_words(p):
 
 def finish(out, devices, todo, options):
     """The results of all devices in one file; the to-do list, and the same last line every time."""
-    checks = [c['result'] for d in devices for t in d['tests'] for c in t['checks']]
+    # a device that ended on another core than the others: what it found says something of that core, not yet of the app
+    on_trial = {d['device']: d['trial'] for d in devices if d.get('trial')}
+    checks = [c['result'] for d in devices if d['device'] not in on_trial for t in d['tests'] for c in t['checks']]
     failed, stuck = checks.count('FAIL'), checks.count('STUCK')
-    whole = bool(checks) and not stuck and all(d['finished'] and not d['rechecks'] for d in devices)
+    whole = bool(checks) and not stuck and not on_trial and all(d['finished'] and not d['rechecks'] for d in devices)
     verdict = 'FAILED' if failed else 'PASSED' if whole else 'STUCK'
     path = out / 'results.json'
     try:
-        disk.write_json(path, {'result': verdict, 'checks': len(checks), 'failed': failed, 'stuck': stuck, 'not_connected': options['absent'], 'to_do': todo.items,
+        disk.write_json(path, {'result': verdict, 'checks': len(checks), 'failed': failed, 'stuck': stuck, 'not_connected': options['absent'], 'on_trial': on_trial, 'to_do': todo.items,
                                'devices': devices}, backup=True, indent=2)
     except OSError as e: print(f'the results could not be written to {path}: {e}; what the run came to is in points.jsonl', flush=True)
     for d in devices:
@@ -311,6 +402,12 @@ def finish(out, devices, todo, options):
         print(f"{d['device']}: {tests or 'nothing'}{'; ' + d['why'] if d['why'] else ''}")
     if todo.items: print('all that was found:')
     for x in todo.items: print(line(x))
+    for d in devices:
+        if d['device'] not in on_trial: continue
+        its = [c['result'] for t in d['tests'] for c in t['checks']]
+        print(f"{d['device']} ended on the trial core {on_trial[d['device']]}, not on the others': its {len(its)} checks ({its.count('FAIL')} failed, {its.count('STUCK')} stuck) "
+              'are not counted, and the run is not whole')
+    trials = f" on-trial={','.join(on_trial)}" if on_trial else ''
     missing = f" not-connected={','.join(options['absent'])}" if options['absent'] else ''
-    print(f"DONE {verdict} checks={len(checks)} failed={failed} stuck={stuck}{missing} results={path}", flush=True)
+    print(f"DONE {verdict} checks={len(checks)} failed={failed} stuck={stuck}{missing}{trials} results={path}", flush=True)
     return verdict, {'PASSED': 0, 'FAILED': 1, 'STUCK': 2}[verdict]

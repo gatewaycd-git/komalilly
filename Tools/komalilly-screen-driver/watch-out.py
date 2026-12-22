@@ -152,6 +152,7 @@ class Run:
         self.second = False    # whether such a run checks everything again, with another app
         self.owed = {}    # device: {test: how many times it has to pass again}
         self.core = ''    # the driver's code the run is in now (run.py --core changes it)
+        self.trials = {}    # device: the core it tries, which the others don't have (run.py --core -d)
         self.switch = None    # while one core hands the run over to another: the "core" line that said so
         self.trouble = ''    # why the newest driver code isn't the one the run is in, when it was refused or failed
         self.open = {}    # (test, device): what didn't pass the last time it was done, until it passes
@@ -244,13 +245,24 @@ class Run:
             else: how = 'each device ended the test it was in first'
             self.say(line, 'NOTE', f"new driver code {line['to']} asked for", f"{how}; handing over from {line['from']}", about='driver')
         elif line.get('event') == 'carried on':
-            self.switch, self.core = None, line['core']
+            self.switch, self.core, self.trials = None, line['core'], {}
             if not line.get('back'): self.trouble = ''
             for d, tests in (line.get('again') or {}).items():
                 for t in tests: self.ends.pop((t, d), None)    # cut off by the switch: to do again, not a result
             again = '; '.join(f"{', '.join(t)} on {d} from the start" for d, t in (line.get('again') or {}).items())
             if line.get('back'): self.say(line, 'WARN', f"back on the driver code it had ({line['core']})", 'the new code could not go on with the run', about='driver')
             else: self.say(line, 'NOTE', f"driver code {line['core']} has taken over", (f'done again: {again}' if again else 'nothing to do again'), about='driver')
+        elif line.get('event') == 'trial':    # a core on some devices first; each trouble counted as it goes
+            self.trials[line['device']] = line['core']
+            count = f"trouble in {line['trouble']}" + (f" of {line['of']}" if line.get('of') else '')
+            if line['trouble']: self.say(line, 'WARN', f"trial core {line['core']}, {count}", f"{line['in']}: {line['why']}", about='driver')
+            else: self.say(line, 'NOTE', f"on trial core {line['core']}", 'from its next test on; it counts apart from the others' + (f", and falls back after trouble in {line['of']} tests" if line.get('of') else ''), about='driver')
+        elif line.get('event') == 'trial over':
+            self.trials.pop(line['device'], None)
+            for t in line.get('again') or []: self.ends.pop((t, line['device']), None)    # done again in the others' core
+            self.say(line, 'WARN' if line['how'] == 'fell back' else 'NOTE', f"trial core {line['core']} {line['how']}",
+                     '; '.join(x for x in (f"after {line['why']}" if line.get('why') else '', f"done again: {', '.join(line['again'])}" if line.get('again') else '') if x), about='driver')
+        elif line.get('event') == 'swap settled': self.say(line, 'NOTE', 'the core swap has settled', line['why'], about='driver')
         elif line.get('event') == 'core refused':    # run.py --core tried it and it could not run: the run never had it
             self.trouble = 'new driver code refused'
             self.say(line, 'ERROR', 'new driver code refused', f"{line['why']}. The run goes on as it was", about='driver')
@@ -375,7 +387,7 @@ class Run:
         step = next((m for m in (re.match(r'(\d\d:\d\d:\d\d) (\d+)\. (.*)', x) for x in reversed(self.log(device))) if m), None)
         if not step: return test, 'starting', None, part(0)
         of = lambda t: sum(int(x) * y for x, y in zip(t.split(':'), (3600, 60, 1)))
-        return test, ('pauses after this · ' if device in self.paused else '') + step[3], (of(time.strftime('%H:%M:%S')) - of(step[1])) % 86400, part(int(step[2]) - 1)
+        return test, (f'trial core {self.trials[device]} · ' if device in self.trials else '') + ('pauses after this · ' if device in self.paused else '') + step[3], (of(time.strftime('%H:%M:%S')) - of(step[1])) % 86400, part(int(step[2]) - 1)
 
     def state(self, test, device):
         """How a test stands on a device, in a mark."""

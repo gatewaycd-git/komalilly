@@ -70,6 +70,8 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | on devices (section 14) |
 | `--to` | with `--map` | the steps that open a page not yet in the map | on devices (section 14) |
 | `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side), `test_flags` (no run), `test_pretend` (a swap mid-run) |
+| `--on` | tell | another name for `-d`, for `--core --on phone` | `test_trial` |
+| `--fallback-after` | tell | with `--core -d`: after the trial core's trouble in N tests a device goes back by itself | `test_trial` |
 | `--core-check` | hidden | in a snapshot: every part loads and is what its name says | `test_core` |
 | `--carry-on` | hidden | given by the launcher only: the run goes on in this core | `test_pretend` (a swap mid-run) |
 | `--carry-back` | hidden | with it: the new core failed, the old one goes on | `test_pretend` (a new core that fails to take over) |
@@ -133,8 +135,10 @@ waits: `test_disk`) and writes a `fixed` event for each; `taken` waits for that,
 is written, the tests in it are checked against the run's project (`mistakes`): a wrong one tells the run nothing.
 
 Fields of a line: `format` (since 21 Dec, step 4: the version of this format, see below), `tests`, `install`, `recheck`, `only_failed`, `add`, `next`, `devices`, `joins`, `remove`, `pause`,
-`core`, `now`. Who sends what: `--fixed` → `tests`; `--add` → `add`, `next`, `joins`; `--remove` → `remove`, `devices`;
-`--pause`/`--resume` → `pause`, `devices`; `--core` → `core`, `now`. `take_fix` hands each device its part.
+`core`, `now`, `on` (the devices that try the core), `fallback` (`--fallback-after`), `back` (a way back), `itself` (the
+run wrote it: a device fell back). Who sends what: `--fixed` → `tests`; `--add` → `add`, `next`, `joins`; `--remove` → `remove`, `devices`;
+`--pause`/`--resume` → `pause`, `devices`; `--core` → `core`, `now`, `on`, `fallback`, `back`; the run itself →
+`core`, `back`, `on`, `itself`, `why`. `instruction` makes a whole line. `take_fix` hands each device its part.
 Self-test: `test_instructions` (12 tests: the line with every field and its default; `take_fix` for fixes,
 install, recheck-failed, owes told only on change, pause/resume per device, remove and add per device, joining
 devices once and paused with a paused run, the read-back in a new core telling nothing); line format `test_disk`.
@@ -158,7 +162,7 @@ without an event (`result`: `PASS`, `FAIL`, `STUCK`, with `why` and `picture`). 
 `started` (devices, tests, jobs, options, core, settings, speaks, actions); `begins` names its parts and quirks, `begins`, `ends`, `left`, `joined`, `again` (a device's
 process started once more, `gave_up`), `owes` (what has to pass again), `of` (who does what now), `fixed` (a line of
 section 2 taken), `paused`, `rests`, `slow` (a step slower than usual), `moved` (a phone on Wi-Fi under another name),
-`core`, `core refused`, `core failed`, `carried on`, `not taken` (a line of section 2 in another format), `done` (`PASSED` / `FAILED` / `STUCK`). Sent by a device's
+`trial` (a device tries a core, and each trouble of it), `trial over`, `swap settled`, `core`, `core refused`, `core failed`, `carried on`, `not taken` (a line of section 2 in another format), `done` (`PASSED` / `FAILED` / `STUCK`). Sent by a device's
 process (`tell('name', ...)` in `work`) and passed on: `asks` (somebody has to do something on the device, printed at
 once), `module` (a module's join or put-back went wrong), `skips` (a test left out on this device: taken out of its
 work and of the report). The guard (`test_inventory`) reads both kinds since 21 Dec. A device that joins later counts as
@@ -287,16 +291,31 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
 
 ## 8. The core and its swap
 
-- A run runs from a snapshot of `run.py`, `frame.py`, `driver/`, `parts/` and `actions/` in `out/core/<id>`, whole or not at all; same code, same id;
+- A run runs from a snapshot of `run.py`, `driver/` and `parts/` in `out/core/<id>`, whole or not at all; same code, same id;
   code that can't run is refused; a file being saved is not copied half; old snapshots tidied, those in use kept
   (`core.py`; `test_core`).
 - The launcher (`run.py` in the driver's folder) starts the snapshot and stays; a run whose launcher is gone cuts
   itself off (`watch_launcher`; `test_core`).
 - `--core`: each device ends its test, then the run hands over (`hand_over`) and the launcher starts the new core with
   `--carry-on`; `--core now`: devices stop, the cut test starts again from step 1. A new core that can't take over:
-  back to the old one (`--carry-back`), said as `core failed` then `carried on` with back (`from_snapshot`,
+  back to the old one (`--carry-back`), said as `core failed` then `carried on` with back (the frame's `launch`,
   `took_over`, `still_alive` keeps the run "going on" meanwhile). Self-test: `test_core` (snapshot side), `test_pretend`
   (a swap in the middle of a run on pretend devices, and a new core that fails to take over going back).
+- **The frame is outside the core (step 6, 22 December):** a run copies `frame.py` once (`copy_for`, `out/frame/ID`), and
+  every program of it uses that copy (`SCREEN_DRIVER_FRAME`); a core that asks for another frame is refused. It starts
+  each device's process (`start_device`, `device_process`), in the run's core or in the one that device tries.
+- **The staged swap (step 6, 22 December):** `--core -d DEVICE` puts the new core on those devices only, from their next
+  test (`Worker.try_core`); the run and the others keep theirs, and the run's core judges (`parts/trial.py`: `trouble`,
+  `said`; `in_the_driver` says whose error it was). A FAIL never counts. A device that ends the run on trial is counted
+  apart and the run isn't whole (`on-trial=` in the last line). `--core` gives it to all, `--core back` takes it back
+  (`go_back`), `--fallback-after N` does that by itself; what was done on the trial core is then done again
+  (`Worker.leave_core`), also a test that still ended there. With no swap in flight `--core back` goes to the core the
+  run had before.
+- **One swap at a time:** `out/core/swap.json` (`begin_swap`, `swap_now`, `end_swap`, `run_id`), refused with which is in
+  flight and how it ends; one of a run that is gone, or that the run never heard of for 3 minutes, is taken over. The
+  run takes it away once each device it was for began a test in the core, or has none left (`swap settled`).
+  `versions.yaml` names who tries what (`trials`). In `actions/swap.py`: `devices_of`, `snapshot_now`, `tell`.
+  Self-test: `test_trial`.
 - `out/manifest.json`: which core and module versions ran, which device switched when (`manifest_takes`); `--again`
   says what changed since (`changed_since`). Self-test: `test_again`.
 - **The frame (step 2, 21 December; `frame.py`).** Each part that can change during a run is kept in
@@ -402,7 +421,7 @@ narrowed to traits once that is proven on the devices. The rest of the table sta
 So that none is moved without a home. Of the frame: `use`, `id_of`, `code_of`, `keep`, `start`, `write`, `named`,
 `part`, `current`, `own`, `load`, `in_use`, `tell`, `device_process`. Module level: `longest_wait`, `run_test`, `steps_of`, `stop_with_run`,
 `left_alone`, `get_ready`, `install`, `asking`, `quoted`, `put_off`, `build`, `trouble_of`, `work`, `manifest_takes`,
-`run`, `before_run`, `take_fix`, `carry_on`, `swap_core`, `from_snapshot`, `took_over`, `still_alive`, `in_words`,
+`run`, `before_run`, `take_fix`, `carry_on`, `swap_core`, `launch`, `took_over`, `still_alive`, `in_words`,
 `finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `add`,
 `remove`, `pause`, `brief`, `setup`, `check_sanity`, `load_step`, `look`, `make_app`, `main`, `write_reports`,
 `its_folder`, `changed_since`, `plan`, `parser`, `gather`, `apply`, `fits`, `flag`, `of_test`, and each package's `do`.

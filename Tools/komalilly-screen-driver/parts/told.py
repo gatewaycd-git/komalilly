@@ -27,6 +27,11 @@ def fixes_in(out):
     return disk.json_lines(Path(out, FIXES))
 
 
+def instruction(**more):
+    """A line for the run, whole: what isn't given means nothing."""
+    return {'format': SPEAKS['told'], 'tests': [], 'install': False, 'recheck': None, 'only_failed': False, 'add': [], 'next': False, 'devices': [], **more}
+
+
 def tell_run(a, what, jobs, more):
     """Leaves a message for the run that is going on, once the tests in it are in order."""
     points = cases.points(a.out)
@@ -40,7 +45,7 @@ def tell_run(a, what, jobs, more):
         raise SystemExit(f"the run was told nothing: it reads instructions in format {theirs.get('told', frame.FIRST)}, this driver writes "
                          f"{SPEAKS['told']}. It goes on as it is; once it ends (or with --pause and --again), the next run takes the driver as it is")
     # several of these can be given at the same moment: each line goes in whole, one after the other
-    disk.append_json(Path(a.out, FIXES), {'format': SPEAKS['told'], 'tests': [], 'install': a.install, 'recheck': a.recheck, 'only_failed': a.recheck_failed, 'add': [], 'next': False, 'devices': [], **more})
+    disk.append_json(Path(a.out, FIXES), instruction(**{'install': a.install, 'recheck': a.recheck, 'only_failed': a.recheck_failed, **more}))
     if not taken(a.out): return False
     answer = [p for p in cases.points(a.out) if p.get('event') in ('fixed', 'not taken')][-1:]
     if answer and answer[0]['event'] == 'not taken': raise SystemExit(f"the run did not take it: {answer[0]['why']}")

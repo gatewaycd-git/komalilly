@@ -61,7 +61,9 @@ def _load(name, path):
     try:
         source = path.read_bytes()
         its = frame.speaks(source)
-        wrong = frame.differs(its, {k: v for k, v in frame.formats().items() if k in its})
+        try: ours = frame.formats()
+        except (OSError, SyntaxError, ValueError) as e: raise SystemExit(f"the driver's own code can not be read, so {path.name} was not used: {type(e).__name__}: {e}") from None
+        wrong = frame.differs(its, {k: v for k, v in ours.items() if k in its})
     except (OSError, SyntaxError, ValueError) as e: raise SystemExit(f'{path} can not be used: {type(e).__name__}: {e}') from None
     if wrong: raise SystemExit(f'{path} speaks other formats than this core ({wrong}, its against the core\'s): nothing was done')
     found, before = types.ModuleType(name), sys.modules.get(name)

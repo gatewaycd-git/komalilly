@@ -167,6 +167,9 @@ the repository or printed.
 | `--pause` | each device ends the test it is in, then waits; with `-d` only these devices (below) |
 | `--resume` | goes on after that with what is left, also when the run was ended meanwhile |
 | `--core [now]` | gives a run that is going on the driver's code as it is now, see [Changing the driver during a run](#changing-the-driver-during-a-run) |
+| `--core -d DEVICE...` | the same for some devices first, on trial; `--on` says the same as `-d` |
+| `--fallback-after N` | with it: a device goes back to the others' code by itself once the new one was in trouble in N tests there |
+| `--core back` | takes a trial back, or gives the run the code it had before |
 | `--next` | they come before the tests a device still has, right after the one it is in. One that is waiting already moves to the front |
 | `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
@@ -848,6 +851,20 @@ What passed is never done again; what a device was in the middle of is. Modules,
 `gather_flags.py` are not part of the snapshot: they are taken between tests by themselves (see [Modules](#modules)).
 A changed one that can't be used is said, and the version before stays in use. And `watch-out.py` always runs as it is.
 
+**On some devices first.** `python run.py --core -d phone` gives the new code to the phone only, from its next test on:
+
+- The others keep the code they have, and so does the run itself. What the phone does meanwhile is counted apart: it says
+  something about the new code, not yet about the app. A run that ends with a device still on trial isn't `PASSED`; its
+  last line says `on-trial=phone`.
+- `python run.py --core` gives the code on trial to all devices. What the phone did in it stays done.
+- `python run.py --core back` takes it back. The phone does the tests it did in it again, in the code of the others.
+- With `--fallback-after 3` the phone goes back by itself once the new code was in trouble in three tests there. Trouble is
+  the driver's own: an error in it, a device's process that hangs or ends, or `STUCK` in a test that passes on another
+  device. A check that fails (`FAIL`) never counts: that is the app's or the test's. A phone that can't go on with the
+  new code at all goes back at once.
+- One change at a time: until each device has the code, or it was taken back, another `--core` is refused and says why.
+  `--core back` always works, also without a trial: then the run goes back to the code it had before.
+
 Code that can't run never reaches the run. Each snapshot is copied into a folder of its own, every part of it is
 loaded in a program of its own, and only then does the folder get its name, in one step: a folder in `out/core/` is
 always whole. Code that fails that is refused, with where and why, and the run goes on as it was.
@@ -918,8 +935,8 @@ after that; it is given up, and the others go on.
 | | |
 | --- | --- |
 | `run.py` | starts it all: `gather_flags.py` gathers the flags (command line, configs, tests), `association.yaml` says what they do |
-| `frame.py` | loads the parts in the version the run is to use (`out/versions.yaml`), and keeps every version given (`out/parts/`), so that going back is one line. It is in the core snapshot: it changes only when a run starts |
-| `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `device.py` is that process itself, getting the device ready; `tests.py` does one test's steps; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
+| `frame.py` | loads the parts in the version the run is to use (`out/versions.yaml`), and keeps every version given (`out/parts/`), so that going back is one line; starts the run and each device's process in the core it is to use, and keeps core swaps to one at a time. It is not in the core snapshot: a run copies it once as it starts (`out/frame/`) |
+| `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `device.py` is that process itself, getting the device ready; `tests.py` does one test's steps; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where; `trial.py` says what counts as trouble of code on trial. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
 | `quirks.yaml`, `quirks/` | what one kind of device needs besides the core: small packages, chosen by a device's traits (its Android version, its maker, whether it is an emulator). The core asks with `d.quirk('hook', ...)`; a device with no package for that hook gets the core's own way. One that is changed during a run counts from each device's next test on; what can't be used leaves the version before. Each device's log says its traits and quirks at its start; `run.py --explain -d NAME` says them without a run |
 | `association.yaml` | what a command line does: which action packages each combination of flags calls, in order, and which combinations are refused. The only place where flags and actions meet. `run.py ... --explain` shows what a command line calls, without doing it |
 | `actions/` | the action packages, one file each, with `do(a)`: `fixed`, `add`, `remove`, `pause`, `swap` (`--core`), `brief`, `setup`, `sanity`, `build`, `reports`, `new-run` and the rest |

@@ -10,6 +10,7 @@ from pathlib import Path
 from driver import health, modules
 from driver.droid import Halted, Stuck
 from driver.history import usual
+from driver.home import HOME
 from driver.valid import WORDS, load
 
 SPEAKS = {'tests': 1}    # frame.py: run_test(job, device, given, trouble) and what it hands back
@@ -100,6 +101,17 @@ def run_test(job, device, given, trouble=None):
         return {**steps_of(job, device, given, trouble), 'modules': dict(modules.used)}
 
 
+def in_the_driver(e):
+    """Whether an error came from the driver's own code, not from a module's or a project's: by the last place in it
+    that is one of these."""
+    core = Path(__file__).resolve().parent.parent
+    for f in reversed(traceback.extract_tb(e.__traceback__)):
+        place = Path(f.filename).resolve()
+        if not place.is_relative_to(HOME) and not place.is_relative_to(core): continue    # Python's own, or a package's
+        return place.is_relative_to(core) and place.relative_to(core).parts[0] in ('driver', 'parts')
+    return False
+
+
 def steps_of(job, device, given, trouble):
     t = Test(job, device, given)
     result = {'test': t.test['name'], 'name': job.name, **job.told(), 'passed': False, 'stopped': False, 'step': 0, 'seconds': 0,
@@ -115,6 +127,7 @@ def steps_of(job, device, given, trouble):
         except (Exception, SystemExit) as e:    # also what a module's step does wrong
             traceback.print_exc(file=sys.stdout)
             why, picture = f'{type(e).__name__}: {e}', None
+            if in_the_driver(e): result['driver_error'] = why    # for a core on trial (parts/trial.py)
         with device.unstoppable():
             # a crash is why it got no further, then, and that is the app's
             if not device.crashes(): device.add('could get on with the test', 'STUCK', why, picture)

@@ -12,6 +12,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from driver import home
 from driver.lists import Lists
@@ -148,6 +149,12 @@ class Renewed(unittest.TestCase):
                 self.assertIn(why, said)
                 self.assertNotIn('nothing was done', said)
                 self.assertEqual(home.renewed('some_flags'), (first, ''))
+
+    def test_a_slip_in_the_driver_s_own_code_is_not_laid_on_it(self):
+        import frame
+        self.write("WHAT = 'one'\n")
+        with mock.patch.object(frame, 'formats', side_effect=SyntaxError('parts/tests.py, line 57')), self.assertRaises(SystemExit) as said: home.renewed('some_flags')
+        self.assertIn("the driver's own code can not be read, so some_flags.py was not used: SyntaxError: parts/tests.py, line 57", str(said.exception))
 
     def test_with_none_before_it_is_refused(self):
         self.write('def oops(:\n')

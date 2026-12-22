@@ -2,7 +2,7 @@
 # Plan: a frame, core elements and action packages
 
 Agreed on 20 December 2026, during the release run. To be built right after the release run, before the next big run.
-Nothing of this is built yet.
+What is built is said in "Order of the work", step by step.
 
 ## Why
 
@@ -89,8 +89,8 @@ Before the new driver replaces the old one:
   refused before it is used. A run writes down the version of each action package. **Done 22 December:**
   quirks and gather-flags are read again before a test when they have changed (modules were already), and what can't
   be used leaves the version before (`quirks.renew`, `home.renewed`). Known limit: a device's process that starts
-  anew while a package is broken has no version before to keep; it says so and goes on without that quirk. Still to do,
-  in this order: step 6 with the frame out of the core; then the run's own packages out of the core.
+  anew while a package is broken has no version before to keep; it says so and goes on without that quirk.
+  step 6 with the frame out of the core is done too (22 December); left: the run's own packages out of the core.
 - **The yardstick (owner, 21 December):** what changes often is the modules, quirks, actions, flags and the
   association; the frame practically never changes while tests run, and the core very rarely. So everything outside
   the core can change in the middle of a run, with hundreds of tests going on (tests added, stopped, started, swapped),
@@ -366,7 +366,13 @@ next, ahead of redos too.
    `d.quirk(...)`, pretend devices with traits, `--explain -d`. Moved: the one quirk that was tied to a trait
    (`open_with`, Android 9 and older). The others are handled on every device by what the code sees on screen;
    whether they move is for the owner to decide (see INVENTORY section 11).
-6. Add the staged core swap.
+6. Add the staged core swap. **Done 22 December** (`selftest/test_trial.py`), with the frame out of the core: `frame.py` is
+   copied once for each run and starts every device's process, in the run's core or in the one that device tries. As in
+   section 7, with these choices: `-d` and `--on` both name the devices; the way back by hand is `--core back` (one
+   command instead of a line in the manifest, so that it goes through the lock and the tests are done again);
+   `versions.yaml` names who tries what, for people to read. A trial device that can't go on at all with the new core
+   falls back at once when `--fallback-after` was given: it would never come to N tests. Trying one part or package
+   on some devices, instead of a whole core, is not built: packages outside the core already change at each test.
 7. Write the self-tests above.
 8. A run on the emulators to prove it, including a staged swap of one package in the middle of a run, compared test by test with the old driver's last full run (section 0).
 

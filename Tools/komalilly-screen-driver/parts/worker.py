@@ -8,7 +8,10 @@ from pathlib import Path
 
 import frame
 from driver import inventory, project
+from driver.home import CORE
 from driver.lists import Job
+
+SPEAKS = {'device': 1}    # frame.py: what start() hands a device's process, which can be in a core on trial
 
 
 QUIET = 240    # seconds without a sign from a device's process before it counts as hanging; no step is that quiet
@@ -32,6 +35,16 @@ class Worker:
         self.told_owed = {}
         self.read = 0    # how many messages for the run it knows of
         self.paused = False    # it ends the test it is in, and waits for --resume
+        # a core on trial on this device (run.py --core -d; parts/trial.py)
+        self.core = ''    # its ID, from when it was asked for; '' when the device is in the run's own
+        self.fallback = 0    # after trouble in so many tests it goes back by itself; 0: never
+        self.ran = self.on = ''    # the core its process was started in; the core that began the test it was in last
+        self.tried = {}    # the tests it did on the trial core, {name: how the last end was}
+        self.trouble = {}    # those that count as trouble of that core, {name: why}
+        self.out_of_it = False    # it can't go on at all with that core
+        self.falling = False    # the run was told already that it goes back
+        self.left_behind = ''    # the core it was taken back from: what still comes from there doesn't count
+        self.owed_after = {}    # what had to pass again of the tests that are done anew after a trial
 
     def start(self, jobs=None, install=False, jammed=False):
         """jammed: it hung before, and an emulator is started again first."""
@@ -43,11 +56,11 @@ class Worker:
         failed = [(job, its[job.name]) for job in self.jobs if job.name in its and job.name not in again]
         options = {**self.options, 'failed': failed, 'jammed': jammed, 'given_up': self.given_up, 'read': self.read, 'install': install or (self.options['install'] and not self.result['app'])}
         start = self.serial, jobs or self.jobs, options, self.starts > 0, dict(self.fixed)
-        # the frame starts it: with the device part in the version the run uses now (frame.py)
-        self.process = multiprocessing.Process(target=frame.device_process, args=(self.name, start, self.shared, end, self.options['out']), daemon=True)
+        # the frame starts it: with the device part in the version the run uses now, or in the core it tries (frame.py)
         self.starts += 1
         self.quiet, self.sign, self.seen = 0, None, time.monotonic()
-        self.process.start()
+        self.ran, self.on = self.core or CORE, ''
+        self.process = frame.start_device(self.name, self.core, start, self.shared, end, self.options['out'])
         end.close()    # ours: so that the pipe ends when the process does
 
     def hangs(self):
@@ -131,6 +144,7 @@ class Worker:
         left = self.owed.pop(name, None)
         if not whole['passed'] and not whole['stopped']: self.has_failed.add(name)
         if not whole['passed']: return
+        if name in self.owed_after: self.owed[name] = self.owed_after.pop(name); return
         left = left - 1 if left else self.recheck if before and not before['passed'] and not before['stopped'] else 0
         if left: self.owed[name] = left
 
@@ -141,6 +155,36 @@ class Worker:
     def rests(self):
         """Whether it is paused and through with the test it was in, with more to do after --resume."""
         return self.paused and self.over and self.hung <= 1 and bool(self.left_to_do())
+
+    def trying(self):
+        """Whether what comes from it now was done in the core on trial: from its next start on, not from when it was asked for."""
+        return bool(self.core) and self.on == self.core
+
+    def try_core(self, core, fallback=0):
+        """From its next test on it is in this core (its ID), which the others don't have."""
+        self.core, self.fallback = core, fallback or 0
+        if core: self.left_behind = ''
+        self.tried, self.trouble, self.out_of_it, self.falling = {}, {}, False, False
+
+    def leave_core(self):
+        """Back to the core the others have. What it did in the other one is done again; the names of those tests."""
+        again = [t['name'] for t in self.result['tests'] if t['name'] in self.tried]
+        for name in again:
+            if name in self.owed: self.owed_after[name] = self.owed.pop(name)
+        self.result['tests'] = [t for t in self.result['tests'] if t['name'] not in self.tried]
+        # what went wrong with that core says nothing of this one: it may start as often as at first
+        self.hung, self.ended_in, self.given_up = 0, {}, {}
+        self.result['why'], self.through = '', False
+        self.left_behind = self.core
+        self.try_core('')
+        return again
+
+    def run_is_in(self, core):
+        """The whole run goes on in this core. A device that tried it is on trial no more, and what it did counts; one
+        that tried another leaves that one."""
+        if self.core and self.core != core: self.leave_core()
+        else: self.try_core('')
+        if self.left_behind == core: self.left_behind = ''
 
     def named(self, tests): return {job.name for job in self.jobs if job.name in tests or Path(job.file).stem in tests}
 
@@ -168,11 +212,14 @@ class Worker:
     def take(self, point):
         """Keeps what is for the results; the point as others should see it."""
         for k in ('android', 'screen', 'app'): self.result[k] = point.get(k) or self.result[k]
-        if point.get('event') == 'begins': self.at = point['test']
+        if point.get('event') == 'begins': self.at, self.on = point['test'], point.get('core') or ''
         if point.get('event') == 'ends': self.at = None
+        # it ends the test it was in, or one more, before it hears that it goes back: that one is done again too
+        if point.get('event') == 'ends' and self.left_behind and self.on == self.left_behind: return point
         if point.get('event') == 'ends':    # a test done once more counts as it went then
             whole = point['whole']    # kept in points.jsonl too: a run that goes on in another core reads it back
             self.due.discard(whole['name'])
+            if self.trying(): self.tried[whole['name']] = whole
             self.count(whole)
             self.result['tests'] = [t for t in self.result['tests'] if t['name'] != whole['name']] + [whole]
         if point.get('event') == 'left': self.over, self.through = True, point['finished']; self.result.update(finished=point['finished'] and not self.fixes, why=point['why'])

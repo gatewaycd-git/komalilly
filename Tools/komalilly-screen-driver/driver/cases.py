@@ -169,6 +169,8 @@ def news(told, known):
         elif event == 'again': found[f"{run} {p['device']} again {p['at']}"] = p
         elif event == 'left' and p['why']: found[f"{run} {p['device']} left {p['at']}"] = p
         elif event == 'module': found[f"{run} {p['device']} module {p['at']}"] = p
+        elif event == 'trial' and p['trouble']: found[f"{run} {p['device']} trial {p['core']} {p['trouble']} {p['at']}"] = p
+        elif event == 'trial over': found[f"{run} {p['device']} trial over {p['at']}"] = p
         elif event == 'ends': found[f"{run} {p['device']} {p['test']} ends {p['at']}"] = p
         elif event == 'done': found[f'{run} done'] = p
         elif p.get('result') in ('FAIL', 'STUCK'):
@@ -201,6 +203,11 @@ def wait(out, for_start=600):
             trouble |= p['result'] != 'passed'
         elif event == 'again' and p['gave_up']: print(f"{p['device']} was given up: {p['why']}\n"); trouble = True
         elif event == 'again': print(f"{p['device']} is started again at {p['at']}, its test done again: {p['why']}\n"); trouble = True
+        elif event == 'trial':
+            print(f"{p['device']}: trial core {p['core']}, trouble in {p['trouble']}" + (f" of {p['of']}" if p['of'] else '') + f": {p['in']}: {p['why']}\n"); trouble = True
+        elif event == 'trial over':
+            print(f"{p['device']}: trial core {p['core']} {p['how']} at {p['at']}" + (f", after {p['why']}" if p['why'] else '')
+                  + (f"; done again: {', '.join(p['again'])}" if p['again'] else '') + '\n'); trouble |= p['how'] == 'fell back'
         elif event == 'module': print(f"{p['device']}: {p['why']}\n"); trouble = True
         elif event == 'left': print(f"{p['device']} left the run at {p['at']}, the others go on: {p['why']}\nit comes back with --fixed, once it is well\n"); trouble = True
         else:

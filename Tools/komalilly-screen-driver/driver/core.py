@@ -20,10 +20,11 @@ from .home import HOME
 HANDOVER = 86    # how a run ends that goes on with another core: its launcher starts that one (see run.py)
 WHOLE = '.whole'    # in a snapshot, with its ID: put there last, before the folder gets its name
 KEEP = 3    # older snapshots kept besides those in use, for a look at what an older run ran with
-FILES = ('run.py', 'frame.py')    # the frame goes out of the core with step 6 (owner, 21 Dec)
+FILES = ('run.py',)
 FOLDERS = ('driver', 'parts')    # the driver's code besides run.py
 # not in the core (owner, 21 Dec): read from the driver's own folder whichever core runs, each changing by itself
-OUTSIDE_FILES = ('gather_flags.py', 'association.yaml', 'quirks.yaml')
+# (the frame: copied once for each run, frame.py)
+OUTSIDE_FILES = ('frame.py', 'gather_flags.py', 'association.yaml', 'quirks.yaml')
 OUTSIDE_FOLDERS = ('actions', 'quirks', 'modules')
 
 
@@ -32,7 +33,7 @@ class CoreError(Exception):
 
 
 def files(root=HOME):
-    """The files that make up the core: run.py, frame.py and the .py files of its folders (FOLDERS), as {their path inside it:
+    """The files that make up the core: run.py and the .py files of its folders (FOLDERS), as {their path inside it:
     their content}."""
     found = {**{name: root / name for name in FILES}, **{f'{folder}/{p.name}': p for folder in FOLDERS for p in sorted((root / folder).glob('*.py'))}}
     return {name: path.read_bytes() for name, path in found.items()}
@@ -64,9 +65,10 @@ def folder(out, core): return Path(out, 'core', core)
 def is_whole(place, core): return disk.read_text(place / WHOLE) == core
 
 
-def snapshot(out, root=HOME):
+def snapshot(out, root=HOME, frame_in=None):
     """The ID of a snapshot of the core as it is now, made if there is none yet. Raises CoreError when the code can't
-    be run: then nothing changes, and what runs goes on with what it has."""
+    be run: then nothing changes, and what runs goes on with what it has. frame_in: the folder
+    of the frame it is to run with, when that is not the one in root."""
     content = steady(root)
     core = id_of(content)
     final = folder(out, core)
@@ -74,20 +76,26 @@ def snapshot(out, root=HOME):
     part = final.with_name(f'.{core}.{os.getpid()}.{time.monotonic_ns()}')
     try:
         for name, raw in content.items(): disk.write(part / name, raw)
-        why = trial(part, core, root)
+        why = trial(part, core, root, frame_in)
         if why: raise CoreError(f'the driver as it is now can not run: {why}')
         disk.write(part / WHOLE, core)
-        try: os.rename(part, final)
-        except OSError:
-            if not is_whole(final, core): raise    # another program made the same one meanwhile: that one is used
+        until = time.monotonic() + disk.PATIENCE
+        while True:
+            try: os.rename(part, final); break
+            except OSError as e:
+                if is_whole(final, core): break    # another program made the same one meanwhile: that one is used
+                # Windows refuses while anything in it is open, as a virus scanner does with new files (22 Dec: a run
+                # was not started for it): a moment later it goes
+                if not isinstance(e, PermissionError) or time.monotonic() > until: raise
+                time.sleep(.1)
     except OSError as e: raise CoreError(f'no snapshot of the driver could be made in {final.parent}: {e}') from e
     finally: shutil.rmtree(part, ignore_errors=True)
     return core
 
 
-def trial(place, core, root=HOME):
+def trial(place, core, root=HOME, frame_in=None):
     """Loads every part of a snapshot in a program of its own, as a run would; why it can't, or ''."""
-    env = {**os.environ, 'SCREEN_DRIVER_HOME': str(HOME), 'SCREEN_DRIVER_CORE': core, 'PYTHONDONTWRITEBYTECODE': '1'}
+    env = {**os.environ, 'SCREEN_DRIVER_HOME': str(HOME), 'SCREEN_DRIVER_CORE': core, 'SCREEN_DRIVER_FRAME': str(frame_in or root), 'PYTHONDONTWRITEBYTECODE': '1'}
     try:
         done = subprocess.run([sys.executable, str(place / 'run.py'), '--core-check'], env=env, cwd=str(HOME), capture_output=True,
                               text=True, encoding='utf8', errors='replace', timeout=120, stdin=subprocess.DEVNULL)
@@ -103,7 +111,10 @@ def check():
     """For --core-check, in the snapshot: every part loads, and it is what its name says. Exits with 0 only then."""
     import importlib
     root = Path(__file__).resolve().parent.parent
-    importlib.import_module('frame').formats(root)    # its parts speak the same formats (frame.py)
+    frame = importlib.import_module('frame')
+    asks = {'frame': frame.formats(root).get('frame', frame.FIRST)}    # its parts speak the same formats (frame.py)
+    wrong = frame.differs(asks, frame.SPEAKS)
+    if wrong: raise SystemExit(f'it asks for another frame than the one it is to run with ({wrong}): a new frame comes with a new run')
     for folder in FOLDERS:
         for name in sorted(p.stem for p in (root / folder).glob('*.py')):
             if name != '__init__': importlib.import_module(f'{folder}.{name}')

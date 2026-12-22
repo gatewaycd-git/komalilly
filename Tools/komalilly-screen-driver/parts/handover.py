@@ -1,14 +1,10 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-"""Changing the driver's code during a run (run.py --core): the launcher, and the run going on in the new core."""
-import os
-import subprocess
-import sys
-import threading
-import time
+"""Changing the driver's code during a run (run.py --core): the run going on in the new core. The launcher that
+starts it there is the frame's (frame.py launch)."""
 from pathlib import Path
 
-from driver import cases, core, disk, modules
-from driver.home import CORE, HOME
+from driver import cases, disk, modules
+from driver.home import CORE
 from driver.lists import Job
 from driver.remedies import ToDo
 from parts.runner import MANIFEST, run, take_fix
@@ -52,18 +48,22 @@ def carry_on(a):
             w = made.get(p.get('device'))
             event = p.get('event')
             if event == 'fixed': take_fix(dict(p), list(made.values()), options, todo, 0)
+            # of all devices at once, so before those that name one (22 Dec: they were never come to)
+            elif event == 'paused':
+                for x in made.values(): x.paused = x.name in p['devices']
+            elif event == 'carried on':
+                for x in made.values(): x.run_is_in(p['core'])
             elif not w: continue
             elif event == 'ends' and 'whole' not in p: w.at = None    # written by an older driver: counts as not done
-            elif event in ('begins', 'ends', 'left'): w.take(dict(p))
+            elif event in ('begins', 'ends', 'left'): w.take(dict(p))    # with the core it was in: a trial is read back too
             elif event == 'owes': w.owed = dict(p['tests']); w.told_owed = dict(p['tests'])
             elif event == 'moved': w.serial = w.result['serial'] = p['serial']
             elif event == 'again':
                 if w.at: w.ended_in[w.at] = w.ended_in.get(w.at, 0) + 1
                 if w.at and w.ended_in[w.at] > 1: w.given_up[w.at] = p['why']
                 if p.get('gave_up'): w.hung = 2    # given up: it stays out, as it was
-            if event == 'paused':
-                for x in made.values(): x.paused = x.name in p['devices']
         for w in made.values():
+            w.run_is_in(CORE)    # a trial of this core is over: all are in it. Of another one (it could not take over): dropped
             # cut off by the core change: done again from its first step. A test the device was in when its process was
             # ended has no end in what was written down, and comes again by itself
             w.result['tests'] = [t for t in w.result['tests'] if not t['stopped']]
@@ -79,73 +79,6 @@ def carry_on(a):
     return run(None, options, {'workers': workers, 'fixes': len(told_fixes), 'said': said, 'from': handed.get('from', ''),
                                'kind': handed.get('kind', 'between tests'), 'cut': cut, 'back': a.carry_back,
                                'refusals': sum(p.get('event') == 'core refused' for p in points)})
-
-
-def from_snapshot(a):
-    """Starts the run from a snapshot of the driver's code (see core.py), and stays to start it again from another one
-    when the run hands over (run.py --core). Gives the run's exit code.
-
-    A new core that can not take the run over (it ends before it says "carried on") gets one more chance in no way:
-    the run goes back to the core it had, which says so in points.jsonl ("core failed", then "carried on" with back).
-    Only when that fails too does the run stop, as if cut off: --resume goes on with it."""
-    try: now = core.snapshot(a.out)
-    except core.CoreError as e: raise SystemExit(f'nothing was run: {e}') from None
-    core.tidy(a.out, {now})
-    argv, back = sys.argv[1:], None    # back: the core to go back to when the one starting now can't take over
-    while True:
-        env = {**os.environ, 'SCREEN_DRIVER_HOME': str(HOME), 'SCREEN_DRIVER_CORE': now, 'SCREEN_DRIVER_LAUNCHER': str(os.getpid()),
-               'SCREEN_DRIVER_BUILT': '1'}    # built already, if it had to be: not once more in there
-        told_before = len(cases.points(a.out) or [])
-        program = subprocess.Popen([sys.executable, str(core.folder(a.out, now) / 'run.py'), *argv], env=env)
-        keep_alive = threading.Event() if back else None
-        if keep_alive: threading.Thread(target=still_alive, args=(a.out, keep_alive), daemon=True).start()
-        stopped_by_hand = False
-        while True:
-            try: code = program.wait(); break
-            except KeyboardInterrupt: stopped_by_hand = True    # it has the Ctrl+C too, and ends as it does without a snapshot
-        if keep_alive: keep_alive.set()
-        if back and not took_over(a.out, told_before, now):
-            why = f'the new core {now} ended (code {code}) before it took the run over'
-            if back == now:
-                print(f'{why}, and so did the one before it: the run stops here. --resume goes on with it', flush=True)
-                disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': now, 'back_to': '', 'why': why}, locked=False)
-                return 2
-            print(f'{why}: the run goes back to core {back}, which it had', flush=True)
-            # the run's own program is gone: the launcher is the only writer now
-            disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': now, 'back_to': back, 'why': why}, locked=False)
-            now, argv = back, ['--carry-on', '--carry-back', *sys.argv[1:]]
-            back = now    # a second failure ends it
-            continue
-        told = cases.points(a.out) or []
-        if code != core.HANDOVER and back and back != now and not stopped_by_hand and told and told[-1].get('event') not in ('done', 'core'):
-            # a new core that took the run over and broke later in it: once more in the one it had before
-            why = f'the new core {now} ended (code {code}) in the middle of the run'
-            print(f'{why}: the run goes back to core {back}, which it had', flush=True)
-            disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': now, 'back_to': back, 'why': why}, locked=False)
-            now, argv = back, ['--carry-on', '--carry-back', *sys.argv[1:]]
-            back = now
-            continue
-        if code != core.HANDOVER: return code
-        nxt = disk.read_json(Path(a.out, 'core', 'next.json'), {})
-        then = nxt.get('core', '')
-        if not then or not core.is_whole(core.folder(a.out, then), then):
-            print(f'the run was to go on in core {then or "?"}, which is not there whole: it goes on in core {now}, which it had', flush=True)
-            disk.append_json(Path(a.out, 'points.jsonl'), {'event': 'core failed', 'at': time.strftime('%H:%M:%S'), 'to': then, 'back_to': now,
-                                                           'why': 'the new core is not there whole'}, locked=False)
-            then = now
-        back, now, argv = now, then, ['--carry-on', *sys.argv[1:]]
-
-
-def took_over(out, told_before, now):
-    """Whether the core started last said, in what it wrote after told_before lines, that it carried the run on."""
-    return any(p.get('event') == 'carried on' and p.get('core') == now for p in (cases.points(out) or [])[told_before:])
-
-
-def still_alive(out, done):
-    """While one core hands over to another, the run still counts as going on: for --fixed, --add, --wait, watch-out."""
-    while not done.wait(2):
-        try: Path(out, 'alive').touch()
-        except OSError: pass
 
 
 def changed_since(out):

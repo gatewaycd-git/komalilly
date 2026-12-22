@@ -45,7 +45,7 @@ def parser():
     p.add_argument('--setup', action='store_true', help='write the connected devices down in devices.yaml, and say what is there to test with and what is missing')
     p.add_argument('--new', metavar='FOLDER', help='make a new project to start from')
     p.add_argument('--look', action='store_true', help='print what is on the screen now, as a test can name it')
-    p.add_argument('-d', '--device', nargs='+', action='extend', help='all, or devices by name or serial (SERIAL=NAME names one)')
+    p.add_argument('-d', '--device', '--on', nargs='+', action='extend', help='all, or devices by name or serial (SERIAL=NAME names one)')
     p.add_argument('-x', '--exclude-devices', dest='exclude', nargs='+', action='extend', metavar='DEVICE',
                    help='leave these alone, by name, group or serial, whatever -d or a list says; without -d: all the others')
     p.add_argument('--fast', action='store_true', help='stop on all devices at the first check that does not pass')
@@ -82,8 +82,11 @@ def parser():
     p.add_argument('--update', action='store_true', help='with --sanity: what is there now becomes the map. The map takes what it sees for right, so read what --sanity says first: a page that is broken now would count as it should be')
     p.add_argument('--map', metavar='PAGE', help='open a page, write what is on it into the project\'s map.yaml, and say what can be tapped there')
     p.add_argument('--to', nargs='+', metavar='STEP', help='with --map: the steps that open the page, such as --to "open page: Home" "tap: Settings"; not needed for one that is in the map')
-    p.add_argument('--core', nargs='?', const='', metavar='now', help='the run that is going on takes the driver\'s code as it is now: each device ends the test it is in first. '
-                   '"--core now": they stop where they are, and do that test again from its start. Code that can not run is refused')
+    p.add_argument('--core', nargs='?', const='', metavar='now|back|ID', help='the run that is going on takes the driver\'s code as it is now: each device ends the test it is in first. '
+                   '"--core now": they stop where they are, and do that test again from its start. Code that can not run is refused. With -d (or --on) DEVICE: only those try it, from their next test on, and count apart; '
+                   '--core again gives it to all, "--core back" takes it back. One swap at a time')
+    p.add_argument('--fallback-after', type=int, metavar='N', help='with --core -d: a device goes back to the others\' core by itself once the new one was in trouble in N tests there '
+                   '(the driver\'s own trouble; a check that fails never counts), and does those tests again')
     p.add_argument('--core-check', action='store_true', help=argparse.SUPPRESS)    # see core.trial()
     p.add_argument('--carry-on', action='store_true', help=argparse.SUPPRESS)    # see carry_on(): given by the launcher only
     p.add_argument('--carry-back', action='store_true', help=argparse.SUPPRESS)    # with it: the new core failed, the old one goes on
