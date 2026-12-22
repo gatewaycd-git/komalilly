@@ -329,8 +329,10 @@ next, ahead of redos too.
     from the Play screenshots, and `sign in` does nothing when the app is signed in anywhere: every test on it was
     STUCK at the same step, for the same reason, while the tablet passed them. The driver has a brake for failures
     (`put_off`: a test that failed on two devices goes last on the others; `--fast` stops the run), none for STUCK,
-    and none for one device whose own state is wrong. Proposed, as a package of its own in the frame: the second STUCK
-    in a row on one device with the same reason pauses that device, with one to-do line ("phone: stuck the same way
+    and none for one device whose own state is wrong. Agreed with the owner (21 December), as a package of its own in the
+    frame, with a setting: `--pause-after-stuck N`, default 2 (`0`: never), like any flag also in a config or a
+    test (section 3a). The Nth STUCK in a row on one device with the same reason pauses that device, with one to-do
+    line ("phone: stuck the same way
     in reader-back and every-page: its state looks wrong; put it right, then --fixed -d phone and --resume -d
     phone"); the other devices go on. Put right on 21 December by hand: pause, `pm clear` on the emulator,
     `--fixed -d phone`, `--resume -d phone`; every test passed then.
