@@ -56,5 +56,16 @@ class Setup(unittest.TestCase):
         first = json.loads(Path(self.root, 'out', 'points.jsonl').read_text(encoding='utf8').splitlines()[0])
         self.assertEqual(first['options']['app'], 'com.other')
 
+    def test_sanity_without_a_device_finds_words_the_app_does_not_have(self):
+        own = self.root / 'projects' / 'pretend'
+        (own / 'strings.xml').write_text('<resources>\n  <string name="a">Open settings</string>\n  <string name="b">Library %1$s</string>\n</resources>\n', encoding='utf8')
+        (own / 'project.yaml').write_text((own / 'project.yaml').read_text(encoding='utf8') + 'texts:\n  - strings.xml\n', encoding='utf8')
+        (own / 'tests' / 'words.yaml').write_text('name: words\nsteps:\n  - tap: Open settings\n  - see: ~Library\n  - tap: Nowhere at all\n', encoding='utf8')
+        code, said = self.run_py('--sanity')
+        self.assertEqual(code, 1)
+        self.assertIn('3 labels of the tests compared with the words of the app: 1 to look at', said)
+        self.assertIn('"Nowhere at all" is nowhere in the app', said)
+        self.assertNotIn('"Open settings" is nowhere', said)
+
 
 if __name__ == '__main__': unittest.main()

@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 221 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 230 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -47,9 +47,9 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--stay` | start | no restart of the app per test: finds where it is and goes to the start; also `SCREEN_DRIVER_STAY=1` | on devices (section 14) |
 | `--sideways` | start | devices turned on their side | on devices (section 14) |
 | `--autopilot` | start | nobody there: real devices may be restarted, a cut-off run goes on | `test_health` (a person's device restarted only with it); the restart itself on devices (section 14) |
-| `--no-restart` | start | never restart a frozen or slow device | none yet |
+| `--no-restart` | start | never restart a frozen or slow device | `test_health` (an emulator that may not be restarted is stuck) |
 | `--check` | look | checks the test files without a device | `test_pretend` |
-| `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | with `-d` on devices (section 14); without a device none yet |
+| `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | with `-d` on devices (section 14); without a device `test_setup` |
 | `--update` | with `--sanity -d` | what is there now becomes the map | `test_flags` (refusal only) |
 | `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | on devices (section 14) |
 | `--to` | with `--map` | the steps that open a page not yet in the map | on devices (section 14) |
@@ -104,7 +104,10 @@ once), `module` (a module's join or put-back went wrong), `skips` (a test left o
 work and of the report). The guard (`test_inventory`) reads both kinds since 21 Dec. A device that joins later counts as
 one the run began with (`cases.points`). A run that was cut off is known from what passed before it (`cases.through`).
 Self-test: `test_events` (half-written last line, late joiners, `through`, `paused`, `resting`). Writing
-each event: none yet.
+each event: `test_pretend` (`started`, `begins`, `ends`, `fixed`, `again`, `core failed`, `carried on`,
+`done`), `test_instructions` (`fixed`, `owes`, `of`, `joined`, `paused`), `test_order` (`left` on a hand-over);
+`rests`, `slow`, `moved`, `core`, `core refused`, `asks`, `module`, `skips` are read by tests but their writing has
+none yet.
 
 Also in `out`: `alive` (the run's sign of life, touched every other second; since 21 Dec it holds the launcher's
 process number, so a killed run is gone at once: `test_gone`), `<device>/alive` (the device process's sign),
@@ -115,7 +118,7 @@ written whole, with a backup read when one is damaged (`disk`, `test_disk`).
 ## 4. The order of a device's work
 
 - At the start: the tests as asked, in order; tests that failed on two devices without a fix go last for the others
-  (`put_off`). Self-test: none yet (reads `later.json`; the deciding is in `run`).
+  (`put_off`). Self-test: `test_pretend` (a test failed on two devices goes last on the third).
 - After a stop (`Worker.left_to_do`): first the tests that failed and have a fix, then those not done yet, then those
   that passed but owe a pass (new app, recheck). Nothing is done again without a fix ("never retest without a fix").
   Self-test: `test_order`.
@@ -138,12 +141,12 @@ one-at-a-time test).
   the project afresh each time (`double_back` after a fix).
 - **Signs of life**: the device process touches `<device>/alive`; no sign for `QUIET` (240 s) while the run looks =
   hanging. A PC that slept isn't a hang: time counts only while the run looks (`Worker.hangs`). Self-test: `test_pretend`
-  (a device that hangs is started again and goes on); the PC-slept case none yet.
+  (a device that hangs is started again and goes on), `test_order` (a PC that slept is not a hang).
 - **Again, then give up** (`Worker.again`): a process that hangs or ends is killed and started once more with the test
   it was in first; the second time in the same test that test is given up and the device goes on with the rest; a
   second hang outside a test ends the device. Its turn at one-at-a-time tests is freed. Self-test: `test_order`.
 - **During a core hand-over** a hanging or ended device isn't restarted here: it leaves, and the new core starts it
-  (`Worker.halted`). Self-test: none yet.
+  (`Worker.halted`). Self-test: `test_order`.
 - **When the run is ended from outside**, its devices stop and put back what tests took away (`stop_with_run`,
   "afterwards"). A new run waits until a cut-off run's processes are through with a device (`left_alone`).
 - **Getting a device ready** (`get_ready`, `health.ready`): it must answer (Android asked, not only adb: a frozen one
@@ -235,7 +238,7 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
   `took_over`, `still_alive` keeps the run "going on" meanwhile). Self-test: `test_core` (snapshot side), `test_pretend`
   (a swap in the middle of a run on pretend devices, and a new core that fails to take over going back).
 - `out/manifest.json`: which core and module versions ran, which device switched when (`manifest_takes`); `--again`
-  says what changed since (`changed_since`). Self-test: none yet.
+  says what changed since (`changed_since`). Self-test: `test_again`.
 
 ## 9. Modules
 
@@ -292,7 +295,7 @@ Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN 
 | --- | --- | --- | --- |
 | 20 Dec | The stuck report says when the driver deals with a device itself | `remedies.py` `ITSELF`, core `dce301a7c772` | `test_todo` |
 | 20 Dec | A fresh start waits for the cleared app's first page, twice | `app.py` `fresh_start`, core `d4c3befa02f8` | on devices (section 14) |
-| 20 Dec | A stop from the run passing through a module's hook leaves its hooks on | `modules.py`, core `8c0ed08f19f2` | none yet |
+| 20 Dec | A stop from the run passing through a module's hook leaves its hooks on | `modules.py`, core `8c0ed08f19f2` | `test_modules` |
 | 20 Dec | Test fixes: api-key-sign-in, awkward-names, marked-read, epub-pages, removed-downloads, find-details | project tests | the tests themselves |
 | 19 Dec | `--wait` per device and cause; the app put back on an emulator before telling | `cases.news`, `get_ready` | `test_events` (`--wait`), `test_ready` (putting back) |
 | 21 Dec | `--again` crashed on `only_failed` | `last_run` | `test_again` |

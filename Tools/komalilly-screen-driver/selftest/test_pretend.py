@@ -183,5 +183,12 @@ class Runs(unittest.TestCase):
         self.assertNotIn('"serial"', made[1].read_text(encoding='utf8'))
         self.assertIn('flaky', made[0].read_text(encoding='utf8'))
 
+    def test_a_test_that_failed_on_two_devices_goes_last_for_the_others(self):
+        # slow takes six times as long over its first test: by then flaky failed on fast and hang, with no fix
+        code, said = self.run_py('slow', 'flaky', 'short', '-d', 'fast', 'hang', 'slow')
+        order = [p['test'] for p in events(points(self.root), 'begins') if p['device'] == 'slow']
+        self.assertEqual(order, ['slow', 'short', 'flaky'])
+        self.assertEqual(json.loads(Path(self.root, 'out', 'later.json').read_text(encoding='utf8')), ['flaky'])
+
 
 if __name__ == '__main__': unittest.main()

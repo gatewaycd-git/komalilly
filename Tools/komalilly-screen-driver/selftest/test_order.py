@@ -2,7 +2,10 @@
 """The order of a device's work, as the old driver has it (INVENTORY.md, section 4). These tests pin today's behaviour
 so the frame can be compared with it; the one known fault (--next behind a redo) is pinned too, by name, and changes
 on purpose with the frame. python -m unittest discover selftest"""
+import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import run
@@ -193,5 +196,49 @@ class AgainAndRest(unittest.TestCase):
         fix(self.w, 'a')
         self.assertFalse(self.w.goes_on())
 
+
+
+class Signs(unittest.TestCase):
+    """Whether a device's process hangs: only the time the run itself looks counts."""
+
+    def setUp(self):
+        self.out = Path(tempfile.mkdtemp(prefix='signs-'))
+        (self.out / 'phone').mkdir()
+        (self.out / 'phone' / 'alive').write_text('', encoding='utf8')
+        self.w = run.Worker('emulator-5554', 'phone', [], {'recheck': 0, 'out': str(self.out), 'project': '.'}, shared=None)
+        self.w.quiet, self.w.sign, self.w.seen = 0, None, 0
+
+    def looks(self, *at):
+        """The run looks at these moments; the device gives no new sign meanwhile."""
+        with mock.patch.object(run.time, 'monotonic', side_effect=at):
+            return [self.w.hangs() for _ in at]
+
+    def test_silent_for_longer_than_quiet_hangs(self):
+        self.assertEqual(self.looks(*range(0, run.QUIET + 20, 2))[-1], True)
+
+    def test_a_pc_that_slept_is_not_a_hang(self):
+        # two looks an hour apart: the hour counts as five seconds at most
+        self.assertEqual(self.looks(0, 2, 3600, 3602), [False, False, False, False])
+        self.assertLess(self.w.quiet, 10)
+
+    def test_a_new_sign_starts_the_count_anew(self):
+        self.looks(*range(0, 100, 2))
+        os.utime(self.out / 'phone' / 'alive', (1, 1))
+        self.looks(100)
+        self.assertEqual(self.w.quiet, 0)
+
+
+class HandOver(unittest.TestCase):
+    def test_a_device_that_hangs_during_a_core_swap_leaves_for_the_new_core(self):
+        w = worker('a', 'b')
+        w.process = mock.Mock()
+        turn, holder = mock.Mock(), mock.Mock(value=b'emulator-5554')
+        w.shared = (turn, holder, None)
+        said = w.halted('it gave no sign')
+        self.assertEqual((said['event'], said['finished']), ('left', False))
+        self.assertIn('it goes on in the new core', said['why'])
+        self.assertTrue(w.over)
+        w.start.assert_not_called()
+        turn.release.assert_called_once()
 
 if __name__ == '__main__': unittest.main()
