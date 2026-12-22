@@ -323,5 +323,19 @@ next, ahead of redos too.
     number into `out/alive`, and a run whose program is gone stops counting at once; without a number, or when it
     can't be told, the 60 s rule holds as before. Self-test `selftest/test_gone.py`; on the pretend devices `--add`
     3 s after the kill says "no run is going on" and a new run passes at once. Into the inventory too.
+- Found on 21 December in the short emulator check of the old driver (quick list on phone and tablet; `DONE PASSED
+  checks=98` once the phone's state was put right, and a run killed from outside is known as gone at once there too):
+  - **One device stuck the same way, test after test.** The phone emulator was still signed in to the demo server
+    from the Play screenshots, and `sign in` does nothing when the app is signed in anywhere: every test on it was
+    STUCK at the same step, for the same reason, while the tablet passed them. The driver has a brake for failures
+    (`put_off`: a test that failed on two devices goes last on the others; `--fast` stops the run), none for STUCK,
+    and none for one device whose own state is wrong. Proposed, as a package of its own in the frame: the second STUCK
+    in a row on one device with the same reason pauses that device, with one to-do line ("phone: stuck the same way
+    in reader-back and every-page: its state looks wrong; put it right, then --fixed -d phone and --resume -d
+    phone"); the other devices go on. Put right on 21 December by hand: pause, `pm clear` on the emulator,
+    `--fixed -d phone`, `--resume -d phone`; every test passed then.
+  - **A run killed from outside prints a traceback** (`PermissionError: [WinError 5]` from multiprocessing, as its
+    dying run restarts a device's worker). Harmless now (the run is known as gone, nothing is left running), but it
+    is a raw error on the screen: it should say "the run was ended from outside" in plain words instead.
 - Done already, in the release run: the stuck report says when the driver deals with a device itself (core
   `dce301a7c772`).
