@@ -131,7 +131,7 @@ def explain(it, a, defaults):
 
 def check():
     """For --core-check: a snapshot with an association that is not in order can not run."""
-    import run
-    parser = run.parser()
+    from parts import flags
+    parser = flags.parser()
     wrong = Association(FILE, flags=defaults_of(parser)).wrong
     if wrong: raise SystemExit('the association of flags and actions is not in order: ' + ' | '.join(wrong))

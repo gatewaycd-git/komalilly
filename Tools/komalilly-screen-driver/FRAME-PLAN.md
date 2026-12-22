@@ -314,7 +314,11 @@ next, ahead of redos too.
 3. Write the association of flags to packages, with aggregates. **Done 21 December:** `association.yaml`, followed by
    `parts/association.py`; `main`'s branches became its entries in the same order, each action a package
    (`actions/NAME.py`, `do(a)`), `--explain` shows the flat list. In the core snapshot like the frame. Flags written in
-   YAML (section 3a, `gather-flags`) come next, as a step of their own.
+   YAML (section 3a, `gather-flags`) come next, as a step of their own. **3a done 21 December:** `parts/flags.py`;
+   `--with`, `with:` in configs, lists as configs, a test's own `flags:` (`stay`, `sideways` for now: the flags read
+   for each test), the order of the owner's rules, an unknown flag on the command line refused with the nearest one,
+   in YAML said and left out. Not yet: `--explain` showing the gathered flags with where each came from (the configs
+   are only read once the project is known, which is after the association decides what runs).
 4. Add the checks between the parts.
 5. Gather today's device quirks into quirk packages.
 6. Add the staged core swap.

@@ -6,9 +6,10 @@ from pathlib import Path
 
 from .valid import load
 
-LIST = ('name', 'tests', 'devices', 'options', 'values', 'sideways')
+LIST = ('name', 'tests', 'devices', 'options', 'values', 'sideways', 'with')
 ENTRY = ('values', 'sideways')
-OPTIONS = ('autopilot', 'fast', 'stay', 'sideways', 'restart', 'app')
+# which options a list (a config) may give, and their values, is for parts/flags.py to say (21 Dec): one this driver
+# doesn't know is said there and left out, and the run goes on
 
 
 @dataclass
@@ -45,6 +46,7 @@ class Lists:
     def __init__(self, folder):
         self.folder, self.wrong, self.jobs = folder, [], []
         self.devices, self.options = [], {}
+        self.sources = []    # [(where, {flag: value})] of each config, the weakest first: for parts/flags.py
 
     def add(self, asked):
         for name in asked:
@@ -54,6 +56,37 @@ class Lists:
             if job.name not in seen: once.append(job); seen.add(job.name)
         self.jobs = once
         return self
+
+    def configs(self, names):
+        """--with: the flags and devices of these configs, in order; their tests are not run."""
+        for name in names:
+            for file in self.files(name): self.config(file, ())
+        return self
+
+    def config(self, file, chain, it=None):
+        """A config's flags and devices; first those of the configs it names under "with", which it counts over."""
+        if file in chain:
+            self.wrong.append('the configs loop: ' + ' -> '.join(Path(f).stem for f in (*chain, file)))
+            return
+        if it is None:
+            try: it = load(file)
+            except Exception as e: self.wrong.append(f'{file}: it can not be read: {type(e).__name__}'); return
+            if not is_list(it): self.wrong.append(f'{file}: it is a test, not a config: --with takes lists and files of options'); return
+        self.keys(file, it)
+        named = it.get('with') or []
+        if not isinstance(named, list): self.wrong.append(f'{file}: "with" is a list of configs, as [base, emulators]'); named = []
+        for name in named:
+            for found in self.files(name): self.config(found, (*chain, file))
+        devices = it.get('devices') or []
+        self.devices += devices if isinstance(devices, list) else [devices]
+        options = it.get('options') or {}
+        if not isinstance(options, dict): self.wrong.append(f'{file}: options are written as "autopilot: true"'); options = {}
+        self.options.update(options)
+        self.sources.append((f'{Path(file).parent.name}/{Path(file).name}', options))
+
+    def keys(self, file, it):
+        for key in it:
+            if key not in LIST: self.wrong.append(f'{file}: "{key}" means nothing in a list; there are {", ".join(LIST)}')
 
     def files(self, name):
         """A file as it is, or by its name in the project: "replaced-file", "tests/m*.yaml", "all", or a list's name."""
@@ -67,21 +100,13 @@ class Lists:
     def one(self, file, values, sideways, inside):
         try: it = load(file)
         except Exception: it = None    # what is wrong is said with the other mistakes
-        if not isinstance(it, dict) or 'tests' not in it: self.jobs.append(Job(file, values, sideways)); return
+        if not is_list(it): self.jobs.append(Job(file, values, sideways)); return
         if file in inside: self.wrong.append(f'{file}: this list has itself in it'); return
-        for key in it:
-            if key not in LIST: self.wrong.append(f'{file}: "{key}" means nothing in a list; there are {", ".join(LIST)}')
-        options = it.get('options') or {}
-        if not isinstance(options, dict): self.wrong.append(f'{file}: options are written as "autopilot: true"'); options = {}
-        for key in options:
-            if key not in OPTIONS: self.wrong.append(f'{file}: there is no option "{key}"; there are {", ".join(OPTIONS)}')
-        if not inside:    # of a list in a list only the tests count
-            devices = it.get('devices') or []
-            self.devices += devices if isinstance(devices, list) else [devices]
-            self.options.update(options)
+        if not inside: self.config(file, (), it)    # of a list in a list only the tests count
+        else: self.keys(file, it)
         own = it.get('values') or {}
-        if not isinstance(it['tests'], list): self.wrong.append(f'{file}: tests are a list, each with "- "'); return
-        for entry in it['tests']:
+        if not isinstance(it.get('tests', []), list): self.wrong.append(f'{file}: tests are a list, each with "- "'); return
+        for entry in it.get('tests', []):
             name, more = next(iter(entry.items())) if isinstance(entry, dict) and entry else (entry, None)
             more = more or {}
             if not isinstance(name, str) or not isinstance(more, dict) or len(entry if isinstance(entry, dict) else 'x') != 1:
@@ -91,3 +116,8 @@ class Lists:
             for found in self.files(name):
                 self.one(found, {**own, **values, **(more.get('values') or {})},
                          bool(more.get('sideways', sideways or it.get('sideways'))), (*inside, file))
+
+
+def is_list(it):
+    """Whether a file is a list or a config, not a test: it has tests, or only options and other configs."""
+    return isinstance(it, dict) and ('tests' in it or 'steps' not in it and ('options' in it or 'with' in it))

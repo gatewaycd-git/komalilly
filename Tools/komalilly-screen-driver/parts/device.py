@@ -17,6 +17,7 @@ from driver import cases, health, inventory, modules, project
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.home import CORE
 from driver.valid import mistakes, needs
+from parts import flags
 from parts.told import fixes_in, put_off
 
 
@@ -194,9 +195,13 @@ def work(name, start, shared, to_run):
         device.on_check = point
 
         def turned(job):
-            """Does the test, with the device on its side if that is wanted."""
+            """Does the test, with the device on its side if that is wanted. A test's own flags (parts/flags.py) count
+            for it, over a config's and under the command line's."""
+            own, said = flags.of_test(job.test(), options.get('cli', []))
+            for x in said: print(f'    {x}')
+            device.stay = own.get('stay', options['stay'])
             try:
-                with device.sideways(job.sideways):
+                with device.sideways(own.get('sideways', job.sideways)):
                     shown = device.look()
                     about['screen'] = f'{shown.W} x {shown.H}'
                     return run_test(job, device, options['given'])

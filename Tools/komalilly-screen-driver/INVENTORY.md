@@ -20,7 +20,7 @@ as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `act
 `make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
 (`core.FOLDERS`), and the guard reads them all.
 
-State: 21 December 2026, branch `driver-frame`, 252 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 264 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -63,6 +63,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--autopilot` | start | nobody there: real devices may be restarted, a cut-off run goes on | `test_health` (a person's device restarted only with it); the restart itself on devices (section 14) |
 | `--no-restart` | start | never restart a frozen or slow device | `test_health` (an emulator that may not be restarted is stuck) |
 | `--check` | look | checks the test files without a device | `test_pretend` |
+| `--with` | start | takes the flags and devices of configs (lists, or files of options), in order; not their tests (21 Dec, step 3a) | `test_gather` |
 | `--explain` | look | says which action packages the command line calls, in order, and does nothing (21 Dec, step 3) | `test_association` |
 | `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | with `-d` on devices (section 14); without a device `test_setup` |
 | `--update` | with `--sanity -d` | what is there now becomes the map | `test_flags` (refusal only) |
@@ -91,9 +92,19 @@ programs: `SCREEN_DRIVER_HOME`, `SCREEN_DRIVER_CORE`, `SCREEN_DRIVER_LAUNCHER`, 
 not again in the snapshot). Values whose names look secret (`PASSWORD`, `SECRET`, `TOKEN`, `KEY`) are never written
 down; only the names of the project's settings that were set are.
 
+**Where flags come from (step 3a, 21 December; `parts/flags.py`, "gather-flags"):** the flags are declared there
+(`parser`, with `Parser`, which adds the nearest known flag to argparse's "unrecognized arguments"), and gathered
+(`gather`: `a.cli` is what the command line gave). Configs (a list's `options`, a file of options, `--with`, and
+`with:` inside a config, loops refused) are taken by `apply` (`fits`, `flag`), a test's own `flags:` by `of_test` in
+the device's process for that test (`stay`, `sideways`). The command line wins, then the test, then the configs (a
+later one over an earlier one), each override said. **Changed on purpose (owner, 21 December):** an option in a list
+that the driver doesn't know used to stop everything; now it is said and left out and the run goes on. On the command
+line an unknown flag still stops everything. The run keeps `cli` in its options, so a run handed to new code keeps
+it. Self-test: `test_gather`, `test_lists`.
+
 **What a command line does (step 3, 21 December):** no longer an if-chain in `main`, but `association.yaml`, read and
 followed by `parts/association.py` (`Association`, `run`, `explain`, `is_given`, `defaults_of`, `module`, `check`).
-`main` only builds the flags (`parser`) and reads `--set`. The entries of `order` are `main`'s old branches, in the
+`main` only gathers the flags (`parts/flags.py`). The entries of `order` are `main`'s old branches, in the
 same order, so the rules between flags above and the order in which commands are tried are as they were (checked by
 `test_flags` through the real command line). Each action is a package, `actions/NAME.py` with `do(a)`: `core-check`,
 `carry-on`, `pause` (also `--resume` of a run that is gone, which goes on as `--again`), `prepare` (the settings of
@@ -348,7 +359,8 @@ So that none is moved without a home. Of the frame: `use`, `id_of`, `code_of`, `
 `run`, `before_run`, `take_fix`, `carry_on`, `swap_core`, `from_snapshot`, `took_over`, `still_alive`, `in_words`,
 `finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `add`,
 `remove`, `pause`, `brief`, `setup`, `check_sanity`, `load_step`, `look`, `make_app`, `main`, `write_reports`,
-`its_folder`, `changed_since`, `plan`, `parser`, and each package's `do`. Classes: `Test`, `Worker`, `Association`.
+`its_folder`, `changed_since`, `plan`, `parser`, `gather`, `apply`, `fits`, `flag`, `of_test`, and each package's `do`.
+Classes: `Test`, `Worker`, `Association`, `Parser`.
 
 ## 14. Proven on devices only
 

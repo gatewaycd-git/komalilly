@@ -22,9 +22,9 @@ def tree(path):
 
 
 def flags():
-    """Every option string of run.py's command line, and the positional one by its name."""
+    """Every option string of run.py's command line (declared in parts/flags.py since 21 Dec), and the positional one by its name."""
     found = set()
-    for node in ast.walk(tree(HOME / 'run.py')):
+    for node in ast.walk(tree(HOME / 'parts' / 'flags.py')):
         if isinstance(node, ast.Call) and getattr(node.func, 'attr', '') == 'add_argument':
             found |= {a.value for a in node.args if isinstance(a, ast.Constant)}
     return found

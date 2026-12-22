@@ -58,7 +58,9 @@ class Files(unittest.TestCase):
         folder = project(**{'lists/odd.yaml': 'tests: [a]\ncolour: red\noptions: {quick: true}\n'})
         wrong = ' | '.join(lists(folder, 'odd').wrong)
         self.assertIn('"colour" means nothing in a list', wrong)
-        self.assertIn('there is no option "quick"', wrong)
+        # an option nobody knows no longer stops the run (owner, 21 Dec): parts/flags.py says it and leaves it out
+        self.assertNotIn('quick', wrong)
+        self.assertEqual(lists(folder, 'odd').sources[0][1], {'quick': True})
 
 
 class Bans(unittest.TestCase):

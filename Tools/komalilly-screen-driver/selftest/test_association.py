@@ -11,8 +11,7 @@ import textwrap
 import unittest
 from pathlib import Path
 
-import run
-from parts import association
+from parts import association, flags as gather
 from parts.association import Association
 
 
@@ -25,7 +24,7 @@ def flags(*names):
 
 class Real(unittest.TestCase):
     def setUp(self):
-        self.parser = run.parser()
+        self.parser = gather.parser()
         self.it = Association(flags=association.defaults_of(self.parser))
 
     def test_the_real_one_is_in_order_and_accounts_for_every_flag(self):

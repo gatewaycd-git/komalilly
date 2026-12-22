@@ -305,7 +305,9 @@ several times in different variations:
 ```yaml
 name: Reading, in every way
 devices: [phone, tablet]          # when -d doesn't say otherwise
-options: {autopilot: true}        # as on the command line: autopilot, fast, stay, sideways, restart, app
+options: {autopilot: true}        # as on the command line: autopilot, fast, stay, sideways, restart, app, verbose,
+                                  # recheck, recheck_failed
+with: [emulators]                 # other configs: their options and devices first, this one's over them
 values: {BOOK: Alpha 01}          # for all its tests
 tests:
   - replaced-file
@@ -320,6 +322,17 @@ in its name: `missing-file (Continuous)`.
 
 A value is taken from the nearest place that has it: the variation in the list, then `--set`, then the test's own
 `values`, then the environment.
+
+**Configs.** A list is also a config: its `options` are flags, written in YAML. A file in `lists` with only
+`options` (and `devices`, `with`) is a config and nothing else. `run.py reading --with emulators` takes the flags and
+devices of `emulators` without its tests; several can be given, a later one over an earlier one. A test can give
+flags for itself too, under `flags:` (for now `stay` and `sideways`, the flags that are read for each test).
+
+What counts when a flag is given in several places: the command line, which is what somebody typed and meant; then
+the test, which is what is being invoked; then the configs. Each override is said. A flag on the command line that
+the driver doesn't know stops everything, with the nearest one it knows (`--fixd: no such flag; did you mean
+--fixed?`); one in a YAML file is said and left out, and the rest goes on, so a file written for a newer or an older
+driver still runs. The flags are declared in `parts/flags.py`.
 
 ## Watching a run
 
@@ -902,7 +915,7 @@ after that; it is given up, and the others go on.
 
 | | |
 | --- | --- |
-| `run.py` | the command line: reads what was asked, and hands it to the part or action that does it |
+| `run.py` | starts it all: `parts/flags.py` gathers the flags (command line, configs, tests), `association.yaml` says what they do |
 | `frame.py` | loads the parts in the version the run is to use (`out/versions.yaml`), and keeps every version given (`out/parts/`), so that going back is one line. It is in the core snapshot: it changes only when a run starts |
 | `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `device.py` is that process itself, getting the device ready; `tests.py` does one test's steps; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
 | `association.yaml` | what a command line does: which action packages each combination of flags calls, in order, and which combinations are refused. The only place where flags and actions meet. `run.py ... --explain` shows what a command line calls, without doing it |

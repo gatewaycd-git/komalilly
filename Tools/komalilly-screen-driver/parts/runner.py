@@ -132,7 +132,7 @@ def run(jobs, options, carried=None):
                   'of': {w.name: [job.name for job in w.jobs] for w in workers}, 'core': CORE,
                   'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
                   'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()
-                  'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project', 'fast', 'recheck', 'only_failed', 'restart', 'verbose')},
+                  'options': {**{k: options[k] for k in ('app', 'stay', 'autopilot', 'project', 'fast', 'recheck', 'only_failed', 'restart', 'verbose', 'cli')},
                               'given': {k: v for k, v in options['given'].items() if not SECRET.search(k)}}})
             (out / FIXES).unlink(missing_ok=True)
 

@@ -10,6 +10,7 @@ from pathlib import Path
 from driver import cases, health, inventory, project
 from driver.lists import Job, Lists
 from driver.valid import mistakes
+from parts import flags
 from parts.handover import changed_since
 
 
@@ -105,10 +106,11 @@ def plan(a):
     if a.again:
         for said in changed_since(a.out): print(said, flush=True)
     lists = Lists(its.folder).add(a.tests)
-    for k, v in lists.options.items():    # what the command line says counts more
-        if k == 'restart': a.restart = a.restart and v
-        else: setattr(a, k, getattr(a, k) or v)
-    a.device = a.device or lists.devices
+    configs = Lists(its.folder).configs(getattr(a, 'configs', None) or [])    # --with
+    lists.wrong += configs.wrong
+    # the flags of the configs: those named as tests, then those of --with over them; the command line over all
+    for said in flags.apply(a, lists.sources + configs.sources): print(said, flush=True)
+    a.device = a.device or configs.devices or lists.devices
     for job in lists.jobs: job.sideways = job.sideways or a.sideways
     asked = lists.jobs or (list({job.name: job for jobs in a.last.values() for job in jobs}.values()) if a.again else [])
     lists.jobs = asked
@@ -170,7 +172,8 @@ def plan(a):
     later = {name: (serial, to_do(name, serial)) for name, serial in starting.items()}
     if not jobs and not later: print('everything passed the last time' if a.again else 'none of these can run on these devices: see devices.yaml, or run.py --setup'); return None
     return jobs, {'out': a.out, 'absent': missing, 'starting': later, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
-                  'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'verbose': a.verbose, 'project': str(a.project)}
+                  'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'verbose': a.verbose, 'project': str(a.project),
+                  'cli': list(getattr(a, 'cli', []))}
 
 
 def look(its, serial):
