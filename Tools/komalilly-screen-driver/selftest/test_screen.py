@@ -34,6 +34,27 @@ class Covers(unittest.TestCase):
         self.assertEqual(wide.covers, [])
 
 
+class Got(unittest.TestCase):
+    """What the log says of a tap that brought nothing: as Android 8, 12 and 17 write down their last touches."""
+
+    def said(self, dump):
+        d = mock.Mock(spec=['sh'])
+        if isinstance(dump, Exception): d.sh.side_effect = dump
+        else: d.sh.return_value = dump
+        return droid.Dev.got(d, 189, 1411)
+
+    def test_it_says_whether_android_got_the_tap(self):
+        old = 'MotionEvent(deviceId=0, source=0x00001002, action=0, xPrecision=1.0, displayId=0, pointers=[0: ({}, 1411.0)]), policyFlags=0x6b000000, age=37207.9ms\n'
+        new = 'MotionEvent(deviceId=-1, eventTime=4831322000000ns, source=TOUCHSCREEN, displayId=0,action=DOWN, xCursorPosition=nan, pointers=[0: ({}, 1411.0)]), policyFlags=0x6b0000\n'
+        for line in (old, new):
+            self.assertEqual(self.said('RecentQueue: length=2\n' + line.format('523.0') + line.format('189.0')), 'Android got it, so the app did nothing with it')
+            self.assertEqual(self.said('RecentQueue: length=1\n' + line.format('523.0')), 'Android never got it')
+            self.assertEqual(self.said(line.format('189.0') + 'RecentQueue: length=0\n'), 'whether Android got it is not known', 'only its last touches count')
+
+    def test_a_device_that_does_not_say_changes_nothing(self):
+        for dump in ('', droid.Over('too slow')): self.assertEqual(self.said(dump), 'whether Android got it is not known')
+
+
 class Uncovered(unittest.TestCase):
     """Dev.uncovered with a device that shows, one after the other, what it is given."""
 

@@ -410,7 +410,7 @@ like one (a word in a list, a check of the serial, a wait): eight more packages.
 
 | What | Where | Why |
 | --- | --- | --- |
-| Motorola: "a series card behind the bottom bar is tapped through it" (`broken-download`, 20 Dec) | nowhere | Wrong: a card's box ends at the bar, so its visible part is tapped; seen at the Moto's size on an emulator, 27 taps of 27 opened the card. Android 12 did it too on 22 Dec, on a card in full view: most likely the list was taking in the book the server had just been given (not proven). `open series` tries again, and a tap that brings nothing says in the log where it went |
+| Motorola: "a series card behind the bottom bar is tapped through it" (`broken-download`, 20 Dec) | nowhere | Wrong: a card's box ends at the bar, so its visible part is tapped; seen at the Moto's size on an emulator, 27 taps of 27 opened the card. Android 12 did it too on 22 Dec, on a card in full view: most likely the list was taking in the book the server had just been given (not proven: 245 more taps on five emulators, with the server changing too, lost none). `open series` tries again, and a tap that brings nothing says in the log where it went, and whether Android got it (`Dev.got`) |
 | One crash heard of twice (seen on Android 10) | `modules/crash.py` | it waits for the log to be quiet, right on any slow device |
 | A phone on Wi-Fi gets another name or port; " (2)" | `health.py` | the connection's, and needed before traits can be read |
 | Play Protect asks during an install | `parts/device.py` `install`, `asking` | any phone with Google Play, before its traits are read |

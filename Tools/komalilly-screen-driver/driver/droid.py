@@ -541,6 +541,16 @@ class Dev:
         if self.reader: self.reader.click(x, y)
         else: self.sh(f'input tap {x} {y}')
 
+    def got(self, x, y):
+        """Whether Android got a tap there among its last touches, in words. Where it did and nothing came of it, the
+        app lost it; where it didn't, the driver's tap never arrived (22 Dec: three such taps in all runs, and no telling)."""
+        try: said = self.sh('dumpsys input', timeout=15).partition('RecentQueue')[2]
+        except Stuck: said = ''
+        touches = re.findall(r'MotionEvent\(.*?pointers=\[0: \((-?[\d.]+), (-?[\d.]+)\)', said)
+        if not touches: return 'whether Android got it is not known'
+        there = any(abs(float(a) - x) < 2 and abs(float(b) - y) < 2 for a, b in touches)
+        return 'Android got it, so the app did nothing with it' if there else 'Android never got it'
+
     def press_back(self):
         if self.halt and self.halt.is_set(): raise Halted()
         if self.reader: self.reader.press('back')
@@ -590,7 +600,7 @@ class Dev:
             self.guard(s); self.touch(t.x, t.y); time.sleep(.3)
             if not ok: return True
             if self.until(ok, secs, expect): return True
-            print(f'    nothing came of the tap on {rx} at {t.x}, {t.y}: it was at {t.box}, on a screen of {s.W} x {s.H}', flush=True)
+            print(f'    nothing came of the tap on {rx} at {t.x}, {t.y}: it was at {t.box}, on a screen of {s.W} x {s.H}; {self.got(t.x, t.y)}', flush=True)
             if self.still().key() != s.key(): break    # something else came: a second tap could do anything
         if must: self.stop(f'tapped {rx}, but {expect if isinstance(expect, str) else "what should come"} did not come')
         return False
