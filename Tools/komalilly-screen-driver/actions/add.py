@@ -58,3 +58,9 @@ def add(a, asked):
     if lacks: raise SystemExit(f"nothing was added: {', '.join(lacks)} needs {', '.join(sorted(n for n in new if any(n in m for wrong in lacks.values() for m in wrong)))}, set since the run was started. Start it when the run is over")
     what = {'next': a.next, 'joins': joins, 'add': [{**job.told(), 'name': job.name, 'title': job.title(), 'devices': gets[job.name]} for job in jobs]}
     return tell_run(a, 'comes next' if a.next else 'added to the run that is going on', jobs, what)
+
+
+def do(a):
+    """--add."""
+    if not cases.running(a.out, cases.points(a.out)): raise SystemExit('no run is going on: start one with these tests')
+    if not add(a, a.add): raise SystemExit('the run ended just then: start one with these tests')

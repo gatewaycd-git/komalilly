@@ -27,3 +27,6 @@ def swap_core(a):
     if not tell_run(a, '', [], {'core': new, 'now': a.core == 'now'}): raise SystemExit('the run ended just then: the next run takes the new core by itself')
     print(f'core {new} is taken: ' + ('every device stops where it is, puts back what its test took away, and does that test again from its start in the new core'
                                      if a.core == 'now' else 'each device ends the test it is in, then the run goes on in the new core'))
+
+
+def do(a): swap_core(a)

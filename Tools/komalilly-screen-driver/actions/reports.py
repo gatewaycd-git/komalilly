@@ -16,3 +16,8 @@ def write_reports(a):
     try:
         for path in report.write(a.out, name, a.reports): print(f'report: {path}', flush=True)
     except OSError as e: print(f'the report could not be written: {e}', flush=True)
+
+
+def do(a):
+    """Reports by themselves: of the last run."""
+    write_reports(a)

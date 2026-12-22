@@ -29,3 +29,6 @@ def load_step(written):
     except yaml.YAMLError as e: raise SystemExit(f'--to: {written} is no step: {" ".join(str(e).split())}')
     if not isinstance(step, (str, dict)) or not step: raise SystemExit(f'--to: {written} is no step')
     return step
+
+
+def do(a): check_sanity(a)

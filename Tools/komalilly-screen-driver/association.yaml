@@ -1,0 +1,79 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# The association (FRAME-PLAN.md, section 3): what a command line of run.py does. The only place where flags and
+# actions meet: a flag knows nothing of what it causes, an action package nothing of flags.
+#
+# "order" is tried from the top; the first entry that fits does what it says, and that is the end, unless it says
+# "then: go on" (an action can still end it there, when it is done). An entry fits when
+#   when:     all of these flags are given
+#   any:      at least one of these is given
+#   with:     and at least one of these as well
+#   without:  and none of these
+# A flag counts as given when it is not what it is without it (--fixed alone is given: it means all that failed).
+# "refuse" stops with those words, and nothing is done. "do" calls action packages in turn (actions/NAME.py, do(a));
+# one that fails stops the rest. A name under "packages" stands for its list, which can name others in turn (no
+# loops); run.py --explain shows what a command line calls, as a flat list.
+#
+# "values": flags that are only read by the packages. Every flag of run.py is in an entry or here: one that is in
+# neither is said by run.py itself, and by the self-tests.
+
+packages: {}
+
+order:
+  - when: [core_check]
+    do: [core-check]
+  - when: [carry_on]          # before all else: what the command line says beside it was done when the run began
+    do: [carry-on]
+  - when: [pause, resume]
+    refuse: --pause or --resume, not both
+  - any: [pause, resume]
+    with: [tests, again, fixed, add, remove, exclude]
+    refuse: --pause and --resume are given by themselves, or with -d for some of the devices
+  - any: [pause, resume]
+    do: [pause]
+    then: go on               # --resume of a run that is gone goes on as --again
+  - do: [prepare]
+    then: go on
+  - when: [build]
+    do: [build]
+    then: go on
+  - when: [core]
+    do: [swap]
+  - when: [exclude]
+    with: [fixed, wait, why, new, brief, setup]
+    refuse: --exclude-devices goes with the start of a run, --look, --add or --remove
+  - any: [report_html, report_json]
+    with: [fixed, add, remove, wait, why, new, brief, setup, look, check]
+    refuse: --report-html and --report-json go with the start of a run, or by themselves for the last one
+  - any: [report_html, report_json]
+    without: [tests, again]
+    do: [reports]
+  - when: [fixed]
+    do: [fixed]
+  - when: [remove]
+    do: [remove]
+  - when: [add]
+    do: [add]
+  - when: [wait]
+    do: [wait]
+  - when: [why]
+    do: [why]
+  - when: [new]
+    do: [new-project]
+  - do: [find-project]
+    then: go on
+  - when: [brief]
+    do: [brief]
+  - when: [setup]
+    do: [setup]
+  - when: [update]
+    do: [update-check]
+    then: go on
+  - any: [sanity, map]
+    do: [sanity]
+  - do: [join]                # tests given while a run goes on in this folder join it
+    then: go on
+  - do: [new-run]
+
+values: [tests, project, set, device, exclude, fast, verbose, again, install, recheck, recheck_failed, report_html,
+         report_json, first, stay, sideways, autopilot, restart, look, check, update, map, to, app, out, next,
+         carry_back, explain]

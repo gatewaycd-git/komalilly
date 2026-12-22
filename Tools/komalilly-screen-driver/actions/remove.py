@@ -34,3 +34,6 @@ def remove(a):
     for d, tests in waits.items():
         if new := [t for t in tests if (d, t) not in begun]: print(f"taken out on {d}: {', '.join(new)}")
         if old := [t for t in tests if (d, t) in begun]: print(f"not checked again on {d}: {', '.join(old)}")
+
+
+def do(a): remove(a)

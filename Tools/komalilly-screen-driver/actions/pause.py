@@ -22,3 +22,18 @@ def pause(a, on):
         elif p.get('event') in ('ends', 'left'): now.pop(p['device'], None)
     for d in change: print(f'{d} ' + (f'ends {now[d]} first, then it is paused' if d in now else 'is paused'))
     print('--resume goes on with the rest, also after this run was ended')
+
+
+DONE = 'done'
+
+
+def do(a):
+    """--pause and --resume. Done here, unless --resume finds the run gone: then it goes on with what that run left
+    (as --again does)."""
+    told = cases.points(a.out)
+    if cases.running(a.out, told): pause(a, a.pause); return DONE
+    # nothing to do is no mistake: it is said, and that is all
+    if a.pause: print('no run is going on, so there is nothing to pause'); return DONE
+    if not told: print('nothing is paused: there was no run yet'); return DONE
+    if told[-1].get('event') == 'done': print('nothing is paused: the last run is over; --again does what did not pass'); return DONE
+    a.again = True    # the run is gone: what it wrote down is enough to go on from

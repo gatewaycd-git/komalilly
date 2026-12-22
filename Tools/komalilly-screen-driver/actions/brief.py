@@ -29,3 +29,6 @@ def brief(a):
     if its.out_of_order: print(f'  app.py of the project: OUT OF ORDER: {its.out_of_order}')
     print('\n' + inventory.report(its))
     print('\nOPEN\n' + ('\n'.join(line(x) for x in ToDo(a.out, {}).items) or 'nothing'))
+
+
+def do(a): brief(a)

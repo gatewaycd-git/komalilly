@@ -19,3 +19,8 @@ def make_app():
         wrong = [x for x in said if re.match(r'e: |error\b|.*\berror:|FAILURE|\* What went wrong', x)]
         raise SystemExit('the app was not built, so nothing was run or told:\n' + '\n'.join(wrong[:15] or said[-15:]))
     print(f'built in {time.time() - began:.0f} s')
+
+
+def do(a):
+    """--build, once: not again in a run's own program, which the launcher started after it built."""
+    if not os.environ.get('SCREEN_DRIVER_BUILT'): make_app()

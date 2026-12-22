@@ -7,3 +7,6 @@ def setup(a):
     new = inventory.add_connected()
     if new: print(f"written down in {inventory.FILE}: {', '.join(new)}\n")
     print(inventory.report(project.Project(a.project)))
+
+
+def do(a): setup(a)

@@ -8,18 +8,19 @@ here, so nothing new can slip past this list.
 
 **Where it lives (step 1, 21 December):** `run.py` was split, with no line of code changed (checked by comparing
 every function's syntax tree before and after; the one change is `brief` reading `HOME`, which `HERE` was the same
-as). A name in this inventory is now found in: `run.py` (`main`, `its_folder`, the flags); `parts/tests.py`
+as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `actions/prepare.py` (`its_folder`); `parts/tests.py`
 (`Test`, `run_test`, `steps_of`, `longest_wait`, `STEP`); `parts/device.py` (`work`, `get_ready`, `install`,
 `asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `parts/worker.py`
 (`Worker`, `QUIET`); `parts/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`,
 `MANIFEST`); `parts/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
 `parts/handover.py` (`carry_on`, `from_snapshot`, `took_over`, `still_alive`, `changed_since`); `parts/choosing.py`
 (`excluded`, `absent`, `chosen`, `last_run`, `plan`); `actions/` one file per command (`fixed`, `add`, `remove`,
-`pause`, `swap_core` in `swap.py`, `brief`, `setup`, `check_sanity` and `load_step` in `sanity.py`, `look`,
+`pause`, `swap_core` in `swap.py`, `brief`, `setup`, `check_sanity` and `load_step` in `sanity.py`, `look` (in
+`parts/choosing.py` since step 3: only `--look` of a new run uses it),
 `make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
 (`core.FOLDERS`), and the guard reads them all.
 
-State: 21 December 2026, branch `driver-frame`, 242 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 252 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -62,6 +63,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--autopilot` | start | nobody there: real devices may be restarted, a cut-off run goes on | `test_health` (a person's device restarted only with it); the restart itself on devices (section 14) |
 | `--no-restart` | start | never restart a frozen or slow device | `test_health` (an emulator that may not be restarted is stuck) |
 | `--check` | look | checks the test files without a device | `test_pretend` |
+| `--explain` | look | says which action packages the command line calls, in order, and does nothing (21 Dec, step 3) | `test_association` |
 | `--sanity` | look | compares the words tests look for with the app's own; with `-d` opens the map's pages too | with `-d` on devices (section 14); without a device `test_setup` |
 | `--update` | with `--sanity -d` | what is there now becomes the map | `test_flags` (refusal only) |
 | `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | on devices (section 14) |
@@ -88,6 +90,18 @@ everything (argparse), as agreed for the frame.
 programs: `SCREEN_DRIVER_HOME`, `SCREEN_DRIVER_CORE`, `SCREEN_DRIVER_LAUNCHER`, `SCREEN_DRIVER_BUILT` (built already:
 not again in the snapshot). Values whose names look secret (`PASSWORD`, `SECRET`, `TOKEN`, `KEY`) are never written
 down; only the names of the project's settings that were set are.
+
+**What a command line does (step 3, 21 December):** no longer an if-chain in `main`, but `association.yaml`, read and
+followed by `parts/association.py` (`Association`, `run`, `explain`, `is_given`, `defaults_of`, `module`, `check`).
+`main` only builds the flags (`parser`) and reads `--set`. The entries of `order` are `main`'s old branches, in the
+same order, so the rules between flags above and the order in which commands are tried are as they were (checked by
+`test_flags` through the real command line). Each action is a package, `actions/NAME.py` with `do(a)`: `core-check`,
+`carry-on`, `pause` (also `--resume` of a run that is gone, which goes on as `--again`), `prepare` (the settings of
+`devices.yaml`, `--recheck` and `--install` in order; `its_folder`), `build`, `swap`, `reports`, `fixed`, `remove`,
+`add`, `wait`, `why`, `new-project`, `find-project`, `brief`, `setup`, `update-check`, `sanity`, `join` (tests given
+while a run goes on join it), `new-run`. Every flag is in an entry or under `values`, or nothing is done and that is
+said; a package that fails stops the rest; packages under `packages` nest, a loop is refused with its chain; the
+snapshot check refuses a core whose association is not in order. Self-test: `test_association`, `test_flags`.
 
 ## 2. Instructions to a run that is going on
 
@@ -334,7 +348,7 @@ So that none is moved without a home. Of the frame: `use`, `id_of`, `code_of`, `
 `run`, `before_run`, `take_fix`, `carry_on`, `swap_core`, `from_snapshot`, `took_over`, `still_alive`, `in_words`,
 `finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `add`,
 `remove`, `pause`, `brief`, `setup`, `check_sanity`, `load_step`, `look`, `make_app`, `main`, `write_reports`,
-`its_folder`, `changed_since`, `plan`. Classes: `Test`, `Worker`.
+`its_folder`, `changed_since`, `plan`, `parser`, and each package's `do`. Classes: `Test`, `Worker`, `Association`.
 
 ## 14. Proven on devices only
 

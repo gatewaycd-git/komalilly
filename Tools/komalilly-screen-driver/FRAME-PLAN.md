@@ -311,7 +311,10 @@ next, ahead of redos too.
    plain words and the one in use goes on. There is no command yet to give a run a new version: that comes with the
    staged swap (step 6), with its lock; until then it is written into `versions.yaml` by hand, and only the
    self-tests do that.
-3. Write the association of flags to packages, with aggregates.
+3. Write the association of flags to packages, with aggregates. **Done 21 December:** `association.yaml`, followed by
+   `parts/association.py`; `main`'s branches became its entries in the same order, each action a package
+   (`actions/NAME.py`, `do(a)`), `--explain` shows the flat list. In the core snapshot like the frame. Flags written in
+   YAML (section 3a, `gather-flags`) come next, as a step of their own.
 4. Add the checks between the parts.
 5. Gather today's device quirks into quirk packages.
 6. Add the staged core swap.

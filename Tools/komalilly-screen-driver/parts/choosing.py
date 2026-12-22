@@ -2,12 +2,12 @@
 """What to run where: the devices meant, the tests on each, and what the last run left to do."""
 import json
 import re
+import tempfile
 import time
 from dataclasses import replace
 from pathlib import Path
 
 from driver import cases, health, inventory, project
-from actions.look import look
 from driver.lists import Job, Lists
 from driver.valid import mistakes
 from parts.handover import changed_since
@@ -171,3 +171,13 @@ def plan(a):
     if not jobs and not later: print('everything passed the last time' if a.again else 'none of these can run on these devices: see devices.yaml, or run.py --setup'); return None
     return jobs, {'out': a.out, 'absent': missing, 'starting': later, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
                   'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'verbose': a.verbose, 'project': str(a.project)}
+
+
+def look(its, serial):
+    """Prints what is on the screen, as a test can name it."""
+    with tempfile.TemporaryDirectory() as out:
+        device = its.app(serial, its.app_id(), out, None, its)
+        s = device.still()
+        print(f'{s.pkg}, {s.W} x {s.H}; the driver takes it for: {device.where()}')
+        for n in s.nodes:
+            if n.label: print(f"  {n.label!r}" + ('  (a field)' if n.cls == 'EditText' else '  (can be tapped)' if n.target() and n.target().on('clickable') else ''))

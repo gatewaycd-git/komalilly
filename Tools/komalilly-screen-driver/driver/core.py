@@ -20,7 +20,7 @@ from .home import HOME
 HANDOVER = 86    # how a run ends that goes on with another core: its launcher starts that one (see run.py)
 WHOLE = '.whole'    # in a snapshot, with its ID: put there last, before the folder gets its name
 KEEP = 3    # older snapshots kept besides those in use, for a look at what an older run ran with
-FILES = ('run.py', 'frame.py')    # the frame is in the core: it changes only with it (21 Dec)
+FILES = ('run.py', 'frame.py', 'association.yaml')    # the frame and the association are in the core: they change only with it (21 Dec)
 FOLDERS = ('driver', 'parts', 'actions')    # the driver's code besides run.py (21 Dec: run.py was split into parts/ and actions/)
 
 
@@ -104,6 +104,7 @@ def check():
     for folder in FOLDERS:
         for name in sorted(p.stem for p in (root / folder).glob('*.py')):
             if name != '__init__': importlib.import_module(f'{folder}.{name}')
+    importlib.import_module('parts.association').check()    # what the command line does is in order, too
     loaded_from = Path(sys.modules['driver'].__file__).resolve().parent.parent
     if loaded_from != root: raise SystemExit(f'it loaded the driver from {loaded_from}, not from {root}')
     core = id_of(files(root))

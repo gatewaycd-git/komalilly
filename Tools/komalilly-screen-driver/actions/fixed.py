@@ -19,3 +19,6 @@ def fixed(a):
     if not chosen_ones: raise SystemExit('none of these has failed so far; failed: ' + (', '.join(sorted(failed)) or 'nothing'))
     if not tell_run(a, 'each device does again, after the test it is in', [jobs[n] for n in chosen_ones], {'tests': chosen_ones}):
         raise SystemExit('the run ended just then: --again does what did not pass')
+
+
+def do(a): fixed(a)

@@ -4,29 +4,15 @@ import argparse
 import os
 import sys
 
-from driver import cases, core, inventory, project
-from actions.add import add
-from actions.brief import brief
-from actions.build import make_app
-from actions.fixed import fixed
-from actions.pause import pause
-from actions.remove import remove
-from actions.reports import write_reports
-from actions.sanity import check_sanity
-from actions.setup import setup
-from actions.swap import swap_core
-from driver.home import CORE, HOME
-from parts.choosing import plan
-from parts.handover import carry_on, from_snapshot
-from parts.runner import run
+from driver.home import HOME
+from parts import association
 
 HERE = HOME    # the driver's own folder, also when this runs from a snapshot of its code (driver/core.py)
 
 
-MOST_RECHECKS = 6
 
-
-def main():
+def parser():
+    """The command line's flags. What each does is in association.yaml."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('tests', nargs='*', help='tests and lists of tests, by name or as files; or all')
     p.add_argument('-p', '--project', help='the folder with project.yaml, when there are several')
@@ -78,80 +64,21 @@ def main():
     p.add_argument('--carry-back', action='store_true', help=argparse.SUPPRESS)    # with it: the new core failed, the old one goes on
     p.add_argument('--app', help='the app ID to test')
     p.add_argument('--out', default=str(HERE / 'out'), help='the folder for results and pictures, instead of out')
+    p.add_argument('--explain', action='store_true', help='say which action packages this command line calls, in order (association.yaml), and do nothing')
+    return p
+
+
+def main():
+    p = parser()
     a = p.parse_args()
     sys.stdout.reconfigure(encoding='utf8')
-    if a.core_check: core.check(); return
     a.given = {}
     for pair in a.set:
         name, is_, value = pair.partition('=')
         if not is_: raise SystemExit(f'--set takes NAME=value, not {pair}')
         a.given[name] = value
     a.last = {}
-    if a.carry_on:    # before all else: what the command line says beside it was done when the run began
-        a.reports = [kind for kind, wanted in (('html', a.report_html), ('json', a.report_json)) if wanted]
-        code = carry_on(a)
-        if code != core.HANDOVER: write_reports(a)
-        raise SystemExit(code)
-    if a.pause and a.resume: raise SystemExit('--pause or --resume, not both')
-    if (a.pause or a.resume) and (a.tests or a.again or a.fixed is not None or a.add or a.remove or a.exclude):
-        raise SystemExit('--pause and --resume are given by themselves, or with -d for some of the devices')
-    if a.pause or a.resume:
-        told = cases.points(a.out)
-        if cases.running(a.out, told): pause(a, a.pause); return
-        # nothing to do is no mistake: it is said, and that is all
-        if a.pause: print('no run is going on, so there is nothing to pause'); return
-        if not told: print('nothing is paused: there was no run yet'); return
-        if told[-1].get('event') == 'done': print('nothing is paused: the last run is over; --again does what did not pass'); return
-        a.again = True    # the run is gone: what it wrote down is enough to go on from
-    inventory.Devices(its_folder(a)).to_environment()
-    if a.recheck is not None and not 0 <= a.recheck <= MOST_RECHECKS: raise SystemExit(f'--recheck takes how many times, {MOST_RECHECKS} at most; for more, start it again')
-    a.install = a.install or a.build
-    if a.install and not os.environ.get('SCREEN_DRIVER_INSTALL'): raise SystemExit('--install needs a command with {serial} in it: "install" in devices.yaml')
-    if a.build and not os.environ.get('SCREEN_DRIVER_BUILT'): make_app()
-    if a.core is not None: swap_core(a); return
-    if a.exclude and (a.fixed is not None or a.wait or a.why is not None or a.new or a.brief or a.setup):
-        raise SystemExit('--exclude-devices goes with the start of a run, --look, --add or --remove')
     a.reports = [kind for kind, wanted in (('html', a.report_html), ('json', a.report_json)) if wanted]
-    if a.reports and (a.fixed is not None or a.add or a.remove or a.wait or a.why is not None or a.new or a.brief or a.setup or a.look or a.check):
-        raise SystemExit('--report-html and --report-json go with the start of a run, or by themselves for the last one')
-    if a.reports and not a.tests and not a.again: write_reports(a); return
-    if a.fixed is not None: fixed(a); return
-    if a.remove: remove(a); return
-    if a.add:
-        if not cases.running(a.out, cases.points(a.out)): raise SystemExit('no run is going on: start one with these tests')
-        if not add(a, a.add): raise SystemExit('the run ended just then: start one with these tests')
-        return
-    if a.wait: raise SystemExit(cases.wait(a.out))
-    if a.why is not None: print(cases.why(a.out, a.why)); return
-    if a.new: project.make(a.new); return
-    started_with = a.project or os.environ.get('SCREEN_DRIVER_PROJECT')
-    a.project = None if a.again and not started_with else project.find(started_with, HERE).resolve()
-    if a.brief: brief(a); return
-    if a.setup: setup(a); return
-    if a.update and not (a.sanity and (a.device or a.exclude)): raise SystemExit('--update goes with --sanity and -d: the map is made from what is on a device')
-    if a.sanity or a.map: check_sanity(a); return
-    if not (a.check or a.look) and cases.running(a.out, cases.points(a.out)):    # one run in a folder: what comes meanwhile joins it
-        if a.again: raise SystemExit('a run is going on: --fixed does again what failed in it, --add gives it more')
-        if a.tests and add(a, a.tests):
-            if a.reports: print('a report of the whole run, when it is over: run.py ' + ' '.join(f'--report-{kind}' for kind in a.reports))
-            return
-    # a new run: from a snapshot of the driver's code, which stays the same for the run however the files are changed
-    if not CORE and not (a.check or a.look): raise SystemExit(from_snapshot(a))
-    planned = plan(a)
-    if not planned: return
-    code = run(*planned)
-    if code == core.HANDOVER: raise SystemExit(code)    # it goes on in another core: the launcher starts that one
-    write_reports(a)
-    raise SystemExit(code)
-
-
-def its_folder(a):
-    """The project this is about, before anything is done: the last run's for what goes on with that one. None when it
-    isn't clear, which is said where it matters."""
-    points = cases.points(a.out) if a.fixed is not None or a.add or a.remove or a.again else None
-    if points and not a.project: return points[0].get('options', {}).get('project')
-    try: return project.find(a.project or os.environ.get('SCREEN_DRIVER_PROJECT'), HERE)
-    except SystemExit: return None
-
+    association.run(a, p)    # what the command line does: association.yaml
 
 if __name__ == '__main__': main()
