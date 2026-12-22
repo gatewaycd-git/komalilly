@@ -6,7 +6,7 @@ lives and whether a self-test covers it. The frame must keep every line of it. `
 every flag, every instruction a run understands, every event a run writes and every function of `run.py` is named
 here, so nothing new can slip past this list.
 
-State: 21 December 2026, branch `driver-frame`, 211 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 221 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -254,13 +254,16 @@ Self-test: `test_modules` (12 tests).
 - `devices.yaml` beside `run.py` (this computer's devices, what each `has`, what must `never` run), a project's own on
   top, point by point; groups (`emulators`); `SCREEN_DRIVER_DEVICES` names serials; `--setup` writes it.
 - Bans: `SCREEN_DRIVER_NEVER` and `never` (e.g. nothing that clears data on the TCL); a banned or unmet `needs` test
-  is "· no run" from the start, the same words for every test.
+  is "· no run" from the start, the same words for every test. A ban names a test or a step: a banned step bans
+  every test that has it.
 - A device asked for but not connected doesn't stop the others; one with a command is started and joins; a run that
   passed without it says so (`absent`, `chosen`, `launch`, `comes_up`).
 - Projects: `project.yaml`, tests, lists, `map.yaml`, `app.py` for hard parts; the engine knows no app.
 - Lists: one-liners of tests and options; the command line counts more (`plan`, `Lists`).
 - Test YAML is validated before anything runs (`--check`, `mistakes`, `valid.py`).
-Self-test: none yet.
+Self-test: `test_lists` (lists in lists, their devices, options and values, mistakes;
+bans from the file and the environment, a banned step banning every test with it), `test_setup` (`--setup`,
+`devices.yaml`), `test_pretend` (`all`, a device not connected), `test_flags`.
 
 ## 11. Device quirks in the code today
 
