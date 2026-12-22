@@ -64,9 +64,10 @@ def get_ready(its, serial, out, stop, options, restart=False, say=print):
             options['install'] = False    # not again after a later restart
             device = its.app(serial, options['app'] or its.app_id(), str(out), stop, its)
             device.stay = options['stay']
-            has, device.quirks, said = quirks.for_device(device)    # what this kind of device needs besides the core
-            print(f'    {quirks.described(has, device.quirks.names)}', flush=True)
-            for x in said: print(f'    {x}', flush=True)
+            if not isinstance(getattr(device, 'quirks', None), quirks.Quirks):    # a project's own device class may not make them
+                device.traits, device.quirks, said = quirks.for_device(device)
+                for x in said: print(f'    {x}', flush=True)
+            print(f'    {quirks.described(device.traits, device.quirks.names)}', flush=True)
             if 'package:' not in device.sh(f'pm path {device.pkg}'):
                 # mended first (19 Dec, the owner: try to fix it before telling): an emulator that crashed while the app
                 # was put on it, or a test that took it off, is left without it. Put back with the "install" command, its
@@ -225,7 +226,7 @@ def work(name, start, shared, to_run):
                 rested = time.monotonic()
             frame.part('tests')    # the version this test is done with: taken now, and told with its beginning
             tell('begins', test=job.name, steps=len(job.test()['steps']), core=CORE, modules={file.stem: version for file, version in modules.ids.items()},
-                 parts=frame.in_use(), quirks=list(getattr(device.quirks, 'names', [])))
+                 parts=frame.in_use(), quirks=dict(getattr(device.quirks, 'versions', {})))
             given_up = options.get('given_up', {})    # see Worker.again()
             if job.name in given_up: wrong = [f'the tool itself hung or ended twice in this test: {given_up[job.name]}']
             else: wrong = mistakes(job.file, its, {*options['given'], *job.values, *job.kept})

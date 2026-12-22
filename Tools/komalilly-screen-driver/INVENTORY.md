@@ -20,7 +20,7 @@ as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `act
 `make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
 (`core.FOLDERS`), and the guard reads them all.
 
-State: 21 December 2026, branch `driver-frame`, 284 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 294 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -333,7 +333,12 @@ bans from the file and the environment, a banned step banning every test with it
 Each becomes a quirk package or a self-test, never silently dropped (FRAME-PLAN section 6).
 
 **The quirk packages (step 5, 21 December; `parts/quirks.py`: `traits`, `fits`, `entries`, `chosen`, `check`,
-`Quirks`, `described`, `explain`, `for_device`, `root`; `Dev.quirk` in `droid.py`).** A device's traits are read from
+`Quirks`, `described`, `explain`, `for_device`, `root`, `code_root`, `asked`, `hooks_of`, `unasked`; `Dev.quirk`,
+`Dev.quirks_every` in `droid.py`).** **Outside the core since 21 Dec (owner: "what if a core is switched in that doesn't
+have the quirks in it?"):** `quirks.yaml` and `quirks/` are read from the driver's folder whichever core runs, every
+device object gets them as it is made (a run, `--look`, `--map`, `--sanity` alike), `begins` records each package's
+version, and a core that never asks a hook of a package in use (its code, the modules, the project's code) is refused
+at its check, so also on `--core`. A device's traits are read from
 `getprop` as its process makes it (`android`, `maker`, `emulator`); `quirks.yaml` chooses packages in `quirks/` by
 them, every fitting entry in order; the core asks `d.quirk('hook', ...)`, and the first package with that hook that
 gives something back does it, otherwise the core's own way. A trait that can't be read is unknown and fits nothing;
@@ -341,22 +346,22 @@ a trait, a package or an entry quirks.yaml gets wrong is said and left out, a pa
 device goes on; a core whose quirks.yaml names what isn't there is refused (`core.check`). The device's log says its
 traits and quirks at its start, `begins` names them (`quirks`), `--explain -d` reads them from the devices. The
 pretend devices claim traits (fast: an Android 17 emulator; slow: an Android 10 Motorola; hang: an Android 8
-emulator). Self-test: `test_quirks` (13). Moved so far: `open_with`'s Android 9 and older walk to a folder (below),
-in `quirks/browse-folder-from-the-top.py`, the same Android versions as before. The rows of the table are handled
-on every device by what the code sees, not by a device's traits: whether each becomes a package is the owner's to
-say (21 Dec).
+emulator). Self-test: `test_quirks` (23). Moved: `open_with`'s Android 9 and older walk to a folder (below),
+in `quirks/browse-folder-from-the-top.py`, the same Android versions as before. And the six in the core marked below, each now a package applied to every device (`when: {}`) as before,
+narrowed to traits once that is proven on the devices. The rest of the table stays where it is, with its reason.
 
 | Quirk | Where |
 | --- | --- |
 | Android 9 and older: their Files app crashes when asked for a folder: walked to it from the top (was `sdk >= 29` in `open_with.show_folder`) | `quirks/browse-folder-from-the-top.py` since 21 Dec |
-| Android 10's folder picker hides the device's own storage until asked | `app.py` `hidden`, `show_internal` |
-| Android 10's picker button says `ALLOW ACCESS TO "X"`; its quotes in node attributes | `app.py` `pick_folder`, `droid.py` `attributes` |
-| Android 10 keeps the home screen upright after a start: the turn is set once more | `droid.py` `start` |
+| Android 10's folder picker hides the device's own storage until asked | `quirks/picker-show-internal-storage.py` since 21 Dec (was `app.py` `hidden`, `show_internal`) |
+| Android 10's picker button says `ALLOW ACCESS TO "X"` | `quirks/picker-allow-access-button.py` since 21 Dec (was `app.py` `pick_folder`) |
+| Values in single quotes in a screen's nodes (seen on Android 10) | `droid.py` `attributes`: stays in the core, it is reading XML right |
+| Android 10 keeps the home screen upright after a start: the turn is set once more | `quirks/turn-again-after-start.py` since 21 Dec (was `droid.py` `start`) |
 | Android 10: a tap on the middle of a file's card selects it instead of opening | `modules/open_with.py` |
 | Android 10: something that would count as a crash of its own | `modules/crash.py` |
-| Android 12: `uiautomator dump` crashes while a screen changes (20 tries) | `droid.py` `read_screen` |
-| Android 12: a look while the app starts can hold what came before | `app.py` `fresh_start` |
-| Android 12: a just-started device leaves the shade down | `droid.py` `wake` |
+| Android 12: `uiautomator dump` crashes while a screen changes (20 tries) | `quirks/screen-dump-tries.py` since 21 Dec (was `droid.py` `read_screen`) |
+| Android 12: a look while the app starts can hold what came before | `quirks/first-page-look-again.py` since 21 Dec (was `app.py` `fresh_start`) |
+| Android 12: a just-started device leaves the shade down | `quirks/close-the-shade.py` since 21 Dec (was `droid.py` `wake`) |
 | Android 8: the status bar is "another app in front" for a moment | `steps.py` `becomes` |
 | Android 8 and older: adb can't turn Wi-Fi on or off | `modules/around.py` `wifi` |
 | Motorola: "Waiting for the server" while the app starts is not its first page | `app.py` `fresh_start` |

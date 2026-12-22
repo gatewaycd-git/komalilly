@@ -1,7 +1,10 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Which quirk packages a device uses, by its traits (FRAME-PLAN.md section 6; read by parts/quirks.py). The core is
 # the same on every device; what one kind of device needs besides is a package in quirks/, named here. A device uses
-# every entry whose traits all fit it.
+# every entry whose traits all fit it; "when: {}" fits every device.
+#
+# These live in the driver's own folder, not in the core: whichever core runs, it uses these, and a core that never
+# asks for a hook of a package named here is refused (21 Dec, owner).
 #
 # Traits: android (its version: 8, 10, 17), maker (as it says, in small letters: google, motorola, tcl), emulator
 # (true or false). A trait is written as it is ("maker: motorola", "emulator: true") or compared ("android: <= 9").
@@ -10,3 +13,12 @@
 quirks:
   - when: {android: <= 9}
     use: [browse-folder-from-the-top]    # the Files app crashes when it is asked for a folder: it is walked to it
+  # found on one kind of device, and done on every device as before 21 Dec: what the code sees decides whether each
+  # does anything. Narrowed to traits only once that is proven on the devices
+  - when: {}
+    use: [picker-show-internal-storage,  # Android 10
+          picker-allow-access-button,    # Android 10
+          turn-again-after-start,        # Android 10
+          screen-dump-tries,             # Android 12
+          close-the-shade,               # Android 12
+          first-page-look-again]         # Android 12

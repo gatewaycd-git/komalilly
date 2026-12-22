@@ -62,6 +62,19 @@ Before the new driver replaces the old one:
 
 ## 1. The frame
 
+**Where things live (owner, 21 December, with the layout diagram):**
+
+- **The frame is not in the core:** it is how the core is swapped. It is copied once when a run starts and every
+  process of that run uses that copy; a new frame means a new run. The core swap (staged, the lock,
+  `--fallback-after`) is the frame's work; today it is shared by the launcher and `parts/handover.py` in the core.
+  Moved with step 6, where the swap is rebuilt anyway.
+- **The association and the action packages are not in the core either** (step 3 put them there: a miss): they sit
+  in the driver's own folder, each package with its own version and its formats (`SPEAKS`), checked against the
+  running core. Moved right after the quirks.
+- **Quirks** are already out (step 5, 21 December): `quirks.yaml` and `quirks/` in the driver's folder.
+- The core snapshot then holds only: `gather-flags`, the parts that run the work, and the screen reading (`driver/`).
+
+
 A small part that hardly ever changes. It:
 
 - starts a run and the process of each device;

@@ -5,7 +5,14 @@ the device that has that hook does it, and says so by giving back something othe
 does what it does on every device.
 
 A trait that can't be read is unknown: an entry that asks for it doesn't fit. A trait or a package in quirks.yaml
-that this driver doesn't know is said, and that entry is left out; the rest goes on (as with flags in YAML)."""
+that this driver doesn't know is said, and that entry is left out; the rest goes on (as with flags in YAML).
+
+The quirks are not part of the core (owner, 21 Dec: "what if a core is switched in that doesn't have the quirks in
+it?"): quirks.yaml and quirks/ are read from the driver's own folder, like modules, whichever core runs, and each
+device takes them as its process starts. A core has to ask for every hook of the packages in use: one that doesn't
+is refused at its check, so a swap can't leave a quirk behind unasked (check(), asked())."""
+import ast
+import hashlib
 import importlib.util
 import operator
 import re
@@ -13,6 +20,7 @@ from pathlib import Path
 
 import yaml
 
+from driver.home import HOME
 
 PLACE = 'quirks.yaml'
 FOLDER = 'quirks'
@@ -21,7 +29,41 @@ BY_LEVEL = {26: 8, 27: 8, 28: 9, 29: 10, 30: 11, 31: 12, 32: 12, 33: 13, 34: 14,
 COMPARE = {'<=': operator.le, '>=': operator.ge, '<': operator.lt, '>': operator.gt, '=': operator.eq, '==': operator.eq, '!=': operator.ne}
 
 
-def root(): return Path(__file__).resolve().parent.parent    # the run's code: in its snapshot, or the driver's folder
+def root(): return HOME    # the driver's own folder: the same quirks whichever core runs
+
+
+def code_root(): return Path(__file__).resolve().parent.parent    # the core that runs: its snapshot, or the driver's folder
+
+
+ASKS = re.compile(r"""\.(?:quirk|quirks_every)\(\s*['"](\w+)['"]""")
+
+
+def asked(core=None):
+    """The hooks that are asked for: by the core's code (in core, or the one running), and by the modules."""
+    core = Path(core or code_root())
+    places = [*(p for folder in ('driver', 'parts', 'actions') for p in (core / folder).glob('*.py')),
+              *(HOME / 'modules').glob('*.py'), *HOME.glob('projects/*/modules/*.py'), *HOME.glob('projects/*/*.py')]
+    found = set()
+    for path in places:
+        try: found |= set(ASKS.findall(path.read_text(encoding='utf8', errors='replace')))
+        except OSError: pass
+    return found
+
+
+def hooks_of(path):
+    """The hooks a package has: its functions whose names don't begin with _."""
+    return {n.name for n in ast.parse(Path(path).read_bytes()).body if isinstance(n, ast.FunctionDef) and not n.name.startswith('_')}
+
+
+def unasked(names, folder=None, core=None):
+    """What of these packages no code asks for, in words: a quirk that would quietly do nothing."""
+    folder, there = Path(folder or root() / FOLDER), asked(core)
+    wrong = []
+    for name in names:
+        try: missing = sorted(hooks_of(folder / f'{name}.py') - there)
+        except (OSError, SyntaxError, ValueError): continue    # said where it is loaded
+        if missing: wrong.append(f'the quirk {name} has {", ".join(missing)}, which this core never asks for: it would do nothing')
+    return wrong
 
 
 def traits(d):
@@ -78,7 +120,7 @@ def chosen(has, path=None, folder=None):
     return names, said
 
 
-def check(path=None, folder=None):
+def check(path=None, folder=None, core=None):
     """For a core's check: quirks.yaml says nothing this driver would leave out. Raises SystemExit with what is wrong."""
     wrong = []
     for has in ({'android': a, 'maker': None, 'emulator': e} for a in range(4, 40) for e in (True, False)):
@@ -86,6 +128,8 @@ def check(path=None, folder=None):
     found, _ = entries(path)
     makers = {e['when']['maker'] for e in found if isinstance(e, dict) and isinstance(e.get('when'), dict) and 'maker' in e['when']}
     for maker in makers: wrong += [x for x in chosen({'android': 10, 'maker': str(maker).lower(), 'emulator': False}, path, folder)[1] if x not in wrong]
+    named = {n for e in found if isinstance(e, dict) and isinstance(e.get('use'), list) for n in e['use']}
+    wrong += unasked(sorted(named), folder, core)
     if wrong: raise SystemExit('quirks.yaml is not in order:\n' + '\n'.join(wrong))
 
 
@@ -93,10 +137,11 @@ class Quirks:
     """The quirk packages one device uses."""
 
     def __init__(self, names=(), folder=None):
-        self.names, self.packages, self.said = list(names), [], []
+        self.names, self.packages, self.said, self.versions = list(names), [], [], {}
         folder = Path(folder or root() / FOLDER)
         for name in self.names:
             try:
+                self.versions[name] = hashlib.sha256((folder / f'{name}.py').read_bytes()).hexdigest()[:12]
                 spec = importlib.util.spec_from_file_location(f'quirks.{name}', folder / f'{name}.py')
                 package = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(package)
@@ -111,6 +156,15 @@ class Quirks:
                 done = getattr(package, hook)(d, *args)
                 if done is not None: return done
         return None
+
+    def every(self, d, hook, *args):
+        """What each package with this hook gives back, in order, leaving out None."""
+        found = []
+        for _, package in self.packages:
+            if hasattr(package, hook):
+                done = getattr(package, hook)(d, *args)
+                if done is not None: found.append(done)
+        return found
 
 
 def described(has, names):
@@ -140,4 +194,4 @@ def for_device(d, path=None, folder=None):
     has = traits(d)
     names, said = chosen(has, path, folder)
     quirks = Quirks(names, folder)
-    return has, quirks, said + quirks.said
+    return has, quirks, said + quirks.said + unasked(quirks.names, folder)

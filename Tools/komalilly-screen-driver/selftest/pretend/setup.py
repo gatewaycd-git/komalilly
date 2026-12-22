@@ -19,6 +19,8 @@ CHANGES = [
     ('parts/tests.py', 'STEP = 300    #', 'STEP = 12    #'),
     ('driver/health.py', 'def connected():\n', f'def connected():\n    return {list(DEVICES)!r}\n'),
     ('driver/health.py', 'def answers(serial):\n', 'def answers(serial):\n    return True\n'),
+    # the copy has no modules/: the quirk only open_with asks for would do nothing, and its core would be refused
+    ('quirks.yaml', '  - when: {android: <= 9}\n    use: [browse-folder-from-the-top]', ''),
 ]
 
 

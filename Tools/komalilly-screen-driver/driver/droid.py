@@ -186,6 +186,11 @@ class Dev:
         self.stay = False    # don't end the app between tests (--stay)
         os.makedirs(out, exist_ok=True)
         self.sdk = int(self.sh('getprop ro.build.version.sdk').strip() or 0)
+        # what this kind of device needs besides the core, before anything is done on it (parts/quirks.py): every
+        # device that is made has them, in a run, a look or a map alike
+        from parts import quirks
+        self.traits, self.quirks, self.quirk_said = quirks.for_device(self)
+        for said in self.quirk_said: print(f'    {said}', flush=True)
         self.turn_back()
         self.lines, self.card, self.at_end = {}, None, {}    # what a test took away from around the app, see around.py
         self.made = None    # see size()
@@ -203,6 +208,10 @@ class Dev:
         """What this device's quirk package does instead of the core, or None: then the core does what it does
         everywhere (parts/quirks.py)."""
         return self.quirks.ask(self, hook, *args) if self.quirks else None
+
+    def quirks_every(self, hook, *args):
+        """What every quirk package of this device with this hook gives back, in order (parts/quirks.py)."""
+        return self.quirks.every(self, hook, *args) if self.quirks else []
 
     def alive(self):
         """Says that this is getting on: run.py starts a device again that says nothing for minutes. A step that does
@@ -317,7 +326,8 @@ class Dev:
         """Screen on, lock screen away, notification shade closed: a just-started Android 12 can leave the shade pulled
         down over everything when its lock screen goes, and nothing of the app is seen then (17 Dec, three minutes lost).
         "collapse" is said even when nothing is open; a device without the command says so, and that is all."""
-        self.sh('input keyevent KEYCODE_WAKEUP'); self.sh('wm dismiss-keyguard'); self.sh('cmd statusbar collapse')
+        self.sh('input keyevent KEYCODE_WAKEUP'); self.sh('wm dismiss-keyguard')
+        self.quirks_every('woken')    # quirks/close-the-shade.py (Android 12)
 
     def start(self):
         """Opens it as its icon does. Not with "monkey": that turns the screen upright again when it ends."""
@@ -328,11 +338,7 @@ class Dev:
         self.sh(f"am start -f 0x10200000 {which} -n '{said[-1]}'")
         s = self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
         if s and self.on_side is not None and s.wide != self.on_side and not self.until(lambda s: s.wide == self.on_side, 10, ''):
-            # Android 10 keeps the home screen's upright after a start; the turn, set once more, is taken
-            wanted = self.sh('settings get system user_rotation').strip()
-            self.sh(f"settings put system user_rotation {'1' if wanted == '0' else '0'}")
-            time.sleep(.5)
-            self.sh(f'settings put system user_rotation {wanted}')
+            self.quirk('turned_wrong_after_start')    # quirks/turn-again-after-start.py (Android 10)
             if not self.until(lambda s: s.wide == self.on_side, 10, ''):
                 self.stop('the screen did not stay turned, so this would be tested upright')
         self.meant_to_run = True
@@ -484,7 +490,7 @@ class Dev:
             time.sleep(.5)
             self.reader = fast_reader(self.serial)
         said = ''
-        for k in range(20):    # this one can crash while a screen is changing (Android 12)
+        for k in range(self.quirk('screen_dump_tries') or 1):    # quirks/screen-dump-tries.py (Android 12)
             said = self.adb('exec-out', 'rm -f /sdcard/u.xml; uiautomator dump ' + ('--compressed ' if k % 2 else '')
                             + '/sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
             if '<node' in said: return Screen(said, self.size())

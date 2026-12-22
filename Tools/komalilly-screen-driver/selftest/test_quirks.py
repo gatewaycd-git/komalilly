@@ -11,7 +11,7 @@ from pathlib import Path
 from driver.home import HOME
 from parts import quirks
 from selftest.pretend import setup
-from selftest.test_pretend import QUICK, events, points
+from selftest.test_pretend import QUICK, events, points, until
 
 
 class Said:
@@ -47,7 +47,7 @@ class Traits(unittest.TestCase):
             def sh(self, command): raise OSError('gone')
         has = quirks.traits(Mute())
         self.assertEqual(has, {'android': None, 'maker': None, 'emulator': False})
-        self.assertEqual(quirks.chosen(has)[0], [])
+        self.assertNotIn('browse-folder-from-the-top', quirks.chosen(has)[0], 'only what every device has')
 
     def test_fits(self):
         self.assertTrue(quirks.fits('android', '<= 9', 8))
@@ -136,8 +136,87 @@ class OpenWith(unittest.TestCase):
         self.assertEqual(d.taps, [])
 
 
+class OutsideTheCore(unittest.TestCase):
+    """Owner, 21 Dec: "what if a core is switched in that doesn't have the quirks in it?" They are not in it."""
+
+    def test_the_quirks_are_not_part_of_a_core_snapshot(self):
+        from driver import core
+        self.assertNotIn('quirks.yaml', core.FILES)
+        self.assertNotIn('quirks', core.FOLDERS)
+        self.assertFalse(any(name.startswith('quirks') for name in core.files()))
+        self.assertEqual(quirks.root(), HOME)
+
+    def test_a_core_that_never_asks_a_hook_in_use_is_refused(self):
+        path, folder = folder_with('quirks:\n  - when: {}\n    use: [shade]\n', shade='def woken(d): pass\n')
+        core = Path(tempfile.mkdtemp(prefix='core-'))
+        (core / 'driver').mkdir()
+        (core / 'driver' / 'droid.py').write_text("def wake(self): self.sh('wm dismiss-keyguard')\n", encoding='utf8')
+        with self.assertRaises(SystemExit) as said: quirks.check(path, folder, core)
+        self.assertIn('the quirk shade has woken, which this core never asks for: it would do nothing', str(said.exception))
+        (core / 'driver' / 'droid.py').write_text("def wake(self): self.quirks_every('woken')\n", encoding='utf8')
+        quirks.check(path, folder, core)
+
+    def test_every_device_has_the_quirks_that_were_in_the_core_before(self):
+        moved = ['picker-show-internal-storage', 'picker-allow-access-button', 'turn-again-after-start', 'screen-dump-tries',
+                 'close-the-shade', 'first-page-look-again']
+        for has in ({'android': None, 'maker': None, 'emulator': False}, {'android': 17, 'maker': 'google', 'emulator': True}):
+            self.assertEqual(quirks.chosen(has)[0][-6:], moved)
+
+
+class Moved(unittest.TestCase):
+    """Each quirk that was in the core does what the core did (before 21 Dec), now from its package."""
+
+    def package(self, name):
+        return dict(quirks.Quirks([name]).packages)[name]
+
+    def test_close_the_shade(self):
+        d = Said()
+        self.package('close-the-shade').woken(d)
+        self.assertEqual(d.done, ['cmd statusbar collapse'])
+
+    def test_screen_dump_tries(self):
+        self.assertEqual(self.package('screen-dump-tries').screen_dump_tries(Said()), 20)
+
+    def test_picker_allow_access_button(self):
+        import re
+        labels = self.package('picker-allow-access-button').picker_use_labels(Said())
+        self.assertTrue(re.fullmatch('^(' + '|'.join(labels) + ')$', 'ALLOW ACCESS TO "Comics"'))
+
+    def test_turn_again_after_start(self):
+        d = Said()
+        d.sh = lambda c: (d.done.append(c), '1' if 'get' in c else '')[1]
+        self.assertTrue(self.package('turn-again-after-start').turned_wrong_after_start(d))
+        self.assertEqual(d.done, ['settings get system user_rotation', 'settings put system user_rotation 0', 'settings put system user_rotation 1'])
+
+    def test_first_page_look_again(self):
+        d = Said()
+        d.still = lambda: 'old page'
+        d.until = lambda test, secs, what: d.done.append(f'until {what} {secs}')
+        self.package('first-page-look-again').first_page_shown(d, lambda s: s == 'first')
+        self.assertEqual(d.done, ['until the first page of a cleared app 30'])
+
+    def test_picker_show_internal_storage(self):
+        ways = self.package('picker-show-internal-storage').picker_ways(Said(), lambda s: True, lambda s: None)
+        self.assertEqual([w[0] for w in ways], ["the device's own storage hidden"])
+
+
 @unittest.skipIf(QUICK, 'SELFTEST_QUICK=1: whole runs left out')
 class Runs(unittest.TestCase):
+    def test_a_new_core_that_would_leave_a_quirk_unasked_is_refused_and_the_run_goes_on(self):
+        root = setup.copy()
+        run = setup.run_py(root, 'slow', '-d', 'slow', wait=False)
+        until(root, lambda told: events(told, 'begins'))
+        droid = root / 'driver' / 'droid.py'
+        text = droid.read_text(encoding='utf8')
+        self.assertEqual(text.count("        self.quirks_every('woken')"), 1, 'the hook is not where this test takes it away')
+        droid.write_text(text.replace("        self.quirks_every('woken')", '        pass'), encoding='utf8')
+        code, said = setup.run_py(root, '--core')
+        self.assertNotEqual(code, 0)
+        self.assertIn('the quirk close-the-shade has woken, which this core never asks for', said)
+        run.wait(180)
+        told = points(root)
+        self.assertEqual((events(told, 'carried on'), told[-1]['event']), ([], 'done'))
+
     def test_each_pretend_device_uses_the_quirks_of_its_traits(self):
         root = setup.copy()
         (root / 'quirks.yaml').write_text('quirks:\n  - when: {maker: motorola}\n    use: [hello]\n  - when: {android: <= 8}\n    use: [old]\n'
@@ -149,7 +228,7 @@ class Runs(unittest.TestCase):
         self.assertEqual(code, 0, said)
         greeted = {name: (root / 'out' / name / 'quirk-greet').read_text(encoding='utf8') for name in ('fast', 'slow', 'hang')}
         self.assertEqual(greeted, {'fast': 'None', 'slow': "'hello from a motorola'", 'hang': "'hello from an old one'"})
-        used = {p['device']: p['quirks'] for p in events(points(root), 'begins')}
+        used = {p['device']: list(p['quirks']) for p in events(points(root), 'begins')}    # with the version of each
         self.assertEqual(used, {'fast': ['hello-emulator'], 'slow': ['hello'], 'hang': ['old', 'hello-emulator']})
         log = (root / 'out' / 'slow' / 'log.txt').read_text(encoding='utf8')
         self.assertIn('Android 10, motorola; quirks: hello', log)

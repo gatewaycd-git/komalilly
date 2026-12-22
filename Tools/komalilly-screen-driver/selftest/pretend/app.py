@@ -96,9 +96,10 @@ def hang(d, _):
 
 
 @step('quirk')
-def quirk(d, hook):
-    """What the device's quirk packages do for this hook, written down in its folder (quirk-HOOK) for the self-test."""
-    Path(d.out, f'quirk-{hook}').write_text(repr(d.quirk(hook)), encoding='utf8')
+def quirk(d, _):
+    """What the device's quirk packages do for the hook "greet", written down in its folder (quirk-greet) for the
+    self-test. Named as it is: a core is checked for the hooks it asks by their names in its code."""
+    Path(d.out, 'quirk-greet').write_text(repr(d.quirk('greet')), encoding='utf8')
 
 
 @step('endless')
