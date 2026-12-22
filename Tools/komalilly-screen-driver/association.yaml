@@ -78,4 +78,4 @@ order:
 
 values: [tests, project, set, device, exclude, fast, verbose, again, install, recheck, recheck_failed, report_html,
          report_json, first, stay, sideways, autopilot, restart, look, check, update, map, to, app, out, next,
-         carry_back, explain, configs, fallback_after]
+         carry_back, explain, configs, fallback_after, pause_after_stuck]

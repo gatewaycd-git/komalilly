@@ -72,6 +72,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side), `test_flags` (no run), `test_pretend` (a swap mid-run) |
 | `--on` | tell | another name for `-d`, for `--core --on phone` | `test_trial` |
 | `--fallback-after` | tell | with `--core -d`: after the trial core's trouble in N tests a device goes back by itself | `test_trial` |
+| `--pause-after-stuck` | start | default 2, `0` never: a device stuck in N tests in a row for the same reason (numbers in it left out; a reason that is not the device's, `not_the_device`, never counts) is paused (`Worker.count_alike`, `Run.see_what_is_alike`), with one to-do line; not on a core on trial; with `--autopilot` the run ends without it. Also in a config or a test (`times` reads the number) | `test_alike` |
 | `--core-check` | hidden | in a snapshot: every part loads and is what its name says | `test_core` |
 | `--carry-on` | hidden | given by the launcher only: the run goes on in this core | `test_pretend` (a swap mid-run) |
 | `--carry-back` | hidden | with it: the new core failed, the old one goes on | `test_pretend` (a new core that fails to take over) |
@@ -345,6 +346,8 @@ trial, report, remedies and history are in no core: the core is what talks to th
   goes back to the set that core started with.
 - A command while `running/` can't be used says so and does nothing.
 - Known limit: a device's process keeps the set it was started with until it starts again; it only reads `fixes_in`, `put_off` and `usual`.
+- A run ended from outside while a device's process starts says so in plain words (`ended_from_outside` in `run.py`; `drop_starting` ends those not up yet when the
+  launcher is gone). Self-test: `test_alike`. Known limit: a run killed itself in the first instant of such a start, before any of the driver's code is loaded there.
 - Their functions besides those named elsewhere: remedies: `remedy`, `read`, `waits`, `through`, `state`, `boxes`, `words`, `line`; history: `rows`, `mark_of`,
   `usual`, `slower`, `app_of`, `guess`; report: `Clock`, `result_of`, `made_of`, `write`, `lasted`, `picture`, `kept_text`, `page`.
 

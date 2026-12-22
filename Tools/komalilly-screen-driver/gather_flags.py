@@ -20,8 +20,8 @@ SPEAKS = {'flags': 1}    # frame.py: gather(), parser(), apply(), of_test() as t
 DOC = 'Runs tests on Android devices, all at the same time: python run.py tests/*.yaml -d all. See README.md.'
 # the flags a config may give, with the kind of value each takes
 IN_CONFIG = {'autopilot': bool, 'fast': bool, 'stay': bool, 'sideways': bool, 'restart': bool, 'app': str, 'verbose': bool,
-             'recheck': int, 'recheck_failed': bool}
-IN_TEST = {'stay': bool, 'sideways': bool}    # and those a test may give for itself: only what is read for each test
+             'recheck': int, 'recheck_failed': bool, 'pause_after_stuck': int}
+IN_TEST = {'stay': bool, 'sideways': bool, 'pause_after_stuck': int}    # and those a test may give for itself: only what is read for each test
 
 
 class Parser(argparse.ArgumentParser):
@@ -34,6 +34,12 @@ class Parser(argparse.ArgumentParser):
                 near = difflib.get_close_matches(given.split('=')[0], known, 1, .6) if given.startswith('-') else []
                 if near: message += f'\n{given}: no such flag; did you mean {near[0]}?'
         super().error(message)
+
+
+def times(said):
+    """A number of times, 0 or more."""
+    if not said.isdigit(): raise argparse.ArgumentTypeError(f'{said} is not a number, 0 or more')
+    return int(said)
 
 
 def parser():
@@ -87,6 +93,8 @@ def parser():
                    '--core again gives it to all, "--core back" takes it back. One swap at a time')
     p.add_argument('--fallback-after', type=int, metavar='N', help='with --core -d: a device goes back to the others\' core by itself once the new one was in trouble in N tests there '
                    '(the driver\'s own trouble; a check that fails never counts), and does those tests again')
+    p.add_argument('--pause-after-stuck', type=times, default=2, metavar='N', help='a device that got stuck in N tests in a row for the same reason (2 without this flag) waits, as with --pause: '
+                   'its own state is probably wrong. 0: never. With --autopilot, where nobody could put it right, it stops there and the run ends without it')
     p.add_argument('--core-check', action='store_true', help=argparse.SUPPRESS)    # see core.trial()
     p.add_argument('--carry-on', action='store_true', help=argparse.SUPPRESS)    # see carry_on(): given by the launcher only
     p.add_argument('--carry-back', action='store_true', help=argparse.SUPPRESS)    # with it: the new core failed, the old one goes on

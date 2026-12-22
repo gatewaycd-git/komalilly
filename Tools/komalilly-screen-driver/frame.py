@@ -242,13 +242,31 @@ def start_device(name, core, start, shared, to_run, out):
     """Starts a device's process, in the run's core, or in core when it tries that one (its ID; '' otherwise). What it
     is handed is packed here and unpacked there once its core is known: never by the code of another core."""
     import multiprocessing
-    process = multiprocessing.Process(target=device_process, args=(name, core, pickle.dumps(start), shared, to_run, str(out)), daemon=True)
-    process.start()
+    up = multiprocessing.Event()
+    process = multiprocessing.Process(target=device_process, args=(name, core, pickle.dumps(start), shared, to_run, str(out), up), daemon=True)
+    with _starts:
+        if _over: return process    # the run ends just now: see drop_starting()
+        process.start()
+        _starting[:] = [(p, its) for p, its in _starting if not its.is_set()] + [(process, up)]
     return process
 
 
-def device_process(name, core, start, shared, to_run, out):
+_starts, _starting, _over = threading.Lock(), [], False    # the devices' processes that aren't up yet, each with its sign that it is
+
+
+def drop_starting():
+    """The run is about to end at once: a device's process that isn't up yet is ended first. It has done nothing on its
+    device, and without the run it could only say, in pages of Python's own code, that nobody hands it anything."""
+    global _over
+    with _starts:
+        _over = True
+        for process, up in _starting:
+            if not up.is_set(): process.kill()
+
+
+def device_process(name, core, start, shared, to_run, out, up):
     """What a device's process runs: the device part, in the version named now, or of the core it tries."""
+    up.set()
     global _trial
     if core:
         place = Path(out, 'core', core).resolve()

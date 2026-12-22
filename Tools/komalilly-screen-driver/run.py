@@ -10,6 +10,18 @@ from pathlib import Path
 sys.path.append(os.environ.get('SCREEN_DRIVER_FRAME') or os.environ.get('SCREEN_DRIVER_HOME') or str(Path(__file__).resolve().parent))
 
 
+def ended_from_outside(kind, e, trace):
+    """In a device's process, which reads this file first: when the run was ended from outside just as this process was
+    starting, it can't take over what the run hands it, and Python would say so with pages of its own code (21 Dec)."""
+    from driver.cases import lives
+    if issubclass(kind, (OSError, EOFError)) and lives(os.getppid()) is False:
+        print("the run was ended from outside while a device's process was starting: --resume goes on with it", file=sys.stderr, flush=True)
+    else: sys.__excepthook__(kind, e, trace)
+
+
+if __name__ == '__mp_main__': sys.excepthook = ended_from_outside
+
+
 def main():
     from driver.home import outside
     from parts import association

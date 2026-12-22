@@ -26,6 +26,7 @@ def carry_on(a):
                'autopilot': was.get('autopilot', a.autopilot), 'project': was['project'], 'fast': was.get('fast', a.fast),
                'recheck': was.get('recheck', a.recheck or 0), 'only_failed': was.get('only_failed', a.recheck_failed),
                'restart': was.get('restart', a.restart), 'verbose': was.get('verbose', a.verbose), 'install': False, 'cut_off': True,
+               'pause_after_stuck': was.get('pause_after_stuck', 0),    # one that began before there was this never did it
                'cli': was.get('cli', []),    # the flags its command line gave: they count over a test's own
                # what is secret was never written down: it comes from the command line it was started with, as before
                'given': {**was.get('given', {}), **a.given}}

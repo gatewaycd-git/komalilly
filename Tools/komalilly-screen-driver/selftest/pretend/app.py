@@ -82,6 +82,13 @@ def flaky(d, _):
     return not first, 'the first time'
 
 
+@step('wrong state')
+def wrong_state(d, _):
+    """Stuck on the device called hang, until somebody puts it right (a file called right in its folder)."""
+    d.alive()
+    if d.serial == 'hang' and not Path(d.out, 'right').exists(): raise Stuck(f'signed in to another server, {int(time.time()) % 60} s')
+
+
 @step('slow')
 def slow(d, seconds):
     quarters = int(seconds) * 4 * (6 if d.serial == 'slow' else 1)

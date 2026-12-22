@@ -398,7 +398,7 @@ next, ahead of redos too.
     number into `out/alive`, and a run whose program is gone stops counting at once; without a number, or when it
     can't be told, the 60 s rule holds as before. Self-test `selftest/test_gone.py`; on the pretend devices `--add`
     3 s after the kill says "no run is going on" and a new run passes at once. Into the inventory too.
-- Found on 21 December in the short emulator check of the old driver (quick list on phone and tablet; `DONE PASSED
+- **Both done 22 December** (`selftest/test_alike.py`). Found on 21 December in the short emulator check of the old driver (quick list on phone and tablet; `DONE PASSED
   checks=98` once the phone's state was put right, and a run killed from outside is known as gone at once there too):
   - **One device stuck the same way, test after test.** The phone emulator was still signed in to the demo server
     from the Play screenshots, and `sign in` does nothing when the app is signed in anywhere: every test on it was

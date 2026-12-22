@@ -43,6 +43,15 @@ ITSELF = [
 ]
 
 
+# what stops a test and is not the device's doing: the test, a module or this computer's settings
+NOT_ITS = [r'no step is called|it has no "|it needs "|: while (parsing|scanning)', r'which is out of order', r'is not set: give it in the environment', r"the test's own flags"]
+
+
+def not_the_device(why):
+    """Whether a test got stuck for something that would be the same on any device: putting this one right won't help."""
+    return any(re.search(pattern, why) for pattern in NOT_ITS)
+
+
 def remedy(check, advice, tried_again=False):
     """What to do about a check that didn't pass, in a few words. tried_again: the driver already restarted the device
     and did the test again for this, so it won't once more (it tries once): then it is for people."""
@@ -84,6 +93,13 @@ class ToDo:
         item['done'] = [d for d in item['done'] if d != check['device']]
         if check['device'] not in item['open']: item['open'].append(check['device'])
         item['fixed'] = [d for d in item.get('fixed', []) if d != check['device']]    # it didn't help
+        self.write()
+
+    def paused(self, device, tests):
+        """This device got stuck in all of these for the same reason: that is one thing to do, said at the last of them."""
+        item = next((x for x in reversed(self.items) if device in x['open'] and x['result'] == 'STUCK' and x['test'].split(' (')[0] == tests[-1].split(' (')[0]), None)
+        if not item: return
+        item['what'] = f"{device} waits: stuck the same way in {' and '.join(tests)}, so its state looks wrong; put it right, then --fixed, and --resume -d {device}"
         self.write()
 
     def fixed(self, tests, devices):

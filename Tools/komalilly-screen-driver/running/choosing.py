@@ -76,7 +76,9 @@ def last_run(a):
     named = {'only_failed': 'recheck_failed'}
     for k, v in was.items():
         if not hasattr(a, named.get(k, k)): print(f'the last run had an option this driver does not know ({k}): left out', flush=True); continue
-        setattr(a, named.get(k, k), getattr(a, named.get(k, k)) or v)
+        mine = named.get(k, k)
+        if mine in getattr(a, 'cli', ()) and k != 'cli': continue    # said on this command line: that counts, a 0 too
+        setattr(a, mine, v if k == 'pause_after_stuck' else getattr(a, mine) or v)
     results = Path(a.out, 'results.json')
     if points[-1].get('event') == 'done' and results.exists():
         before = {(d['device'], t['name']): t for d in json.loads(results.read_text(encoding='utf8'))['devices'] for t in d['tests']}
@@ -172,7 +174,7 @@ def plan(a):
     later = {name: (serial, to_do(name, serial)) for name, serial in starting.items()}
     if not jobs and not later: print('everything passed the last time' if a.again else 'none of these can run on these devices: see devices.yaml, or run.py --setup'); return None
     return jobs, {'out': a.out, 'absent': missing, 'starting': later, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
-                  'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'verbose': a.verbose, 'project': str(a.project),
+                  'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'pause_after_stuck': a.pause_after_stuck, 'verbose': a.verbose, 'project': str(a.project),
                   'cli': list(getattr(a, 'cli', []))}
 
 

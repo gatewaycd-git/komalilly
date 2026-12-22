@@ -176,7 +176,7 @@ class Runs(unittest.TestCase):
         self.assertEqual(points(self.root)[-1]['result'], 'PASSED')
 
     def test_a_new_device_part_is_taken_when_its_process_starts_again(self):
-        run = setup.run_py(self.root, 'slow', 'flaky', 'short', '-d', 'fast', wait=False)
+        run = setup.run_py(self.root, 'slow', 'flaky', 'short', 'slow', '-d', 'fast', wait=False)
         first = until(self.root, lambda told: [p for p in told if p.get('event') == 'begins'])[0]['parts']['device']
         new = self.change('device', 'second version')
         until(self.root, lambda told: [p for p in told if p.get('event') == 'ends' and p['test'] == 'flaky'])

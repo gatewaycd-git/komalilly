@@ -185,6 +185,7 @@ def watch_launcher():
     """In the run's own program: when the program that started it (the launcher, run.py in the driver's folder) is
     gone, the run is cut off, as it would be if it ran in that program itself. Its devices then stop and put back what
     their tests took away, and --resume goes on from there."""
+    import importlib
     import threading
     pid = int(os.environ.get('SCREEN_DRIVER_LAUNCHER') or 0)
     if not pid: return
@@ -205,6 +206,8 @@ def watch_launcher():
             while os.getppid() == pid: time.sleep(2)
         try: print('the program that started this run is gone: the run is cut off (--resume goes on with it)', flush=True)
         except (OSError, ValueError): pass    # its window may have gone with it: the run ends all the same
-        finally: os._exit(3)
+        finally:
+            try: importlib.import_module('frame').drop_starting()
+            finally: os._exit(3)
 
     threading.Thread(target=wait, daemon=True).start()

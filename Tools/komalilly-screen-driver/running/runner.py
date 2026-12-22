@@ -113,7 +113,7 @@ class Run:
                   'of': {w.name: [job.name for job in w.jobs] for w in self.workers}, 'core': CORE,
                   'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
                   'settings': [name for name in project.Project(self.options['project']).settings if name in os.environ],    # not what they are: see add()
-                  'options': {**{k: self.options[k] for k in ('app', 'stay', 'autopilot', 'project', 'fast', 'recheck', 'only_failed', 'restart', 'verbose', 'cli')},
+                  'options': {**{k: self.options[k] for k in ('app', 'stay', 'autopilot', 'project', 'fast', 'recheck', 'only_failed', 'restart', 'verbose', 'cli', 'pause_after_stuck')},
                               'given': {k: v for k, v in self.options['given'].items() if not SECRET.search(k)}}})
             (self.out / FIXES).unlink(missing_ok=True)
 
@@ -169,7 +169,7 @@ class Run:
         if self.swap and not busy: return self.hand_over()    # a device still starting is watched for by the new core
         if not busy and self.starting: time.sleep(1); return None    # one is still starting
         if not busy:
-            if not any(w.rests() for w in self.workers): return self.end()    # after looking for news once more: tests can be added until the end
+            if all(not w.rests() or self.nobody_comes(w) for w in self.workers): return self.end()    # after looking for news once more: tests can be added until the end
             if not self.told_rest: self.told_rest = True; self.tell({'event': 'rests', 'at': time.strftime('%H:%M:%S')})    # for --wait
             time.sleep(1)
             return None
@@ -179,6 +179,11 @@ class Run:
             elif w.hangs(): self.lost(w, f'it gave no sign for {QUIET // 60} minutes', jammed=True)
         self.settle()
         return None
+
+    def nobody_comes(self, w):
+        """Whether it waits because it was stuck the same way again and again, in a run that nobody looks after: then
+        nobody will put it right, and the run ends without the rest of its tests (--again does them)."""
+        return bool(self.options.get('autopilot')) and w.paused_itself
 
     def end(self):
         """The results, once there is nothing more to do."""
@@ -232,6 +237,7 @@ class Run:
         self.tell(point)
         if point.get('event') == 'ends': self.see_what_waits()
         if point.get('event') == 'ends': self.see_what_is_owed(worker)
+        if point.get('event') == 'ends': self.see_what_is_alike(worker, point['test'])
         if point.get('event') == 'left' and point['why'] and worker.core and worker.ran == worker.core and not self.swap:
             # it left with that core. When the app itself no longer opens, that says nothing of the core
             last = (worker.result['tests'] or [{}])[-1]
@@ -249,6 +255,23 @@ class Run:
         if w.owed == w.told_owed: return
         w.told_owed = dict(w.owed)
         self.tell({'event': 'owes', 'at': time.strftime('%H:%M:%S'), 'device': w.name, 'tests': w.owed})
+
+    def see_what_is_alike(self, w, title):
+        """A device that got stuck in several tests in a row for the same reason (--pause-after-stuck) waits: the rest
+        would only get stuck too. It is told as --pause tells it, so a run that goes on in another core reads it back.
+        A core on trial is left to parts of its own (see_trials): there the driver may be what is wrong."""
+        if w.paused or w.core or self.swap or not w.alike: return
+        most = self.options.get('pause_after_stuck', 0)
+        job = next((job for job in w.jobs if job.name == w.alike[-1]), None)
+        try: most = home.outside('gather_flags').of_test(job.test(), self.options.get('cli', []))[0].get('pause_after_stuck', most) if job else most
+        except (Exception, SystemExit): pass    # changed since, and out of order: the run's own counts
+        if most < 1 or len(w.alike) < most: return
+        why = f"{w.name} got stuck the same way in {' and '.join(w.alike)}: its state looks wrong"
+        try: disk.append_json(self.out / FIXES, instruction(pause=True, devices=[w.name], itself=True, why=why))
+        except OSError as e: print(f'{why}. It should wait, and that could not be written down yet: {e}', flush=True); return
+        self.todo.paused(w.name, list(w.alike))
+        w.alike = ()    # said once; after --resume it counts anew
+        print(f"{why}. It waits after the test it is in, the others go on. Put it right, then: --fixed, and --resume -d {w.name}", flush=True)
 
     def lost(self, w, why, jammed=False):
         """Its process hangs, or ended by itself."""
@@ -393,7 +416,9 @@ def take_fix(fix, workers, options, todo, fixes, tell=None):
         if w.name in (fix.get('on') or []):    # a core on trial (running/trial.py), or the end of that
             if not fix.get('back'): w.try_core(fix['core'], fix.get('fallback'))
             elif w.core: w.leave_core()
-        if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']): w.paused = fix['pause']
+        if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']):
+            w.paused, w.paused_itself = fix['pause'], bool(fix['pause'] and fix.get('itself'))
+            if not fix['pause']: w.alike = ()    # put right, or tried again all the same: it counts anew
         w.fixes.append(fix)
         w.due |= w.named(fix['tests'])
         w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})

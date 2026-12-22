@@ -94,6 +94,13 @@ class TakeFix(unittest.TestCase):
         self.assertEqual(self.options['absent'], [])
         self.assertEqual([p['device'] for p in self.events('joined')], ['tcl'])
 
+    def test_after_resume_what_it_got_stuck_in_counts_anew(self):
+        self.phone.alike = self.tablet.alike = ('a',)
+        self.take(line(pause=True, devices=['phone'], itself=True))
+        self.assertEqual((self.phone.alike, self.phone.paused_itself), (('a',), True))
+        self.take(line(pause=False, devices=['phone']))
+        self.assertEqual((self.phone.alike, self.phone.paused_itself, self.tablet.alike), ((), False, ('a',)))
+
     def test_a_device_that_joins_a_paused_run_is_paused_too(self):
         for w in self.workers: w.paused = True
         self.take(line(joins={'tcl': 'serial-tcl'}))

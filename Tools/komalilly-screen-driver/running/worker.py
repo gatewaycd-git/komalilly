@@ -2,6 +2,7 @@
 """A device's process seen from the run: what it has sent, what it still has to do and in which order, and whether
 it still gets on."""
 import multiprocessing
+import re
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -10,6 +11,7 @@ import frame
 from driver import inventory, project
 from driver.home import CORE
 from driver.lists import Job
+from running import remedies
 
 SPEAKS = {'device': 1, 'run': 1}    # frame.py: what start() hands a device's process, which can be in a core on trial; what a Worker holds
 
@@ -19,6 +21,10 @@ QUIET = 240    # seconds without a sign from a device's process before it counts
 
 class Worker:
     """A device's process, from outside: what it has sent, and whether it still gets on."""
+
+    alike = ()    # the tests it got stuck in one after the other for the same reason; and that reason (count_alike)
+    alike_why = ''
+    paused_itself = False    # paused by the run for that, not by a person
 
     def __init__(self, serial, name, jobs, options, shared):
         self.serial, self.name, self.jobs, self.options, self.shared = serial, name, jobs, options, shared
@@ -148,6 +154,18 @@ class Worker:
         left = left - 1 if left else self.recheck if before and not before['passed'] and not before['stopped'] else 0
         if left: self.owed[name] = left
 
+    def count_alike(self, whole):
+        """Keeps the tests this device got stuck in, one after the other, for the same reason: numbers in it, such as
+        seconds and places on the screen, don't make it another one. A test that passed or failed ends the row: it got on."""
+        if whole['stopped']: return
+        checks = whole.get('checks', [])
+        why = next((c['why'] for c in checks if c['result'] == 'STUCK'), '')
+        if whole['passed'] or not why or any(c['result'] == 'FAIL' for c in checks) or remedies.not_the_device(why): self.alike, self.alike_why = (), ''; return
+        same = re.sub(r'\d+', '#', why)[:200]
+        self.alike = (*(self.alike if same == self.alike_why else ()), whole['name'])
+        self.alike = tuple(dict.fromkeys(self.alike))    # done again and stuck again: still one test
+        self.alike_why = same
+
     def goes_on(self):
         """Whether it is through with what it had, but there is more to do: a fix came, or something has to pass again."""
         return self.over and not self.rests() and self.hung <= 1 and bool(self.fixes or self.owed and self.result['finished'])
@@ -165,6 +183,7 @@ class Worker:
         self.core, self.fallback = core, fallback or 0
         if core: self.left_behind = ''
         self.tried, self.trouble, self.out_of_it, self.falling = {}, {}, False, False
+        self.alike, self.alike_why = (), ''    # in another core it counts anew
 
     def leave_core(self):
         """Back to the core the others have. What it did in the other one is done again; the names of those tests."""
@@ -219,7 +238,8 @@ class Worker:
         if point.get('event') == 'ends':    # a test done once more counts as it went then
             whole = point['whole']    # kept in points.jsonl too: a run that goes on in another core reads it back
             self.due.discard(whole['name'])
-            if self.trying(): self.tried[whole['name']] = whole
+            if self.trying(): self.tried[whole['name']] = whole    # what that core brings says nothing of the device's state
+            else: self.count_alike(whole)
             self.count(whole)
             self.result['tests'] = [t for t in self.result['tests'] if t['name'] != whole['name']] + [whole]
         if point.get('event') == 'left': self.over, self.through = True, point['finished']; self.result.update(finished=point['finished'] and not self.fixes, why=point['why'])
