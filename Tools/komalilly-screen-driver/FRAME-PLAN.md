@@ -319,7 +319,11 @@ next, ahead of redos too.
    for each test), the order of the owner's rules, an unknown flag on the command line refused with the nearest one,
    in YAML said and left out. Not yet: `--explain` showing the gathered flags with where each came from (the configs
    are only read once the project is known, which is after the association decides what runs).
-4. Add the checks between the parts.
+4. Add the checks between the parts. **Done 21 December:** `SPEAKS` in each part that shares a format (`told`,
+   `points`, `tests`), read by the frame without running the part; refused before use: a part version, an
+   instruction, a `--core` or a core whose formats don't fit, each said in plain words, the run going on as it is.
+   Not built: an association naming package versions (section 8). Association and actions are always in the same
+   snapshot, so they can't mismatch; it comes back if packages are ever swapped on their own.
 5. Gather today's device quirks into quirk packages.
 6. Add the staged core swap.
 7. Write the self-tests above.

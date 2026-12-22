@@ -19,6 +19,8 @@ from driver.home import CORE
 from driver.remedies import line, ToDo
 from driver.valid import needs
 from parts.told import FIXES, LATER, fixes_in, put_off
+
+SPEAKS = {'told': 1, 'points': 1}    # frame.py: what it reads and writes
 from parts.worker import QUIET, Worker
 
 
@@ -128,7 +130,7 @@ def run(jobs, options, carried=None):
         else:
             todo.write()
             titles = {job.name: job.title() for *_, tests in jobs for job in tests}
-            tell({'event': 'started', 'owes': True, 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
+            tell({'event': 'started', 'owes': True, 'speaks': frame.formats(), 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
                   'of': {w.name: [job.name for job in w.jobs] for w in workers}, 'core': CORE,
                   'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
                   'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()
@@ -176,6 +178,11 @@ def run(jobs, options, carried=None):
                 tell({'event': 'core refused', 'at': refused['at'], 'why': refused['why'], 'core': CORE})
             for fix in fixes_in(out)[fixes:]:
                 fixes += 1
+                if fix.get('format', frame.FIRST) != SPEAKS['told']:    # written by a driver that writes them otherwise
+                    why = f"it is in format {fix.get('format', frame.FIRST)}, and this run reads {SPEAKS['told']}"
+                    print(f'an instruction was not taken: {why}', flush=True)
+                    tell({'event': 'not taken', 'at': time.strftime('%H:%M:%S'), 'why': why})
+                    continue
                 if fix.get('core'):
                     if fix['core'] == CORE: print('the core that was asked for is the one this run has already', flush=True)
                     else:

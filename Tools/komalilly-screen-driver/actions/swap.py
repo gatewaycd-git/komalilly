@@ -3,6 +3,7 @@
 import time
 from pathlib import Path
 
+import frame
 from driver import cases, core, disk
 from parts.told import tell_run
 
@@ -15,6 +16,11 @@ def swap_core(a):
     points = cases.points(a.out)
     if not cases.running(a.out, points): raise SystemExit('no run is going on: the next run takes the driver as it is then, by itself')
     if 'core' not in points[0]: raise SystemExit('this run was started before a run could change its core: it goes on as it is, and the next run takes the new one')
+    try: wrong = frame.differs(points[0].get('speaks') or {}, frame.formats())
+    except (OSError, SyntaxError, ValueError) as e: wrong = f'its formats can not be read: {e}'
+    if wrong:    # the new core would misread what the run wrote down so far, or what is told to it
+        raise SystemExit(f'the run goes on as it is: the driver as it is now speaks other formats than the run ({wrong}, the run\'s against '
+                         "now's). The next run takes it by itself")
     now_in = next((p.get('core') or p.get('to') for p in reversed(points) if p.get('event') in ('started', 'carried on', 'core')), '')
     try: new = core.snapshot(a.out)
     except core.CoreError as e:

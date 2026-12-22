@@ -20,7 +20,7 @@ as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `act
 `make_app` in `build.py`, `write_reports` in `reports.py`). The core snapshot takes `parts/` and `actions/` too
 (`core.FOLDERS`), and the guard reads them all.
 
-State: 21 December 2026, branch `driver-frame`, 264 self-tests (`test_pretend` runs whole runs on pretend devices:
+State: 21 December 2026, branch `driver-frame`, 271 self-tests (`test_pretend` runs whole runs on pretend devices:
 about 90 s of the whole). **Self-test** says which one covers a line; "none yet"
 is what step 0 still owes before the split.
 
@@ -121,22 +121,33 @@ many programs never run together: `test_disk`). The run reads new lines at its n
 waits: `test_disk`) and writes a `fixed` event for each; `taken` waits for that, or for the run to end. Before a line
 is written, the tests in it are checked against the run's project (`mistakes`): a wrong one tells the run nothing.
 
-Fields of a line: `tests`, `install`, `recheck`, `only_failed`, `add`, `next`, `devices`, `joins`, `remove`, `pause`,
+Fields of a line: `format` (since 21 Dec, step 4: the version of this format, see below), `tests`, `install`, `recheck`, `only_failed`, `add`, `next`, `devices`, `joins`, `remove`, `pause`,
 `core`, `now`. Who sends what: `--fixed` → `tests`; `--add` → `add`, `next`, `joins`; `--remove` → `remove`, `devices`;
 `--pause`/`--resume` → `pause`, `devices`; `--core` → `core`, `now`. `take_fix` hands each device its part.
 Self-test: `test_instructions` (12 tests: the line with every field and its default; `take_fix` for fixes,
 install, recheck-failed, owes told only on change, pause/resume per device, remove and add per device, joining
 devices once and paused with a paused run, the read-back in a new core telling nothing); line format `test_disk`.
 
+**Checks between the parts (step 4, 21 December; `frame.py`: `speaks`, `formats`, `differs`, `FIRST`).** Each part
+says which version of the shared formats it speaks, `SPEAKS` near its top: `told` (these lines: `told.py`,
+`runner.py`), `points` (what a run and its devices write down: `runner.py`, `device.py`), `tests` (what the device
+part hands the tests part: `device.py`, `tests.py`). A part that says nothing speaks version 1, as all did before.
+The run writes its formats in `started` (`speaks`). Refused before anything is misread, the run going on as it is:
+a command whose `told` differs from the run's (nothing written); a line in another format, by the run (event `not
+taken`, so `taken` still ends and the command says so); a kept part version that speaks other formats than the run's
+own (`frame.load`, said once); `--core` with code that speaks other formats than the run; a core whose own parts
+disagree (`core.check`). The association and the actions need no check: they travel together, in the snapshot.
+Self-test: `test_formats` (7).
+
 ## 3. What a run writes: `out/points.jsonl`
 
 One line per event, read by `--wait`, `--why`, `--again`, `--resume`, `watch-out.py` and the reports. Checks are lines
 without an event (`result`: `PASS`, `FAIL`, `STUCK`, with `why` and `picture`). Events:
 
-`started` (devices, tests, jobs, options, core, settings), `begins`, `ends`, `left`, `joined`, `again` (a device's
+`started` (devices, tests, jobs, options, core, settings, speaks), `begins`, `ends`, `left`, `joined`, `again` (a device's
 process started once more, `gave_up`), `owes` (what has to pass again), `of` (who does what now), `fixed` (a line of
 section 2 taken), `paused`, `rests`, `slow` (a step slower than usual), `moved` (a phone on Wi-Fi under another name),
-`core`, `core refused`, `core failed`, `carried on`, `done` (`PASSED` / `FAILED` / `STUCK`). Sent by a device's
+`core`, `core refused`, `core failed`, `carried on`, `not taken` (a line of section 2 in another format), `done` (`PASSED` / `FAILED` / `STUCK`). Sent by a device's
 process (`tell('name', ...)` in `work`) and passed on: `asks` (somebody has to do something on the device, printed at
 once), `module` (a module's join or put-back went wrong), `skips` (a test left out on this device: taken out of its
 work and of the report). The guard (`test_inventory`) reads both kinds since 21 Dec. A device that joins later counts as

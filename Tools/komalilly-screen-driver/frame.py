@@ -15,7 +15,19 @@ A part that isn't named there is used as it is in the run's code. Which parts ca
     device    when a device's process starts (at the start, after a fix, after a restart)
 
 The others are as they are in the run's code until it is started again. A version that can't be loaded is refused,
-in plain words, and the version in use goes on."""
+in plain words, and the version in use goes on.
+
+Checks between the parts (FRAME-PLAN.md, step 4): what two parts hand each other is in a format, and each part says
+which version of each format it speaks, as SPEAKS = {'told': 1, ...} near its top. The formats:
+
+    told      the lines a command (--fixed, --add, --core...) writes for a run that is going on, in fixed.jsonl
+    points    what a run and its devices write down and read back, in points.jsonl
+    tests     what the device part hands the tests part (run_test), and gets back
+
+A version of a part that speaks another version of a format than the run's code is refused before it is loaded: it
+would misread what the others hand it. SPEAKS is read from the file, not run, so a part that can't even load is
+still said plainly. A part that says nothing speaks each format as it was on 21 December 2026: version 1."""
+import ast
 import hashlib
 import importlib
 import importlib.util
@@ -28,6 +40,8 @@ from driver import disk
 VERSIONS = 'versions.yaml'    # in out: which version of each part a run uses
 STORE = 'parts'    # in out: every version a run was given, PART/ID.py
 SWAPS = ('tests', 'device')    # the parts that can change during a run (see above)
+
+FIRST = 1    # the version of a format that a part saying nothing speaks: as it was before parts said so
 
 _out = None    # the run's folder: where versions.yaml and the kept versions are
 _seen = None    # versions.yaml as it was read last: (its time, what it says)
@@ -126,12 +140,43 @@ def own(name):
     return module
 
 
+def speaks(path):
+    """{format: version} a part's file says it speaks (SPEAKS near its top), read without running it."""
+    for node in ast.parse(Path(path).read_bytes()).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') == 'SPEAKS' for t in node.targets):
+            found = ast.literal_eval(node.value)
+            if not isinstance(found, dict) or not all(isinstance(k, str) and isinstance(v, int) for k, v in found.items()):
+                raise ValueError('its SPEAKS is not written as {"told": 1, ...}')
+            return found
+    return {}
+
+
+def formats(root=None):
+    """{format: version} the code in root (or the run's code) speaks; raises ValueError when two of its parts don't
+    speak the same version of a format: such a core is refused (driver/core.py check)."""
+    found, by = {}, {}
+    for path in sorted((Path(root or Path(__file__).resolve().parent) / 'parts').glob('*.py')):
+        for kind, v in speaks(path).items():
+            if found.setdefault(kind, v) != v:
+                raise ValueError(f'parts/{path.name} speaks {kind} {v}, parts/{by[kind]} speaks {kind} {found[kind]}')
+            by.setdefault(kind, path.name)
+    return found
+
+
+def differs(theirs, ours):
+    """What two sets of formats don't agree on, in words: '' when they agree. A format one side doesn't name is FIRST."""
+    return '; '.join(f'{kind} {theirs.get(kind, FIRST)} against {ours.get(kind, FIRST)}' for kind in sorted({*theirs, *ours})
+                     if theirs.get(kind, FIRST) != ours.get(kind, FIRST))
+
+
 def load(name, version):
     """Loads a kept version of a part, as a module of its own: the run's own stays where it is. It may use the driver
-    (driver/) and the frame; another part only through part()."""
+    (driver/) and the frame; another part only through part(). One that speaks other formats than the run is refused."""
     path = Path(_out, STORE, name, f'{version}.py')
     if not path.exists(): raise FileNotFoundError(f'there is no {path}')
     if id_of(path.read_bytes()) != version: raise ValueError(f'{path} is not what its name says')
+    wrong = differs(speaks(path), speaks(code_of(name)))
+    if wrong: raise ValueError(f'it speaks other formats than the run ({wrong}, its against the run\'s)')
     spec = importlib.util.spec_from_file_location(f'parts.{name}', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

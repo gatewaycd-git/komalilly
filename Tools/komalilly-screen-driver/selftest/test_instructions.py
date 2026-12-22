@@ -118,7 +118,8 @@ class TheLine(unittest.TestCase):
             took = tell_run(a, 'each device does again', [], {'tests': ['a']})
         self.assertFalse(took)    # no run is going on there: nobody took it, and that is said by the caller
         written = fixes_in(out)
-        self.assertEqual(written, [line(tests=['a'], only_failed=True)])
+        # since 21 Dec (step 4) a line says its format first: a run reading another one doesn't take it
+        self.assertEqual(written, [{'format': 1, **line(tests=['a'], only_failed=True)}])
 
 
 if __name__ == '__main__': unittest.main()

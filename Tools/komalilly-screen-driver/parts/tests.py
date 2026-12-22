@@ -12,6 +12,8 @@ from driver.droid import Halted, Stuck
 from driver.history import usual
 from driver.valid import WORDS, load
 
+SPEAKS = {'tests': 1}    # frame.py: run_test(job, device, given, trouble) and what it hands back
+
 
 def longest_wait(line):
     """How long a step says itself that it may take: what it waits for, also in the steps inside it."""

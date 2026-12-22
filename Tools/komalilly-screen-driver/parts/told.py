@@ -4,11 +4,13 @@
 import time
 from pathlib import Path
 
+import frame
 from driver import cases, disk, project
 from driver.lists import Job
 from driver.valid import load, mistakes
 
 
+SPEAKS = {'told': 1}    # frame.py: the lines below are in format told 1. Another version: count it up here
 LATER = 'later.json'    # in out: tests put off, see put_off()
 
 
@@ -33,9 +35,15 @@ def tell_run(a, what, jobs, more):
     wrong = [*its.mistakes()]
     for job in jobs: wrong += mistakes(job.file, its, {*points[0]['options']['given'], *a.given, *job.values})
     if wrong: raise SystemExit('the run was told nothing:\n' + '\n'.join(dict.fromkeys(wrong)))
+    theirs = points[0].get('speaks') or {}    # a run started before 21 Dec says nothing: it reads format 1
+    if theirs.get('told', frame.FIRST) != SPEAKS['told']:
+        raise SystemExit(f"the run was told nothing: it reads instructions in format {theirs.get('told', frame.FIRST)}, this driver writes "
+                         f"{SPEAKS['told']}. It goes on as it is; once it ends (or with --pause and --again), the next run takes the driver as it is")
     # several of these can be given at the same moment: each line goes in whole, one after the other
-    disk.append_json(Path(a.out, FIXES), {'tests': [], 'install': a.install, 'recheck': a.recheck, 'only_failed': a.recheck_failed, 'add': [], 'next': False, 'devices': [], **more})
+    disk.append_json(Path(a.out, FIXES), {'format': SPEAKS['told'], 'tests': [], 'install': a.install, 'recheck': a.recheck, 'only_failed': a.recheck_failed, 'add': [], 'next': False, 'devices': [], **more})
     if not taken(a.out): return False
+    answer = [p for p in cases.points(a.out) if p.get('event') in ('fixed', 'not taken')][-1:]
+    if answer and answer[0]['event'] == 'not taken': raise SystemExit(f"the run did not take it: {answer[0]['why']}")
     if jobs: print(f'{what}: ' + ', '.join(job.name for job in jobs))
     waits = cases.paused(points)
     if jobs and waits: print(f"paused, so not before --resume: {', '.join(waits)}")
@@ -47,7 +55,7 @@ def taken(out):
     told = len(fixes_in(out))
     while True:
         points = cases.points(out) or []
-        if sum(p.get('event') == 'fixed' for p in points) >= told: return True
+        if sum(p.get('event') in ('fixed', 'not taken') for p in points) >= told: return True
         if not cases.running(out, points): return False
         time.sleep(.5)
 

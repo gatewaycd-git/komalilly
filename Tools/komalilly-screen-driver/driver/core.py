@@ -100,7 +100,7 @@ def check():
     """For --core-check, in the snapshot: every part loads, and it is what its name says. Exits with 0 only then."""
     import importlib
     root = Path(__file__).resolve().parent.parent
-    importlib.import_module('frame')
+    importlib.import_module('frame').formats(root)    # its parts speak the same formats (frame.py)
     for folder in FOLDERS:
         for name in sorted(p.stem for p in (root / folder).glob('*.py')):
             if name != '__init__': importlib.import_module(f'{folder}.{name}')
